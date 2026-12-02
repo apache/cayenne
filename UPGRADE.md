@@ -222,6 +222,14 @@
    commit operations are now ordered by the dependencies between their rows (see CAY-3075 above). Remove it from the
    entity classes. The tables of the rows that don't depend on each other are ordered by their foreign keys.
 
+*  Per [CAY-3082](https://issues.apache.org/jira/browse/CAY-3082) a generated binary PK is a time-ordered UUIDv7
+   (RFC 9562), so a `BINARY(16)` / `VARBINARY(16)` key can be read as a `java.util.UUID`, and inserts follow the
+   index order. A longer column gets random bytes after the first 16. PKs are now also generated for `LONGVARBINARY`
+   and `BLOB` columns, a column without a length gets a 16-byte key, and a length under 16 is an error. Override
+   `JdbcPkGenerator.binaryPk(..)` for a different key layout. A temporary `ObjectId` key is now a counter local to
+   the JVM: its `getKey()` returns a new 8-byte array, and `toString()` shows the key. `IDUtil` is deprecated, as
+   Cayenne no longer uses it: use `java.util.UUID` for unique ids and `java.util.HexFormat` for hex formatting.
+
 ## Upgrading from 4.2 to 5.0
 
 Cayenne 5.0 removes a lot of legacy API and changes the project structure. Read (or, more likely, feed the notes below 

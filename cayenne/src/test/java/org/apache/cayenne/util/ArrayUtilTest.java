@@ -348,4 +348,19 @@ public class ArrayUtilTest {
         assertArrayEquals(new Object[]{1, 2, 3, 4}, result5[0]);
         assertArrayEquals(new Object[]{5, 6, 7, 8}, result5[1]);
     }
+
+    @Test
+    public void appendTruncatedBytes() {
+        StringBuilder buffer = new StringBuilder();
+        ArrayUtil.appendTruncated(buffer, new byte[]{0x00, 0x0F, 0x7F, (byte) 0x80, (byte) 0xFF});
+        assertEquals("000F7F80FF", buffer.toString());
+
+        StringBuilder boxed = new StringBuilder();
+        ArrayUtil.appendTruncated(boxed, new Byte[]{0x00, (byte) 0xFF});
+        assertEquals("00FF", boxed.toString());
+
+        StringBuilder truncated = new StringBuilder();
+        ArrayUtil.appendTruncated(truncated, new byte[31]);
+        assertEquals("00".repeat(30) + "...", truncated.toString());
+    }
 }

@@ -25,11 +25,16 @@ import java.io.IOException;
 import java.net.UnknownHostException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
+import java.util.UUID;
 
 /**
  * helper class to generate pseudo-GUID sequences.
  *
+ * @deprecated since 6.0, no longer used by Cayenne. Use {@link UUID} for unique ids and {@link HexFormat} for hex
+ * formatting.
  */
+@Deprecated(since = "6.0", forRemoval = true)
 public class IDUtil {
 
     private static final int BITMASK_0 = 0xff;

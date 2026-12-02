@@ -25,6 +25,9 @@ import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -42,6 +45,60 @@ public class ObjectIdTest {
         assertEquals("e1", temp2.getEntityName());
         assertTrue(temp2.isTemporary());
         assertSame(key, temp2.getKey());
+    }
+
+    @Test
+    public void tmpUnique() {
+        int count = 800_000;
+        Set<ObjectId> ids = IntStream.range(0, count)
+                .parallel()
+                .mapToObj(i -> ObjectId.of("e"))
+                .collect(Collectors.toSet());
+        assertEquals(count, ids.size());
+    }
+
+    @Test
+    public void tmpCopyForAnotherEntity() {
+        ObjectId id = ObjectId.of("e");
+        ObjectId copy = ObjectId.of("e1", id);
+
+        assertTrue(copy.isTemporary());
+        assertEquals("e1", copy.getEntityName());
+        assertNotEquals(id, copy);
+
+        ObjectId copyBack = ObjectId.of("e", copy);
+        assertEquals(id, copyBack);
+        assertEquals(id.hashCode(), copyBack.hashCode());
+    }
+
+    @Test
+    public void tmpKeyRoundTrip() {
+        ObjectId id = ObjectId.of("e");
+        assertEquals(8, id.getKey().length);
+
+        ObjectId fromKey = ObjectId.of("e", id.getKey());
+        assertEquals(id, fromKey);
+        assertEquals(id.hashCode(), fromKey.hashCode());
+    }
+
+    @Test
+    public void tmpUserKey() {
+        ObjectId id1 = ObjectId.of("e", new byte[] {1, 2, 3});
+        ObjectId id2 = ObjectId.of("e", new byte[] {1, 2, 3});
+
+        assertEquals(id1, id2);
+        assertEquals(id1.hashCode(), id2.hashCode());
+        assertNotEquals(id1, ObjectId.of("e", new byte[] {1, 2, 4}));
+        assertEquals(ObjectId.of("e1", id1), ObjectId.of("e1", id2));
+    }
+
+    @Test
+    public void tmpToString() {
+        assertNotEquals(ObjectId.of("e").toString(), ObjectId.of("e").toString());
+        assertEquals("<ObjectId:e,TEMP:010203>", ObjectId.of("e", new byte[] {1, 2, 3}).toString());
+
+        byte[] key8 = {0, 0, 0, 0, 0, 0, 0, (byte) 0xAB};
+        assertEquals("<ObjectId:e,TEMP:00000000000000AB>", ObjectId.of("e", key8).toString());
     }
 
     @Test

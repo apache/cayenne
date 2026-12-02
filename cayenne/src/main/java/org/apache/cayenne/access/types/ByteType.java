@@ -19,11 +19,10 @@
 
 package org.apache.cayenne.access.types;
 
-import org.apache.cayenne.util.IDUtil;
-
 import java.sql.CallableStatement;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.util.HexFormat;
 
 /**
  * Handles <code>java.lang.Byte</code> type mapping. Can be configured to recast
@@ -34,6 +33,8 @@ import java.sql.ResultSet;
  * @since 1.0.3
  */
 public class ByteType implements ExtendedType<Byte> {
+
+    private static final HexFormat HEX = HexFormat.of().withUpperCase();
 
     protected boolean widenBytes;
 
@@ -83,9 +84,6 @@ public class ByteType implements ExtendedType<Byte> {
             return "NULL";
         }
 
-        StringBuilder buffer = new StringBuilder();
-        IDUtil.appendFormattedByte(buffer, value);
-
-        return buffer.toString();
+        return HEX.toHexDigits(value);
     }
 }

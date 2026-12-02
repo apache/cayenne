@@ -76,8 +76,8 @@ public interface ObjectId {
             return new ObjectIdSingle(entityName, id.getKeyName(), id.getValue());
         }
 
-        if (objectId instanceof ObjectIdTmp) {
-            return of(entityName, objectId.getKey());
+        if (objectId instanceof ObjectIdTmp id) {
+            return new ObjectIdTmp(entityName, id);
         }
 
         return of(entityName, objectId.getIdSnapshot());

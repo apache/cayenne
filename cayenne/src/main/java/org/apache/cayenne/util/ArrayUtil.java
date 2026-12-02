@@ -19,12 +19,15 @@
 
 package org.apache.cayenne.util;
 
+import java.util.HexFormat;
 import java.util.function.IntConsumer;
 
 /**
  * @since 4.1
  */
 public final class ArrayUtil {
+
+    private static final HexFormat HEX = HexFormat.of().withUpperCase();
 
     public static int[][] sliceArray(int[] array, int batchSize) {
         if (array == null) {
@@ -266,7 +269,7 @@ public final class ArrayUtil {
      * @since 5.0
      */
     public static void appendTruncated(StringBuilder buffer, byte[] bytes) {
-        appendTruncated(buffer, bytes.length, i -> IDUtil.appendFormattedByte(buffer, bytes[i]));
+        appendTruncated(buffer, bytes.length, i -> appendHex(buffer, bytes[i]));
     }
 
     /**
@@ -275,7 +278,7 @@ public final class ArrayUtil {
      * @since 5.0
      */
     public static void appendTruncated(StringBuilder buffer, Byte[] bytes) {
-        appendTruncated(buffer, bytes.length, i -> IDUtil.appendFormattedByte(buffer, bytes[i]));
+        appendTruncated(buffer, bytes.length, i -> appendHex(buffer, bytes[i]));
     }
 
     /**
@@ -294,6 +297,10 @@ public final class ArrayUtil {
      */
     public static void appendTruncated(StringBuilder buffer, Character[] chars) {
         appendTruncated(buffer, chars.length, i -> buffer.append(chars[i]));
+    }
+
+    private static void appendHex(StringBuilder buffer, byte b) {
+        buffer.append(HEX.toHighHexDigit(b)).append(HEX.toLowHexDigit(b));
     }
 
     private static void appendTruncated(StringBuilder buffer, int length, IntConsumer appendElement) {

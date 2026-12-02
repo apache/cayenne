@@ -29,7 +29,6 @@ import org.apache.cayenne.log.SQLLogger;
 import org.apache.cayenne.map.compiled.CompiledColumn;
 import org.apache.cayenne.map.compiled.CompiledTable;
 import org.apache.cayenne.map.compiled.CompiledKeySequence;
-import org.apache.cayenne.util.IDUtil;
 
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
@@ -286,21 +285,18 @@ public class JdbcPkGenerator implements PkGenerator {
     }
 
     /**
-     * Generates a binary key of the column length, or of 16 bytes if the length is not set.
+     * Generates a time-ordered binary key of the column length, or of 16 bytes if the length is not set. The first 16
+     * bytes are a UUIDv7.
+     *
+     * @since 6.0
      */
-    private static byte[] binaryPk(CompiledColumn pk) {
+    protected Object binaryPk(CompiledColumn pk) {
         int length = pk.maxLength() > 0 ? pk.maxLength() : 16;
         if (length < 16) {
             throw new CayenneRuntimeException("Can't generate a binary PK for %s.%s: length %d is less than 16 bytes",
                     pk.table().name(), pk.name(), length);
         }
-
-        // a trailing 0x00 may be trimmed on read (see ByteArrayType), which would change the key
-        byte[] bytes;
-        do {
-            bytes = IDUtil.pseudoUniqueSecureByteSequence(length);
-        } while (bytes[length - 1] == 0);
-        return bytes;
+        return BinaryKeyGenerator.DEFAULT.generate(length);
     }
 
     /**

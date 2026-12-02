@@ -22,9 +22,10 @@ package org.apache.cayenne;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HexFormat;
 import java.util.Map;
-
-import org.apache.cayenne.util.IDUtil;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * Tmp {@link ObjectId}
@@ -32,18 +33,47 @@ import org.apache.cayenne.util.IDUtil;
  */
 class ObjectIdTmp implements ObjectId {
 
+    private static final HexFormat HEX = HexFormat.of().withUpperCase();
+
+    // temp ids never leave the JVM; a random start keeps hand-made 8-byte user keys (e.g. 1) from matching a counter
+    private static final AtomicLong COUNTER = new AtomicLong(ThreadLocalRandom.current().nextLong());
+
     private final String entityName;
-    private final byte[] id;
+    private final long key;
+
+    // a user-supplied key that is not 8 bytes long, compared by content
+    private final byte[] userKey;
 
     private Map<String, Object> replacementId;
 
-    ObjectIdTmp(String entityName, byte[] id) {
-        this.id = id;
+    ObjectIdTmp(String entityName, byte[] key) {
         this.entityName = entityName;
+        if (key != null && key.length == 8) {
+            long k = 0;
+            for (byte b : key) {
+                k = (k << 8) | (b & 0xFF);
+            }
+            this.key = k;
+            this.userKey = null;
+        } else {
+            this.key = 0;
+            this.userKey = key;
+        }
     }
 
     ObjectIdTmp(String entityName) {
-        this(entityName, IDUtil.pseudoUniqueByteSequence8());
+        this.entityName = entityName;
+        this.key = COUNTER.getAndIncrement();
+        this.userKey = null;
+    }
+
+    /**
+     * Creates an id with the key of another temp id, but for a different entity.
+     */
+    ObjectIdTmp(String entityName, ObjectIdTmp keySource) {
+        this.entityName = entityName;
+        this.key = keySource.key;
+        this.userKey = keySource.userKey;
     }
 
     @Override
@@ -56,9 +86,20 @@ class ObjectIdTmp implements ObjectId {
         return entityName;
     }
 
+    /**
+     * Returns a user key that is not 8 bytes long as is, otherwise a new 8-byte array.
+     */
     @Override
     public byte[] getKey() {
-        return id;
+        if (userKey != null) {
+            return userKey;
+        }
+
+        byte[] bytes = new byte[8];
+        for (int i = 0; i < 8; i++) {
+            bytes[i] = (byte) (key >>> (56 - 8 * i));
+        }
+        return bytes;
     }
 
     @Override
@@ -89,7 +130,8 @@ class ObjectIdTmp implements ObjectId {
 
     @Override
     public String toString() {
-        return "<ObjectId:" + entityName + ",TEMP:" + hashCode() + ">";
+        String keyString = userKey != null ? HEX.formatHex(userKey) : HEX.toHexDigits(key);
+        return "<ObjectId:" + entityName + ",TEMP:" + keyString + ">";
     }
 
     @Override
@@ -102,14 +144,11 @@ class ObjectIdTmp implements ObjectId {
         }
 
         ObjectIdTmp that = (ObjectIdTmp) o;
-        if (id != that.id && !Arrays.equals(id, that.id)) {
-            return false;
-        }
-        return entityName.equals(that.entityName);
+        return key == that.key && Arrays.equals(userKey, that.userKey) && entityName.equals(that.entityName);
     }
 
     @Override
     public int hashCode() {
-        return 31 * entityName.hashCode() + Arrays.hashCode(id);
+        return 31 * entityName.hashCode() + (userKey != null ? Arrays.hashCode(userKey) : Long.hashCode(key));
     }
 }
