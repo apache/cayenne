@@ -30,6 +30,7 @@ CAY-3074 Fold the project XML extensions (info, cgen, dbimport, validation) into
 CAY-3075 Unifying DbRowOpSorter
 CAY-3076 Proper DML operations for edge cases
 CAY-3077 Drop the ProjectNodeVisitor delegate parameter from XML encoding
+CAY-3081 incorrect handling of byte[] values
 CAY-3082 Correctness of IDUtil logic
 CAY-3083 Cayenne MCP to handle project upgrades
 CAY-3084 Bootstrap MCP and Modeler from the AI plugin
