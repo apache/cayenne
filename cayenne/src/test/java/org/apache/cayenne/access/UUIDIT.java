@@ -61,7 +61,7 @@ public class UUIDIT {
         test.setUuid(id);
         env.context().commitChanges();
 
-        UuidTestEntity testRead = ObjectSelect.query(UuidTestEntity.class)
+        UuidTestEntity testRead = ObjectSelect.of(UuidTestEntity.class)
                 .selectFirst(env.context());
         assertNotNull(testRead.getUuid());
         assertEquals(id, testRead.getUuid());
@@ -103,12 +103,12 @@ public class UUIDIT {
         test.setUuid(id);
         env.context().commitChanges();
 
-        UUID readValue = ObjectSelect.query(UuidTestEntity.class)
+        UUID readValue = ObjectSelect.of(UuidTestEntity.class)
                 .column(UuidTestEntity.UUID).selectOne(env.context());
 
         assertEquals(id, readValue);
 
-        UUID readValue2 = ObjectSelect.query(UuidTestEntity.class)
+        UUID readValue2 = ObjectSelect.of(UuidTestEntity.class)
                 .column(PropertyFactory.createBase(ExpressionFactory.dbPathExp("UUID"), UUID.class)).selectOne(env.context());
 
         assertEquals(id, readValue2);
@@ -122,7 +122,7 @@ public class UUIDIT {
         test.setUuid(id);
         env.context().commitChanges();
 
-        UuidBinTestEntity testRead = ObjectSelect.query(UuidBinTestEntity.class)
+        UuidBinTestEntity testRead = ObjectSelect.of(UuidBinTestEntity.class)
                 .selectFirst(env.context());
         assertNotNull(testRead.getUuid());
         assertEquals(id, testRead.getUuid());
@@ -152,13 +152,13 @@ public class UUIDIT {
         test.setUuid(id);
         env.context().commitChanges();
 
-        UuidBinTestEntity testRead = ObjectSelect.query(UuidBinTestEntity.class)
+        UuidBinTestEntity testRead = ObjectSelect.of(UuidBinTestEntity.class)
                 .where(UuidBinTestEntity.UUID.eq(id))
                 .selectOne(env.context());
         assertNotNull(testRead);
         assertEquals(id, testRead.getUuid());
 
-        assertNull(ObjectSelect.query(UuidBinTestEntity.class)
+        assertNull(ObjectSelect.of(UuidBinTestEntity.class)
                 .where(UuidBinTestEntity.UUID.eq(UUID.randomUUID()))
                 .selectOne(env.context()));
     }
@@ -171,7 +171,7 @@ public class UUIDIT {
         test.setUuid(id);
         env.context().commitChanges();
 
-        UUID readValue = ObjectSelect.query(UuidBinTestEntity.class)
+        UUID readValue = ObjectSelect.of(UuidBinTestEntity.class)
                 .column(UuidBinTestEntity.UUID).selectOne(env.context());
 
         assertEquals(id, readValue);

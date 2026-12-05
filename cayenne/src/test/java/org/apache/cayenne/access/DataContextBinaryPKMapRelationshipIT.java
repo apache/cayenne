@@ -84,7 +84,7 @@ public class DataContextBinaryPKMapRelationshipIT {
             return;
         }
 
-        BinaryPKTest1 master = ObjectSelect.query(BinaryPKTest1.class)
+        BinaryPKTest1 master = ObjectSelect.of(BinaryPKTest1.class)
                 .where(BinaryPKTest1.NAME.eq("master1"))
                 .selectOne(env.context());
 
@@ -105,7 +105,7 @@ public class DataContextBinaryPKMapRelationshipIT {
             return;
         }
 
-        List<BinaryPKTest1> masters = ObjectSelect.query(BinaryPKTest1.class)
+        List<BinaryPKTest1> masters = ObjectSelect.of(BinaryPKTest1.class)
                 .prefetch(BinaryPKTest1.BINARY_PKCHILDREN.disjoint())
                 .orderBy(BinaryPKTest1.NAME.asc())
                 .select(env.context());
@@ -123,7 +123,7 @@ public class DataContextBinaryPKMapRelationshipIT {
             return;
         }
 
-        BinaryPKTest1 master = ObjectSelect.query(BinaryPKTest1.class)
+        BinaryPKTest1 master = ObjectSelect.of(BinaryPKTest1.class)
                 .where(BinaryPKTest1.NAME.eq("master1"))
                 .selectOne(env.context());
 
@@ -142,7 +142,7 @@ public class DataContextBinaryPKMapRelationshipIT {
         }
 
         DataContext context = env.context();
-        BinaryPKTest1 master = ObjectSelect.query(BinaryPKTest1.class)
+        BinaryPKTest1 master = ObjectSelect.of(BinaryPKTest1.class)
                 .where(BinaryPKTest1.NAME.eq("master2"))
                 .selectOne(context);
         Map<Object, BinaryPKTest3> children = master.getBinaryPKChildren();

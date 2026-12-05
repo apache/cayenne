@@ -107,7 +107,7 @@ public class OptimisticLockingIT {
         createSimpleLockingDataSet();
 
         List<SimpleLockingTestEntity> allObjects = ObjectSelect
-                .query(SimpleLockingTestEntity.class)
+                .of(SimpleLockingTestEntity.class)
                 .select(context);
         assertEquals(1, allObjects.size());
 
@@ -126,7 +126,7 @@ public class OptimisticLockingIT {
         createSimpleLockingDataSet();
 
         List<SimpleLockingTestEntity> allObjects = ObjectSelect
-                .query(SimpleLockingTestEntity.class)
+                .of(SimpleLockingTestEntity.class)
                 .select(context);
         assertEquals(1, allObjects.size());
 
@@ -147,7 +147,7 @@ public class OptimisticLockingIT {
         createSimpleLockingDataSet();
 
         List<SimpleLockingTestEntity> allObjects = ObjectSelect
-                .query(SimpleLockingTestEntity.class)
+                .of(SimpleLockingTestEntity.class)
                 .select(context);
         assertEquals(1, allObjects.size());
 
@@ -167,7 +167,7 @@ public class OptimisticLockingIT {
         createSimpleLockingDataSet();
 
         List<SimpleLockingTestEntity> allObjects = ObjectSelect
-                .query(SimpleLockingTestEntity.class)
+                .of(SimpleLockingTestEntity.class)
                 .select(context);
         assertEquals(1, allObjects.size());
 
@@ -188,7 +188,7 @@ public class OptimisticLockingIT {
         createSimpleLockingDataSet();
 
         List<SimpleLockingTestEntity> allObjects = ObjectSelect
-                .query(SimpleLockingTestEntity.class)
+                .of(SimpleLockingTestEntity.class)
                 .select(context);
         assertEquals(1, allObjects.size());
 
@@ -208,7 +208,7 @@ public class OptimisticLockingIT {
         createSimpleLockingDataSet();
 
         List<SimpleLockingTestEntity> allObjects = ObjectSelect
-                .query(SimpleLockingTestEntity.class)
+                .of(SimpleLockingTestEntity.class)
                 .select(context);
         assertEquals(1, allObjects.size());
 
@@ -231,7 +231,7 @@ public class OptimisticLockingIT {
         createSimpleLockingDataSet();
 
         List<SimpleLockingTestEntity> allObjects = ObjectSelect
-                .query(SimpleLockingTestEntity.class)
+                .of(SimpleLockingTestEntity.class)
                 .select(context);
         assertEquals(1, allObjects.size());
 
@@ -250,7 +250,7 @@ public class OptimisticLockingIT {
     public void successSimpleLockingNullablePrimitiveColumn() throws Exception {
         createSimpleLockingDataSet();
 
-        SimpleLockingTestEntity object = ObjectSelect.query(SimpleLockingTestEntity.class).selectOne(context);
+        SimpleLockingTestEntity object = ObjectSelect.of(SimpleLockingTestEntity.class).selectOne(context);
 
         // we should have NULL value in primitive column
         assertEquals(0, object.getIntColumnNull());
@@ -272,7 +272,7 @@ public class OptimisticLockingIT {
         createSimpleLockingDataSet();
 
         List<SimpleLockingTestEntity> allObjects = ObjectSelect
-                .query(SimpleLockingTestEntity.class)
+                .of(SimpleLockingTestEntity.class)
                 .select(context);
         assertEquals(1, allObjects.size());
 
@@ -293,7 +293,7 @@ public class OptimisticLockingIT {
         createSimpleLockingDataSet();
 
         List<SimpleLockingTestEntity> allObjects = ObjectSelect
-                .query(SimpleLockingTestEntity.class)
+                .of(SimpleLockingTestEntity.class)
                 .select(context);
         assertEquals(1, allObjects.size());
 
@@ -315,7 +315,7 @@ public class OptimisticLockingIT {
         createSimpleLockingDataSet();
 
         List<SimpleLockingTestEntity> allObjects = ObjectSelect
-                .query(SimpleLockingTestEntity.class)
+                .of(SimpleLockingTestEntity.class)
                 .select(context);
         assertEquals(1, allObjects.size());
 
@@ -337,7 +337,7 @@ public class OptimisticLockingIT {
         createSimpleLockingDataSet();
 
         List<SimpleLockingTestEntity> allObjects = ObjectSelect
-                .query(SimpleLockingTestEntity.class)
+                .of(SimpleLockingTestEntity.class)
                 .select(context);
         assertEquals(1, allObjects.size());
 
@@ -358,7 +358,7 @@ public class OptimisticLockingIT {
         createSimpleLockingDataSet();
 
         List<SimpleLockingTestEntity> allObjects = ObjectSelect
-                .query(SimpleLockingTestEntity.class)
+                .of(SimpleLockingTestEntity.class)
                 .select(context);
         assertEquals(1, allObjects.size());
 
@@ -382,7 +382,7 @@ public class OptimisticLockingIT {
         createLockingOnNullDataSet();
 
         List<SimpleLockingTestEntity> allObjects = ObjectSelect
-                .query(SimpleLockingTestEntity.class)
+                .of(SimpleLockingTestEntity.class)
                 .select(context);
         assertEquals(1, allObjects.size());
 
@@ -406,7 +406,7 @@ public class OptimisticLockingIT {
     public void successLockingOnMixed() throws Exception {
         createLockingOnMixedDataSet();
 
-        List<SimpleLockingTestEntity> allObjects = ObjectSelect.query(SimpleLockingTestEntity.class)
+        List<SimpleLockingTestEntity> allObjects = ObjectSelect.of(SimpleLockingTestEntity.class)
                 .orderBy(new Ordering("db:LOCKING_TEST_ID", SortOrder.ASCENDING))
                 .select(context);
         assertEquals(3, allObjects.size());
@@ -431,7 +431,7 @@ public class OptimisticLockingIT {
         createLockingOnToOneDataSet();
 
         List<RelLockingTestEntity> allObjects = ObjectSelect
-                .query(RelLockingTestEntity.class)
+                .of(RelLockingTestEntity.class)
                 .select(context);
         assertEquals(1, allObjects.size());
 
@@ -452,7 +452,7 @@ public class OptimisticLockingIT {
         createLockingOnToOneDataSet();
 
         List<RelLockingTestEntity> allObjects = ObjectSelect
-                .query(RelLockingTestEntity.class)
+                .of(RelLockingTestEntity.class)
                 .select(context);
         assertEquals(1, allObjects.size());
 
@@ -482,7 +482,7 @@ public class OptimisticLockingIT {
         createSimpleLockingDataSet();
 
         List<SimpleLockingTestEntity> allObjects = ObjectSelect
-                .query(SimpleLockingTestEntity.class)
+                .of(SimpleLockingTestEntity.class)
                 .select(context);
         assertEquals(1, allObjects.size());
 
@@ -504,7 +504,7 @@ public class OptimisticLockingIT {
         createSimpleLockingDataSet();
 
         List<SimpleLockingTestEntity> allObjects = ObjectSelect
-                .query(SimpleLockingTestEntity.class)
+                .of(SimpleLockingTestEntity.class)
                 .select(context);
         assertEquals(1, allObjects.size());
 

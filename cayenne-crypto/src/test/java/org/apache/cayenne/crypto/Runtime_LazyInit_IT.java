@@ -64,7 +64,7 @@ public class Runtime_LazyInit_IT extends Runtime_AES128_Base {
         t4.setPlainString("XX");
         t4.getObjectContext().commitChanges();
 
-        assertEquals(t4.getObjectId(), ObjectSelect.query(Table4.class).selectOne(runtime.newContext()).getObjectId());
+        assertEquals(t4.getObjectId(), ObjectSelect.of(Table4.class).selectOne(runtime.newContext()).getObjectId());
     }
 
     @Test
@@ -91,7 +91,7 @@ public class Runtime_LazyInit_IT extends Runtime_AES128_Base {
         t1.setCryptoString("YY");
         t1.getObjectContext().commitChanges();
 
-        assertEquals(t1.getObjectId(), ObjectSelect.query(Table1.class).selectOne(runtime.newContext()).getObjectId());
+        assertEquals(t1.getObjectId(), ObjectSelect.of(Table1.class).selectOne(runtime.newContext()).getObjectId());
 
     }
 

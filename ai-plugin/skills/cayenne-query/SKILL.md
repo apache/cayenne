@@ -38,10 +38,10 @@ doesn't apply. Tell the user to install `apache-cayenne-5@apache-cayenne` instea
 
 | Intent | Use |
 |---|---|
-| Fetch one or more entities matching criteria | `ObjectSelect.query(Cls.class).where(...).select(ctx)` |
-| Fetch by primary key | `ObjectSelect.query(Cls.class).byId(pk).selectOne(ctx)` |
-| Aggregate (count, sum) | `ObjectSelect.query(Cls.class).selectCount(ctx)` or `ObjectSelect.query(Cls.class).columns(..)` with aggregate functions |
-| One or a few columns only (DTO-style) | `ObjectSelect.query(Cls.class).columns(Cls.NAME, Cls.AGE).select(ctx)` |
+| Fetch one or more entities matching criteria | `ObjectSelect.of(Cls.class).where(...).select(ctx)` |
+| Fetch by primary key | `ObjectSelect.of(Cls.class).byId(pk).selectOne(ctx)` |
+| Aggregate (count, sum) | `ObjectSelect.of(Cls.class).selectCount(ctx)` or `ObjectSelect.of(Cls.class).columns(..)` with aggregate functions |
+| One or a few columns only (DTO-style) | `ObjectSelect.of(Cls.class).columns(Cls.NAME, Cls.AGE).select(ctx)` |
 | Raw SQL with parameter binding | `SQLQuery.of(Cls.class, "SELECT ...").params(...).select(ctx)` |
 | Insert/update/delete bulk | `SQLQuery.of("UPDATE ...").update(ctx)` |
 | Reused named query stored in DataMap | XML `<objectQuery>` / `<sqlQuery>` / `<procedureQuery>` (see `${CLAUDE_PLUGIN_ROOT}/references/datamap-schema.md`) loaded via `NamedQuery` |
@@ -52,8 +52,8 @@ When the user is fetching entities by PK, use the `ObjectSelect` id shorthands r
 `ObjectSelect.where(PK.eq(...))`:
 
 ```java
-Artist a = ObjectSelect.query(Artist.class).byId(42).selectOne(ctx);
-List<Artist> list = ObjectSelect.query(Artist.class).byIds(1, 2, 3).select(ctx);
+Artist a = ObjectSelect.of(Artist.class).byId(42).selectOne(ctx);
+List<Artist> list = ObjectSelect.of(Artist.class).byIds(1, 2, 3).select(ctx);
 ```
 
 Both accept a scalar, a `Map<String, Object>` of PK column → value (the form for composite PKs), or an
@@ -66,7 +66,7 @@ from the session cache without a SQL query.
 cgen generates `Property<T>` constants on each entity superclass. Use them — they're type-checked at compile time:
 
 ```java
-ObjectSelect.query(Artist.class)
+ObjectSelect.of(Artist.class)
     .where(Artist.ARTIST_NAME.likeIgnoreCase("p%"))
     .and(Artist.DATE_OF_BIRTH.between(d1, d2))
     .select(ctx);
@@ -88,7 +88,7 @@ When the query traverses a relationship in a loop, **always** add a prefetch to 
 for (Artist a : artists) { a.getPaintings().size(); }
 
 // Good
-List<Artist> artists = ObjectSelect.query(Artist.class)
+List<Artist> artists = ObjectSelect.of(Artist.class)
     .prefetch(Artist.PAINTINGS.disjoint())
     .select(ctx);
 ```
@@ -102,7 +102,7 @@ Pick:
 ## Step 4 — Apply ordering, paging, and caching as needed
 
 ```java
-ObjectSelect.query(Artist.class)
+ObjectSelect.of(Artist.class)
     .orderBy(Artist.ARTIST_NAME.asc())
     .pageSize(50)             // server-side pagination
     .limit(1000)

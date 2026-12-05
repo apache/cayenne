@@ -60,7 +60,7 @@ public class SimpleIdIncrementalFaultListDataRowsIT {
         tArtist = env.table("ARTIST", "ARTIST_ID", "ARTIST_NAME");
         createArtistsDataSet();
 
-        ObjectSelect<DataRow> q = ObjectSelect.dataRowQuery(Artist.class)
+        ObjectSelect<DataRow> q = ObjectSelect.of(Artist.class).fetchDataRows()
                 .pageSize(6).orderBy(Artist.ARTIST_ID_PK_PROPERTY.asc());
         List<Long> select = Artist.SELF.columnQuery(Artist.ARTIST_ID_PK_PROPERTY)
                 .orderBy(Artist.ARTIST_ID_PK_PROPERTY.asc())
@@ -112,7 +112,7 @@ public class SimpleIdIncrementalFaultListDataRowsIT {
 
     @Test
     public void indexOf1() {
-        List<DataRow> artists = ObjectSelect.dataRowQuery(Artist.class).where(Artist.ARTIST_NAME.eq("artist20")).select(context);
+        List<DataRow> artists = ObjectSelect.of(Artist.class).fetchDataRows().where(Artist.ARTIST_NAME.eq("artist20")).select(context);
 
         assertEquals(1, artists.size());
 
@@ -131,7 +131,7 @@ public class SimpleIdIncrementalFaultListDataRowsIT {
         // resolve first page
         list.get(0);
 
-        List<DataRow> artists =  ObjectSelect.dataRowQuery(Artist.class).where(Artist.ARTIST_NAME.eq("artist2")).select(context);
+        List<DataRow> artists =  ObjectSelect.of(Artist.class).fetchDataRows().where(Artist.ARTIST_NAME.eq("artist2")).select(context);
 
         assertEquals(1, artists.size());
 
@@ -147,7 +147,7 @@ public class SimpleIdIncrementalFaultListDataRowsIT {
         // resolve first page
         list.get(0);
 
-        List<DataRow> artists = ObjectSelect.dataRowQuery(Artist.class).where(Artist.ARTIST_NAME.eq("artist3")).select(context);
+        List<DataRow> artists = ObjectSelect.of(Artist.class).fetchDataRows().where(Artist.ARTIST_NAME.eq("artist3")).select(context);
 
         assertEquals(1, artists.size());
 
@@ -159,7 +159,7 @@ public class SimpleIdIncrementalFaultListDataRowsIT {
 
     @Test
     public void lastIndexOf2() {
-        List<DataRow> artists = ObjectSelect.dataRowQuery(Artist.class).where(Artist.ARTIST_NAME.eq("artist20")).select(context);
+        List<DataRow> artists = ObjectSelect.of(Artist.class).fetchDataRows().where(Artist.ARTIST_NAME.eq("artist20")).select(context);
 
         assertEquals(1, artists.size());
 

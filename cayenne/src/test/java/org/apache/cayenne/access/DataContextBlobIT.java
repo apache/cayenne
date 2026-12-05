@@ -76,7 +76,7 @@ public class DataContextBlobIT {
         }
 
         // read the CLOB in the new context
-        List<BlobTestEntity> objects2 = ObjectSelect.query(BlobTestEntity.class).select(context2);
+        List<BlobTestEntity> objects2 = ObjectSelect.of(BlobTestEntity.class).select(context2);
         assertEquals(3, objects2.size());
     }
 
@@ -131,7 +131,7 @@ public class DataContextBlobIT {
         blob.setBlobCol(bytes);
         context.commitChanges();
 
-        assertDoesNotThrow(() -> ObjectSelect.query(BlobTestEntity.class)
+        assertDoesNotThrow(() -> ObjectSelect.of(BlobTestEntity.class)
                 .where(BlobTestEntity.BLOB_COL.eq(bytes))
                 .selectCount(context2));
     }
@@ -150,7 +150,7 @@ public class DataContextBlobIT {
 
         // read the BLOB in the new context
 
-        List<?> objects2 = ObjectSelect.query(BlobTestEntity.class).select(context2);
+        List<?> objects2 = ObjectSelect.of(BlobTestEntity.class).select(context2);
         assertEquals(1, objects2.size());
 
         BlobTestEntity blobObj2 = (BlobTestEntity) objects2.get(0);
@@ -161,7 +161,7 @@ public class DataContextBlobIT {
         context2.commitChanges();
 
         // read into yet another context and check for changes
-        List<?> objects3 = ObjectSelect.query(BlobTestEntity.class).select(context3);
+        List<?> objects3 = ObjectSelect.of(BlobTestEntity.class).select(context3);
         assertEquals(1, objects3.size());
 
         BlobTestEntity blobObj3 = (BlobTestEntity) objects3.get(0);
@@ -184,7 +184,7 @@ public class DataContextBlobIT {
         context.commitChanges();
 
         // read the CLOB in the new context
-        List<BlobTestEntity> objects2 = ObjectSelect.query(BlobTestEntity.class).select(context2);
+        List<BlobTestEntity> objects2 = ObjectSelect.of(BlobTestEntity.class).select(context2);
         assertEquals(1, objects2.size());
 
         BlobTestEntity blobObj2 = objects2.get(0);
@@ -198,7 +198,7 @@ public class DataContextBlobIT {
         context2.commitChanges();
 
         // read into yet another context and check for changes
-        List<BlobTestEntity> objects3 = ObjectSelect.query(BlobTestEntity.class).select(context3);
+        List<BlobTestEntity> objects3 = ObjectSelect.of(BlobTestEntity.class).select(context3);
         assertEquals(1, objects3.size());
 
         BlobTestEntity blobObj3 = objects3.get(0);

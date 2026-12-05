@@ -36,20 +36,20 @@ How to fetch and filter persistent objects with Cayenne 6.0.
 import org.apache.cayenne.query.ObjectSelect;
 
 // Fetch all
-List<Artist> all = ObjectSelect.query(Artist.class).select(ctx);
+List<Artist> all = ObjectSelect.of(Artist.class).select(ctx);
 
 // Single by criteria
-Artist picasso = ObjectSelect.query(Artist.class)
+Artist picasso = ObjectSelect.of(Artist.class)
         .where(Artist.ARTIST_NAME.eq("Picasso"))
         .selectOne(ctx);
 
 // First matching, null if none
-Artist maybe = ObjectSelect.query(Artist.class)
+Artist maybe = ObjectSelect.of(Artist.class)
         .where(Artist.ARTIST_NAME.eq("Picasso"))
         .selectFirst(ctx);
 
 // Iterate large result without loading all
-try (ResultIterator<Artist> it = ObjectSelect.query(Artist.class).iterator(ctx)) {
+try (ResultIterator<Artist> it = ObjectSelect.of(Artist.class).iterator(ctx)) {
     while (it.hasNextRow()) {
         Artist a = it.nextRow();
         ...
@@ -62,7 +62,7 @@ try (ResultIterator<Artist> it = ObjectSelect.query(Artist.class).iterator(ctx))
 cgen generates `Property<T>` constants on each entity superclass: `Artist.ARTIST_NAME`, `Artist.DATE_OF_BIRTH`, `Artist.PAINTINGS`. These are the recommended way to express filters because they are type-checked.
 
 ```java
-ObjectSelect.query(Artist.class)
+ObjectSelect.of(Artist.class)
         .where(Artist.ARTIST_NAME.likeIgnoreCase("p%"))
         .and(Artist.DATE_OF_BIRTH.between(d1, d2))
         .or(Artist.ARTIST_NAME.eq("Anonymous"))
@@ -84,7 +84,7 @@ Common predicate methods on `Property<T>`:
 import org.apache.cayenne.query.Ordering;
 import org.apache.cayenne.query.SortOrder;
 
-ObjectSelect.query(Artist.class)
+ObjectSelect.of(Artist.class)
         .orderBy(Artist.ARTIST_NAME.asc())
         .orderBy(Artist.DATE_OF_BIRTH.desc())
         .select(ctx);
@@ -93,7 +93,7 @@ ObjectSelect.query(Artist.class)
 ### Pagination
 
 ```java
-ObjectSelect.query(Artist.class)
+ObjectSelect.of(Artist.class)
         .pageSize(50)              // server-side pagination
         .limit(1000)
         .offset(0)
@@ -106,17 +106,17 @@ ObjectSelect.query(Artist.class)
 
 ```java
 // Joint: same query, single SQL
-ObjectSelect.query(Artist.class)
+ObjectSelect.of(Artist.class)
         .prefetch(Artist.PAINTINGS.joint())
         .select(ctx);
 
 // Disjoint: separate query per relationship
-ObjectSelect.query(Artist.class)
+ObjectSelect.of(Artist.class)
         .prefetch(Artist.PAINTINGS.disjoint())
         .select(ctx);
 
 // Disjoint-by-id: separate query keyed by source PKs
-ObjectSelect.query(Artist.class)
+ObjectSelect.of(Artist.class)
         .prefetch(Artist.PAINTINGS.disjointById())
         .select(ctx);
 ```
@@ -126,11 +126,11 @@ Rule of thumb: `joint()` for to-one, `disjoint()` for to-many that fans out mode
 ### Caching
 
 ```java
-ObjectSelect.query(Artist.class)
+ObjectSelect.of(Artist.class)
         .localCache()                    // per-context cache
         .select(ctx);
 
-ObjectSelect.query(Artist.class)
+ObjectSelect.of(Artist.class)
         .sharedCache("artistGroup")      // cross-context, named cache group
         .select(ctx);
 ```
@@ -145,15 +145,15 @@ import org.apache.cayenne.exp.property.PropertyFactory;
 // there is no separate column query class: column(..) and columns(..) retype the ObjectSelect to the row type
 
 // Single column
-List<String> names = ObjectSelect.query(Artist.class).column(Artist.ARTIST_NAME).select(ctx);
+List<String> names = ObjectSelect.of(Artist.class).column(Artist.ARTIST_NAME).select(ctx);
 
 // Multiple columns
-List<Object[]> rows = ObjectSelect.query(Artist.class)
+List<Object[]> rows = ObjectSelect.of(Artist.class)
         .columns(Artist.ARTIST_NAME, Artist.DATE_OF_BIRTH).select(ctx);
 
 // Aggregates: count(), min(..), max(..), avg(..), sum(..) select a single aggregate; list several as columns
-long count = ObjectSelect.query(Artist.class).selectCount(ctx);
-List<Object[]> perArtist = ObjectSelect.query(Artist.class)
+long count = ObjectSelect.of(Artist.class).selectCount(ctx);
+List<Object[]> perArtist = ObjectSelect.of(Artist.class)
         .columns(Artist.ARTIST_NAME, Artist.PAINTINGS.count()).select(ctx);
 ```
 
@@ -161,17 +161,17 @@ List<Object[]> perArtist = ObjectSelect.query(Artist.class)
 
 ```java
 // single id; the argument can be a scalar, a Map of PK column names to values, or an ObjectId
-Artist a = ObjectSelect.query(Artist.class).byId(42).selectOne(ctx);
+Artist a = ObjectSelect.of(Artist.class).byId(42).selectOne(ctx);
 
 // several ids, of any of the above forms
-List<Artist> list = ObjectSelect.query(Artist.class).byIds(1, 2, 3).select(ctx);
+List<Artist> list = ObjectSelect.of(Artist.class).byIds(1, 2, 3).select(ctx);
 
 // compound PK
-CompoundPk o = ObjectSelect.query(CompoundPk.class).byId(Map.of("KEY1", "x", "KEY2", "y")).selectOne(ctx);
+CompoundPk o = ObjectSelect.of(CompoundPk.class).byId(Map.of("KEY1", "x", "KEY2", "y")).selectOne(ctx);
 
 // the same matches as expressions, e.g. to combine with other conditions or to match a to-one target by id
-ObjectSelect.query(Artist.class).where(Artist.SELF.idsIn(1, 2, 3).orExp(Artist.ARTIST_NAME.eq("Dali")));
-ObjectSelect.query(Painting.class).where(Painting.TO_ARTIST.eqId(42));
+ObjectSelect.of(Artist.class).where(Artist.SELF.idsIn(1, 2, 3).orExp(Artist.ARTIST_NAME.eq("Dali")));
+ObjectSelect.of(Painting.class).where(Painting.TO_ARTIST.eqId(42));
 ```
 
 `SelectById` was removed in 6.0 — do not use it.
@@ -218,7 +218,7 @@ import org.apache.cayenne.exp.Expression;
 Expression e = Artist.ARTIST_NAME.eq("Picasso")
         .andExp(Artist.DATE_OF_BIRTH.gt(someDate));
 
-ObjectSelect.query(Artist.class).where(e).select(ctx);
+ObjectSelect.of(Artist.class).where(e).select(ctx);
 ```
 
 This is the canonical pattern — see Cayenne's own test suites for many real-world examples (`Artist.ARTIST_NAME.eq(...)`, `Painting.TO_ARTIST.eq(artist)`, etc.). It's type-checked, refactor-safe, and survives column renames in the model.

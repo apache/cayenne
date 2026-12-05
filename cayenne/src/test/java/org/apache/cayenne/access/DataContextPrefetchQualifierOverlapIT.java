@@ -54,7 +54,7 @@ public class DataContextPrefetchQualifierOverlapIT  {
     public void toManyDisjointOverlappingQualifierWithInnerJoin() throws Exception {
         createTwoArtistsThreePaintingsDataSet();
 
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class)
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class)
                 .and(Artist.PAINTINGS.dot(Painting.PAINTING_TITLE).like("AB%"))
                 .prefetch(Artist.PAINTINGS.disjoint());
 
@@ -69,7 +69,7 @@ public class DataContextPrefetchQualifierOverlapIT  {
     public void toManyJointOverlappingQualifierWithInnerJoin() throws Exception {
         createTwoArtistsThreePaintingsDataSet();
 
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class)
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class)
                 .and(Artist.PAINTINGS.dot(Painting.PAINTING_TITLE).like("AB%"))
                 .prefetch(Artist.PAINTINGS.joint());
 
@@ -84,7 +84,7 @@ public class DataContextPrefetchQualifierOverlapIT  {
     public void toManyJointOverlappingQualifierWithOuterJoin() throws Exception {
         createTwoArtistsThreePaintingsDataSet();
 
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class)
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class)
                 .and(ExpressionFactory.likeExp("paintings+.paintingTitle", "AB%"))
                 .prefetch(Artist.PAINTINGS.joint())
                 .or(Artist.ARTIST_NAME.like("A%"))

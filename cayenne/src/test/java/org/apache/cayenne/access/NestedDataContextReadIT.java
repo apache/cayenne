@@ -152,7 +152,7 @@ public class NestedDataContextReadIT {
         assertEquals(PersistenceState.DELETED, deleted.getPersistenceState());
         assertEquals(PersistenceState.NEW, _new.getPersistenceState());
 
-        List<Artist> objects = ObjectSelect.query(Artist.class).select(child);
+        List<Artist> objects = ObjectSelect.of(Artist.class).select(child);
         assertEquals(4, objects.size(), "All but NEW object must have been included");
 
         for (Artist next : objects) {
@@ -172,7 +172,7 @@ public class NestedDataContextReadIT {
         ObjectContext child = runtime.newContext(context);
 
         @SuppressWarnings("unchecked")
-        IncrementalFaultList<Artist> records = (IncrementalFaultList) ObjectSelect.query(Artist.class)
+        IncrementalFaultList<Artist> records = (IncrementalFaultList) ObjectSelect.of(Artist.class)
                 .orderBy(Artist.ARTIST_NAME.desc())
                 .pageSize(1)
                 .select(child);
@@ -224,7 +224,7 @@ public class NestedDataContextReadIT {
         assertEquals(PersistenceState.NEW, newTarget.getPersistenceState());
 
         // run an ordered query, so we can address specific objects directly by index
-        List<Painting> childSources = ObjectSelect.query(Painting.class)
+        List<Painting> childSources = ObjectSelect.of(Painting.class)
                 .orderBy(Painting.PAINTING_TITLE.asc())
                 .select(child);
         assertEquals(5, childSources.size());
@@ -277,7 +277,7 @@ public class NestedDataContextReadIT {
                 Artist.ARTIST_ID_PK_COLUMN,
                 33001);
 
-        List<Painting> results = ObjectSelect.query(Painting.class)
+        List<Painting> results = ObjectSelect.of(Painting.class)
                 .orderBy(Painting.PAINTING_TITLE.asc())
                 .prefetch(Painting.ARTIST.disjoint())
                 .select(child);
@@ -303,7 +303,7 @@ public class NestedDataContextReadIT {
 
         ObjectContext child = runtime.newContext(context);
 
-        List<Artist> results = ObjectSelect.query(Artist.class)
+        List<Artist> results = ObjectSelect.of(Artist.class)
                 .orderBy(Artist.ARTIST_NAME.asc())
                 .prefetch(Artist.PAINTINGS.disjoint())
                 .select(child);

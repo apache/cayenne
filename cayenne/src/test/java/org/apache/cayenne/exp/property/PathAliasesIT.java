@@ -78,7 +78,7 @@ public class PathAliasesIT {
 
     @Test
     public void beginAlias() {
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .where(Artist.PAINTINGS.alias("p1").dot(Painting.PAINTING_TITLE).eq("painting2"))
                 .and(Artist.PAINTINGS.alias("p2").dot(Painting.PAINTING_TITLE).eq("painting4"))
                 .select(context);
@@ -88,8 +88,7 @@ public class PathAliasesIT {
 
     @Test
     public void theSameAliases() {
-        List<Object[]> results = ObjectSelect.columnQuery(Artist.class,
-                Artist.ARTIST_NAME,
+        List<Object[]> results = ObjectSelect.of(Artist.class).columns(Artist.ARTIST_NAME,
                 Artist.PAINTINGS.alias("p1").dot(Painting.PAINTING_TITLE),
                 Artist.PAINTINGS.alias("p2").dot(Painting.PAINTING_TITLE))
                 .where(Artist.PAINTINGS.alias("p1").dot(Painting.PAINTING_TITLE).eq("painting2"))
@@ -103,7 +102,7 @@ public class PathAliasesIT {
 
     @Test
     public void middleAlias() {
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .where(Artist.PAINTINGS.dot(Painting.GALLERY).dot(Gallery.PAINTINGS).alias("p1").dot(Painting.PAINTING_TITLE).eq("painting2"))
                 .and(Artist.PAINTINGS.dot(Painting.GALLERY).dot(Gallery.PAINTINGS).alias("p2").dot(Painting.PAINTING_TITLE).eq("painting4"))
                 .select(context);
@@ -115,7 +114,7 @@ public class PathAliasesIT {
     public void entityPropertyAliases() {
         Artist artist = context.objectForPK(Artist.class, 1);
 
-        List<Painting> paintings = ObjectSelect.query(Painting.class)
+        List<Painting> paintings = ObjectSelect.of(Painting.class)
                 .where(Painting.ARTIST.alias("p1").eq(artist))
                 .select(context);
         assertEquals(2, paintings.size());
@@ -125,7 +124,7 @@ public class PathAliasesIT {
 
     @Test
     public void aliases() {
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .where(Artist.PAINTINGS.alias("p1").dot(Painting.PAINTING_TITLE).eq("painting2"))
                 .and(Artist.PAINTINGS.alias("p2").dot(Painting.PAINTING_TITLE).eq("painting4"))
                 .select(context);
@@ -139,7 +138,7 @@ public class PathAliasesIT {
         PathExp astPath = new ObjPathExp("paintings.a.galleryName");
         astPath.setPathAliases(Collections.singletonMap("a", "gallery"));
         EqualExp astEqual = new EqualExp(astPath, "tate modern");
-        List<Object[]> artists = ObjectSelect.columnQuery(Artist.class, Artist.ARTIST_NAME, PropertyFactory.createBase(astPath, String.class))
+        List<Object[]> artists = ObjectSelect.of(Artist.class).columns(Artist.ARTIST_NAME, PropertyFactory.createBase(astPath, String.class))
                 .where(astEqual)
                 .orderBy(Artist.ARTIST_NAME.asc())
                 .select(context);
@@ -149,7 +148,7 @@ public class PathAliasesIT {
 
     @Test
     public void aggregationWithAliases() {
-        List<Object[]> artistAndPaintingCount = ObjectSelect.columnQuery(Artist.class, Artist.ARTIST_NAME, Artist.PAINTINGS.count())
+        List<Object[]> artistAndPaintingCount = ObjectSelect.of(Artist.class).columns(Artist.ARTIST_NAME, Artist.PAINTINGS.count())
                 .having(Artist.PAINTINGS.alias("p1").count().lt(5L))
                 .select(context);
         assertEquals(4, artistAndPaintingCount.size());
@@ -158,7 +157,7 @@ public class PathAliasesIT {
 
     @Test
     public void orderWithAlias() {
-        ObjectSelect<Painting> query = ObjectSelect.query(Painting.class)
+        ObjectSelect<Painting> query = ObjectSelect.of(Painting.class)
                 .orderBy(Painting.ARTIST.alias("p1").dot(Artist.ARTIST_NAME).asc())
                 .prefetch(Painting.ARTIST.disjoint());
 
@@ -172,7 +171,7 @@ public class PathAliasesIT {
     public void prefetchWithAliases() {
         assertThrows(CayenneRuntimeException.class, () -> {
 
-            ObjectSelect<Artist> query = ObjectSelect.query(Artist.class);
+            ObjectSelect<Artist> query = ObjectSelect.of(Artist.class);
             query.prefetch(Artist.PAINTINGS.alias("p1").disjoint());
             query.select(context);
     
@@ -184,7 +183,7 @@ public class PathAliasesIT {
     public void theSameAliasesToDifferentProperties() {
         assertThrows(CayenneRuntimeException.class, () -> {
 
-            ObjectSelect<Artist> query = ObjectSelect.query(Artist.class);
+            ObjectSelect<Artist> query = ObjectSelect.of(Artist.class);
             query.where(Artist.PAINTINGS.alias("p1").dot(Painting.PAINTING_TITLE).eq("p1"));
             query.and(Artist.PAINTINGS.dot(Painting.GALLERY).alias("p1").dot(Gallery.GALLERY_NAME).eq("g1"));
             query.select(context);
@@ -196,7 +195,7 @@ public class PathAliasesIT {
     public void expWithAliases() {
         Expression e1 = ExpressionFactory.exp("paintings#p1.paintingTitle = 'painting2'");
         Expression e2 = ExpressionFactory.exp("paintings#p2.paintingTitle = 'painting4'");
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .where(e1)
                 .and(e2)
                 .select(context);
@@ -207,7 +206,7 @@ public class PathAliasesIT {
     @Test
     public void expWithSeveralAliases() {
         Expression e1 = ExpressionFactory.exp("paintings#p1.gallery#g1.galleryName = 'tate modern'");
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .where(e1)
                 .orderBy(Artist.ARTIST_NAME.asc())
                 .select(context);
@@ -219,7 +218,7 @@ public class PathAliasesIT {
     public void middleAliasForExp() {
         Expression e1 = ExpressionFactory.exp("paintings.gallery.paintings#p1.paintingTitle = 'painting2'");
         Expression e2 = ExpressionFactory.exp("paintings.gallery.paintings#p2.paintingTitle = 'painting4'");
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .where(e1)
                 .and(e2)
                 .select(context);
@@ -232,7 +231,7 @@ public class PathAliasesIT {
         Painting painting2 = context.objectForPK(Painting.class, 2);
         Painting painting4 = context.objectForPK(Painting.class, 4);
 
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .where(ExpressionFactory.exp("paintings#p1 = $painting1", painting2))
                 .and(ExpressionFactory.exp("paintings#p2 = $painting2", painting4))
                 .select(context);
@@ -246,7 +245,7 @@ public class PathAliasesIT {
         astPath.setPathAliases(Collections.singletonMap("a", "gallery"));
         EqualExp astEqual = new EqualExp(astPath, "test gallery");
         Expression e1 = ExpressionFactory.exp("paintings.gallery#p1.galleryName");
-        List<Object[]> artists = ObjectSelect.columnQuery(Artist.class, Artist.ARTIST_NAME, PropertyFactory.createBase(e1, String.class))
+        List<Object[]> artists = ObjectSelect.of(Artist.class).columns(Artist.ARTIST_NAME, PropertyFactory.createBase(e1, String.class))
                 .where(astEqual)
                 .select(context);
         assertEquals(1, artists.size());
@@ -260,8 +259,7 @@ public class PathAliasesIT {
         Expression e2 = ExpressionFactory.exp("paintings#p2.paintingTitle");
         Expression e3 = ExpressionFactory.exp("paintings#p1.paintingTitle = 'painting2'");
         Expression e4 = ExpressionFactory.exp("paintings#p2.paintingTitle = 'painting4'");
-        List<Object[]> results = ObjectSelect.columnQuery(Artist.class,
-                Artist.ARTIST_NAME,
+        List<Object[]> results = ObjectSelect.of(Artist.class).columns(Artist.ARTIST_NAME,
                 PropertyFactory.createBase(e1, String.class),
                 PropertyFactory.createBase(e2, String.class))
                 .where(e3)
@@ -276,7 +274,7 @@ public class PathAliasesIT {
     @Test
     public void orderWithAliasForExp() {
         Expression e1 = ExpressionFactory.exp("artist#p1.artistName");
-        ObjectSelect<Painting> query = ObjectSelect.query(Painting.class)
+        ObjectSelect<Painting> query = ObjectSelect.of(Painting.class)
                 .orderBy(PropertyFactory.createBase(e1, String.class).asc())
                 .prefetch(Painting.ARTIST.disjoint());
 
@@ -288,7 +286,7 @@ public class PathAliasesIT {
     @Test
     public void aggregationWithAliasesForExp() {
         Expression e1 = ExpressionFactory.exp("paintings#p1");
-        List<Object[]> artistAndPaintingCount = ObjectSelect.columnQuery(Artist.class, Artist.ARTIST_NAME, Artist.PAINTINGS.count())
+        List<Object[]> artistAndPaintingCount = ObjectSelect.of(Artist.class).columns(Artist.ARTIST_NAME, Artist.PAINTINGS.count())
                 .having(PropertyFactory.createBase(e1, Number.class).count().lt(5L))
                 .select(context);
         assertEquals(4, artistAndPaintingCount.size());
@@ -301,7 +299,7 @@ public class PathAliasesIT {
         assertThrows(CayenneRuntimeException.class, () -> {
 
             Expression e1 = ExpressionFactory.exp("paintings#p1");
-            ObjectSelect<Artist> query = ObjectSelect.query(Artist.class);
+            ObjectSelect<Artist> query = ObjectSelect.of(Artist.class);
             query.prefetch(PropertyFactory.createList("p1", e1, Painting.class).disjoint());
             query.select(context);
     
@@ -314,7 +312,7 @@ public class PathAliasesIT {
         assertThrows(CayenneRuntimeException.class, () -> {
 
             Expression e1 = ExpressionFactory.exp("paintings.paintingTitle#p1 = 'painting2'");
-            ObjectSelect.query(Artist.class)
+            ObjectSelect.of(Artist.class)
                    .where(e1)
                    .select(context);
     

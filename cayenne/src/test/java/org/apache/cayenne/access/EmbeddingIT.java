@@ -91,7 +91,7 @@ public class EmbeddingIT {
     public void select() throws Exception {
         createSelectDataSet();
 
-        List<EmbedEntity1> results = ObjectSelect.query(EmbedEntity1.class).orderBy(EmbedEntity1.NAME.asc()).select(env.context());
+        List<EmbedEntity1> results = ObjectSelect.of(EmbedEntity1.class).orderBy(EmbedEntity1.NAME.asc()).select(env.context());
         assertEquals(2, results.size());
 
         EmbedEntity1 o1 = results.get(0);
@@ -125,7 +125,7 @@ public class EmbeddingIT {
     public void embeddablePropertiesInWhere() throws Exception {
         createSelectDataSet();
 
-        List<EmbedEntity1> result = ObjectSelect.query(EmbedEntity1.class)
+        List<EmbedEntity1> result = ObjectSelect.of(EmbedEntity1.class)
                 .where(EmbedEntity1.EMBEDDED1.dot(Embeddable1.EMBEDDED10).eq("e1"))
                 .orderBy(EmbedEntity1.EMBEDDED1.dot(Embeddable1.EMBEDDED10).asc())
                 .select(env.context());
@@ -155,7 +155,7 @@ public class EmbeddingIT {
 
         env.context().commitChanges();
 
-        DataRow row = ObjectSelect.dataRowQuery(EmbedEntity1.class).selectOne(env.context());
+        DataRow row = ObjectSelect.of(EmbedEntity1.class).fetchDataRows().selectOne(env.context());
         assertNotNull(row);
         assertEquals("E11", row.get("EMBEDDED10"));
         assertEquals("E12", row.get("EMBEDDED20"));
@@ -201,7 +201,7 @@ public class EmbeddingIT {
         o1.setEmbedded2(null);
         env.context().commitChanges();
 
-        DataRow row = ObjectSelect.dataRowQuery(EmbedEntity1.class).selectOne(env.context());
+        DataRow row = ObjectSelect.of(EmbedEntity1.class).fetchDataRows().selectOne(env.context());
         assertNotNull(row);
         assertEquals("E11", row.get("EMBEDDED10"));
         assertNull(row.get("EMBEDDED30"));
@@ -219,7 +219,7 @@ public class EmbeddingIT {
     public void updateEmbeddedProperties() throws Exception {
         createUpdateDataSet();
 
-        List<EmbedEntity1> results = ObjectSelect.query(EmbedEntity1.class).orderBy(EmbedEntity1.NAME.asc()).select(env.context());
+        List<EmbedEntity1> results = ObjectSelect.of(EmbedEntity1.class).orderBy(EmbedEntity1.NAME.asc()).select(env.context());
         EmbedEntity1 o1 = results.get(0);
 
         Embeddable1 e11 = o1.getEmbedded1();
@@ -229,7 +229,7 @@ public class EmbeddingIT {
 
         env.context().commitChanges();
 
-        DataRow row = ObjectSelect.dataRowQuery(EmbedEntity1.class).selectOne(env.context());
+        DataRow row = ObjectSelect.of(EmbedEntity1.class).fetchDataRows().selectOne(env.context());
         assertNotNull(row);
         assertEquals("x1", row.get("EMBEDDED10"));
     }
@@ -238,7 +238,7 @@ public class EmbeddingIT {
     public void updateEmbedded() throws Exception {
         createUpdateDataSet();
 
-        List<EmbedEntity1> results = ObjectSelect.query(EmbedEntity1.class).orderBy(EmbedEntity1.NAME.asc()).select(env.context());
+        List<EmbedEntity1> results = ObjectSelect.of(EmbedEntity1.class).orderBy(EmbedEntity1.NAME.asc()).select(env.context());
         EmbedEntity1 o1 = results.get(0);
 
         Embeddable1 e11 = new Embeddable1();
@@ -250,7 +250,7 @@ public class EmbeddingIT {
 
         env.context().commitChanges();
 
-        DataRow row = ObjectSelect.dataRowQuery(EmbedEntity1.class).selectOne(env.context());
+        DataRow row = ObjectSelect.of(EmbedEntity1.class).fetchDataRows().selectOne(env.context());
         assertNotNull(row);
         assertEquals("x1", row.get("EMBEDDED10"));
     }
@@ -259,7 +259,7 @@ public class EmbeddingIT {
     public void propertyExpression() throws Exception {
         createSelectDataSet();
 
-        List<EmbedEntity1> result = ObjectSelect.query(EmbedEntity1.class)
+        List<EmbedEntity1> result = ObjectSelect.of(EmbedEntity1.class)
                 .where(EmbedEntity1.EMBEDDED1.dot(Embeddable1.EMBEDDED10).eq("e1"))
                 .orderBy(EmbedEntity1.EMBEDDED2.dot(Embeddable1.EMBEDDED20).desc())
                 .select(env.context());
@@ -271,7 +271,7 @@ public class EmbeddingIT {
     public void relatedEmbedded() throws Exception {
         createSelectDataSet2();
 
-        List<EmbedEntity2> result = ObjectSelect.query(EmbedEntity2.class)
+        List<EmbedEntity2> result = ObjectSelect.of(EmbedEntity2.class)
                 .where(EmbedEntity2.ENTITY1.dot(EmbedEntity1.EMBEDDED1).dot(Embeddable1.EMBEDDED10).eq("e1"))
                 .orderBy(EmbedEntity2.ENTITY1.dot(EmbedEntity1.EMBEDDED2).dot(Embeddable1.EMBEDDED20).desc())
                 .select(env.context());
@@ -283,7 +283,7 @@ public class EmbeddingIT {
     public void prefetchWithEmbedded() throws Exception {
         createSelectDataSet2();
 
-        List<EmbedEntity2> result = ObjectSelect.query(EmbedEntity2.class)
+        List<EmbedEntity2> result = ObjectSelect.of(EmbedEntity2.class)
                 .prefetch(EmbedEntity2.ENTITY1.joint())
                 .select(env.context());
 
@@ -296,7 +296,7 @@ public class EmbeddingIT {
     public void inMemoryFilteringByEmbeddable() throws Exception {
         createSelectDataSet();
 
-        List<EmbedEntity1> result = ObjectSelect.query(EmbedEntity1.class).select(env.context());
+        List<EmbedEntity1> result = ObjectSelect.of(EmbedEntity1.class).select(env.context());
         assertEquals(2, result.size());
 
         List<EmbedEntity1> filtered = EmbedEntity1.EMBEDDED1.dot(Embeddable1.EMBEDDED10).eq("e1").filterObjects(result);
@@ -308,7 +308,7 @@ public class EmbeddingIT {
     public void columnSelect() throws Exception {
         createSelectDataSet2();
 
-        List<Embeddable1> result = ObjectSelect.columnQuery(EmbedEntity1.class, EmbedEntity1.EMBEDDED2)
+        List<Embeddable1> result = ObjectSelect.of(EmbedEntity1.class).column(EmbedEntity1.EMBEDDED2)
                 .orderBy(EmbedEntity1.EMBEDDED2.dot(Embeddable1.EMBEDDED10).asc())
                 .select(env.context());
         assertEquals(2, result.size());
@@ -325,7 +325,7 @@ public class EmbeddingIT {
     public void columnSelectMultiple() throws Exception {
         createSelectDataSet2();
 
-        List<Object[]> result = ObjectSelect.columnQuery(EmbedEntity1.class, EmbedEntity1.EMBEDDED1, EmbedEntity1.EMBEDDED2)
+        List<Object[]> result = ObjectSelect.of(EmbedEntity1.class).columns(EmbedEntity1.EMBEDDED1, EmbedEntity1.EMBEDDED2)
                 .orderBy(EmbedEntity1.EMBEDDED2.dot(Embeddable1.EMBEDDED10).asc())
                 .select(env.context());
         assertEquals(2, result.size());
@@ -339,7 +339,7 @@ public class EmbeddingIT {
     public void columnSelectMixed() throws Exception {
         createSelectDataSet2();
 
-        List<Object[]> result = ObjectSelect.columnQuery(EmbedEntity1.class, EmbedEntity1.EMBEDDED1.dot(Embeddable1.EMBEDDED10), EmbedEntity1.EMBEDDED2)
+        List<Object[]> result = ObjectSelect.of(EmbedEntity1.class).columns(EmbedEntity1.EMBEDDED1.dot(Embeddable1.EMBEDDED10), EmbedEntity1.EMBEDDED2)
                 .orderBy(EmbedEntity1.EMBEDDED2.dot(Embeddable1.EMBEDDED10).asc())
                 .select(env.context());
         assertEquals(2, result.size());
@@ -357,7 +357,7 @@ public class EmbeddingIT {
         embeddable1.setEmbedded10("e1");
         embeddable1.setEmbedded20("e2");
 
-        List<EmbedEntity1> result = ObjectSelect.query(EmbedEntity1.class)
+        List<EmbedEntity1> result = ObjectSelect.of(EmbedEntity1.class)
                 .where(EmbedEntity1.EMBEDDED1.eq(embeddable1))
                 .select(env.context());
         assertEquals(1, result.size());
@@ -367,7 +367,7 @@ public class EmbeddingIT {
     public void selectWithInheritance() throws Exception {
         createSelectDataSetInheritance();
 
-        List<EmbedRoot> roots = ObjectSelect.query(EmbedRoot.class)
+        List<EmbedRoot> roots = ObjectSelect.of(EmbedRoot.class)
                 .orderBy(EmbedRoot.NAME.asc())
                 .select(env.context());
 
@@ -412,7 +412,7 @@ public class EmbeddingIT {
     public void columnSelectIteratorAllRows() throws Exception {
         createSelectDataSet2();
 
-        try (ResultIterator<Embeddable1> it = ObjectSelect.columnQuery(EmbedEntity1.class, EmbedEntity1.EMBEDDED2)
+        try (ResultIterator<Embeddable1> it = ObjectSelect.of(EmbedEntity1.class).column(EmbedEntity1.EMBEDDED2)
                 .orderBy(EmbedEntity1.EMBEDDED2.dot(Embeddable1.EMBEDDED10).asc())
                 .iterator(env.context())) {
 
@@ -426,7 +426,7 @@ public class EmbeddingIT {
     @Test
     public void queryWithBatchIterator() throws Exception {
         createSelectDataSet2();
-        try (ResultBatchIterator<EmbedEntity1> iterator = ObjectSelect.query(EmbedEntity1.class)
+        try (ResultBatchIterator<EmbedEntity1> iterator = ObjectSelect.of(EmbedEntity1.class)
                 .batchIterator(env.context(), 2)) {
             assertNotNull(iterator.next().get(0).getEmbedded2());
         }

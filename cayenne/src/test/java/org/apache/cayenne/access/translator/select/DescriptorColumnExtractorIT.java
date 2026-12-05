@@ -53,7 +53,7 @@ public class DescriptorColumnExtractorIT {
         CompiledEntity entity = mapping.entity("CompoundPaintingLongNames");
 
         SelectTranslatorContext translatorContext = new SelectTranslatorContext(
-                ObjectSelect.query(CompoundPaintingLongNames.class)
+                ObjectSelect.of(CompoundPaintingLongNames.class)
                         .column(CompoundPaintingLongNames.SELF).resolve(mapping),
                 TestAdapters.jdbc(),
                 mapping,

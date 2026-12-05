@@ -102,7 +102,7 @@ public class DataContextDisjointByIdPrefetchIT {
     public void oneToMany() throws Exception {
         createArtistWithTwoPaintingsDataSet();
 
-        List<Artist> result = ObjectSelect.query(Artist.class)
+        List<Artist> result = ObjectSelect.of(Artist.class)
                 .prefetch(Artist.PAINTINGS.disjointById())
                 .select(context);
 
@@ -163,7 +163,7 @@ public class DataContextDisjointByIdPrefetchIT {
     public void manyToOne() throws Exception {
         createArtistWithTwoPaintingsDataSet();
 
-        final List<Painting> result = ObjectSelect.query(Painting.class)
+        final List<Painting> result = ObjectSelect.of(Painting.class)
                 .prefetch(Painting.ARTIST.disjointById())
                 .select(context);
 
@@ -209,7 +209,7 @@ public class DataContextDisjointByIdPrefetchIT {
         // There will be only 2 bags in a result. The first bag has 5 boxes and
         // the second has 2. So we are expecting exactly 9 snapshots in the data
         // row store after performing the query.
-        final List<Artist> bags = ObjectSelect.query(Artist.class)
+        final List<Artist> bags = ObjectSelect.of(Artist.class)
                 .prefetch(Artist.PAINTINGS.disjointById())
                 .orderBy("db:" + Artist.ARTIST_ID_PK_COLUMN, SortOrder.ASCENDING)
                 .limit(2)
@@ -235,7 +235,7 @@ public class DataContextDisjointByIdPrefetchIT {
     public void oneToOneRelationship() throws Exception {
         createTwoPaintingsWithInfosDataSet();
 
-        List<Painting> result = ObjectSelect.query(Painting.class)
+        List<Painting> result = ObjectSelect.of(Painting.class)
                 .prefetch(Painting.PAINTING_INFO.disjointById())
                 .select(context);
         env.runWithQueriesBlocked(() -> {

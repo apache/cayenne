@@ -61,7 +61,7 @@ public class ObjectSelect_PrimitiveColumnsIT {
 
     @Test
     public void selectIntegerColumn() {
-        int intColumn2 = ObjectSelect.query(PrimitivesTestEntity.class)
+        int intColumn2 = ObjectSelect.of(PrimitivesTestEntity.class)
                 .column(PrimitivesTestEntity.INT_COLUMN)
                 .orderBy(PrimitivesTestEntity.INT_COLUMN.asc())
                 .selectFirst(context);
@@ -70,7 +70,7 @@ public class ObjectSelect_PrimitiveColumnsIT {
 
     @Test
     public void selectIntegerList() {
-        List<Integer> intColumns = ObjectSelect.query(PrimitivesTestEntity.class)
+        List<Integer> intColumns = ObjectSelect.of(PrimitivesTestEntity.class)
                 .column(PrimitivesTestEntity.INT_COLUMN)
                 .orderBy(PrimitivesTestEntity.INT_COLUMN.asc())
                 .select(context);
@@ -83,7 +83,7 @@ public class ObjectSelect_PrimitiveColumnsIT {
         NumericProperty<Integer> property = PropertyFactory.createNumeric("intColumn",
                 ExpressionFactory.exp("(obj:intColumn + obj:intColumn)"), Integer.class);
 
-        int intColumn2 = ObjectSelect.query(PrimitivesTestEntity.class)
+        int intColumn2 = ObjectSelect.of(PrimitivesTestEntity.class)
                 .column(property)
                 .orderBy(PrimitivesTestEntity.INT_COLUMN.asc())
                 .selectFirst(context);
@@ -92,7 +92,7 @@ public class ObjectSelect_PrimitiveColumnsIT {
 
     @Test
     public void selectBooleanColumn() {
-        boolean boolColumn = ObjectSelect.query(PrimitivesTestEntity.class)
+        boolean boolColumn = ObjectSelect.of(PrimitivesTestEntity.class)
                 .column(PrimitivesTestEntity.BOOLEAN_COLUMN)
                 .orderBy(PrimitivesTestEntity.INT_COLUMN.asc())
                 .selectFirst(context);
@@ -101,7 +101,7 @@ public class ObjectSelect_PrimitiveColumnsIT {
 
     @Test
     public void selectBooleanList() {
-        List<Boolean> intColumns = ObjectSelect.query(PrimitivesTestEntity.class)
+        List<Boolean> intColumns = ObjectSelect.of(PrimitivesTestEntity.class)
                 .column(PrimitivesTestEntity.BOOLEAN_COLUMN)
                 .orderBy(PrimitivesTestEntity.INT_COLUMN.asc())
                 .select(context);
@@ -118,7 +118,7 @@ public class ObjectSelect_PrimitiveColumnsIT {
         BaseProperty<Boolean> property = PropertyFactory.createBase("boolColumn",
                 ExpressionFactory.exp("(obj:intColumn < 10)"), Boolean.class);
 
-        boolean boolColumn = ObjectSelect.query(PrimitivesTestEntity.class)
+        boolean boolColumn = ObjectSelect.of(PrimitivesTestEntity.class)
                 .column(property)
                 .orderBy(PrimitivesTestEntity.INT_COLUMN.asc())
                 .selectFirst(context);
@@ -127,7 +127,7 @@ public class ObjectSelect_PrimitiveColumnsIT {
 
     @Test
     public void selectColumnsList() {
-        List<Object[]> columns = ObjectSelect.query(PrimitivesTestEntity.class)
+        List<Object[]> columns = ObjectSelect.of(PrimitivesTestEntity.class)
                 .columns(PrimitivesTestEntity.INT_COLUMN, PrimitivesTestEntity.BOOLEAN_COLUMN)
                 .orderBy(PrimitivesTestEntity.INT_COLUMN.asc())
                 .select(context);
@@ -149,7 +149,7 @@ public class ObjectSelect_PrimitiveColumnsIT {
         BaseProperty<Boolean> boolProperty = PropertyFactory.createBase("boolColumn",
                 ExpressionFactory.exp("(obj:intColumn = 10)"), Boolean.class);
 
-        List<Object[]> columns = ObjectSelect.query(PrimitivesTestEntity.class)
+        List<Object[]> columns = ObjectSelect.of(PrimitivesTestEntity.class)
                 .columns(intProperty, boolProperty)
                 .orderBy(PrimitivesTestEntity.INT_COLUMN.asc())
                 .select(context);
@@ -161,7 +161,7 @@ public class ObjectSelect_PrimitiveColumnsIT {
 
     @Test
     public void sum() {
-        int sum = ObjectSelect.query(PrimitivesTestEntity.class)
+        int sum = ObjectSelect.of(PrimitivesTestEntity.class)
                 .sum(PrimitivesTestEntity.INT_COLUMN)
                 .selectOne(context);
         assertEquals(2100, sum);
@@ -169,7 +169,7 @@ public class ObjectSelect_PrimitiveColumnsIT {
 
     @Test
     public void avg() {
-        int avg = ObjectSelect.query(PrimitivesTestEntity.class)
+        int avg = ObjectSelect.of(PrimitivesTestEntity.class)
                 .avg(PrimitivesTestEntity.INT_COLUMN)
                 .selectOne(context);
         assertEquals(105.0, avg, 0.00001);
@@ -180,7 +180,8 @@ public class ObjectSelect_PrimitiveColumnsIT {
         tPrimitives.insert(21, true, 210);
 
         List<Object[]> res = ObjectSelect
-                .columnQuery(PrimitivesTestEntity.class, PrimitivesTestEntity.BOOLEAN_COLUMN, PrimitivesTestEntity.INT_COLUMN.count())
+                .of(PrimitivesTestEntity.class)
+                .columns(PrimitivesTestEntity.BOOLEAN_COLUMN, PrimitivesTestEntity.INT_COLUMN.count())
                 .orderBy(PrimitivesTestEntity.INT_COLUMN.count().asc())
                 .select(context);
         assertEquals(2, res.size());

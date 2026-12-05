@@ -153,7 +153,7 @@ public class Runtime_AES128_GZIP_IT extends Runtime_AES128_Base {
 
         context.commitChanges();
 
-        ObjectSelect<Table2> select = ObjectSelect.query(Table2.class)
+        ObjectSelect<Table2> select = ObjectSelect.of(Table2.class)
                 .orderBy(Table2.PLAIN_BYTES.asc());
 
         List<Table2> result = runtime.newContext().select(select);
@@ -179,7 +179,7 @@ public class Runtime_AES128_GZIP_IT extends Runtime_AES128_Base {
         t1.setCryptoString(str);
         context.commitChanges();
 
-        ObjectSelect<Table8> select = ObjectSelect.query(Table8.class);
+        ObjectSelect<Table8> select = ObjectSelect.of(Table8.class);
         List<Table8> result = context.select(select);
         assertEquals(str, result.get(0).getCryptoString());
         
@@ -212,7 +212,7 @@ public class Runtime_AES128_GZIP_IT extends Runtime_AES128_Base {
 
         context.commitChanges();
 
-        List<byte[]> result = ObjectSelect.query(Table2.class)
+        List<byte[]> result = ObjectSelect.of(Table2.class)
                 .column(Table2.CRYPTO_BYTES)
                 .orderBy(Table2.PLAIN_BYTES.asc())
                 .select(runtime.newContext());
@@ -245,7 +245,7 @@ public class Runtime_AES128_GZIP_IT extends Runtime_AES128_Base {
 
         context.commitChanges();
 
-        List<Object[]> result = ObjectSelect.query(Table2.class)
+        List<Object[]> result = ObjectSelect.of(Table2.class)
                 .columns(Table2.CRYPTO_BYTES, Table2.PLAIN_BYTES)
                 .orderBy(Table2.PLAIN_BYTES.asc())
                 .select(runtime.newContext());

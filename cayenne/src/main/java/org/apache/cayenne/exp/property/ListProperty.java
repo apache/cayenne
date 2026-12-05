@@ -31,7 +31,7 @@ import org.apache.cayenne.exp.path.CayennePathSegment;
 /**
  * Property that represents to-many relationship mapped on {@link List}.
  * <pre>{@code
- * ObjectSelect.query(Artist.class)
+ * ObjectSelect.of(Artist.class)
  *      .where(Artist.PAINTING_ARRAY.contains(painting));
  * }</pre>
  *

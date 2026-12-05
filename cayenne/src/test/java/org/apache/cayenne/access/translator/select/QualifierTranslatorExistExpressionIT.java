@@ -44,7 +44,7 @@ public class QualifierTranslatorExistExpressionIT {
                 .exp("paintings")
                 .exists();
 
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class).where(exp);
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class).where(exp);
 
         SelectTranslatorContext context
                 = new SelectTranslatorContext(query.resolve(env.mapping()), env.runtime().getDataDomain().getDefaultNode().getAdapter(), env.mapping(), null);
@@ -63,7 +63,7 @@ public class QualifierTranslatorExistExpressionIT {
     public void existsSimplePathParsed() {
         Expression exp = ExpressionFactory
                 .exp("exists paintings");
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class).where(exp);
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class).where(exp);
 
         SelectTranslatorContext context
                 = new SelectTranslatorContext(query.resolve(env.mapping()), env.runtime().getDataDomain().getDefaultNode().getAdapter(), env.mapping(), null);
@@ -84,7 +84,7 @@ public class QualifierTranslatorExistExpressionIT {
                 .exp("artistName")
                 .exists();
 
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class).where(exp);
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class).where(exp);
 
         SelectTranslatorContext context
                 = new SelectTranslatorContext(query.resolve(env.mapping()), env.runtime().getDataDomain().getDefaultNode().getAdapter(), env.mapping(), null);
@@ -102,7 +102,7 @@ public class QualifierTranslatorExistExpressionIT {
                 .exp("paintings.paintingTitle")
                 .exists();
 
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class).where(exp);
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class).where(exp);
 
         SelectTranslatorContext context
                 = new SelectTranslatorContext(query.resolve(env.mapping()), env.runtime().getDataDomain().getDefaultNode().getAdapter(), env.mapping(), null);
@@ -123,7 +123,7 @@ public class QualifierTranslatorExistExpressionIT {
                 .exp("paintings.gallery")
                 .exists();
 
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class).where(exp);
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class).where(exp);
 
         SelectTranslatorContext context
                 = new SelectTranslatorContext(query.resolve(env.mapping()), env.runtime().getDataDomain().getDefaultNode().getAdapter(), env.mapping(), null);
@@ -144,7 +144,7 @@ public class QualifierTranslatorExistExpressionIT {
                 .exp("groups.childGroups")
                 .exists();
 
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class).where(exp);
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class).where(exp);
 
         SelectTranslatorContext context
                 = new SelectTranslatorContext(query.resolve(env.mapping()), env.runtime().getDataDomain().getDefaultNode().getAdapter(), env.mapping(), null);
@@ -167,7 +167,7 @@ public class QualifierTranslatorExistExpressionIT {
                 .exp("paintings.paintingTitle = 'test'")
                 .exists();
 
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class).where(exp);
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class).where(exp);
 
         SelectTranslatorContext context
                 = new SelectTranslatorContext(query.resolve(env.mapping()), env.runtime().getDataDomain().getDefaultNode().getAdapter(), env.mapping(), null);
@@ -189,7 +189,7 @@ public class QualifierTranslatorExistExpressionIT {
                         "or paintings.paintingTitle = 'test2'")
                 .exists();
 
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class).where(exp);
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class).where(exp);
 
         SelectTranslatorContext context
                 = new SelectTranslatorContext(query.resolve(env.mapping()), env.runtime().getDataDomain().getDefaultNode().getAdapter(), env.mapping(), null);
@@ -211,7 +211,7 @@ public class QualifierTranslatorExistExpressionIT {
                 .exp("exists (paintings.paintingTitle = 'test' " +
                         "or paintings.paintingTitle = 'test2')");
 
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class).where(exp);
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class).where(exp);
 
         SelectTranslatorContext context
                 = new SelectTranslatorContext(query.resolve(env.mapping()), env.runtime().getDataDomain().getDefaultNode().getAdapter(), env.mapping(), null);
@@ -234,7 +234,7 @@ public class QualifierTranslatorExistExpressionIT {
                         "or paintings.paintingTitle = 'test2') and groups.name = 'test'")
                 .exists();
 
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class).where(exp);
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class).where(exp);
 
         SelectTranslatorContext context
                 = new SelectTranslatorContext(query.resolve(env.mapping()), env.runtime().getDataDomain().getDefaultNode().getAdapter(), env.mapping(), null);
@@ -261,7 +261,7 @@ public class QualifierTranslatorExistExpressionIT {
                         "and (groups.name = 'test' or paintings.paintingTitle = 'test2')")
                 .exists();
 
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class).where(exp);
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class).where(exp);
 
         SelectTranslatorContext context
                 = new SelectTranslatorContext(query.resolve(env.mapping()), env.runtime().getDataDomain().getDefaultNode().getAdapter(), env.mapping(), null);
@@ -294,7 +294,7 @@ public class QualifierTranslatorExistExpressionIT {
                 .exp("(length(paintings.paintingTitle) in (1, 2, 3)) " +
                     "or (length(groups.name) < 10)")
                 .exists();
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class).where(exp);
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class).where(exp);
 
         SelectTranslatorContext context
                 = new SelectTranslatorContext(query.resolve(env.mapping()), env.runtime().getDataDomain().getDefaultNode().getAdapter(), env.mapping(), null);

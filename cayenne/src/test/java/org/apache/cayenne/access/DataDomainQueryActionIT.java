@@ -60,7 +60,7 @@ public class DataDomainQueryActionIT {
         Painting p = env.context().newObject(Painting.class);
         p.setPaintingTitle("sample");
 
-        ObjectSelect<Painting> query = ObjectSelect.query(Painting.class)
+        ObjectSelect<Painting> query = ObjectSelect.of(Painting.class)
                 .prefetch(Painting.GALLERY.disjoint())
                 .prefetch(Painting.ARTIST.disjoint())
                 .orderBy(Painting.PAINTING_TITLE.asc())

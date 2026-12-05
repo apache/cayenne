@@ -84,7 +84,7 @@ public class DataContextProcedureQueryIT  {
         }
 
         // check that price have doubled
-        ObjectSelect<Artist> select = ObjectSelect.query(Artist.class)
+        ObjectSelect<Artist> select = ObjectSelect.of(Artist.class)
                 .prefetch("paintings", PrefetchTreeNode.UNDEFINED_SEMANTICS);
 
         List<Artist> artists = select.select(env.context());
@@ -120,7 +120,7 @@ public class DataContextProcedureQueryIT  {
         }
 
         // check that price have doubled
-        ObjectSelect<Artist> select = ObjectSelect.query(Artist.class)
+        ObjectSelect<Artist> select = ObjectSelect.of(Artist.class)
                 .prefetch("paintings", PrefetchTreeNode.UNDEFINED_SEMANTICS);
 
         List<Artist> artists = select.select(env.context());

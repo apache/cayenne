@@ -53,7 +53,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 public class ObjectContextTest extends BaseTest {
 
     private long count() {
-        return ObjectSelect.query(Artist.class).selectCount(runtime.newContext());
+        return ObjectSelect.of(Artist.class).selectCount(runtime.newContext());
     }
 
     @Test
@@ -70,7 +70,7 @@ public class ObjectContextTest extends BaseTest {
         createArtistsDataSet();
 
         // tag::select[]
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .select(context);
         // end::select[]
 
@@ -264,7 +264,7 @@ public class ObjectContextTest extends BaseTest {
         assertEquals("GenericEntity", entityName);
 
         // tag::genericSelect[]
-        ObjectSelect<Persistent> query = ObjectSelect.query(Persistent.class, "GenericEntity");
+        ObjectSelect<Persistent> query = ObjectSelect.of(Persistent.class).entityName("GenericEntity");
         // end::genericSelect[]
 
         assertSame(generic, query.selectOne(context));

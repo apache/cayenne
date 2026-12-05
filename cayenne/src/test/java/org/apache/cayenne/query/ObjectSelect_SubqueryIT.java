@@ -67,8 +67,8 @@ public class ObjectSelect_SubqueryIT {
 
     @Test
     public void selectQuery_simpleExists() {
-        long count = ObjectSelect.query(Artist.class)
-                .where(ExpressionFactory.exists(ObjectSelect.query(Painting.class)
+        long count = ObjectSelect.of(Artist.class)
+                .where(ExpressionFactory.exists(ObjectSelect.of(Painting.class)
                         .where(Painting.PAINTING_TITLE.like("painting%"))))
                 .selectCount(context);
         assertEquals(20L, count);
@@ -76,7 +76,7 @@ public class ObjectSelect_SubqueryIT {
 
     @Test
     public void selectQuery_existsExpressionSimple() {
-        long count = ObjectSelect.query(Artist.class)
+        long count = ObjectSelect.of(Artist.class)
                 .where(Artist.PAINTINGS.exists())
                 .selectCount(context);
         assertEquals(5L, count);
@@ -84,7 +84,7 @@ public class ObjectSelect_SubqueryIT {
 
     @Test
     public void selectQuery_existsExpression() {
-        long count = ObjectSelect.query(Artist.class)
+        long count = ObjectSelect.of(Artist.class)
                 .where(Artist.PAINTINGS.dot(Painting.PAINTING_TITLE).like("painting%").exists())
                 .selectCount(context);
         assertEquals(5L, count);
@@ -92,7 +92,7 @@ public class ObjectSelect_SubqueryIT {
 
     @Test
     public void selectQuery_simpleNotExistsExpression() {
-        long count = ObjectSelect.query(Artist.class)
+        long count = ObjectSelect.of(Artist.class)
                 .where(Artist.PAINTINGS.notExists())
                 .selectCount(context);
         assertEquals(15L, count);
@@ -104,8 +104,8 @@ public class ObjectSelect_SubqueryIT {
                 .andExp(Painting.PAINTING_TITLE.like("painting%"))
                 .andExp(Artist.ARTIST_NAME.enclosing().like("art%"));
 
-        ObjectSelect<String> subQuery = ObjectSelect.columnQuery(Painting.class, Painting.PAINTING_TITLE).where(exp);
-        long count = ObjectSelect.query(Artist.class)
+        ObjectSelect<String> subQuery = ObjectSelect.of(Painting.class).column(Painting.PAINTING_TITLE).where(exp);
+        long count = ObjectSelect.of(Artist.class)
                 .where(ExpressionFactory.exists(subQuery))
                 .selectCount(context);
         assertEquals(5L, count);
@@ -113,9 +113,9 @@ public class ObjectSelect_SubqueryIT {
 
     @Test
     public void selectQuery_notExistsWithExpressionFromParentQuery() {
-        ObjectSelect<Painting> subQuery = ObjectSelect.query(Painting.class)
+        ObjectSelect<Painting> subQuery = ObjectSelect.of(Painting.class)
                 .where(Painting.ARTIST.eq(Artist.ARTIST_ID_PK_PROPERTY.enclosing()));
-        long count = ObjectSelect.query(Artist.class)
+        long count = ObjectSelect.of(Artist.class)
                 .where(ExpressionFactory.notExists(subQuery))
                 .selectCount(context);
         assertEquals(15L, count);
@@ -124,9 +124,9 @@ public class ObjectSelect_SubqueryIT {
     @Test
     public void selectQuery_twoLevelExists() {
         Expression exp = Painting.PAINTING_TITLE.like("painting%")
-                .andExp(ExpressionFactory.exists(ObjectSelect.query(Gallery.class)));
-        long count = ObjectSelect.query(Artist.class)
-                .where(ExpressionFactory.exists(ObjectSelect.query(Painting.class).where(exp)))
+                .andExp(ExpressionFactory.exists(ObjectSelect.of(Gallery.class)));
+        long count = ObjectSelect.of(Artist.class)
+                .where(ExpressionFactory.exists(ObjectSelect.of(Painting.class).where(exp)))
                 .selectCount(context);
         assertEquals(20L, count);
     }
@@ -137,27 +137,27 @@ public class ObjectSelect_SubqueryIT {
                 .andExp(Painting.GALLERY.enclosing().eq(Gallery.SELF));
 
         Expression exp = Painting.PAINTING_TITLE.like("painting%")
-                .andExp(ExpressionFactory.exists(ObjectSelect.query(Gallery.class).where(deepNestedExp)))
+                .andExp(ExpressionFactory.exists(ObjectSelect.of(Gallery.class).where(deepNestedExp)))
                 .andExp(Painting.ARTIST.eq(Artist.SELF.enclosing()));
 
-        long count = ObjectSelect.query(Artist.class)
-                .where(ExpressionFactory.exists(ObjectSelect.query(Painting.class).where(exp)))
+        long count = ObjectSelect.of(Artist.class)
+                .where(ExpressionFactory.exists(ObjectSelect.of(Painting.class).where(exp)))
                 .selectCount(context);
         assertEquals(5L, count);
     }
 
     @Test
     public void objectSelect_twoLevelExistsWithExpressionFromParentQuery() {
-        ObjectSelect<Gallery> deepSubquery = ObjectSelect.query(Gallery.class)
+        ObjectSelect<Gallery> deepSubquery = ObjectSelect.of(Gallery.class)
                 .where(Artist.ARTIST_NAME.enclosing().enclosing().like("art%"))
                 .and(Painting.GALLERY.enclosing().eq(Gallery.SELF));
 
-        ObjectSelect<Painting> subquery = ObjectSelect.query(Painting.class)
+        ObjectSelect<Painting> subquery = ObjectSelect.of(Painting.class)
                 .where(Painting.PAINTING_TITLE.like("painting%"))
                 .and(Painting.ARTIST.eq(Artist.SELF.enclosing()))
                 .and(ExpressionFactory.exists(deepSubquery));
 
-        long count = ObjectSelect.query(Artist.class)
+        long count = ObjectSelect.of(Artist.class)
                 .where(ExpressionFactory.exists(subquery))
                 .selectCount(context);
 
@@ -167,10 +167,10 @@ public class ObjectSelect_SubqueryIT {
     @Test
     public void columnSelect_simpleInSubquery() {
 
-        ObjectSelect<String> subquery = ObjectSelect.columnQuery(Artist.class, Artist.ARTIST_NAME)
+        ObjectSelect<String> subquery = ObjectSelect.of(Artist.class).column(Artist.ARTIST_NAME)
                 .where(Artist.DATE_OF_BIRTH.lt(new Date()));
 
-        long count = ObjectSelect.query(Painting.class)
+        long count = ObjectSelect.of(Painting.class)
                 .where(Painting.ARTIST.dot(Artist.ARTIST_NAME).in(subquery))
                 .selectCount(context);
 
@@ -180,10 +180,10 @@ public class ObjectSelect_SubqueryIT {
     @Test
     public void columnSelect_simpleNotInSubquery() {
 
-        ObjectSelect<String> subquery = ObjectSelect.columnQuery(Artist.class, Artist.ARTIST_NAME)
+        ObjectSelect<String> subquery = ObjectSelect.of(Artist.class).column(Artist.ARTIST_NAME)
                 .where(Artist.DATE_OF_BIRTH.lt(new Date()));
 
-        long count = ObjectSelect.query(Painting.class)
+        long count = ObjectSelect.of(Painting.class)
                 .where(Painting.ARTIST.dot(Artist.ARTIST_NAME).nin(subquery))
                 .selectCount(context);
 
@@ -192,9 +192,9 @@ public class ObjectSelect_SubqueryIT {
 
     @Test
     public void multiColumnSubqueryRejected_all() {
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class).where(ExpressionFactory.lessExp(
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class).where(ExpressionFactory.lessExp(
                 Artist.DATE_OF_BIRTH.getExpression(),
-                ExpressionFactory.all(ObjectSelect.query(Artist.class).columns(Artist.DATE_OF_BIRTH, Artist.ARTIST_NAME))));
+                ExpressionFactory.all(ObjectSelect.of(Artist.class).columns(Artist.DATE_OF_BIRTH, Artist.ARTIST_NAME))));
 
         CayenneRuntimeException e = assertThrows(CayenneRuntimeException.class, () -> query.select(context));
         assertTrue(e.getUnlabeledMessage().startsWith("A subquery of ALL must select a single column"),
@@ -203,9 +203,9 @@ public class ObjectSelect_SubqueryIT {
 
     @Test
     public void multiColumnSubqueryRejected_in() {
-        ObjectSelect<Painting> query = ObjectSelect.query(Painting.class).where(ExpressionFactory.inExp(
+        ObjectSelect<Painting> query = ObjectSelect.of(Painting.class).where(ExpressionFactory.inExp(
                 Painting.ARTIST.dot(Artist.ARTIST_NAME).getExpression(),
-                ObjectSelect.query(Artist.class).columns(Artist.ARTIST_NAME, Artist.DATE_OF_BIRTH)));
+                ObjectSelect.of(Artist.class).columns(Artist.ARTIST_NAME, Artist.DATE_OF_BIRTH)));
 
         CayenneRuntimeException e = assertThrows(CayenneRuntimeException.class, () -> query.select(context));
         assertTrue(e.getUnlabeledMessage().startsWith("A subquery of IN must select a single column"),
@@ -215,16 +215,16 @@ public class ObjectSelect_SubqueryIT {
     @Test
     public void rootObjectsSubquery_in() {
         // a subquery of the root objects stands for their ids
-        long count = ObjectSelect.query(Painting.class)
-                .where(Painting.ARTIST.in(ObjectSelect.query(Artist.class).where(Artist.ARTIST_NAME.in("artist1", "artist2"))))
+        long count = ObjectSelect.of(Painting.class)
+                .where(Painting.ARTIST.in(ObjectSelect.of(Artist.class).where(Artist.ARTIST_NAME.in("artist1", "artist2"))))
                 .selectCount(context);
         assertEquals(8L, count);
     }
 
     @Test
     public void rootObjectsSubquery_nin() {
-        long count = ObjectSelect.query(Painting.class)
-                .where(Painting.ARTIST.nin(ObjectSelect.query(Artist.class).where(Artist.ARTIST_NAME.in("artist1", "artist2"))))
+        long count = ObjectSelect.of(Painting.class)
+                .where(Painting.ARTIST.nin(ObjectSelect.of(Artist.class).where(Artist.ARTIST_NAME.in("artist1", "artist2"))))
                 .selectCount(context);
         assertEquals(12L, count);
     }
@@ -239,9 +239,9 @@ public class ObjectSelect_SubqueryIT {
 
     @Test
     public void rootObjectsSubqueryRejected_compoundPk() {
-        ObjectSelect<Painting> query = ObjectSelect.query(Painting.class).where(ExpressionFactory.inExp(
+        ObjectSelect<Painting> query = ObjectSelect.of(Painting.class).where(ExpressionFactory.inExp(
                 Painting.ARTIST.getExpression(),
-                ObjectSelect.dbQuery("ARTIST_EXHIBIT")));
+                ObjectSelect.of().entityName("db:ARTIST_EXHIBIT")));
 
         CayenneRuntimeException e = assertThrows(CayenneRuntimeException.class, () -> query.select(context));
         assertTrue(e.getUnlabeledMessage().contains("the PK of ARTIST_EXHIBIT has 2 columns"), e.getUnlabeledMessage());
@@ -259,8 +259,8 @@ public class ObjectSelect_SubqueryIT {
 
     @Test
     public void selectQuery_ltAll() {
-        long count = ObjectSelect.query(Artist.class)
-                .where(Artist.DATE_OF_BIRTH.year().ltAll(ObjectSelect.columnQuery(Artist.class, Artist.DATE_OF_BIRTH.year())))
+        long count = ObjectSelect.of(Artist.class)
+                .where(Artist.DATE_OF_BIRTH.year().ltAll(ObjectSelect.of(Artist.class).column(Artist.DATE_OF_BIRTH.year())))
                 .selectCount(context);
         assertEquals(0L, count);
     }

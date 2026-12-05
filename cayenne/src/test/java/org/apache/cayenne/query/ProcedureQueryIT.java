@@ -64,7 +64,7 @@ public class ProcedureQueryIT {
         runProcedureQuery(ProcedureQuery.of(UPDATE_STORED_PROCEDURE).param("paintingPrice", 3000));
 
         // check that price have doubled
-        List<Artist> artists = ObjectSelect.query(Artist.class).prefetch(Artist.PAINTINGS.disjoint()).select(env.context());
+        List<Artist> artists = ObjectSelect.of(Artist.class).prefetch(Artist.PAINTINGS.disjoint()).select(env.context());
         assertEquals(1, artists.size());
 
         Artist a = artists.get(0);
@@ -84,7 +84,7 @@ public class ProcedureQueryIT {
         runProcedureQuery(ProcedureQuery.of(UPDATE_STORED_PROCEDURE_NOPARAM));
 
         // check that price have doubled
-        List<Artist> artists = ObjectSelect.query(Artist.class).prefetch(Artist.PAINTINGS.disjoint()).select(env.context());
+        List<Artist> artists = ObjectSelect.of(Artist.class).prefetch(Artist.PAINTINGS.disjoint()).select(env.context());
         assertEquals(1, artists.size());
 
         Artist a = artists.get(0);

@@ -47,7 +47,7 @@ public class ObjectSelect_ColumnsTest {
 
     @Test
     public void queryWithOneColumn() {
-        ObjectSelect<String> q = ObjectSelect.columnQuery(Artist.class, Artist.ARTIST_NAME);
+        ObjectSelect<String> q = ObjectSelect.of(Artist.class).column(Artist.ARTIST_NAME);
         assertEquals(Collections.singletonList(Artist.ARTIST_NAME), q.columns);
         assertTrue(q.singleColumn);
         assertNull(q.having);
@@ -56,7 +56,7 @@ public class ObjectSelect_ColumnsTest {
 
     @Test
     public void queryWithOneColumn2() {
-        ObjectSelect<String> q = ObjectSelect.query(Artist.class).column(Artist.ARTIST_NAME);
+        ObjectSelect<String> q = ObjectSelect.of(Artist.class).column(Artist.ARTIST_NAME);
         assertEquals(Collections.singletonList(Artist.ARTIST_NAME), q.columns);
         assertTrue(q.singleColumn);
         assertNull(q.having);
@@ -65,7 +65,7 @@ public class ObjectSelect_ColumnsTest {
 
     @Test
     public void queryWithOneColumn3() {
-        ObjectSelect<Object[]> q = ObjectSelect.query(Artist.class).columns(Artist.ARTIST_NAME);
+        ObjectSelect<Object[]> q = ObjectSelect.of(Artist.class).columns(Artist.ARTIST_NAME);
         assertEquals(Collections.singletonList(Artist.ARTIST_NAME), q.columns);
         assertFalse(q.singleColumn);
         assertNull(q.having);
@@ -74,7 +74,7 @@ public class ObjectSelect_ColumnsTest {
 
     @Test
     public void queryWithMultipleColumns() {
-        ObjectSelect<Object[]> q = ObjectSelect.columnQuery(Artist.class, Artist.ARTIST_NAME, Artist.DATE_OF_BIRTH);
+        ObjectSelect<Object[]> q = ObjectSelect.of(Artist.class).columns(Artist.ARTIST_NAME, Artist.DATE_OF_BIRTH);
         assertEquals(Arrays.asList(Artist.ARTIST_NAME, Artist.DATE_OF_BIRTH), q.columns);
         assertFalse(q.singleColumn);
         assertNull(q.having);
@@ -83,7 +83,7 @@ public class ObjectSelect_ColumnsTest {
 
     @Test
     public void queryCount() {
-        ObjectSelect<Long> q = ObjectSelect.query(Artist.class).count();
+        ObjectSelect<Long> q = ObjectSelect.of(Artist.class).count();
         assertEquals(Collections.singletonList(PropertyFactory.COUNT), q.columns);
         assertNull(q.having);
         assertNull(q.where);
@@ -91,7 +91,7 @@ public class ObjectSelect_ColumnsTest {
 
     @Test
     public void queryCountWithProperty() {
-        ObjectSelect<Long> q = ObjectSelect.query(Artist.class).count(Artist.ARTIST_NAME);
+        ObjectSelect<Long> q = ObjectSelect.of(Artist.class).count(Artist.ARTIST_NAME);
         assertEquals(Collections.singletonList(Artist.ARTIST_NAME.count()), q.columns);
         assertNull(q.having);
         assertNull(q.where);
@@ -99,7 +99,7 @@ public class ObjectSelect_ColumnsTest {
 
     @Test
     public void queryMinWithProperty() {
-        ObjectSelect<BigDecimal> q = ObjectSelect.query(Artist.class).min(Artist.PAINTINGS.dot(Painting.ESTIMATED_PRICE));
+        ObjectSelect<BigDecimal> q = ObjectSelect.of(Artist.class).min(Artist.PAINTINGS.dot(Painting.ESTIMATED_PRICE));
         assertEquals(Collections.singletonList(Artist.PAINTINGS.dot(Painting.ESTIMATED_PRICE).min()), q.columns);
         assertNull(q.having);
         assertNull(q.where);
@@ -112,7 +112,7 @@ public class ObjectSelect_ColumnsTest {
         q.columns(Artist.ARTIST_NAME, Artist.PAINTINGS);
         assertEquals(Arrays.asList(Artist.ARTIST_NAME, Artist.PAINTINGS), q.columns);
 
-        q = ObjectSelect.columnQuery(Artist.class, Artist.ARTIST_NAME, Artist.DATE_OF_BIRTH);
+        q = ObjectSelect.of(Artist.class).columns(Artist.ARTIST_NAME, Artist.DATE_OF_BIRTH);
         assertEquals(Arrays.asList(Artist.ARTIST_NAME, Artist.DATE_OF_BIRTH), q.columns);
         q.columns(Artist.PAINTINGS);
         assertEquals(Arrays.asList(Artist.ARTIST_NAME, Artist.DATE_OF_BIRTH, Artist.PAINTINGS), q.columns);
@@ -318,7 +318,7 @@ public class ObjectSelect_ColumnsTest {
 
     @Test
     public void testOffsetCopyFromObjectSelect() {
-        ObjectSelect<Artist> select = ObjectSelect.query(Artist.class).offset(10).limit(10);
+        ObjectSelect<Artist> select = ObjectSelect.of(Artist.class).offset(10).limit(10);
         assertEquals(10, select.fetchOffset);
         assertEquals(10, select.fetchLimit);
 

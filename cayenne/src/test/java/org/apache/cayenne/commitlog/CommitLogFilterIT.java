@@ -84,7 +84,7 @@ public class CommitLogFilterIT extends AuditableRuntimeCase {
 
         auditable1.insert(1, "xx");
 
-        Auditable1 a1 = ObjectSelect.query(Auditable1.class).where(Auditable1.SELF.eqId(1)).selectOne(context);
+        Auditable1 a1 = ObjectSelect.of(Auditable1.class).where(Auditable1.SELF.eqId(1)).selectOne(context);
         a1.setCharProperty1("yy");
 
         ObjectId preCommitId = a1.getObjectId();
@@ -116,7 +116,7 @@ public class CommitLogFilterIT extends AuditableRuntimeCase {
         auditableChild1.insert(1, 1, "cc1");
         auditableChild1.insert(2, 1, "cc2");
 
-        Auditable1 a1 = ObjectSelect.query(Auditable1.class).where(Auditable1.SELF.eqId(1)).selectOne(context);
+        Auditable1 a1 = ObjectSelect.of(Auditable1.class).where(Auditable1.SELF.eqId(1)).selectOne(context);
         context.deleteObjects(a1.getChildren1());
         context.deleteObject(a1);
         context.commitChanges();
@@ -160,7 +160,7 @@ public class CommitLogFilterIT extends AuditableRuntimeCase {
         auditableChild1.insert(1, 1, "cc1");
         auditableChild1.insert(2, 1, "cc2");
 
-        AuditableChild1 ac1 = ObjectSelect.query(AuditableChild1.class)
+        AuditableChild1 ac1 = ObjectSelect.of(AuditableChild1.class)
                 .where(AuditableChild1.SELF.eqId(2)).selectOne(context);
         context.deleteObject(ac1);
         context.commitChanges();
@@ -192,7 +192,7 @@ public class CommitLogFilterIT extends AuditableRuntimeCase {
         auditableChild1x.insert(1, 1, "cc1");
         auditableChild1x.insert(2, 1, "cc2");
 
-        AuditableChild1x ac1 = ObjectSelect.query(AuditableChild1x.class)
+        AuditableChild1x ac1 = ObjectSelect.of(AuditableChild1x.class)
                 .where(AuditableChild1x.SELF.eqId(2)).selectOne(context);
         context.deleteObject(ac1);
         context.commitChanges();
@@ -228,15 +228,15 @@ public class CommitLogFilterIT extends AuditableRuntimeCase {
         auditableChild1.insert(2, 2, "cc2");
         auditableChild1.insert(3, null, "cc3");
 
-        AuditableChild1 ac1 = ObjectSelect.query(AuditableChild1.class)
+        AuditableChild1 ac1 = ObjectSelect.of(AuditableChild1.class)
                 .where(AuditableChild1.SELF.eqId(1)).selectOne(context);
-        AuditableChild1 ac2 = ObjectSelect.query(AuditableChild1.class)
+        AuditableChild1 ac2 = ObjectSelect.of(AuditableChild1.class)
                 .where(AuditableChild1.SELF.eqId(2)).selectOne(context);
-        AuditableChild1 ac3 = ObjectSelect.query(AuditableChild1.class)
+        AuditableChild1 ac3 = ObjectSelect.of(AuditableChild1.class)
                 .where(AuditableChild1.SELF.eqId(3)).selectOne(context);
 
-        Auditable1 a1 = ObjectSelect.query(Auditable1.class).where(Auditable1.SELF.eqId(1)).selectOne(context);
-        Auditable1 a2 = ObjectSelect.query(Auditable1.class).where(Auditable1.SELF.eqId(2)).selectOne(context);
+        Auditable1 a1 = ObjectSelect.of(Auditable1.class).where(Auditable1.SELF.eqId(1)).selectOne(context);
+        Auditable1 a2 = ObjectSelect.of(Auditable1.class).where(Auditable1.SELF.eqId(2)).selectOne(context);
 
         a1.removeFromChildren1(ac1);
         a1.addToChildren1(ac2);
@@ -299,14 +299,14 @@ public class CommitLogFilterIT extends AuditableRuntimeCase {
         auditableChild1.insert(2, null, "cc2");
         auditableChild1.insert(3, null, "cc3");
 
-        AuditableChild1 ac1 = ObjectSelect.query(AuditableChild1.class)
+        AuditableChild1 ac1 = ObjectSelect.of(AuditableChild1.class)
                 .where(AuditableChild1.SELF.eqId(1)).selectOne(context);
-        AuditableChild1 ac2 = ObjectSelect.query(AuditableChild1.class)
+        AuditableChild1 ac2 = ObjectSelect.of(AuditableChild1.class)
                 .where(AuditableChild1.SELF.eqId(2)).selectOne(context);
-        AuditableChild1 ac3 = ObjectSelect.query(AuditableChild1.class)
+        AuditableChild1 ac3 = ObjectSelect.of(AuditableChild1.class)
                 .where(AuditableChild1.SELF.eqId(3)).selectOne(context);
 
-        Auditable1 a1 = ObjectSelect.query(Auditable1.class).where(Auditable1.SELF.eqId(1)).selectOne(context);
+        Auditable1 a1 = ObjectSelect.of(Auditable1.class).where(Auditable1.SELF.eqId(1)).selectOne(context);
 
         a1.removeFromChildren1(ac1);
         a1.addToChildren1(ac2);

@@ -76,7 +76,7 @@ public class CommitLogFilter_PreUpdate_OutsideTxIT extends AuditableRuntimeCase 
     @Test
     public void commitLog() throws SQLException {
 
-        AuditableChild5 auditableChild = ObjectSelect.query(AuditableChild5.class)
+        AuditableChild5 auditableChild = ObjectSelect.of(AuditableChild5.class)
                 .selectOne(context);
         assertEquals("zz", auditableChild.getCharProperty1());
 

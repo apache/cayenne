@@ -52,7 +52,7 @@ public class SelectQueryClobIT {
     public void selectLikeIgnoreCaseClob() throws Exception {
         if (env.testDbAdapter().supportsLobs()) {
             createClobDataSet();
-            List<?> objects = ObjectSelect.query(ClobTestEntity.class)
+            List<?> objects = ObjectSelect.of(ClobTestEntity.class)
                     .where(ClobTestEntity.CLOB_COL.likeIgnoreCase("clob%"))
                     .select(env.context());
             assertEquals(2, objects.size());
@@ -66,7 +66,7 @@ public class SelectQueryClobIT {
 
             // see CAY-1539... CLOB column causes suppression of DISTINCT in
             // SQL, and hence the offset processing is done in memory
-            List<ClobTestEntity> objects = ObjectSelect.query(ClobTestEntity.class)
+            List<ClobTestEntity> objects = ObjectSelect.of(ClobTestEntity.class)
                     .orderBy("db:" + ClobTestEntity.CLOB_TEST_ID_PK_COLUMN, SortOrder.ASCENDING)
                     .limit(1)
                     .offset(1)
@@ -80,7 +80,7 @@ public class SelectQueryClobIT {
     public void selectEqualsClob() throws Exception {
         if (env.testDbAdapter().supportsLobComparisons()) {
             createClobDataSet();
-            List<?> objects = ObjectSelect.query(ClobTestEntity.class)
+            List<?> objects = ObjectSelect.of(ClobTestEntity.class)
                     .where(ClobTestEntity.CLOB_COL.eq("clob1"))
                     .select(env.context());
             assertEquals(1, objects.size());
@@ -91,7 +91,7 @@ public class SelectQueryClobIT {
     public void selectNotEqualsClob() throws Exception {
         if (env.testDbAdapter().supportsLobComparisons()) {
             createClobDataSet();
-            List<?> objects = ObjectSelect.query(ClobTestEntity.class)
+            List<?> objects = ObjectSelect.of(ClobTestEntity.class)
                     .where(ClobTestEntity.CLOB_COL.ne("clob1"))
                     .select(env.context());
             assertEquals(1, objects.size());
@@ -102,7 +102,7 @@ public class SelectQueryClobIT {
     public void selectNotEqualsEmptyClob() throws Exception {
         if (env.testDbAdapter().supportsLobComparisons()) {
             createClobDataSet();
-            List<?> objects = ObjectSelect.query(ClobTestEntity.class)
+            List<?> objects = ObjectSelect.of(ClobTestEntity.class)
                     .where(ClobTestEntity.CLOB_COL.ne(""))
                     .select(env.context());
             assertEquals(2, objects.size());

@@ -83,7 +83,7 @@ public class ReturnTypesMappingIT {
         env.context().commitChanges();
 
         ReturnTypesMap1 testRead = ObjectSelect
-                .query(ReturnTypesMap1.class)
+                .of(ReturnTypesMap1.class)
                 .selectFirst(env.context());
         Long columnValue = testRead.getBigintColumn();
         assertNotNull(columnValue);
@@ -123,7 +123,7 @@ public class ReturnTypesMappingIT {
             env.context().commitChanges();
 
             ReturnTypesMap2 testRead = ObjectSelect
-                    .query(ReturnTypesMap2.class)
+                    .of(ReturnTypesMap2.class)
                     .selectFirst(env.context());
             byte[] columnValue = testRead.getBinaryColumn();
             assertNotNull(columnValue);
@@ -159,7 +159,7 @@ public class ReturnTypesMappingIT {
         env.context().commitChanges();
 
         ReturnTypesMap1 testRead = ObjectSelect
-                .query(ReturnTypesMap1.class)
+                .of(ReturnTypesMap1.class)
                 .selectFirst(env.context());
         Boolean columnValue = testRead.getBitColumn();
         assertNotNull(columnValue);
@@ -202,7 +202,7 @@ public class ReturnTypesMappingIT {
             env.context().commitChanges();
 
             ReturnTypesMap2 testRead = ObjectSelect
-                    .query(ReturnTypesMap2.class)
+                    .of(ReturnTypesMap2.class)
                     .selectFirst(env.context());
             byte[] columnValue = testRead.getBlobColumn();
             assertNotNull(columnValue);
@@ -239,7 +239,7 @@ public class ReturnTypesMappingIT {
         env.context().commitChanges();
 
         ReturnTypesMap1 testRead = ObjectSelect
-                .query(ReturnTypesMap1.class)
+                .of(ReturnTypesMap1.class)
                 .selectFirst(env.context());
         Boolean columnValue = testRead.getBooleanColumn();
         assertNotNull(columnValue);
@@ -288,7 +288,7 @@ public class ReturnTypesMappingIT {
         env.context().commitChanges();
 
         ReturnTypesMap1 testRead = ObjectSelect
-                .query(ReturnTypesMap1.class)
+                .of(ReturnTypesMap1.class)
                 .selectFirst(env.context());
         String columnValue = testRead.getCharColumn();
         assertNotNull(columnValue);
@@ -361,7 +361,7 @@ public class ReturnTypesMappingIT {
             env.context().commitChanges();
 
             ReturnTypesMapLobs1 testRead = ObjectSelect
-                    .query(ReturnTypesMapLobs1.class)
+                    .of(ReturnTypesMapLobs1.class)
                     .selectFirst(env.context());
             String columnValue = testRead.getClobColumn();
             assertNotNull(columnValue);
@@ -401,7 +401,7 @@ public class ReturnTypesMappingIT {
         env.context().commitChanges();
 
         ReturnTypesMap1 testRead = ObjectSelect
-                .query(ReturnTypesMap1.class)
+                .of(ReturnTypesMap1.class)
                 .selectFirst(env.context());
         Date columnValue = testRead.getDateColumn();
         assertNotNull(columnValue);
@@ -434,7 +434,7 @@ public class ReturnTypesMappingIT {
         env.context().commitChanges();
 
         ReturnTypesMap1 testRead = ObjectSelect
-                .query(ReturnTypesMap1.class)
+                .of(ReturnTypesMap1.class)
                 .selectFirst(env.context());
         BigDecimal columnValue = testRead.getDecimalColumn();
         assertNotNull(columnValue);
@@ -472,7 +472,7 @@ public class ReturnTypesMappingIT {
         env.context().commitChanges();
 
         ReturnTypesMap1 testRead = ObjectSelect
-                .query(ReturnTypesMap1.class)
+                .of(ReturnTypesMap1.class)
                 .selectFirst(env.context());
         Double columnValue = testRead.getDoubleColumn();
         assertNotNull(columnValue);
@@ -510,7 +510,7 @@ public class ReturnTypesMappingIT {
         env.context().commitChanges();
 
         ReturnTypesMap1 testRead = ObjectSelect
-                .query(ReturnTypesMap1.class)
+                .of(ReturnTypesMap1.class)
                 .selectFirst(env.context());
         Float columnValue = testRead.getFloatColumn();
         assertNotNull(columnValue);
@@ -543,7 +543,7 @@ public class ReturnTypesMappingIT {
         env.context().commitChanges();
 
         ReturnTypesMap1 testRead = ObjectSelect
-                .query(ReturnTypesMap1.class)
+                .of(ReturnTypesMap1.class)
                 .selectFirst(env.context());
         Integer columnValue = testRead.getIntegerColumn();
         assertNotNull(columnValue);
@@ -583,7 +583,7 @@ public class ReturnTypesMappingIT {
             env.context().commitChanges();
 
             ReturnTypesMap2 testRead = ObjectSelect
-                    .query(ReturnTypesMap2.class)
+                    .of(ReturnTypesMap2.class)
                     .selectFirst(env.context());
             byte[] columnValue = testRead.getLongvarbinaryColumn();
             assertNotNull(columnValue);
@@ -645,7 +645,7 @@ public class ReturnTypesMappingIT {
         env.context().commitChanges();
 
         ReturnTypesMap1 testRead = ObjectSelect
-                .query(ReturnTypesMap1.class)
+                .of(ReturnTypesMap1.class)
                 .selectFirst(env.context());
         String columnValue = testRead.getLongvarcharColumn();
         assertNotNull(columnValue);
@@ -678,7 +678,7 @@ public class ReturnTypesMappingIT {
         env.context().commitChanges();
 
         ReturnTypesMap1 testRead = ObjectSelect
-                .query(ReturnTypesMap1.class)
+                .of(ReturnTypesMap1.class)
                 .selectFirst(env.context());
         BigDecimal columnValue = testRead.getNumericColumn();
         assertNotNull(columnValue);
@@ -723,7 +723,7 @@ public class ReturnTypesMappingIT {
         env.context().commitChanges();
 
         ReturnTypesMap1 testRead = ObjectSelect
-                .query(ReturnTypesMap1.class)
+                .of(ReturnTypesMap1.class)
                 .selectFirst(env.context());
         Float columnValue = testRead.getRealColumn();
         assertNotNull(columnValue);
@@ -762,7 +762,7 @@ public class ReturnTypesMappingIT {
         env.context().commitChanges();
 
         ReturnTypesMap1 testRead = ObjectSelect
-                .query(ReturnTypesMap1.class)
+                .of(ReturnTypesMap1.class)
                 .selectFirst(env.context());
         Short columnValue = testRead.getSmallintColumn();
         assertNotNull(columnValue);
@@ -802,7 +802,7 @@ public class ReturnTypesMappingIT {
         env.context().commitChanges();
 
         ReturnTypesMap1 testRead =ObjectSelect
-                .query(ReturnTypesMap1.class)
+                .of(ReturnTypesMap1.class)
                 .selectOne(env.context());
         Date columnValue = testRead.getTimeColumn();
         assertNotNull(columnValue);
@@ -839,7 +839,7 @@ public class ReturnTypesMappingIT {
         env.context().commitChanges();
 
         ReturnTypesMap1 testRead = ObjectSelect
-                .query(ReturnTypesMap1.class)
+                .of(ReturnTypesMap1.class)
                 .selectFirst(env.context());
         Date columnValue = testRead.getTimestampColumn();
         assertNotNull(columnValue);
@@ -880,7 +880,7 @@ public class ReturnTypesMappingIT {
         env.context().commitChanges();
 
         ReturnTypesMap1 testRead = ObjectSelect
-                .query(ReturnTypesMap1.class)
+                .of(ReturnTypesMap1.class)
                 .selectFirst(env.context());
         Byte columnValue = testRead.getTinyintColumn();
         assertNotNull(columnValue);
@@ -920,7 +920,7 @@ public class ReturnTypesMappingIT {
             env.context().commitChanges();
 
             ReturnTypesMap2 testRead = ObjectSelect
-                    .query(ReturnTypesMap2.class)
+                    .of(ReturnTypesMap2.class)
                     .selectFirst(env.context());
             byte[] columnValue = testRead.getVarbinaryColumn();
             assertNotNull(columnValue);
@@ -970,7 +970,7 @@ public class ReturnTypesMappingIT {
         env.context().commitChanges();
 
         ReturnTypesMap1 testRead = ObjectSelect
-                .query(ReturnTypesMap1.class)
+                .of(ReturnTypesMap1.class)
                 .selectFirst(env.context());
         String columnValue = testRead.getVarcharColumn();
         assertNotNull(columnValue);

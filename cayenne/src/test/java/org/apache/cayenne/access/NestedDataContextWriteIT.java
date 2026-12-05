@@ -158,7 +158,7 @@ public class NestedDataContextWriteIT {
         final ObjectContext childContext = runtime.newContext(context);
 
         // make sure we fetch in predictable order
-        List<Artist> objects = ObjectSelect.query(Artist.class)
+        List<Artist> objects = ObjectSelect.of(Artist.class)
                 .orderBy(Artist.ARTIST_NAME.asc())
                 .select(childContext);
 
@@ -229,7 +229,7 @@ public class NestedDataContextWriteIT {
         ObjectContext childContext = runtime.newContext(context);
 
         // make sure we fetch in predictable order
-        List<Artist> objects = ObjectSelect.query(Artist.class)
+        List<Artist> objects = ObjectSelect.of(Artist.class)
                 .orderBy(Artist.ARTIST_NAME.asc())
                 .select(childContext);
 
@@ -265,7 +265,7 @@ public class NestedDataContextWriteIT {
         ObjectContext childContext = runtime.newContext(context);
 
         // make sure we fetch in predictable order
-        List<Artist> objects = ObjectSelect.query(Artist.class)
+        List<Artist> objects = ObjectSelect.of(Artist.class)
                 .orderBy(Artist.ARTIST_NAME.asc())
                 .select(childContext);
 
@@ -331,7 +331,7 @@ public class NestedDataContextWriteIT {
         final ObjectContext childContext = runtime.newContext(context);
 
         // make sure we fetch in predictable order
-        List<Painting> objects = ObjectSelect.query(Painting.class)
+        List<Painting> objects = ObjectSelect.of(Painting.class)
                 .orderBy(Painting.PAINTING_TITLE.asc())
                 .select(childContext);
 

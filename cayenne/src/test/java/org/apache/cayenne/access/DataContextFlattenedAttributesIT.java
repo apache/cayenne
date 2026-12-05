@@ -117,7 +117,7 @@ public class DataContextFlattenedAttributesIT {
     @Test
     public void selectCompound1() throws Exception {
         createTestDataSet();
-        List<CompoundPainting> objects = ObjectSelect.query(CompoundPainting.class).select(context);
+        List<CompoundPainting> objects = ObjectSelect.of(CompoundPainting.class).select(context);
 
         assertNotNull(objects);
         assertEquals(8, objects.size());
@@ -159,7 +159,7 @@ public class DataContextFlattenedAttributesIT {
     public void selectCompound2() throws Exception {
         createTestDataSet();
 
-        List<CompoundPainting> objects = ObjectSelect.query(CompoundPainting.class)
+        List<CompoundPainting> objects = ObjectSelect.of(CompoundPainting.class)
                 .where(CompoundPainting.ARTIST_NAME.eq("artist2"))
                 .select(context);
 
@@ -191,14 +191,14 @@ public class DataContextFlattenedAttributesIT {
     public void selectCompoundLongNames() throws Exception {
         createTestDataSet();
         // the error was thrown on query execution
-        List<?> objects = ObjectSelect.query(CompoundPaintingLongNames.class).select(context);
+        List<?> objects = ObjectSelect.of(CompoundPaintingLongNames.class).select(context);
         assertNotNull(objects);
     }
 
     @Test
     public void columnQueryWithFlattenedAttribute() throws Exception {
         createTestDataSet();
-        ObjectSelect<Object[]> originalQuery = ObjectSelect.query(CompoundPaintingLongNames.class)
+        ObjectSelect<Object[]> originalQuery = ObjectSelect.of(CompoundPaintingLongNames.class)
                 .columns(CompoundPaintingLongNames.SELF);
 
         DataNode dataNode = context.getChannel().getDataDomain().getDataNodes().iterator().next();
@@ -216,7 +216,7 @@ public class DataContextFlattenedAttributesIT {
     public void selectColumnQuery() throws Exception {
         createTestDataWithDeletion();
 
-        ObjectSelect<CompoundPaintingLongNames> originalQuery = ObjectSelect.query(CompoundPaintingLongNames.class)
+        ObjectSelect<CompoundPaintingLongNames> originalQuery = ObjectSelect.of(CompoundPaintingLongNames.class)
                 .column(CompoundPaintingLongNames.SELF);
 
         CompoundPaintingLongNames beforeCompoundPainting = originalQuery
@@ -260,7 +260,7 @@ public class DataContextFlattenedAttributesIT {
     public void objectSelectQuery() throws Exception {
         createTestDataWithDeletion();
 
-        ObjectSelect<CompoundPaintingLongNames> originalQuery = ObjectSelect.query(CompoundPaintingLongNames.class);
+        ObjectSelect<CompoundPaintingLongNames> originalQuery = ObjectSelect.of(CompoundPaintingLongNames.class);
 
         CompoundPaintingLongNames beforeCompoundPainting = originalQuery
                 .where(CompoundPaintingLongNames.PAINTING_ID_PK_PROPERTY.eq(1))
@@ -310,10 +310,10 @@ public class DataContextFlattenedAttributesIT {
 
         context.commitChanges();
 
-                assertEquals(1, ObjectSelect.query(Artist.class).selectCount(context));
-                assertEquals(1, ObjectSelect.query(Painting.class).selectCount(context));
+                assertEquals(1, ObjectSelect.of(Artist.class).selectCount(context));
+                assertEquals(1, ObjectSelect.of(Painting.class).selectCount(context));
 
-                assertEquals(1, ObjectSelect.query(Gallery.class).selectCount(context));
+                assertEquals(1, ObjectSelect.of(Gallery.class).selectCount(context));
     }
 
     @Test
@@ -336,20 +336,20 @@ public class DataContextFlattenedAttributesIT {
         context.deleteObjects(o1);
         context.commitChanges();
 
-                assertEquals(2, ObjectSelect.query(Artist.class).selectCount(context));
-                assertEquals(0, ObjectSelect.query(Painting.class).selectCount(context));
+                assertEquals(2, ObjectSelect.of(Artist.class).selectCount(context));
+                assertEquals(0, ObjectSelect.of(Painting.class).selectCount(context));
 
-                assertEquals(1, ObjectSelect.query(Gallery.class).selectCount(context));
+                assertEquals(1, ObjectSelect.of(Gallery.class).selectCount(context));
     }
 
     @Test
     public void delete2() throws Exception {
         createTestDataSet();
 
-        long infoCount = ObjectSelect.query(PaintingInfo.class).selectCount(context);
+        long infoCount = ObjectSelect.of(PaintingInfo.class).selectCount(context);
         assertEquals(8, infoCount, "PaintingInfo");
 
-        List<CompoundPainting> objects = ObjectSelect.query(CompoundPainting.class)
+        List<CompoundPainting> objects = ObjectSelect.of(CompoundPainting.class)
                 .where(CompoundPainting.ARTIST_NAME.eq("artist2"))
                 .select(context);
 
@@ -369,7 +369,7 @@ public class DataContextFlattenedAttributesIT {
         // Delete should only have deleted the painting and its info,
         // the painting's artist and gallery should not be deleted.
 
-        objects = ObjectSelect.query(CompoundPainting.class)
+        objects = ObjectSelect.of(CompoundPainting.class)
                 .where(CompoundPainting.ARTIST_NAME.eq("artist2"))
                 .select(runtime.newContext());
         
@@ -380,7 +380,7 @@ public class DataContextFlattenedAttributesIT {
         assertNotNull(objects.get(0).getGallery().getGalleryName(), "GalleryName is null");
         
         // There should be one less painting info now
-        infoCount = ObjectSelect.query(PaintingInfo.class).selectCount(context);
+        infoCount = ObjectSelect.of(PaintingInfo.class).selectCount(context);
         assertEquals(7, infoCount, "PaintingInfo");
     }
 
@@ -424,7 +424,7 @@ public class DataContextFlattenedAttributesIT {
         {
             // read and update
             ObjectContext context2 = runtime.newContext();
-            CompoundPainting o2 = ObjectSelect.query(CompoundPainting.class)
+            CompoundPainting o2 = ObjectSelect.of(CompoundPainting.class)
                     .where(CompoundPainting.SELF.eqId(id)).selectFirst(context2);
 
             o2.setArtistName("AX1");
@@ -439,7 +439,7 @@ public class DataContextFlattenedAttributesIT {
         {
             // read and check
             ObjectContext context3 = runtime.newContext();
-            CompoundPainting o3 = ObjectSelect.query(CompoundPainting.class)
+            CompoundPainting o3 = ObjectSelect.of(CompoundPainting.class)
                     .where(CompoundPainting.SELF.eqId(id)).selectFirst(context3);
 
             assertEquals("AX1", o3.getArtistName());

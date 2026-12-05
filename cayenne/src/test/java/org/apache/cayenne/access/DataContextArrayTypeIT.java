@@ -46,7 +46,7 @@ public class DataContextArrayTypeIT {
         arrayTest.setDoubleArray(doubleArray);
         context.commitChanges();
 
-        List<ArrayTestEntity> res = ObjectSelect.query(ArrayTestEntity.class)
+        List<ArrayTestEntity> res = ObjectSelect.of(ArrayTestEntity.class)
                 .select(context);
         ArrayTestEntity arrayRes = res.get(0);
 

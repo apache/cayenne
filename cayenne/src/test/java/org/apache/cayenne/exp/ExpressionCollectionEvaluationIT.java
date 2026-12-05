@@ -100,10 +100,10 @@ public class ExpressionCollectionEvaluationIT {
     private <T extends Comparable<T>> void testExpression(String expStr, Class<T> tClass) {
         Expression exp = ExpressionFactory.exp(expStr);
         Object res = exp.evaluate(ObjectSelect
-                .query(Artist.class)
+                .of(Artist.class)
                 .prefetch(Artist.PAINTINGS.disjoint())
                 .selectOne(context));
-        List<T> sqlResult = ObjectSelect.query(Artist.class)
+        List<T> sqlResult = ObjectSelect.of(Artist.class)
                 .column(PropertyFactory.createBase(exp, tClass))
                 .orderBy("db:paintings.PAINTING_ID")
                 .select(context);

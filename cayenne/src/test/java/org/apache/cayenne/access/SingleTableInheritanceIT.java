@@ -117,7 +117,7 @@ public class SingleTableInheritanceIT extends PeopleTestBase {
         create2PersonDataSet();
 
         // fetch on leaf, but match on a super attribute
-        List<Manager> results = ObjectSelect.query(Manager.class)
+        List<Manager> results = ObjectSelect.of(Manager.class)
                 .and(AbstractPerson.NAME.eq("E2"))
                 .select(context);
         assertEquals(1, results.size());
@@ -129,7 +129,7 @@ public class SingleTableInheritanceIT extends PeopleTestBase {
         create2PersonDataSet();
 
         // fetch on leaf, but match on a super attribute
-        List<Employee> results = ObjectSelect.query(Employee.class)
+        List<Employee> results = ObjectSelect.of(Employee.class)
                 .prefetch(Employee.DEPARTMENT.disjoint())
                 .and(AbstractPerson.NAME.eq("E2"))
                 .select(context);
@@ -141,7 +141,7 @@ public class SingleTableInheritanceIT extends PeopleTestBase {
     public void paginatedQueries() throws Exception {
         create5PersonDataSet();
 
-        List<AbstractPerson> results = ObjectSelect.query(AbstractPerson.class)
+        List<AbstractPerson> results = ObjectSelect.of(AbstractPerson.class)
                 .orderBy("db:" + AbstractPerson.PERSON_ID_PK_COLUMN, SortOrder.ASCENDING)
                 .pageSize(3)
                 .select(context);
@@ -187,7 +187,7 @@ public class SingleTableInheritanceIT extends PeopleTestBase {
                 PersonNotes.class,
                 "INSERT INTO PERSON_NOTES (ID, NOTES, PERSON_ID) VALUES (4, 'BB', 3)"));
 
-        ObjectSelect<AbstractPerson> query = ObjectSelect.query(AbstractPerson.class)
+        ObjectSelect<AbstractPerson> query = ObjectSelect.of(AbstractPerson.class)
                 .prefetch(AbstractPerson.NOTES.joint());
 
         final AbstractPerson person = (AbstractPerson) context.selectOne(query);
@@ -221,7 +221,7 @@ public class SingleTableInheritanceIT extends PeopleTestBase {
                 PersonNotes.class,
                 "INSERT INTO PERSON_NOTES (ID, NOTES, PERSON_ID) VALUES (4, 'BB', 3)"));
 
-        ObjectSelect<AbstractPerson> query = ObjectSelect.query(AbstractPerson.class)
+        ObjectSelect<AbstractPerson> query = ObjectSelect.of(AbstractPerson.class)
                 .prefetch(AbstractPerson.NOTES.disjoint());
 
         final AbstractPerson person = (AbstractPerson) context.selectOne(query);
@@ -255,7 +255,7 @@ public class SingleTableInheritanceIT extends PeopleTestBase {
                 PersonNotes.class,
                 "INSERT INTO PERSON_NOTES (ID, NOTES, PERSON_ID) VALUES (3, 'BB', 2)"));
 
-        List<PersonNotes> notes = ObjectSelect.query(PersonNotes.class)
+        List<PersonNotes> notes = ObjectSelect.of(PersonNotes.class)
                 .prefetch(PersonNotes.PERSON.disjoint())
                 .orderBy(PersonNotes.NOTES.asc())
                 .select(context);
@@ -276,7 +276,7 @@ public class SingleTableInheritanceIT extends PeopleTestBase {
                 PersonNotes.class,
                 "INSERT INTO PERSON_NOTES (ID, NOTES, PERSON_ID) VALUES (3, 'AA', 3)"));
 
-        ObjectSelect<PersonNotes> query = ObjectSelect.query(PersonNotes.class)
+        ObjectSelect<PersonNotes> query = ObjectSelect.of(PersonNotes.class)
                 .prefetch(PersonNotes.PERSON.joint());
 
         PersonNotes note = (PersonNotes) context.selectOne(query);
@@ -300,7 +300,7 @@ public class SingleTableInheritanceIT extends PeopleTestBase {
         context.commitChanges();
         context.invalidateObjects(company, rep, employee);
 
-        List<?> reps = ObjectSelect.query(CustomerRepresentative.class)
+        List<?> reps = ObjectSelect.of(CustomerRepresentative.class)
                 .select(context2);
 
         assertEquals(1, reps.size());
@@ -314,7 +314,7 @@ public class SingleTableInheritanceIT extends PeopleTestBase {
     public void employeeAddress() throws Exception {
         createEmployeeAddressDataSet();
 
-        List<?> addresses = ObjectSelect.query(Address.class)
+        List<?> addresses = ObjectSelect.of(Address.class)
                 .select(context);
 
         assertEquals(1, addresses.size());
@@ -329,7 +329,7 @@ public class SingleTableInheritanceIT extends PeopleTestBase {
     public void managerAddress() throws Exception {
         createManagerAddressDataSet();
 
-        List<Address> addresses = ObjectSelect.query(Address.class)
+        List<Address> addresses = ObjectSelect.of(Address.class)
                 .select(context);
 
         assertEquals(1, addresses.size());
@@ -343,7 +343,7 @@ public class SingleTableInheritanceIT extends PeopleTestBase {
     public void cay592() throws Exception {
         createManagerAddressDataSet();
 
-        List<Address> addresses = ObjectSelect.query(Address.class)
+        List<Address> addresses = ObjectSelect.of(Address.class)
                 .select(context);
 
         assertEquals(1, addresses.size());
@@ -368,7 +368,7 @@ public class SingleTableInheritanceIT extends PeopleTestBase {
     public void repCompany() throws Exception {
         createRepCompanyDataSet();
 
-        List<ClientCompany> companies = ObjectSelect.query(ClientCompany.class)
+        List<ClientCompany> companies = ObjectSelect.of(ClientCompany.class)
                 .select(context);
 
         assertEquals(1, companies.size());
@@ -385,7 +385,7 @@ public class SingleTableInheritanceIT extends PeopleTestBase {
     public void departmentEmployees() throws Exception {
         createDepartmentEmployeesDataSet();
 
-        List<Department> departments = ObjectSelect.query(Department.class)
+        List<Department> departments = ObjectSelect.of(Department.class)
                 .select(context);
 
         assertEquals(1, departments.size());
@@ -400,7 +400,7 @@ public class SingleTableInheritanceIT extends PeopleTestBase {
     public void selectInheritanceResolving() throws Exception {
         createSelectDataSet();
 
-        List<AbstractPerson> abstractPpl = ObjectSelect.query(AbstractPerson.class)
+        List<AbstractPerson> abstractPpl = ObjectSelect.of(AbstractPerson.class)
                 .select(context);
         assertEquals(6, abstractPpl.size());
 

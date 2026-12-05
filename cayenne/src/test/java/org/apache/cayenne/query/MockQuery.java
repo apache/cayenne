@@ -42,6 +42,6 @@ public class MockQuery implements Query<Object> {
         if (mapping == null) {
             throw new CayenneRuntimeException("Null mapping");
         }
-        return ObjectSelect.query(Artist.class).resolve(mapping);
+        return ObjectSelect.of(Artist.class).resolve(mapping);
     }
 }

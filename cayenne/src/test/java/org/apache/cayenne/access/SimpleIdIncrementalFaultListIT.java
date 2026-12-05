@@ -167,7 +167,7 @@ public class SimpleIdIncrementalFaultListIT {
         newArtist.setArtistName("x");
         context.commitChanges();
 
-        ObjectSelect<Artist> q = ObjectSelect.query(Artist.class)
+        ObjectSelect<Artist> q = ObjectSelect.of(Artist.class)
                 .pageSize(6)
                 .orderBy(Artist.ARTIST_NAME.asc());
 
@@ -272,7 +272,7 @@ public class SimpleIdIncrementalFaultListIT {
     @Test
     public void indexOf() throws Exception {
         SimpleIdIncrementalFaultList<?> list = prepareList(6);
-        List<?> artists = ObjectSelect.query(Artist.class)
+        List<?> artists = ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_NAME.eq("artist20"))
                 .select(list.dataContext);
 
@@ -286,7 +286,7 @@ public class SimpleIdIncrementalFaultListIT {
     @Test
     public void lastIndexOf() throws Exception {
         SimpleIdIncrementalFaultList<?> list = prepareList(6);
-        List<?> artists = ObjectSelect.query(Artist.class)
+        List<?> artists = ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_NAME.eq("artist20"))
                 .select(list.dataContext);
 

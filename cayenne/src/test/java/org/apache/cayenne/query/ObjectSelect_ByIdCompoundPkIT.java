@@ -57,7 +57,7 @@ public class ObjectSelect_ByIdCompoundPkIT {
 
     @Test
     public void byId_Map() {
-        CompoundPkTestEntity o = ObjectSelect.query(CompoundPkTestEntity.class).byId(PK_2).selectOne(env.context());
+        CompoundPkTestEntity o = ObjectSelect.of(CompoundPkTestEntity.class).byId(PK_2).selectOne(env.context());
         assertNotNull(o);
         assertEquals("CCC", o.getName());
     }
@@ -65,7 +65,7 @@ public class ObjectSelect_ByIdCompoundPkIT {
     @Test
     public void byId_ObjectId() {
         ObjectId id = ObjectId.of("CompoundPkTestEntity", PK_2);
-        CompoundPkTestEntity o = ObjectSelect.query(CompoundPkTestEntity.class).byId(id).selectOne(env.context());
+        CompoundPkTestEntity o = ObjectSelect.of(CompoundPkTestEntity.class).byId(id).selectOne(env.context());
         assertNotNull(o);
         assertEquals("CCC", o.getName());
     }
@@ -73,13 +73,13 @@ public class ObjectSelect_ByIdCompoundPkIT {
     @Test
     public void byId_Scalar() {
         assertThrows(CayenneRuntimeException.class,
-                () -> ObjectSelect.query(CompoundPkTestEntity.class).byId("PK1").selectOne(env.context()));
+                () -> ObjectSelect.of(CompoundPkTestEntity.class).byId("PK1").selectOne(env.context()));
     }
 
     @Test
     public void byIds_MapsAndObjectIds() {
         ObjectId id2 = ObjectId.of("CompoundPkTestEntity", PK_2);
-        List<CompoundPkTestEntity> list = ObjectSelect.query(CompoundPkTestEntity.class)
+        List<CompoundPkTestEntity> list = ObjectSelect.of(CompoundPkTestEntity.class)
                 .byIds(PK_1, id2)
                 .orderBy(CompoundPkTestEntity.NAME.asc()).select(env.context());
         assertEquals(2, list.size());

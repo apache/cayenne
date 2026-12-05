@@ -84,7 +84,7 @@ public class DataContextBinaryPKIT {
         context.commitChanges();
         context.invalidateObjects(master, detail);
 
-        BinaryPKTest2 fetchedDetail = ObjectSelect.query(BinaryPKTest2.class).selectFirst(context);
+        BinaryPKTest2 fetchedDetail = ObjectSelect.of(BinaryPKTest2.class).selectFirst(context);
         assertNotNull(fetchedDetail.readPropertyDirectly("binaryPKMaster"));
 
         BinaryPKTest1 fetchedMaster = fetchedDetail.getBinaryPKMaster();
@@ -106,7 +106,7 @@ public class DataContextBinaryPKIT {
         tDetail.insert(1, new byte[]{1, 2, 3}, "detail1");
         tDetail.insert(2, new byte[]{4, 5, 6}, "detail2");
 
-        List<BinaryPKTest2> details = ObjectSelect.query(BinaryPKTest2.class)
+        List<BinaryPKTest2> details = ObjectSelect.of(BinaryPKTest2.class)
                 .prefetch(BinaryPKTest2.BINARY_PKMASTER.disjoint())
                 .orderBy(BinaryPKTest2.DETAIL_NAME.asc())
                 .select(env.context());
@@ -128,7 +128,7 @@ public class DataContextBinaryPKIT {
         masterTable().insert(new byte[]{1, 2, 3}, "master1");
         detailTable().insert(1, new byte[]{1, 2, 3}, "detail1");
 
-        List<BinaryPKTest2> details = ObjectSelect.query(BinaryPKTest2.class)
+        List<BinaryPKTest2> details = ObjectSelect.of(BinaryPKTest2.class)
                 .prefetch(BinaryPKTest2.BINARY_PKMASTER.disjointById())
                 .select(env.context());
         assertEquals(1, details.size());
@@ -153,7 +153,7 @@ public class DataContextBinaryPKIT {
     }
 
     private static BinaryPKTest1 selectMasterCached(DataContext context, byte[] key) {
-        return ObjectSelect.query(BinaryPKTest1.class)
+        return ObjectSelect.of(BinaryPKTest1.class)
                 .where(ExpressionFactory.matchDbExp(BinaryPKTest1.BIN_ID_PK_COLUMN, key))
                 .localCache()
                 .selectOne(context);
@@ -168,7 +168,7 @@ public class DataContextBinaryPKIT {
         masterTable().insert(new byte[]{1, 2, 3}, "master1");
         masterTable().insert(new byte[]{4, 5, 6}, "master2");
 
-        BinaryPKTest1 master = ObjectSelect.query(BinaryPKTest1.class)
+        BinaryPKTest1 master = ObjectSelect.of(BinaryPKTest1.class)
                 .byId(new byte[]{4, 5, 6})
                 .selectOne(env.context());
         assertEquals("master2", master.getName());
@@ -184,13 +184,13 @@ public class DataContextBinaryPKIT {
         masterTable().insert(new byte[]{4, 5, 6}, "master2");
         masterTable().insert(new byte[]{7, 8, 9}, "master3");
 
-        List<BinaryPKTest1> scalars = ObjectSelect.query(BinaryPKTest1.class)
+        List<BinaryPKTest1> scalars = ObjectSelect.of(BinaryPKTest1.class)
                 .byIds(new byte[]{1, 2, 3}, new byte[]{7, 8, 9})
                 .orderBy(BinaryPKTest1.NAME.asc())
                 .select(env.context());
         assertEquals(List.of("master1", "master3"), scalars.stream().map(BinaryPKTest1::getName).toList());
 
-        List<BinaryPKTest1> ids = ObjectSelect.query(BinaryPKTest1.class)
+        List<BinaryPKTest1> ids = ObjectSelect.of(BinaryPKTest1.class)
                 .byIds(ObjectId.of("BinaryPKTest1", "BIN_ID", new byte[]{4, 5, 6}), new byte[]{7, 8, 9})
                 .orderBy(BinaryPKTest1.NAME.asc())
                 .select(env.context());

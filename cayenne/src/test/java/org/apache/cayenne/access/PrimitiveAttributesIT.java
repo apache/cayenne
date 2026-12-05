@@ -52,7 +52,7 @@ public class PrimitiveAttributesIT {
                 .insert(2, false, 0, String.valueOf('~'))
                 .insert(3, true, Integer.MAX_VALUE, String.valueOf('Z'));
 
-        List<PrimitivesTestEntity> result = ObjectSelect.query(PrimitivesTestEntity.class)
+        List<PrimitivesTestEntity> result = ObjectSelect.of(PrimitivesTestEntity.class)
                 .orderBy(PrimitivesTestEntity.INT_COLUMN.asc()).select(env.context());
         assertEquals(3, result.size());
         assertEquals(-100, result.get(0).getIntColumn());

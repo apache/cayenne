@@ -660,7 +660,7 @@ public class JsonTypeIT {
         jsonInsert.setData(new Json(jsonString));
         env.context().commitChanges();
 
-        JsonOther jsonSelect = env.context().selectOne(ObjectSelect.query(JsonOther.class)
+        JsonOther jsonSelect = env.context().selectOne(ObjectSelect.of(JsonOther.class)
                 .where(JsonOther.SELF.eqId(jsonInsert.getObjectId())));
         assertEquals(jsonInsert.getData(), jsonSelect.getData());
     }
@@ -670,7 +670,7 @@ public class JsonTypeIT {
         jsonInsert.setData(new Json(jsonString));
         env.context().commitChanges();
 
-        JsonVarchar jsonSelect = env.context().selectOne(ObjectSelect.query(JsonVarchar.class)
+        JsonVarchar jsonSelect = env.context().selectOne(ObjectSelect.of(JsonVarchar.class)
                 .where(JsonVarchar.SELF.eqId(jsonInsert.getObjectId())));
         assertEquals(jsonInsert.getData(), jsonSelect.getData());
     }

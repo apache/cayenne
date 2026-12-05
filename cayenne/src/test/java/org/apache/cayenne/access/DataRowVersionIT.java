@@ -63,7 +63,7 @@ public class DataRowVersionIT {
 
     @Test
     public void rowsOfOneStatementShareVersion() {
-        List<DataRow> rows = ObjectSelect.dataRowQuery(Artist.class).select(context);
+        List<DataRow> rows = ObjectSelect.of(Artist.class).fetchDataRows().select(context);
         assertEquals(3, rows.size());
 
         long version = rows.getFirst().getVersion();
@@ -75,14 +75,14 @@ public class DataRowVersionIT {
 
     @Test
     public void versionsGrowAcrossStatements() {
-        long v1 = ObjectSelect.dataRowQuery(Artist.class).select(context).getFirst().getVersion();
-        long v2 = ObjectSelect.dataRowQuery(Artist.class).select(context).getFirst().getVersion();
+        long v1 = ObjectSelect.of(Artist.class).fetchDataRows().select(context).getFirst().getVersion();
+        long v2 = ObjectSelect.of(Artist.class).fetchDataRows().select(context).getFirst().getVersion();
         assertTrue(v2 > v1, v1 + " -> " + v2);
     }
 
     @Test
     public void objectsOfOneStatementShareVersion() {
-        List<Artist> artists = ObjectSelect.query(Artist.class).select(context);
+        List<Artist> artists = ObjectSelect.of(Artist.class).select(context);
         assertEquals(3, artists.size());
 
         long version = artists.getFirst().getSnapshotVersion();
@@ -95,7 +95,7 @@ public class DataRowVersionIT {
 
     @Test
     public void jointPrefetchSharesVersionWithRoot() {
-        List<Painting> paintings = ObjectSelect.query(Painting.class)
+        List<Painting> paintings = ObjectSelect.of(Painting.class)
                 .prefetch(Painting.ARTIST.joint())
                 .select(context);
         assertEquals(3, paintings.size());
@@ -109,7 +109,7 @@ public class DataRowVersionIT {
 
     @Test
     public void disjointPrefetchIsALaterStatement() {
-        List<Painting> paintings = ObjectSelect.query(Painting.class)
+        List<Painting> paintings = ObjectSelect.of(Painting.class)
                 .prefetch(Painting.ARTIST.disjoint())
                 .select(context);
         assertEquals(3, paintings.size());
@@ -153,7 +153,7 @@ public class DataRowVersionIT {
 
     @Test
     public void commitIsLaterThanPrecedingRead() {
-        Artist a = ObjectSelect.query(Artist.class).where(Artist.ARTIST_NAME.eq("a1")).selectOne(context);
+        Artist a = ObjectSelect.of(Artist.class).where(Artist.ARTIST_NAME.eq("a1")).selectOne(context);
         long readVersion = a.getSnapshotVersion();
 
         a.setArtistName("a1+");
@@ -163,7 +163,7 @@ public class DataRowVersionIT {
 
     @Test
     public void sameVersionRowIsNotReapplied() {
-        Artist a = ObjectSelect.query(Artist.class).where(Artist.ARTIST_NAME.eq("a1")).selectOne(context);
+        Artist a = ObjectSelect.of(Artist.class).where(Artist.ARTIST_NAME.eq("a1")).selectOne(context);
         DataRowStore cache = context.getObjectStore().getDataRowCache();
         DataRow cached = cache.getCachedSnapshot(a.getObjectId());
 
@@ -178,25 +178,25 @@ public class DataRowVersionIT {
 
     @Test
     public void equalRowOfLaterStatementKeepsCachedRow() {
-        Artist a = ObjectSelect.query(Artist.class).where(Artist.ARTIST_NAME.eq("a1")).selectOne(context);
+        Artist a = ObjectSelect.of(Artist.class).where(Artist.ARTIST_NAME.eq("a1")).selectOne(context);
         DataRowStore cache = context.getObjectStore().getDataRowCache();
         DataRow cached = cache.getCachedSnapshot(a.getObjectId());
 
         // a later statement that read the same data leaves the cache alone: the cached row keeps its version, as it
         // tracks the last change of the data, not the last read
-        ObjectSelect.query(Artist.class).where(Artist.ARTIST_NAME.eq("a1")).selectOne(context);
+        ObjectSelect.of(Artist.class).where(Artist.ARTIST_NAME.eq("a1")).selectOne(context);
         assertSame(cached, cache.getCachedSnapshot(a.getObjectId()));
         assertTrue(a.getSnapshotVersion() > cached.getVersion(), "object reflects the later statement");
     }
 
     @Test
     public void changedRowOfLaterStatementReplacesCachedRow() throws Exception {
-        Artist a = ObjectSelect.query(Artist.class).where(Artist.ARTIST_NAME.eq("a1")).selectOne(context);
+        Artist a = ObjectSelect.of(Artist.class).where(Artist.ARTIST_NAME.eq("a1")).selectOne(context);
         DataRowStore cache = context.getObjectStore().getDataRowCache();
         DataRow cached = cache.getCachedSnapshot(a.getObjectId());
 
         tArtist.update().set("ARTIST_NAME", "a1+").where("ARTIST_ID", 1).execute();
-        ObjectSelect.query(Artist.class).where(Artist.ARTIST_NAME.eq("a1+")).selectOne(context);
+        ObjectSelect.of(Artist.class).where(Artist.ARTIST_NAME.eq("a1+")).selectOne(context);
 
         DataRow replaced = cache.getCachedSnapshot(a.getObjectId());
         assertEquals("a1+", replaced.get("ARTIST_NAME"));

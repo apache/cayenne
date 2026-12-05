@@ -27,7 +27,7 @@ import org.apache.cayenne.exp.path.CayennePath;
 /**
  * Property that represents date/time attribute.
  * <pre>{@code
- * ObjectSelect.query(Artist.class)
+ * ObjectSelect.of(Artist.class)
  *      .where(Artist.DATE_OF_BIRTH.year().lte(1900))
  *      .or(Artist.DATE_OF_BIRTH.month().between(6, 8))
  * }</pre>

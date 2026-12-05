@@ -84,7 +84,7 @@ public class TransactionIsolationIT {
                 return manager.performInTransaction(() -> {
                     long result;
                     try {
-                        result = ObjectSelect.query(Artist.class).selectCount(context);
+                        result = ObjectSelect.of(Artist.class).selectCount(context);
                     } finally {
                         startSignal.countDown();
                     }
@@ -99,7 +99,7 @@ public class TransactionIsolationIT {
                         return false;
                     }
 
-                    result = ObjectSelect.query(Artist.class).selectCount(context);
+                    result = ObjectSelect.of(Artist.class).selectCount(context);
                     logger.info("Second fetch returned {}", result);
                     return result == 0;
                 }, descriptor);

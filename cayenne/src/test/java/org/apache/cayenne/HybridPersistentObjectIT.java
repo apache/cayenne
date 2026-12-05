@@ -48,11 +48,11 @@ public class HybridPersistentObjectIT {
         assertNull(entity1.values);
         assertNull(entity2.values);
 
-        HybridEntity1 selectEntity1 = ObjectSelect.query(HybridEntity1.class).selectOne(env.context());
+        HybridEntity1 selectEntity1 = ObjectSelect.of(HybridEntity1.class).selectOne(env.context());
         assertEquals(0, selectEntity1.getIntField());
         assertEquals(null, selectEntity1.getStrField());
 
-        HybridEntity2 selectEntity2 = ObjectSelect.query(HybridEntity2.class).selectOne(env.context());
+        HybridEntity2 selectEntity2 = ObjectSelect.of(HybridEntity2.class).selectOne(env.context());
         assertEquals(0, selectEntity2.getIntField());
         assertEquals(null, selectEntity2.getStrField());
     }
@@ -73,11 +73,11 @@ public class HybridPersistentObjectIT {
 
         env.context().commitChanges();
 
-        HybridEntity1 selectEntity1 = ObjectSelect.query(HybridEntity1.class).selectOne(env.context());
+        HybridEntity1 selectEntity1 = ObjectSelect.of(HybridEntity1.class).selectOne(env.context());
         assertEquals(123, selectEntity1.getIntField());
         assertEquals("abc", selectEntity1.getStrField());
 
-        HybridEntity2 selectEntity2 = ObjectSelect.query(HybridEntity2.class).selectOne(env.context());
+        HybridEntity2 selectEntity2 = ObjectSelect.of(HybridEntity2.class).selectOne(env.context());
         assertEquals(321, selectEntity2.getIntField());
         assertEquals("cba", selectEntity2.getStrField());
         assertEquals(selectEntity1, selectEntity2.getHybridEntity1());
@@ -105,18 +105,18 @@ public class HybridPersistentObjectIT {
             entity2.writeProperty("BOOLEAN_FIELD", false);
 
             // attributes should be merged with context cache
-            HybridEntity1 selectEntity1 = ObjectSelect.query(HybridEntity1.class).selectOne(env.context());
+            HybridEntity1 selectEntity1 = ObjectSelect.of(HybridEntity1.class).selectOne(env.context());
             assertEquals(2.17, selectEntity1.readProperty("FLOAT_FIELD"));
 
-            HybridEntity2 selectEntity2 = ObjectSelect.query(HybridEntity2.class).selectOne(env.context());
+            HybridEntity2 selectEntity2 = ObjectSelect.of(HybridEntity2.class).selectOne(env.context());
             assertEquals(false, selectEntity2.readProperty("BOOLEAN_FIELD"));
 
             // attributes should be read from DB
             ObjectContext cleanContext = env.runtime().newContext();
-            HybridEntity1 selectCleanEntity1 = ObjectSelect.query(HybridEntity1.class).selectOne(cleanContext);
+            HybridEntity1 selectCleanEntity1 = ObjectSelect.of(HybridEntity1.class).selectOne(cleanContext);
             assertEquals(3.14, selectCleanEntity1.readProperty("FLOAT_FIELD"));
 
-            HybridEntity2 selectCleanEntity2 = ObjectSelect.query(HybridEntity2.class).selectOne(cleanContext);
+            HybridEntity2 selectCleanEntity2 = ObjectSelect.of(HybridEntity2.class).selectOne(cleanContext);
             assertEquals(true, selectCleanEntity2.readProperty("BOOLEAN_FIELD"));
         } finally {
             removeRuntimeAttribute(HybridEntity1.class, "FLOAT_FIELD");
@@ -136,13 +136,13 @@ public class HybridPersistentObjectIT {
 
         entity1.writeProperty("CUSTOM_NON_DB_ATTRIBUTE", 12L);
 
-        HybridEntity1 selectEntity1 = ObjectSelect.query(HybridEntity1.class).selectOne(env.context());
+        HybridEntity1 selectEntity1 = ObjectSelect.of(HybridEntity1.class).selectOne(env.context());
         // this will be restored from context cache
         assertEquals(12L, selectEntity1.readProperty("CUSTOM_NON_DB_ATTRIBUTE"));
 
         ObjectContext cleanContext = env.runtime().newContext();
 
-        HybridEntity1 selectCleanEntity1 = ObjectSelect.query(HybridEntity1.class).selectOne(cleanContext);
+        HybridEntity1 selectCleanEntity1 = ObjectSelect.of(HybridEntity1.class).selectOne(cleanContext);
         // this will be read from db only
         assertEquals(null, selectCleanEntity1.readProperty("CUSTOM_NON_DB_ATTRIBUTE"));
     }

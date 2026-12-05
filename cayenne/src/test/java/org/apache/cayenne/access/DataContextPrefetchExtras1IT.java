@@ -57,7 +57,7 @@ public class DataContextPrefetchExtras1IT  {
     public void prefetchToOne() throws Exception {
         createDataSet();
 
-        ObjectSelect<Painting> query = ObjectSelect.query(Painting.class)
+        ObjectSelect<Painting> query = ObjectSelect.of(Painting.class)
                 .prefetch(Painting.PAINTING_INFO.disjoint());
 
         List<Painting> objects = query.select(env.context());

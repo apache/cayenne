@@ -79,19 +79,19 @@ public class DataContextQualifiedEntityIT extends PeopleTestBase {
         // no inheritance checks in this case...
 
         // select Abstract Ppl
-        List<AbstractPerson> abstractPpl = ObjectSelect.query(AbstractPerson.class).select(context);
+        List<AbstractPerson> abstractPpl = ObjectSelect.of(AbstractPerson.class).select(context);
         assertEquals(6, abstractPpl.size());
 
         // select Customer Reps
-        List<CustomerRepresentative> customerReps = ObjectSelect.query(CustomerRepresentative.class).select(context);
+        List<CustomerRepresentative> customerReps = ObjectSelect.of(CustomerRepresentative.class).select(context);
         assertEquals(1, customerReps.size());
 
         // select Employees
-        List<Employee> employees = ObjectSelect.query(Employee.class).select(context);
+        List<Employee> employees = ObjectSelect.of(Employee.class).select(context);
         assertEquals(5, employees.size());
 
         // select Managers
-        List<Manager> managers = ObjectSelect.query(Manager.class).select(context);
+        List<Manager> managers = ObjectSelect.of(Manager.class).select(context);
         assertEquals(2, managers.size());
     }
 
@@ -100,7 +100,7 @@ public class DataContextQualifiedEntityIT extends PeopleTestBase {
         createPersonsDataSet();
 
         // select Managers.. make sure prefetch query works as expected
-        List<Manager> managers = ObjectSelect.query(Manager.class).select(context);
+        List<Manager> managers = ObjectSelect.of(Manager.class).select(context);
         assertEquals(2, managers.size());
     }
 }

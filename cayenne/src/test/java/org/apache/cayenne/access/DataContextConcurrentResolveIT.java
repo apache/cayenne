@@ -113,10 +113,10 @@ public class DataContextConcurrentResolveIT {
         CountDownLatch start = new CountDownLatch(1);
 
         List<Runnable> readers = List.of(
-                () -> ObjectSelect.query(Painting.class).prefetch(Painting.ARTIST.disjoint()).select(context),
-                () -> ObjectSelect.query(Painting.class).prefetch(Painting.ARTIST.joint()).select(context),
-                () -> ObjectSelect.query(Painting.class).select(context),
-                () -> ObjectSelect.query(Artist.class).prefetch(Artist.PAINTINGS.disjoint()).select(context));
+                () -> ObjectSelect.of(Painting.class).prefetch(Painting.ARTIST.disjoint()).select(context),
+                () -> ObjectSelect.of(Painting.class).prefetch(Painting.ARTIST.joint()).select(context),
+                () -> ObjectSelect.of(Painting.class).select(context),
+                () -> ObjectSelect.of(Artist.class).prefetch(Artist.PAINTINGS.disjoint()).select(context));
 
         ExecutorService executor = Executors.newFixedThreadPool(READERS + 1);
         try {
@@ -144,7 +144,7 @@ public class DataContextConcurrentResolveIT {
                     start.await();
                     while (!stop.get()) {
                         select.run();
-                        for (Painting p : ObjectSelect.query(Painting.class).select(context)) {
+                        for (Painting p : ObjectSelect.of(Painting.class).select(context)) {
                             checkConsistent(p, lastVersions);
                         }
                     }
@@ -174,7 +174,7 @@ public class DataContextConcurrentResolveIT {
         }
 
         // after the dust settles every object reflects the last statement that read it, and nothing is torn
-        for (Painting p : ObjectSelect.query(Painting.class).prefetch(Painting.ARTIST.disjoint()).select(context)) {
+        for (Painting p : ObjectSelect.of(Painting.class).prefetch(Painting.ARTIST.disjoint()).select(context)) {
             checkConsistent(p, lastVersions);
             assertTrue(p.readPropertyDirectly(Painting.ARTIST.getName()) instanceof Artist);
         }
@@ -220,7 +220,7 @@ public class DataContextConcurrentResolveIT {
         Painting p = context.objectForPK(Painting.class, 1);
         long version = p.getSnapshotVersion();
 
-        DataRow dbRow = ObjectSelect.dataRowQuery(Painting.class).selectOne(context);
+        DataRow dbRow = ObjectSelect.of(Painting.class).fetchDataRows().selectOne(context);
         CompiledEntity entity = context.getMapping().entity("Painting");
 
         // a snapshot of an earlier statement arriving late is ignored

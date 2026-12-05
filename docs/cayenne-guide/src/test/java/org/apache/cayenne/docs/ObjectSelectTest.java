@@ -34,7 +34,7 @@ public class ObjectSelectTest extends BaseTest {
         createArtistsDataSet();
 
         // tag::selectAll[]
-        List<Artist> objects = ObjectSelect.query(Artist.class).select(context);
+        List<Artist> objects = ObjectSelect.of(Artist.class).select(context);
         // end::selectAll[]
 
         assertEquals(3, objects.size());
@@ -45,7 +45,7 @@ public class ObjectSelectTest extends BaseTest {
         createArtistsDataSet();
 
         // tag::where[]
-        List<Artist> objects = ObjectSelect.query(Artist.class)
+        List<Artist> objects = ObjectSelect.of(Artist.class)
                 .where(Artist.NAME.like("Pablo%"))
                 .select(context);
         // end::where[]
@@ -59,7 +59,7 @@ public class ObjectSelectTest extends BaseTest {
         LocalDate someDate = LocalDate.of(1800, 1, 1);
 
         // tag::and[]
-        List<Artist> objects = ObjectSelect.query(Artist.class)
+        List<Artist> objects = ObjectSelect.of(Artist.class)
                 .where(Artist.NAME.like("A%"))
                 .and(Artist.DATE_OF_BIRTH.gt(someDate))
                 .select(context);
@@ -73,7 +73,7 @@ public class ObjectSelectTest extends BaseTest {
         createArtistsDataSet();
 
         // tag::orderBy[]
-        List<Artist> objects = ObjectSelect.query(Artist.class)
+        List<Artist> objects = ObjectSelect.of(Artist.class)
                 .orderBy(Artist.DATE_OF_BIRTH.desc())
                 .orderBy(Artist.NAME.asc())
                 .select(context);
@@ -87,7 +87,7 @@ public class ObjectSelectTest extends BaseTest {
         createArtistsDataSet();
 
         // tag::column[]
-        List<String> names = ObjectSelect.columnQuery(Artist.class, Artist.NAME)
+        List<String> names = ObjectSelect.of(Artist.class).column(Artist.NAME)
                 .select(context);
         // end::column[]
 
@@ -100,7 +100,8 @@ public class ObjectSelectTest extends BaseTest {
 
         // tag::columns[]
         List<Object[]> nameAndDate = ObjectSelect
-                .columnQuery(Artist.class, Artist.NAME, Artist.DATE_OF_BIRTH)
+                .of(Artist.class)
+                .columns(Artist.NAME, Artist.DATE_OF_BIRTH)
                 .select(context);
         // end::columns[]
 
@@ -113,7 +114,7 @@ public class ObjectSelectTest extends BaseTest {
         createArtistsDataSet();
 
         // tag::count[]
-        long count = ObjectSelect.query(Artist.class).selectCount(context);
+        long count = ObjectSelect.of(Artist.class).selectCount(context);
         // end::count[]
 
         assertEquals(3, count);
@@ -125,8 +126,7 @@ public class ObjectSelectTest extends BaseTest {
 
         // tag::aggregates[]
         // Artist.SELF - is a special property that denotes a full object in this case
-        List<Object[]> artistAndPaintingCount = ObjectSelect.columnQuery(Artist.class,
-                        Artist.SELF,
+        List<Object[]> artistAndPaintingCount = ObjectSelect.of(Artist.class).columns(Artist.SELF,
                         Artist.PAINTINGS.count())
                 .where(Artist.NAME.like("P%"))
                 .having(Artist.PAINTINGS.count().lt(5L))
@@ -149,7 +149,7 @@ public class ObjectSelectTest extends BaseTest {
         createArtistsDataSet();
 
         // tag::notExists[]
-        long count = ObjectSelect.query(Artist.class)
+        long count = ObjectSelect.of(Artist.class)
                 .where(Artist.PAINTINGS.notExists())
                 .selectCount(context);
         // end::notExists[]

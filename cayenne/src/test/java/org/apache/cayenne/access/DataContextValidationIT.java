@@ -88,6 +88,6 @@ public class DataContextValidationIT {
         a2.setArtistName("a2");
         env.context().commitChanges();
 
-        assertEquals(2, ObjectSelect.query(Painting.class).select(env.context()).size());
+        assertEquals(2, ObjectSelect.of(Painting.class).select(env.context()).size());
     }
 }

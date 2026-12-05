@@ -190,7 +190,7 @@ public class FlattenedRelationshipsIT {
         context.commitChanges();
 
         // test 1: qualify on flattened attribute
-        List<FlattenedTest1> objects1 = ObjectSelect.query(FlattenedTest1.class)
+        List<FlattenedTest1> objects1 = ObjectSelect.of(FlattenedTest1.class)
                 .where(FlattenedTest1.FT3S.dot(FlattenedTest3.NAME).eq("t031"))
                 .select(context);
 
@@ -198,7 +198,7 @@ public class FlattenedRelationshipsIT {
         assertSame(obj01, objects1.get(0));
 
         // test 2: qualify on flattened relationship
-        List<FlattenedTest1> objects2 = ObjectSelect.query(FlattenedTest1.class)
+        List<FlattenedTest1> objects2 = ObjectSelect.of(FlattenedTest1.class)
                 .where(FlattenedTest1.FT3S.containsValue(obj131))
                 .select(context);
 
@@ -222,7 +222,7 @@ public class FlattenedRelationshipsIT {
 
         context.invalidateObjects(ft1, ft2, ft3);
 
-        List<FlattenedTest3> results = ObjectSelect.query(FlattenedTest3.class)
+        List<FlattenedTest3> results = ObjectSelect.of(FlattenedTest3.class)
                 .where(FlattenedTest3.NAME.eq("FT3Name")).select(context);
 
         assertEquals(1, results.size());
@@ -237,7 +237,7 @@ public class FlattenedRelationshipsIT {
         createFlattenedTestDataSet();
 
         // fetch
-        List<FlattenedTest3> ft3s = ObjectSelect.query(FlattenedTest3.class).select(context);
+        List<FlattenedTest3> ft3s = ObjectSelect.of(FlattenedTest3.class).select(context);
         assertEquals(1, ft3s.size());
         FlattenedTest3 ft3 = ft3s.get(0);
 
@@ -256,14 +256,14 @@ public class FlattenedRelationshipsIT {
         createFlattenedTestDataSet();
 
         // fetch
-        List<FlattenedTest3> ft3s = ObjectSelect.query(FlattenedTest3.class).select(context);
+        List<FlattenedTest3> ft3s = ObjectSelect.of(FlattenedTest3.class).select(context);
         assertEquals(1, ft3s.size());
         FlattenedTest3 ft3 = ft3s.get(0);
 
         assertTrue(ft3.readPropertyDirectly("ft1") instanceof Fault);
 
         // refetch
-        ObjectSelect.query(FlattenedTest3.class).select(context);
+        ObjectSelect.of(FlattenedTest3.class).select(context);
         assertTrue(ft3.readPropertyDirectly("ft1") instanceof Fault);
     }
 
@@ -294,7 +294,7 @@ public class FlattenedRelationshipsIT {
 
         context.commitChanges();
 
-        FlattenedTest5 ft5Persisted = ObjectSelect.query(FlattenedTest5.class).selectFirst(context);
+        FlattenedTest5 ft5Persisted = ObjectSelect.of(FlattenedTest5.class).selectFirst(context);
         assertEquals(ft1, ft5Persisted.getFt1());
     }
 
@@ -314,7 +314,7 @@ public class FlattenedRelationshipsIT {
 
         context.commitChanges();
 
-        assertEquals(1, ObjectSelect.query(FlattenedTest5.class).selectCount(context));
+        assertEquals(1, ObjectSelect.of(FlattenedTest5.class).selectCount(context));
     }
 
     @Test
@@ -327,7 +327,7 @@ public class FlattenedRelationshipsIT {
 
         context.commitChanges();
 
-        List<FlattenedTest3> flattenedTest3s = ObjectSelect.query(FlattenedTest3.class)
+        List<FlattenedTest3> flattenedTest3s = ObjectSelect.of(FlattenedTest3.class)
                 .prefetch(FlattenedTest3.FT1.disjoint())
                 .select(context);
         assertEquals(1, flattenedTest3s.size());
@@ -352,7 +352,7 @@ public class FlattenedRelationshipsIT {
         entity1.setEntity3(entity3);
         context.commitChanges();
 
-        List<Entity1> entity1s = ObjectSelect.query(Entity1.class)
+        List<Entity1> entity1s = ObjectSelect.of(Entity1.class)
                 .prefetch(Entity1.ENTITY3.disjoint())
                 .select(context);
         assertEquals(1, entity1s.size());
@@ -366,7 +366,7 @@ public class FlattenedRelationshipsIT {
         flattenedCircular1.addToSide1s(flattenedCircular2);
         context.commitChanges();
 
-        List<FlattenedCircular> flattenedCirculars = ObjectSelect.query(FlattenedCircular.class)
+        List<FlattenedCircular> flattenedCirculars = ObjectSelect.of(FlattenedCircular.class)
                 .prefetch(FlattenedCircular.SIDE1S.disjoint())
                 .select(context);
 
@@ -382,7 +382,7 @@ public class FlattenedRelationshipsIT {
         flattenedTest1.addToFt5s(flattenedTest5);
         context.commitChanges();
 
-        List<FlattenedTest1> flattenedTest1s = ObjectSelect.query(FlattenedTest1.class)
+        List<FlattenedTest1> flattenedTest1s = ObjectSelect.of(FlattenedTest1.class)
                 .prefetch(FlattenedTest1.FT5S.disjoint())
                 .select(context);
         assertEquals(1, flattenedTest1s.size());
@@ -398,7 +398,7 @@ public class FlattenedRelationshipsIT {
         flattenedTest5.setFt1(flattenedTest1);
         context.commitChanges();
 
-        List<FlattenedTest5> flattenedTest5s = ObjectSelect.query(FlattenedTest5.class)
+        List<FlattenedTest5> flattenedTest5s = ObjectSelect.of(FlattenedTest5.class)
                 .prefetch(FlattenedTest5.FT1.disjoint())
                 .select(context);
         assertEquals(1, flattenedTest5s.size());

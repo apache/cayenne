@@ -37,7 +37,7 @@ public class MyQuery implements Query<Artist> {
     @Override
     public ResolvedQuery resolve(CompiledMapping mapping) {
         // the type parameter of the delegate matches the one of this query, as both select Artists
-        return ObjectSelect.query(Artist.class)
+        return ObjectSelect.of(Artist.class)
                 .where(Artist.NAME.startsWith(namePrefix))
                 .orderBy(Artist.NAME.asc())
                 .resolve(mapping);

@@ -74,11 +74,11 @@ public class ObjectSelect_ByIdIT {
     public void intPk() throws Exception {
         createTwoArtists();
 
-        Artist a3 = ObjectSelect.query(Artist.class).where(Artist.SELF.eqId(3)).selectOne(env.context());
+        Artist a3 = ObjectSelect.of(Artist.class).where(Artist.SELF.eqId(3)).selectOne(env.context());
         assertNotNull(a3);
         assertEquals("artist3", a3.getArtistName());
 
-        Artist a2 = ObjectSelect.query(Artist.class).where(Artist.SELF.eqId(2)).selectOne(env.context());
+        Artist a2 = ObjectSelect.of(Artist.class).where(Artist.SELF.eqId(2)).selectOne(env.context());
         assertNotNull(a2);
         assertEquals("artist2", a2.getArtistName());
     }
@@ -87,14 +87,14 @@ public class ObjectSelect_ByIdIT {
     public void intPkSelectFirst() throws Exception {
         createTwoArtists();
 
-        Artist a3 = ObjectSelect.query(Artist.class).where(Artist.SELF.eqId(3)).selectFirst(env.context());
+        Artist a3 = ObjectSelect.of(Artist.class).where(Artist.SELF.eqId(3)).selectFirst(env.context());
         assertNotNull(a3);
         assertEquals("artist3", a3.getArtistName());
     }
 
     @Test
     public void nullPk() {
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .where(Artist.SELF.eqId(null)).select(env.context());
         assertEquals(0, artists.size());
     }
@@ -103,7 +103,7 @@ public class ObjectSelect_ByIdIT {
     public void intPkMulti() throws Exception {
         createTwoArtists();
 
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .where(Artist.SELF.idsIn(2, 3)).orderBy(Artist.ARTIST_NAME.asc()).select(env.context());
         assertEquals(2, artists.size());
         assertEquals("artist2", artists.get(0).getArtistName());
@@ -114,7 +114,7 @@ public class ObjectSelect_ByIdIT {
     public void intPkCollection() throws Exception {
         createTwoArtists();
 
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .where(Artist.SELF.idsInCollection(Arrays.asList(2, 3)))
                 .orderBy(Artist.ARTIST_NAME.asc()).select(env.context());
         assertEquals(2, artists.size());
@@ -122,7 +122,7 @@ public class ObjectSelect_ByIdIT {
 
     @Test
     public void emptyPkCollection() {
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .where(Artist.SELF.idsInCollection(Collections.emptyList())).select(env.context());
         assertEquals(0, artists.size());
     }
@@ -133,7 +133,7 @@ public class ObjectSelect_ByIdIT {
     public void mapPk() throws Exception {
         createTwoArtists();
 
-        Artist a3 = ObjectSelect.query(Artist.class)
+        Artist a3 = ObjectSelect.of(Artist.class)
                 .where(Artist.SELF.eqIdMap(singletonMap(Artist.ARTIST_ID_PK_COLUMN, 3)))
                 .selectOne(env.context());
         assertNotNull(a3);
@@ -147,7 +147,7 @@ public class ObjectSelect_ByIdIT {
         Map<String, ?> id2 = singletonMap(Artist.ARTIST_ID_PK_COLUMN, 2);
         Map<String, ?> id3 = singletonMap(Artist.ARTIST_ID_PK_COLUMN, 3);
 
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .where(Artist.SELF.idMapsIn(id2, id3))
                 .orderBy(Artist.ARTIST_NAME.asc()).select(env.context());
         assertEquals(2, artists.size());
@@ -162,14 +162,14 @@ public class ObjectSelect_ByIdIT {
                 singletonMap(Artist.ARTIST_ID_PK_COLUMN, 2),
                 singletonMap(Artist.ARTIST_ID_PK_COLUMN, 3));
 
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .where(Artist.SELF.idMapsInCollection(ids)).select(env.context());
         assertEquals(2, artists.size());
     }
 
     @Test
     public void emptyMapPkCollection() {
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .where(Artist.SELF.idMapsInCollection(Collections.emptyList())).select(env.context());
         assertEquals(0, artists.size());
     }
@@ -181,7 +181,7 @@ public class ObjectSelect_ByIdIT {
         createTwoArtists();
 
         ObjectId id = ObjectId.of("Artist", Artist.ARTIST_ID_PK_COLUMN, 3);
-        Artist a3 = ObjectSelect.query(Artist.class).where(Artist.SELF.eqId(id)).selectOne(env.context());
+        Artist a3 = ObjectSelect.of(Artist.class).where(Artist.SELF.eqId(id)).selectOne(env.context());
         assertNotNull(a3);
         assertEquals("artist3", a3.getArtistName());
     }
@@ -193,7 +193,7 @@ public class ObjectSelect_ByIdIT {
         ObjectId id2 = ObjectId.of("Artist", Artist.ARTIST_ID_PK_COLUMN, 2);
         ObjectId id3 = ObjectId.of("Artist", Artist.ARTIST_ID_PK_COLUMN, 3);
 
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .where(Artist.SELF.objectIdsIn(id2, id3))
                 .orderBy(Artist.ARTIST_NAME.asc()).select(env.context());
         assertEquals(2, artists.size());
@@ -208,7 +208,7 @@ public class ObjectSelect_ByIdIT {
                 ObjectId.of("Artist", Artist.ARTIST_ID_PK_COLUMN, 2),
                 ObjectId.of("Artist", Artist.ARTIST_ID_PK_COLUMN, 3));
 
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .where(Artist.SELF.objectIdsInCollection(ids)).select(env.context());
         assertEquals(2, artists.size());
     }
@@ -219,7 +219,7 @@ public class ObjectSelect_ByIdIT {
     public void dataRowIntPk() throws Exception {
         createTwoArtists();
 
-        DataRow row = ObjectSelect.query(Artist.class).where(Artist.SELF.eqId(3))
+        DataRow row = ObjectSelect.of(Artist.class).where(Artist.SELF.eqId(3))
                 .fetchDataRows().selectOne(env.context());
         assertNotNull(row);
         assertEquals("artist3", row.get("ARTIST_NAME"));
@@ -229,7 +229,7 @@ public class ObjectSelect_ByIdIT {
     public void dataRowIntPkMulti() throws Exception {
         createTwoArtists();
 
-        List<DataRow> rows = ObjectSelect.query(Artist.class).where(Artist.SELF.idsIn(2, 3))
+        List<DataRow> rows = ObjectSelect.of(Artist.class).where(Artist.SELF.idsIn(2, 3))
                 .fetchDataRows().select(env.context());
         assertEquals(2, rows.size());
     }
@@ -239,7 +239,7 @@ public class ObjectSelect_ByIdIT {
         createTwoArtists();
 
         ObjectId id = ObjectId.of("Artist", Artist.ARTIST_ID_PK_COLUMN, 3);
-        DataRow row = ObjectSelect.query(Artist.class).where(Artist.SELF.eqId(id))
+        DataRow row = ObjectSelect.of(Artist.class).where(Artist.SELF.eqId(id))
                 .fetchDataRows().selectOne(env.context());
         assertEquals("artist3", row.get("ARTIST_NAME"));
     }
@@ -253,21 +253,21 @@ public class ObjectSelect_ByIdIT {
         final Artist[] a3 = new Artist[1];
 
         assertEquals(1, env.runWithQueryCounter(() -> {
-            a3[0] = ObjectSelect.query(Artist.class).where(Artist.SELF.eqId(3))
+            a3[0] = ObjectSelect.of(Artist.class).where(Artist.SELF.eqId(3))
                     .localCache("g1").selectOne(env.context());
             assertNotNull(a3[0]);
             assertEquals("artist3", a3[0].getArtistName());
         }));
 
         env.runWithQueriesBlocked(() -> {
-            Artist a3cached = ObjectSelect.query(Artist.class).where(Artist.SELF.eqId(3))
+            Artist a3cached = ObjectSelect.of(Artist.class).where(Artist.SELF.eqId(3))
                     .localCache("g1").selectOne(env.context());
             assertSame(a3[0], a3cached);
         });
 
         env.runtime().getDataDomain().getQueryCache().removeGroup("g1");
 
-        assertEquals(1, env.runWithQueryCounter(() -> ObjectSelect.query(Artist.class)
+        assertEquals(1, env.runWithQueryCounter(() -> ObjectSelect.of(Artist.class)
                 .where(Artist.SELF.eqId(3)).localCache("g1").selectOne(env.context())));
     }
 
@@ -277,7 +277,7 @@ public class ObjectSelect_ByIdIT {
         tPainting.insert(45, 3, "One");
         tPainting.insert(48, 3, "Two");
 
-        Artist a3 = ObjectSelect.query(Artist.class).where(Artist.SELF.eqId(3))
+        Artist a3 = ObjectSelect.of(Artist.class).where(Artist.SELF.eqId(3))
                 .prefetch(Artist.PAINTINGS.joint())
                 .selectOne(env.context());
 
@@ -302,7 +302,7 @@ public class ObjectSelect_ByIdIT {
         tPainting.insert(45, 3, "One");
         tPainting.insert(48, 3, "Two");
 
-        Artist a3 = ObjectSelect.query(Artist.class).where(Artist.SELF.eqId(3))
+        Artist a3 = ObjectSelect.of(Artist.class).where(Artist.SELF.eqId(3))
                 .prefetch(Artist.PAINTINGS.disjoint())
                 .selectOne(env.context());
 
@@ -318,7 +318,7 @@ public class ObjectSelect_ByIdIT {
     public void queryWithBatchIterator() throws Exception {
         createSixPaintings();
 
-        try (ResultBatchIterator<Painting> iterator = ObjectSelect.query(Painting.class)
+        try (ResultBatchIterator<Painting> iterator = ObjectSelect.of(Painting.class)
                 .where(Painting.SELF.idsInCollection(Arrays.asList(1, 2, 3, 4, 5, 6)))
                 .batchIterator(env.context(), 4)) {
 
@@ -337,7 +337,7 @@ public class ObjectSelect_ByIdIT {
     public void queryWithIterator() throws Exception {
         createSixPaintings();
 
-        try (ResultIterator<Painting> iterator = ObjectSelect.query(Painting.class)
+        try (ResultIterator<Painting> iterator = ObjectSelect.of(Painting.class)
                 .where(Painting.SELF.idsInCollection(Arrays.asList(1, 2, 3, 4, 5, 6)))
                 .iterator(env.context())) {
 
@@ -357,14 +357,14 @@ public class ObjectSelect_ByIdIT {
     public void byId_Scalar() throws Exception {
         createTwoArtists();
 
-        Artist a3 = ObjectSelect.query(Artist.class).byId(3).selectOne(env.context());
+        Artist a3 = ObjectSelect.of(Artist.class).byId(3).selectOne(env.context());
         assertNotNull(a3);
         assertEquals("artist3", a3.getArtistName());
     }
 
     @Test
     public void byId_Null() {
-        List<Artist> artists = ObjectSelect.query(Artist.class).byId(null).select(env.context());
+        List<Artist> artists = ObjectSelect.of(Artist.class).byId(null).select(env.context());
         assertEquals(0, artists.size());
     }
 
@@ -372,7 +372,7 @@ public class ObjectSelect_ByIdIT {
     public void byId_Map() throws Exception {
         createTwoArtists();
 
-        Artist a3 = ObjectSelect.query(Artist.class)
+        Artist a3 = ObjectSelect.of(Artist.class)
                 .byId(singletonMap(Artist.ARTIST_ID_PK_COLUMN, 3)).selectOne(env.context());
         assertNotNull(a3);
         assertEquals("artist3", a3.getArtistName());
@@ -381,7 +381,7 @@ public class ObjectSelect_ByIdIT {
     @Test
     public void byId_EmptyMap() {
         assertThrows(CayenneRuntimeException.class,
-                () -> ObjectSelect.query(Artist.class).byId(Collections.emptyMap()));
+                () -> ObjectSelect.of(Artist.class).byId(Collections.emptyMap()));
     }
 
     @Test
@@ -389,7 +389,7 @@ public class ObjectSelect_ByIdIT {
         createTwoArtists();
 
         ObjectId id = ObjectId.of("Artist", Artist.ARTIST_ID_PK_COLUMN, 3);
-        Artist a3 = ObjectSelect.query(Artist.class).byId(id).selectOne(env.context());
+        Artist a3 = ObjectSelect.of(Artist.class).byId(id).selectOne(env.context());
         assertNotNull(a3);
         assertEquals("artist3", a3.getArtistName());
     }
@@ -398,18 +398,18 @@ public class ObjectSelect_ByIdIT {
     public void byId_TemporaryObjectId() {
         Artist a = env.context().newObject(Artist.class);
         assertThrows(CayenneRuntimeException.class,
-                () -> ObjectSelect.query(Artist.class).byId(a.getObjectId()));
+                () -> ObjectSelect.of(Artist.class).byId(a.getObjectId()));
     }
 
     @Test
     public void byId_AndFurtherQualifier() throws Exception {
         createTwoArtists();
 
-        List<Artist> match = ObjectSelect.query(Artist.class)
+        List<Artist> match = ObjectSelect.of(Artist.class)
                 .byId(3).and(Artist.ARTIST_NAME.eq("artist3")).select(env.context());
         assertEquals(1, match.size());
 
-        List<Artist> noMatch = ObjectSelect.query(Artist.class)
+        List<Artist> noMatch = ObjectSelect.of(Artist.class)
                 .byId(3).and(Artist.ARTIST_NAME.eq("artist2")).select(env.context());
         assertEquals(0, noMatch.size());
     }
@@ -418,7 +418,7 @@ public class ObjectSelect_ByIdIT {
     public void byIds_Scalars() throws Exception {
         createTwoArtists();
 
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .byIds(2, 3).orderBy(Artist.ARTIST_NAME.asc()).select(env.context());
         assertEquals(2, artists.size());
         assertEquals("artist2", artists.get(0).getArtistName());
@@ -429,7 +429,7 @@ public class ObjectSelect_ByIdIT {
     public void byIds_ScalarsCollection() throws Exception {
         createTwoArtists();
 
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .byIds(Arrays.asList(2, 3)).select(env.context());
         assertEquals(2, artists.size());
     }
@@ -438,22 +438,22 @@ public class ObjectSelect_ByIdIT {
     public void byIds_Empty() throws Exception {
         createTwoArtists();
 
-        assertEquals(0, ObjectSelect.query(Artist.class).byIds().select(env.context()).size());
-        assertEquals(0, ObjectSelect.query(Artist.class).byIds(Collections.emptyList()).select(env.context()).size());
+        assertEquals(0, ObjectSelect.of(Artist.class).byIds().select(env.context()).size());
+        assertEquals(0, ObjectSelect.of(Artist.class).byIds(Collections.emptyList()).select(env.context()).size());
     }
 
     @Test
     public void byIds_Null() {
-        assertThrows(CayenneRuntimeException.class, () -> ObjectSelect.query(Artist.class).byIds((Object[]) null));
+        assertThrows(CayenneRuntimeException.class, () -> ObjectSelect.of(Artist.class).byIds((Object[]) null));
         assertThrows(CayenneRuntimeException.class,
-                () -> ObjectSelect.query(Artist.class).byIds((Collection<?>) null));
+                () -> ObjectSelect.of(Artist.class).byIds((Collection<?>) null));
     }
 
     @Test
     public void byIds_Maps() throws Exception {
         createTwoArtists();
 
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .byIds(singletonMap(Artist.ARTIST_ID_PK_COLUMN, 2), singletonMap(Artist.ARTIST_ID_PK_COLUMN, 3))
                 .orderBy(Artist.ARTIST_NAME.asc()).select(env.context());
         assertEquals(2, artists.size());
@@ -467,7 +467,7 @@ public class ObjectSelect_ByIdIT {
         ObjectId id2 = ObjectId.of("Artist", Artist.ARTIST_ID_PK_COLUMN, 2);
         ObjectId id3 = ObjectId.of("Artist", Artist.ARTIST_ID_PK_COLUMN, 3);
 
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .byIds(id2, id3).orderBy(Artist.ARTIST_NAME.asc()).select(env.context());
         assertEquals(2, artists.size());
         assertEquals("artist3", artists.get(1).getArtistName());
@@ -483,7 +483,7 @@ public class ObjectSelect_ByIdIT {
         ids.add(singletonMap(Artist.ARTIST_ID_PK_COLUMN, 2));
         ids.add(ObjectId.of("Artist", Artist.ARTIST_ID_PK_COLUMN, 3));
 
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .byIds(ids).orderBy(Artist.ARTIST_NAME.asc()).select(env.context());
         assertEquals(3, artists.size());
         assertEquals("artist1", artists.get(0).getArtistName());
@@ -495,7 +495,7 @@ public class ObjectSelect_ByIdIT {
     public void byId_DataRow() throws Exception {
         createTwoArtists();
 
-        DataRow row = ObjectSelect.query(Artist.class).byId(3).fetchDataRows().selectOne(env.context());
+        DataRow row = ObjectSelect.of(Artist.class).byId(3).fetchDataRows().selectOne(env.context());
         assertNotNull(row);
         assertEquals("artist3", row.get("ARTIST_NAME"));
     }
@@ -504,7 +504,7 @@ public class ObjectSelect_ByIdIT {
     public void byId_ColumnSelect() throws Exception {
         createTwoArtists();
 
-        String name = ObjectSelect.columnQuery(Artist.class, Artist.ARTIST_NAME).byId(3).selectOne(env.context());
+        String name = ObjectSelect.of(Artist.class).column(Artist.ARTIST_NAME).byId(3).selectOne(env.context());
         assertEquals("artist3", name);
     }
 
@@ -514,9 +514,9 @@ public class ObjectSelect_ByIdIT {
 
         Artist[] a3 = new Artist[1];
         assertEquals(1, env.runWithQueryCounter(() ->
-                a3[0] = ObjectSelect.query(Artist.class).byId(3).localCache("g1").selectOne(env.context())));
+                a3[0] = ObjectSelect.of(Artist.class).byId(3).localCache("g1").selectOne(env.context())));
         assertEquals(0, env.runWithQueryCounter(() ->
-                assertSame(a3[0], ObjectSelect.query(Artist.class).byId(3).localCache("g1").selectOne(env.context()))));
+                assertSame(a3[0], ObjectSelect.of(Artist.class).byId(3).localCache("g1").selectOne(env.context()))));
     }
 
     private void createSixPaintings() throws Exception {

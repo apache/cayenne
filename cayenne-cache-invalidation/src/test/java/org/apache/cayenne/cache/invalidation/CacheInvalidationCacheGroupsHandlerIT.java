@@ -68,9 +68,9 @@ public class CacheInvalidationCacheGroupsHandlerIT extends CacheInvalidationCase
     public void invalidateE1() throws Exception {
         ObjectContext context = runtime.newContext();
 
-        ObjectSelect<E1> g0 = ObjectSelect.query(E1.class).localCache();
-        ObjectSelect<E1> g1 = ObjectSelect.query(E1.class).localCache("g1");
-        ObjectSelect<E1> g2 = ObjectSelect.query(E1.class).localCache("g2");
+        ObjectSelect<E1> g0 = ObjectSelect.of(E1.class).localCache();
+        ObjectSelect<E1> g1 = ObjectSelect.of(E1.class).localCache("g1");
+        ObjectSelect<E1> g2 = ObjectSelect.of(E1.class).localCache("g2");
 
         assertEquals(0, g0.selectCount(context));
         assertEquals(0, g1.selectCount(context));
@@ -98,11 +98,11 @@ public class CacheInvalidationCacheGroupsHandlerIT extends CacheInvalidationCase
     public void invalidateE2() throws Exception {
         ObjectContext context = runtime.newContext();
 
-        ObjectSelect<E2> g0 = ObjectSelect.query(E2.class).localCache();
-        ObjectSelect<E2> g1 = ObjectSelect.query(E2.class).localCache("g1");
-        ObjectSelect<E2> g2 = ObjectSelect.query(E2.class).localCache("g2");
-        ObjectSelect<E2> g3 = ObjectSelect.query(E2.class).localCache("g3");
-        ObjectSelect<E2> g5 = ObjectSelect.query(E2.class).localCache("g5");
+        ObjectSelect<E2> g0 = ObjectSelect.of(E2.class).localCache();
+        ObjectSelect<E2> g1 = ObjectSelect.of(E2.class).localCache("g1");
+        ObjectSelect<E2> g2 = ObjectSelect.of(E2.class).localCache("g2");
+        ObjectSelect<E2> g3 = ObjectSelect.of(E2.class).localCache("g3");
+        ObjectSelect<E2> g5 = ObjectSelect.of(E2.class).localCache("g5");
 
         assertEquals(0, g0.selectCount(context));
         assertEquals(0, g1.selectCount(context));

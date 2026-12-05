@@ -89,7 +89,7 @@ public class DataContextPrefetchExtrasIT  {
     public void prefetchToManyOnCharKey() throws Exception {
         createPrefetchToManyOnCharKeyDataSet();
 
-        ObjectSelect<CharPkTestEntity> q = ObjectSelect.query(CharPkTestEntity.class)
+        ObjectSelect<CharPkTestEntity> q = ObjectSelect.of(CharPkTestEntity.class)
                 .prefetch("charFKs", PrefetchTreeNode.UNDEFINED_SEMANTICS)
                 .orderBy(CharPkTestEntity.OTHER_COL.asc());
 
@@ -115,7 +115,7 @@ public class DataContextPrefetchExtrasIT  {
     public void prefetch10() throws Exception {
         createCompoundDataSet();
 
-        ObjectSelect<CompoundFkTestEntity> q = ObjectSelect.query(CompoundFkTestEntity.class)
+        ObjectSelect<CompoundFkTestEntity> q = ObjectSelect.of(CompoundFkTestEntity.class)
                 .where(CompoundFkTestEntity.NAME.eq("CFK2"))
                 .prefetch("compoundPk", PrefetchTreeNode.UNDEFINED_SEMANTICS);
 
@@ -139,7 +139,7 @@ public class DataContextPrefetchExtrasIT  {
     public void prefetch11() throws Exception {
         createCompoundDataSet();
 
-        ObjectSelect<CompoundPkTestEntity> q = ObjectSelect.query(CompoundPkTestEntity.class)
+        ObjectSelect<CompoundPkTestEntity> q = ObjectSelect.of(CompoundPkTestEntity.class)
                 .where(CompoundPkTestEntity.NAME.eq("CPK2"))
                 .prefetch("compoundFks", PrefetchTreeNode.UNDEFINED_SEMANTICS);
 

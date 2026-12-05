@@ -94,7 +94,7 @@ public class JointPrefetchIT {
     public void jointPrefetch_ToOne_FetchLimit() throws Exception {
         createJointPrefetchDataSet();
 
-        final List<Painting> objects = ObjectSelect.query(Painting.class)
+        final List<Painting> objects = ObjectSelect.of(Painting.class)
                 .limit(2).offset(0)
                 .orderBy("db:PAINTING_ID", SortOrder.ASCENDING)
                 .prefetch(Painting.ARTIST.joint())
@@ -115,7 +115,7 @@ public class JointPrefetchIT {
     public void jointPrefetch_ToMany_FetchLimit() throws Exception {
         createJointPrefetchDataSet();
 
-        final List<Artist> objects = ObjectSelect.query(Artist.class)
+        final List<Artist> objects = ObjectSelect.of(Artist.class)
                 .limit(2).offset(0)
                 .orderBy(Artist.ARTIST_ID_PK_PROPERTY.asc())
                 .prefetch(Artist.PAINTINGS.joint())
@@ -141,7 +141,7 @@ public class JointPrefetchIT {
         createJointPrefetchDataSet();
 
         // query with to-many joint prefetches
-        final List<DataRow> rows = ObjectSelect.dataRowQuery(Painting.class)
+        final List<DataRow> rows = ObjectSelect.of(Painting.class).fetchDataRows()
                 .orderBy("db:PAINTING_ID", SortOrder.ASCENDING)
                 .prefetch(Painting.ARTIST.joint())
                 .select(context);
@@ -215,7 +215,7 @@ public class JointPrefetchIT {
         createJointPrefetchDataSet();
 
         // query with to-many joint prefetches
-        final List<Painting> objects = ObjectSelect.query(Painting.class)
+        final List<Painting> objects = ObjectSelect.of(Painting.class)
                 .orderBy("db:PAINTING_ID", SortOrder.ASCENDING)
                 .prefetch(Painting.ARTIST.joint())
                 .select(context);
@@ -259,7 +259,7 @@ public class JointPrefetchIT {
         dateOfBirth.setType("java.sql.Date");
         env.recompile();
         try {
-             List<Painting> objects = ObjectSelect.query(Painting.class)
+             List<Painting> objects = ObjectSelect.of(Painting.class)
                     .prefetch(Painting.ARTIST.joint())
                     .select(context);
 
@@ -284,7 +284,7 @@ public class JointPrefetchIT {
         createJointPrefetchDataSet();
 
         // query with to-many joint prefetches
-         List<Artist> objects = ObjectSelect.query(Artist.class)
+         List<Artist> objects = ObjectSelect.of(Artist.class)
                 .prefetch(Artist.PAINTINGS.joint())
                 .select(context);
 
@@ -311,7 +311,7 @@ public class JointPrefetchIT {
         createJointPrefetchDataSet();
 
         // query with to-many joint prefetches and qualifier that doesn't match prefetch....
-         List<Artist> objects = ObjectSelect.query(Artist.class)
+         List<Artist> objects = ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_NAME.eq("artist1"))
                 .prefetch(Artist.PAINTINGS.joint())
                 .select(context);
@@ -349,7 +349,7 @@ public class JointPrefetchIT {
         assertNull(g1);
 
         // query with to-many joint prefetches
-         List<Artist> objects = ObjectSelect.query(Artist.class)
+         List<Artist> objects = ObjectSelect.of(Artist.class)
                 .prefetch(Artist.PAINTINGS.dot(Painting.GALLERY).joint())
                 .select(context);
 
@@ -431,11 +431,11 @@ public class JointPrefetchIT {
     public void jointPrefetchPreservesPendingToOneArcDiff() throws Exception {
         createJointPrefetchDataSet();
 
-        Artist artist = ObjectSelect.query(Artist.class)
+        Artist artist = ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_NAME.eq("artist1"))
                 .selectFirst(context);
 
-        Painting painting = ObjectSelect.query(Painting.class)
+        Painting painting = ObjectSelect.of(Painting.class)
                 .where(Painting.PAINTING_TITLE.eq("P_artist21"))
                 .selectFirst(context);
 
@@ -443,19 +443,19 @@ public class JointPrefetchIT {
         painting.setArtist(artist);
 
         // refresh the painting (should preserve pending arc diff)
-        ObjectSelect.query(Painting.class)
+        ObjectSelect.of(Painting.class)
                 .where(Painting.PAINTING_TITLE.eq("P_artist21"))
                 .selectFirst(context);
         assertEquals(artist, painting.getArtist());
 
         // refresh the artist (should preserve pending arc diff)
-        ObjectSelect.query(Artist.class)
+        ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_NAME.eq("artist1"))
                 .selectFirst(context);
         assertEquals(artist, painting.getArtist());
 
         // refresh them both together (should preserve pending arc diff)
-        ObjectSelect.query(Painting.class)
+        ObjectSelect.of(Painting.class)
                 .where(Painting.PAINTING_TITLE.eq("P_artist21"))
                 .prefetch(Painting.ARTIST.joint())
                 .selectFirst(context);
@@ -467,11 +467,11 @@ public class JointPrefetchIT {
     public void jointPrefetchPreservesPendingToManyArcDiff() throws Exception {
         createJointPrefetchDataSet();
 
-        Artist artist = ObjectSelect.query(Artist.class)
+        Artist artist = ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_NAME.eq("artist1"))
                 .selectFirst(context);
 
-        Painting painting = ObjectSelect.query(Painting.class)
+        Painting painting = ObjectSelect.of(Painting.class)
                 .where(Painting.PAINTING_TITLE.eq("P_artist21"))
                 .selectFirst(context);
 
@@ -479,21 +479,21 @@ public class JointPrefetchIT {
         artist.addToPaintings(painting);
 
         // refresh the painting (should preserve pending arc diff)
-        ObjectSelect.query(Painting.class)
+        ObjectSelect.of(Painting.class)
                 .where(Painting.PAINTING_TITLE.eq("P_artist21"))
                 .selectFirst(context);
         assertEquals(3, artist.getPaintings().size());
         assertTrue(artist.getPaintings().contains(painting));
 
         // refresh the artist (should preserve pending arc diff)
-        ObjectSelect.query(Artist.class)
+        ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_NAME.eq("artist1"))
                 .selectFirst(context);
         assertEquals(3, artist.getPaintings().size());
         assertTrue(artist.getPaintings().contains(painting));
 
         // refresh them both together (should preserve pending arc diff)
-        ObjectSelect.query(Artist.class)
+        ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_NAME.eq("artist1"))
                 .prefetch(Artist.PAINTINGS.joint())
                 .select(context);

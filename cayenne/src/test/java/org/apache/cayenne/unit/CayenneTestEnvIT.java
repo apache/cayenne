@@ -50,7 +50,7 @@ public class CayenneTestEnvIT {
 
         assertThrows(AssertionFailedError.class,
                 () -> env.runWithQueriesBlocked(
-                        () -> ObjectSelect.query(Artist.class).select(env.context())));
+                        () -> ObjectSelect.of(Artist.class).select(env.context())));
     }
 
     @Test
@@ -63,6 +63,6 @@ public class CayenneTestEnvIT {
                 }));
 
         // flag must have been cleared by the finally block in RuntimeTelemetry
-        assertDoesNotThrow(() -> ObjectSelect.query(Artist.class).select(env.context()));
+        assertDoesNotThrow(() -> ObjectSelect.of(Artist.class).select(env.context()));
     }
 }

@@ -44,7 +44,7 @@ public class MappedExecIT {
         int[] updated = MappedExec.query("NonSelectingQuery").updateBatch(env.context());
         assertArrayEquals(new int[]{1}, updated);
 
-        Painting painting = ObjectSelect.query(Painting.class).selectOne(env.context());
+        Painting painting = ObjectSelect.of(Painting.class).selectOne(env.context());
         assertEquals("No Painting Like This", painting.getPaintingTitle());
     }
 

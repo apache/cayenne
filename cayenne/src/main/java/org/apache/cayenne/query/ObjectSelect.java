@@ -34,9 +34,7 @@ import org.apache.cayenne.exp.property.NumericProperty;
 import org.apache.cayenne.exp.property.Property;
 import org.apache.cayenne.exp.property.PropertyFactory;
 import org.apache.cayenne.exp.property.SelfProperty;
-import org.apache.cayenne.map.compiled.CompiledTable;
 import org.apache.cayenne.map.compiled.CompiledMapping;
-import org.apache.cayenne.map.compiled.CompiledEntity;
 import org.apache.cayenne.ql.ParsedObjectSelect;
 import org.apache.cayenne.ql.QLParser;
 import org.apache.cayenne.query.resolved.ResolvedQuery;
@@ -59,11 +57,11 @@ import java.util.function.Function;
  * change it accordingly:
  * <pre>
  * {@code
- * ObjectSelect<Artist>   artists = ObjectSelect.query(Artist.class).where(Artist.ARTIST_NAME.like("P%"));
- * ObjectSelect<DataRow>  rows    = ObjectSelect.query(Artist.class).fetchDataRows();
- * ObjectSelect<String>   names   = ObjectSelect.query(Artist.class).column(Artist.ARTIST_NAME);
- * ObjectSelect<Object[]> columns = ObjectSelect.query(Artist.class).columns(Artist.ARTIST_NAME, Artist.DATE_OF_BIRTH);
- * ObjectSelect<Long>     count   = ObjectSelect.query(Artist.class).count();
+ * ObjectSelect<Artist>   artists = ObjectSelect.of(Artist.class).where(Artist.ARTIST_NAME.like("P%"));
+ * ObjectSelect<DataRow>  rows    = ObjectSelect.of(Artist.class).fetchDataRows();
+ * ObjectSelect<String>   names   = ObjectSelect.of(Artist.class).column(Artist.ARTIST_NAME);
+ * ObjectSelect<Object[]> columns = ObjectSelect.of(Artist.class).columns(Artist.ARTIST_NAME, Artist.DATE_OF_BIRTH);
+ * ObjectSelect<Long>     count   = ObjectSelect.of(Artist.class).count();
  * }
  * </pre>
  * All the methods modify and return the same query, retyping it where needed.
@@ -103,53 +101,99 @@ public class ObjectSelect<T> implements Query<T> {
     protected PrefetchTreeNode prefetches;
 
     /**
-     * Creates a query that selects the objects of a given persistent class.
+     * Creates a query that selects the objects of a given persistent class. The result can be switched to DataRows
+     * with {@link #fetchDataRows()}, or to columns with {@link #column(Property)} and {@link #columns(Property[])}.
+     *
+     * @since 6.0
      */
+    public static <T extends Persistent> ObjectSelect<T> of(Class<T> entityType) {
+        return new ObjectSelect<T>().entityType(entityType);
+    }
+
+    /**
+     * Creates a query that selects DataRows, with no root set. The root is set with {@link #entityName(String)},
+     * either as an entity name, or as a table name with the "db:" prefix:
+     * <pre>
+     * {@code
+     * List<DataRow> artists = ObjectSelect.of().entityName("Artist").select(context);
+     * List<DataRow> rows = ObjectSelect.of().entityName("db:ARTIST").select(context);
+     * }
+     * </pre>
+     *
+     * @since 6.0
+     */
+    public static ObjectSelect<DataRow> of() {
+        return new ObjectSelect<DataRow>().fetchDataRows();
+    }
+
+    /**
+     * Creates a query that selects the objects of a given persistent class.
+     *
+     * @deprecated use {@link #of(Class)}: {@code ObjectSelect.of(entityType)}
+     */
+    @Deprecated(since = "6.0", forRemoval = true)
     public static <T> ObjectSelect<T> query(Class<T> entityType) {
         return new ObjectSelect<T>().entityType(entityType);
     }
 
     /**
-     * Creates a query that fetches DataRows of an {@link CompiledEntity} determined from a provided class.
+     * Creates a query that fetches DataRows of an entity determined from a provided class.
+     *
+     * @deprecated use {@link #of(Class)} with {@link #fetchDataRows()}:
+     *     {@code ObjectSelect.of(entityType).fetchDataRows()}
      */
+    @Deprecated(since = "6.0", forRemoval = true)
     public static ObjectSelect<DataRow> dataRowQuery(Class<?> entityType) {
-        return query(entityType).fetchDataRows();
+        return new ObjectSelect<DataRow>().entityType(entityType).fetchDataRows();
     }
 
     /**
-     * Creates a query that fetches the objects of an {@link CompiledEntity} determined from provided "entityName", but
-     * typed as the provided result type. This factory method is most often used with generic classes that by
-     * themselves are not enough to resolve the entity to fetch.
+     * Creates a query that fetches the objects of an entity determined from provided "entityName", but typed as the
+     * provided result type. This factory method is most often used with generic classes that by themselves are not
+     * enough to resolve the entity to fetch.
+     *
+     * @deprecated use {@link #of(Class)} with {@link #entityName(String)}:
+     *     {@code ObjectSelect.of(resultType).entityName(entityName)}, or {@link #of()} with
+     *     {@link #entityName(String)} to fetch DataRows: {@code ObjectSelect.of().entityName(entityName)}
      */
+    @Deprecated(since = "6.0", forRemoval = true)
     public static <T> ObjectSelect<T> query(Class<T> resultType, String entityName) {
         return new ObjectSelect<T>().entityName(entityName);
     }
 
     /**
-     * Creates a query that fetches DataRows of a {@link CompiledTable} determined from provided "dbEntityName".
+     * Creates a query that fetches DataRows of a table determined from provided "dbEntityName".
+     *
+     * @deprecated use {@link #of()} with {@link #entityName(String)} and the "db:" prefix:
+     *     {@code ObjectSelect.of().entityName("db:" + dbEntityName)}
      */
+    @Deprecated(since = "6.0", forRemoval = true)
     public static ObjectSelect<DataRow> dbQuery(String dbEntityName) {
-        return new ObjectSelect<DataRow>().fetchDataRows().dbEntityName(dbEntityName);
+        return of().entityName(DbPathExp.DB_PREFIX + dbEntityName);
     }
 
     /**
-     * Creates a query that fetches a single column resolved against a given {@link CompiledEntity} class. A shortcut for
-     * {@code query(entityType).column(column)}.
+     * Creates a query that fetches a single column resolved against a given entity class.
      *
      * @param entityType base persistent class that will be used as a root for this query
      * @param column     single column to select
+     * @deprecated use {@link #of(Class)} with {@link #column(Property)}:
+     *     {@code ObjectSelect.of(entityType).column(column)}
      */
+    @Deprecated(since = "6.0", forRemoval = true)
     public static <E> ObjectSelect<E> columnQuery(Class<?> entityType, Property<E> column) {
         return new ObjectSelect<E>().entityType(entityType).column(column);
     }
 
     /**
-     * Creates a query that fetches multiple columns of a given {@link CompiledEntity}. A shortcut for
-     * {@code query(entityType).columns(columns)}.
+     * Creates a query that fetches multiple columns of a given entity class.
      *
      * @param entityType base persistent class that will be used as a root for this query
      * @param columns    columns to select
+     * @deprecated use {@link #of(Class)} with {@link #columns(Property[])}:
+     *     {@code ObjectSelect.of(entityType).columns(columns)}
      */
+    @Deprecated(since = "6.0", forRemoval = true)
     public static ObjectSelect<Object[]> columnQuery(Class<?> entityType, Property<?>... columns) {
         return new ObjectSelect<Object[]>().entityType(entityType).columns(columns);
     }
@@ -295,21 +339,26 @@ public class ObjectSelect<T> implements Query<T> {
     }
 
     /**
-     * Sets the {@link CompiledEntity} name to fetch without changing the return type of the query. This form is most often
-     * used for generic entities that don't map to a distinct class.
+     * Sets the root of the query by name, without changing the return type of the query. The name is either an entity
+     * name, or a table name with the "db:" prefix (e.g. "db:ARTIST"), the same as in the "from" clause of a parsed
+     * query. This form is most often used for generic entities that don't map to a distinct class, and for queries
+     * of tables.
      *
      * @return this object
      */
     public ObjectSelect<T> entityName(String entityName) {
-        return resetEntity(null, entityName, null);
+        return entityName != null && entityName.startsWith(DbPathExp.DB_PREFIX)
+                ? resetEntity(null, null, entityName.substring(DbPathExp.DB_PREFIX.length()))
+                : resetEntity(null, entityName, null);
     }
 
     /**
-     * Sets the {@link CompiledTable} name to fetch without changing the return type of the query. This form is most often
-     * used for generic entities that don't map to a distinct class.
+     * Sets the table name to fetch without changing the return type of the query.
      *
      * @return this object
+     * @deprecated use {@link #entityName(String)} with the "db:" prefix: {@code entityName("db:" + dbEntityName)}
      */
+    @Deprecated(since = "6.0", forRemoval = true)
     public ObjectSelect<T> dbEntityName(String dbEntityName) {
         return resetEntity(null, null, dbEntityName);
     }
@@ -808,7 +857,7 @@ public class ObjectSelect<T> implements Query<T> {
      * {@code Object[]} with a value per column.
      * <pre>
      * {@code
-     * List<Object[]> columns = ObjectSelect.query(Artist.class)
+     * List<Object[]> columns = ObjectSelect.of(Artist.class)
      *                                    .columns(Artist.ARTIST_NAME, Artist.DATE_OF_BIRTH)
      *                                    .select(context);
      * }
@@ -856,7 +905,7 @@ public class ObjectSelect<T> implements Query<T> {
      * related object, a function call, an aggregate, etc. The result row becomes the value of the column.
      * <pre>
      * {@code
-     * List<String> names = ObjectSelect.query(Artist.class)
+     * List<String> names = ObjectSelect.of(Artist.class)
      *                                  .column(Artist.ARTIST_NAME)
      *                                  .select(context);
      * }
@@ -1011,7 +1060,7 @@ public class ObjectSelect<T> implements Query<T> {
      * Selects the count of the root rows matching the query, leaving the query itself unchanged:
      * <pre>
      * {@code
-     *     long count = ObjectSelect.query(Artist.class)
+     *     long count = ObjectSelect.of(Artist.class)
      *                      .where(Artist.ARTIST_NAME.like("a%"))
      *                      .selectCount(context);
      * }

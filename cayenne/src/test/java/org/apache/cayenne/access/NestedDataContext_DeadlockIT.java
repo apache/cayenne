@@ -104,7 +104,7 @@ public class NestedDataContext_DeadlockIT {
 		@Override
 		public void run() {
 
-			List<Artist> artists = nestedContext.select(ObjectSelect.query(Artist.class));
+			List<Artist> artists = nestedContext.select(ObjectSelect.of(Artist.class));
 
 			for (int i = 0; i < 100; i++) {
 

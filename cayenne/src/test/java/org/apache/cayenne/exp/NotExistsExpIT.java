@@ -62,7 +62,7 @@ public class NotExistsExpIT {
     public void evaluateInMemoryNotExistsSubquery() {
         assertThrows(ExpressionException.class, () -> {
 
-            ObjectSelect<Painting> subQuery = ObjectSelect.query(Painting.class)
+            ObjectSelect<Painting> subQuery = ObjectSelect.of(Painting.class)
                     .where(Painting.ARTIST.eq(Artist.ARTIST_ID_PK_PROPERTY.enclosing()));
 
             doEvaluateWithQuery(ExpressionFactory.notExists(subQuery));
@@ -107,11 +107,11 @@ public class NotExistsExpIT {
     }
 
     private void doEvaluateNoQuery(Expression exp) {
-        List<Artist> artistSelected = ObjectSelect.query(Artist.class).where(exp)
+        List<Artist> artistSelected = ObjectSelect.of(Artist.class).where(exp)
                 .orderBy(Artist.ARTIST_ID_PK_PROPERTY.asc())
                 .select(env.context());
 
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .prefetch(Artist.PAINTINGS.outer().disjoint())
                 .prefetch(Artist.PAINTINGS.outer().dot(Painting.PAINTING_INFO).disjoint())
                 .prefetch(Artist.PAINTINGS.outer().dot(Painting.GALLERY).disjoint())
@@ -125,9 +125,9 @@ public class NotExistsExpIT {
     }
 
     private void doEvaluateWithQuery(Expression exp) {
-        List<Artist> artistSelected = ObjectSelect.query(Artist.class).where(exp).select(env.context());
+        List<Artist> artistSelected = ObjectSelect.of(Artist.class).where(exp).select(env.context());
 
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .prefetch(Artist.PAINTINGS.disjoint())
                 .prefetch(Artist.PAINTINGS.dot(Painting.PAINTING_INFO).disjoint())
                 .prefetch(Artist.PAINTINGS.dot(Painting.GALLERY).disjoint())

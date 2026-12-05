@@ -494,9 +494,9 @@ public class DefaultDbRowOpPlannerIT {
 
             // the relationships of the links are faults, and have no delete rules to resolve them
             ObjectContext fresh = env.runtime().newContext();
-            fresh.deleteObjects(ObjectSelect.query(SortLink.class).select(fresh));
-            fresh.deleteObjects(ObjectSelect.query(SortMaster.class).select(fresh));
-            fresh.deleteObjects(ObjectSelect.query(SortTree.class).select(fresh));
+            fresh.deleteObjects(ObjectSelect.of(SortLink.class).select(fresh));
+            fresh.deleteObjects(ObjectSelect.of(SortMaster.class).select(fresh));
+            fresh.deleteObjects(ObjectSelect.of(SortTree.class).select(fresh));
 
             // the committed rows of all the links are read together, each link once for both FKs
             env.runtime().getDataDomain().getSharedSnapshotCache().clear();
@@ -509,9 +509,9 @@ public class DefaultDbRowOpPlannerIT {
             createLinks();
 
             ObjectContext fresh = env.runtime().newContext();
-            fresh.deleteObjects(ObjectSelect.query(SortLink.class).select(fresh));
-            fresh.deleteObjects(ObjectSelect.query(SortMaster.class).select(fresh));
-            fresh.deleteObjects(ObjectSelect.query(SortTree.class).select(fresh));
+            fresh.deleteObjects(ObjectSelect.of(SortLink.class).select(fresh));
+            fresh.deleteObjects(ObjectSelect.of(SortMaster.class).select(fresh));
+            fresh.deleteObjects(ObjectSelect.of(SortTree.class).select(fresh));
 
             // the committed rows of the links are in the cache since they were fetched
             fresh.commitChanges();

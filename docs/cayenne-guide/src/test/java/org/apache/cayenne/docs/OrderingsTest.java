@@ -48,7 +48,7 @@ public class OrderingsTest extends BaseTest {
 
         // tag::orderList[]
         Ordering o = Painting.TITLE.ascInsensitive();
-        List<Painting> list = ObjectSelect.query(Painting.class).select(context);
+        List<Painting> list = ObjectSelect.of(Painting.class).select(context);
         o.orderList(list);
         // end::orderList[]
 

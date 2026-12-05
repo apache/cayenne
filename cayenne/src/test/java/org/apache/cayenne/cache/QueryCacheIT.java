@@ -56,7 +56,7 @@ public class QueryCacheIT {
         a.setArtistName("artist");
         context1.commitChanges();
         
-        ObjectSelect<Artist> q = ObjectSelect.query(Artist.class).localCache();
+        ObjectSelect<Artist> q = ObjectSelect.of(Artist.class).localCache();
         List<Artist> result1 = q.select(context1);
         List<Artist> result2 = q.select(context2);
         
@@ -72,7 +72,7 @@ public class QueryCacheIT {
         a.setArtistName("artist");
         context1.commitChanges();
 
-        ObjectSelect<Artist> q = ObjectSelect.query(Artist.class).localCache();
+        ObjectSelect<Artist> q = ObjectSelect.of(Artist.class).localCache();
         List<Artist> result1 = context1.select(q);
         assertEquals(1, result1.size());
 
@@ -93,7 +93,7 @@ public class QueryCacheIT {
         a.setArtistName("artist");
         context1.commitChanges();
 
-        ObjectSelect<Artist> q = ObjectSelect.query(Artist.class).sharedCache();
+        ObjectSelect<Artist> q = ObjectSelect.of(Artist.class).sharedCache();
         List<Artist> result1 = context1.select(q);
         assertEquals(1, result1.size());
 
@@ -114,14 +114,14 @@ public class QueryCacheIT {
         a.setArtistName("artist");
         context1.commitChanges();
 
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class).localCache(); // LOCAL CACHE
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class).localCache(); // LOCAL CACHE
         Artist result1 = query.selectFirst(context1);
         assertEquals("artist", result1.getArtistName(), "should populate shared cache");
 
         a.setArtistName("modified"); // change the name in memory, and on disk
         context1.commitChanges();
 
-        Artist result2 = ObjectSelect.query(Artist.class).selectFirst(context1);
+        Artist result2 = ObjectSelect.of(Artist.class).selectFirst(context1);
         assertEquals("modified", result2.getArtistName(), "should be no cache used");
 
         Artist result3 = query.selectFirst(context1);
@@ -135,14 +135,14 @@ public class QueryCacheIT {
         a.setArtistName("artist");
         context1.commitChanges();
 
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class).sharedCache(); // SHARED CACHE
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class).sharedCache(); // SHARED CACHE
         Artist result1 = query.selectFirst(context1);
         assertEquals("artist", result1.getArtistName(), "should populate shared cache");
 
         a.setArtistName("modified"); // change the name in memory, and on disk
         context1.commitChanges();
 
-        Artist result2 = ObjectSelect.query(Artist.class).selectFirst(context1);
+        Artist result2 = ObjectSelect.of(Artist.class).selectFirst(context1);
         assertEquals("modified", result2.getArtistName(), "should be no cache used");
 
         Artist result3 = query.selectFirst(context1);
@@ -162,7 +162,7 @@ public class QueryCacheIT {
         context1.commitChanges();
 
         // Query with shared cache AND prefetch
-        ObjectSelect<Painting> query = ObjectSelect.query(Painting.class)
+        ObjectSelect<Painting> query = ObjectSelect.of(Painting.class)
                 .prefetch(Painting.ARTIST.disjoint())
                 .sharedCache();
 
@@ -174,7 +174,7 @@ public class QueryCacheIT {
         context1.commitChanges();
 
         // Non-cached query should see the change
-        Painting result2 = ObjectSelect.query(Painting.class)
+        Painting result2 = ObjectSelect.of(Painting.class)
                 .prefetch(Painting.ARTIST.disjoint())
                 .selectFirst(context1);
         assertEquals("modified", result2.getArtist().getArtistName(), "should be no cache used");
@@ -198,7 +198,7 @@ public class QueryCacheIT {
         context1.commitChanges();
 
         // Query with shared cache AND prefetch to load the artist
-        ObjectSelect<Painting> query = ObjectSelect.query(Painting.class)
+        ObjectSelect<Painting> query = ObjectSelect.of(Painting.class)
                 .prefetch(Painting.ARTIST.disjoint())
                 .sharedCache();
 

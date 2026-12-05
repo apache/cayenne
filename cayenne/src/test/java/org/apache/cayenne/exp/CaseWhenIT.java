@@ -56,7 +56,7 @@ public class CaseWhenIT {
                         (wrapScalarValue("secondThenResult"))));
 
         StringProperty<String> propertyNoDefault = PropertyFactory.createString(caseWhenNoDefault, String.class);
-        String result = ObjectSelect.columnQuery(Painting.class, propertyNoDefault).selectFirst(env.context());
+        String result = ObjectSelect.of(Painting.class).column(propertyNoDefault).selectFirst(env.context());
         assertEquals("secondThenResult", result);
     }
 
@@ -68,7 +68,7 @@ public class CaseWhenIT {
                 wrapScalarValue("defaultResult"));
 
         StringProperty<String> propertyNoDefault = PropertyFactory.createString(caseWhenNoDefault, String.class);
-        String result = ObjectSelect.columnQuery(Painting.class, propertyNoDefault).selectFirst(env.context());
+        String result = ObjectSelect.of(Painting.class).column(propertyNoDefault).selectFirst(env.context());
         assertEquals("defaultResult", result.trim());
 
     }

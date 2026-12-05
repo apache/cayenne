@@ -87,7 +87,7 @@ public class CayenneCompoundIT {
     public void compoundPKForObject() throws Exception {
         createOneCompoundPK();
 
-        List<CompoundPkTestEntity> objects = ObjectSelect.query(CompoundPkTestEntity.class).select(env.context());
+        List<CompoundPkTestEntity> objects = ObjectSelect.of(CompoundPkTestEntity.class).select(env.context());
         assertEquals(1, objects.size());
         CompoundPkTestEntity object = objects.get(0);
 
@@ -102,7 +102,7 @@ public class CayenneCompoundIT {
     public void intPKForObjectFailureForCompound() throws Exception {
         createOneCompoundPK();
 
-        List<CompoundPkTestEntity> objects = ObjectSelect.query(CompoundPkTestEntity.class).select(env.context());
+        List<CompoundPkTestEntity> objects = ObjectSelect.of(CompoundPkTestEntity.class).select(env.context());
         assertEquals(1, objects.size());
         CompoundPkTestEntity object = objects.get(0);
 
@@ -113,7 +113,7 @@ public class CayenneCompoundIT {
     public void intPKForObjectFailureForNonNumeric() throws Exception {
         createOneCharPK();
 
-        List<CharPkTestEntity> objects = ObjectSelect.query(CharPkTestEntity.class).select(env.context());
+        List<CharPkTestEntity> objects = ObjectSelect.of(CharPkTestEntity.class).select(env.context());
         assertEquals(1, objects.size());
         CharPkTestEntity object = objects.get(0);
 
@@ -124,7 +124,7 @@ public class CayenneCompoundIT {
     public void pkForObjectFailureForCompound() throws Exception {
         createOneCompoundPK();
 
-        List<CompoundPkTestEntity> objects = ObjectSelect.query(CompoundPkTestEntity.class).select(env.context());
+        List<CompoundPkTestEntity> objects = ObjectSelect.of(CompoundPkTestEntity.class).select(env.context());
         assertEquals(1, objects.size());
         CompoundPkTestEntity object = objects.get(0);
 
@@ -135,7 +135,7 @@ public class CayenneCompoundIT {
     public void intPKForObjectNonNumeric() throws Exception {
         createOneCharPK();
 
-        List<CharPkTestEntity> objects = ObjectSelect.query(CharPkTestEntity.class).select(env.context());
+        List<CharPkTestEntity> objects = ObjectSelect.of(CharPkTestEntity.class).select(env.context());
         assertEquals(1, objects.size());
         CharPkTestEntity object = objects.get(0);
 
@@ -146,7 +146,7 @@ public class CayenneCompoundIT {
     public void paginatedColumnSelect() throws Exception {
         createCompoundPKs(20);
 
-        List<Object[]> result = ObjectSelect.query(CompoundPkTestEntity.class)
+        List<Object[]> result = ObjectSelect.of(CompoundPkTestEntity.class)
                 .columns(CompoundPkTestEntity.NAME, PropertyFactory.createSelf(CompoundPkTestEntity.class))
                 .pageSize(7)
                 .select(env.context());
@@ -163,7 +163,7 @@ public class CayenneCompoundIT {
         createCompoundPKs(20);
 
         int queriesCount = env.runWithQueryCounter(() -> {
-            List<CompoundPkTestEntity> result = ObjectSelect.query(CompoundPkTestEntity.class)
+            List<CompoundPkTestEntity> result = ObjectSelect.of(CompoundPkTestEntity.class)
                     .pageSize(7)
                     .orderBy(CompoundPkTestEntity.NAME.asc())
                     .select(env.context());

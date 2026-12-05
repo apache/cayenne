@@ -41,7 +41,7 @@ public class TuningTest extends BaseTest {
 
         // tag::prefetch[]
         List<Artist> artists = ObjectSelect
-                .query(Artist.class)
+                .of(Artist.class)
                 .prefetch(Artist.PAINTINGS.disjoint()) // <1>
                 .select(context); // <2>
         // end::prefetch[]
@@ -52,7 +52,7 @@ public class TuningTest extends BaseTest {
     @Test
     public void prefetchPath() {
         createArtistsDataSet();
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class);
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class);
 
         // tag::prefetchPath[]
         query.prefetch(Artist.PAINTINGS.dot(Painting.GALLERY).disjoint());
@@ -64,7 +64,7 @@ public class TuningTest extends BaseTest {
     @Test
     public void prefetchMultiple() {
         createArtistsDataSet();
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class);
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class);
 
         // tag::prefetchMultiple[]
         query.prefetch(Artist.PAINTINGS.disjoint())
@@ -103,7 +103,7 @@ public class TuningTest extends BaseTest {
         createArtistsDataSet();
 
         // tag::dataRows[]
-        ObjectSelect<DataRow> query = ObjectSelect.dataRowQuery(Artist.class);
+        ObjectSelect<DataRow> query = ObjectSelect.of(Artist.class).fetchDataRows();
 
         List<DataRow> rows = query.select(context);
         // end::dataRows[]
@@ -148,7 +148,7 @@ public class TuningTest extends BaseTest {
         int[] iterated = new int[1];
 
         // tag::iterator[]
-        try (ResultIterator<Artist> it = ObjectSelect.query(Artist.class).iterator(context)) {
+        try (ResultIterator<Artist> it = ObjectSelect.of(Artist.class).iterator(context)) {
             for (Artist a : it) {
                 // do something with the object...
                 // end::iterator[]
@@ -167,7 +167,7 @@ public class TuningTest extends BaseTest {
         int[] iterated = new int[1];
 
         // tag::iterate[]
-        ObjectSelect.query(Artist.class).iterate(context, (Artist a) -> {
+        ObjectSelect.of(Artist.class).iterate(context, (Artist a) -> {
             // do something with the object...
             // end::iterate[]
             iterated[0]++;
@@ -184,7 +184,7 @@ public class TuningTest extends BaseTest {
         int[] iterated = new int[1];
 
         // tag::batchIterator[]
-        try (ResultBatchIterator<Artist> it = ObjectSelect.query(Artist.class).batchIterator(context, 100)) {
+        try (ResultBatchIterator<Artist> it = ObjectSelect.of(Artist.class).batchIterator(context, 100)) {
             for (List<Artist> list : it) {
                 // do something with each list
                 // end::batchIterator[]
@@ -206,7 +206,7 @@ public class TuningTest extends BaseTest {
         // tag::pagination[]
         // the fact that result is paginated is transparent
         List<Artist> artists =
-                ObjectSelect.query(Artist.class).pageSize(50).select(context);
+                ObjectSelect.of(Artist.class).pageSize(50).select(context);
         // end::pagination[]
 
         assertEquals(3, artists.size());
@@ -218,7 +218,7 @@ public class TuningTest extends BaseTest {
 
         // tag::dataRowsPagination[]
         List<DataRow> rows =
-                ObjectSelect.dataRowQuery(Artist.class).pageSize(50).select(context);
+                ObjectSelect.of(Artist.class).fetchDataRows().pageSize(50).select(context);
         // end::dataRowsPagination[]
 
         assertEquals(3, rows.size());
@@ -229,7 +229,7 @@ public class TuningTest extends BaseTest {
         createArtistsDataSet();
 
         // tag::localCache[]
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class).localCache("artists");
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class).localCache("artists");
         // end::localCache[]
 
         assertEquals(3, query.select(context).size());

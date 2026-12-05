@@ -160,7 +160,7 @@ class MixedResultIncrementalFaultList<E> extends IncrementalFaultList<E> {
     }
 
     ObjectSelect<Persistent> createSelectQuery(CompiledEntity entity, List<Expression> expressions) {
-        ObjectSelect<Persistent> query = ObjectSelect.query(Persistent.class)
+        ObjectSelect<Persistent> query = ObjectSelect.of(Persistent.class)
                 .entityName(entity.name())
                 .where(ExpressionFactory.or(expressions));
         if (entity.equals(rootEntity) && resolved.prefetchTree() != null) {

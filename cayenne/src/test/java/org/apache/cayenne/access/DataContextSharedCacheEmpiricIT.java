@@ -94,7 +94,7 @@ public class DataContextSharedCacheEmpiricIT {
     @Test
     public void selectSelectCommitRefresh() throws Exception {
 
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class);
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class);
 
         // select both, a2 should go second...
         List<Artist> artists = query.select(c1);
@@ -115,7 +115,7 @@ public class DataContextSharedCacheEmpiricIT {
     @Test
     public void selectSelectCommitRefreshReverse() throws Exception {
 
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class);
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class);
 
         List<Artist> altArtists = query.select(c2);
         final Artist a2 = altArtists.get(0);
@@ -135,7 +135,7 @@ public class DataContextSharedCacheEmpiricIT {
     @Test
     public void selectUpdateSelectCommitRefresh() throws Exception {
 
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class);
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class);
 
         List<Artist> artists = query.select(c1);
         Artist a1 = artists.get(0);

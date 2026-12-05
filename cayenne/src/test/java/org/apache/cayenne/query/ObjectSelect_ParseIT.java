@@ -323,7 +323,7 @@ public class ObjectSelect_ParseIT {
 
     @Test
     public void subqueryInExpression() {
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .where("exists (from Painting where artist = enclosing(self) and paintingTitle = $t)", "painting3")
                 .select(context);
         assertEquals(List.of("artist4"), names(artists));

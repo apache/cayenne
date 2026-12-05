@@ -68,7 +68,7 @@ public class IdPropertyIT {
 
     @Test
     public void filterDb() {
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_ID_PK_PROPERTY.gt(2L))
                 .select(context);
         assertEquals(2, artists.size());
@@ -76,7 +76,7 @@ public class IdPropertyIT {
 
     @Test
     public void filterDbRelated() {
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .where(Artist.PAINTINGS.dot(Painting.PAINTING_ID_PK_PROPERTY).gt(13))
                 .select(context);
         assertEquals(3, artists.size());
@@ -85,7 +85,7 @@ public class IdPropertyIT {
     @Test
     public void filterInMemory() {
         List<Artist> artists = Artist.ARTIST_ID_PK_PROPERTY.gt(2L)
-                .filterObjects(ObjectSelect.query(Artist.class).select(context));
+                .filterObjects(ObjectSelect.of(Artist.class).select(context));
         assertEquals(2, artists.size());
     }
 
@@ -93,13 +93,13 @@ public class IdPropertyIT {
     public void filterInMemoryRelated() {
         Expression exp = Artist.PAINTINGS.dot(Painting.PAINTING_ID_PK_PROPERTY).gt(13);
         List<Artist> artists = exp
-                .filterObjects(ObjectSelect.query(Artist.class).select(context));
+                .filterObjects(ObjectSelect.of(Artist.class).select(context));
         assertEquals(3, artists.size());
     }
 
     @Test
     public void orderingDb() {
-        List<Painting> paintings = ObjectSelect.query(Painting.class)
+        List<Painting> paintings = ObjectSelect.of(Painting.class)
                 .orderBy(Painting.PAINTING_ID_PK_PROPERTY.desc())
                 .select(context);
 
@@ -110,7 +110,7 @@ public class IdPropertyIT {
 
     @Test
     public void orderingDbRelated() {
-        List<Painting> paintings = ObjectSelect.query(Painting.class)
+        List<Painting> paintings = ObjectSelect.of(Painting.class)
                 .orderBy(Painting.ARTIST.dot(Artist.ARTIST_ID_PK_PROPERTY).asc())
                 .select(context);
 
@@ -121,7 +121,7 @@ public class IdPropertyIT {
 
     @Test
     public void orderingInMemory() {
-        List<Painting> paintings = ObjectSelect.query(Painting.class)
+        List<Painting> paintings = ObjectSelect.of(Painting.class)
                 .select(context);
         Painting.PAINTING_ID_PK_PROPERTY.desc().orderList(paintings);
 
@@ -132,7 +132,7 @@ public class IdPropertyIT {
 
     @Test
     public void orderingInMemoryRelated() {
-        List<Painting> paintings = ObjectSelect.query(Painting.class)
+        List<Painting> paintings = ObjectSelect.of(Painting.class)
                 .select(context);
         Painting.ARTIST.dot(Artist.ARTIST_ID_PK_PROPERTY).asc().orderList(paintings);
 
@@ -143,7 +143,7 @@ public class IdPropertyIT {
 
     @Test
     public void columnQuery() {
-        List<Long> ids = ObjectSelect.columnQuery(Artist.class, Artist.ARTIST_ID_PK_PROPERTY)
+        List<Long> ids = ObjectSelect.of(Artist.class).column(Artist.ARTIST_ID_PK_PROPERTY)
                 .orderBy(Artist.ARTIST_ID_PK_PROPERTY.desc())
                 .select(context);
         assertEquals(4, ids.size());
@@ -155,7 +155,7 @@ public class IdPropertyIT {
 
     @Test
     public void columnQueryWithGroupBy() {
-        List<Object[]> ids = ObjectSelect.columnQuery(Artist.class, Artist.ARTIST_ID_PK_PROPERTY, Artist.PAINTINGS.count())
+        List<Object[]> ids = ObjectSelect.of(Artist.class).columns(Artist.ARTIST_ID_PK_PROPERTY, Artist.PAINTINGS.count())
                 .orderBy(Artist.ARTIST_ID_PK_PROPERTY.asc())
                 .select(context);
         assertEquals(4, ids.size());
@@ -167,7 +167,7 @@ public class IdPropertyIT {
 
     @Test
     public void filterDirectAttributeExpression() {
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .where(ExpressionFactory.matchDbIdExp("ARTIST_ID", 2))
                 .select(context);
         assertEquals(1, artists.size());
@@ -175,7 +175,7 @@ public class IdPropertyIT {
 
     @Test
     public void filterStringExpression() {
-        List<Painting> paintings = ObjectSelect.query(Painting.class)
+        List<Painting> paintings = ObjectSelect.of(Painting.class)
                 .where(ExpressionFactory.exp("dbid:artist.ARTIST_ID in (1)"))
                 .select(context);
         assertEquals(4, paintings.size());
@@ -183,10 +183,10 @@ public class IdPropertyIT {
 
     @Test
     public void filterByObjectId() {
-        Artist artist = ObjectSelect.query(Artist.class).selectFirst(context);
+        Artist artist = ObjectSelect.of(Artist.class).selectFirst(context);
         assertNotNull(artist);
 
-        List<Painting> paintings = ObjectSelect.query(Painting.class)
+        List<Painting> paintings = ObjectSelect.of(Painting.class)
                 .where(Painting.ARTIST.dot(Artist.ARTIST_ID_PK_PROPERTY).eq(artist.getObjectId()))
                 .select(context);
         assertEquals(4, paintings.size());
@@ -195,7 +195,7 @@ public class IdPropertyIT {
     @Test
     public void evaluateObject() {
         Expression exp = Painting.ARTIST.dot(Artist.ARTIST_ID_PK_PROPERTY).getExpression();
-        Painting painting = ObjectSelect.query(Painting.class).selectFirst(context);
+        Painting painting = ObjectSelect.of(Painting.class).selectFirst(context);
         Object result = exp.evaluate(painting);
         assertNotNull(result);
         assertInstanceOf(Long.class, result);
@@ -205,7 +205,7 @@ public class IdPropertyIT {
     @Test
     public void evaluateCollection() {
         Expression exp = Painting.ARTIST.dot(Artist.ARTIST_ID_PK_PROPERTY).getExpression();
-        List<Painting> paintings = ObjectSelect.query(Painting.class).select(context);
+        List<Painting> paintings = ObjectSelect.of(Painting.class).select(context);
         Object result = exp.evaluate(paintings);
         assertNotNull(result);
         assertInstanceOf(List.class, result);

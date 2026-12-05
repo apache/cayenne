@@ -98,7 +98,7 @@ public class FlattenedPrefetchIT {
     public void manyToMany() throws Exception {
         createPrefetchDataSet1();
 
-        List<Artist> objects = ObjectSelect.query(Artist.class)
+        List<Artist> objects = ObjectSelect.of(Artist.class)
                 .prefetch(Artist.GROUPS.disjoint())
                 .select(env.context());
 
@@ -109,7 +109,7 @@ public class FlattenedPrefetchIT {
     public void multiPrefetch() throws Exception {
         createPrefetchDataSet2();
 
-        List<Painting> objects = ObjectSelect.query(Painting.class)
+        List<Painting> objects = ObjectSelect.of(Painting.class)
                 .prefetch(Painting.ARTIST.disjoint())
                 .prefetch(Painting.ARTIST.dot(Artist.GROUPS).disjoint())
                 .select(env.context());
@@ -121,7 +121,7 @@ public class FlattenedPrefetchIT {
     public void jointManyToMany() throws Exception {
         createPrefetchDataSet1();
 
-        List<Artist> objects = ObjectSelect.query(Artist.class)
+        List<Artist> objects = ObjectSelect.of(Artist.class)
                 .prefetch(Artist.GROUPS.joint())
                 .select(env.context());
 
@@ -132,7 +132,7 @@ public class FlattenedPrefetchIT {
     public void jointMultiPrefetch() throws Exception {
         createPrefetchDataSet2();
 
-        List<Painting> objects = ObjectSelect.query(Painting.class)
+        List<Painting> objects = ObjectSelect.of(Painting.class)
                 .prefetch(Painting.ARTIST.joint())
                 .prefetch(Painting.ARTIST.dot(Artist.GROUPS).joint())
                 .select(env.context());

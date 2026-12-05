@@ -68,7 +68,7 @@ public class DataContextPaginatedQueryIT  {
 
         createArtistsDataSet();
 
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class)
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class)
                 .orderBy(Artist.ARTIST_NAME.asc())
                 .cacheStrategy(QueryCacheStrategy.LOCAL_CACHE)
                 .pageSize(5);

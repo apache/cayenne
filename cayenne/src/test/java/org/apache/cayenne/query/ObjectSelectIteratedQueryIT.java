@@ -79,7 +79,7 @@ public class ObjectSelectIteratedQueryIT {
     @Test
     public void prefetchWithBatchIterator() {
         try (ResultBatchIterator<Painting> iterator = ObjectSelect
-                .query(Painting.class)
+                .of(Painting.class)
                 .prefetch(Painting.ARTIST.joint())
                 .orderBy(Painting.PAINTING_ID_PK_PROPERTY.asc())
                 .batchIterator(context, 10)) {
@@ -100,7 +100,7 @@ public class ObjectSelectIteratedQueryIT {
     @Test
     public void queryPrefetchJointWithIterator() {
         try (ResultIterator<Painting> iterator = ObjectSelect
-                .query(Painting.class)
+                .of(Painting.class)
                 .prefetch(Painting.ARTIST.joint())
                 .orderBy(Painting.PAINTING_ID_PK_PROPERTY.asc())
                 .iterator(context)) {
@@ -120,7 +120,7 @@ public class ObjectSelectIteratedQueryIT {
     public void queryPrefetchDisjointWithIterator() {
         assertThrows(CayenneRuntimeException.class, () -> {
             try (ResultIterator<Painting> iterator = ObjectSelect
-                    .query(Painting.class)
+                    .of(Painting.class)
                     .prefetch(Painting.ARTIST.disjoint())
                     .iterator(context)) {
                 iterator.nextRow();
@@ -132,7 +132,7 @@ public class ObjectSelectIteratedQueryIT {
     public void queryPrefetchDisjointWithBatchIterator() {
         assertThrows(CayenneRuntimeException.class, () -> {
             try (ResultBatchIterator<Painting> iterator = ObjectSelect
-                    .query(Painting.class)
+                    .of(Painting.class)
                     .prefetch(Painting.ARTIST.disjoint())
                     .batchIterator(context, 3)) {
                 iterator.next();
@@ -145,7 +145,7 @@ public class ObjectSelectIteratedQueryIT {
     public void queryPaginationWithBatchIterator() {
         assertThrows(CayenneRuntimeException.class, () -> {
             try (ResultBatchIterator<Painting> iterator = ObjectSelect
-                    .query(Painting.class)
+                    .of(Painting.class)
                     .pageSize(2)
                     .batchIterator(context, 3)) {
                 iterator.next();
@@ -156,7 +156,7 @@ public class ObjectSelectIteratedQueryIT {
     @Test
     public void queryPrefetchDisjointByIdWithBIterator() {
         try (ResultIterator<Painting> iterator = ObjectSelect
-                .query(Painting.class)
+                .of(Painting.class)
                 .prefetch(Painting.ARTIST.disjointById())
                 .orderBy(Painting.PAINTING_ID_PK_PROPERTY.asc())
                 .iterator(context)) {
@@ -175,7 +175,8 @@ public class ObjectSelectIteratedQueryIT {
     @Test
     public void queryPrefetchJointWithBatchIterator() {
         try (ResultBatchIterator<Painting> iterator = ObjectSelect
-                .query(Painting.class, "Painting")
+                .of(Painting.class)
+                .entityName("Painting")
                 .prefetch(Painting.ARTIST.joint())
                 .orderBy(Painting.PAINTING_ID_PK_PROPERTY.asc())
                 .batchIterator(context, 5)) {
@@ -197,7 +198,8 @@ public class ObjectSelectIteratedQueryIT {
     @Test
     public void QueryWithIterator() {
         try (ResultIterator<Painting> iterator = ObjectSelect
-                .query(Painting.class, "Painting")
+                .of(Painting.class)
+                .entityName("Painting")
                 .prefetch(Painting.ARTIST.joint())
                 .orderBy(Painting.PAINTING_ID_PK_PROPERTY.asc())
                 .iterator(context)) {
@@ -217,7 +219,8 @@ public class ObjectSelectIteratedQueryIT {
     @Test
     public void mappingWithBatchIterator() {
         try (ResultBatchIterator<Object[]> iterator = ObjectSelect
-                .columnQuery(Painting.class, Painting.PAINTING_TITLE, Painting.ESTIMATED_PRICE)
+                .of(Painting.class)
+                .columns(Painting.PAINTING_TITLE, Painting.ESTIMATED_PRICE)
                 .orderBy(Painting.PAINTING_ID_PK_PROPERTY.asc())
                 .batchIterator(context, 5)) {
             int count = 0;
@@ -236,7 +239,8 @@ public class ObjectSelectIteratedQueryIT {
     @Test
     public void mappingWithIterator() {
         try (ResultIterator<Object[]> iterator = ObjectSelect
-                .columnQuery(Painting.class, Painting.PAINTING_TITLE, Painting.ESTIMATED_PRICE)
+                .of(Painting.class)
+                .columns(Painting.PAINTING_TITLE, Painting.ESTIMATED_PRICE)
                 .orderBy(Painting.PAINTING_ID_PK_PROPERTY.asc())
                 .iterator(context)) {
             int count = 0;
@@ -252,7 +256,8 @@ public class ObjectSelectIteratedQueryIT {
     @Test
     public void dataRowQueryWithBatchIterator() {
         try (ResultBatchIterator<?> iterator = ObjectSelect
-                .dataRowQuery(Painting.class)
+                .of(Painting.class)
+                .fetchDataRows()
                 .orderBy(Painting.PAINTING_ID_PK_PROPERTY.asc())
                 .batchIterator(context, 5)) {
             int count = 0;
@@ -273,7 +278,8 @@ public class ObjectSelectIteratedQueryIT {
     @Test
     public void dataRowQueryWithIterator() {
         try (ResultIterator<?> iterator = ObjectSelect
-                .dataRowQuery(Painting.class)
+                .of(Painting.class)
+                .fetchDataRows()
                 .orderBy(Painting.PAINTING_ID_PK_PROPERTY.asc())
                 .iterator(context)) {
             int count = 0;
@@ -292,7 +298,8 @@ public class ObjectSelectIteratedQueryIT {
     @Test
     public void dbQueryWithIterator() {
         try (ResultIterator<?> iterator = ObjectSelect
-                .dbQuery("PAINTING")
+                .of()
+                .entityName("db:PAINTING")
                 .orderBy("db:" + Painting.PAINTING_ID_PK_COLUMN)
                 .iterator(context)) {
             int count = 0;
@@ -311,7 +318,8 @@ public class ObjectSelectIteratedQueryIT {
     @Test
     public void dbQueryWithBatchIterator() {
         try (ResultBatchIterator<?> iterator = ObjectSelect
-                .dbQuery("PAINTING")
+                .of()
+                .entityName("db:PAINTING")
                 .orderBy("db:" + Painting.PAINTING_ID_PK_COLUMN)
                 .batchIterator(context, 5)) {
             int count = 0;

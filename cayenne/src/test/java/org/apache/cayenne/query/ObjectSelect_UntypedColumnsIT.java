@@ -79,7 +79,7 @@ public class ObjectSelect_UntypedColumnsIT {
 
     @Test
     public void attributeColumnsUseMappedTypes() {
-        List<Object[]> rows = ObjectSelect.columnQuery(Artist.class, untyped("artistName"), untyped("dateOfBirth"))
+        List<Object[]> rows = ObjectSelect.of(Artist.class).columns(untyped("artistName"), untyped("dateOfBirth"))
                 .orderBy(Artist.ARTIST_NAME.asc())
                 .select(context);
 
@@ -92,7 +92,7 @@ public class ObjectSelect_UntypedColumnsIT {
     @Test
     public void singleAttributeColumn() {
         BaseProperty<BigDecimal> price = untyped("estimatedPrice");
-        List<BigDecimal> prices = ObjectSelect.columnQuery(Painting.class, price)
+        List<BigDecimal> prices = ObjectSelect.of(Painting.class).column(price)
                 .orderBy(Painting.ESTIMATED_PRICE.asc())
                 .select(context);
 
@@ -102,7 +102,7 @@ public class ObjectSelect_UntypedColumnsIT {
 
     @Test
     public void toOnePathIsAnEntityColumn() {
-        List<Object[]> rows = ObjectSelect.columnQuery(Painting.class, untyped("paintingTitle"), untyped("artist"))
+        List<Object[]> rows = ObjectSelect.of(Painting.class).columns(untyped("paintingTitle"), untyped("artist"))
                 .orderBy(Painting.PAINTING_TITLE.asc())
                 .select(context);
 
@@ -114,7 +114,7 @@ public class ObjectSelect_UntypedColumnsIT {
 
     @Test
     public void toManyPathIsAFlatEntityColumn() {
-        List<Object[]> rows = ObjectSelect.columnQuery(Artist.class, untyped("artistName"), untyped("paintings"))
+        List<Object[]> rows = ObjectSelect.of(Artist.class).columns(untyped("artistName"), untyped("paintings"))
                 .where(Artist.ARTIST_NAME.eq("artist1"))
                 .select(context);
 
@@ -131,7 +131,7 @@ public class ObjectSelect_UntypedColumnsIT {
         env.table("ARTIST", "ARTIST_ID", "ARTIST_NAME").insert(5, "artist5");
 
         // an outer join: the root row is preserved with a null related object
-        List<Object[]> rows = ObjectSelect.columnQuery(Artist.class, untyped("artistName"), untyped("paintings"))
+        List<Object[]> rows = ObjectSelect.of(Artist.class).columns(untyped("artistName"), untyped("paintings"))
                 .where(Artist.ARTIST_NAME.eq("artist5"))
                 .select(context);
         assertEquals(1, rows.size());
@@ -144,7 +144,7 @@ public class ObjectSelect_UntypedColumnsIT {
         env.table("PAINTING", "PAINTING_ID", "PAINTING_TITLE").insert(9, "painting9");
 
         // an outer join: the root row is preserved with a null related object
-        List<Object[]> rows = ObjectSelect.columnQuery(Painting.class, untyped("paintingTitle"), untyped("artist"))
+        List<Object[]> rows = ObjectSelect.of(Painting.class).columns(untyped("paintingTitle"), untyped("artist"))
                 .where(Painting.PAINTING_TITLE.eq("painting9"))
                 .select(context);
         assertEquals(1, rows.size());
@@ -154,7 +154,7 @@ public class ObjectSelect_UntypedColumnsIT {
 
     @Test
     public void typedToManyPathIsAFlatEntityColumn() {
-        List<Object[]> rows = ObjectSelect.columnQuery(Artist.class, Artist.ARTIST_NAME, Artist.PAINTINGS)
+        List<Object[]> rows = ObjectSelect.of(Artist.class).columns(Artist.ARTIST_NAME, Artist.PAINTINGS)
                 .where(Artist.ARTIST_NAME.eq("artist1"))
                 .select(context);
 
@@ -169,10 +169,10 @@ public class ObjectSelect_UntypedColumnsIT {
     @Test
     public void typedToManyPathIsRejectedAsASingleColumn() {
         // the declared result type would be a List<Painting> per row, that the query can't deliver
-        assertThrows(CayenneRuntimeException.class, () -> ObjectSelect.columnQuery(Artist.class, Artist.PAINTINGS));
-        assertThrows(CayenneRuntimeException.class, () -> ObjectSelect.query(Artist.class).column(Artist.PAINTINGS));
+        assertThrows(CayenneRuntimeException.class, () -> ObjectSelect.of(Artist.class).column(Artist.PAINTINGS));
+        assertThrows(CayenneRuntimeException.class, () -> ObjectSelect.of(Artist.class).column(Artist.PAINTINGS));
 
-        List<Painting> paintings = ObjectSelect.columnQuery(Artist.class, Artist.PAINTINGS.flat())
+        List<Painting> paintings = ObjectSelect.of(Artist.class).column(Artist.PAINTINGS.flat())
                 .where(Artist.ARTIST_NAME.eq("artist1"))
                 .select(context);
         assertEquals(2, paintings.size());
@@ -181,7 +181,7 @@ public class ObjectSelect_UntypedColumnsIT {
     @Test
     public void selfIsTheRootEntity() {
         BaseProperty<Object> self = PropertyFactory.createBase(ExpressionFactory.fullObjectExp(), null);
-        List<Object[]> rows = ObjectSelect.columnQuery(Artist.class, self, untyped("artistName"))
+        List<Object[]> rows = ObjectSelect.of(Artist.class).columns(self, untyped("artistName"))
                 .orderBy(Artist.ARTIST_NAME.asc())
                 .select(context);
 
@@ -199,7 +199,7 @@ public class ObjectSelect_UntypedColumnsIT {
         BaseProperty<Object> max = PropertyFactory.createBase(
                 FunctionExpressionFactory.maxExp(ExpressionFactory.pathExp("paintingTitle")), null);
 
-        Object[] row = ObjectSelect.columnQuery(Painting.class, count, sum, max).selectFirst(context);
+        Object[] row = ObjectSelect.of(Painting.class).columns(count, sum, max).selectFirst(context);
 
         assertEquals(8L, row[0]);
         assertEquals(new BigDecimal("360"), assertInstanceOf(BigDecimal.class, row[1]).setScale(0));
@@ -208,7 +208,7 @@ public class ObjectSelect_UntypedColumnsIT {
 
     @Test
     public void mixedTypedAndUntypedColumns() {
-        List<Object[]> rows = ObjectSelect.columnQuery(Artist.class, Artist.ARTIST_NAME, untyped("dateOfBirth"),
+        List<Object[]> rows = ObjectSelect.of(Artist.class).columns(Artist.ARTIST_NAME, untyped("dateOfBirth"),
                         Artist.PAINTINGS.count())
                 .orderBy(Artist.ARTIST_NAME.asc())
                 .select(context);
@@ -221,8 +221,7 @@ public class ObjectSelect_UntypedColumnsIT {
 
     @Test
     public void resultSetMappingCarriesResolvedTypes() {
-        ObjectSelect<Object[]> query = ObjectSelect.columnQuery(Painting.class,
-                untyped("paintingTitle"),
+        ObjectSelect<Object[]> query = ObjectSelect.of(Painting.class).columns(untyped("paintingTitle"),
                 untyped("artist"),
                 Painting.ESTIMATED_PRICE,
                 PropertyFactory.createBase(FunctionExpressionFactory.countExp(), null),

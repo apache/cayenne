@@ -68,7 +68,7 @@ public class DataContextExtendedTypeOperationsIT {
 
         env.context().commitChanges();
 
-        ObjectSelect<ExtendedTypeEntity> query = ObjectSelect.query(ExtendedTypeEntity.class)
+        ObjectSelect<ExtendedTypeEntity> query = ObjectSelect.of(ExtendedTypeEntity.class)
                 .where(ExtendedTypeEntity.NAME.in(new StringET1("X"), new StringET1("Y")));
         assertEquals(2, e1.getObjectContext().select(query).size());
     }
@@ -86,7 +86,7 @@ public class DataContextExtendedTypeOperationsIT {
 
         e1.getObjectContext().commitChanges();
 
-        ObjectSelect<ExtendedTypeEntity> query = ObjectSelect.query(ExtendedTypeEntity.class)
+        ObjectSelect<ExtendedTypeEntity> query = ObjectSelect.of(ExtendedTypeEntity.class)
                 .where(ExtendedTypeEntity.NAME.in(Arrays.asList(new StringET1("X"), new StringET1("Y"))));
         assertEquals(2, e1.getObjectContext().select(query).size());
     }

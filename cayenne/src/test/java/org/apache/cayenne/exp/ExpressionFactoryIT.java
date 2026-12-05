@@ -105,11 +105,11 @@ public class ExpressionFactoryIT {
         env.context().commitChanges();
 
         Expression ex1 = ExpressionFactory.likeIgnoreCaseDbExp("ARTIST_NAME", "A*_1", '*');
-        List<Artist> artists = ObjectSelect.query(Artist.class).where(ex1).select(env.context());
+        List<Artist> artists = ObjectSelect.of(Artist.class).where(ex1).select(env.context());
         assertEquals(1, artists.size());
 
         Expression ex2 = ExpressionFactory.likeExp("artistName", "A*_2", '*');
-        artists = ObjectSelect.query(Artist.class).where(ex2).select(env.context());
+        artists = ObjectSelect.of(Artist.class).where(ex2).select(env.context());
         assertEquals(1, artists.size());
     }
 
@@ -127,11 +127,11 @@ public class ExpressionFactoryIT {
         env.context().commitChanges();
 
         Expression ex1 = ExpressionFactory.containsExp(Artist.ARTIST_NAME.getName(), "A_1");
-        List<Artist> artists = ObjectSelect.query(Artist.class).where(ex1).select(env.context());
+        List<Artist> artists = ObjectSelect.of(Artist.class).where(ex1).select(env.context());
         assertEquals(1, artists.size());
 
         Expression ex2 = ExpressionFactory.containsExp(Artist.ARTIST_NAME.getName(), "A%2");
-        artists = ObjectSelect.query(Artist.class).where(ex2).select(env.context());
+        artists = ObjectSelect.of(Artist.class).where(ex2).select(env.context());
         assertEquals(1, artists.size());
     }
 
@@ -164,10 +164,10 @@ public class ExpressionFactoryIT {
 
         env.context().commitChanges();
 
-        List<Artist> objArtists = ObjectSelect.query(Artist.class)
+        List<Artist> objArtists = ObjectSelect.of(Artist.class)
                 .where(ExpressionFactory.matchAllExp("|paintings.gallery.galleryName", "g1", "g2"))
                 .select(env.context());
-        List<Artist> dbArtists = ObjectSelect.query(Artist.class)
+        List<Artist> dbArtists = ObjectSelect.of(Artist.class)
                 .where(ExpressionFactory.matchAllExp("db:|paintings.gallery.GALLERY_NAME", "g1", "g2"))
                 .select(env.context());
         assertFalse(objArtists.isEmpty());
@@ -194,9 +194,9 @@ public class ExpressionFactoryIT {
 
         env.context().commitChanges();
 
-        List<Artist> objArtists = ObjectSelect.query(Artist.class)
+        List<Artist> objArtists = ObjectSelect.of(Artist.class)
                 .where(ExpressionFactory.matchAllExp("|paintings", p1, p2)).select(env.context());
-        List<Artist> dbArtists = ObjectSelect.query(Artist.class)
+        List<Artist> dbArtists = ObjectSelect.of(Artist.class)
                 .where(ExpressionFactory.matchAllExp("db:|paintings", p1, p2)).select(env.context());
         assertFalse(objArtists.isEmpty());
         assertEquals(objArtists, dbArtists);
@@ -222,9 +222,9 @@ public class ExpressionFactoryIT {
 
         env.context().commitChanges();
 
-        List<Artist> objArtists = ObjectSelect.query(Artist.class)
+        List<Artist> objArtists = ObjectSelect.of(Artist.class)
                 .where(ExpressionFactory.matchAllExp("|awards", aw1, aw2)).select(env.context());
-        List<Artist> dbArtists = ObjectSelect.query(Artist.class)
+        List<Artist> dbArtists = ObjectSelect.of(Artist.class)
                 .where(ExpressionFactory.matchAllExp("db:|artistAwards", aw1, aw2)).select(env.context());
         assertFalse(objArtists.isEmpty());
         assertEquals(objArtists, dbArtists);
@@ -248,10 +248,10 @@ public class ExpressionFactoryIT {
 
         env.context().commitChanges();
 
-        List<Artist> objArtists = ObjectSelect.query(Artist.class)
+        List<Artist> objArtists = ObjectSelect.of(Artist.class)
                 .where(ExpressionFactory.matchAllExp("|groups", ag1, ag2))
                 .select(env.context());
-        List<Artist> dbArtists = ObjectSelect.query(Artist.class)
+        List<Artist> dbArtists = ObjectSelect.of(Artist.class)
                 .where(ExpressionFactory.matchAllExp("db:|artistGroups.group", ag1, ag2))
                 .select(env.context());
         assertFalse(objArtists.isEmpty());
@@ -264,18 +264,18 @@ public class ExpressionFactoryIT {
 
         // First version via expression string
         Expression exp1 = exp("length(substring(artistName, 1, 3)) > length(trim(artistName))");
-        res = ObjectSelect.query(Artist.class).where(exp1).select(env.context());
+        res = ObjectSelect.of(Artist.class).where(exp1).select(env.context());
         assertEquals(0, res.size());
 
         // Second version via FunctionExpressionFactory API
         Expression exp2 = greaterExp(lengthExp(substringExp(Artist.ARTIST_NAME.getExpression(), 1, 3)),
                                      lengthExp(trimExp(Artist.ARTIST_NAME.getExpression())));
-        res = ObjectSelect.query(Artist.class).where(exp2).select(env.context());
+        res = ObjectSelect.of(Artist.class).where(exp2).select(env.context());
         assertEquals(0, res.size());
 
         // Third version via Property API
         Expression exp3 = Artist.ARTIST_NAME.substring(1, 3).length().gt(Artist.ARTIST_NAME.trim().length());
-        res = ObjectSelect.query(Artist.class).where(exp3).select(env.context());
+        res = ObjectSelect.of(Artist.class).where(exp3).select(env.context());
         assertEquals(0, res.size());
 
         // Check that all expressions are equal

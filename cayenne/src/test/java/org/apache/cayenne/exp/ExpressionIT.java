@@ -62,7 +62,7 @@ public class ExpressionIT {
 
 		assertNotSame(context2, env.context());
 
-		List<Painting> objects = ObjectSelect.query(Painting.class).where(Painting.ARTIST.eq(a1)).select(context2);
+		List<Painting> objects = ObjectSelect.of(Painting.class).where(Painting.ARTIST.eq(a1)).select(context2);
 		assertEquals(1, objects.size());
 
 		// 2 same objects in different contexts
@@ -116,7 +116,7 @@ public class ExpressionIT {
 
         List<Artist> artists;
 		try {
-            artists = ObjectSelect.query(Artist.class)
+            artists = ObjectSelect.of(Artist.class)
                     .where(Artist.ARTIST_NAME.lt((String) null)).select(env.context());
         } catch (CayenneRuntimeException ex) {
 		    if(env.testDbAdapter().supportsNullComparison()) {
@@ -137,7 +137,7 @@ public class ExpressionIT {
 
         List<Artist> artists;
         try {
-            artists = ObjectSelect.query(Artist.class)
+            artists = ObjectSelect.of(Artist.class)
                     .where(Artist.ARTIST_NAME.in("Picasso", (String) null)).select(env.context());
         } catch (CayenneRuntimeException ex) {
             if(env.testDbAdapter().supportsNullComparison()) {
@@ -155,7 +155,7 @@ public class ExpressionIT {
 		a1.setArtistName("Picasso");
 		env.context().commitChanges();
 
-		List<Artist> artists = ObjectSelect.query(Artist.class).where(Artist.ARTIST_NAME.in(List.of())).select(env.context());
+		List<Artist> artists = ObjectSelect.of(Artist.class).where(Artist.ARTIST_NAME.in(List.of())).select(env.context());
 		assertTrue(artists.isEmpty());
 	}
 
@@ -166,7 +166,7 @@ public class ExpressionIT {
 		env.context().commitChanges();
 
 		InExp in = new InExp(Artist.ARTIST_NAME.getExpression(), new ListExp(List.of()));
-		List<Artist> artists = ObjectSelect.query(Artist.class).where(in).select(env.context());
+		List<Artist> artists = ObjectSelect.of(Artist.class).where(in).select(env.context());
 		assertTrue(artists.isEmpty());
 	}
 
@@ -177,7 +177,7 @@ public class ExpressionIT {
 		env.context().commitChanges();
 
 		NotInExp notIn = new NotInExp(Artist.ARTIST_NAME.getExpression(), new ListExp(List.of()));
-		List<Artist> artists = ObjectSelect.query(Artist.class).where(notIn).select(env.context());
+		List<Artist> artists = ObjectSelect.of(Artist.class).where(notIn).select(env.context());
 		assertEquals(1, artists.size());
 		assertEquals("Picasso", artists.get(0).getArtistName());
 	}
@@ -192,7 +192,7 @@ public class ExpressionIT {
 		if (env.testDbAdapter().supportScalarAsExpression()){
 			return;
 		}
-		ObjectSelect<Artist> objectSelect = ObjectSelect.query(Artist.class).where(ExpressionFactory.wrapScalarValue("abc"));
+		ObjectSelect<Artist> objectSelect = ObjectSelect.of(Artist.class).where(ExpressionFactory.wrapScalarValue("abc"));
 		CayenneRuntimeException exception = assertThrows(CayenneRuntimeException.class, () -> objectSelect.select(env.context()));
 		assertTrue(exception.getMessage().contains("Query exception."));
 	}

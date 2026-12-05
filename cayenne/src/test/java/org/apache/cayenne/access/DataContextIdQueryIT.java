@@ -209,7 +209,7 @@ public class DataContextIdQueryIT {
         assertEquals(1, tArtist.update().set("ARTIST_NAME", "a2").where("ARTIST_ID", 1).execute());
 
         // an id lookup never refreshes a registered object, an explicit select does
-        Artist a1 = ObjectSelect.query(Artist.class).where(Artist.SELF.eqId(artistId(1))).selectOne(context);
+        Artist a1 = ObjectSelect.of(Artist.class).where(Artist.SELF.eqId(artistId(1))).selectOne(context);
         assertSame(a, a1);
         assertEquals("a2", a.getArtistName());
     }

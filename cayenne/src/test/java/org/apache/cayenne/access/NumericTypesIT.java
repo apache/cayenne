@@ -104,7 +104,7 @@ public class NumericTypesIT {
         test.setLongField(i);
         context.commitChanges();
 
-        LongEntity testRead = ObjectSelect.query(LongEntity.class)
+        LongEntity testRead = ObjectSelect.of(LongEntity.class)
                 .selectFirst(context);
         assertNotNull(testRead.getLongField());
         assertEquals(i, testRead.getLongField());
@@ -122,7 +122,7 @@ public class NumericTypesIT {
         test.setBigIntegerField(i);
         context.commitChanges();
 
-        BigIntegerEntity testRead = ObjectSelect.query(BigIntegerEntity.class)
+        BigIntegerEntity testRead = ObjectSelect.of(BigIntegerEntity.class)
                 .selectFirst(context);
         assertNotNull(testRead.getBigIntegerField());
         assertEquals(i, testRead.getBigIntegerField());
@@ -144,25 +144,25 @@ public class NumericTypesIT {
         o.setBigDecimalDecimal(v1);
         o.getObjectContext().commitChanges();
         assertEquals(1, commitStats.getCommitCount());
-        BigDecimalEntity o1 = ObjectSelect.query(BigDecimalEntity.class).selectFirst(runtime.newContext());
+        BigDecimalEntity o1 = ObjectSelect.of(BigDecimalEntity.class).selectFirst(runtime.newContext());
         assertEquals(0, v1.compareTo(o1.getBigDecimalDecimal()));
 
         o.setBigDecimalDecimal(v2);
         o.getObjectContext().commitChanges();
-        BigDecimalEntity o2 = ObjectSelect.query(BigDecimalEntity.class).selectFirst(runtime.newContext());
+        BigDecimalEntity o2 = ObjectSelect.of(BigDecimalEntity.class).selectFirst(runtime.newContext());
         assertEquals(0, v2_padded.compareTo(o2.getBigDecimalDecimal()));
         assertEquals(2, commitStats.getCommitCount());
 
         o2.setBigDecimalDecimal(v2);
         o2.getObjectContext().commitChanges();
         assertEquals(2, commitStats.getCommitCount(), "Commit was not expected. The difference is purely in value padding");
-        BigDecimalEntity o3 = ObjectSelect.query(BigDecimalEntity.class).selectFirst(runtime.newContext());
+        BigDecimalEntity o3 = ObjectSelect.of(BigDecimalEntity.class).selectFirst(runtime.newContext());
         assertEquals(0, v2_padded.compareTo(o3.getBigDecimalDecimal()));
 
         o3.setBigDecimalDecimal(null);
         o3.getObjectContext().commitChanges();
         assertEquals(3, commitStats.getCommitCount());
-        BigDecimalEntity o4 = ObjectSelect.query(BigDecimalEntity.class).selectFirst(runtime.newContext());
+        BigDecimalEntity o4 = ObjectSelect.of(BigDecimalEntity.class).selectFirst(runtime.newContext());
         assertNull(o4.getBigDecimalDecimal());
     }
 
@@ -177,24 +177,24 @@ public class NumericTypesIT {
         o.setBigDecimalNumeric(v1);
         o.getObjectContext().commitChanges();
         assertEquals(1, commitStats.getCommitCount());
-        BigDecimalEntity o1 = ObjectSelect.query(BigDecimalEntity.class).selectFirst(runtime.newContext());
+        BigDecimalEntity o1 = ObjectSelect.of(BigDecimalEntity.class).selectFirst(runtime.newContext());
         assertEquals(0, v1.compareTo(o1.getBigDecimalNumeric()));
 
         o1.setBigDecimalNumeric(v2);
         o1.getObjectContext().commitChanges();
         assertEquals(2, commitStats.getCommitCount());
-        BigDecimalEntity o2 = ObjectSelect.query(BigDecimalEntity.class).selectFirst(runtime.newContext());
+        BigDecimalEntity o2 = ObjectSelect.of(BigDecimalEntity.class).selectFirst(runtime.newContext());
         assertEquals(0, v2_padded.compareTo(o2.getBigDecimalNumeric()));
 
         o2.setBigDecimalNumeric(v2);
         assertEquals(2, commitStats.getCommitCount(), "Commit was not expected. The difference is purely in value padding");
-        BigDecimalEntity o3 = ObjectSelect.query(BigDecimalEntity.class).selectFirst(runtime.newContext());
+        BigDecimalEntity o3 = ObjectSelect.of(BigDecimalEntity.class).selectFirst(runtime.newContext());
         assertEquals(0, v2_padded.compareTo(o3.getBigDecimalNumeric()));
 
         o3.setBigDecimalNumeric(null);
         o3.getObjectContext().commitChanges();
         assertEquals(3, commitStats.getCommitCount());
-        BigDecimalEntity o4 = ObjectSelect.query(BigDecimalEntity.class).selectFirst(runtime.newContext());
+        BigDecimalEntity o4 = ObjectSelect.of(BigDecimalEntity.class).selectFirst(runtime.newContext());
         assertNull(o4.getBigDecimalNumeric());
     }
 
@@ -203,7 +203,7 @@ public class NumericTypesIT {
         createShortDataSet();
 
         // test
-        List<SmallintTestEntity> objects = ObjectSelect.query(SmallintTestEntity.class)
+        List<SmallintTestEntity> objects = ObjectSelect.of(SmallintTestEntity.class)
                 .where(SmallintTestEntity.SMALLINT_COL.eq(Short.valueOf("9999")))
                 .select(context);
         assertEquals(1, objects.size());
@@ -225,7 +225,7 @@ public class NumericTypesIT {
         createTinyintDataSet();
 
         // test
-        List<?> objects = ObjectSelect.query(TinyintTestEntity.class)
+        List<?> objects = ObjectSelect.of(TinyintTestEntity.class)
                 .where(TinyintTestEntity.TINYINT_COL.eq((byte) 81))
                 .select(context);
         assertEquals(1, objects.size());
@@ -253,7 +253,7 @@ public class NumericTypesIT {
         context.invalidateObjects(trueObject, falseObject);
 
         // fetch true...
-        List<?> trueResult = ObjectSelect.query(BitTestEntity.class)
+        List<?> trueResult = ObjectSelect.of(BitTestEntity.class)
                 .where(BitTestEntity.BIT_COLUMN.eq(Boolean.TRUE))
                 .select(context1);
         assertEquals(1, trueResult.size());
@@ -266,7 +266,7 @@ public class NumericTypesIT {
         assertSame(Boolean.TRUE, trueRefetched.getBitColumn());
 
         // fetch false
-        List<?> falseResult = ObjectSelect.query(BitTestEntity.class)
+        List<?> falseResult = ObjectSelect.of(BitTestEntity.class)
                 .where(BitTestEntity.BIT_COLUMN.eq(Boolean.FALSE))
                 .select(context1);
         assertEquals(1, falseResult.size());
@@ -294,7 +294,7 @@ public class NumericTypesIT {
         context.invalidateObjects(trueObject, falseObject);
 
         // fetch true...
-        List<?> trueResult = ObjectSelect.query(BooleanTestEntity.class)
+        List<?> trueResult = ObjectSelect.of(BooleanTestEntity.class)
                 .where(BooleanTestEntity.BOOLEAN_COLUMN.eq(Boolean.TRUE))
                 .select(context1);
         assertEquals(1, trueResult.size());
@@ -307,7 +307,7 @@ public class NumericTypesIT {
         assertSame(Boolean.TRUE, trueRefetched.getBooleanColumn());
 
         // fetch false
-        List<?> falseResult = ObjectSelect.query(BooleanTestEntity.class)
+        List<?> falseResult = ObjectSelect.of(BooleanTestEntity.class)
                 .where(BooleanTestEntity.BOOLEAN_COLUMN.eq(Boolean.FALSE))
                 .select(context1);
         assertEquals(1, falseResult.size());
@@ -361,7 +361,7 @@ public class NumericTypesIT {
         test.setBigIntegerField(i);
         context.commitChanges();
 
-        BigInteger readValue = ObjectSelect.query(BigIntegerEntity.class)
+        BigInteger readValue = ObjectSelect.of(BigIntegerEntity.class)
                 .column(BigIntegerEntity.BIG_INTEGER_FIELD).selectOne(context);
 
         assertEquals(i, readValue);
@@ -369,7 +369,7 @@ public class NumericTypesIT {
         NumericProperty<BigInteger> calculated =
                 PropertyFactory.createNumeric(ExpressionFactory.exp("bigIntegerField + 1"), BigInteger.class);
 
-        BigInteger readValue2 = ObjectSelect.query(BigIntegerEntity.class)
+        BigInteger readValue2 = ObjectSelect.of(BigIntegerEntity.class)
                 .column(calculated).selectOne(context);
         assertEquals(i.add(BigInteger.ONE), readValue2);
     }

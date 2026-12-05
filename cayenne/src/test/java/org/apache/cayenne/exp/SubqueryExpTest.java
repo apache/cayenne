@@ -19,6 +19,7 @@
 
 package org.apache.cayenne.exp;
 
+import org.apache.cayenne.Persistent;
 import org.apache.cayenne.query.ObjectSelect;
 import org.apache.cayenne.testdo.testmap.Artist;
 import org.apache.cayenne.testdo.testmap.Painting;
@@ -28,14 +29,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class SubqueryExpTest {
 
-    private static final ObjectSelect<String> NAMES = ObjectSelect.columnQuery(Artist.class, Artist.ARTIST_NAME);
+    private static final ObjectSelect<String> NAMES = ObjectSelect.of(Artist.class).column(Artist.ARTIST_NAME);
 
     @Test
     public void existsToString() {
-        Expression exists = ExpressionFactory.exists(ObjectSelect.query(Painting.class));
+        Expression exists = ExpressionFactory.exists(ObjectSelect.of(Painting.class));
         assertEquals("exists (from Painting)", exists.toString());
 
-        Expression notExists = ExpressionFactory.notExists(ObjectSelect.query(Painting.class)
+        Expression notExists = ExpressionFactory.notExists(ObjectSelect.of(Painting.class)
                 .where(Painting.ARTIST.eq(Artist.SELF.enclosing()))
                 .and(ExpressionFactory.greaterExp("estimatedPrice", 1000)));
         assertEquals("not exists (from Painting where (artist = enclosing(self)) and (estimatedPrice > 1000))",
@@ -62,13 +63,13 @@ public class SubqueryExpTest {
 
     @Test
     public void offsetWithoutLimitToString() {
-        ObjectSelect<Artist> subquery = ObjectSelect.query(Artist.class).offset(10);
+        ObjectSelect<Artist> subquery = ObjectSelect.of(Artist.class).offset(10);
         assertEquals("exists (from Artist offset 10)", ExpressionFactory.exists(subquery).toString());
     }
 
     @Test
     public void allClausesToString() {
-        ObjectSelect<Object[]> subquery = ObjectSelect.query(Artist.class)
+        ObjectSelect<Object[]> subquery = ObjectSelect.of(Artist.class)
                 .columns(Artist.ARTIST_NAME.alias("n"), Artist.PAINTINGS.count())
                 .distinct()
                 .where(Artist.ARTIST_NAME.like("a%"))
@@ -86,12 +87,12 @@ public class SubqueryExpTest {
     @Test
     public void rootsToString() {
         assertEquals("exists (from MyEntity)",
-                ExpressionFactory.exists(ObjectSelect.query(Object.class, "MyEntity")).toString());
+                ExpressionFactory.exists(ObjectSelect.of(Persistent.class).entityName("MyEntity")).toString());
         assertEquals("exists (from db:MY_TABLE where db:A = 1)",
-                ExpressionFactory.exists(ObjectSelect.dbQuery("MY_TABLE").where(ExpressionFactory.matchDbExp("A", 1)))
+                ExpressionFactory.exists(ObjectSelect.of().entityName("db:MY_TABLE").where(ExpressionFactory.matchDbExp("A", 1)))
                         .toString());
         assertEquals("exists (select distinct self from Painting)",
-                ExpressionFactory.exists(ObjectSelect.query(Painting.class).distinct()).toString());
+                ExpressionFactory.exists(ObjectSelect.of(Painting.class).distinct()).toString());
     }
 
     @Test

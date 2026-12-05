@@ -59,7 +59,7 @@ public class DataContextOrderingIT  {
 
         env.context().commitChanges();
 
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class)
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class)
                 .orderBy(Artist.ARTIST_NAME.desc(), Artist.DATE_OF_BIRTH.desc());
 
         List<Artist> list = query.select(env.context());
@@ -100,7 +100,7 @@ public class DataContextOrderingIT  {
 
         env.context().commitChanges();
 
-        ObjectSelect<Artist> query1 = ObjectSelect.query(Artist.class)
+        ObjectSelect<Artist> query1 = ObjectSelect.of(Artist.class)
                 // per CAY-1074, adding a to-many join to expression messes up the ordering
                 .and(Artist.PAINTINGS.ne((List<Painting>) null))
                 .orderBy(Artist.ARTIST_NAME.desc(), (Artist.DATE_OF_BIRTH.desc()));
@@ -129,7 +129,7 @@ public class DataContextOrderingIT  {
 
         env.context().commitChanges();
 
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class)
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class)
                 .orderBy(Artist.ARTIST_NAME.substring(2, 1).desc());
 
         List<Artist> list = query.select(env.context());

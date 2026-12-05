@@ -70,7 +70,7 @@ public class CayennePersistentObjectSetToManyListIT {
 		Artist a1 = env.context().objectForPK(Artist.class, 8);
 		assertNotNull(a1);
 
-		List<ROPainting> paints = ObjectSelect.query(ROPainting.class).where(ROPainting.ARTIST.eq(a1))
+		List<ROPainting> paints = ObjectSelect.of(ROPainting.class).where(ROPainting.ARTIST.eq(a1))
 				.select(env.context());
 
 		assertEquals(3, paints.size());

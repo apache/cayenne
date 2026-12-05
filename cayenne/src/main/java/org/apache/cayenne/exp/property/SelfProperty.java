@@ -52,26 +52,26 @@ public class SelfProperty<E extends Persistent> extends EntityProperty<E> {
     }
 
     public Expression exists(Expression where) {
-        return ExpressionFactory.exists(ObjectSelect.query(getType()).where(where));
+        return ExpressionFactory.exists(ObjectSelect.of(getType()).where(where));
     }
 
     public Expression notExists(Expression where) {
-        return ExpressionFactory.notExists(ObjectSelect.query(getType()).where(where));
+        return ExpressionFactory.notExists(ObjectSelect.of(getType()).where(where));
     }
 
     public ObjectSelect<E> query(Expression where) {
-        return ObjectSelect.query(getType()).where(where);
+        return ObjectSelect.of(getType()).where(where);
     }
 
     public ObjectSelect<E> query() {
-        return ObjectSelect.query(getType());
+        return ObjectSelect.of(getType());
     }
 
     public <T> ObjectSelect<T> columnQuery(Property<T> property) {
-        return ObjectSelect.columnQuery(getType(), property);
+        return ObjectSelect.of(getType()).column(property);
     }
 
     public ObjectSelect<Object[]> columnQuery(Property<?>... properties) {
-        return ObjectSelect.columnQuery(getType(), properties);
+        return ObjectSelect.of(getType()).columns(properties);
     }
 }

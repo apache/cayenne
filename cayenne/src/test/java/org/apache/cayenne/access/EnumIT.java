@@ -59,7 +59,7 @@ public class EnumIT {
     public void objectSelect() throws Exception {
         createDataSet();
 
-        EnumEntity e = ObjectSelect.query(EnumEntity.class)
+        EnumEntity e = ObjectSelect.of(EnumEntity.class)
                 .where(EnumEntity.ENUM_ATTRIBUTE.eq(Enum1.one))
                 .selectOne(env.context());
 
@@ -95,7 +95,7 @@ public class EnumIT {
         enumEntity3.setEnumAttribute(Enum1.two);
         env.context().commitChanges();
 
-        List<EnumEntity3> enumEntity3s = ObjectSelect.query(EnumEntity3.class)
+        List<EnumEntity3> enumEntity3s = ObjectSelect.of(EnumEntity3.class)
                 .select(env.context());
         assertEquals(1, enumEntity3s.size());
         assertEquals(Enum1.two, enumEntity3s.get(0).getEnumAttribute());

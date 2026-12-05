@@ -97,7 +97,7 @@ public class DataContextIteratedQueryIT {
         createArtistsDataSet();
 
         final int[] count = new int[1];
-        ObjectSelect.query(Artist.class).iterate(context, object -> {
+        ObjectSelect.of(Artist.class).iterate(context, object -> {
             assertNotNull(object.getArtistName());
             count[0]++;
         });
@@ -110,7 +110,7 @@ public class DataContextIteratedQueryIT {
         createArtistsDataSet();
 
         final int[] count = new int[1];
-        ObjectSelect.dataRowQuery(Artist.class).iterate(context, object -> {
+        ObjectSelect.of(Artist.class).fetchDataRows().iterate(context, object -> {
             assertNotNull(object.get("ARTIST_ID"));
             count[0]++;
         });
@@ -122,7 +122,7 @@ public class DataContextIteratedQueryIT {
     public void iterator() throws Exception {
         createArtistsDataSet();
 
-        try (ResultIterator<Artist> it = ObjectSelect.query(Artist.class).iterator(context)) {
+        try (ResultIterator<Artist> it = ObjectSelect.of(Artist.class).iterator(context)) {
             int count = 0;
 
             for (Artist a : it) {
@@ -137,7 +137,7 @@ public class DataContextIteratedQueryIT {
     public void batchIterator() throws Exception {
         createLargeArtistsDataSet();
 
-        try (ResultBatchIterator<Artist> it = ObjectSelect.query(Artist.class).batchIterator(context, 5)) {
+        try (ResultBatchIterator<Artist> it = ObjectSelect.of(Artist.class).batchIterator(context, 5)) {
             int count = 0;
 
             for (List<Artist> artistList : it) {
@@ -153,7 +153,7 @@ public class DataContextIteratedQueryIT {
     public void iterator_Count() throws Exception {
         createArtistsDataSet();
 
-        try (ResultIterator<?> it = context.iterator(ObjectSelect.query(Artist.class))) {
+        try (ResultIterator<?> it = context.iterator(ObjectSelect.of(Artist.class))) {
             int count = 0;
             while (it.hasNextRow()) {
                 it.nextRow();
@@ -168,7 +168,7 @@ public class DataContextIteratedQueryIT {
     public void iterator_DataRows_Resolve() throws Exception {
         createArtistsAndPaintingsDataSet();
 
-        try (ResultIterator<DataRow> it = context.iterator(ObjectSelect.dataRowQuery(Artist.class))) {
+        try (ResultIterator<DataRow> it = context.iterator(ObjectSelect.of(Artist.class).fetchDataRows())) {
             while (it.hasNextRow()) {
                 DataRow row = it.nextRow();
 
@@ -185,7 +185,7 @@ public class DataContextIteratedQueryIT {
     public void iteratorAllRows() throws Exception {
         createArtistsDataSet();
 
-        try (ResultIterator<Artist> it = context.iterator(ObjectSelect.query(Artist.class))) {
+        try (ResultIterator<Artist> it = context.iterator(ObjectSelect.of(Artist.class))) {
             List<Artist> rows = it.allRows();
 
             assertEquals(7, rows.size());
@@ -199,7 +199,7 @@ public class DataContextIteratedQueryIT {
     public void iteratorAllRows_DataRows() throws Exception {
         createArtistsDataSet();
 
-        try (ResultIterator<DataRow> it = context.iterator(ObjectSelect.dataRowQuery(Artist.class))) {
+        try (ResultIterator<DataRow> it = context.iterator(ObjectSelect.of(Artist.class).fetchDataRows())) {
             List<DataRow> rows = it.allRows();
 
             assertEquals(7, rows.size());
@@ -214,7 +214,7 @@ public class DataContextIteratedQueryIT {
         createArtistsDataSet();
 
         try (ResultIterator<String> it = context
-                .iterator(ObjectSelect.columnQuery(Artist.class, Artist.ARTIST_NAME))) {
+                .iterator(ObjectSelect.of(Artist.class).column(Artist.ARTIST_NAME))) {
             List<String> rows = it.allRows();
 
             assertEquals(7, rows.size());
@@ -228,7 +228,7 @@ public class DataContextIteratedQueryIT {
     public void contextIterator() throws Exception {
         createArtistsAndPaintingsDataSet();
         try (ResultIterator<Artist> it = context
-                .iterator(ObjectSelect.query(Artist.class))) {
+                .iterator(ObjectSelect.of(Artist.class))) {
             while (it.hasNextRow()) {
                 Artist artist =  it.nextRow();
                 List<Painting> paintings = artist.getPaintings();
@@ -244,7 +244,7 @@ public class DataContextIteratedQueryIT {
 
         assertEquals(7, tPainting.getRowCount());
 
-        try (ResultIterator<DataRow> it = context.iterator(ObjectSelect.dataRowQuery(Artist.class))) {
+        try (ResultIterator<DataRow> it = context.iterator(ObjectSelect.of(Artist.class).fetchDataRows())) {
             while (it.hasNextRow()) {
                 DataRow row = it.nextRow();
 
@@ -264,7 +264,7 @@ public class DataContextIteratedQueryIT {
     public void iterator_Transaction() throws Exception {
         createArtistsDataSet();
 
-        try (ResultIterator<Artist> it = context.iterator(ObjectSelect.query(Artist.class))) {
+        try (ResultIterator<Artist> it = context.iterator(ObjectSelect.of(Artist.class))) {
             assertNull(BaseTransaction.getThreadTransaction(), "Iterator transaction was not unbound from thread");
         }
 
@@ -279,7 +279,7 @@ public class DataContextIteratedQueryIT {
 
         int count = txManager.performInTransaction(() -> {
             int c = 0;
-            try (ResultIterator<Artist> it = ObjectSelect.query(Artist.class).iterator(context)) {
+            try (ResultIterator<Artist> it = ObjectSelect.of(Artist.class).iterator(context)) {
                 while (it.hasNextRow()) {
                     it.nextRow();
                     c++;
@@ -289,7 +289,7 @@ public class DataContextIteratedQueryIT {
             // The caller transaction must survive the iterator, as the iterator doesn't own it. A committed
             // transaction would refuse to open a connection for the query below.
             assertNotNull(BaseTransaction.getThreadTransaction(), "Caller transaction was unbound by the iterator");
-            assertEquals(7, ObjectSelect.query(Artist.class).select(context).size());
+            assertEquals(7, ObjectSelect.of(Artist.class).select(context).size());
             return c;
         });
 
@@ -304,12 +304,12 @@ public class DataContextIteratedQueryIT {
 
         int count = txManager.performInTransaction(() -> {
             int c = 0;
-            try (ResultIterator<Artist> outer = ObjectSelect.query(Artist.class).iterator(context)) {
+            try (ResultIterator<Artist> outer = ObjectSelect.of(Artist.class).iterator(context)) {
 
                 // open and close a nested iterator over another entity while "outer" is still open. Closing it
                 // must not commit the caller transaction, as that would close the "outer" ResultSet as well
                 assertTrue(outer.hasNextRow());
-                try (ResultIterator<Painting> inner = ObjectSelect.query(Painting.class).iterator(context)) {
+                try (ResultIterator<Painting> inner = ObjectSelect.of(Painting.class).iterator(context)) {
                     assertEquals(7, inner.allRows().size());
                 }
 
@@ -332,7 +332,7 @@ public class DataContextIteratedQueryIT {
 
         int count = txManager.performInTransaction(() -> {
             int c = 0;
-            try (ResultIterator<Artist> it = ObjectSelect.query(Artist.class).iterator(context)) {
+            try (ResultIterator<Artist> it = ObjectSelect.of(Artist.class).iterator(context)) {
                 for (Artist artist : it) {
                     // resolving a to-many fault runs a query on the connection of the caller transaction while
                     // the iterator's ResultSet is still open on it
@@ -354,10 +354,10 @@ public class DataContextIteratedQueryIT {
 
         int count = txManager.performInTransaction(() -> {
             int c = 0;
-            try (ResultIterator<Artist> it = ObjectSelect.query(Artist.class).iterator(context)) {
+            try (ResultIterator<Artist> it = ObjectSelect.of(Artist.class).iterator(context)) {
                 for (Artist artist : it) {
                     // a regular (non-iterated) select per row, on the same connection as the open iterator
-                    List<Painting> paintings = ObjectSelect.query(Painting.class)
+                    List<Painting> paintings = ObjectSelect.of(Painting.class)
                             .where(Painting.ARTIST.eq(artist))
                             .select(context);
                     assertEquals(1, paintings.size());
@@ -375,7 +375,7 @@ public class DataContextIteratedQueryIT {
         createArtistsAndPaintingsDataSet();
 
         // a disjoint-by-id prefetch runs a separate query for each iterated row
-        try (ResultIterator<Artist> it = ObjectSelect.query(Artist.class)
+        try (ResultIterator<Artist> it = ObjectSelect.of(Artist.class)
                 .prefetch(Artist.PAINTINGS.disjointById())
                 .iterator(context)) {
             int c = 0;
@@ -395,7 +395,7 @@ public class DataContextIteratedQueryIT {
 
         int count = txManager.performInTransaction(() -> {
             int c = 0;
-            try (ResultIterator<Artist> it = ObjectSelect.query(Artist.class)
+            try (ResultIterator<Artist> it = ObjectSelect.of(Artist.class)
                     .prefetch(Artist.PAINTINGS.disjointById())
                     .iterator(context)) {
                 for (Artist artist : it) {
@@ -416,7 +416,7 @@ public class DataContextIteratedQueryIT {
         // an ETL-style flow: read from one context via an iterator, write to another one, committing as we go
         ObjectContext writeContext = env.runtime().newContext();
 
-        try (ResultIterator<Artist> it = ObjectSelect.query(Artist.class).iterator(context)) {
+        try (ResultIterator<Artist> it = ObjectSelect.of(Artist.class).iterator(context)) {
             for (Artist artist : it) {
                 Painting painting = writeContext.newObject(Painting.class);
                 painting.setPaintingTitle("Copy of " + artist.getArtistName());
@@ -437,7 +437,7 @@ public class DataContextIteratedQueryIT {
 
         int count = txManager.performInTransaction(() -> {
             int c = 0;
-            try (ResultIterator<Artist> it = ObjectSelect.query(Artist.class).iterator(context)) {
+            try (ResultIterator<Artist> it = ObjectSelect.of(Artist.class).iterator(context)) {
                 for (Artist artist : it) {
                     // the commit joins the caller transaction, i.e. runs on the connection of the open iterator
                     Painting painting = writeContext.newObject(Painting.class);
@@ -460,7 +460,7 @@ public class DataContextIteratedQueryIT {
 
         ObjectContext writeContext = env.runtime().newContext();
 
-        try (ResultBatchIterator<Artist> it = ObjectSelect.query(Artist.class).batchIterator(context, 5)) {
+        try (ResultBatchIterator<Artist> it = ObjectSelect.of(Artist.class).batchIterator(context, 5)) {
             for (List<Artist> batch : it) {
                 for (Artist artist : batch) {
                     Painting painting = writeContext.newObject(Painting.class);

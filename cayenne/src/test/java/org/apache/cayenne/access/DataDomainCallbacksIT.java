@@ -59,7 +59,7 @@ public class DataDomainCallbacksIT {
         assertEquals(0, a1.getPostLoaded());
         assertNull(listener.getPublicCalledbackEntity());
 
-        ObjectSelect.query(Artist.class).select(env.context());
+        ObjectSelect.of(Artist.class).select(env.context());
         assertEquals(1, a1.getPostLoaded());
         assertSame(a1, listener.getPublicCalledbackEntity());
 
@@ -109,7 +109,7 @@ public class DataDomainCallbacksIT {
         assertEquals(0, a1.getPostLoaded());
         assertNull(listener.getPublicCalledbackEntity());
 
-        ObjectSelect.query(Artist.class).columns(Artist.SELF, Artist.ARTIST_NAME).select(env.context());
+        ObjectSelect.of(Artist.class).columns(Artist.SELF, Artist.ARTIST_NAME).select(env.context());
         assertEquals(1, a1.getPostLoaded());
         assertSame(a1, listener.getPublicCalledbackEntity());
     }
@@ -131,7 +131,7 @@ public class DataDomainCallbacksIT {
 
         env.context().invalidateObjects(a1, p1);
 
-        p1 = ObjectSelect.query(Painting.class).select(env.context()).get(0);
+        p1 = ObjectSelect.of(Painting.class).select(env.context()).get(0);
 
         // this should be a hollow object, so no callback just yet
         a1 = p1.getArtist();
@@ -159,7 +159,7 @@ public class DataDomainCallbacksIT {
         p1.setPaintingTitle("XXX");
         env.context().commitChanges();
 
-        p1 = ObjectSelect.query(Painting.class)
+        p1 = ObjectSelect.of(Painting.class)
                 .prefetch(Painting.ARTIST.disjoint())
                 .select(env.context()).get(0);
 
@@ -217,7 +217,7 @@ public class DataDomainCallbacksIT {
 
         env.context().invalidateObjects(a1, p1);
 
-        p1 = ObjectSelect.query(Painting.class)
+        p1 = ObjectSelect.of(Painting.class)
                 .select(context1).get(0);
 
         // this should be a hollow object, so no callback just yet

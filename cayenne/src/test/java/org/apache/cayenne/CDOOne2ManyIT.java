@@ -88,7 +88,7 @@ public class CDOOne2ManyIT {
         Expression e = ExpressionFactory.matchDbExp("paintings", p2);
 
         // *** TESTING THIS ***
-        List<Artist> artists = ObjectSelect.query(Artist.class).where(e).select(env.context());
+        List<Artist> artists = ObjectSelect.of(Artist.class).where(e).select(env.context());
         assertEquals(1, artists.size());
         assertSame(a1, artists.get(0));
     }
@@ -121,7 +121,7 @@ public class CDOOne2ManyIT {
         Expression e = ExpressionFactory.matchExp("paintings", p2);
 
         // *** TESTING THIS ***
-        List<Artist> artists = ObjectSelect.query(Artist.class).where(e).select(env.context());
+        List<Artist> artists = ObjectSelect.of(Artist.class).where(e).select(env.context());
         assertEquals(1, artists.size());
         assertSame(a1, artists.get(0));
     }
@@ -179,7 +179,7 @@ public class CDOOne2ManyIT {
         ObjectContext context2 = runtime.newContext();
 
         // test database data
-        Artist a2 = ObjectSelect.query(Artist.class).selectOne(context2);
+        Artist a2 = ObjectSelect.of(Artist.class).selectOne(context2);
         assertEquals(2, a2.getPaintings().size());
     }
 
@@ -197,7 +197,7 @@ public class CDOOne2ManyIT {
         ObjectContext context2 = runtime.newContext();
 
         // test database data
-        Artist a2 = ObjectSelect.query(Artist.class).selectOne(context2);
+        Artist a2 = ObjectSelect.of(Artist.class).selectOne(context2);
         Painting p2 = a2.getPaintings().get(0);
 
         // *** TESTING THIS ***
@@ -212,10 +212,10 @@ public class CDOOne2ManyIT {
 
         ObjectContext context3 = runtime.newContext();
 
-        Painting p3 = ObjectSelect.query(Painting.class).selectOne(context3);
+        Painting p3 = ObjectSelect.of(Painting.class).selectOne(context3);
         assertNull(p3.getArtist());
 
-        Artist a3 = ObjectSelect.query(Artist.class).selectOne(context3);
+        Artist a3 = ObjectSelect.of(Artist.class).selectOne(context3);
         assertEquals(0, a3.getPaintings().size());
     }
 
@@ -237,7 +237,7 @@ public class CDOOne2ManyIT {
         ObjectContext context2 = runtime.newContext();
 
         // test database data
-        Artist a2 = ObjectSelect.query(Artist.class).selectOne(context2);
+        Artist a2 = ObjectSelect.of(Artist.class).selectOne(context2);
         assertEquals(2, a2.getPaintings().size());
         Painting p2 = a2.getPaintings().get(0);
 
@@ -253,7 +253,7 @@ public class CDOOne2ManyIT {
 
         ObjectContext context3 = runtime.newContext();
 
-        Artist a3 = ObjectSelect.query(Artist.class).selectOne(context3);
+        Artist a3 = ObjectSelect.of(Artist.class).selectOne(context3);
         assertEquals(1, a3.getPaintings().size());
     }
 
@@ -301,7 +301,7 @@ public class CDOOne2ManyIT {
         ObjectContext context2 = runtime.newContext();
 
         // test database data
-        Painting p2 = ObjectSelect.query(Painting.class).selectOne(context2);
+        Painting p2 = ObjectSelect.of(Painting.class).selectOne(context2);
         Gallery g21 = p2.getGallery();
         assertNotNull(g21);
         assertEquals("yTW", g21.getGalleryName());
@@ -322,7 +322,7 @@ public class CDOOne2ManyIT {
 
         ObjectContext context3 = runtime.newContext();
 
-        Painting p3 = ObjectSelect.query(Painting.class).selectOne(context3);
+        Painting p3 = ObjectSelect.of(Painting.class).selectOne(context3);
         Gallery g3 = p3.getGallery();
         assertNotNull(g3);
         assertEquals("rE", g3.getGalleryName());
@@ -345,7 +345,7 @@ public class CDOOne2ManyIT {
         ObjectContext context2 = runtime.newContext();
 
         // test database data
-        Painting p2 = ObjectSelect.query(Painting.class).selectOne(context2);
+        Painting p2 = ObjectSelect.of(Painting.class).selectOne(context2);
         Gallery g21 = p2.getGallery();
         assertNotNull(g21);
         assertEquals("yTW", g21.getGalleryName());
@@ -363,7 +363,7 @@ public class CDOOne2ManyIT {
 
         ObjectContext context3 = runtime.newContext();
 
-        Painting p3 = ObjectSelect.query(Painting.class).selectOne(context3);
+        Painting p3 = ObjectSelect.of(Painting.class).selectOne(context3);
         Gallery g3 = p3.getGallery();
         assertNotNull(g3);
         assertEquals("yTW", g3.getGalleryName());

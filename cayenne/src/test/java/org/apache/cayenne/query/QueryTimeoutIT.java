@@ -35,7 +35,7 @@ public class QueryTimeoutIT {
 
     @Test
     public void objectSelect() {
-        ObjectSelect<Artist> objectSelect = ObjectSelect.query(Artist.class)
+        ObjectSelect<Artist> objectSelect = ObjectSelect.of(Artist.class)
                 .queryTimeout(10);
         assertEquals(10, objectSelect
                 .resolve(env.mapping())
@@ -56,7 +56,8 @@ public class QueryTimeoutIT {
     @Test
     public void columnSelect() {
         ObjectSelect<String> columnSelect = ObjectSelect
-                .columnQuery(Artist.class, Artist.ARTIST_NAME)
+                .of(Artist.class)
+                .column(Artist.ARTIST_NAME)
                 .queryTimeout(10);
         assertEquals(10, columnSelect
                 .resolve(env.mapping())

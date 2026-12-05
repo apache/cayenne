@@ -96,7 +96,7 @@ public class DeleteObjectIT {
     public void deleteObjects1() throws Exception {
         createObjectsDataSet();
 
-        List<Artist> artists = ObjectSelect.query(Artist.class).select(context);
+        List<Artist> artists = ObjectSelect.of(Artist.class).select(context);
         assertEquals(2, artists.size());
 
         for (Artist object : artists) {
@@ -116,7 +116,7 @@ public class DeleteObjectIT {
     public void deleteObjects2() throws Exception {
         createObjectsDataSet();
 
-        List<Artist> artists = ObjectSelect.query(Artist.class).select(context);
+        List<Artist> artists = ObjectSelect.of(Artist.class).select(context);
         assertEquals(2, artists.size());
 
         for (Artist object : artists) {
@@ -202,7 +202,7 @@ public class DeleteObjectIT {
     public void deleteHollow() throws Exception {
         createHollowDataSet();
 
-        List<Painting> paintings = ObjectSelect.query(Painting.class).select(context);
+        List<Painting> paintings = ObjectSelect.of(Painting.class).select(context);
 
         Painting p = paintings.get(0);
         Artist a = p.getArtist();

@@ -19,6 +19,7 @@
 
 package org.apache.cayenne.wocompat;
 
+import org.apache.cayenne.Persistent;
 import org.apache.cayenne.dba.TypesMapping;
 import org.apache.cayenne.dbsync.naming.NameBuilder;
 import org.apache.cayenne.exp.ExpressionException;
@@ -230,7 +231,7 @@ public class EOModelProcessor {
 
 	protected NamedQuery makeEONamedQuery(ObjEntity root, Map plistMap) {
 		// assemble the query with the fluent API, and store it as a String
-		ObjectSelect<?> query = ObjectSelect.query(Object.class, root.getName());
+		ObjectSelect<?> query = ObjectSelect.of(Persistent.class).entityName(root.getName());
 
 		if ("YES".equalsIgnoreCase((String) plistMap.get("usesDistinct"))) {
 			query.distinct();

@@ -80,10 +80,10 @@ public class CAY_115IT {
 
         createDistinctClobFetchDataSet();
 
-        ObjectSelect<ClobMaster> noDistinct = ObjectSelect.query(ClobMaster.class);
+        ObjectSelect<ClobMaster> noDistinct = ObjectSelect.of(ClobMaster.class);
         noDistinct.orderBy(ClobMaster.NAME.asc());
 
-        ObjectSelect<ClobMaster> distinct = ObjectSelect.query(ClobMaster.class);
+        ObjectSelect<ClobMaster> distinct = ObjectSelect.of(ClobMaster.class);
         distinct.distinct();
         distinct.orderBy(ClobMaster.NAME.asc());
 
@@ -103,7 +103,7 @@ public class CAY_115IT {
         createDistinctClobFetchWithToManyJoin();
 
         Expression qual = ExpressionFactory.exp("details.name like 'cd%'");
-        List<?> result = ObjectSelect.query(ClobMaster.class).where(qual).select(context);
+        List<?> result = ObjectSelect.of(ClobMaster.class).where(qual).select(context);
 
         assertEquals(3, result.size());
     }

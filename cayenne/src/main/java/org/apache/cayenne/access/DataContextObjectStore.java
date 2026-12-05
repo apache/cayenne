@@ -580,7 +580,8 @@ public class DataContextObjectStore implements ObjectStore {
 
     private List<?> fetchSnapshots(String entityName, Expression qualifier) {
         ObjectSelect<DataRow> query = ObjectSelect
-                .query(Persistent.class, entityName)
+                .of(Persistent.class)
+                .entityName(entityName)
                 .where(qualifier)
                 .fetchDataRows();
 

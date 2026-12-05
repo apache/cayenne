@@ -96,7 +96,7 @@ public class CayenneRuntimeLazyStartupTest {
         dataSource.assertNotAccessed();
 
         ObjectContext context = runtime.newContext();
-        assertThrows(CayenneRuntimeException.class, () -> ObjectSelect.query(Artist.class).select(context));
+        assertThrows(CayenneRuntimeException.class, () -> ObjectSelect.of(Artist.class).select(context));
         assertFalse(dataSource.accessStacks.isEmpty());
     }
 
@@ -134,7 +134,7 @@ public class CayenneRuntimeLazyStartupTest {
                 .map(DownDataSource::stackToString)
                 .collect(Collectors.joining("\n")));
 
-        assertThrows(CayenneRuntimeException.class, () -> ObjectSelect.query(Artist.class).select(context));
+        assertThrows(CayenneRuntimeException.class, () -> ObjectSelect.of(Artist.class).select(context));
         assertTrue(accessStacks.size() > 1);
     }
 
@@ -162,7 +162,7 @@ public class CayenneRuntimeLazyStartupTest {
         artist.setArtistName("a1");
         context.rollbackChanges();
 
-        ObjectSelect.query(Artist.class).where(Artist.ARTIST_NAME.eq("a1")).orderBy(Artist.ARTIST_NAME.asc());
+        ObjectSelect.of(Artist.class).where(Artist.ARTIST_NAME.eq("a1")).orderBy(Artist.ARTIST_NAME.asc());
 
         dataSource.assertNotAccessed();
     }
@@ -176,7 +176,7 @@ public class CayenneRuntimeLazyStartupTest {
         ObjectContext context = runtime.newContext();
         dataSource.assertNotAccessed();
 
-        assertThrows(CayenneRuntimeException.class, () -> ObjectSelect.query(Artist.class).select(context));
+        assertThrows(CayenneRuntimeException.class, () -> ObjectSelect.of(Artist.class).select(context));
         assertFalse(dataSource.accessStacks.isEmpty());
     }
 
@@ -201,12 +201,12 @@ public class CayenneRuntimeLazyStartupTest {
         runtime = CayenneRuntime.of().addConfig("cayenne-testmap.xml").defaultDataNode(dataSource).build();
 
         ObjectContext context = runtime.newContext();
-        assertThrows(CayenneRuntimeException.class, () -> ObjectSelect.query(Artist.class).select(context));
+        assertThrows(CayenneRuntimeException.class, () -> ObjectSelect.of(Artist.class).select(context));
 
         // a failure must not leave the stack in a permanently broken state... The second attempt should hit the
         // DataSource again instead of rethrowing some cached startup error
         int accessCount = dataSource.accessStacks.size();
-        assertThrows(CayenneRuntimeException.class, () -> ObjectSelect.query(Artist.class).select(context));
+        assertThrows(CayenneRuntimeException.class, () -> ObjectSelect.of(Artist.class).select(context));
         assertTrue(dataSource.accessStacks.size() > accessCount);
     }
 

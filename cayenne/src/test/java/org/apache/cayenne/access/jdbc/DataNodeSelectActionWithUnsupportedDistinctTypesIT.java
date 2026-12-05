@@ -98,7 +98,7 @@ public class DataNodeSelectActionWithUnsupportedDistinctTypesIT {
     public void compositionSelectManyToManyQuery() throws SQLException {
         createCompositionManyToManyDataSet();
 
-        List<Product> result = ObjectSelect.query(Product.class)
+        List<Product> result = ObjectSelect.of(Product.class)
                 .prefetch(Product.CONTAINED.disjoint())
                 .prefetch(Product.BASE.disjoint())
                 .select(context);
@@ -120,7 +120,7 @@ public class DataNodeSelectActionWithUnsupportedDistinctTypesIT {
         createOrdersManyToManyDataSet();
         List<Integer> assertSizes = Arrays.asList(1, 2, 3);
 
-        List<Product> productResult = ObjectSelect.query(Product.class)
+        List<Product> productResult = ObjectSelect.of(Product.class)
                 .prefetch(Product.ORDER_BY.disjoint())
                 .select(context);
         assertNotNull(productResult);
@@ -133,7 +133,7 @@ public class DataNodeSelectActionWithUnsupportedDistinctTypesIT {
         }
         assertTrue(assertSizes.containsAll(orderBySizes));
 
-        List<Customer> customerResult = ObjectSelect.query(Customer.class)
+        List<Customer> customerResult = ObjectSelect.of(Customer.class)
                 .prefetch(Customer.ORDER.disjoint())
                 .select(context);
         assertNotNull(customerResult);

@@ -39,7 +39,7 @@ public class DefaultObjectSelectTranslatorIT {
 
     @Test
     public void simpleSql() {
-        ObjectSelect<Artist> select = ObjectSelect.query(Artist.class);
+        ObjectSelect<Artist> select = ObjectSelect.of(Artist.class);
         TranslatedSelect translator = new DbAdapterDelegatedSelectTranslator().translate(select.resolve(env.mapping()), env.dataNode().getAdapter(), env.mapping());
 
         String sql = translator.sql();
@@ -60,7 +60,7 @@ public class DefaultObjectSelectTranslatorIT {
 
     @Test
     public void selectWithComplexWhere() {
-        ObjectSelect<Artist> select = ObjectSelect.query(Artist.class).where(Artist.ARTIST_NAME.eq("artist")
+        ObjectSelect<Artist> select = ObjectSelect.of(Artist.class).where(Artist.ARTIST_NAME.eq("artist")
                 .andExp(Artist.PAINTINGS.dot(Painting.PAINTING_TITLE).eq("painting")));
 
         TranslatedSelect translator = new DbAdapterDelegatedSelectTranslator().translate(select.resolve(env.mapping()), env.dataNode().getAdapter(), env.mapping());
@@ -89,7 +89,7 @@ public class DefaultObjectSelectTranslatorIT {
 
     @Test
     public void selectWithAlwaysTrueWhere() {
-        ObjectSelect<Artist> select = ObjectSelect.query(Artist.class)
+        ObjectSelect<Artist> select = ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_NAME.nin(Collections.emptyList()));
 
         TranslatedSelect translator = new DbAdapterDelegatedSelectTranslator()
@@ -104,7 +104,7 @@ public class DefaultObjectSelectTranslatorIT {
     @Test
     public void selectWithTrueFoldedOutOfWhere() {
         // the shape produced by chaining optional "nin(emptyCollection)" filters
-        ObjectSelect<Artist> select = ObjectSelect.query(Artist.class)
+        ObjectSelect<Artist> select = ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_NAME.eq("artist")
                         .andExp(Artist.ARTIST_NAME.nin(Collections.emptyList()))
                         .andExp(Artist.ARTIST_NAME.nin(Collections.emptyList()))
@@ -123,7 +123,7 @@ public class DefaultObjectSelectTranslatorIT {
 
     @Test
     public void selectWithAlwaysFalseWhere() {
-        ObjectSelect<Artist> select = ObjectSelect.query(Artist.class)
+        ObjectSelect<Artist> select = ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_NAME.in(Collections.emptyList()));
 
         TranslatedSelect translator = new DbAdapterDelegatedSelectTranslator()
@@ -136,7 +136,7 @@ public class DefaultObjectSelectTranslatorIT {
 
     @Test
     public void selectWithJointPrefetch() {
-        ObjectSelect<Painting> select = ObjectSelect.query(Painting.class).prefetch(Painting.ARTIST.joint());
+        ObjectSelect<Painting> select = ObjectSelect.of(Painting.class).prefetch(Painting.ARTIST.joint());
 
         TranslatedSelect translator = new DbAdapterDelegatedSelectTranslator().translate(select.resolve(env.mapping()), env.dataNode().getAdapter(), env.mapping());
 

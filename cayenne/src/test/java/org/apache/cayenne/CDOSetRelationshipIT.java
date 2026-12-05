@@ -87,7 +87,7 @@ public class CDOSetRelationshipIT {
     public void readToManyPrefetching() throws Exception {
         createTestDataSet();
 
-        SetToMany o1 = ObjectSelect.query(SetToMany.class)
+        SetToMany o1 = ObjectSelect.of(SetToMany.class)
                 .where(SetToMany.SELF.eqId(1)).prefetch(SetToMany.TARGETS.disjoint()).selectOne(env.context());
 
         Set targets = o1.getTargets();

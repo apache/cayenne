@@ -74,7 +74,7 @@ public class FlattenedRelationshipInContextIT {
         createFlattenedTestDataSet();
 
         // fetch
-        List<FlattenedTest3> ft3s = ObjectSelect.query(FlattenedTest3.class).select(context);
+        List<FlattenedTest3> ft3s = ObjectSelect.of(FlattenedTest3.class).select(context);
         assertEquals(1, ft3s.size());
         FlattenedTest3 ft3 = ft3s.get(0);
 

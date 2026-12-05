@@ -42,7 +42,7 @@ public class CompoundPkChangeIT {
      * Fetches the object from the database, refreshing its cached state.
      */
     private static CompoundPkTestEntity refetch(CompoundPkTestEntity object) {
-        return ObjectSelect.query(CompoundPkTestEntity.class)
+        return ObjectSelect.of(CompoundPkTestEntity.class)
                 .where(CompoundPkTestEntity.SELF.eqId(object.getObjectId()))
                 .selectOne(env.context());
     }

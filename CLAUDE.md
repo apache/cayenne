@@ -118,7 +118,7 @@ with the Cayenne API:
 
 ```java
 // tag::where[]
-List<Artist> objects = ObjectSelect.query(Artist.class).where(Artist.ARTIST_NAME.like("Pablo%")).select(context);
+List<Artist> objects = ObjectSelect.of(Artist.class).where(Artist.ARTIST_NAME.like("Pablo%")).select(context);
 // end::where[]
 ```
 

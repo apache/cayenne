@@ -92,7 +92,7 @@ public class SimpleIdIncrementalFaultListPrefetchIT {
     public void jointToManyPrefetchListSize() throws Exception {
         createArtistsWithThreePaintingsEachDataSet();
 
-        List<Artist> result = ObjectSelect.query(Artist.class)
+        List<Artist> result = ObjectSelect.of(Artist.class)
                 .orderBy(Artist.ARTIST_NAME.asc())
                 .prefetch(Artist.PAINTINGS.joint())
                 .pageSize(3)
@@ -119,7 +119,7 @@ public class SimpleIdIncrementalFaultListPrefetchIT {
     public void listType() throws Exception {
         createArtistsDataSet();
 
-        List<?> result = ObjectSelect.query(Artist.class)
+        List<?> result = ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_NAME.like("artist1%"))
                 .pageSize(4)
                 .select(env.context());
@@ -134,7 +134,7 @@ public class SimpleIdIncrementalFaultListPrefetchIT {
     public void prefetch1() throws Exception {
         createArtistsAndPaintingsDataSet();
 
-        ObjectSelect<Artist> q = ObjectSelect.query(Artist.class)
+        ObjectSelect<Artist> q = ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_NAME.like("artist1%"))
                 .prefetch("paintings", PrefetchTreeNode.UNDEFINED_SEMANTICS)
                 .pageSize(3);
@@ -166,7 +166,7 @@ public class SimpleIdIncrementalFaultListPrefetchIT {
     public void prefetch3() throws Exception {
         createArtistsAndPaintingsDataSet();
 
-        ObjectSelect<Artist> q = ObjectSelect.query(Artist.class)
+        ObjectSelect<Artist> q = ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_NAME.like("artist1%"))
                 .prefetch("paintings", PrefetchTreeNode.UNDEFINED_SEMANTICS)
                 .pageSize(3);
@@ -195,7 +195,7 @@ public class SimpleIdIncrementalFaultListPrefetchIT {
     public void prefetch4() throws Exception {
         createArtistsAndPaintingsDataSet();
 
-        ObjectSelect<Painting> q = ObjectSelect.query(Painting.class)
+        ObjectSelect<Painting> q = ObjectSelect.of(Painting.class)
                 .pageSize(3)
                 .prefetch("artist", PrefetchTreeNode.UNDEFINED_SEMANTICS);
 

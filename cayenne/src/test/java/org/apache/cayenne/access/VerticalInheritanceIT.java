@@ -228,8 +228,8 @@ public class VerticalInheritanceIT {
 		TableHelper ivSub3Table = env.table("IV_SUB3", "ID", "IV_ROOT_ID");
 		ivSub3Table.insert(3, 1);
 
-		IvRoot root = ObjectSelect.query(IvRoot.class).where(IvRoot.SELF.eqId(2)).selectOne(env.context());
-		IvSub3 sub3 = ObjectSelect.query(IvSub3.class).where(IvSub3.SELF.eqId(3)).selectOne(env.context());
+		IvRoot root = ObjectSelect.of(IvRoot.class).where(IvRoot.SELF.eqId(2)).selectOne(env.context());
+		IvSub3 sub3 = ObjectSelect.of(IvSub3.class).where(IvSub3.SELF.eqId(3)).selectOne(env.context());
 		sub3.setName("new name");
 		sub3.setIvRoot(root);
 
@@ -238,7 +238,7 @@ public class VerticalInheritanceIT {
 		env.context().commitChanges();
 
 		ObjectContext cleanContext = runtime.newContext();
-		IvSub3 sub3Clean = ObjectSelect.query(IvSub3.class).where(IvSub3.SELF.eqId(3)).selectOne(cleanContext);
+		IvSub3 sub3Clean = ObjectSelect.of(IvSub3.class).where(IvSub3.SELF.eqId(3)).selectOne(cleanContext);
 
 		assertNotNull(sub3Clean);
 		assertNotSame(sub3, sub3Clean);
@@ -295,7 +295,7 @@ public class VerticalInheritanceIT {
 		ivRootTable.insert(2, "xSUB1_ROOT", "IvSub1");
 		ivSub1Table.insert(2, "xSUB1");
 
-		ObjectSelect<IvRoot> query = ObjectSelect.query(IvRoot.class);
+		ObjectSelect<IvRoot> query = ObjectSelect.of(IvRoot.class);
 		List<IvRoot> results = env.context().select(query);
 
 		assertEquals(2, results.size());
@@ -343,7 +343,7 @@ public class VerticalInheritanceIT {
 		ivRootTable.insert(4, "xROOT_SUB2", "IvSub2");
 		ivSub2Table.insert(4, "xSUB2");
 
-		ObjectSelect<IvRoot> query = ObjectSelect.query(IvRoot.class);
+		ObjectSelect<IvRoot> query = ObjectSelect.of(IvRoot.class);
 		List<IvRoot> results = env.context().select(query);
 
 		assertEquals(4, results.size());
@@ -405,7 +405,7 @@ public class VerticalInheritanceIT {
 		ivRootTable.insert(4, "xROOT_SUB2", "IvSub2");
 		ivSub2Table.insert(4, "xSUB2");
 
-		ObjectSelect<IvSub1> query = ObjectSelect.query(IvSub1.class);
+		ObjectSelect<IvSub1> query = ObjectSelect.of(IvSub1.class);
 		List<IvSub1> results = env.context().select(query);
 
 		assertEquals(2, results.size());
@@ -456,7 +456,7 @@ public class VerticalInheritanceIT {
 		ivRootTable.insert(4, "xROOT_SUB2", "IvSub2");
 		ivSub2Table.insert(4, "xSUB2");
 
-		ObjectSelect<IvRoot> query = ObjectSelect.query(IvRoot.class);
+		ObjectSelect<IvRoot> query = ObjectSelect.of(IvRoot.class);
 
 		List<IvRoot> results = query.select(env.context());
 
@@ -499,7 +499,7 @@ public class VerticalInheritanceIT {
 		iv1RootTable.insert(2, "xSUB1_ROOT", "Iv1Sub1");
 		iv1Sub1Table.insert(2, "xSUB1");
 
-		ObjectSelect<Iv1Root> query = ObjectSelect.query(Iv1Root.class);
+		ObjectSelect<Iv1Root> query = ObjectSelect.of(Iv1Root.class);
 		List<Iv1Root> results = env.context().select(query);
 
 		assertEquals(2, results.size());
@@ -588,7 +588,7 @@ public class VerticalInheritanceIT {
 		long id = Cayenne.longPKForObject(concrete);
 		{
 			ObjectContext cleanContext = runtime.newContext();
-			IvConcrete concreteFetched = ObjectSelect.query(IvConcrete.class)
+			IvConcrete concreteFetched = ObjectSelect.of(IvConcrete.class)
 					.where(IvConcrete.SELF.eqId(id)).selectOne(cleanContext);
 			assertNull(concreteFetched.getName());
 		}
@@ -612,7 +612,7 @@ public class VerticalInheritanceIT {
 		long id = Cayenne.longPKForObject(impl);
 		{
 			ObjectContext cleanContext = runtime.newContext();
-			IvImpl implFetched = ObjectSelect.query(IvImpl.class).where(IvImpl.SELF.eqId(id)).selectOne(cleanContext);
+			IvImpl implFetched = ObjectSelect.of(IvImpl.class).where(IvImpl.SELF.eqId(id)).selectOne(cleanContext);
 			assertEquals("Impl 1", implFetched.getName());
 			assertNull(implFetched.getOther1());
 		}
@@ -631,8 +631,8 @@ public class VerticalInheritanceIT {
 		ivBaseTable.insert(1, "Impl 1", "I");
 		ivImplTable.insert(1, "attr1", 1);
 
-		IvImpl impl = ObjectSelect.query(IvImpl.class).where(IvImpl.SELF.eqId(1)).selectOne(env.context());
-		IvOther other = ObjectSelect.query(IvOther.class).where(IvOther.SELF.eqId(2)).selectOne(env.context());
+		IvImpl impl = ObjectSelect.of(IvImpl.class).where(IvImpl.SELF.eqId(1)).selectOne(env.context());
+		IvOther other = ObjectSelect.of(IvOther.class).where(IvOther.SELF.eqId(2)).selectOne(env.context());
 
 		impl.setOther3(other);
 		env.context().commitChanges();
@@ -642,8 +642,8 @@ public class VerticalInheritanceIT {
 
 		{
 			ObjectContext cleanContext = runtime.newContext();
-			IvImpl implFetched = ObjectSelect.query(IvImpl.class).where(IvImpl.SELF.eqId(1)).selectOne(cleanContext);
-			IvOther otherFetched = ObjectSelect.query(IvOther.class).where(IvOther.SELF.eqId(2)).selectOne(cleanContext);
+			IvImpl implFetched = ObjectSelect.of(IvImpl.class).where(IvImpl.SELF.eqId(1)).selectOne(cleanContext);
+			IvOther otherFetched = ObjectSelect.of(IvOther.class).where(IvOther.SELF.eqId(2)).selectOne(cleanContext);
 			assertEquals("Impl 1", implFetched.getName());
 			assertEquals("attr1", implFetched.getAttr1());
 			assertEquals(implFetched.getOther3(), otherFetched);
@@ -654,7 +654,7 @@ public class VerticalInheritanceIT {
 	public void deleteFlattenedNoValues() throws SQLException {
 		ivAbstractTable.insert(1, null, "S");
 
-		IvConcrete concrete = ObjectSelect.query(IvConcrete.class).where(IvConcrete.SELF.eqId(1)).selectOne(env.context());
+		IvConcrete concrete = ObjectSelect.of(IvConcrete.class).where(IvConcrete.SELF.eqId(1)).selectOne(env.context());
 		assertNotNull(concrete);
 		assertNull(concrete.getName());
 
@@ -670,7 +670,7 @@ public class VerticalInheritanceIT {
 		ivAbstractTable.insert(1, null, "S");
 		ivConcreteTable.insert(1, null, null);
 
-		IvConcrete concrete = ObjectSelect.query(IvConcrete.class).where(IvConcrete.SELF.eqId(1)).selectOne(env.context());
+		IvConcrete concrete = ObjectSelect.of(IvConcrete.class).where(IvConcrete.SELF.eqId(1)).selectOne(env.context());
 		assertNotNull(concrete);
 		assertNull(concrete.getName());
 
@@ -686,7 +686,7 @@ public class VerticalInheritanceIT {
 		ivAbstractTable.insert(1, null, "S");
 		ivConcreteTable.insert(1, "test", null);
 
-		IvConcrete concrete = ObjectSelect.query(IvConcrete.class).where(IvConcrete.SELF.eqId(1)).selectOne(env.context());
+		IvConcrete concrete = ObjectSelect.of(IvConcrete.class).where(IvConcrete.SELF.eqId(1)).selectOne(env.context());
 		assertNotNull(concrete);
 		assertEquals("test", concrete.getName());
 
@@ -711,7 +711,7 @@ public class VerticalInheritanceIT {
 		ivAbstractTable.insert(2, null, "S");
 		ivConcreteTable.insert(2, "Two", 1);
 
-		IvConcrete concrete = ObjectSelect.query(IvConcrete.class).where(IvConcrete.SELF.eqId(2)).selectOne(env.context());
+		IvConcrete concrete = ObjectSelect.of(IvConcrete.class).where(IvConcrete.SELF.eqId(2)).selectOne(env.context());
 		concrete.setRelatedAbstract(null);
 
 		env.context().commitChanges();
@@ -719,7 +719,7 @@ public class VerticalInheritanceIT {
 
 		{
 			ObjectContext cleanContext = runtime.newContext();
-			IvConcrete concreteFetched = ObjectSelect.query(IvConcrete.class)
+			IvConcrete concreteFetched = ObjectSelect.of(IvConcrete.class)
 					.where(IvConcrete.SELF.eqId(2)).selectOne(cleanContext);
 			assertEquals("Two", concreteFetched.getName());
 			assertNull(concreteFetched.getRelatedAbstract());
@@ -757,7 +757,7 @@ public class VerticalInheritanceIT {
 
 		env.context().commitChanges();
 
-		IvImpl impl2 = ObjectSelect.query(IvImpl.class).selectFirst(env.context());
+		IvImpl impl2 = ObjectSelect.of(IvImpl.class).selectFirst(env.context());
 		assertEquals(other1, impl2.getOther1());
 		assertEquals(other2, impl2.getOther2());
 	}
@@ -786,7 +786,7 @@ public class VerticalInheritanceIT {
 
 		env.context().commitChanges();
 
-		assertEquals(2, ObjectSelect.query(IvImpl.class).selectCount(env.context()));
+		assertEquals(2, ObjectSelect.of(IvImpl.class).selectCount(env.context()));
 	}
 
 	/**
@@ -804,7 +804,7 @@ public class VerticalInheritanceIT {
 		ivImplTable.insert(1, "attr1");
 		ivOtherTable.insert(1, "other1", 1);
 
-		IvOther other = ObjectSelect.query(IvOther.class).prefetch(IvOther.BASE.joint()).selectOne(env.context());
+		IvOther other = ObjectSelect.of(IvOther.class).prefetch(IvOther.BASE.joint()).selectOne(env.context());
 		assertNotNull(other);
 		assertNotNull(other.getBase());
 		assertTrue(IvImpl.class.isAssignableFrom(other.getBase().getClass()));
@@ -831,7 +831,7 @@ public class VerticalInheritanceIT {
 		ivImplTable.insert(1, "attr1");
 		ivOtherTable.insert(1, "other1", 1);
 
-		IvOther other = ObjectSelect.query(IvOther.class).prefetch(IvOther.BASE.disjoint()).selectOne(env.context());
+		IvOther other = ObjectSelect.of(IvOther.class).prefetch(IvOther.BASE.disjoint()).selectOne(env.context());
 		assertNotNull(other);
 		assertNotNull(other.getBase());
 		assertTrue(IvImpl.class.isAssignableFrom(other.getBase().getClass()));
@@ -858,7 +858,7 @@ public class VerticalInheritanceIT {
 		ivImplTable.insert(1, "attr1");
 		ivOtherTable.insert(1, "other1", 1);
 
-		IvOther other = ObjectSelect.query(IvOther.class).prefetch(IvOther.BASE.disjointById()).selectOne(env.context());
+		IvOther other = ObjectSelect.of(IvOther.class).prefetch(IvOther.BASE.disjointById()).selectOne(env.context());
 		assertNotNull(other);
 		assertNotNull(other.getBase());
 		assertTrue(IvImpl.class.isAssignableFrom(other.getBase().getClass()));
@@ -885,7 +885,7 @@ public class VerticalInheritanceIT {
 		ivImplTable.insert(1, "attr1");
 		ivOtherTable.insert(1, "other1", 1);
 
-		IvOther other = ObjectSelect.query(IvOther.class).prefetch(IvOther.IMPL.joint()).limit(1).selectOne(env.context());
+		IvOther other = ObjectSelect.of(IvOther.class).prefetch(IvOther.IMPL.joint()).limit(1).selectOne(env.context());
 		assertNotNull(other);
 
 		IvImpl impl = other.getImpl();
@@ -917,7 +917,7 @@ public class VerticalInheritanceIT {
 		ivImplTable.insert(1, "attr1");
 		ivOtherTable.insert(1, "other1", 1);
 
-		IvOther other = ObjectSelect.query(IvOther.class)
+		IvOther other = ObjectSelect.of(IvOther.class)
 				.prefetch(IvOther.IMPL.disjoint())
 				.selectOne(env.context());
 		assertNotNull(other);
@@ -951,7 +951,7 @@ public class VerticalInheritanceIT {
 		ivImplTable.insert(1, "attr1");
 		ivOtherTable.insert(1, "other1", 1);
 
-		IvOther other = ObjectSelect.query(IvOther.class)
+		IvOther other = ObjectSelect.of(IvOther.class)
 				.prefetch(IvOther.IMPL.disjointById())
 				.selectOne(env.context());
 		assertNotNull(other);
@@ -991,7 +991,7 @@ public class VerticalInheritanceIT {
 		ivImplWithLockTable.insert(1, "attr1", 1);
 
 		// Fetch and update the records
-		for(IvImplWithLock record : ObjectSelect.query(IvImplWithLock.class).select(env.context())) {
+		for(IvImplWithLock record : ObjectSelect.of(IvImplWithLock.class).select(env.context())) {
 			record.setName(record.getName() + "-Change");
 			record.setAttr1(record.getAttr1() + "-Change");
 		}
@@ -1043,7 +1043,7 @@ public class VerticalInheritanceIT {
 		assertEquals(data[0], subsubdata[0]);
 		assertEquals("3DQa", subsubdata[1]);
 
-		ObjectSelect<IvSub1> originalQueryForSub1 = ObjectSelect.query(IvSub1.class)
+		ObjectSelect<IvSub1> originalQueryForSub1 = ObjectSelect.of(IvSub1.class)
 				.column(IvSub1.SELF);
 
 		IvSub1 result = originalQueryForSub1.selectOne(env.context());
@@ -1086,7 +1086,7 @@ public class VerticalInheritanceIT {
 		assertEquals(data[0], subsubdata[0]);
 		assertEquals("3DQa", subsubdata[1]);
 
-		ObjectSelect<IvSub1Sub1> originalQueryForSub1Sub1 = ObjectSelect.query(IvSub1Sub1.class)
+		ObjectSelect<IvSub1Sub1> originalQueryForSub1Sub1 = ObjectSelect.of(IvSub1Sub1.class)
 				.column(IvSub1Sub1.SELF);
 
 		IvSub1Sub1 result = originalQueryForSub1Sub1.selectOne(env.context());
@@ -1117,15 +1117,15 @@ public class VerticalInheritanceIT {
 
 		env.context().commitChanges();
 
-		assertEquals(2, ObjectSelect.query(Persistent.class, "GenStudent").selectCount(env.context()));
+		assertEquals(2, ObjectSelect.of(Persistent.class).entityName("GenStudent").selectCount(env.context()));
 
-		final List<Persistent> students = ObjectSelect.query(Persistent.class, "GenStudent").select(env.context());
+		final List<Persistent> students = ObjectSelect.of(Persistent.class).entityName("GenStudent").select(env.context());
 		assertTrue(students.contains(girlEmma));
 		assertTrue(students.contains(boyLuke));
 
-		final List<Persistent> girls = ObjectSelect.query(Persistent.class, "GenGirl").select(env.context());
+		final List<Persistent> girls = ObjectSelect.of(Persistent.class).entityName("GenGirl").select(env.context());
 		assertEquals(1, girls.size());
-		final List<Persistent> boys = ObjectSelect.query(Persistent.class, "GenBoy").select(env.context());
+		final List<Persistent> boys = ObjectSelect.of(Persistent.class).entityName("GenBoy").select(env.context());
 		assertEquals(1, boys.size());
 	}
 
@@ -1138,7 +1138,7 @@ public class VerticalInheritanceIT {
 		ivBaseTable.insert(1, "name", "I");
 		ivImplTable.insert(1, "attr1", 1);
 
-		IvOther other = ObjectSelect.query(IvOther.class)
+		IvOther other = ObjectSelect.of(IvOther.class)
 		                            .prefetch(IvOther.IMPLS_WITH_INVERSE.getName(), prefetchSemantics)
 		                            .selectOne(env.context());
 
@@ -1150,7 +1150,7 @@ public class VerticalInheritanceIT {
 
 		assertEquals(1, ivImplTable.getRowCount());
 		ObjectContext cleanContext = runtime.newContext();
-		IvImpl reread = ObjectSelect.query(IvImpl.class).where(IvImpl.SELF.eqId(1)).selectOne(cleanContext);
+		IvImpl reread = ObjectSelect.of(IvImpl.class).where(IvImpl.SELF.eqId(1)).selectOne(cleanContext);
 		assertEquals("attr1-updated", reread.getAttr1());
 	}
 
@@ -1197,7 +1197,7 @@ public class VerticalInheritanceIT {
 
 		assertEquals(1, ivImplTable.getRowCount());
 		ObjectContext cleanContext = runtime.newContext();
-		IvImpl reread = ObjectSelect.query(IvImpl.class).where(IvImpl.SELF.eqId(1)).selectOne(cleanContext);
+		IvImpl reread = ObjectSelect.of(IvImpl.class).where(IvImpl.SELF.eqId(1)).selectOne(cleanContext);
 		assertEquals("attr1-second", reread.getAttr1());
 	}
 
@@ -1210,7 +1210,7 @@ public class VerticalInheritanceIT {
 		ivSub1Table.insert(1);
 		ivSub1Sub1Table.insert(1, "sub1sub1name");
 
-		IvSub1Sub1 sub1Sub1 = ObjectSelect.query(IvSub1Sub1.class).where(IvSub1Sub1.SELF.eqId(1)).selectOne(env.context());
+		IvSub1Sub1 sub1Sub1 = ObjectSelect.of(IvSub1Sub1.class).where(IvSub1Sub1.SELF.eqId(1)).selectOne(env.context());
 		assertEquals("sub1sub1name", sub1Sub1.getSub1Sub1Name());
 
 		sub1Sub1.setSub1Sub1Name("sub1sub1name-updated");
@@ -1218,7 +1218,7 @@ public class VerticalInheritanceIT {
 
 		assertEquals(1, ivSub1Sub1Table.getRowCount());
 		ObjectContext cleanContext = runtime.newContext();
-		IvSub1Sub1 reread = ObjectSelect.query(IvSub1Sub1.class).where(IvSub1Sub1.SELF.eqId(1)).selectOne(cleanContext);
+		IvSub1Sub1 reread = ObjectSelect.of(IvSub1Sub1.class).where(IvSub1Sub1.SELF.eqId(1)).selectOne(cleanContext);
 		assertEquals("sub1sub1name-updated", reread.getSub1Sub1Name());
 	}
 
@@ -1237,7 +1237,7 @@ public class VerticalInheritanceIT {
 		ivSub2Table.insert(3, "sub2attr", "sub2name");
 
 		ObjectContext freshContext = runtime.newContext();
-		List<IvRoot> results = ObjectSelect.query(IvRoot.class)
+		List<IvRoot> results = ObjectSelect.of(IvRoot.class)
 				.column(IvRoot.SELF)
 				.orderBy(IvRoot.NAME.asc())
 				.select(freshContext);
@@ -1262,7 +1262,7 @@ public class VerticalInheritanceIT {
 		ivSub3Table.insert(1, 1);
 
 		ObjectContext freshContext = runtime.newContext();
-		Object[] row = ObjectSelect.query(IvSub3.class)
+		Object[] row = ObjectSelect.of(IvSub3.class)
 				.columns(IvSub3.SELF, IvSub3.NAME)
 				.selectOne(freshContext);
 

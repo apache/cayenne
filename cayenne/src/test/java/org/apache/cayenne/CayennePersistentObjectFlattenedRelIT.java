@@ -103,7 +103,7 @@ public class CayennePersistentObjectFlattenedRelIT {
         Artist a1 = env.context().objectForPK(Artist.class, 33001);
         assertEquals(0, a1.getGroups().size());
 
-        List<ArtGroup> results = ObjectSelect.query(ArtGroup.class).where(ArtGroup.NAME.eq("g1")).select(env.context());
+        List<ArtGroup> results = ObjectSelect.of(ArtGroup.class).where(ArtGroup.NAME.eq("g1")).select(env.context());
         assertEquals(1, results.size());
 
         assertFalse(env.context().hasChanges());
@@ -136,7 +136,7 @@ public class CayennePersistentObjectFlattenedRelIT {
 
         Artist a1 = env.context().objectForPK(Artist.class, 33001);
 
-        List<ArtGroup> results = ObjectSelect.query(ArtGroup.class).where(ArtGroup.NAME.eq("g1")).select(env.context());
+        List<ArtGroup> results = ObjectSelect.of(ArtGroup.class).where(ArtGroup.NAME.eq("g1")).select(env.context());
         assertEquals(1, results.size());
 
         ArtGroup group = results.getFirst();
@@ -195,7 +195,7 @@ public class CayennePersistentObjectFlattenedRelIT {
 
         Artist a1 = env.context().objectForPK(Artist.class, 33001);
 
-        List<ArtGroup> results = ObjectSelect.query(ArtGroup.class).where(ArtGroup.NAME.eq("g1")).select(env.context());
+        List<ArtGroup> results = ObjectSelect.of(ArtGroup.class).where(ArtGroup.NAME.eq("g1")).select(env.context());
         assertEquals(1, results.size());
 
         ArtGroup group = results.getFirst();
@@ -211,7 +211,7 @@ public class CayennePersistentObjectFlattenedRelIT {
 
         Artist a1 = env.context().objectForPK(Artist.class, 33001);
 
-        List<?> results = ObjectSelect.query(ArtGroup.class).select(env.context());
+        List<?> results = ObjectSelect.of(ArtGroup.class).select(env.context());
         assertEquals(2, results.size());
 
         ArtGroup g1 = (ArtGroup) results.get(0);

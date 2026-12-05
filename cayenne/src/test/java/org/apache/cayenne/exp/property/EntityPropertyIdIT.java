@@ -66,7 +66,7 @@ public class EntityPropertyIdIT {
 
     @Test
     public void selfEqIdMap() {
-        CompoundPkTestEntity o = ObjectSelect.query(CompoundPkTestEntity.class)
+        CompoundPkTestEntity o = ObjectSelect.of(CompoundPkTestEntity.class)
                 .where(CompoundPkTestEntity.SELF.eqIdMap(PK_2)).selectOne(env.context());
         assertNotNull(o);
         assertEquals("CCC", o.getName());
@@ -74,11 +74,11 @@ public class EntityPropertyIdIT {
 
     @Test
     public void selfEqIdMapMatchesExplicitDbExpression() {
-        CompoundPkTestEntity viaProperty = ObjectSelect.query(CompoundPkTestEntity.class)
+        CompoundPkTestEntity viaProperty = ObjectSelect.of(CompoundPkTestEntity.class)
                 .where(CompoundPkTestEntity.SELF.eqIdMap(PK_2)).selectOne(env.context());
 
         // the same match, spelled out as raw db paths
-        CompoundPkTestEntity viaExpression = ObjectSelect.query(CompoundPkTestEntity.class)
+        CompoundPkTestEntity viaExpression = ObjectSelect.of(CompoundPkTestEntity.class)
                 .where(ExpressionFactory.matchAllDbExp(PK_2)).selectOne(env.context());
 
         assertSame(viaExpression, viaProperty);
@@ -86,7 +86,7 @@ public class EntityPropertyIdIT {
 
     @Test
     public void selfNeqIdMap() {
-        List<CompoundPkTestEntity> list = ObjectSelect.query(CompoundPkTestEntity.class)
+        List<CompoundPkTestEntity> list = ObjectSelect.of(CompoundPkTestEntity.class)
                 .where(CompoundPkTestEntity.SELF.neqIdMap(PK_1)).select(env.context());
         assertEquals(1, list.size());
         assertEquals("CCC", list.getFirst().getName());
@@ -94,7 +94,7 @@ public class EntityPropertyIdIT {
 
     @Test
     public void selfIdMapsIn() {
-        List<CompoundPkTestEntity> list = ObjectSelect.query(CompoundPkTestEntity.class)
+        List<CompoundPkTestEntity> list = ObjectSelect.of(CompoundPkTestEntity.class)
                 .where(CompoundPkTestEntity.SELF.idMapsIn(PK_1, PK_2))
                 .orderBy(CompoundPkTestEntity.NAME.asc()).select(env.context());
         assertEquals(2, list.size());
@@ -107,7 +107,7 @@ public class EntityPropertyIdIT {
         ObjectId id1 = ObjectId.of("CompoundPkTestEntity", PK_1);
         ObjectId id2 = ObjectId.of("CompoundPkTestEntity", PK_2);
 
-        List<CompoundPkTestEntity> list = ObjectSelect.query(CompoundPkTestEntity.class)
+        List<CompoundPkTestEntity> list = ObjectSelect.of(CompoundPkTestEntity.class)
                 .where(CompoundPkTestEntity.SELF.objectIdsIn(id1, id2))
                 .orderBy(CompoundPkTestEntity.NAME.asc()).select(env.context());
         assertEquals(2, list.size());
@@ -119,7 +119,7 @@ public class EntityPropertyIdIT {
 
     @Test
     public void toOneEqIdMap() {
-        CompoundFkTestEntity o = ObjectSelect.query(CompoundFkTestEntity.class)
+        CompoundFkTestEntity o = ObjectSelect.of(CompoundFkTestEntity.class)
                 .where(CompoundFkTestEntity.COMPOUND_PK.eqIdMap(PK_2)).selectOne(env.context());
         assertNotNull(o);
         assertEquals("FK2", o.getName());
@@ -127,7 +127,7 @@ public class EntityPropertyIdIT {
 
     @Test
     public void toOneIdMapsIn() {
-        List<CompoundFkTestEntity> list = ObjectSelect.query(CompoundFkTestEntity.class)
+        List<CompoundFkTestEntity> list = ObjectSelect.of(CompoundFkTestEntity.class)
                 .where(CompoundFkTestEntity.COMPOUND_PK.idMapsIn(PK_1, PK_2))
                 .orderBy(CompoundFkTestEntity.NAME.asc()).select(env.context());
         assertEquals(2, list.size());
@@ -137,7 +137,7 @@ public class EntityPropertyIdIT {
     @Test
     public void toOneObjectIdsIn() {
         ObjectId id1 = ObjectId.of("CompoundPkTestEntity", PK_1);
-        List<CompoundFkTestEntity> list = ObjectSelect.query(CompoundFkTestEntity.class)
+        List<CompoundFkTestEntity> list = ObjectSelect.of(CompoundFkTestEntity.class)
                 .where(CompoundFkTestEntity.COMPOUND_PK.objectIdsIn(id1)).select(env.context());
         assertEquals(1, list.size());
         assertEquals("FK1", list.getFirst().getName());
@@ -147,7 +147,7 @@ public class EntityPropertyIdIT {
 
     @Test
     public void emptyIdCollectionMatchesNothing() {
-        List<CompoundPkTestEntity> list = ObjectSelect.query(CompoundPkTestEntity.class)
+        List<CompoundPkTestEntity> list = ObjectSelect.of(CompoundPkTestEntity.class)
                 .where(CompoundPkTestEntity.SELF.idMapsInCollection(List.of())).select(env.context());
         assertTrue(list.isEmpty());
     }

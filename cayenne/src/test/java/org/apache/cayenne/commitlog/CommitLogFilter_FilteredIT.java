@@ -107,7 +107,7 @@ public class CommitLogFilter_FilteredIT extends AuditableRuntimeCase {
 			assertEquals(Confidential.getInstance(), pc.getNewValue());
 		});
 
-		Auditable2 a1 = ObjectSelect.query(Auditable2.class).where(Auditable2.SELF.eqId(1)).selectOne(context);
+		Auditable2 a1 = ObjectSelect.of(Auditable2.class).where(Auditable2.SELF.eqId(1)).selectOne(context);
 		a1.setCharProperty1("P1_2");
 		a1.setCharProperty2("P2_2");
 		context.commitChanges();
@@ -134,7 +134,7 @@ public class CommitLogFilter_FilteredIT extends AuditableRuntimeCase {
 					c.getAttributeChanges().get(Auditable2.CHAR_PROPERTY2.getName()).getOldValue());
 		});
 
-		Auditable2 a1 = ObjectSelect.query(Auditable2.class).where(Auditable2.SELF.eqId(1)).selectOne(context);
+		Auditable2 a1 = ObjectSelect.of(Auditable2.class).where(Auditable2.SELF.eqId(1)).selectOne(context);
 		context.deleteObject(a1);
 		context.commitChanges();
 
@@ -148,14 +148,14 @@ public class CommitLogFilter_FilteredIT extends AuditableRuntimeCase {
 		auditableChild1.insert(2, null, "cc2");
 		auditableChild1.insert(3, null, "cc3");
 
-		final AuditableChild1 ac1 = ObjectSelect.query(AuditableChild1.class)
+		final AuditableChild1 ac1 = ObjectSelect.of(AuditableChild1.class)
 				.where(AuditableChild1.SELF.eqId(1)).selectOne(context);
-		final AuditableChild1 ac2 = ObjectSelect.query(AuditableChild1.class)
+		final AuditableChild1 ac2 = ObjectSelect.of(AuditableChild1.class)
 				.where(AuditableChild1.SELF.eqId(2)).selectOne(context);
-		final AuditableChild1 ac3 = ObjectSelect.query(AuditableChild1.class)
+		final AuditableChild1 ac3 = ObjectSelect.of(AuditableChild1.class)
 				.where(AuditableChild1.SELF.eqId(3)).selectOne(context);
 
-		final Auditable1 a1 = ObjectSelect.query(Auditable1.class).where(Auditable1.SELF.eqId(1)).selectOne(context);
+		final Auditable1 a1 = ObjectSelect.of(Auditable1.class).where(Auditable1.SELF.eqId(1)).selectOne(context);
 
 		listener.onCommit((originatingContext, changes) -> {
 
@@ -196,7 +196,7 @@ public class CommitLogFilter_FilteredIT extends AuditableRuntimeCase {
 
 		auditable3.insert(1, "31", "32");
 
-		final Auditable3 a3 = ObjectSelect.query(Auditable3.class).where(Auditable3.SELF.eqId(1)).selectOne(context);
+		final Auditable3 a3 = ObjectSelect.of(Auditable3.class).where(Auditable3.SELF.eqId(1)).selectOne(context);
 
 		listener.onCommit((originatingContext, changes) -> {
 
@@ -220,9 +220,9 @@ public class CommitLogFilter_FilteredIT extends AuditableRuntimeCase {
 		auditable4.insert(11, "41", "42", 1);
 		auditable4.insert(12, "43", "44", 1);
 
-		final Auditable3 a3 = ObjectSelect.query(Auditable3.class).where(Auditable3.SELF.eqId(1)).selectOne(context);
-		final Auditable4 a41 = ObjectSelect.query(Auditable4.class).where(Auditable4.SELF.eqId(11)).selectOne(context);
-		final Auditable4 a42 = ObjectSelect.query(Auditable4.class).where(Auditable4.SELF.eqId(12)).selectOne(context);
+		final Auditable3 a3 = ObjectSelect.of(Auditable3.class).where(Auditable3.SELF.eqId(1)).selectOne(context);
+		final Auditable4 a41 = ObjectSelect.of(Auditable4.class).where(Auditable4.SELF.eqId(11)).selectOne(context);
+		final Auditable4 a42 = ObjectSelect.of(Auditable4.class).where(Auditable4.SELF.eqId(12)).selectOne(context);
 
 		listener.onCommit((originatingContext, changes) -> {
 
@@ -246,9 +246,9 @@ public class CommitLogFilter_FilteredIT extends AuditableRuntimeCase {
 		auditable3.insert(2, "33", "34");
 		auditable4.insert(11, "41", "41", 1);
 
-		final Auditable3 a32 = ObjectSelect.query(Auditable3.class).where(Auditable3.SELF.eqId(2)).selectOne(context);
+		final Auditable3 a32 = ObjectSelect.of(Auditable3.class).where(Auditable3.SELF.eqId(2)).selectOne(context);
 
-		final Auditable4 a4 = ObjectSelect.query(Auditable4.class).where(Auditable4.SELF.eqId(11)).selectOne(context);
+		final Auditable4 a4 = ObjectSelect.of(Auditable4.class).where(Auditable4.SELF.eqId(11)).selectOne(context);
 
 		listener.onCommit((originatingContext, changes) -> {
 

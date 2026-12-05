@@ -60,7 +60,7 @@ public class EntityCallbacksIT {
         assertEquals("onPostPersist", artist.getPostCallback());
         assertEquals("onPrePersist", artist.getPreCallback());
 
-        artist = ObjectSelect.query(CallbackArtist.class).selectFirst(env.context());
+        artist = ObjectSelect.of(CallbackArtist.class).selectFirst(env.context());
         assertEquals("onPostLoad", artist.getPostCallback());
 
         artist.setPostCallback(null);

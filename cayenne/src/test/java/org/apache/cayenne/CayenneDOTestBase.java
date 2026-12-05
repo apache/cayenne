@@ -70,7 +70,7 @@ public abstract class CayenneDOTestBase {
     }
 
     protected Painting fetchPainting() {
-        List<Painting> pts = ObjectSelect.query(Painting.class)
+        List<Painting> pts = ObjectSelect.of(Painting.class)
                 .where(Painting.PAINTING_TITLE.eq(paintingName)).select(context);
         return (!pts.isEmpty()) ? pts.getFirst() : null;
     }
@@ -78,7 +78,7 @@ public abstract class CayenneDOTestBase {
     protected PaintingInfo fetchPaintingInfo() {
         // we are using "LIKE" comparison, since Sybase does not allow
         // "=" comparisons on "text" columns
-        List<PaintingInfo> pts = ObjectSelect.query(PaintingInfo.class)
+        List<PaintingInfo> pts = ObjectSelect.of(PaintingInfo.class)
                 .where(PaintingInfo.TEXT_REVIEW.like(textReview)).select(context);
         return !pts.isEmpty() ? pts.getFirst() : null;
     }

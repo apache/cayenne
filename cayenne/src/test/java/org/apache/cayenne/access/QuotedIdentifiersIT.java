@@ -73,10 +73,10 @@ public class QuotedIdentifiersIT {
 
     @Test
     public void dataSetup() {
-        List<QuoteAdress> objects = ObjectSelect.query(QuoteAdress.class).select(env.context());
+        List<QuoteAdress> objects = ObjectSelect.of(QuoteAdress.class).select(env.context());
         assertEquals(2, objects.size());
 
-        List<Quote_Person> objects2 = ObjectSelect.query(Quote_Person.class).select(env.context());
+        List<Quote_Person> objects2 = ObjectSelect.of(Quote_Person.class).select(env.context());
         assertEquals(2, objects2.size());
     }
 
@@ -106,10 +106,10 @@ public class QuotedIdentifiersIT {
 
         env.context().commitChanges();
 
-        List<QuoteAdress> objects = ObjectSelect.query(QuoteAdress.class).select(env.context());
+        List<QuoteAdress> objects = ObjectSelect.of(QuoteAdress.class).select(env.context());
         assertEquals(4, objects.size());
 
-        List<Quote_Person> objects2 = ObjectSelect.query(Quote_Person.class).select(env.context());
+        List<Quote_Person> objects2 = ObjectSelect.of(Quote_Person.class).select(env.context());
         assertEquals(4, objects2.size());
     }
 
@@ -124,18 +124,18 @@ public class QuotedIdentifiersIT {
 
         StatementContexts.run(env.dataNode(), env.mapping(), updateQuery);
 
-        List<Quote_Person> objects4 = ObjectSelect.query(Quote_Person.class).select(env.context());
+        List<Quote_Person> objects4 = ObjectSelect.of(Quote_Person.class).select(env.context());
         assertEquals(2, objects4.size());
 
-        List<Quote_Person> objects5 = ObjectSelect.query(Quote_Person.class)
+        List<Quote_Person> objects5 = ObjectSelect.of(Quote_Person.class)
                 .where(Quote_Person.SALARY.eq(100)).select(env.context());
         assertEquals(1, objects5.size());
 
-        List<Quote_Person> objects6 =ObjectSelect.query(Quote_Person.class)
+        List<Quote_Person> objects6 =ObjectSelect.of(Quote_Person.class)
                 .where(Quote_Person.GROUP.eq("107324")).select(env.context());
         assertEquals(1, objects6.size());
 
-        List<QuoteAdress> objects7 = ObjectSelect.query(QuoteAdress.class)
+        List<QuoteAdress> objects7 = ObjectSelect.of(QuoteAdress.class)
                 .where(QuoteAdress.GROUP.eq("324")).select(env.context());
         assertEquals(1, objects7.size());
 
@@ -143,7 +143,7 @@ public class QuotedIdentifiersIT {
         assertNotNull(env.context().objectForPK(addressId));
         assertNotNull(env.context().objectForPK(ObjectId.of("Quote_Person", "GROUP", "1111")));
 
-        Quote_Person quote_Person2 = ObjectSelect.query(Quote_Person.class)
+        Quote_Person quote_Person2 = ObjectSelect.of(Quote_Person.class)
                 .where(Quote_Person.NAME.eq("Name")).selectOne(env.context());
 
         List<?> objects10 = env.context().resolveRelationship(quote_Person2.getObjectId(), "address_Rel", false);

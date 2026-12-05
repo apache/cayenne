@@ -67,7 +67,7 @@ public class QueryWithInheritancePrefetchIT {
      */
     @Test
     public void directQuery() {
-        List<Root> result = ObjectSelect.query(Root.class)
+        List<Root> result = ObjectSelect.of(Root.class)
                 .orderBy("db:" + Root.ID_PK_COLUMN)
                 .select(runtime.newContext());
 
@@ -84,7 +84,7 @@ public class QueryWithInheritancePrefetchIT {
 
     @Test
     public void queryWithJointPrefetch() {
-        List<Dependent> result = ObjectSelect.query(Dependent.class)
+        List<Dependent> result = ObjectSelect.of(Dependent.class)
                 .orderBy("db:" + Dependent.ID_PK_COLUMN)
                 .prefetch(Dependent.ROOT.joint())
                 .select(runtime.newContext());
@@ -94,7 +94,7 @@ public class QueryWithInheritancePrefetchIT {
 
     @Test
     public void queryWithDisjointPrefetch() {
-        List<Dependent> result = ObjectSelect.query(Dependent.class)
+        List<Dependent> result = ObjectSelect.of(Dependent.class)
                 .orderBy("db:" + Dependent.ID_PK_COLUMN)
                 .prefetch(Dependent.ROOT.disjoint())
                 .select(runtime.newContext());
@@ -104,7 +104,7 @@ public class QueryWithInheritancePrefetchIT {
 
     @Test
     public void queryWithDisjointByIdPrefetch() {
-        List<Dependent> result = ObjectSelect.query(Dependent.class)
+        List<Dependent> result = ObjectSelect.of(Dependent.class)
                 .orderBy("db:" + Dependent.ID_PK_COLUMN)
                 .prefetch(Dependent.ROOT.disjointById())
                 .select(runtime.newContext());

@@ -42,7 +42,7 @@ public class PropertyFactory {
      * Property that can be used to select {@code COUNT(*)}
      * <p>
      * Usage:<pre>{@code
-     * ObjectSelect.columnQuery(Artist.class, Artist.ARTIST_NAME, PropertyFactory.COUNT);
+     * ObjectSelect.of(Artist.class).columns(Artist.ARTIST_NAME, PropertyFactory.COUNT);
      * }</pre>
      * @see org.apache.cayenne.query.ObjectSelect#selectCount(ObjectContext)
      */
@@ -52,7 +52,7 @@ public class PropertyFactory {
      * Property that corresponds to SQL function {@code NOW()}
      * <p>
      * Usage:<pre>{@code
-     * ObjectSelect.query(Artist.class).where(Artist.DATE_OF_BIRTH.year().lt(PropertyFactory.NOW.year().sub(100)));
+     * ObjectSelect.of(Artist.class).where(Artist.DATE_OF_BIRTH.year().lt(PropertyFactory.NOW.year().sub(100)));
      * }</pre>
      */
     public static final DateProperty<LocalDateTime> NOW = createDate(FunctionExpressionFactory.currentTimestamp(), LocalDateTime.class);
@@ -391,7 +391,7 @@ public class PropertyFactory {
      * full objects along with custom column set.
      *  <p>
      *  Usage example, query will return object with dependent objects count:<pre>{@code
-     *  List<Object[]> result = ObjectSelect.columnQuery(Artist.class,
+     *  List<Object[]> result = ObjectSelect.of(Artist.class).columns(
      *          PropertyFactory.createSelf(Artist.class),
      *          Artist.PAINTING_ARRAY.count())
      *      .select(context); }</pre>

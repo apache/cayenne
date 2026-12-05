@@ -75,10 +75,10 @@ public class TransactionPropagationRollbackIT {
         performInTransaction(descriptor);
 
         // rollback should be performed and no artist will be in DB
-        assertEquals(0L, ObjectSelect.query(Artist.class).selectCount(context));
+        assertEquals(0L, ObjectSelect.of(Artist.class).selectCount(context));
 
         // painting should be there
-        assertEquals(1L, ObjectSelect.query(Painting.class).selectCount(context));
+        assertEquals(1L, ObjectSelect.of(Painting.class).selectCount(context));
     }
 
     /**
@@ -95,10 +95,10 @@ public class TransactionPropagationRollbackIT {
         performInTransaction(descriptor);
 
         // nested rollback shouldn't affect outer transaction
-        assertEquals(1L, ObjectSelect.query(Artist.class).selectCount(context));
+        assertEquals(1L, ObjectSelect.of(Artist.class).selectCount(context));
 
         // painting should be there
-        assertEquals(1L, ObjectSelect.query(Painting.class).selectCount(context));
+        assertEquals(1L, ObjectSelect.of(Painting.class).selectCount(context));
     }
 
     /**
@@ -115,10 +115,10 @@ public class TransactionPropagationRollbackIT {
         performInTransaction(descriptor);
 
         // nested rollback shouldn't affect outer transaction
-        assertEquals(1L, ObjectSelect.query(Artist.class).selectCount(context));
+        assertEquals(1L, ObjectSelect.of(Artist.class).selectCount(context));
 
         // painting should be there
-        assertEquals(1L, ObjectSelect.query(Painting.class).selectCount(context));
+        assertEquals(1L, ObjectSelect.of(Painting.class).selectCount(context));
     }
 
     private void performInTransaction(TransactionDescriptor descriptor) {

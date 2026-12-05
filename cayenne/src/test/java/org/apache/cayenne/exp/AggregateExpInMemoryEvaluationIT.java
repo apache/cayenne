@@ -86,7 +86,7 @@ public class AggregateExpInMemoryEvaluationIT {
 
     @Test
     public void count() {
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .orderBy(Artist.ARTIST_ID_PK_PROPERTY.asc())
                 .prefetch(Artist.PAINTINGS.disjoint())
                 .select(context);
@@ -100,7 +100,7 @@ public class AggregateExpInMemoryEvaluationIT {
 
     @Test
     public void max() {
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .orderBy(Artist.ARTIST_ID_PK_PROPERTY.asc())
                 .prefetch(Artist.PAINTINGS.disjoint())
                 .select(context);
@@ -122,7 +122,7 @@ public class AggregateExpInMemoryEvaluationIT {
 
     @Test
     public void min() {
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .orderBy(Artist.ARTIST_ID_PK_PROPERTY.asc())
                 .prefetch(Artist.PAINTINGS.disjoint())
                 .select(context);
@@ -144,7 +144,7 @@ public class AggregateExpInMemoryEvaluationIT {
 
     @Test
     public void avg() {
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .prefetch(Artist.PAINTINGS.disjoint())
                 .orderBy(Artist.ARTIST_ID_PK_PROPERTY.asc())
                 .select(context);
@@ -160,7 +160,7 @@ public class AggregateExpInMemoryEvaluationIT {
 
     @Test
     public void caseWhenFirstCondition() {
-        Artist artist = ObjectSelect.query(Artist.class)
+        Artist artist = ObjectSelect.of(Artist.class)
                 .prefetch(Artist.PAINTINGS.disjoint())
                 .orderBy(Artist.ARTIST_ID_PK_PROPERTY.asc())
                 .selectFirst(context);
@@ -179,7 +179,7 @@ public class AggregateExpInMemoryEvaluationIT {
 
     @Test
     public void caseWhenSecondCondition() {
-        Artist artist = ObjectSelect.query(Artist.class)
+        Artist artist = ObjectSelect.of(Artist.class)
                 .prefetch(Artist.PAINTINGS.disjoint())
                 .orderBy(Artist.ARTIST_ID_PK_PROPERTY.asc())
                 .selectFirst(context);
@@ -197,7 +197,7 @@ public class AggregateExpInMemoryEvaluationIT {
 
     @Test
     public void caseWhenDefaultCondition() {
-        Artist artist = ObjectSelect.query(Artist.class)
+        Artist artist = ObjectSelect.of(Artist.class)
                 .prefetch(Artist.PAINTINGS.disjoint())
                 .orderBy(Artist.ARTIST_ID_PK_PROPERTY.asc())
                 .selectFirst(context);
@@ -216,7 +216,7 @@ public class AggregateExpInMemoryEvaluationIT {
 
     @Test
     public void caseWhenNoResultNoDefault() {
-        Artist artist = ObjectSelect.query(Artist.class)
+        Artist artist = ObjectSelect.of(Artist.class)
                 .prefetch(Artist.PAINTINGS.disjoint())
                 .orderBy(Artist.ARTIST_ID_PK_PROPERTY.asc())
                 .selectFirst(context);

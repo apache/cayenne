@@ -175,10 +175,10 @@ public class DateTimeTypesTimeZoneIT {
             insertLiteral("LOCAL_DATETIME_TEST", "TimestampField",
                     env.testDbAdapter().timestampLiteral(DATE_TIME_LITERAL.format(value)));
 
-            LocalDateTimeTestEntity o = ObjectSelect.query(LocalDateTimeTestEntity.class).selectOne(context);
+            LocalDateTimeTestEntity o = ObjectSelect.of(LocalDateTimeTestEntity.class).selectOne(context);
             assertEquals(value, o.getTimestamp());
 
-            LocalDateTime scalar = ObjectSelect.query(LocalDateTimeTestEntity.class)
+            LocalDateTime scalar = ObjectSelect.of(LocalDateTimeTestEntity.class)
                     .column(LocalDateTimeTestEntity.TIMESTAMP)
                     .selectOne(context);
             assertEquals(value, scalar);
@@ -193,7 +193,7 @@ public class DateTimeTypesTimeZoneIT {
             insertLiteral("LOCAL_DATETIME_TEST", "TimestampField",
                     env.testDbAdapter().timestampLiteral(DATE_TIME_LITERAL.format(value)));
 
-            LocalDateTimeTestEntity o = ObjectSelect.query(LocalDateTimeTestEntity.class)
+            LocalDateTimeTestEntity o = ObjectSelect.of(LocalDateTimeTestEntity.class)
                     .where(LocalDateTimeTestEntity.TIMESTAMP.eq(value))
                     .selectOne(context);
             assertNotNull(o, "no row matched the bound LocalDateTime");
@@ -221,10 +221,10 @@ public class DateTimeTypesTimeZoneIT {
         inZone(zone, () -> {
             insertLiteral("LOCAL_DATE_TEST", "DateField", env.testDbAdapter().dateLiteral(value.toString()));
 
-            LocalDateTestEntity o = ObjectSelect.query(LocalDateTestEntity.class).selectOne(context);
+            LocalDateTestEntity o = ObjectSelect.of(LocalDateTestEntity.class).selectOne(context);
             assertEquals(value, o.getDate());
 
-            LocalDate scalar = ObjectSelect.query(LocalDateTestEntity.class)
+            LocalDate scalar = ObjectSelect.of(LocalDateTestEntity.class)
                     .column(LocalDateTestEntity.DATE)
                     .selectOne(context);
             assertEquals(value, scalar);
@@ -237,7 +237,7 @@ public class DateTimeTypesTimeZoneIT {
         inZone(zone, () -> {
             insertLiteral("LOCAL_DATE_TEST", "DateField", env.testDbAdapter().dateLiteral(value.toString()));
 
-            LocalDateTestEntity o = ObjectSelect.query(LocalDateTestEntity.class)
+            LocalDateTestEntity o = ObjectSelect.of(LocalDateTestEntity.class)
                     .where(LocalDateTestEntity.DATE.eq(value))
                     .selectOne(context);
             assertNotNull(o, "no row matched the bound LocalDate");
@@ -265,10 +265,10 @@ public class DateTimeTypesTimeZoneIT {
         inZone(zone, () -> {
             insertLiteral("LOCAL_TIME_TEST", "TimeField", env.testDbAdapter().timeLiteral(timeLiteral(value)));
 
-            LocalTimeTestEntity o = ObjectSelect.query(LocalTimeTestEntity.class).selectOne(context);
+            LocalTimeTestEntity o = ObjectSelect.of(LocalTimeTestEntity.class).selectOne(context);
             assertEquals(expectedTime(value), o.getTime());
 
-            LocalTime scalar = ObjectSelect.query(LocalTimeTestEntity.class)
+            LocalTime scalar = ObjectSelect.of(LocalTimeTestEntity.class)
                     .column(LocalTimeTestEntity.TIME)
                     .selectOne(context);
             assertEquals(expectedTime(value), scalar);
@@ -281,7 +281,7 @@ public class DateTimeTypesTimeZoneIT {
         inZone(zone, () -> {
             insertLiteral("LOCAL_TIME_TEST", "TimeField", env.testDbAdapter().timeLiteral(timeLiteral(value)));
 
-            LocalTimeTestEntity o = ObjectSelect.query(LocalTimeTestEntity.class)
+            LocalTimeTestEntity o = ObjectSelect.of(LocalTimeTestEntity.class)
                     .where(LocalTimeTestEntity.TIME.eq(expectedTime(value)))
                     .selectOne(context);
             assertNotNull(o, "no row matched the bound LocalTime");

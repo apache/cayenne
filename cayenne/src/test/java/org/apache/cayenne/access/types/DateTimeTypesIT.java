@@ -71,7 +71,7 @@ public class DateTimeTypesIT {
 
         context.commitChanges();
 
-        LocalDateTestEntity testRead = ObjectSelect.query(LocalDateTestEntity.class).selectOne(context);
+        LocalDateTestEntity testRead = ObjectSelect.of(LocalDateTestEntity.class).selectOne(context);
 
         assertNull(testRead.getDate());
     }
@@ -84,7 +84,7 @@ public class DateTimeTypesIT {
 
         context.commitChanges();
 
-        LocalDateTestEntity testRead = ObjectSelect.query(LocalDateTestEntity.class).selectOne(context);
+        LocalDateTestEntity testRead = ObjectSelect.of(LocalDateTestEntity.class).selectOne(context);
 
         assertNotNull(testRead.getDate());
         assertEquals(LocalDate.class, testRead.getDate().getClass());
@@ -100,7 +100,7 @@ public class DateTimeTypesIT {
 
         context.commitChanges();
 
-        LocalTimeTestEntity testRead = ObjectSelect.query(LocalTimeTestEntity.class).selectOne(context);
+        LocalTimeTestEntity testRead = ObjectSelect.of(LocalTimeTestEntity.class).selectOne(context);
 
         TemporalField testValue = testDbAdapter.supportsPreciseTime()
                 ? ChronoField.MILLI_OF_DAY
@@ -122,7 +122,7 @@ public class DateTimeTypesIT {
 
         context.commitChanges();
 
-        LocalDateTimeTestEntity testRead = ObjectSelect.query(LocalDateTimeTestEntity.class).selectOne(context);
+        LocalDateTimeTestEntity testRead = ObjectSelect.of(LocalDateTimeTestEntity.class).selectOne(context);
 
         assertNotNull(testRead.getTimestamp());
         assertEquals(LocalDateTime.class, testRead.getTimestamp().getClass());
@@ -141,12 +141,12 @@ public class DateTimeTypesIT {
 
         context.commitChanges();
 
-        LocalDateTime value = ObjectSelect.query(LocalDateTimeTestEntity.class)
+        LocalDateTime value = ObjectSelect.of(LocalDateTimeTestEntity.class)
                 .column(LocalDateTimeTestEntity.TIMESTAMP)
                 .selectOne(context);
         assertEquals(localDateTime, value);
 
-        LocalDateTime value2 = ObjectSelect.query(LocalDateTimeTestEntity.class)
+        LocalDateTime value2 = ObjectSelect.of(LocalDateTimeTestEntity.class)
                 .min(LocalDateTimeTestEntity.TIMESTAMP)
                 .selectOne(context);
         assertEquals(localDateTime, value2);
@@ -165,7 +165,7 @@ public class DateTimeTypesIT {
 
         context.commitChanges();
 
-        DurationTestEntity testRead = ObjectSelect.query(DurationTestEntity.class).selectOne(context);
+        DurationTestEntity testRead = ObjectSelect.of(DurationTestEntity.class).selectOne(context);
 
         assertNotNull(testRead.getDurationBigInt());
         assertEquals(Duration.class, testRead.getDurationBigInt().getClass());
@@ -200,7 +200,7 @@ public class DateTimeTypesIT {
 
         context.commitChanges();
 
-        PeriodTestEntity testRead = ObjectSelect.query(PeriodTestEntity.class).selectOne(context);
+        PeriodTestEntity testRead = ObjectSelect.of(PeriodTestEntity.class).selectOne(context);
 
         assertNotNull(testRead.getPeriodField());
         assertEquals(Period.class, testRead.getPeriodField().getClass());

@@ -143,7 +143,7 @@ public class MappedQueryIT {
 
         assertEquals(1, updated);
 
-        Painting painting = ObjectSelect.query(Painting.class).selectOne(env.context());
+        Painting painting = ObjectSelect.of(Painting.class).selectOne(env.context());
         assertEquals("No Painting Like This", painting.getPaintingTitle());
         assertEquals(12.5, painting.getEstimatedPrice().doubleValue(), 0);
     }

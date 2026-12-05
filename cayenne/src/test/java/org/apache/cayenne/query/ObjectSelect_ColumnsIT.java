@@ -226,7 +226,7 @@ public class ObjectSelect_ColumnsIT {
     public void selectRelationshipCountHavingWithoutFieldSelect() {
         Object[] result = null;
         try {
-            result = ObjectSelect.query(Artist.class)
+            result = ObjectSelect.of(Artist.class)
                     .columns(Artist.ARTIST_NAME)
                     .having(Artist.PAINTINGS.count().gt(4L))
                     .selectOne(context);
@@ -326,7 +326,7 @@ public class ObjectSelect_ColumnsIT {
         BigDecimal sum = new BigDecimal(258);
 
         NumericProperty<BigDecimal> estimatedPrice = Artist.PAINTINGS.dot(Painting.ESTIMATED_PRICE);
-        Object[] minMaxAvgPrice = ObjectSelect.query(Artist.class)
+        Object[] minMaxAvgPrice = ObjectSelect.of(Artist.class)
                 .where(estimatedPrice.gte(min))
                 .columns(estimatedPrice.min(), estimatedPrice.max(), estimatedPrice.avg(), estimatedPrice.sum(),
                         PropertyFactory.COUNT)
@@ -348,7 +348,7 @@ public class ObjectSelect_ColumnsIT {
         BigDecimal count = new BigDecimal(20);
 
         NumericProperty<BigDecimal> estimatedPrice = Artist.PAINTINGS.dot(Painting.ESTIMATED_PRICE);
-        Object[] minMaxAvgPrice = ObjectSelect.query(Artist.class)
+        Object[] minMaxAvgPrice = ObjectSelect.of(Artist.class)
                 .where(estimatedPrice.gte(min))
                 .columns(estimatedPrice.aggregate("min", BigDecimal.class),
                         estimatedPrice.aggregate("max", BigDecimal.class),
@@ -367,20 +367,21 @@ public class ObjectSelect_ColumnsIT {
     @Test
     public void queryCount() {
         long count = ObjectSelect
-                .columnQuery(Artist.class, PropertyFactory.COUNT)
+                .of(Artist.class)
+                .column(PropertyFactory.COUNT)
                 .selectOne(context);
 
         assertEquals(20, count);
 
         long count2 = ObjectSelect
-                .query(Artist.class)
+                .of(Artist.class)
                 .count()
                 .selectOne(context);
 
         assertEquals(count, count2);
 
         long count3 = ObjectSelect
-                .query(Artist.class)
+                .of(Artist.class)
                 .selectCount(context);
 
         assertEquals(count, count3);
@@ -392,18 +393,20 @@ public class ObjectSelect_ColumnsIT {
         tArtist.insert(22, "artist_21", null);
 
         long count = ObjectSelect
-                .columnQuery(Artist.class, PropertyFactory.COUNT)
+                .of(Artist.class)
+                .column(PropertyFactory.COUNT)
                 .selectOne(context);
         assertEquals(22, count);
 
         // COUNT(attribute) should return count of non null values of attribute
         long count2 = ObjectSelect
-                .columnQuery(Artist.class, Artist.DATE_OF_BIRTH.count())
+                .of(Artist.class)
+                .column(Artist.DATE_OF_BIRTH.count())
                 .selectOne(context);
         assertEquals(20, count2);
 
         long count3 = ObjectSelect
-                .query(Artist.class)
+                .of(Artist.class)
                 .count(Artist.DATE_OF_BIRTH)
                 .selectOne(context);
         assertEquals(count2, count3);
@@ -411,7 +414,7 @@ public class ObjectSelect_ColumnsIT {
 
     @Test
     public void selectFirst_MultiColumns() {
-        Object[] a = ObjectSelect.query(Artist.class)
+        Object[] a = ObjectSelect.of(Artist.class)
                 .columns(Artist.ARTIST_NAME, Artist.DATE_OF_BIRTH)
                 .columns(Artist.ARTIST_NAME, Artist.DATE_OF_BIRTH)
                 .columns(Artist.ARTIST_NAME.alias("newName"))
@@ -425,7 +428,7 @@ public class ObjectSelect_ColumnsIT {
 
     @Test
     public void selectFirst_SingleValueInColumns() {
-        Object[] a = ObjectSelect.query(Artist.class)
+        Object[] a = ObjectSelect.of(Artist.class)
                 .columns(Artist.ARTIST_NAME)
                 .where(Artist.ARTIST_NAME.like("artist%"))
                 .orderBy(Artist.ARTIST_ID_PK_PROPERTY.asc())
@@ -593,7 +596,7 @@ public class ObjectSelect_ColumnsIT {
 
     @Test
     public void pageSizeOneScalarAsArray() {
-        List<Object[]> a = ObjectSelect.query(Artist.class)
+        List<Object[]> a = ObjectSelect.of(Artist.class)
                 .columns(Artist.ARTIST_NAME.trim())
                 .pageSize(10)
                 .select(context);
@@ -640,7 +643,7 @@ public class ObjectSelect_ColumnsIT {
 
     @Test
     public void pageSizeOneObjectAsArray() {
-        List<Object[]> a = ObjectSelect.query(Artist.class)
+        List<Object[]> a = ObjectSelect.of(Artist.class)
                 .columns(Artist.SELF)
                 .pageSize(10)
                 .select(context);
@@ -831,7 +834,7 @@ public class ObjectSelect_ColumnsIT {
 
     @Test
     public void objectColumn() {
-        List<Object[]> result = ObjectSelect.query(Artist.class)
+        List<Object[]> result = ObjectSelect.of(Artist.class)
                 .columns(Artist.SELF, Artist.ARTIST_NAME, Artist.PAINTINGS.count())
                 .select(context);
         assertEquals(5, result.size());
@@ -846,7 +849,7 @@ public class ObjectSelect_ColumnsIT {
 
     @Test
     public void objectColumnToOne() {
-        List<Object[]> result = ObjectSelect.query(Painting.class)
+        List<Object[]> result = ObjectSelect.of(Painting.class)
                 .columns(Painting.PAINTING_TITLE, Painting.ARTIST, Painting.GALLERY)
                 .select(context);
         assertEquals(21, result.size());
@@ -862,7 +865,7 @@ public class ObjectSelect_ColumnsIT {
     @Test
     public void objectColumnToOneAsObjPath() {
 
-        List<Object[]> result = ObjectSelect.query(Painting.class)
+        List<Object[]> result = ObjectSelect.of(Painting.class)
                 .columns(Painting.PAINTING_TITLE, Painting.ARTIST, Painting.GALLERY)
                 .select(context);
         assertEquals(21, result.size());
@@ -877,7 +880,7 @@ public class ObjectSelect_ColumnsIT {
 
     @Test
     public void objectColumnToMany() {
-        List<Object[]> result = ObjectSelect.query(Artist.class)
+        List<Object[]> result = ObjectSelect.of(Artist.class)
                 .columns(Artist.SELF, Artist.PAINTINGS.flat(), Artist.PAINTINGS.dot(Painting.GALLERY))
                 .select(context);
         // 21 paintings of 5 artists, plus 15 artists with no paintings
@@ -901,7 +904,7 @@ public class ObjectSelect_ColumnsIT {
     public void directRelationshipSelect() {
         // We should fail here as actual result will be just distinct paintings' ids.
         assertThrows(CayenneRuntimeException.class, () -> {
-            List<List<Painting>> result = ObjectSelect.query(Artist.class)
+            List<List<Painting>> result = ObjectSelect.of(Artist.class)
                     .column(Artist.PAINTINGS).select(context);
             assertEquals(21, result.size());
         });
@@ -909,7 +912,7 @@ public class ObjectSelect_ColumnsIT {
 
     @Test
     public void selfPropertyInOrderBy() {
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .column(Artist.SELF)
                 .orderBy(Artist.SELF.desc())
                 .select(context);
@@ -921,7 +924,7 @@ public class ObjectSelect_ColumnsIT {
     @Test
     public void selfPropertyInWhere() {
         Artist artist = Artist.SELF.query().selectFirst(context);
-        Artist selectedArtist = ObjectSelect.query(Artist.class)
+        Artist selectedArtist = ObjectSelect.of(Artist.class)
                 .column(Artist.SELF)
                 .where(Artist.SELF.eq(artist))
                 .orderBy(Artist.SELF.asc())
@@ -932,9 +935,9 @@ public class ObjectSelect_ColumnsIT {
 
     @Test
     public void objPropertyInWhere() {
-        Artist artist = ObjectSelect.query(Artist.class).where(Artist.ARTIST_NAME.eq("artist1"))
+        Artist artist = ObjectSelect.of(Artist.class).where(Artist.ARTIST_NAME.eq("artist1"))
                 .selectFirst(context);
-        List<Painting> result = ObjectSelect.query(Painting.class)
+        List<Painting> result = ObjectSelect.of(Painting.class)
                 .column(Painting.SELF)
                 .where(Painting.ARTIST.eq(artist))
                 .select(context);
@@ -950,18 +953,21 @@ public class ObjectSelect_ColumnsIT {
         tArtist.insert(21, "artist1", null);
 
         List<String> result = ObjectSelect
-                .columnQuery(Artist.class, Artist.ARTIST_NAME)
+                .of(Artist.class)
+                .column(Artist.ARTIST_NAME)
                 .select(context);
         assertEquals(21, result.size());
 
         List<String> result2 = ObjectSelect
-                .columnQuery(Artist.class, Artist.ARTIST_NAME)
+                .of(Artist.class)
+                .column(Artist.ARTIST_NAME)
                 .suppressDistinct()
                 .select(context);
         assertEquals(result, result2);
 
         result = ObjectSelect
-                .columnQuery(Artist.class, Artist.ARTIST_NAME)
+                .of(Artist.class)
+                .column(Artist.ARTIST_NAME)
                 .distinct()
                 .select(context);
         assertEquals(20, result.size());
@@ -974,12 +980,14 @@ public class ObjectSelect_ColumnsIT {
         tPaintings.insert(22, "painting10", 21, 1, 23);
 
         List<Object[]> result = ObjectSelect
-                .columnQuery(Artist.class, Artist.ARTIST_NAME, Artist.PAINTINGS.dot(Painting.PAINTING_TITLE))
+                .of(Artist.class)
+                .columns(Artist.ARTIST_NAME, Artist.PAINTINGS.dot(Painting.PAINTING_TITLE))
                 .select(context);
         assertEquals(21, result.size());
 
         List<Object[]> result2 = ObjectSelect
-                .columnQuery(Artist.class, Artist.ARTIST_NAME, Artist.PAINTINGS.dot(Painting.PAINTING_TITLE))
+                .of(Artist.class)
+                .columns(Artist.ARTIST_NAME, Artist.PAINTINGS.dot(Painting.PAINTING_TITLE))
                 .distinct()
                 .select(context);
         assertEquals(result.size(), result2.size());
@@ -988,7 +996,8 @@ public class ObjectSelect_ColumnsIT {
         }
 
         result = ObjectSelect
-                .columnQuery(Artist.class, Artist.ARTIST_NAME, Artist.PAINTINGS.dot(Painting.PAINTING_TITLE))
+                .of(Artist.class)
+                .columns(Artist.ARTIST_NAME, Artist.PAINTINGS.dot(Painting.PAINTING_TITLE))
                 .suppressDistinct()
                 .select(context);
         assertEquals(22, result.size());
@@ -1002,7 +1011,7 @@ public class ObjectSelect_ColumnsIT {
     public void nestedContextScalarResult() {
         ObjectContext childContext = runtime.newContext(context);
 
-        List<String> names = ObjectSelect.columnQuery(Artist.class, Artist.ARTIST_NAME)
+        List<String> names = ObjectSelect.of(Artist.class).column(Artist.ARTIST_NAME)
                 .select(childContext);
         assertEquals(20, names.size());
         for(String name : names) {
@@ -1012,7 +1021,7 @@ public class ObjectSelect_ColumnsIT {
     @Test
     public void nestedContextObjectResult() {
         ObjectContext childContext = runtime.newContext(context);
-        List<Artist> artists = ObjectSelect.columnQuery(Artist.class, Artist.SELF)
+        List<Artist> artists = ObjectSelect.of(Artist.class).column(Artist.SELF)
                 .select(childContext);
         assertEquals(20, artists.size());
         for(Artist artist : artists) {
@@ -1024,7 +1033,7 @@ public class ObjectSelect_ColumnsIT {
     public void nestedContextScalarArrayResult() {
         ObjectContext childContext = runtime.newContext(context);
 
-        List<Object[]> data = ObjectSelect.columnQuery(Artist.class, Artist.ARTIST_NAME, Artist.DATE_OF_BIRTH)
+        List<Object[]> data = ObjectSelect.of(Artist.class).columns(Artist.ARTIST_NAME, Artist.DATE_OF_BIRTH)
                 .select(childContext);
         assertEquals(20, data.size());
         for(Object[] next : data) {
@@ -1037,7 +1046,7 @@ public class ObjectSelect_ColumnsIT {
     public void nestedContextMixedResult() {
         ObjectContext childContext = runtime.newContext(context);
 
-        List<Object[]> data = ObjectSelect.columnQuery(Artist.class, Artist.ARTIST_NAME, Artist.SELF)
+        List<Object[]> data = ObjectSelect.of(Artist.class).columns(Artist.ARTIST_NAME, Artist.SELF)
                 .select(childContext);
         assertEquals(20, data.size());
         for(Object[] next : data) {
@@ -1054,7 +1063,7 @@ public class ObjectSelect_ColumnsIT {
                 .insert(new byte[]{(byte)1, (byte)2, (byte)3, (byte)4, (byte)5}, 1)
                 .insert(new byte[]{(byte)5, (byte)4, (byte)3, (byte)2}, 2);
 
-        List<byte[]> blobs = ObjectSelect.columnQuery(PaintingInfo.class, PaintingInfo.IMAGE_BLOB)
+        List<byte[]> blobs = ObjectSelect.of(PaintingInfo.class).column(PaintingInfo.IMAGE_BLOB)
                 .orderBy("db:" + PaintingInfo.PAINTING_ID_PK_COLUMN)
                 .select(context);
 
@@ -1065,9 +1074,9 @@ public class ObjectSelect_ColumnsIT {
 
     @Test
     public void collectionProperty() {
-        Painting painting = ObjectSelect.query(Painting.class).selectFirst(context);
+        Painting painting = ObjectSelect.of(Painting.class).selectFirst(context);
 
-        Artist artist = ObjectSelect.query(Artist.class)
+        Artist artist = ObjectSelect.of(Artist.class)
                 .where(Artist.PAINTINGS.containsValue(painting))
                 .and(Artist.DATE_OF_BIRTH.year().gt(1950))
                 .and(Artist.ARTIST_NAME.like("artist%"))
@@ -1078,8 +1087,7 @@ public class ObjectSelect_ColumnsIT {
 
     @Test
     public void pkSelect2() {
-        List<Object[]> results = ObjectSelect.columnQuery(Artist.class,
-                        Artist.SELF,
+        List<Object[]> results = ObjectSelect.of(Artist.class).columns(Artist.SELF,
                         Artist.PAINTINGS.dot(Painting.ARTIST).dot(Artist.ARTIST_ID_PK_PROPERTY))
                 .where(Artist.ARTIST_ID_PK_PROPERTY.eq(1L))
                 .pageSize(1)
@@ -1091,7 +1099,7 @@ public class ObjectSelect_ColumnsIT {
 
     @Test
     public void objects2Pk() {
-        Artist artist = ObjectSelect.query(Artist.class)
+        Artist artist = ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_ID_PK_PROPERTY.eq(1L))
                 .selectFirst(context);
         ArtistExhibit artistExhibit = context.newObject(ArtistExhibit.class);
@@ -1105,8 +1113,7 @@ public class ObjectSelect_ColumnsIT {
         exhibit.setGallery(gallery);
         context.commitChanges();
 
-        List<Object[]> results = ObjectSelect.columnQuery(Artist.class,
-                        Artist.ARTIST_NAME,
+        List<Object[]> results = ObjectSelect.of(Artist.class).columns(Artist.ARTIST_NAME,
                         Artist.SELF,
                         Artist.ARTIST_EXHIBITS.dot(ArtistExhibit.ARTIST_ID_PK_PROPERTY))
                 .where(Artist.ARTIST_ID_PK_PROPERTY.eq(1L))
@@ -1120,7 +1127,7 @@ public class ObjectSelect_ColumnsIT {
 
     @Test
     public void mapToPojo() {
-        List<TestPojo> result = ObjectSelect.query(Artist.class)
+        List<TestPojo> result = ObjectSelect.of(Artist.class)
                 .columns(Artist.ARTIST_NAME, Artist.DATE_OF_BIRTH, Artist.ARTIST_NAME.trim().length())
                 .where(Artist.ARTIST_NAME.like("artist%"))
                 .orderBy(Artist.ARTIST_ID_PK_PROPERTY.asc())
@@ -1146,7 +1153,7 @@ public class ObjectSelect_ColumnsIT {
 
     @Test
     public void sharedCache() {
-        ObjectSelect<Object[]> query = ObjectSelect.query(Artist.class)
+        ObjectSelect<Object[]> query = ObjectSelect.of(Artist.class)
                 .columns(Artist.ARTIST_NAME, Artist.DATE_OF_BIRTH, Artist.SELF)
                 .orderBy(Artist.ARTIST_ID_PK_PROPERTY.asc())
                 .cacheStrategy(QueryCacheStrategy.SHARED_CACHE);

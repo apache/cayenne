@@ -310,7 +310,7 @@ public class DataNodeSQLActionIT {
             assertEquals(1, counts[0]);
         }
 
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class)
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class)
                 .orderBy("db:ARTIST_ID", SortOrder.ASCENDING);
         StatementContext statementContext = StatementContexts.run(node, env.mapping(), query);
 

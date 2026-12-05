@@ -116,7 +116,7 @@ public class StartingTest {
         // end::dataNodeDescriptor[]
 
         assertNotNull(runtime.getDataDomain().getDataNode("node1"));
-        assertEquals(0, ObjectSelect.query(Artist.class).selectCount(runtime.newContext()));
+        assertEquals(0, ObjectSelect.of(Artist.class).selectCount(runtime.newContext()));
         runtime.shutdown();
     }
 

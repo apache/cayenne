@@ -320,7 +320,7 @@ public class DataContextExtrasIT {
 
         createPhantomModificationDataSet();
 
-        List<Artist> objects = ObjectSelect.query(Artist.class).select(context);
+        List<Artist> objects = ObjectSelect.of(Artist.class).select(context);
         Artist a1 = objects.get(0);
         Artist a2 = objects.get(1);
 
@@ -353,7 +353,7 @@ public class DataContextExtrasIT {
 
         createPhantomModificationsValidateToOneDataSet();
 
-        List<Painting> objects = ObjectSelect.query(Painting.class).select(context);
+        List<Painting> objects = ObjectSelect.of(Painting.class).select(context);
         Painting p1 = objects.getFirst();
 
         p1.setPaintingTitle(p1.getPaintingTitle());
@@ -368,7 +368,7 @@ public class DataContextExtrasIT {
 
         createValidateOnToManyChangeDataSet();
 
-        List<Artist> objects = ObjectSelect.query(Artist.class).select(context);
+        List<Artist> objects = ObjectSelect.of(Artist.class).select(context);
         Artist a1 = objects.getFirst();
 
         Painting p1 = context.newObject(Painting.class);
@@ -385,7 +385,7 @@ public class DataContextExtrasIT {
 
         createPhantomModificationDataSet();
 
-        List<Artist> objects = ObjectSelect.query(Artist.class).select(context);
+        List<Artist> objects = ObjectSelect.of(Artist.class).select(context);
         Artist a1 = objects.getFirst();
 
         String oldName = a1.getArtistName();
@@ -402,7 +402,7 @@ public class DataContextExtrasIT {
 
         createPhantomRelationshipModificationCommitDataSet();
 
-        List<Painting> objects = ObjectSelect.query(Painting.class).select(context);
+        List<Painting> objects = ObjectSelect.of(Painting.class).select(context);
         assertEquals(1, objects.size());
 
         Painting p1 = objects.getFirst();
@@ -427,7 +427,7 @@ public class DataContextExtrasIT {
 
         createPhantomRelationshipModificationCommitDataSet();
 
-        List<Painting> objects = ObjectSelect.query(Painting.class).select(context);
+        List<Painting> objects = ObjectSelect.of(Painting.class).select(context);
         assertEquals(1, objects.size());
 
         Painting p1 = objects.getFirst();

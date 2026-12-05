@@ -18,6 +18,7 @@
  ****************************************************************/
 package org.apache.cayenne.query;
 
+import org.apache.cayenne.Persistent;
 import org.apache.cayenne.exp.ExpressionFactory;
 import org.junit.jupiter.api.Test;
 
@@ -27,12 +28,12 @@ public class ObjectSelect_ToQLTest {
 
     @Test
     public void printFromOnly() {
-        assertEquals("from Artist", ObjectSelect.query(Object.class, "Artist").toQL());
+        assertEquals("from Artist", ObjectSelect.of(Persistent.class).entityName("Artist").toQL());
     }
 
     @Test
     public void printAllClauses() {
-        ObjectSelect<?> query = ObjectSelect.query(Object.class, "Artist")
+        ObjectSelect<?> query = ObjectSelect.of(Persistent.class).entityName("Artist")
                 .where(ExpressionFactory.exp("artistName like $name"))
                 .orderBy(new Ordering("artistName", SortOrder.DESCENDING_INSENSITIVE))
                 .orderBy(new Ordering("dateOfBirth", SortOrder.ASCENDING))
@@ -53,13 +54,13 @@ public class ObjectSelect_ToQLTest {
     @Test
     public void printOffsetWithoutLimit() {
         assertEquals("from Artist offset 20",
-                ObjectSelect.query(Object.class, "Artist").offset(20).toQL());
+                ObjectSelect.of(Persistent.class).entityName("Artist").offset(20).toQL());
     }
 
     @Test
     public void printPrefetchParents() {
         // a prefetch of a nested path implies its parents, that are phantom nodes and are not printed
-        ObjectSelect<?> query = ObjectSelect.query(Object.class, "Artist")
+        ObjectSelect<?> query = ObjectSelect.of(Persistent.class).entityName("Artist")
                 .prefetch("paintings.gallery", PrefetchTreeNode.DISJOINT_PREFETCH_SEMANTICS);
         assertEquals("from Artist prefetch paintings.gallery disjoint", query.toQL());
     }

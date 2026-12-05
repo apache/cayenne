@@ -82,7 +82,7 @@ public class DataContextRollbackIT  {
         DataContext freshContext = (DataContext) env.runtime().newContext();
         assertNotSame(env.context(), freshContext);
 
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class)
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_NAME.eq(artistName));
         List<Artist> queryResults = query.select(freshContext);
 
@@ -114,7 +114,7 @@ public class DataContextRollbackIT  {
         DataContext freshContext = (DataContext) env.runtime().newContext();
         assertNotSame(env.context(), freshContext);
 
-        List<?> queryResults = ObjectSelect.query(Artist.class)
+        List<?> queryResults = ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_NAME.eq(artistName))
                 .select(freshContext);
 
@@ -147,7 +147,7 @@ public class DataContextRollbackIT  {
         DataContext freshContext = (DataContext) env.runtime().newContext();
         assertNotSame(env.context(), freshContext);
 
-        List<?> queryResults = ObjectSelect.query(Painting.class)
+        List<?> queryResults = ObjectSelect.of(Painting.class)
                 .where(Painting.PAINTING_TITLE.eq(paintingTitle))
                 .select(freshContext);
 
@@ -178,7 +178,7 @@ public class DataContextRollbackIT  {
         DataContext freshContext = (DataContext) env.runtime().newContext();
         assertNotSame(env.context(), freshContext);
 
-        List<?> queryResults = ObjectSelect.query(Artist.class)
+        List<?> queryResults = ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_NAME.eq(artistName))
                 .select(env.context());
 
@@ -206,7 +206,7 @@ public class DataContextRollbackIT  {
         DataContext freshContext = (DataContext) env.runtime().newContext();
         assertNotSame(env.context(), freshContext);
 
-        List<?> queryResults = ObjectSelect.query(Artist.class)
+        List<?> queryResults = ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_NAME.eq(artistName))
                 .select(freshContext);
 

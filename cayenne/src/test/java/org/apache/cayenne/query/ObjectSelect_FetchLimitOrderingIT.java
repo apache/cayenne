@@ -56,7 +56,7 @@ public class ObjectSelect_FetchLimitOrderingIT {
 
         creatArtistsDataSet();
 
-        List<Artist> results = ObjectSelect.query(Artist.class).orderBy(Artist.ARTIST_NAME.asc()).limit(4).select(env.context());
+        List<Artist> results = ObjectSelect.of(Artist.class).orderBy(Artist.ARTIST_NAME.asc()).limit(4).select(env.context());
         assertEquals(4, results.size());
 
         assertEquals("a", results.get(0).getArtistName());

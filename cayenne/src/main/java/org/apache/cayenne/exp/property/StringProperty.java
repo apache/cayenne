@@ -34,7 +34,7 @@ import org.apache.cayenne.exp.path.CayennePath;
  * and {@link #contains(String)}}.
  * <p>
  * Example:<pre>{@code
- * ObjectSelect.query(Artist.class)
+ * ObjectSelect.of(Artist.class)
  *      .where(Artist.FIRST_NAME.trim().concat(Artist.LAST_NAME.trim()).length().gt(30))
  * }</pre>
  *

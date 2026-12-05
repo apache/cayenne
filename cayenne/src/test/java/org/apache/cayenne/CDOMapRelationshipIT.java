@@ -124,7 +124,7 @@ public class CDOMapRelationshipIT {
     public void readToManyPrefetching() throws Exception {
         createTestDataSet();
 
-        MapToMany o1 = ObjectSelect.query(MapToMany.class)
+        MapToMany o1 = ObjectSelect.of(MapToMany.class)
                 .where(MapToMany.SELF.eqId(1)).prefetch(MapToMany.TARGETS.disjoint()).selectOne(env.context());
         Map targets = o1.getTargets();
 

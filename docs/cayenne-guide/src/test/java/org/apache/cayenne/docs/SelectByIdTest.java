@@ -51,11 +51,11 @@ public class SelectByIdTest extends BaseTest {
         createArtistsWithIds();
 
         // tag::byId[]
-        Artist artistWithId1 = ObjectSelect.query(Artist.class)
+        Artist artistWithId1 = ObjectSelect.of(Artist.class)
                 .byId(1)
                 .selectOne(context);
 
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .byIds(1, 2, 3)
                 .select(context);
         // end::byId[]
@@ -71,11 +71,11 @@ public class SelectByIdTest extends BaseTest {
         ObjectId objectId = ObjectId.of("Artist", Artist.ID_PK_COLUMN, 2);
 
         // tag::byIdForms[]
-        CompoundPk object = ObjectSelect.query(CompoundPk.class)
+        CompoundPk object = ObjectSelect.of(CompoundPk.class)
                 .byId(Map.of("KEY1", "x", "KEY2", "y"))
                 .selectOne(context);
 
-        Artist artist = ObjectSelect.query(Artist.class)
+        Artist artist = ObjectSelect.of(Artist.class)
                 .byId(objectId)
                 .selectOne(context);
         // end::byIdForms[]
@@ -90,12 +90,12 @@ public class SelectByIdTest extends BaseTest {
         createArtistsWithIds();
 
         // tag::idExpressions[]
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .where(Artist.NAME.eq("artist4"))
                 .or(Artist.SELF.idsIn(1, 2, 3))
                 .select(context);
 
-        List<Painting> paintings = ObjectSelect.query(Painting.class)
+        List<Painting> paintings = ObjectSelect.of(Painting.class)
                 .where(Painting.ARTIST.eqId(1))
                 .select(context);
         // end::idExpressions[]

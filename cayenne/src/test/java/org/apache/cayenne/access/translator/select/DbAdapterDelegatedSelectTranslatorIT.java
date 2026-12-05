@@ -60,7 +60,7 @@ public class DbAdapterDelegatedSelectTranslatorIT {
 	@Test
 	public void createSqlString1() throws Exception {
 		// query with qualifier and ordering
-		ObjectSelect<Artist> q = ObjectSelect.query(Artist.class).where(Artist.ARTIST_NAME.like("a%"))
+		ObjectSelect<Artist> q = ObjectSelect.of(Artist.class).where(Artist.ARTIST_NAME.like("a%"))
 				.orderBy(Artist.DATE_OF_BIRTH.asc());
 
 		TranslatedSelect defaultSelectTranslator = new DbAdapterDelegatedSelectTranslator().translate(q.resolve(env.mapping()), env.dataNode().getAdapter(), env.mapping());
@@ -81,7 +81,7 @@ public class DbAdapterDelegatedSelectTranslatorIT {
 	@Test
 	public void dbEntityQualifier() throws Exception {
 
-		ObjectSelect<Artist> q = ObjectSelect.query(Artist.class);
+		ObjectSelect<Artist> q = ObjectSelect.of(Artist.class);
 		final DbEntity entity = authoredTable("ARTIST");
 		final DbEntity middleEntity = authoredTable("ARTIST_GROUP");
 
@@ -116,7 +116,7 @@ public class DbAdapterDelegatedSelectTranslatorIT {
 	@Test
 	public void dbEntityQualifier_OuterJoin() throws Exception {
 
-		ObjectSelect<Painting> q = ObjectSelect.query(Painting.class)
+		ObjectSelect<Painting> q = ObjectSelect.of(Painting.class)
 				.orderBy(Painting.ARTIST.outer().dot(Artist.ARTIST_NAME).asc());
 
 		final DbEntity entity = authoredTable("ARTIST");
@@ -158,7 +158,7 @@ public class DbAdapterDelegatedSelectTranslatorIT {
 	@Test
 	public void dbEntityQualifier_FlattenedRel() throws Exception {
 
-		ObjectSelect<Artist> q = ObjectSelect.query(Artist.class).where(Artist.GROUPS.dot(ArtGroup.NAME).eq("bar"));
+		ObjectSelect<Artist> q = ObjectSelect.of(Artist.class).where(Artist.GROUPS.dot(ArtGroup.NAME).eq("bar"));
 
 		final DbEntity entity = authoredTable("ARTIST");
 		final DbEntity middleEntity = authoredTable("ARTIST_GROUP");
@@ -195,7 +195,7 @@ public class DbAdapterDelegatedSelectTranslatorIT {
 	@Test
 	public void dbEntityQualifier_RelatedMatch() throws Exception {
 
-		ObjectSelect<Painting> q = ObjectSelect.query(Painting.class)
+		ObjectSelect<Painting> q = ObjectSelect.of(Painting.class)
 				.where(Painting.ARTIST.dot(Artist.ARTIST_NAME).eq("foo"));
 
 		final DbEntity entity = authoredTable("ARTIST");
@@ -235,7 +235,7 @@ public class DbAdapterDelegatedSelectTranslatorIT {
 	@Test
 	public void createSqlString2() throws Exception {
 		// query with "distinct" set
-		ObjectSelect<Artist> q = ObjectSelect.query(Artist.class);
+		ObjectSelect<Artist> q = ObjectSelect.of(Artist.class);
 		q.distinct();
 
 		String generatedSql = new DbAdapterDelegatedSelectTranslator().translate(q.resolve(env.mapping()), env.dataNode().getAdapter(), env.mapping()).sql();
@@ -252,7 +252,7 @@ public class DbAdapterDelegatedSelectTranslatorIT {
 	 */
 	@Test
 	public void createSqlString5() throws Exception {
-		ObjectSelect<ArtistExhibit> q = ObjectSelect.query(ArtistExhibit.class)
+		ObjectSelect<ArtistExhibit> q = ObjectSelect.of(ArtistExhibit.class)
 				.where(ArtistExhibit.ARTIST
 						.dot(Artist.ARTIST_NAME).like( "a%"))
 				.and(ArtistExhibit.EXHIBIT
@@ -283,7 +283,7 @@ public class DbAdapterDelegatedSelectTranslatorIT {
 	 */
 	@Test
 	public void createSqlString6() throws Exception {
-		ObjectSelect<ArtistExhibit> q = ObjectSelect.query(ArtistExhibit.class)
+		ObjectSelect<ArtistExhibit> q = ObjectSelect.of(ArtistExhibit.class)
 				.where(ArtistExhibit.ARTIST.dot(Artist.ARTIST_NAME).like("a%"))
 				.and(ArtistExhibit.ARTIST.dot(Artist.PAINTINGS).dot(Painting.PAINTING_TITLE).like("p%"));
 
@@ -311,7 +311,7 @@ public class DbAdapterDelegatedSelectTranslatorIT {
 	 */
 	@Test
 	public void createSqlString7() throws Exception {
-		ObjectSelect<Artist> q = ObjectSelect.query(Artist.class)
+		ObjectSelect<Artist> q = ObjectSelect.of(Artist.class)
 				.where(Artist.DATE_OF_BIRTH.gt(new Date()))
 				.and(Artist.DATE_OF_BIRTH.lt(new Date()));
 
@@ -344,7 +344,7 @@ public class DbAdapterDelegatedSelectTranslatorIT {
 	 */
 	@Test
 	public void createSqlString8() throws Exception {
-		ObjectSelect<Painting> q = ObjectSelect.query(Painting.class)
+		ObjectSelect<Painting> q = ObjectSelect.of(Painting.class)
 				.where(Painting.ARTIST.dot(Artist.DATE_OF_BIRTH).gt(new Date()))
 				.and(Painting.ARTIST.dot(Artist.DATE_OF_BIRTH).lt(new Date()));
 
@@ -370,7 +370,7 @@ public class DbAdapterDelegatedSelectTranslatorIT {
 	@Test
 	public void createSqlString9() throws Exception {
 		// query for a compound ObjEntity with qualifier
-		ObjectSelect<CompoundPainting> q = ObjectSelect.query(CompoundPainting.class)
+		ObjectSelect<CompoundPainting> q = ObjectSelect.of(CompoundPainting.class)
 				.where(CompoundPainting.ARTIST_NAME.like("a%"));
 
 		String sql = new DbAdapterDelegatedSelectTranslator().translate(q.resolve(env.mapping()), env.dataNode().getAdapter(), env.mapping()).sql();
@@ -423,7 +423,7 @@ public class DbAdapterDelegatedSelectTranslatorIT {
 	@Test
 	public void createSqlString10() throws Exception {
 		// query with to-many joint prefetches
-		ObjectSelect<Artist> q = ObjectSelect.query(Artist.class).prefetch(Artist.PAINTINGS.joint());
+		ObjectSelect<Artist> q = ObjectSelect.of(Artist.class).prefetch(Artist.PAINTINGS.joint());
 
 		TranslatedSelect transl = new DbAdapterDelegatedSelectTranslator().translate(q.resolve(env.mapping()), env.dataNode().getAdapter(), env.mapping());
 		String sql = transl.sql();
@@ -445,7 +445,7 @@ public class DbAdapterDelegatedSelectTranslatorIT {
 	@Test
 	public void createSqlString11() throws Exception {
 		// query with joint prefetches and other joins
-		ObjectSelect q = ObjectSelect.query(Artist.class)
+		ObjectSelect q = ObjectSelect.of(Artist.class)
 				.where(Artist.PAINTINGS.dot(Painting.PAINTING_TITLE).eq("a"))
 				.prefetch(Artist.PAINTINGS.joint());
 
@@ -460,7 +460,7 @@ public class DbAdapterDelegatedSelectTranslatorIT {
 	@Test
 	public void createSqlString12() throws Exception {
 		// query with to-one joint prefetches
-		ObjectSelect<Painting> q = ObjectSelect.query(Painting.class).prefetch(Painting.ARTIST.joint());
+		ObjectSelect<Painting> q = ObjectSelect.of(Painting.class).prefetch(Painting.ARTIST.joint());
 
 		TranslatedSelect transl = new DbAdapterDelegatedSelectTranslator().translate(q.resolve(env.mapping()), env.dataNode().getAdapter(), env.mapping());
 
@@ -483,7 +483,7 @@ public class DbAdapterDelegatedSelectTranslatorIT {
 	@Test
 	public void createSqlString13() throws Exception {
 		// query with invalid joint prefetches
-		ObjectSelect<Painting> q = ObjectSelect.query(Painting.class)
+		ObjectSelect<Painting> q = ObjectSelect.of(Painting.class)
 				.prefetch("invalid.invalid", PrefetchTreeNode.JOINT_PREFETCH_SEMANTICS);
 		try {
 			new DbAdapterDelegatedSelectTranslator().translate(q.resolve(env.mapping()), env.dataNode().getAdapter(), env.mapping()).sql();
@@ -497,7 +497,7 @@ public class DbAdapterDelegatedSelectTranslatorIT {
 	public void createSqlStringWithQuoteSqlIdentifiers() throws Exception {
 
 		try {
-			ObjectSelect<Artist> q = ObjectSelect.query(Artist.class)
+			ObjectSelect<Artist> q = ObjectSelect.of(Artist.class)
 					.orderBy(Artist.DATE_OF_BIRTH.asc());
 			quoteIdentifiers(true);
 
@@ -532,7 +532,7 @@ public class DbAdapterDelegatedSelectTranslatorIT {
 	public void createSqlStringWithQuoteSqlIdentifiers2() throws Exception {
 
 		try {
-			ObjectSelect<Artist> q = ObjectSelect.query(Artist.class)
+			ObjectSelect<Artist> q = ObjectSelect.of(Artist.class)
 					.where(Artist.DATE_OF_BIRTH.gt(new Date()))
 					.and(Artist.DATE_OF_BIRTH.lt(new Date()));
 
@@ -577,7 +577,7 @@ public class DbAdapterDelegatedSelectTranslatorIT {
 		// query with joint prefetches and other joins
 		// and with QuoteSqlIdentifiers = true
 		try {
-			ObjectSelect<Artist> q = ObjectSelect.query(Artist.class)
+			ObjectSelect<Artist> q = ObjectSelect.of(Artist.class)
 					.where(Artist.PAINTINGS.dot(Painting.PAINTING_TITLE).eq("a"))
 					.prefetch(Artist.PAINTINGS.joint());
 
@@ -655,7 +655,7 @@ public class DbAdapterDelegatedSelectTranslatorIT {
 		// query with to-one joint prefetches
 		// and with QuoteSqlIdentifiers = true
 		try {
-			ObjectSelect<Painting> q = ObjectSelect.query(Painting.class).prefetch(Painting.ARTIST.joint());
+			ObjectSelect<Painting> q = ObjectSelect.of(Painting.class).prefetch(Painting.ARTIST.joint());
 
 			quoteIdentifiers(true);
 
@@ -715,7 +715,7 @@ public class DbAdapterDelegatedSelectTranslatorIT {
 	 */
 	@Test
 	public void buildResultColumns1() throws Exception {
-		ObjectSelect<Painting> q = ObjectSelect.query(Painting.class);
+		ObjectSelect<Painting> q = ObjectSelect.of(Painting.class);
 		TranslatedSelect tr = new DbAdapterDelegatedSelectTranslator().translate(q.resolve(env.mapping()), env.dataNode().getAdapter(), env.mapping());
 
 		tr.sql();
@@ -745,7 +745,7 @@ public class DbAdapterDelegatedSelectTranslatorIT {
 	 */
 	@Test
 	public void buildResultColumns2() throws Exception {
-		ObjectSelect<Painting> q = ObjectSelect.query(Painting.class).prefetch(Painting.ARTIST.joint());
+		ObjectSelect<Painting> q = ObjectSelect.of(Painting.class).prefetch(Painting.ARTIST.joint());
 		TranslatedSelect tr = new DbAdapterDelegatedSelectTranslator().translate(q.resolve(env.mapping()), env.dataNode().getAdapter(), env.mapping());
 
 		tr.sql();
@@ -775,7 +775,7 @@ public class DbAdapterDelegatedSelectTranslatorIT {
 
 	@Test
 	public void aliasedJoins() {
-		ObjectSelect<Artist> query = ObjectSelect.query(Artist.class)
+		ObjectSelect<Artist> query = ObjectSelect.of(Artist.class)
 				.where(ExpressionFactory.and(
 						ExpressionFactory.matchAllExp("|awards", 1, 2),
 						Artist.AWARDS.alias("aw1").dot(Award.NAME).eq("123")
@@ -791,7 +791,7 @@ public class DbAdapterDelegatedSelectTranslatorIT {
 
 	@Test
 	public void aliasedJoins_DifferentAliases() {
-		ObjectSelect<Artist> query = ObjectSelect.query(Artist.class)
+		ObjectSelect<Artist> query = ObjectSelect.of(Artist.class)
 				.where(ExpressionFactory.and(
 						Artist.AWARDS.alias("aw1").containsId(1),
 						Artist.AWARDS.alias("aw2").dot(Award.NAME).eq("123")
@@ -807,7 +807,7 @@ public class DbAdapterDelegatedSelectTranslatorIT {
 
 	@Test
 	public void aliasedJoins_DifferentProperties() {
-		ObjectSelect<Artist> query = ObjectSelect.query(Artist.class)
+		ObjectSelect<Artist> query = ObjectSelect.of(Artist.class)
 				.where(ExpressionFactory.and(
 						Artist.AWARDS.alias("aw1").containsId(1),
 						Artist.PAINTINGS.alias("aw2").dot(Painting.PAINTING_TITLE).eq("123")
@@ -823,7 +823,7 @@ public class DbAdapterDelegatedSelectTranslatorIT {
 
 	@Test
 	public void aliasedJoins_FlattenedRelationship() {
-		ObjectSelect<Artist> query = ObjectSelect.query(Artist.class)
+		ObjectSelect<Artist> query = ObjectSelect.of(Artist.class)
 				.where(ExpressionFactory.and(
 						ExpressionFactory.matchAllExp("|groups.name", "ag1", "ag2")
 				));
@@ -843,7 +843,7 @@ public class DbAdapterDelegatedSelectTranslatorIT {
 		entity.setQualifier(ExpressionFactory.exp("ARTIST_NAME = 'Should be on JOIN condition and not WHERE'"));
 		recompile();
 
-		ObjectSelect<Painting> q = ObjectSelect.query(Painting.class)
+		ObjectSelect<Painting> q = ObjectSelect.of(Painting.class)
 				.where
 						(
 								Painting.ARTIST.dot(Artist.DATE_OF_BIRTH).eq(new java.sql.Date(1, 0, 1))

@@ -91,7 +91,7 @@ public class ObjectSelect_AggregateIT {
 
     @Test
     public void count() {
-        long count = ObjectSelect.query(Artist.class)
+        long count = ObjectSelect.of(Artist.class)
                 .column(PropertyFactory.COUNT)
                 .selectOne(context);
         assertEquals(20L, count);
@@ -99,7 +99,7 @@ public class ObjectSelect_AggregateIT {
 
     @Test
     public void countDistinct() throws Exception {
-    	List<Artist> artists = ObjectSelect.query(Artist.class).select(context);
+    	List<Artist> artists = ObjectSelect.of(Artist.class).select(context);
     	for (Artist artist : artists) {
 			artist.setArtistName("Duplicate");
 		}
@@ -107,7 +107,7 @@ public class ObjectSelect_AggregateIT {
     	
         NumericProperty<Long> countDistinctProp = Artist.ARTIST_NAME.countDistinct();
 
-        long count = ObjectSelect.query(Artist.class)
+        long count = ObjectSelect.of(Artist.class)
                 .column(countDistinctProp)
                 .selectOne(context);
         assertEquals(1L, count);
@@ -118,7 +118,7 @@ public class ObjectSelect_AggregateIT {
     public void avg() throws Exception {
         BaseProperty<Date> avgProp = PropertyFactory.createBase(avgExp(Artist.DATE_OF_BIRTH.getExpression()), Date.class);
 
-        Date avg = ObjectSelect.query(Artist.class)
+        Date avg = ObjectSelect.of(Artist.class)
                 .column(avgProp)
                 .selectOne(context);
         Date date = dateFormat.parse("1/3/17");
@@ -127,7 +127,7 @@ public class ObjectSelect_AggregateIT {
 
     @Test
     public void min() throws Exception {
-        Date avg = ObjectSelect.query(Artist.class)
+        Date avg = ObjectSelect.of(Artist.class)
                 .column(Artist.DATE_OF_BIRTH.min())
                 .selectOne(context);
         Date date = dateFormat.parse("1/1/17");
@@ -136,7 +136,7 @@ public class ObjectSelect_AggregateIT {
 
     @Test
     public void max() throws Exception {
-        Date avg = ObjectSelect.query(Artist.class)
+        Date avg = ObjectSelect.of(Artist.class)
                 .column(Artist.DATE_OF_BIRTH.max())
                 .selectOne(context);
         Date date = dateFormat.parse("1/5/17");
@@ -145,7 +145,7 @@ public class ObjectSelect_AggregateIT {
 
     @Test
     public void countGroupBy() throws Exception {
-        List<Object[]> count = ObjectSelect.query(Artist.class)
+        List<Object[]> count = ObjectSelect.of(Artist.class)
                 .columns(Artist.ARTIST_NAME.count(), Artist.DATE_OF_BIRTH)
                 .orderBy(Artist.DATE_OF_BIRTH.asc())
                 .select(context);
@@ -160,7 +160,7 @@ public class ObjectSelect_AggregateIT {
         if(!dbAdapter.supportsExpressionInHaving()) {
             return;
         }
-        List<Object[]> count = ObjectSelect.query(Artist.class)
+        List<Object[]> count = ObjectSelect.of(Artist.class)
                 .columns(
                         Artist.ARTIST_NAME.count(),
                         Artist.DATE_OF_BIRTH.dayOfMonth().add(1).alias("op")
@@ -173,7 +173,7 @@ public class ObjectSelect_AggregateIT {
 
     @Test
     public void selectRelationshipCount() throws Exception {
-        long count = ObjectSelect.query(Artist.class)
+        long count = ObjectSelect.of(Artist.class)
                 .column(Artist.PAINTINGS.count())
                 .where(Artist.ARTIST_NAME.eq("artist1"))
                 .selectOne(context);
@@ -182,7 +182,7 @@ public class ObjectSelect_AggregateIT {
 
     @Test
     public void selectRelationshipCountWithAnotherField() throws Exception {
-        Object[] result = ObjectSelect.query(Artist.class)
+        Object[] result = ObjectSelect.of(Artist.class)
                 .columns(Artist.ARTIST_NAME, Artist.PAINTINGS.count())
                 .where(Artist.ARTIST_NAME.eq("artist1"))
                 .selectOne(context);
@@ -192,7 +192,7 @@ public class ObjectSelect_AggregateIT {
 
     @Test
     public void orderByCount() {
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .orderBy(Artist.PAINTINGS.outer().count().desc())
                 .prefetch(Artist.PAINTINGS.disjoint())
                 .select(context);
@@ -211,7 +211,7 @@ public class ObjectSelect_AggregateIT {
 
     @Test
     public void orderByAvg() {
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .orderBy(Artist.PAINTINGS.dot(Painting.ESTIMATED_PRICE).avg().asc())
                 .prefetch(Artist.PAINTINGS.disjoint())
                 .select(context);

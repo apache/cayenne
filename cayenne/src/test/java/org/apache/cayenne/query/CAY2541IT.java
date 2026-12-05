@@ -69,7 +69,7 @@ public class CAY2541IT {
         ScalarExp astScalar = new ScalarExp(id);
         EqualExp astEqual = new EqualExp(astDbPath);
         astEqual.setOperand(1, astScalar);
-        List<Artist> artistList = ObjectSelect.query(Artist.class)
+        List<Artist> artistList = ObjectSelect.of(Artist.class)
                 .where(astEqual)
                 .select(context);
         assertEquals(1, artistList.size());

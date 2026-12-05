@@ -46,7 +46,7 @@ public class FunctionCallMathExpIT {
     public void aSTAbs() throws Exception {
         TablePrimitives p1 = createPrimitives(-10);
 
-        TablePrimitives p2 = ObjectSelect.query(TablePrimitives.class)
+        TablePrimitives p2 = ObjectSelect.of(TablePrimitives.class)
                 .where(TablePrimitives.INT_COLUMN.abs().eq(10)).selectOne(env.context());
         assertEquals(p1, p2);
     }
@@ -55,7 +55,7 @@ public class FunctionCallMathExpIT {
     public void aSTSqrt() throws Exception {
         TablePrimitives p1 = createPrimitives(9);
 
-        TablePrimitives p2 = ObjectSelect.query(TablePrimitives.class)
+        TablePrimitives p2 = ObjectSelect.of(TablePrimitives.class)
                 .where(TablePrimitives.INT_COLUMN.sqrt().eq(3)).selectOne(env.context());
         assertEquals(p1, p2);
     }
@@ -64,7 +64,7 @@ public class FunctionCallMathExpIT {
     public void aSTMod() throws Exception {
         TablePrimitives p1 = createPrimitives(10);
 
-        TablePrimitives p2 = ObjectSelect.query(TablePrimitives.class)
+        TablePrimitives p2 = ObjectSelect.of(TablePrimitives.class)
                 .where(TablePrimitives.INT_COLUMN.mod(3).eq(1)).selectOne(env.context());
         assertEquals(p1, p2);
     }
@@ -98,7 +98,7 @@ public class FunctionCallMathExpIT {
         TablePrimitives p1 = createPrimitives(-7);
 
         // unary minus applied to a column translates to "-INT_COLUMN = ?"; verify it round-trips
-        TablePrimitives p2 = ObjectSelect.query(TablePrimitives.class)
+        TablePrimitives p2 = ObjectSelect.of(TablePrimitives.class)
                 .where(ExpressionFactory.exp("-intColumn = 7")).selectOne(env.context());
         assertEquals(p1, p2);
     }

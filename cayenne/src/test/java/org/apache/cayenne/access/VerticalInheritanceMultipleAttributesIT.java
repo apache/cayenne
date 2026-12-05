@@ -81,10 +81,10 @@ public class VerticalInheritanceMultipleAttributesIT {
         ivImplTable.insert(2, "attr1", "attr2", 1, 2);
 
         // Fetch and update the records
-        IvOther other1 = ObjectSelect.query(IvOther.class).where(IvOther.NAME.eq("other1")).selectOne(env.context());
-        IvOther other2 = ObjectSelect.query(IvOther.class).where(IvOther.NAME.eq("other2")).selectOne(env.context());
+        IvOther other1 = ObjectSelect.of(IvOther.class).where(IvOther.NAME.eq("other1")).selectOne(env.context());
+        IvOther other2 = ObjectSelect.of(IvOther.class).where(IvOther.NAME.eq("other2")).selectOne(env.context());
 
-        List<IvImpl> implResult = ObjectSelect.query(IvImpl.class).select(env.context());
+        List<IvImpl> implResult = ObjectSelect.of(IvImpl.class).select(env.context());
         assertEquals(2, implResult.size());
         for(IvImpl record : implResult) {
             record.setName(record.getName() + "-Change");
@@ -98,7 +98,7 @@ public class VerticalInheritanceMultipleAttributesIT {
 
         // Check result via clean context
         ObjectContext cleanContext = runtime.newContext();
-        implResult = ObjectSelect.query(IvImpl.class).select(cleanContext);
+        implResult = ObjectSelect.of(IvImpl.class).select(cleanContext);
         assertEquals(2, implResult.size());
         for(IvImpl record : implResult) {
             assertTrue(record.getName().endsWith("-Change"));
@@ -114,8 +114,8 @@ public class VerticalInheritanceMultipleAttributesIT {
         ivOtherTable.insert(1, "other1");
         ivOtherTable.insert(2, "other2");
 
-        IvOther other1 = ObjectSelect.query(IvOther.class).where(IvOther.NAME.eq("other1")).selectOne(env.context());
-        IvOther other2 = ObjectSelect.query(IvOther.class).where(IvOther.NAME.eq("other2")).selectOne(env.context());
+        IvOther other1 = ObjectSelect.of(IvOther.class).where(IvOther.NAME.eq("other1")).selectOne(env.context());
+        IvOther other2 = ObjectSelect.of(IvOther.class).where(IvOther.NAME.eq("other2")).selectOne(env.context());
 
         IvImpl impl1 = env.context().newObject(IvImpl.class);
         impl1.setName("name");
@@ -135,7 +135,7 @@ public class VerticalInheritanceMultipleAttributesIT {
 
         // Check result via clean context
         ObjectContext cleanContext = runtime.newContext();
-        List<IvImpl> implResult = ObjectSelect.query(IvImpl.class).select(cleanContext);
+        List<IvImpl> implResult = ObjectSelect.of(IvImpl.class).select(cleanContext);
         assertEquals(2, implResult.size());
         for(IvImpl record : implResult) {
             assertEquals("name", record.getName());
@@ -157,7 +157,7 @@ public class VerticalInheritanceMultipleAttributesIT {
         env.context().commitChanges();
 
         ObjectContext cleanContext = runtime.newContext();
-        List<IvImpl> implResult = ObjectSelect.query(IvImpl.class).select(cleanContext);
+        List<IvImpl> implResult = ObjectSelect.of(IvImpl.class).select(cleanContext);
         assertEquals(2, implResult.size());
         for(IvImpl record : implResult) {
             assertEquals("name", record.getName());
@@ -173,8 +173,8 @@ public class VerticalInheritanceMultipleAttributesIT {
         ivOtherTable.insert(1, "other1");
         ivOtherTable.insert(2, "other2");
 
-        IvOther other1 = ObjectSelect.query(IvOther.class).where(IvOther.NAME.eq("other1")).selectOne(env.context());
-        IvOther other2 = ObjectSelect.query(IvOther.class).where(IvOther.NAME.eq("other2")).selectOne(env.context());
+        IvOther other1 = ObjectSelect.of(IvOther.class).where(IvOther.NAME.eq("other1")).selectOne(env.context());
+        IvOther other2 = ObjectSelect.of(IvOther.class).where(IvOther.NAME.eq("other2")).selectOne(env.context());
 
         IvImpl impl1 = env.context().newObject(IvImpl.class);
         impl1.setName("name");
@@ -185,7 +185,7 @@ public class VerticalInheritanceMultipleAttributesIT {
         env.context().commitChanges();
 
         ObjectContext cleanContext = runtime.newContext();
-        List<IvImpl> implResult = ObjectSelect.query(IvImpl.class).select(cleanContext);
+        List<IvImpl> implResult = ObjectSelect.of(IvImpl.class).select(cleanContext);
         assertEquals(2, implResult.size());
         for(IvImpl record : implResult) {
             assertEquals("name", record.getName());
@@ -208,7 +208,7 @@ public class VerticalInheritanceMultipleAttributesIT {
         env.context().commitChanges();
 
         cleanContext = runtime.newContext();
-        implResult = ObjectSelect.query(IvImpl.class).select(cleanContext);
+        implResult = ObjectSelect.of(IvImpl.class).select(cleanContext);
         assertEquals(2, implResult.size());
         for(IvImpl record : implResult) {
             assertEquals("name", record.getName());
@@ -224,8 +224,8 @@ public class VerticalInheritanceMultipleAttributesIT {
         ivOtherTable.insert(1, "other1");
         ivOtherTable.insert(2, "other2");
 
-        IvOther other1 = ObjectSelect.query(IvOther.class).where(IvOther.NAME.eq("other1")).selectOne(env.context());
-        IvOther other2 = ObjectSelect.query(IvOther.class).where(IvOther.NAME.eq("other2")).selectOne(env.context());
+        IvOther other1 = ObjectSelect.of(IvOther.class).where(IvOther.NAME.eq("other1")).selectOne(env.context());
+        IvOther other2 = ObjectSelect.of(IvOther.class).where(IvOther.NAME.eq("other2")).selectOne(env.context());
 
         IvImpl impl1 = env.context().newObject(IvImpl.class);
         impl1.setName("name");
@@ -238,7 +238,7 @@ public class VerticalInheritanceMultipleAttributesIT {
         env.context().commitChanges();
 
         ObjectContext cleanContext = runtime.newContext();
-        List<IvImpl> implResult = ObjectSelect.query(IvImpl.class).select(cleanContext);
+        List<IvImpl> implResult = ObjectSelect.of(IvImpl.class).select(cleanContext);
         assertEquals(2, implResult.size());
         for(IvImpl record : implResult) {
             assertEquals("name", record.getName());
@@ -261,7 +261,7 @@ public class VerticalInheritanceMultipleAttributesIT {
         env.context().commitChanges();
 
         cleanContext = runtime.newContext();
-        implResult = ObjectSelect.query(IvImpl.class).select(cleanContext);
+        implResult = ObjectSelect.of(IvImpl.class).select(cleanContext);
         assertEquals(2, implResult.size());
         for(IvImpl record : implResult) {
             assertEquals("name", record.getName());
@@ -284,7 +284,7 @@ public class VerticalInheritanceMultipleAttributesIT {
         ivImplTable.insert(1, "attr1", "attr2", 1, 2);
         ivImplTable.insert(2, "attr1", "attr2", 1, 2);
 
-        List<IvImpl> implResult = ObjectSelect.query(IvImpl.class).select(env.context());
+        List<IvImpl> implResult = ObjectSelect.of(IvImpl.class).select(env.context());
         assertEquals(2, implResult.size());
 
         for(IvImpl iv : implResult) {
@@ -293,6 +293,6 @@ public class VerticalInheritanceMultipleAttributesIT {
 
         env.context().commitChanges();
 
-        assertEquals(0L, ObjectSelect.query(IvImpl.class).selectCount(env.context()));
+        assertEquals(0L, ObjectSelect.of(IvImpl.class).selectCount(env.context()));
     }
 }

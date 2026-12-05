@@ -247,7 +247,7 @@ public class IncrementalFaultList<E> implements List<E> {
 	}
 
 	ObjectSelect<Persistent> createSelectQuery(List<Expression> expressions) {
-		ObjectSelect<Persistent> query = ObjectSelect.query(Persistent.class)
+		ObjectSelect<Persistent> query = ObjectSelect.of(Persistent.class)
 				.entityName(rootEntity.name())
 				.where(ExpressionFactory.or(expressions));
 

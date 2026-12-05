@@ -49,7 +49,7 @@ public class DataContextObjectStoreGCIT {
                 "insert into ARTIST (ARTIST_ID, ARTIST_NAME) values (1, 'aa')"));
 
         assertEquals(0, context.getObjectStore().registeredObjectsCount());
-        ObjectSelect.query(Artist.class).select(context);
+        ObjectSelect.of(Artist.class).select(context);
         assertEquals(1, context.getObjectStore().registeredObjectsCount());
 
         // allow for slow GC

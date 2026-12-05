@@ -91,7 +91,7 @@ public class DataContextSharedCacheIT {
 
         // fetch updated artist into the new context, and see if the original
         // one gets updated
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_NAME.eq(newName))
                 .select(context);
         assertEquals(1, artists.size());
@@ -526,7 +526,7 @@ public class DataContextSharedCacheIT {
         context.execute(update);
 
         // fetch updated artist without refreshing
-        List artists = ObjectSelect.query(Artist.class)
+        List artists = ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_NAME.eq(newName))
                 .select(context);
         assertEquals(1, artists.size());

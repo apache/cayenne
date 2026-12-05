@@ -70,7 +70,7 @@ public class SelectQueryReturnTypesIT {
         Expression greater = new GreaterExp(left);
         greater.setOperand(1, right);
 
-        List<ReturnTypesMap1> objects = ObjectSelect.query(ReturnTypesMap1.class).where(greater).select(env.context());
+        List<ReturnTypesMap1> objects = ObjectSelect.of(ReturnTypesMap1.class).where(greater).select(env.context());
         assertEquals(2, objects.size());
     }
 
@@ -90,7 +90,7 @@ public class SelectQueryReturnTypesIT {
         Expression equal = new EqualExp(left);
         equal.setOperand(1, right);
 
-        List<ReturnTypesMap1> objects = ObjectSelect.query(ReturnTypesMap1.class).where(equal).select(env.context());
+        List<ReturnTypesMap1> objects = ObjectSelect.of(ReturnTypesMap1.class).where(equal).select(env.context());
         assertEquals(2, objects.size());
     }
 
@@ -110,7 +110,7 @@ public class SelectQueryReturnTypesIT {
         Expression equal = new EqualExp(left);
         equal.setOperand(1, right);
 
-        List<ReturnTypesMap1> objects = ObjectSelect.query(ReturnTypesMap1.class).where(equal).select(env.context());
+        List<ReturnTypesMap1> objects = ObjectSelect.of(ReturnTypesMap1.class).where(equal).select(env.context());
         assertEquals(3, objects.size());
     }
 
@@ -130,7 +130,7 @@ public class SelectQueryReturnTypesIT {
         Expression equal = new EqualExp(left);
         equal.setOperand(1, right);
 
-        List<ReturnTypesMap1> objects = ObjectSelect.query(ReturnTypesMap1.class).where(equal).select(env.context());
+        List<ReturnTypesMap1> objects = ObjectSelect.of(ReturnTypesMap1.class).where(equal).select(env.context());
         assertEquals(1, objects.size());
         assertEquals(4, objects.get(0).getIntegerColumn().intValue());
     }

@@ -75,7 +75,7 @@ public class DataDomainFiltersIT {
         domain.queryFilters.add(f1);
         domain.queryFilters.add(f2);
 
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class);
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class);
         List<QueryResult> response = domain.onQuery(
                 new QueryContext(env.context(), query, query.resolve(domain.getMapping()), false));
         assertNotNull(response);
@@ -136,7 +136,7 @@ public class DataDomainFiltersIT {
         domain.queryFilters.add(f1);
         domain.queryFilters.add(f2);
 
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class);
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class);
         List<QueryResult> response = domain.onQuery(
                 new QueryContext(env.context(), query, query.resolve(domain.getMapping()), false));
 

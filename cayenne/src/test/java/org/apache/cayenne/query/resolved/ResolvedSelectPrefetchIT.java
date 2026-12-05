@@ -44,7 +44,7 @@ public class ResolvedSelectPrefetchIT {
 
     @Test
     public void noPrefetches() {
-        ResolvedSelect select = ObjectSelect.query(Artist.class).resolve(env.mapping());
+        ResolvedSelect select = ObjectSelect.of(Artist.class).resolve(env.mapping());
         assertTrue(select.prefetches().isEmpty());
         assertNull(select.prefetchPath());
     }
@@ -52,7 +52,7 @@ public class ResolvedSelectPrefetchIT {
     @Test
     public void paintings() {
         CompiledEntity paintingEntity = env.mapping().entity(Painting.class);
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class)
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_NAME.eq("abc"))
                 .prefetch(Artist.PAINTINGS.disjoint());
 
@@ -72,7 +72,7 @@ public class ResolvedSelectPrefetchIT {
     @Test
     public void paintingsOrQualifier() {
         CompiledEntity paintingEntity = env.mapping().entity(Painting.class);
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class)
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_NAME.eq("abc"))
                 .or(Artist.ARTIST_NAME.eq("xyz"))
                 .prefetch(Artist.PAINTINGS.disjoint());
@@ -89,7 +89,7 @@ public class ResolvedSelectPrefetchIT {
     @Test
     public void galleries() {
         CompiledEntity galleryEntity = env.mapping().entity(Gallery.class);
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class)
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_NAME.eq("abc"))
                 .prefetch(Artist.PAINTINGS.dot(Painting.GALLERY).disjoint());
 
@@ -104,7 +104,7 @@ public class ResolvedSelectPrefetchIT {
 
     @Test
     public void jointPrefetchHasNoChildren() {
-        ResolvedSelect select = ObjectSelect.query(Artist.class)
+        ResolvedSelect select = ObjectSelect.of(Artist.class)
                 .prefetch(Artist.PAINTINGS.joint())
                 .resolve(env.mapping());
         assertTrue(select.prefetches().isEmpty());
@@ -112,7 +112,7 @@ public class ResolvedSelectPrefetchIT {
 
     @Test
     public void paginatedQueryHasNoChildren() {
-        ResolvedSelect select = ObjectSelect.query(Artist.class)
+        ResolvedSelect select = ObjectSelect.of(Artist.class)
                 .prefetch(Artist.PAINTINGS.disjoint())
                 .pageSize(10)
                 .resolve(env.mapping());
@@ -121,7 +121,7 @@ public class ResolvedSelectPrefetchIT {
 
     @Test
     public void dataRowQueryHasNoChildren() {
-        ResolvedSelect select = ObjectSelect.dataRowQuery(Artist.class)
+        ResolvedSelect select = ObjectSelect.of(Artist.class).fetchDataRows()
                 .prefetch(Artist.PAINTINGS.disjoint())
                 .resolve(env.mapping());
         assertTrue(select.prefetches().isEmpty());

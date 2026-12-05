@@ -86,7 +86,7 @@ public class CayennePersistentObjectInContextIT {
 
         context.commitChanges();
 
-        List<Artist> artists = ObjectSelect.query(Artist.class).select(context);
+        List<Artist> artists = ObjectSelect.of(Artist.class).select(context);
         assertEquals(3, artists.size());
     }
 
@@ -194,7 +194,7 @@ public class CayennePersistentObjectInContextIT {
 
         tArtist.insert(7, "m6");
 
-        List<Artist> artists = ObjectSelect.query(Artist.class).where(Artist.ARTIST_NAME.eq("m6")).select(context);
+        List<Artist> artists = ObjectSelect.of(Artist.class).where(Artist.ARTIST_NAME.eq("m6")).select(context);
         assertEquals(1, artists.size());
         Artist o1 = artists.getFirst();
         assertNotNull(o1);
@@ -206,9 +206,9 @@ public class CayennePersistentObjectInContextIT {
 
         tArtist.insert(7, "m6");
 
-        Artist a1 = (Artist) context.selectOne(ObjectSelect.query(Artist.class)
+        Artist a1 = (Artist) context.selectOne(ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_NAME.eq("m6")));
-        Artist a2 = (Artist) context.selectOne(ObjectSelect.query(Artist.class)
+        Artist a2 = (Artist) context.selectOne(ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_NAME.eq("m6")));
 
         assertNotNull(a1);
@@ -241,7 +241,7 @@ public class CayennePersistentObjectInContextIT {
         tArtist.insert(7, "m6");
 
         // test versions assigned on fetch... clean up domain cache
-        Artist artist = ObjectSelect.query(Artist.class).selectFirst(context);
+        Artist artist = ObjectSelect.of(Artist.class).selectFirst(context);
 
         assertNotEquals(Persistent.DEFAULT_VERSION, artist.getSnapshotVersion());
         assertEquals(context

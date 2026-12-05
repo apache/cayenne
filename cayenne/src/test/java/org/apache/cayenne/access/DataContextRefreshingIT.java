@@ -99,7 +99,7 @@ public class DataContextRefreshingIT {
         String nameBefore = "artist2";
         String nameAfter = "not an artist";
 
-        ObjectSelect<Artist> queryBefore = ObjectSelect.query(Artist.class)
+        ObjectSelect<Artist> queryBefore = ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_NAME.eq(nameBefore));
 
         Artist artist = (Artist) context.select(queryBefore).get(0);
@@ -111,7 +111,7 @@ public class DataContextRefreshingIT {
         List<Artist> artists = queryBefore.select(context);
         assertEquals(0, artists.size());
 
-        ObjectSelect<Artist> queryAfter = ObjectSelect.query(Artist.class)
+        ObjectSelect<Artist> queryAfter = ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_NAME.eq(nameAfter));
 
         artist = (Artist) context.select(queryAfter).get(0);
@@ -124,7 +124,7 @@ public class DataContextRefreshingIT {
         createSingleArtistAndPaintingDataSet();
 
         Painting painting = (Painting) context.select(
-                ObjectSelect.query(Painting.class)).get(0);
+                ObjectSelect.of(Painting.class)).get(0);
 
         assertNotNull(painting.getArtist());
         assertEquals("artist2", painting.getArtist().getArtistName());
@@ -133,7 +133,7 @@ public class DataContextRefreshingIT {
 
         // select without prefetch
         painting = (Painting) context
-                .select(ObjectSelect.query(Painting.class))
+                .select(ObjectSelect.of(Painting.class))
                 .get(0);
         assertNotNull(painting);
         assertNull(painting.getArtist());
@@ -144,7 +144,7 @@ public class DataContextRefreshingIT {
         createTwoArtistsAndPaintingDataSet();
 
         Painting painting = (Painting) context.select(
-                ObjectSelect.query(Painting.class)).get(0);
+                ObjectSelect.of(Painting.class)).get(0);
 
         Artist artistBefore = painting.getArtist();
         assertNotNull(artistBefore);
@@ -154,7 +154,7 @@ public class DataContextRefreshingIT {
 
         // select without prefetch
         painting = (Painting) context
-                .select(ObjectSelect.query(Painting.class))
+                .select(ObjectSelect.of(Painting.class))
                 .get(0);
         assertNotNull(painting);
         assertEquals("artist3", painting.getArtist().getArtistName());
@@ -165,7 +165,7 @@ public class DataContextRefreshingIT {
         createSingleArtistAndUnrelatedPaintingDataSet();
 
         Painting painting = (Painting) context.select(
-                ObjectSelect.query(Painting.class)).get(0);
+                ObjectSelect.of(Painting.class)).get(0);
 
         assertNull(painting.getArtist());
 
@@ -173,7 +173,7 @@ public class DataContextRefreshingIT {
 
         // select without prefetch
         painting = (Painting) context
-                .select(ObjectSelect.query(Painting.class))
+                .select(ObjectSelect.of(Painting.class))
                 .get(0);
         assertNotNull(painting);
         assertEquals("artist2", painting.getArtist().getArtistName());
@@ -183,12 +183,12 @@ public class DataContextRefreshingIT {
     public void refetchRootKeepsUnchangedToOne() throws Exception {
         createSingleArtistAndPaintingDataSet();
 
-        Painting painting = ObjectSelect.query(Painting.class).selectFirst(context);
+        Painting painting = ObjectSelect.of(Painting.class).selectFirst(context);
         Artist artist = painting.getArtist();
         assertNotNull(artist);
 
         // select without prefetch: the FK did not change, so the resolved target must survive the refresh
-        painting = ObjectSelect.query(Painting.class).selectFirst(context);
+        painting = ObjectSelect.of(Painting.class).selectFirst(context);
         assertSame(artist, painting.readPropertyDirectly(Painting.ARTIST.getName()));
     }
 
@@ -196,13 +196,13 @@ public class DataContextRefreshingIT {
     public void invalidateRootRefaultsUnchangedToOne() throws Exception {
         createSingleArtistAndPaintingDataSet();
 
-        Painting painting = ObjectSelect.query(Painting.class).selectFirst(context);
+        Painting painting = ObjectSelect.of(Painting.class).selectFirst(context);
         Artist artist = painting.getArtist();
         assertNotNull(artist);
 
         // unlike a plain refetch, invalidation forgets the arcs even when the FK did not change
         context.invalidateObjects(painting);
-        painting = ObjectSelect.query(Painting.class).selectFirst(context);
+        painting = ObjectSelect.of(Painting.class).selectFirst(context);
         assertEquals(PersistenceState.COMMITTED, painting.getPersistenceState());
         assertInstanceOf(Fault.class, painting.readPropertyDirectly(Painting.ARTIST.getName()));
         assertSame(artist, painting.getArtist());
@@ -213,12 +213,12 @@ public class DataContextRefreshingIT {
         createSingleArtistAndPaintingDataSet();
         tPaintingInfo.insert(4, "review");
 
-        Painting painting = ObjectSelect.query(Painting.class).selectFirst(context);
+        Painting painting = ObjectSelect.of(Painting.class).selectFirst(context);
         PaintingInfo info = painting.getPaintingInfo();
         assertNotNull(info);
 
         // the source row says nothing about the presence of a dependent row, so the arc must be refaulted
-        painting = ObjectSelect.query(Painting.class).selectFirst(context);
+        painting = ObjectSelect.of(Painting.class).selectFirst(context);
         assertInstanceOf(Fault.class, painting.readPropertyDirectly(Painting.PAINTING_INFO.getName()));
     }
 
@@ -226,14 +226,14 @@ public class DataContextRefreshingIT {
     public void refetchReadOnlyRootKeepsToMany() throws Exception {
         createSingleArtistAndPaintingDataSet();
 
-        ROArtist artist = ObjectSelect.query(ROArtist.class)
+        ROArtist artist = ObjectSelect.of(ROArtist.class)
                 .prefetch(ROArtist.PAINTINGS.disjoint())
                 .selectFirst(context);
         ToManyHolder<?> paintings = (ToManyHolder<?>) artist.readPropertyDirectly(ROArtist.PAINTINGS.getName());
         assertFalse(paintings.isFault());
 
         // select without prefetch: a COMMITTED object keeps its to-many lists, read-only or not
-        artist = ObjectSelect.query(ROArtist.class).selectFirst(context);
+        artist = ObjectSelect.of(ROArtist.class).selectFirst(context);
         assertSame(paintings, artist.readPropertyDirectly(ROArtist.PAINTINGS.getName()));
         assertFalse(paintings.isFault());
     }
@@ -242,14 +242,14 @@ public class DataContextRefreshingIT {
     public void invalidateReadOnlyRootRefaultsToMany() throws Exception {
         createSingleArtistAndPaintingDataSet();
 
-        ROArtist artist = ObjectSelect.query(ROArtist.class)
+        ROArtist artist = ObjectSelect.of(ROArtist.class)
                 .prefetch(ROArtist.PAINTINGS.disjoint())
                 .selectFirst(context);
         ToManyHolder<?> paintings = (ToManyHolder<?>) artist.readPropertyDirectly(ROArtist.PAINTINGS.getName());
         assertFalse(paintings.isFault());
 
         context.invalidateObjects(artist);
-        artist = ObjectSelect.query(ROArtist.class).selectFirst(context);
+        artist = ObjectSelect.of(ROArtist.class).selectFirst(context);
         paintings = (ToManyHolder<?>) artist.readPropertyDirectly(ROArtist.PAINTINGS.getName());
         assertTrue(paintings.isFault());
     }
@@ -258,7 +258,7 @@ public class DataContextRefreshingIT {
     public void refetchRootWithDeletedToMany() throws Exception {
         createSingleArtistAndPaintingDataSet();
 
-        Artist artist = (Artist) context.select(ObjectSelect.query(Artist.class)).get(
+        Artist artist = (Artist) context.select(ObjectSelect.of(Artist.class)).get(
                 0);
         assertEquals(artist.getPaintings().size(), 1);
 
@@ -268,11 +268,11 @@ public class DataContextRefreshingIT {
                 .execute());
 
         // select without prefetch
-        artist = (Artist) context.select(ObjectSelect.query(Artist.class)).get(0);
+        artist = (Artist) context.select(ObjectSelect.of(Artist.class)).get(0);
         assertEquals(artist.getPaintings().size(), 1);
 
         // select using relationship prefetching
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class)
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class)
                 .prefetch(Artist.PAINTINGS.disjoint());
         artist = (Artist) context.select(query).get(0);
         assertEquals(0, artist.getPaintings().size());
@@ -283,14 +283,14 @@ public class DataContextRefreshingIT {
 
         createSingleArtistDataSet();
 
-        Artist artist = (Artist) context.select(ObjectSelect.query(Artist.class)).get(
+        Artist artist = (Artist) context.select(ObjectSelect.of(Artist.class)).get(
                 0);
         assertEquals(artist.getPaintings().size(), 0);
 
         tPainting.insert(5, "p", 5, 1000);
 
         // select without prefetch
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class);
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class);
         artist = (Artist) context.select(query).get(0);
         assertEquals(artist.getPaintings().size(), 0);
 
@@ -307,7 +307,7 @@ public class DataContextRefreshingIT {
         String nameBefore = "artist2";
         String nameAfter = "not an artist";
 
-        Artist artist = (Artist) context.select(ObjectSelect.query(Artist.class)).get(0);
+        Artist artist = (Artist) context.select(ObjectSelect.of(Artist.class)).get(0);
         assertNotNull(artist);
         assertEquals(nameBefore, artist.getArtistName());
 
@@ -323,7 +323,7 @@ public class DataContextRefreshingIT {
 
         createSingleArtistAndPaintingDataSet();
 
-        Painting painting = (Painting) context.select(ObjectSelect.query(Painting.class)).get(0);
+        Painting painting = (Painting) context.select(ObjectSelect.of(Painting.class)).get(0);
 
         assertNotNull(painting.getArtist());
         assertEquals("artist2", painting.getArtist().getArtistName());
@@ -339,7 +339,7 @@ public class DataContextRefreshingIT {
         createTwoArtistsAndPaintingDataSet();
 
         Painting painting = (Painting) context.select(
-                ObjectSelect.query(Painting.class)).get(0);
+                ObjectSelect.of(Painting.class)).get(0);
         Artist artistBefore = painting.getArtist();
         assertNotNull(artistBefore);
         assertEquals("artist2", artistBefore.getArtistName());
@@ -356,7 +356,7 @@ public class DataContextRefreshingIT {
         createSingleArtistAndUnrelatedPaintingDataSet();
 
         Painting painting = (Painting) context.select(
-                ObjectSelect.query(Painting.class)).get(0);
+                ObjectSelect.of(Painting.class)).get(0);
         assertNull(painting.getArtist());
 
         assertEquals(1, tPainting.update().set("ARTIST_ID", 5).execute());
@@ -370,7 +370,7 @@ public class DataContextRefreshingIT {
     public void invalidateRootWithDeletedToMany() throws Exception {
         createSingleArtistAndPaintingDataSet();
 
-        Artist artist = (Artist) context.select(ObjectSelect.query(Artist.class)).get(0);
+        Artist artist = (Artist) context.select(ObjectSelect.of(Artist.class)).get(0);
         assertEquals(artist.getPaintings().size(), 1);
 
         assertEquals(1, tPainting.delete().execute());
@@ -384,7 +384,7 @@ public class DataContextRefreshingIT {
 
         createSingleArtistDataSet();
 
-        Artist artist = (Artist) context.select(ObjectSelect.query(Artist.class)).get(0);
+        Artist artist = (Artist) context.select(ObjectSelect.of(Artist.class)).get(0);
         assertEquals(artist.getPaintings().size(), 0);
 
         tPainting.insert(4, "p", 5, 1000);
@@ -400,7 +400,7 @@ public class DataContextRefreshingIT {
         createSingleArtistDataSet();
 
         final Artist artist = (Artist) context
-                .select(ObjectSelect.query(Artist.class))
+                .select(ObjectSelect.of(Artist.class))
                 .get(0);
         assertNotNull(artist);
 
@@ -422,7 +422,7 @@ public class DataContextRefreshingIT {
         createSingleArtistAndPaintingDataSet();
 
         Painting painting = (Painting) context
-                .select(ObjectSelect.query(Painting.class)).get(0);
+                .select(ObjectSelect.of(Painting.class)).get(0);
         final Artist artist = painting.getArtist();
         assertEquals(PersistenceState.HOLLOW, artist.getPersistenceState());
         assertNull(artist.readPropertyDirectly("artistName"));

@@ -36,7 +36,7 @@ public class StatementFetchSizeIT {
 
     @Test
     public void objectSelect() {
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class).statementFetchSize(10);
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class).statementFetchSize(10);
 
         assertEquals(10, query
                 .resolve(env.mapping())
@@ -53,7 +53,7 @@ public class StatementFetchSizeIT {
         }
         env.context().commitChanges();
 
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .statementFetchSize(2)
                 .select(env.runtime().newContext());
         assertEquals(5, artists.size());

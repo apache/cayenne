@@ -67,17 +67,17 @@ public class DescriptorColumnExtractorVerticalInheritanceIT {
 
     @Test
     public void fieldCountMatchesColumnCountForInheritanceRoot() {
-        assertFieldCountMatchesColumnCount(ObjectSelect.query(IvRoot.class).column(IvRoot.SELF), "IvRoot");
+        assertFieldCountMatchesColumnCount(ObjectSelect.of(IvRoot.class).column(IvRoot.SELF), "IvRoot");
     }
 
     @Test
     public void fieldCountMatchesColumnCountForSub3() {
-        assertFieldCountMatchesColumnCount(ObjectSelect.query(IvSub3.class).column(IvSub3.SELF), "IvSub3");
+        assertFieldCountMatchesColumnCount(ObjectSelect.of(IvSub3.class).column(IvSub3.SELF), "IvSub3");
     }
 
     @Test
     public void flattenedToOneFieldsArePathQualified() {
-        SelectTranslatorContext context = extract(ObjectSelect.query(IvSub3.class).column(IvSub3.SELF), "IvSub3");
+        SelectTranslatorContext context = extract(ObjectSelect.of(IvSub3.class).column(IvSub3.SELF), "IvSub3");
         CompiledMapping mapping = env.mapping();
 
         Set<String> keys = context.getRootEntityResult().getDbFields(mapping).keySet();

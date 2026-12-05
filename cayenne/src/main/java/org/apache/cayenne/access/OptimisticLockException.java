@@ -19,6 +19,7 @@
 
 package org.apache.cayenne.access;
 
+import org.apache.cayenne.exp.DbPathExp;
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.ObjectContext;
 import org.apache.cayenne.ObjectId;
@@ -85,7 +86,7 @@ public class OptimisticLockException extends CayenneRuntimeException {
                     : attributeQualifier;
         }
 
-        return ObjectSelect.dbQuery(rootTable.name())
+        return ObjectSelect.of().entityName(DbPathExp.DB_PREFIX + rootTable.name())
                 .where(qualifier)
                 .selectFirst(context);
     }

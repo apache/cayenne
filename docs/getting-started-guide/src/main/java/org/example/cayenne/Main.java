@@ -106,16 +106,16 @@ public class Main {
 
     static void selectTutorial(ObjectContext context) {
         // tag::select-all[]
-        List<Painting> paintings1 = ObjectSelect.query(Painting.class).select(context);
+        List<Painting> paintings1 = ObjectSelect.of(Painting.class).select(context);
         // end::select-all[]
 
         // tag::select-like[]
-        List<Painting> paintings2 = ObjectSelect.query(Painting.class)
+        List<Painting> paintings2 = ObjectSelect.of(Painting.class)
                 .where(Painting.NAME.likeIgnoreCase("gi%")).select(context);
         // end::select-like[]
 
         // tag::select-path[]
-        List<Painting> paintings3 = ObjectSelect.query(Painting.class)
+        List<Painting> paintings3 = ObjectSelect.of(Painting.class)
                 .where(Painting.ARTIST.dot(Artist.DATE_OF_BIRTH).lt(LocalDate.of(1900, 1, 1)))
                 .select(context);
         // end::select-path[]
@@ -123,7 +123,7 @@ public class Main {
 
     static void deleteTutorial(ObjectContext context) {
         // tag::delete-select[]
-        Artist picasso = ObjectSelect.query(Artist.class)
+        Artist picasso = ObjectSelect.of(Artist.class)
                 .where(Artist.NAME.eq("Pablo Picasso")).selectOne(context);
         // end::delete-select[]
 

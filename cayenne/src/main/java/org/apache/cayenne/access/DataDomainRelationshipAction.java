@@ -133,7 +133,8 @@ class DataDomainRelationshipAction {
                 sourceId);
 
         ObjectSelect<Persistent> query = ObjectSelect
-                .query(Persistent.class, relationship.target().name())
+                .of(Persistent.class)
+                .entityName(relationship.target().name())
                 .where(qualifier);
 
         QueryContext execContext = new QueryContext(context, query, query.resolve(domain.getMapping()),

@@ -78,7 +78,7 @@ public class CayenneSqlExceptionIT {
     public void objectSelectWithBadExpressionParameter() {
         // comparing the numeric PK column to a non-numeric value produces valid SQL that the DB rejects when the
         // bogus parameter is bound and the statement is executed
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class)
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class)
                 .where(ExpressionFactory.matchDbExp(Artist.ARTIST_ID_PK_COLUMN, "not-a-number"));
 
         CayenneSqlException e = assertThrows(CayenneSqlException.class, () -> query.select(context));

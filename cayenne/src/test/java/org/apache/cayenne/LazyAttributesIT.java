@@ -49,7 +49,7 @@ public class LazyAttributesIT {
 
     @Test
     public void testRead() {
-        Lazyblob lazyblob = ObjectSelect.query(Lazyblob.class).selectOne(env.context());
+        Lazyblob lazyblob = ObjectSelect.of(Lazyblob.class).selectOne(env.context());
         byte[] expected = {1, 2, 3, 4, 5};
 
         assertInstanceOf(Fault.class, lazyblob.readPropertyDirectly("lazyData"));
@@ -59,14 +59,14 @@ public class LazyAttributesIT {
 
     @Test
     public void testReadColumn() {
-        byte[] lazyData = ObjectSelect.columnQuery(Lazyblob.class, Lazyblob.LAZY_DATA).selectOne(env.context());
+        byte[] lazyData = ObjectSelect.of(Lazyblob.class).column(Lazyblob.LAZY_DATA).selectOne(env.context());
         byte[] expected = {1, 2, 3, 4, 5};
         assertArrayEquals(expected, lazyData);
     }
 
     @Test
     public void testWrite() {
-        Lazyblob lazyblob = ObjectSelect.query(Lazyblob.class).selectOne(env.context());
+        Lazyblob lazyblob = ObjectSelect.of(Lazyblob.class).selectOne(env.context());
         byte[] expected = {5, 4, 3, 2, 1};
 
         // this cause resolve of the fault
@@ -78,31 +78,31 @@ public class LazyAttributesIT {
         assertArrayEquals(expected, (byte[])lazyblob.readProperty("lazyData"));
         assertArrayEquals(expected, lazyblob.getLazyData());
 
-        Lazyblob lazyblob2 = ObjectSelect.query(Lazyblob.class).selectOne(env.context());
+        Lazyblob lazyblob2 = ObjectSelect.of(Lazyblob.class).selectOne(env.context());
         assertArrayEquals(expected, lazyblob2.getLazyData());
     }
 
     @Test
     public void testUpdateNoFetch() {
-        Lazyblob lazyblob = ObjectSelect.query(Lazyblob.class).selectOne(env.context());
+        Lazyblob lazyblob = ObjectSelect.of(Lazyblob.class).selectOne(env.context());
         lazyblob.setName("updated_name");
 
         env.context().commitChanges();
 
-        Lazyblob lazyblob2 = ObjectSelect.query(Lazyblob.class).selectOne(env.context());
+        Lazyblob lazyblob2 = ObjectSelect.of(Lazyblob.class).selectOne(env.context());
         assertEquals("updated_name", lazyblob2.getName());
         assertArrayEquals(new byte[]{1, 2, 3, 4, 5}, lazyblob2.getLazyData());
     }
 
     @Test
     public void testUpdateFetch() {
-        Lazyblob lazyblob = ObjectSelect.query(Lazyblob.class).selectOne(env.context());
+        Lazyblob lazyblob = ObjectSelect.of(Lazyblob.class).selectOne(env.context());
         lazyblob.setName("updated_name");
         lazyblob.getLazyData();
 
         env.context().commitChanges();
 
-        Lazyblob lazyblob2 = ObjectSelect.query(Lazyblob.class).selectOne(env.context());
+        Lazyblob lazyblob2 = ObjectSelect.of(Lazyblob.class).selectOne(env.context());
         assertEquals("updated_name", lazyblob2.getName());
         assertArrayEquals(new byte[]{1, 2, 3, 4, 5}, lazyblob2.getLazyData());
     }

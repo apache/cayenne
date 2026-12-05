@@ -113,7 +113,7 @@ public class CDOMany2OneIT {
 
         Artist a1 = env.context().objectForPK(Artist.class, 8);
 
-        List<ROPainting> paints = ObjectSelect.query(ROPainting.class)
+        List<ROPainting> paints = ObjectSelect.of(ROPainting.class)
                 .where(ROPainting.ARTIST.eq(a1)).select(env.context());
         assertEquals(1, paints.size());
 
@@ -128,7 +128,7 @@ public class CDOMany2OneIT {
 
         Artist a1 = env.context().objectForPK(Artist.class, 8);
 
-        List<ROPainting> paints = ObjectSelect.query(ROPainting.class)
+        List<ROPainting> paints = ObjectSelect.of(ROPainting.class)
                 .where(ROPainting.ARTIST.eq(a1)).select(env.context());
         assertEquals(1, paints.size());
 
@@ -147,7 +147,7 @@ public class CDOMany2OneIT {
         Artist a1 = env.context().objectForPK(Artist.class, 8);
         Painting p1 = env.context().objectForPK(Painting.class, 6);
 
-        List<Painting> paints = ObjectSelect.query(Painting.class)
+        List<Painting> paints = ObjectSelect.of(Painting.class)
                 .where(Painting.ARTIST.eq(a1)).select(env.context());
         assertEquals(1, paints.size());
         assertSame(p1, paints.get(0));
@@ -161,7 +161,7 @@ public class CDOMany2OneIT {
         Artist a1 = env.context().objectForPK(Artist.class, 8);
         Gallery g1 = env.context().objectForPK(Gallery.class, 11);
 
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .where(Artist.PAINTINGS.dot(Painting.GALLERY).eq(g1))
                 .select(env.context());
         assertEquals(1, artists.size());
@@ -204,7 +204,7 @@ public class CDOMany2OneIT {
         ObjectContext context2 = runtime.newContext();
 
         // test database data
-        Painting p2 = ObjectSelect.query(Painting.class).selectOne(context2);
+        Painting p2 = ObjectSelect.of(Painting.class).selectOne(context2);
         Gallery g2 = p2.getGallery();
 
         p2.setGallery(null);
@@ -218,7 +218,7 @@ public class CDOMany2OneIT {
 
         ObjectContext context3 = runtime.newContext();
 
-        Painting p3 = ObjectSelect.query(Painting.class).selectOne(context3);
+        Painting p3 = ObjectSelect.of(Painting.class).selectOne(context3);
         assertNull(p3.getGallery());
     }
 
@@ -237,7 +237,7 @@ public class CDOMany2OneIT {
         ObjectContext context2 = runtime.newContext();
 
         // test database data
-        Painting p2 = ObjectSelect.query(Painting.class).selectOne(context2);
+        Painting p2 = ObjectSelect.of(Painting.class).selectOne(context2);
         Gallery g21 = p2.getGallery();
         assertNotNull(g21);
         assertEquals("yTW", g21.getGalleryName());
@@ -258,7 +258,7 @@ public class CDOMany2OneIT {
 
         ObjectContext context3 = runtime.newContext();
 
-        Painting p3 = ObjectSelect.query(Painting.class).selectOne(context3);
+        Painting p3 = ObjectSelect.of(Painting.class).selectOne(context3);
         Gallery g3 = p3.getGallery();
         assertNotNull(g3);
         assertEquals("rE", g3.getGalleryName());
@@ -278,7 +278,7 @@ public class CDOMany2OneIT {
         ObjectContext context2 = runtime.newContext();
 
         // test database data
-        Painting p2 = ObjectSelect.query(Painting.class).selectOne(context2);
+        Painting p2 = ObjectSelect.of(Painting.class).selectOne(context2);
         assertNull(p2.getGallery());
 
         Gallery g2 = context2.newObject(Gallery.class);
@@ -294,7 +294,7 @@ public class CDOMany2OneIT {
         context2.commitChanges();
         ObjectContext context3 = runtime.newContext();
 
-        Painting p3 = ObjectSelect.query(Painting.class).selectOne(context3);
+        Painting p3 = ObjectSelect.of(Painting.class).selectOne(context3);
         Gallery g3 = p3.getGallery();
         assertNotNull(g3);
         assertEquals("rE", g3.getGalleryName());

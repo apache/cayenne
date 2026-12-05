@@ -43,7 +43,7 @@ public class DataNodeSelectActionIT {
 
             insertClobDb();
 
-            List<ClobTestEntity> resultRows = ObjectSelect.query(ClobTestEntity.class)
+            List<ClobTestEntity> resultRows = ObjectSelect.of(ClobTestEntity.class)
                     .where(ClobTestEntity.CLOB_VALUE.dot(ClobTestRelation.VALUE).eq(100))
                     .limit(25)
                     .select(env.context());
@@ -59,7 +59,7 @@ public class DataNodeSelectActionIT {
 
             insertClobDb();
 
-            List<String> result = ObjectSelect.query(ClobTestEntity.class)
+            List<String> result = ObjectSelect.of(ClobTestEntity.class)
                     .column(ClobTestEntity.CLOB_COL)
                     .where(ClobTestEntity.CLOB_VALUE.dot(ClobTestRelation.VALUE).eq(100))
                     .select(env.context());
@@ -77,7 +77,7 @@ public class DataNodeSelectActionIT {
 
             insertClobDb();
 
-            List<String> result = ObjectSelect.query(ClobTestEntity.class)
+            List<String> result = ObjectSelect.of(ClobTestEntity.class)
                     .column(ClobTestEntity.CLOB_COL)
                     .distinct()
                     .select(env.context());
@@ -109,8 +109,8 @@ public class DataNodeSelectActionIT {
         env.context().commitChanges();
 
         // sanity check
-        assertEquals(80L, ObjectSelect.query(ClobTestEntity.class).selectCount(env.context()));
-        assertEquals(1600L, ObjectSelect.query(ClobTestRelation.class).selectCount(env.context()));
+        assertEquals(80L, ObjectSelect.of(ClobTestEntity.class).selectCount(env.context()));
+        assertEquals(1600L, ObjectSelect.of(ClobTestRelation.class).selectCount(env.context()));
     }
 
     protected void insertClobRel(ClobTestEntity clobId) {

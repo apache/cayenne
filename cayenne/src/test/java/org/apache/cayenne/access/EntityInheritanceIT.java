@@ -97,7 +97,7 @@ public class EntityInheritanceIT {
         BaseEntity forPkLoadedEntity = env.context().objectForPK(BaseEntity.class, subEntityId);
         assertEquals(forPkLoadedEntity.getClass(), SubEntity.class);
 
-        BaseEntity selectLoadedEntity = ObjectSelect.query(BaseEntity.class)
+        BaseEntity selectLoadedEntity = ObjectSelect.of(BaseEntity.class)
                 .where(BaseEntity.SELF.eqId(subEntityId)).selectOne(env.context());
         assertEquals(selectLoadedEntity.getClass(), SubEntity.class);
     }

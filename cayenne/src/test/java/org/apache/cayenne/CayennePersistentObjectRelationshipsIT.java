@@ -285,7 +285,7 @@ public class CayennePersistentObjectRelationshipsIT {
     public void transientInsertAndDeleteOfToManyRelationship() throws Exception {
         createArtistWithPaintingDataSet();
 
-        Artist artist = ObjectSelect.query(Artist.class).selectOne(env.context());
+        Artist artist = ObjectSelect.of(Artist.class).selectOne(env.context());
 
         // create and then immediately delete a to-many relationship value
         Painting object2 = env.context().newObject(Painting.class);
@@ -302,7 +302,7 @@ public class CayennePersistentObjectRelationshipsIT {
     public void transientSetAndNullOfToOneRelationship() throws Exception {
         createArtistWithPaintingDataSet();
 
-        Artist artist = ObjectSelect.query(Artist.class).selectOne(env.context());
+        Artist artist = ObjectSelect.of(Artist.class).selectOne(env.context());
 
         Painting object2 = env.context().newObject(Painting.class);
         object2.setPaintingTitle("Title");

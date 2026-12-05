@@ -41,7 +41,7 @@ public class ObjPathProcessorIT {
     @BeforeEach
     public void prepareTranslationContext() {
         SelectTranslatorContext translatorContext = new SelectTranslatorContext(
-                ObjectSelect.query(Persistent.class, "IvSub3").resolve(env.mapping()),
+                ObjectSelect.of(Persistent.class).entityName("IvSub3").resolve(env.mapping()),
                 TestAdapters.jdbc(),
                 env.mapping(),
                 null

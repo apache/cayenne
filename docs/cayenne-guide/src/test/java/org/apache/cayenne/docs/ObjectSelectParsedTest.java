@@ -116,7 +116,7 @@ public class ObjectSelectParsedTest extends BaseTest {
     @Test
     public void params() {
         createArtistsDataSet();
-        Artist artist = ObjectSelect.query(Artist.class).where(Artist.NAME.eq("Dali")).selectOne(context);
+        Artist artist = ObjectSelect.of(Artist.class).where(Artist.NAME.eq("Dali")).selectOne(context);
 
         // tag::params[]
         List<Painting> paintings = ObjectSelect
@@ -161,7 +161,7 @@ public class ObjectSelectParsedTest extends BaseTest {
         createArtistsDataSet();
 
         // tag::filterOrderLimit[]
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class)
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class)
                 .where(Artist.NAME.like("A%"))
                 .orderBy(Artist.DATE_OF_BIRTH.desc(), Artist.NAME.ascInsensitive())
                 .limit(10)
@@ -177,7 +177,7 @@ public class ObjectSelectParsedTest extends BaseTest {
         createArtistsDataSet();
 
         // tag::outerJoin[]
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class).where(Artist.PAINTINGS.outer().isNull());
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class).where(Artist.PAINTINGS.outer().isNull());
         // end::outerJoin[]
 
         assertSameResult(ObjectSelect.parse(ql("outerJoin")), query);
@@ -188,7 +188,7 @@ public class ObjectSelectParsedTest extends BaseTest {
         createArtistsDataSet();
 
         // tag::splitJoins[]
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class)
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class)
                 .where(Artist.PAINTINGS.alias("p1").dot(Painting.TITLE).eq("P1"))
                 .and(Artist.PAINTINGS.alias("p2").dot(Painting.TITLE).eq("P2"));
         // end::splitJoins[]
@@ -202,7 +202,8 @@ public class ObjectSelectParsedTest extends BaseTest {
 
         // tag::columns[]
         ObjectSelect<Object[]> query = ObjectSelect
-                .columnQuery(Artist.class, Artist.NAME, Artist.DATE_OF_BIRTH)
+                .of(Artist.class)
+                .columns(Artist.NAME, Artist.DATE_OF_BIRTH)
                 .orderBy(Artist.NAME.asc());
         // end::columns[]
 
@@ -215,7 +216,8 @@ public class ObjectSelectParsedTest extends BaseTest {
 
         // tag::column[]
         ObjectSelect<String> query = ObjectSelect
-                .columnQuery(Painting.class, Painting.GALLERY.dot(Gallery.NAME))
+                .of(Painting.class)
+                .column(Painting.GALLERY.dot(Gallery.NAME))
                 .distinct();
         // end::column[]
 
@@ -240,8 +242,7 @@ public class ObjectSelectParsedTest extends BaseTest {
 
         // tag::aggregates[]
         ObjectSelect<Object[]> query = ObjectSelect
-                .columnQuery(Painting.class,
-                        Painting.ARTIST.dot(Artist.NAME),
+                .of(Painting.class).columns(Painting.ARTIST.dot(Artist.NAME),
                         Painting.ESTIMATED_PRICE.sum(),
                         PropertyFactory.COUNT)
                 .having(Painting.ESTIMATED_PRICE.sum().gt(min))
@@ -256,13 +257,14 @@ public class ObjectSelectParsedTest extends BaseTest {
         createArtistsDataSet();
 
         // no two artists should have the same number of paintings for the order to be predictable
-        Artist dali = ObjectSelect.query(Artist.class).where(Artist.NAME.eq("Dali")).selectOne(context);
+        Artist dali = ObjectSelect.of(Artist.class).where(Artist.NAME.eq("Dali")).selectOne(context);
         createPainting("P3", 50, dali, null);
         context.commitChanges();
 
         // tag::self[]
         ObjectSelect<Object[]> query = ObjectSelect
-                .columnQuery(Artist.class, Artist.SELF, Artist.PAINTINGS.outer().count())
+                .of(Artist.class)
+                .columns(Artist.SELF, Artist.PAINTINGS.outer().count())
                 .orderBy(Artist.PAINTINGS.outer().count().desc());
         // end::self[]
 
@@ -275,7 +277,7 @@ public class ObjectSelectParsedTest extends BaseTest {
 
         // tag::toOne[]
         ObjectSelect<Object[]> query = ObjectSelect
-                .columnQuery(Painting.class, Painting.TITLE, Painting.ARTIST, Painting.GALLERY);
+                .of(Painting.class).columns(Painting.TITLE, Painting.ARTIST, Painting.GALLERY);
         // end::toOne[]
 
         assertEquals(4, query.select(context).size());
@@ -288,7 +290,7 @@ public class ObjectSelectParsedTest extends BaseTest {
 
         // tag::toMany[]
         ObjectSelect<Object[]> query = ObjectSelect
-                .columnQuery(Artist.class, Artist.NAME, Artist.PAINTINGS.flat());
+                .of(Artist.class).columns(Artist.NAME, Artist.PAINTINGS.flat());
         // end::toMany[]
 
         assertEquals(5, query.select(context).size());
@@ -301,8 +303,8 @@ public class ObjectSelectParsedTest extends BaseTest {
         BigDecimal price = BigDecimal.valueOf(100000);
 
         // tag::exists[]
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class)
-                .where(ExpressionFactory.exists(ObjectSelect.query(Painting.class)
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class)
+                .where(ExpressionFactory.exists(ObjectSelect.of(Painting.class)
                         .where(Painting.ARTIST.eq(Artist.SELF.enclosing()))
                         .and(Painting.ESTIMATED_PRICE.gt(price))));
         // end::exists[]
@@ -316,9 +318,9 @@ public class ObjectSelectParsedTest extends BaseTest {
         LocalDate date = LocalDate.of(1900, 1, 1);
 
         // tag::in[]
-        ObjectSelect<Painting> query = ObjectSelect.query(Painting.class)
+        ObjectSelect<Painting> query = ObjectSelect.of(Painting.class)
                 .where(Painting.ARTIST.dot(Artist.NAME).in(
-                        ObjectSelect.columnQuery(Artist.class, Artist.NAME)
+                        ObjectSelect.of(Artist.class).column(Artist.NAME)
                                 .where(Artist.DATE_OF_BIRTH.lt(date))));
         // end::in[]
 
@@ -338,7 +340,7 @@ public class ObjectSelectParsedTest extends BaseTest {
         createArtistsDataSet();
 
         // tag::dbRoot[]
-        ObjectSelect<DataRow> query = ObjectSelect.dbQuery("ARTIST")
+        ObjectSelect<DataRow> query = ObjectSelect.of().entityName("db:ARTIST")
                 .where(ExpressionFactory.likeDbExp("NAME", "A%"))
                 .orderBy(new Ordering(ExpressionFactory.dbPathExp("ID"), SortOrder.DESCENDING));
         // end::dbRoot[]
@@ -352,7 +354,7 @@ public class ObjectSelectParsedTest extends BaseTest {
         String name = "Dali";
 
         // tag::prefetch[]
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class)
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class)
                 .where(Artist.NAME.eq(name))
                 .prefetch(Artist.PAINTINGS.joint())
                 .prefetch("paintings.gallery", PrefetchTreeNode.UNDEFINED_SEMANTICS);

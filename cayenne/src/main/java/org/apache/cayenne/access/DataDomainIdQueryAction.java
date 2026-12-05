@@ -90,7 +90,8 @@ class DataDomainIdQueryAction {
     private Persistent resolveFromDB() {
 
         ObjectSelect<Persistent> query = ObjectSelect
-                .query(Persistent.class, id.getEntityName())
+                .of(Persistent.class)
+                .entityName(id.getEntityName())
                 .where(ExpressionFactory.matchAllDbExp(id.getIdSnapshot()));
 
         QueryContext execContext = new QueryContext(context, query, query.resolve(domain.getMapping()),

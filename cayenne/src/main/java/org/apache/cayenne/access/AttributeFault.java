@@ -37,8 +37,7 @@ public record AttributeFault(String attributeName, Class<?> valueClass) implemen
     @Override
     public Object resolveFault(Persistent sourceObject) {
         return ObjectSelect
-                .columnQuery(sourceObject.getClass(),
-                        PropertyFactory.createBase(attributeName, valueClass))
+                .of(sourceObject.getClass()).column(PropertyFactory.createBase(attributeName, valueClass))
 
                 .where(ExpressionFactory.matchAllDbExp(sourceObject.getObjectId().getIdSnapshot()))
                 .selectOne(sourceObject.getObjectContext());

@@ -54,13 +54,13 @@ public class DataContextNoPkIT  {
 
     @Test
     public void noPkFetchObjects() {
-        assertThrows(CayenneRuntimeException.class, () -> ObjectSelect.query(NoPkTestEntity.class).select(env.context()));
+        assertThrows(CayenneRuntimeException.class, () -> ObjectSelect.of(NoPkTestEntity.class).select(env.context()));
     }
 
     @Test
     public void noPkFetchDataRows() {
 
-        List<DataRow> rows = ObjectSelect.dataRowQuery(NoPkTestEntity.class).select(env.context());
+        List<DataRow> rows = ObjectSelect.of(NoPkTestEntity.class).fetchDataRows().select(env.context());
         assertNotNull(rows);
         assertEquals(2, rows.size());
 

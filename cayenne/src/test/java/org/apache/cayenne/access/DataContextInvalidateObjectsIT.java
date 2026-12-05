@@ -86,7 +86,7 @@ public class DataContextInvalidateObjectsIT {
     public void invalidateCollection() throws Exception {
         createRefreshCollectionDataSet();
 
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .orderBy("db:ARTIST_ID", SortOrder.ASCENDING)
                 .select(context);
 
@@ -129,7 +129,7 @@ public class DataContextInvalidateObjectsIT {
     public void invalidateCollectionToOne() throws Exception {
         createRefreshCollectionDataSet();
 
-        List<Painting> paints = ObjectSelect.query(Painting.class)
+        List<Painting> paints = ObjectSelect.of(Painting.class)
                 .orderBy("db:PAINTING_ID", SortOrder.ASCENDING)
                 .select(context);
 
@@ -173,7 +173,7 @@ public class DataContextInvalidateObjectsIT {
     public void invalidateSingleObject() throws Exception {
         createRefreshCollectionDataSet();
 
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .orderBy("db:ARTIST_ID", SortOrder.ASCENDING)
                 .select(context);
 
@@ -217,7 +217,7 @@ public class DataContextInvalidateObjectsIT {
     public void localCacheRefresh() throws Exception {
         createRefreshCollectionDataSet();
 
-        ObjectSelect<Painting> q = ObjectSelect.query(Painting.class)
+        ObjectSelect<Painting> q = ObjectSelect.of(Painting.class)
                 .where(Painting.PAINTING_TITLE.eq("P2"))
                 .orderBy("db:PAINTING_ID", SortOrder.ASCENDING)
                 .cacheStrategy(QueryCacheStrategy.LOCAL_CACHE)
@@ -270,7 +270,7 @@ public class DataContextInvalidateObjectsIT {
     public void sharedCacheRefresh() throws Exception {
         createRefreshCollectionDataSet();
 
-        ObjectSelect<Painting> q = ObjectSelect.query(Painting.class)
+        ObjectSelect<Painting> q = ObjectSelect.of(Painting.class)
                 .where(Painting.PAINTING_TITLE.eq("P2"))
                 .orderBy("db:PAINTING_ID", SortOrder.ASCENDING)
                 .cacheStrategy(QueryCacheStrategy.SHARED_CACHE)
@@ -322,7 +322,7 @@ public class DataContextInvalidateObjectsIT {
     public void removeCacheGroupLocal() throws Exception {
         createRefreshCollectionDataSet();
 
-        ObjectSelect<Painting> q = ObjectSelect.query(Painting.class)
+        ObjectSelect<Painting> q = ObjectSelect.of(Painting.class)
                 .where(Painting.PAINTING_TITLE.eq("P2"))
                 .orderBy("db:PAINTING_ID", SortOrder.ASCENDING)
                 .cacheStrategy(QueryCacheStrategy.LOCAL_CACHE)
@@ -373,7 +373,7 @@ public class DataContextInvalidateObjectsIT {
     @Test
     public void invalidateAllRegistered() throws Exception {
         createRefreshCollectionDataSet();
-        ObjectSelect<Artist> q = ObjectSelect.query(Artist.class)
+        ObjectSelect<Artist> q = ObjectSelect.of(Artist.class)
                 .orderBy("db:ARTIST_ID", SortOrder.ASCENDING);
         List<Artist> artists = q.select(context);
 

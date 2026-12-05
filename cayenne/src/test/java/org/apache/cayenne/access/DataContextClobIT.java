@@ -99,7 +99,7 @@ public class DataContextClobIT {
         context.commitChanges();
 
         // read the CLOB in the new context
-        List<ClobTestEntity> objects2 = ObjectSelect.query(ClobTestEntity.class).select(context2);
+        List<ClobTestEntity> objects2 = ObjectSelect.of(ClobTestEntity.class).select(context2);
         assertEquals(1, objects2.size());
 
         ClobTestEntity clobObj2 = objects2.get(0);
@@ -110,7 +110,7 @@ public class DataContextClobIT {
         context2.commitChanges();
 
         // read into yet another context and check for changes
-        List<ClobTestEntity> objects3 = ObjectSelect.query(ClobTestEntity.class).select(context3);
+        List<ClobTestEntity> objects3 = ObjectSelect.of(ClobTestEntity.class).select(context3);
         assertEquals(1, objects3.size());
 
         ClobTestEntity clobObj3 = objects3.get(0);
@@ -136,7 +136,7 @@ public class DataContextClobIT {
         context.commitChanges();
 
         // read the CLOB in the new context
-        List<ClobTestEntity> objects2 = ObjectSelect.query(ClobTestEntity.class).select(context2);
+        List<ClobTestEntity> objects2 = ObjectSelect.of(ClobTestEntity.class).select(context2);
         assertEquals(1, objects2.size());
 
         ClobTestEntity clobObj2 = objects2.get(0);
@@ -147,7 +147,7 @@ public class DataContextClobIT {
         context2.commitChanges();
 
         // read into yet another context and check for changes
-        List<ClobTestEntity> objects3 = ObjectSelect.query(ClobTestEntity.class).select(context3);
+        List<ClobTestEntity> objects3 = ObjectSelect.of(ClobTestEntity.class).select(context3);
         assertEquals(1, objects3.size());
 
         ClobTestEntity clobObj3 = objects3.get(0);

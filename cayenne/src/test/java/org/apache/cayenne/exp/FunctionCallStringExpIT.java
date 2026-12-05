@@ -49,7 +49,7 @@ public class FunctionCallStringExpIT {
     @Test
     public void aSTTrimInWhere() throws Exception {
         Artist a1 = createArtist("  name  ");
-        Artist a2 = ObjectSelect.query(Artist.class)
+        Artist a2 = ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_NAME.trim().eq("name")).selectOne(env.context());
         assertEquals(a1, a2);
     }
@@ -61,7 +61,7 @@ public class FunctionCallStringExpIT {
         //       Also see CAY-1470.
         assumeFalse(env.testDbAdapter() instanceof OracleTestDbAdapter);
         Artist a1 = createArtist("name");
-        Artist a2 = ObjectSelect.query(Artist.class)
+        Artist a2 = ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_NAME.upper().eq("NAME")).selectOne(env.context());
         assertEquals(a1, a2);
     }
@@ -73,7 +73,7 @@ public class FunctionCallStringExpIT {
         //       Also see CAY-1470.
         assumeFalse(env.testDbAdapter() instanceof OracleTestDbAdapter);
         Artist a1 = createArtist("NAME");
-        Artist a2 = ObjectSelect.query(Artist.class)
+        Artist a2 = ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_NAME.lower().eq("name")).selectOne(env.context());
         assertEquals(a1, a2);
     }
@@ -81,7 +81,7 @@ public class FunctionCallStringExpIT {
     @Test
     public void aSTSubstringInWhere() throws Exception {
         Artist a1 = createArtist("1234567890xyz");
-        Artist a2 = ObjectSelect.query(Artist.class)
+        Artist a2 = ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_NAME.substring(2, 8).eq("23456789")).selectOne(env.context());
         assertEquals(a1, a2);
     }
@@ -89,7 +89,7 @@ public class FunctionCallStringExpIT {
     @Test
     public void aSTConcat() throws Exception {
         Artist a1 = createArtist("Pablo");
-        Artist a2 = ObjectSelect.query(Artist.class)
+        Artist a2 = ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_NAME.trim().concat(" ", "Picasso").eq("Pablo Picasso")).selectOne(env.context());
         assertEquals(a1, a2);
     }
@@ -98,17 +98,17 @@ public class FunctionCallStringExpIT {
     public void aSTLength() throws Exception {
         Artist a1 = createArtist("123456");
 
-        Artist a2 = ObjectSelect.query(Artist.class).where(Artist.ARTIST_NAME.length().gt(5)).selectOne(env.context());
+        Artist a2 = ObjectSelect.of(Artist.class).where(Artist.ARTIST_NAME.length().gt(5)).selectOne(env.context());
         assertEquals(a1, a2);
 
-        Artist a3 = ObjectSelect.query(Artist.class).where(Artist.ARTIST_NAME.length().lt(5)).selectOne(env.context());
+        Artist a3 = ObjectSelect.of(Artist.class).where(Artist.ARTIST_NAME.length().lt(5)).selectOne(env.context());
         assertNull(a3);
     }
 
     @Test
     public void aSTLocate() throws Exception {
         Artist a1 = createArtist("1267834567890abc");
-        Artist a2 = ObjectSelect.query(Artist.class)
+        Artist a2 = ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_NAME.locate("678").eq(3)).selectOne(env.context());
         assertEquals(a1, a2);
     }
@@ -116,7 +116,7 @@ public class FunctionCallStringExpIT {
     @Test
     public void combinedFunction() throws Exception {
         Artist a1 = createArtist("absdefghij  klmnopq"); // substring with length 10 from 3 is "sdefghij  "
-        Artist a2 = ObjectSelect.query(Artist.class)
+        Artist a2 = ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_NAME.substring(3, 10).trim().upper().concat(" ", "test").eq("SDEFGHIJ test"))
                 .selectOne(env.context());
         assertEquals(a1, a2);

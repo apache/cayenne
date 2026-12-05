@@ -61,9 +61,9 @@ public class CommitLogFilter_All_FlattenedIT extends FlattenedRuntimeCase {
 		e4.insert(12);
 		e34.insert(1, 11);
 
-		E3 e3 = ObjectSelect.query(E3.class).where(E3.SELF.eqId(1)).selectOne(context);
-		E4 e4_1 = ObjectSelect.query(E4.class).where(E4.SELF.eqId(11)).selectOne(context);
-		E4 e4_2 = ObjectSelect.query(E4.class).where(E4.SELF.eqId(12)).selectOne(context);
+		E3 e3 = ObjectSelect.of(E3.class).where(E3.SELF.eqId(1)).selectOne(context);
+		E4 e4_1 = ObjectSelect.of(E4.class).where(E4.SELF.eqId(11)).selectOne(context);
+		E4 e4_2 = ObjectSelect.of(E4.class).where(E4.SELF.eqId(12)).selectOne(context);
 
 		listener.onCommit((originatingContext, changes) -> {
 

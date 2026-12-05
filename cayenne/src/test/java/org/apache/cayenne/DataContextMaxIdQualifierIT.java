@@ -86,7 +86,7 @@ public class DataContextMaxIdQualifierIT {
             insert100ArtistsWithAPaintingEach(env);
 
             int queriesCount = env.runWithQueryCounter(() ->
-                    ObjectSelect.query(Artist.class)
+                    ObjectSelect.of(Artist.class)
                             .prefetch(Artist.PAINTINGS.disjointById())
                             .select(env.context()));
 
@@ -104,7 +104,7 @@ public class DataContextMaxIdQualifierIT {
         public void incrementalFaultList() throws Exception {
             insertOneArtistWith100Paintings(env);
 
-            ObjectSelect<Painting> query = ObjectSelect.query(Painting.class).pageSize(10);
+            ObjectSelect<Painting> query = ObjectSelect.of(Painting.class).pageSize(10);
 
             int queriesCount = env.runWithQueryCounter(() -> {
                 List<Painting> paintings = query.select(env.context());
@@ -134,7 +134,7 @@ public class DataContextMaxIdQualifierIT {
         public void incrementalFaultList() throws Exception {
             insertOneArtistWith100Paintings(env);
 
-            ObjectSelect<Painting> query = ObjectSelect.query(Painting.class).pageSize(10);
+            ObjectSelect<Painting> query = ObjectSelect.of(Painting.class).pageSize(10);
 
             int queriesCount = env.runWithQueryCounter(() -> {
                 List<Painting> paintings = query.select(env.context());
@@ -165,7 +165,7 @@ public class DataContextMaxIdQualifierIT {
             insert100ArtistsWithAPaintingEach(env);
 
             int queriesCount = env.runWithQueryCounter(() ->
-                    ObjectSelect.query(Artist.class)
+                    ObjectSelect.of(Artist.class)
                             .prefetch(Artist.PAINTINGS.disjointById())
                             .select(env.context()));
 
@@ -176,7 +176,7 @@ public class DataContextMaxIdQualifierIT {
         public void incrementalFaultList() throws Exception {
             insertOneArtistWith100Paintings(env);
 
-            ObjectSelect<Painting> query = ObjectSelect.query(Painting.class).pageSize(10);
+            ObjectSelect<Painting> query = ObjectSelect.of(Painting.class).pageSize(10);
 
             int queriesCount = env.runWithQueryCounter(() -> {
                 List<Painting> paintings = query.select(env.context());
@@ -198,7 +198,7 @@ public class DataContextMaxIdQualifierIT {
             insert100ArtistsWithAPaintingEach(env);
 
             int queriesCount = env.runWithQueryCounter(() ->
-                    ObjectSelect.query(Artist.class)
+                    ObjectSelect.of(Artist.class)
                             .prefetch(Artist.PAINTINGS.disjointById())
                             .select(env.context()));
 
@@ -209,7 +209,7 @@ public class DataContextMaxIdQualifierIT {
         public void incrementalFaultList() throws Exception {
             insertOneArtistWith100Paintings(env);
 
-            ObjectSelect<Painting> query = ObjectSelect.query(Painting.class).pageSize(10);
+            ObjectSelect<Painting> query = ObjectSelect.of(Painting.class).pageSize(10);
 
             int queriesCount = env.runWithQueryCounter(() -> {
                 List<Painting> paintings = query.select(env.context());

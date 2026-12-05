@@ -54,7 +54,8 @@ public abstract class CollectionProperty<V extends Persistent, E extends Collect
      * Example:
      * <pre>{@code
      * List<Object[]> result = ObjectSelect
-     *      .columnQuery(Artist.class, Artist.ARTIST_NAME, Artist.PAINTING_ARRAY.flat())
+     *      .of(Artist.class)
+     *      .columns(Artist.ARTIST_NAME, Artist.PAINTING_ARRAY.flat())
      *      .select(context);
      * }</pre>
      * </p>

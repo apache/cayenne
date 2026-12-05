@@ -22,6 +22,7 @@ package org.apache.cayenne.exp;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.apache.cayenne.Persistent;
 import org.apache.cayenne.query.ObjectSelect;
 import org.apache.cayenne.query.PrefetchTreeNode;
 import org.apache.cayenne.test.jdbc.TableHelper;
@@ -66,12 +67,12 @@ public class ParsedExpQualifierCompatIT {
         }
     }
 
-    private <T> List<T> execute(Class<T> root, Expression qualifier) {
+    private <T extends Persistent> List<T> execute(Class<T> root, Expression qualifier) {
         return execute(root, qualifier, null);
     }
 
-    private <T> List<T> execute(Class<T> root, Expression qualifier, String prefetch) {
-        ObjectSelect<T> query = ObjectSelect.query(root).where(qualifier);
+    private <T extends Persistent> List<T> execute(Class<T> root, Expression qualifier, String prefetch) {
+        ObjectSelect<T> query = ObjectSelect.of(root).where(qualifier);
         if (prefetch != null) {
             query.prefetch(prefetch, PrefetchTreeNode.DISJOINT_PREFETCH_SEMANTICS);
         }

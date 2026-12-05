@@ -98,7 +98,7 @@ public class DataRowUtilsIT {
         String n1 = "changed";
         String n2 = "changed again";
 
-        Artist a1 = ObjectSelect.query(Artist.class)
+        Artist a1 = ObjectSelect.of(Artist.class)
                 .select(context)
                 .get(0);
         a1.setArtistName(n1);
@@ -123,7 +123,7 @@ public class DataRowUtilsIT {
         CompiledEntity d = context.getMapping().entity("Painting");
         CompiledRelationship artist = d.relationship("artist");
 
-        Artist artist2 = ObjectSelect.query(Artist.class).selectFirst(context);
+        Artist artist2 = ObjectSelect.of(Artist.class).selectFirst(context);
         Painting painting = context.newObject(Painting.class);
         painting.setPaintingTitle("PX");
         painting.setArtist(artist2);
@@ -131,7 +131,7 @@ public class DataRowUtilsIT {
         context.commitChanges();
 
         tArtist.insert(119, "artist3");
-        Artist artist3 = ObjectSelect.query(Artist.class)
+        Artist artist3 = ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_NAME.eq("artist3"))
                 .selectFirst(context);
         assertNotSame(artist3, painting.getArtist());
@@ -151,7 +151,7 @@ public class DataRowUtilsIT {
         createOneArtistAndOnePainting();
 
         // add NEW gallery to painting
-        List<Painting> paintings = ObjectSelect.query(Painting.class).select(context);
+        List<Painting> paintings = ObjectSelect.of(Painting.class).select(context);
         assertEquals(1, paintings.size());
         Painting p1 = paintings.get(0);
 

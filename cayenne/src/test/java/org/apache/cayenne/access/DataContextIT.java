@@ -131,7 +131,7 @@ public class DataContextIT {
 	public void currentSnapshot1() throws Exception {
 		createSingleArtistDataSet();
 
-		Artist artist = ObjectSelect.query(Artist.class).where(Artist.ARTIST_NAME.eq("artist1")).selectFirst(context);
+		Artist artist = ObjectSelect.of(Artist.class).where(Artist.ARTIST_NAME.eq("artist1")).selectFirst(context);
 
 		DataRow snapshot = context.currentSnapshot(artist);
 		assertEquals(artist.getArtistName(), snapshot.get("ARTIST_NAME"));
@@ -144,7 +144,7 @@ public class DataContextIT {
 		createSingleArtistDataSet();
 
 		// test null values
-		Artist artist = ObjectSelect.query(Artist.class).where(Artist.ARTIST_NAME.eq("artist1")).selectFirst(context);
+		Artist artist = ObjectSelect.of(Artist.class).where(Artist.ARTIST_NAME.eq("artist1")).selectFirst(context);
 
 		artist.setArtistName(null);
 		artist.setDateOfBirth(null);
@@ -164,7 +164,7 @@ public class DataContextIT {
 		createSingleArtistDataSet();
 
 		// test null values
-		Artist artist = ObjectSelect.query(Artist.class).where(Artist.ARTIST_NAME.eq("artist1")).selectFirst(context);
+		Artist artist = ObjectSelect.of(Artist.class).where(Artist.ARTIST_NAME.eq("artist1")).selectFirst(context);
 
 		// test FK relationship snapshotting
 		Painting p1 = new Painting();
@@ -213,7 +213,7 @@ public class DataContextIT {
 	public void charFetch() throws Exception {
 		createSingleArtistDataSet();
 
-		Artist artist = ObjectSelect.query(Artist.class).selectFirst(context);
+		Artist artist = ObjectSelect.of(Artist.class).selectFirst(context);
 		assertEquals(artist.getArtistName().trim(), artist.getArtistName());
 	}
 
@@ -226,7 +226,7 @@ public class DataContextIT {
 	public void charInQualifier() throws Exception {
 		createArtistsDataSet();
 
-		List<Artist> artists = ObjectSelect.query(Artist.class).where(Artist.ARTIST_NAME.eq("artist1")).select(context);
+		List<Artist> artists = ObjectSelect.of(Artist.class).where(Artist.ARTIST_NAME.eq("artist1")).select(context);
 		assertEquals(1, artists.size());
 	}
 
@@ -238,7 +238,7 @@ public class DataContextIT {
 	public void multiObjRelFetch() throws Exception {
 		createArtistsAndPaintingsDataSet();
 
-		List<Painting> results = ObjectSelect.query(Painting.class)
+		List<Painting> results = ObjectSelect.of(Painting.class)
 				.where(Painting.ARTIST.dot(Artist.ARTIST_NAME).eq("artist2"))
 				.or(Painting.ARTIST.dot(Artist.ARTIST_NAME).eq("artist4"))
 				.select(context);
@@ -254,7 +254,7 @@ public class DataContextIT {
 	public void multiDbRelFetch() throws Exception {
 		createArtistsAndPaintingsDataSet();
 
-		List<Painting> results = ObjectSelect.query(Painting.class)
+		List<Painting> results = ObjectSelect.of(Painting.class)
 				.where(ExpressionFactory.matchDbExp("artist.ARTIST_NAME", "artist2"))
 				.or(ExpressionFactory.matchDbExp("artist.ARTIST_NAME", "artist4"))
 				.select(context);
@@ -266,7 +266,7 @@ public class DataContextIT {
 	public void selectDate() throws Exception {
 		createGalleriesAndExhibitsDataSet();
 
-		List<Exhibit> objects = ObjectSelect.query(Exhibit.class).select(context);
+		List<Exhibit> objects = ObjectSelect.of(Exhibit.class).select(context);
 		assertFalse(objects.isEmpty());
 
 		Exhibit e1 = objects.get(0);
@@ -285,7 +285,7 @@ public class DataContextIT {
 		// to the query when query is using DISTINCT...
 		// verify that the result is not messed up
 
-		List<Artist> objects = ObjectSelect.query(Artist.class)
+		List<Artist> objects = ObjectSelect.of(Artist.class)
 				.orderBy(Artist.ARTIST_NAME.ascInsensitive())
 				.select(context);
 		assertEquals(5, objects.size());
@@ -306,7 +306,7 @@ public class DataContextIT {
 	public void select_DataRows() throws Exception {
 		createArtistsAndPaintingsDataSet();
 
-		List<DataRow> objects = ObjectSelect.dataRowQuery(Artist.class).select(context);
+		List<DataRow> objects = ObjectSelect.of(Artist.class).fetchDataRows().select(context);
 
 		assertNotNull(objects);
 		assertEquals(7, objects.size());
@@ -317,7 +317,7 @@ public class DataContextIT {
 	public void performSelectQuery1() throws Exception {
 		createArtistsAndPaintingsDataSet();
 
-		List<Artist> objects = ObjectSelect.query(Artist.class).select(context);
+		List<Artist> objects = ObjectSelect.of(Artist.class).select(context);
 
 		assertNotNull(objects);
 		assertEquals(7, objects.size());
@@ -329,7 +329,7 @@ public class DataContextIT {
 		createArtistsAndPaintingsDataSet();
 
 		// do a query with complex qualifier
-		List<?> objects = ObjectSelect.query(Artist.class)
+		List<?> objects = ObjectSelect.of(Artist.class)
 				.where(Artist.ARTIST_NAME.eq("artist3"))
 				.or(Artist.ARTIST_NAME.eq("artist5"))
 				.or(Artist.ARTIST_NAME.eq("artist21"))
@@ -345,7 +345,7 @@ public class DataContextIT {
 		List<CompiledMapping> resolvedWith = new ArrayList<>();
 		Query<Artist> query = mapping -> {
 			resolvedWith.add(mapping);
-			return ObjectSelect.query(Artist.class).resolve(mapping);
+			return ObjectSelect.of(Artist.class).resolve(mapping);
 		};
 		context.execute(query);
 		assertEquals(List.of(context.getMapping()), resolvedWith);
@@ -356,7 +356,7 @@ public class DataContextIT {
 
 		createSingleArtistDataSet();
 
-		ObjectSelect<Painting> query = ObjectSelect.query(Painting.class).where(ExpressionFactory.exp("db:PAINTING_ID = 1"));
+		ObjectSelect<Painting> query = ObjectSelect.of(Painting.class).where(ExpressionFactory.exp("db:PAINTING_ID = 1"));
 
 		assertEquals(0, query.select(context).size());
 
@@ -394,7 +394,7 @@ public class DataContextIT {
 	public void performPaginatedQuery() throws Exception {
 		createArtistsDataSet();
 
-		List<Artist> objects = ObjectSelect.query(Artist.class).pageSize(5).select(context);
+		List<Artist> objects = ObjectSelect.of(Artist.class).pageSize(5).select(context);
 		assertNotNull(objects);
 		assertTrue(objects instanceof IncrementalFaultList<?>);
 		assertTrue(((IncrementalFaultList<Artist>) objects).elements.get(0) instanceof Long);
@@ -407,7 +407,7 @@ public class DataContextIT {
 	public void performPaginatedQueryBigPage() throws Exception {
 		createArtistsDataSet();
 
-		final List<?> objects = ObjectSelect.query(Artist.class).pageSize(5).select(context);
+		final List<?> objects = ObjectSelect.of(Artist.class).pageSize(5).select(context);
 		assertNotNull(objects);
 		assertTrue(objects instanceof IncrementalFaultList<?>);
 
@@ -419,7 +419,7 @@ public class DataContextIT {
 
 		createArtistsDataSet();
 
-		List<?> objects = ObjectSelect.dataRowQuery(Artist.class).select(context);
+		List<?> objects = ObjectSelect.of(Artist.class).fetchDataRows().select(context);
 
 		assertNotNull(objects);
 		assertEquals(7, objects.size());
@@ -440,7 +440,7 @@ public class DataContextIT {
 	public void commitChangesRO2() throws Exception {
 		createArtistsDataSet();
 
-		ROArtist a1 = ObjectSelect.query(ROArtist.class).where(Artist.ARTIST_NAME.eq("artist1")).selectOne(context);
+		ROArtist a1 = ObjectSelect.of(ROArtist.class).where(Artist.ARTIST_NAME.eq("artist1")).selectOne(context);
 		a1.writeProperty(ROArtist.ARTIST_NAME.getName(), "abc");
 
 		assertThrows(Exception.class, context::commitChanges);
@@ -451,7 +451,7 @@ public class DataContextIT {
 
 		createArtistsDataSet();
 
-		ROArtist a1 = ObjectSelect.query(ROArtist.class).where(Artist.ARTIST_NAME.eq("artist1")).selectOne(context);
+		ROArtist a1 = ObjectSelect.of(ROArtist.class).where(Artist.ARTIST_NAME.eq("artist1")).selectOne(context);
 		context.deleteObjects(a1);
 
 		assertThrows(Exception.class, context::commitChanges);
@@ -461,7 +461,7 @@ public class DataContextIT {
 	public void commitChangesRO4() throws Exception {
 		createArtistsDataSet();
 
-		ROArtist a1 = ObjectSelect.query(ROArtist.class).where(Artist.ARTIST_NAME.eq("artist1")).selectOne(context);
+		ROArtist a1 = ObjectSelect.of(ROArtist.class).where(Artist.ARTIST_NAME.eq("artist1")).selectOne(context);
 
 		Painting painting = context.newObject(Painting.class);
 		painting.setPaintingTitle("paint");

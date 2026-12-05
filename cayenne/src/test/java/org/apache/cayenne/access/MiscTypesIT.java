@@ -54,7 +54,7 @@ public class MiscTypesIT {
         env.context().commitChanges();
 
         SerializableEntity testRead = ObjectSelect
-                .query(SerializableEntity.class)
+                .of(SerializableEntity.class)
                 .selectFirst(env.context());
         assertNotNull(testRead.getSerializableField());
         assertEquals(i.getName(), testRead.getSerializableField().getName());
@@ -74,7 +74,7 @@ public class MiscTypesIT {
         env.context().commitChanges();
 
         ArraysEntity testRead = ObjectSelect
-                .query(ArraysEntity.class)
+                .of(ArraysEntity.class)
                 .selectFirst(env.context());
         assertNotNull(testRead.getByteArray());
         assertArraysEqual(a, testRead.getByteArray());
@@ -93,7 +93,7 @@ public class MiscTypesIT {
         test.setCharArray(a);
         env.context().commitChanges();
 
-        ArraysEntity testRead = ObjectSelect.query(ArraysEntity.class)
+        ArraysEntity testRead = ObjectSelect.of(ArraysEntity.class)
                 .selectFirst(env.context());
         assertNotNull(testRead.getCharArray());
         assertArraysEqual(a, testRead.getCharArray());
@@ -112,7 +112,7 @@ public class MiscTypesIT {
         test.setCharWrapperArray(a);
         env.context().commitChanges();
 
-        ArraysEntity testRead = ObjectSelect.query(ArraysEntity.class)
+        ArraysEntity testRead = ObjectSelect.of(ArraysEntity.class)
                 .selectFirst(env.context());
         assertNotNull(testRead.getCharWrapperArray());
         assertArraysEqual(a, testRead.getCharWrapperArray());
@@ -129,7 +129,7 @@ public class MiscTypesIT {
         env.context().commitChanges();
 
         CharacterEntity testRead = ObjectSelect
-                .query(CharacterEntity.class)
+                .of(CharacterEntity.class)
                 .selectFirst(env.context());
         assertNotNull(testRead.getCharacterField());
         assertEquals((Character) 'c', testRead.getCharacterField());
@@ -149,7 +149,7 @@ public class MiscTypesIT {
         env.context().commitChanges();
 
         ArraysEntity testRead = ObjectSelect
-                .query(ArraysEntity.class)
+                .of(ArraysEntity.class)
                 .selectFirst(env.context());
         assertNotNull(testRead.getByteWrapperArray());
         assertArraysEqual(a, testRead.getByteWrapperArray());

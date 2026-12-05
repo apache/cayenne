@@ -123,14 +123,14 @@
      column or `Object[].class`. The subquery methods (`ExpressionFactory.inExp(..)`, `all(..)`, `any(..)`,
      `BaseProperty.in(..)`, `ComparableProperty.ltAll(..)`, etc.) accept any `ObjectSelect`. That the subquery selects a
      single column is checked when the query is translated, for the fluent, the factory and the parsed forms alike.
-     A query of the root objects stands for their ids, e.g. `Painting.ARTIST.in(ObjectSelect.query(Artist.class))`,
+     A query of the root objects stands for their ids, e.g. `Painting.ARTIST.in(ObjectSelect.of(Artist.class))`,
      provided the PK of the entity is a single column.
-   * `isColumnQuery()` and `isSingleColumn()` are added to `ObjectSelect` to inspect the shape of a query, e.g. one
-     returned by `NamedSelectQuery.getParsedQuery()`. The getters of the execution settings
+   * The getters of `ObjectSelect` are removed, like those of `SQLQuery`: the execution settings
      (`getCacheStrategy()`, `getCacheGroup()`, `getPageSize()`, `getStatementFetchSize()`, `getQueryTimeout()`,
-     `isFetchingDataRows()`) are removed, like those of `SQLQuery`, and so are `getLimit()`, `getOffset()`,
-     `getEntityType()` and `isDistinct()`: read them from the `ResolvedSelect` the query resolves to. The getters that describe the clauses of a parsed query String (`getWhere()`,
-     `getColumns()`, `getOrderings()`, etc.) stay for now.
+     `isFetchingDataRows()`, `getLimit()`, `getOffset()`, `getEntityType()`, `isDistinct()`) are read from the
+     `ResolvedSelect` the query resolves to. To inspect a query String, e.g. the `getQl()` of a `NamedSelectQuery`,
+     parse it with `ParsedObjectSelect.parseUnbound(ql)`, whose getters describe its clauses (`getEntityName()`,
+     `getWhere()`, `getColumns()`, `getOrderings()`, etc.) and its shape (`isColumnQuery()`, `isSingleColumn()`).
    * `QLSelectPrinter` is removed. A query prints itself in the query language with `ObjectSelect.toQL()` (or
      `appendQL(Appendable)`), and its `toString()` returns the same.
    * `where(..)`, `and(..)` and `or(..)` always work with the WHERE clause. Previously, once `having(..)` was called
@@ -143,6 +143,15 @@
      Previously an uncorrelated `exists` subquery was silently run against the database for every evaluated object,
      while the other shapes failed anyway. Until a proper in-memory evaluation is designed, such expressions are for
      query qualifiers only.
+*  Per [CAY-3070](https://issues.apache.org/jira/browse/CAY-3070) the `ObjectSelect` factory methods are deprecated in
+   favor of `ObjectSelect.of(..)`:
+
+   * `query(Artist.class)` is `of(Artist.class)`. `dataRowQuery(..)` and `columnQuery(..)` are `of(..)` followed by
+     `fetchDataRows()`, `column(..)` or `columns(..)`.
+   * `query(type, entityName)` is `of(type).entityName(entityName)`, or `of().entityName(entityName)` for DataRows.
+   * `dbQuery(table)` is `of().entityName("db:" + table)`. `entityName(..)` takes a table name with the "db:" prefix,
+     as the "from" clause of a parsed query does, and replaces `dbEntityName(..)`.
+
 *  Per [CAY-3058](https://issues.apache.org/jira/browse/CAY-3058) the runtime no longer works with the authored
    mapping classes (`EntityResolver`, `ObjEntity`, `DbEntity`, `ObjAttribute`, `DbAttribute`, `ObjRelationship`,
    `DbRelationship`, `DbJoin`, ...) or the `ClassDescriptor` family of `org.apache.cayenne.reflect`. On startup the
@@ -589,9 +598,9 @@ first.
    DataRow row = SelectById.dataRowQuery(Artist.class, 42).selectOne(ctx);
 
    // after
-   Artist a = ObjectSelect.query(Artist.class).byId(42).selectOne(ctx);
-   List<Artist> list = ObjectSelect.query(Artist.class).byIds(1, 2, 3).select(ctx);
-   DataRow row = ObjectSelect.query(Artist.class).byId(42).fetchDataRows().selectOne(ctx);
+   Artist a = ObjectSelect.of(Artist.class).byId(42).selectOne(ctx);
+   List<Artist> list = ObjectSelect.of(Artist.class).byIds(1, 2, 3).select(ctx);
+   DataRow row = ObjectSelect.of(Artist.class).byId(42).fetchDataRows().selectOne(ctx);
    ```
    The same matches are available as expressions via the entity `SELF` property (`Artist.SELF.eqId(42)`,
    `Artist.SELF.idsIn(1, 2, 3)`, `Artist.SELF.eqIdMap(map)`, etc.) and on to-one relationship properties.
@@ -605,7 +614,7 @@ first.
      flavors) are deprecated. Use `execute(Query)`, `update(Query)`, and
      `MappedSelect.query(name).select(context)` instead.
    - `DataContext.performIteratedQuery(Query)` was removed. Use `ObjectContext.iterator(Select)` instead; to iterate
-     over `DataRow`s, pass a `DataRow` query, e.g. `ObjectSelect.dataRowQuery(Artist.class)` or
+     over `DataRow`s, pass a `DataRow` query, e.g. `ObjectSelect.of(Artist.class).fetchDataRows()` or
      `SQLSelect.dataRowQuery(sql)`.
 
    ```java
@@ -652,8 +661,8 @@ first.
    share one:
    ```java
    runtime.performInTransaction(() -> {
-       List<Artist> artists = ObjectSelect.query(Artist.class).select(context);
-       List<Painting> paintings = ObjectSelect.query(Painting.class).select(context);
+       List<Artist> artists = ObjectSelect.of(Artist.class).select(context);
+       List<Painting> paintings = ObjectSelect.of(Painting.class).select(context);
        return null;
    });
    ```
@@ -669,7 +678,7 @@ first.
    - `new RefreshQuery(query)` &rarr; run the query itself, with its cache strategy set to `LOCAL_CACHE_REFRESH` or
      `SHARED_CACHE_REFRESH`. A query with no caching needs no change, as refreshing it was the same as running it:
      ```java
-     ObjectSelect.query(Artist.class)
+     ObjectSelect.of(Artist.class)
              .cacheStrategy(QueryCacheStrategy.SHARED_CACHE_REFRESH)
              .cacheGroup("artists")
              .select(context);
@@ -686,7 +695,7 @@ first.
    // List<Painting> paintings = context.performQuery(new RelationshipQuery(artist.getObjectId(), "paintingArray"));
 
    // after
-   List<Painting> paintings = ObjectSelect.query(Painting.class)
+   List<Painting> paintings = ObjectSelect.of(Painting.class)
            .where(Painting.TO_ARTIST.eq(artist))
            .select(context);
    ```
@@ -699,7 +708,7 @@ first.
    Artist a = (Artist) context.objectForPK(id);
 
    // forced refresh from the database (ObjectIdQuery.CACHE_REFRESH)
-   Artist a = ObjectSelect.query(Artist.class).where(Artist.SELF.eqId(id)).selectOne(context);
+   Artist a = ObjectSelect.of(Artist.class).where(Artist.SELF.eqId(id)).selectOne(context);
 
    // committed snapshot lookup (fetchingDataRows == true), from the snapshot cache or the database
    DataRow row = context.getObjectStore().getSnapshot(id);
@@ -714,7 +723,8 @@ first.
    object:
    ```java
    List<Object[]> rows = ObjectSelect
-       .columnQuery(Artist.class, Artist.ARTIST_NAME, Artist.PAINTING_ARRAY.flat())
+       .of(Artist.class)
+       .columns(Artist.ARTIST_NAME, Artist.PAINTING_ARRAY.flat())
        .select(context);
 
    // before: artists with no paintings were missing from the result

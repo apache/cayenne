@@ -64,7 +64,7 @@ public class Cay2641IT {
 
     @Test
     public void translatorSql() {
-        ObjectSelect<ArtistLazy> artists = ObjectSelect.query(ArtistLazy.class);
+        ObjectSelect<ArtistLazy> artists = ObjectSelect.of(ArtistLazy.class);
 
         TranslatedSelect translator = new DbAdapterDelegatedSelectTranslator().translate(artists.resolve(env.context().getMapping()), adapter, env.context().getMapping());
 
@@ -75,7 +75,7 @@ public class Cay2641IT {
         String pattern = "SELECT SURNAME( c0)?, ID( c1)? FROM ArtistLazy";
         MatcherAssert.assertThat(sql, Matchers.matchesPattern(pattern));
 
-        ObjectSelect<String> select = ObjectSelect.columnQuery(ArtistLazy.class, ArtistLazy.NAME);
+        ObjectSelect<String> select = ObjectSelect.of(ArtistLazy.class).column(ArtistLazy.NAME);
         translator = new DbAdapterDelegatedSelectTranslator().translate(select.resolve(env.context().getMapping()), adapter, env.context().getMapping());
         sql = translator.sql();
 
@@ -84,7 +84,7 @@ public class Cay2641IT {
 
     @Test
     public void typeAttributes() {
-        List<ArtistLazy> artists = ObjectSelect.query(ArtistLazy.class).select(env.context());
+        List<ArtistLazy> artists = ObjectSelect.of(ArtistLazy.class).select(env.context());
 
         Object object = artists.getFirst().readPropertyDirectly("name");
         assertInstanceOf(Fault.class, object);
@@ -95,7 +95,7 @@ public class Cay2641IT {
 
     @Test
     public void typeLazyAttribute() {
-        ArtistLazy artist = ObjectSelect.query(ArtistLazy.class).selectFirst(env.context());
+        ArtistLazy artist = ObjectSelect.of(ArtistLazy.class).selectFirst(env.context());
 
         Object object = artist.readPropertyDirectly("name");
         assertInstanceOf(Fault.class, object);
@@ -107,7 +107,7 @@ public class Cay2641IT {
 
     @Test
     public void prefetchLazyTranslatorSql() {
-        ObjectSelect<PaintingLazy> paintingLazyObjectSelect = ObjectSelect.query(PaintingLazy.class).prefetch(PaintingLazy.ARTIST.joint());
+        ObjectSelect<PaintingLazy> paintingLazyObjectSelect = ObjectSelect.of(PaintingLazy.class).prefetch(PaintingLazy.ARTIST.joint());
         TranslatedSelect translator = new DbAdapterDelegatedSelectTranslator().translate(paintingLazyObjectSelect.resolve(env.context().getMapping()), adapter, env.context().getMapping());
         String sql = translator.sql();
         assertFalse(sql.contains(".NAME"));
@@ -119,7 +119,7 @@ public class Cay2641IT {
 
     @Test
     public void prefetchLazyTypeAttributes() {
-        List<PaintingLazy> paintingLazyList = ObjectSelect.query(PaintingLazy.class)
+        List<PaintingLazy> paintingLazyList = ObjectSelect.of(PaintingLazy.class)
                 .prefetch(PaintingLazy.ARTIST.joint())
                 .select(env.context());
 

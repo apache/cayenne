@@ -75,7 +75,7 @@ public class IdentityColumnsIT {
         ObjectId id = idObject.getObjectId();
         env.context().invalidateObjects(idObject);
         
-        List<?> results = ObjectSelect.query(GeneratedColumnTestEntity.class)
+        List<?> results = ObjectSelect.of(GeneratedColumnTestEntity.class)
                 .pageSize(10)
                 .select(env.context());
         assertEquals(1, results.size());

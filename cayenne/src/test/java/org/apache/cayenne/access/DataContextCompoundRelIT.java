@@ -66,7 +66,7 @@ public class DataContextCompoundRelIT {
         context.commitChanges();
         context.invalidateObjects(master, detail);
 
-        List<CompoundPkTestEntity> objs = ObjectSelect.query(CompoundPkTestEntity.class).select(context1);
+        List<CompoundPkTestEntity> objs = ObjectSelect.of(CompoundPkTestEntity.class).select(context1);
 
         assertEquals(1, objs.size());
         assertEquals("m1", objs.get(0).getName());
@@ -100,7 +100,7 @@ public class DataContextCompoundRelIT {
         context.commitChanges();
         context.invalidateObjects(master, master1, detail, detail1);
 
-        List<CompoundFkTestEntity> objs = ObjectSelect.query(CompoundFkTestEntity.class)
+        List<CompoundFkTestEntity> objs = ObjectSelect.of(CompoundFkTestEntity.class)
                 .where(CompoundFkTestEntity.COMPOUND_PK.eq(master))
                 .select(context1);
 
@@ -127,7 +127,7 @@ public class DataContextCompoundRelIT {
         }
 
         {
-            CompoundOrder order = ObjectSelect.query(CompoundOrder.class).selectFirst(context1);
+            CompoundOrder order = ObjectSelect.of(CompoundOrder.class).selectFirst(context1);
             CompoundOrderLine line = order.getLines().get(0);
             CompoundOrderLineInfo info = line.getInfo();
 
@@ -161,7 +161,7 @@ public class DataContextCompoundRelIT {
         context.commitChanges();
         context.invalidateObjects(master, master1, detail, detail1);
 
-        List<CompoundPkTestEntity> objs = ObjectSelect.query(CompoundPkTestEntity.class)
+        List<CompoundPkTestEntity> objs = ObjectSelect.of(CompoundPkTestEntity.class)
                 .where(CompoundPkTestEntity.COMPOUND_FKS.containsValue(detail1))
                 .select(context1);
 

@@ -71,7 +71,7 @@ public class MeaningfulFKIT {
 
         env.context().commitChanges();
 
-        MeaningfulFK testObject2 = ObjectSelect.query(MeaningfulFK.class)
+        MeaningfulFK testObject2 = ObjectSelect.of(MeaningfulFK.class)
                 .where(MeaningfulFK.SELF.eqId(testObject.getObjectId())).selectOne(env.context());
         assertNotEquals(0, testObject2.getRelationshipHelperID());
     }

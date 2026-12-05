@@ -64,7 +64,7 @@ public class DataContextEntityWithMeaningfulPKIT {
         obj.setDescr("aaa-aaa");
         context.commitChanges();
         ObjectId objId = ObjectId.of("MeaningfulPKTest1", MeaningfulPKTest1.PK_ATTRIBUTE_PK_COLUMN, 1000);
-        DataRow row = ObjectSelect.dataRowQuery(MeaningfulPKTest1.class).where(MeaningfulPKTest1.SELF.eqId(objId))
+        DataRow row = ObjectSelect.of(MeaningfulPKTest1.class).fetchDataRows().where(MeaningfulPKTest1.SELF.eqId(objId))
                 .selectOne(context);
         assertEquals(1000, row.get(MeaningfulPKTest1.PK_ATTRIBUTE_PK_COLUMN));
     }
@@ -110,7 +110,7 @@ public class DataContextEntityWithMeaningfulPKIT {
 
         // must be able to resolve to-many relationship
         ObjectContext context = runtime.newContext();
-        List<MeaningfulPKTest1> objects = ObjectSelect.query(MeaningfulPKTest1.class).select(context);
+        List<MeaningfulPKTest1> objects = ObjectSelect.of(MeaningfulPKTest1.class).select(context);
         assertEquals(1, objects.size());
         obj = objects.get(0);
         assertEquals(0, obj.getMeaningfulPKDeps().size());
@@ -138,7 +138,7 @@ public class DataContextEntityWithMeaningfulPKIT {
         context.commitChanges();
 
         ObjectContext context = runtime.newContext();
-        List<MeaningfulPkTest2> objects = ObjectSelect.query(MeaningfulPkTest2.class).select(context);
+        List<MeaningfulPkTest2> objects = ObjectSelect.of(MeaningfulPkTest2.class).select(context);
         assertEquals(2, objects.size());
         assertNotEquals(Integer.valueOf(0), obj1.getPkAttribute());
         assertNotEquals(Integer.valueOf(0), obj2.getPkAttribute());
@@ -156,7 +156,7 @@ public class DataContextEntityWithMeaningfulPKIT {
         context.commitChanges();
 
         ObjectContext context = runtime.newContext();
-        List<MeaningfulPkTest2> objects = ObjectSelect.query(MeaningfulPkTest2.class).select(context);
+        List<MeaningfulPkTest2> objects = ObjectSelect.of(MeaningfulPkTest2.class).select(context);
         assertEquals(2, objects.size());
         assertEquals(Integer.valueOf(1), obj1.getPkAttribute());
         assertEquals(Integer.valueOf(2), obj2.getPkAttribute());
@@ -171,7 +171,7 @@ public class DataContextEntityWithMeaningfulPKIT {
         context.commitChanges();
 
         ObjectContext context = runtime.newContext();
-        List<MeaningfulPKTest1> objects = ObjectSelect.query(MeaningfulPKTest1.class).select(context);
+        List<MeaningfulPKTest1> objects = ObjectSelect.of(MeaningfulPKTest1.class).select(context);
         assertEquals(2, objects.size());
         assertNotEquals(0, obj1.getPkAttribute());
         assertNotEquals(0, obj2.getPkAttribute());
@@ -189,7 +189,7 @@ public class DataContextEntityWithMeaningfulPKIT {
         context.commitChanges();
 
         ObjectContext context = runtime.newContext();
-        List<MeaningfulPKTest1> objects = ObjectSelect.query(MeaningfulPKTest1.class).select(context);
+        List<MeaningfulPKTest1> objects = ObjectSelect.of(MeaningfulPKTest1.class).select(context);
         assertEquals(2, objects.size());
         assertEquals(1, obj1.getPkAttribute());
         assertEquals(2, obj2.getPkAttribute());
@@ -228,7 +228,7 @@ public class DataContextEntityWithMeaningfulPKIT {
 
         ObjectContext cleanContext = runtime.newContext();
 
-        List<MeaningfulPk> select = ObjectSelect.query(MeaningfulPk.class)
+        List<MeaningfulPk> select = ObjectSelect.of(MeaningfulPk.class)
                 .orderBy(MeaningfulPk.PK.asc())
                 .pageSize(1)
                 .select(cleanContext);
@@ -256,7 +256,7 @@ public class DataContextEntityWithMeaningfulPKIT {
 
         ObjectContext cleanContext = runtime.newContext();
 
-        List<MeaningfulPkBigint> select = ObjectSelect.query(MeaningfulPkBigint.class)
+        List<MeaningfulPkBigint> select = ObjectSelect.of(MeaningfulPkBigint.class)
                 .orderBy(MeaningfulPk.PK.asc())
                 .pageSize(1)
                 .select(cleanContext);

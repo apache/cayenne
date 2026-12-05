@@ -70,7 +70,7 @@ public class QueryWithCompoundJoinIT {
 
     @Test
     public void objectSelectCompoundJoin() throws Exception {
-        List<CompoundFkTestEntity> res = ObjectSelect.query(CompoundFkTestEntity.class)
+        List<CompoundFkTestEntity> res = ObjectSelect.of(CompoundFkTestEntity.class)
                 .where(CompoundFkTestEntity.COMPOUND_PK.dot(CompoundPkTestEntity.NAME).like("a%"))
                 .select(context);
         assertEquals(1, res.size());

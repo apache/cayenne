@@ -78,7 +78,7 @@ public class TransactionCustomConnectionIT {
         List<RecordingTransactionListener> listeners = addAndGetListenersWithCustomReadonlyTo(t);
         BaseTransaction.bindThreadTransaction(t);
         try {
-            ObjectSelect.query(Artist.class).select(context);
+            ObjectSelect.of(Artist.class).select(context);
 
             //check if the last listener set readonly property to false
             t.getConnections().forEach((key, connection) -> {
@@ -148,7 +148,7 @@ public class TransactionCustomConnectionIT {
         Transaction t = new CayenneTransaction(NoopSQLLogger.getInstance());
         BaseTransaction.bindThreadTransaction(t);
         try {
-            ObjectSelect.query(Artist.class).select(context);
+            ObjectSelect.of(Artist.class).select(context);
             Connection connection = t.getConnections().values().stream().findFirst().get();
 
             try {

@@ -69,8 +69,8 @@ public class CayenneJCacheModuleIT {
         // make sure that we have JCacheQueryCache
         assertEquals(JCacheQueryCache.class, ((NestedQueryCache)runtime.getDataDomain().getQueryCache()).getDelegate().getClass());
 
-        ObjectSelect<Artist> g1 = ObjectSelect.query(Artist.class).localCache("g1");
-        ObjectSelect<Artist> g2 = ObjectSelect.query(Artist.class).localCache("g2");
+        ObjectSelect<Artist> g1 = ObjectSelect.of(Artist.class).localCache("g1");
+        ObjectSelect<Artist> g2 = ObjectSelect.of(Artist.class).localCache("g2");
 
         tArtist.insert(1, "artist1");
         tArtist.insert(2, "artist2");

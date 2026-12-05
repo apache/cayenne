@@ -61,18 +61,18 @@ public class Cay2412IT {
     @Disabled("selectFirst() call corrupts object state in context, and because of cache it's also returned for unrelated query")
     @Test
     public void joinPrefetch() {
-        Artist artist0 = ObjectSelect.query(Artist.class)
+        Artist artist0 = ObjectSelect.of(Artist.class)
                 .prefetch(Artist.PAINTINGS.joint())
                 .localCache("test")
                 .selectOne(context);
         assertEquals(3, artist0.getPaintings().size());
 
-        Artist artist1 = ObjectSelect.query(Artist.class)
+        Artist artist1 = ObjectSelect.of(Artist.class)
                 .prefetch(Artist.PAINTINGS.joint())
                 .selectFirst(context);
         assertEquals(1, artist1.getPaintings().size()); // <-- wrong assertion, but expected
 
-        Artist artist2 = ObjectSelect.query(Artist.class)
+        Artist artist2 = ObjectSelect.of(Artist.class)
                 .prefetch(Artist.PAINTINGS.joint())
                 .localCache("test")
                 .selectOne(context);
@@ -81,18 +81,18 @@ public class Cay2412IT {
 
     @Test
     public void disjointByIdPrefetch() {
-        Artist artist0 = ObjectSelect.query(Artist.class)
+        Artist artist0 = ObjectSelect.of(Artist.class)
                 .prefetch(Artist.PAINTINGS.disjointById())
                 .localCache("test")
                 .selectOne(context);
         assertEquals(3, artist0.getPaintings().size());
 
-        Artist artist1 = ObjectSelect.query(Artist.class)
+        Artist artist1 = ObjectSelect.of(Artist.class)
                 .prefetch(Artist.PAINTINGS.disjointById())
                 .selectFirst(context);
         assertEquals(3, artist1.getPaintings().size());
 
-        Artist artist2 = ObjectSelect.query(Artist.class)
+        Artist artist2 = ObjectSelect.of(Artist.class)
                 .prefetch(Artist.PAINTINGS.disjointById())
                 .localCache("test")
                 .selectOne(context);

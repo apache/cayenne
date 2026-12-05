@@ -21,6 +21,7 @@ package org.apache.cayenne.project.upgrade;
 import org.apache.cayenne.ConfigurationException;
 import org.apache.cayenne.exp.Expression;
 import org.apache.cayenne.exp.ExpressionFactory;
+import org.apache.cayenne.Persistent;
 import org.apache.cayenne.query.ObjectSelect;
 import org.apache.cayenne.query.Ordering;
 import org.apache.cayenne.query.PrefetchTreeNode;
@@ -513,7 +514,7 @@ public final class UpgradeHandler_V14 implements UpgradeHandler {
     }
 
     private ObjectSelect<?> select(String name, String rootEntity, Element query) {
-        ObjectSelect<?> select = ObjectSelect.query(Object.class).entityName(rootEntity);
+        ObjectSelect<?> select = ObjectSelect.of(Persistent.class).entityName(rootEntity);
 
         for (Element child : childElements(query)) {
             String text = child.getTextContent().trim();

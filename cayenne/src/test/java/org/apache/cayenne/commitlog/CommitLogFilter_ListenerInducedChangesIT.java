@@ -106,7 +106,7 @@ public class CommitLogFilter_ListenerInducedChangesIT extends AuditableRuntimeCa
 		runtime.getDataDomain().getLifecycleEventsManager()
 				.preUpdate().addListener(listener::preUpdate, Auditable1.class);
 
-		final Auditable1 a1 = ObjectSelect.query(Auditable1.class)
+		final Auditable1 a1 = ObjectSelect.of(Auditable1.class)
 				.where(Auditable1.SELF.eqId(1)).prefetch(Auditable1.CHILDREN1.joint())
 				.selectFirst(context);
 		a1.setCharProperty1("zz");
@@ -147,7 +147,7 @@ public class CommitLogFilter_ListenerInducedChangesIT extends AuditableRuntimeCa
 		runtime.getDataDomain().getLifecycleEventsManager()
 				.preUpdate().addListener(listener::preUpdate, Auditable1.class);
 
-		final Auditable1 a1 = ObjectSelect.query(Auditable1.class)
+		final Auditable1 a1 = ObjectSelect.of(Auditable1.class)
 				.where(Auditable1.SELF.eqId(1)).prefetch(Auditable1.CHILDREN1.joint())
 				.selectFirst(context);
 		a1.setCharProperty1("zz");

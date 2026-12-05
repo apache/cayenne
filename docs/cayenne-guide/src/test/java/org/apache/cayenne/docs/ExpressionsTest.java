@@ -37,7 +37,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class ExpressionsTest extends BaseTest {
 
     private Artist dali() {
-        return ObjectSelect.query(Artist.class).where(Artist.NAME.eq("Dali")).selectOne(context);
+        return ObjectSelect.of(Artist.class).where(Artist.NAME.eq("Dali")).selectOne(context);
     }
 
     @Test
@@ -86,7 +86,7 @@ public class ExpressionsTest extends BaseTest {
         // each alias results in a separate join, so this matches the artists that have both paintings
         Expression e = ExpressionFactory.exp(
                 "paintings#p1.title = 'P1' and paintings#p2.title = 'P2'");
-        assertEquals(1, ObjectSelect.query(Artist.class).where(e).select(context).size());
+        assertEquals(1, ObjectSelect.of(Artist.class).where(e).select(context).size());
     }
 
     @Test
@@ -98,7 +98,7 @@ public class ExpressionsTest extends BaseTest {
         Expression e = ExpressionFactory.matchAllExp("|paintings.title", "P1", "P2");
         // end::matchAllExp[]
 
-        assertEquals(1, ObjectSelect.query(Artist.class).where(e).select(context).size());
+        assertEquals(1, ObjectSelect.of(Artist.class).where(e).select(context).size());
     }
 
     @Test
@@ -145,7 +145,7 @@ public class ExpressionsTest extends BaseTest {
         Expression qualifier = ExpressionFactory.exp("artist = $artist", dali);
         // end::objectParam[]
 
-        assertEquals(2, ObjectSelect.query(Painting.class).where(qualifier).select(context).size());
+        assertEquals(2, ObjectSelect.of(Painting.class).where(qualifier).select(context).size());
     }
 
     @Test
@@ -228,7 +228,7 @@ public class ExpressionsTest extends BaseTest {
 
         // tag::filterObjects[]
         Expression e = Artist.NAME.in("Dali", "Monet");
-        List<Artist> unfiltered = ObjectSelect.query(Artist.class).select(context);
+        List<Artist> unfiltered = ObjectSelect.of(Artist.class).select(context);
         List<Artist> filtered = e.filterObjects(unfiltered);
         // end::filterObjects[]
 

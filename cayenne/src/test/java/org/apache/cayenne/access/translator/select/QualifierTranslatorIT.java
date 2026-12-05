@@ -61,10 +61,10 @@ public class QualifierTranslatorIT {
 
     @Test
     public void compoundPK() {
-        CompoundPkTestEntity testEntity = ObjectSelect.query(CompoundPkTestEntity.class).selectFirst(env.context());
+        CompoundPkTestEntity testEntity = ObjectSelect.of(CompoundPkTestEntity.class).selectFirst(env.context());
         assertNotNull(testEntity);
 
-        ObjectSelect<CompoundFkTestEntity> query = ObjectSelect.query(CompoundFkTestEntity.class)
+        ObjectSelect<CompoundFkTestEntity> query = ObjectSelect.of(CompoundFkTestEntity.class)
                 .where(CompoundFkTestEntity.COMPOUND_PK.eq(testEntity))
                 .and(CompoundFkTestEntity.NAME.like("test%"))
                 .and(CompoundFkTestEntity.NAME.contains("a"));
@@ -84,13 +84,13 @@ public class QualifierTranslatorIT {
 
     @Test
     public void multipleCompoundPK() {
-        List<CompoundPkTestEntity> testEntity = ObjectSelect.query(CompoundPkTestEntity.class)
+        List<CompoundPkTestEntity> testEntity = ObjectSelect.of(CompoundPkTestEntity.class)
                 .limit(2)
                 .select(env.context());
         assertNotNull(testEntity);
         assertEquals(2, testEntity.size());
 
-        ObjectSelect<CompoundFkTestEntity> query = ObjectSelect.query(CompoundFkTestEntity.class)
+        ObjectSelect<CompoundFkTestEntity> query = ObjectSelect.of(CompoundFkTestEntity.class)
                 .where(CompoundFkTestEntity.COMPOUND_PK.eq(testEntity.get(0)))
                 .or(CompoundFkTestEntity.COMPOUND_PK.eq(testEntity.get(1)));
 
@@ -109,7 +109,7 @@ public class QualifierTranslatorIT {
 
     @Test
     public void cAY_2879() {
-        ObjectSelect<CompoundFkTestEntity> query = ObjectSelect.query(CompoundFkTestEntity.class)
+        ObjectSelect<CompoundFkTestEntity> query = ObjectSelect.of(CompoundFkTestEntity.class)
                 .where(ExpressionFactory.exp("name = -1"));
 
         SelectTranslatorContext context
@@ -134,7 +134,7 @@ public class QualifierTranslatorIT {
     public void compoundPKSelfWithObjectId() {
         ObjectId id = ObjectId.of("CompoundPkTestEntity", Map.of("KEY1", "PK1", "KEY2", "PK2"));
 
-        ObjectSelect<CompoundPkTestEntity> query = ObjectSelect.query(CompoundPkTestEntity.class)
+        ObjectSelect<CompoundPkTestEntity> query = ObjectSelect.of(CompoundPkTestEntity.class)
                 .where(CompoundPkTestEntity.SELF.eqId(id));
 
         assertEquals(" cpt.KEY1 = 'PK1' AND cpt.KEY2 = 'PK2'", translate(query));
@@ -142,11 +142,11 @@ public class QualifierTranslatorIT {
 
     @Test
     public void compoundPKSelfWithPersistent() {
-        CompoundPkTestEntity testEntity = ObjectSelect.query(CompoundPkTestEntity.class)
+        CompoundPkTestEntity testEntity = ObjectSelect.of(CompoundPkTestEntity.class)
                 .where(CompoundPkTestEntity.NAME.eq("BBB")).selectOne(env.context());
         assertNotNull(testEntity);
 
-        ObjectSelect<CompoundPkTestEntity> query = ObjectSelect.query(CompoundPkTestEntity.class)
+        ObjectSelect<CompoundPkTestEntity> query = ObjectSelect.of(CompoundPkTestEntity.class)
                 .where(CompoundPkTestEntity.SELF.eqId(testEntity));
 
         assertEquals(" cpt.KEY1 = 'PK1' AND cpt.KEY2 = 'PK2'", translate(query));
@@ -156,7 +156,7 @@ public class QualifierTranslatorIT {
     public void compoundPKSelfSelectsTheRightRow() {
         ObjectId id = ObjectId.of("CompoundPkTestEntity", Map.of("KEY1", "PK3", "KEY2", "PK4"));
 
-        CompoundPkTestEntity viaSelf = ObjectSelect.query(CompoundPkTestEntity.class)
+        CompoundPkTestEntity viaSelf = ObjectSelect.of(CompoundPkTestEntity.class)
                 .where(CompoundPkTestEntity.SELF.eqId(id)).selectOne(env.context());
         assertNotNull(viaSelf);
         assertEquals("CCC", viaSelf.getName());
@@ -168,7 +168,7 @@ public class QualifierTranslatorIT {
      */
     @Test
     public void compoundPKSelfWithScalarFails() {
-        ObjectSelect<CompoundPkTestEntity> query = ObjectSelect.query(CompoundPkTestEntity.class)
+        ObjectSelect<CompoundPkTestEntity> query = ObjectSelect.of(CompoundPkTestEntity.class)
                 .where(CompoundPkTestEntity.SELF.eqId("PK1"));
 
         CayenneRuntimeException e = assertThrows(CayenneRuntimeException.class, () -> translate(query));

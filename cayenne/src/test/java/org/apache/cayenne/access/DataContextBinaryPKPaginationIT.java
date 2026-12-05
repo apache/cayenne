@@ -73,7 +73,7 @@ public class DataContextBinaryPKPaginationIT {
             return;
         }
 
-        List<BinaryPKTest1> masters = ObjectSelect.query(BinaryPKTest1.class)
+        List<BinaryPKTest1> masters = ObjectSelect.of(BinaryPKTest1.class)
                 .orderBy(BinaryPKTest1.NAME.asc())
                 .pageSize(2)
                 .select(env.context());
@@ -91,13 +91,13 @@ public class DataContextBinaryPKPaginationIT {
         }
 
         DataContext context = env.context();
-        List<BinaryPKTest1> masters = ObjectSelect.query(BinaryPKTest1.class)
+        List<BinaryPKTest1> masters = ObjectSelect.of(BinaryPKTest1.class)
                 .orderBy(BinaryPKTest1.NAME.asc())
                 .pageSize(2)
                 .select(context);
 
         // not resolved in the list yet
-        BinaryPKTest1 m4 = ObjectSelect.query(BinaryPKTest1.class)
+        BinaryPKTest1 m4 = ObjectSelect.of(BinaryPKTest1.class)
                 .where(BinaryPKTest1.NAME.eq("m4"))
                 .selectOne(context);
 
@@ -111,7 +111,7 @@ public class DataContextBinaryPKPaginationIT {
             return;
         }
 
-        List<DataRow> rows = ObjectSelect.dataRowQuery(BinaryPKTest1.class)
+        List<DataRow> rows = ObjectSelect.of(BinaryPKTest1.class).fetchDataRows()
                 .orderBy(BinaryPKTest1.NAME.asc())
                 .pageSize(2)
                 .select(env.context());
@@ -128,7 +128,7 @@ public class DataContextBinaryPKPaginationIT {
             return;
         }
 
-        List<BinaryPKCompound> objects = ObjectSelect.query(BinaryPKCompound.class)
+        List<BinaryPKCompound> objects = ObjectSelect.of(BinaryPKCompound.class)
                 .orderBy(BinaryPKCompound.NAME.asc())
                 .pageSize(2)
                 .select(env.context());
@@ -145,7 +145,7 @@ public class DataContextBinaryPKPaginationIT {
             return;
         }
 
-        List<Object[]> rows = ObjectSelect.columnQuery(BinaryPKTest1.class, BinaryPKTest1.SELF, BinaryPKTest1.NAME)
+        List<Object[]> rows = ObjectSelect.of(BinaryPKTest1.class).columns(BinaryPKTest1.SELF, BinaryPKTest1.NAME)
                 .orderBy(BinaryPKTest1.NAME.asc())
                 .pageSize(2)
                 .select(env.context());

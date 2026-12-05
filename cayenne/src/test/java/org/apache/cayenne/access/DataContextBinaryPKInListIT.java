@@ -161,7 +161,7 @@ public class DataContextBinaryPKInListIT {
         }
 
         List<BinaryPKTest1> masters = selectMasters(null);
-        List<BinaryPKTest2> details = ObjectSelect.query(BinaryPKTest2.class)
+        List<BinaryPKTest2> details = ObjectSelect.of(BinaryPKTest2.class)
                 .where(BinaryPKTest2.BINARY_PKMASTER.in(masters.get(1), masters.get(2)))
                 .orderBy(BinaryPKTest2.DETAIL_NAME.asc())
                 .select(env.context());
@@ -215,7 +215,7 @@ public class DataContextBinaryPKInListIT {
         }
 
         ObjectId id = ObjectId.of("BinaryPKCompound", Map.of("BIN_ID", KEY1, "NUM", 2));
-        List<BinaryPKCompound> result = ObjectSelect.query(BinaryPKCompound.class)
+        List<BinaryPKCompound> result = ObjectSelect.of(BinaryPKCompound.class)
                 .where(BinaryPKCompound.SELF.eqId(id))
                 .select(env.context());
 
@@ -229,10 +229,10 @@ public class DataContextBinaryPKInListIT {
             return;
         }
 
-        BinaryPKCompound master = ObjectSelect.query(BinaryPKCompound.class)
+        BinaryPKCompound master = ObjectSelect.of(BinaryPKCompound.class)
                 .where(BinaryPKCompound.NAME.eq("c1"))
                 .selectOne(env.context());
-        List<BinaryPKCompoundDetail> details = ObjectSelect.query(BinaryPKCompoundDetail.class)
+        List<BinaryPKCompoundDetail> details = ObjectSelect.of(BinaryPKCompoundDetail.class)
                 .where(BinaryPKCompoundDetail.MASTER.eq(master))
                 .orderBy(BinaryPKCompoundDetail.NAME.asc())
                 .select(env.context());
@@ -246,7 +246,7 @@ public class DataContextBinaryPKInListIT {
             return;
         }
 
-        List<BinaryPKTest1> masters = ObjectSelect.query(BinaryPKTest1.class)
+        List<BinaryPKTest1> masters = ObjectSelect.of(BinaryPKTest1.class)
                 .prefetch(BinaryPKTest1.BINARY_PKDETAILS.disjointById())
                 .orderBy(BinaryPKTest1.NAME.asc())
                 .select(env.context());
@@ -266,7 +266,7 @@ public class DataContextBinaryPKInListIT {
         }
 
         DataContext context = env.context();
-        List<BinaryPKTest2> details = ObjectSelect.query(BinaryPKTest2.class)
+        List<BinaryPKTest2> details = ObjectSelect.of(BinaryPKTest2.class)
                 .prefetch(BinaryPKTest2.BINARY_PKMASTER.disjointById())
                 .select(context);
         assertEquals(3, details.size());
@@ -277,7 +277,7 @@ public class DataContextBinaryPKInListIT {
     }
 
     private static List<BinaryPKTest1> selectMasters(Expression qualifier) {
-        ObjectSelect<BinaryPKTest1> query = ObjectSelect.query(BinaryPKTest1.class).orderBy(BinaryPKTest1.NAME.asc());
+        ObjectSelect<BinaryPKTest1> query = ObjectSelect.of(BinaryPKTest1.class).orderBy(BinaryPKTest1.NAME.asc());
         if (qualifier != null) {
             query.where(qualifier);
         }

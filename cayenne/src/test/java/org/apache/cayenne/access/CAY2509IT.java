@@ -55,7 +55,7 @@ public class CAY2509IT {
         tArtist.insert(1, "A1", null);
         tPainting.insert(1, 1, "P1");
         ObjectContext context1 = env.runtime().newContext();
-        List<Artist> artists1 = ObjectSelect.query(Artist.class)
+        List<Artist> artists1 = ObjectSelect.of(Artist.class)
                 .select(context1);
         assertEquals("P1", artists1.get(0).getPaintings().get(0).getPaintingTitle());
 
@@ -65,7 +65,7 @@ public class CAY2509IT {
                 .execute();
 
         ObjectContext context2 = env.runtime().newContext();
-        List<Artist> artists2 = ObjectSelect.query(Artist.class)
+        List<Artist> artists2 = ObjectSelect.of(Artist.class)
                 .select(context2);
         assertEquals("P2", artists2.get(0).getPaintings().get(0).getPaintingTitle());
     }
@@ -74,7 +74,7 @@ public class CAY2509IT {
     public void changesInTwoContexts() throws SQLException {
         tArtist.insert(1, "A1", null);
         ObjectContext context1 = env.runtime().newContext();
-        Artist artist = ObjectSelect.query(Artist.class)
+        Artist artist = ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_NAME.eq("A1"))
                 .selectFirst(context1);
         assertEquals("A1", artist.getArtistName());
@@ -82,7 +82,7 @@ public class CAY2509IT {
         assertEquals("A2", artist.getArtistName());
 
         ObjectContext context2 = env.runtime().newContext();
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .select(context2);
         assertEquals(1, artists.size());
         assertEquals("A1", artists.get(0).getArtistName());
@@ -93,7 +93,7 @@ public class CAY2509IT {
         tArtist.insert(1, "A1", null);
         ObjectContext parentContext1 = env.runtime().newContext();
         ObjectContext context1 = env.runtime().newContext(parentContext1);
-        Artist artist = ObjectSelect.query(Artist.class)
+        Artist artist = ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_NAME.eq("A1"))
                 .selectFirst(context1);
         assertEquals("A1", artist.getArtistName());
@@ -101,7 +101,7 @@ public class CAY2509IT {
         context1.commitChangesToParent();
 
         ObjectContext parentContext2 = env.runtime().newContext();
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .select(parentContext2);
         assertEquals(1, artists.size());
         assertEquals("A1", artists.get(0).getArtistName());

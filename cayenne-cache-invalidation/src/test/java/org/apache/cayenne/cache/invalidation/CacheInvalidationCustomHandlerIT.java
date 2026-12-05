@@ -43,9 +43,9 @@ public class CacheInvalidationCustomHandlerIT extends CacheInvalidationCase {
         ObjectContext context = runtime.newContext();
 
         // no explicit cache group must still work - it lands inside default cache called 'cayenne.default.cache'
-        ObjectSelect<E1> g0 = ObjectSelect.query(E1.class).localCache();
-        ObjectSelect<E1> g1 = ObjectSelect.query(E1.class).localCache("g1");
-        ObjectSelect<E1> g2 = ObjectSelect.query(E1.class).localCache("g2");
+        ObjectSelect<E1> g0 = ObjectSelect.of(E1.class).localCache();
+        ObjectSelect<E1> g1 = ObjectSelect.of(E1.class).localCache("g1");
+        ObjectSelect<E1> g2 = ObjectSelect.of(E1.class).localCache("g2");
 
         assertEquals(0, g0.selectCount(context));
         assertEquals(0, g1.selectCount(context));

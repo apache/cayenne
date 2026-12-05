@@ -110,7 +110,7 @@ public class CDOQualifiedEntitiesIT {
 
             createReadToManyDataSet();
 
-            List<Qualified1> roots = ObjectSelect.query(Qualified1.class).select(env.context());
+            List<Qualified1> roots = ObjectSelect.of(Qualified1.class).select(env.context());
 
             assertEquals(1, roots.size());
 
@@ -132,7 +132,7 @@ public class CDOQualifiedEntitiesIT {
 
             createReadToManyDataSet();
 
-            List<Qualified1> roots = ObjectSelect.query(Qualified1.class)
+            List<Qualified1> roots = ObjectSelect.of(Qualified1.class)
                     .prefetch(Qualified1.QUALIFIED2S.joint())
                     .select(env.context());
 
@@ -156,7 +156,7 @@ public class CDOQualifiedEntitiesIT {
 
             createReadToManyDataSet();
 
-            List<Qualified1> roots = ObjectSelect.query(Qualified1.class)
+            List<Qualified1> roots = ObjectSelect.of(Qualified1.class)
                     .prefetch(Qualified1.QUALIFIED2S.disjoint())
                     .select(env.context());
 
@@ -180,7 +180,7 @@ public class CDOQualifiedEntitiesIT {
 
             createReadToManyDataSet();
 
-            List<Qualified1> roots = ObjectSelect.query(Qualified1.class)
+            List<Qualified1> roots = ObjectSelect.of(Qualified1.class)
                     .prefetch(Qualified1.QUALIFIED2S.disjointById())
                     .select(env.context());
 
@@ -204,7 +204,7 @@ public class CDOQualifiedEntitiesIT {
 
             createReadToOneDataSet();
 
-            List<Qualified2> roots = ObjectSelect.query(Qualified2.class).select(env.context());
+            List<Qualified2> roots = ObjectSelect.of(Qualified2.class).select(env.context());
             assertEquals(1, roots.size());
 
             Qualified2 root = roots.get(0);
@@ -219,7 +219,7 @@ public class CDOQualifiedEntitiesIT {
     public void joinWithQualifier() throws Exception {
         createJoinDataSet();
 
-        List<Qualified4> result = ObjectSelect.query(Qualified4.class)
+        List<Qualified4> result = ObjectSelect.of(Qualified4.class)
                 .where(Qualified4.QUALIFIED3.dot(Qualified3.NAME).like("O%"))
                 .select(env.context());
 
@@ -231,7 +231,7 @@ public class CDOQualifiedEntitiesIT {
     public void joinWithQualifierAndAliases() throws Exception {
         createJoinDataSet();
 
-        List<Qualified4> result = ObjectSelect.query(Qualified4.class)
+        List<Qualified4> result = ObjectSelect.of(Qualified4.class)
                 .where(Qualified4.QUALIFIED3.alias("a1").dot(Qualified3.NAME).like("O%"))
                 .or(Qualified4.QUALIFIED3.alias("a2").dot(Qualified3.NAME).like("1%"))
                 .orderBy(Qualified4.NAME.asc())
@@ -255,7 +255,7 @@ public class CDOQualifiedEntitiesIT {
             entity2.setQualifier(ExpressionFactory.matchDbExp("DELETED", null));
             env.recompile();
 
-            List<Qualified4> result = ObjectSelect.query(Qualified4.class)
+            List<Qualified4> result = ObjectSelect.of(Qualified4.class)
                     .where(Qualified4.QUALIFIED3.dot(Qualified3.NAME).like("O%"))
                     .select(env.context());
 

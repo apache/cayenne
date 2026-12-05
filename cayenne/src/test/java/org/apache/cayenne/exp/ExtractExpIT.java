@@ -80,7 +80,7 @@ public class ExtractExpIT {
         Expression exp = ExpressionFactory.exp("year(dateColumn) = 2015");
 
         try {
-            long res = ObjectSelect.query(DateTestEntity.class).where(exp).selectCount(env.context());
+            long res = ObjectSelect.of(DateTestEntity.class).where(exp).selectCount(env.context());
             assertEquals(1, res);
         } catch (CayenneRuntimeException e) {
             if(testDbAdapter.supportsExtractPart(ExtractExp.DateTimePart.YEAR)) {
@@ -94,7 +94,7 @@ public class ExtractExpIT {
         Expression exp = ExpressionFactory.exp("month(dateColumn) = 3");
 
         try {
-            long res = ObjectSelect.query(DateTestEntity.class).where(exp).selectCount(env.context());
+            long res = ObjectSelect.of(DateTestEntity.class).where(exp).selectCount(env.context());
             assertEquals(1, res);
         } catch (CayenneRuntimeException e) {
             if(testDbAdapter.supportsExtractPart(ExtractExp.DateTimePart.MONTH)) {
@@ -108,7 +108,7 @@ public class ExtractExpIT {
         // 13 or 14 depends of first day in week in current db
         Expression exp = ExpressionFactory.exp("week(dateColumn) in (13, 14)");
         try {
-            long res = ObjectSelect.query(DateTestEntity.class).where(exp).selectCount(env.context());
+            long res = ObjectSelect.of(DateTestEntity.class).where(exp).selectCount(env.context());
             assertEquals(1, res);
         } catch (CayenneRuntimeException e) {
             if(testDbAdapter.supportsExtractPart(ExtractExp.DateTimePart.WEEK)) {
@@ -122,7 +122,7 @@ public class ExtractExpIT {
         // day can start from 0
         Expression exp = ExpressionFactory.exp("dayOfYear(dateColumn) in (59, 58)");
         try {
-            long res = ObjectSelect.query(DateTestEntity.class).where(exp).selectCount(env.context());
+            long res = ObjectSelect.of(DateTestEntity.class).where(exp).selectCount(env.context());
             assertEquals(1, res);
         } catch (CayenneRuntimeException e) {
             if(testDbAdapter.supportsExtractPart(ExtractExp.DateTimePart.DAY_OF_YEAR)) {
@@ -134,7 +134,7 @@ public class ExtractExpIT {
     @Test
     public void dayOfYearSelect() {
         try {
-            List<Integer> res = ObjectSelect.query(DateTestEntity.class)
+            List<Integer> res = ObjectSelect.of(DateTestEntity.class)
                     .column(DateTestEntity.DATE_COLUMN.dayOfYear()).select(env.context());
             assertEquals(2, res.size());
             assertTrue(res.contains(59));
@@ -150,7 +150,7 @@ public class ExtractExpIT {
     public void day() {
         Expression exp = ExpressionFactory.exp("day(dateColumn) = 28");
         try {
-            long res = ObjectSelect.query(DateTestEntity.class).where(exp).selectCount(env.context());
+            long res = ObjectSelect.of(DateTestEntity.class).where(exp).selectCount(env.context());
             assertEquals(1, res);
         } catch (CayenneRuntimeException e) {
             if(testDbAdapter.supportsExtractPart(ExtractExp.DateTimePart.DAY)) {
@@ -163,7 +163,7 @@ public class ExtractExpIT {
     public void dayOfMonth() {
         Expression exp = ExpressionFactory.exp("dayOfMonth(dateColumn) = 28");
         try {
-            long res = ObjectSelect.query(DateTestEntity.class).where(exp).selectCount(env.context());
+            long res = ObjectSelect.of(DateTestEntity.class).where(exp).selectCount(env.context());
             assertEquals(1, res);
         } catch (CayenneRuntimeException e) {
             if(testDbAdapter.supportsExtractPart(ExtractExp.DateTimePart.DAY_OF_MONTH)) {
@@ -176,7 +176,7 @@ public class ExtractExpIT {
     public void dayOfWeek() {
         Expression exp = ExpressionFactory.exp("dayOfWeek(dateColumn) in (2, 3)");
         try {
-            long res = ObjectSelect.query(DateTestEntity.class).where(exp).selectCount(env.context());
+            long res = ObjectSelect.of(DateTestEntity.class).where(exp).selectCount(env.context());
             assertEquals(1, res);
         } catch (CayenneRuntimeException e) {
             if(testDbAdapter.supportsExtractPart(ExtractExp.DateTimePart.DAY_OF_WEEK)) {
@@ -189,7 +189,7 @@ public class ExtractExpIT {
     public void hour() {
         Expression exp = ExpressionFactory.exp("hour(timestampColumn) = 23");
         try {
-            long res = ObjectSelect.query(DateTestEntity.class).where(exp).selectCount(env.context());
+            long res = ObjectSelect.of(DateTestEntity.class).where(exp).selectCount(env.context());
             assertEquals(1, res);
         } catch (CayenneRuntimeException e) {
             if(testDbAdapter.supportsExtractPart(ExtractExp.DateTimePart.HOUR)) {
@@ -202,7 +202,7 @@ public class ExtractExpIT {
     public void minute() {
         Expression exp = ExpressionFactory.exp("minute(timestampColumn) = 59");
         try {
-            long res = ObjectSelect.query(DateTestEntity.class).where(exp).selectCount(env.context());
+            long res = ObjectSelect.of(DateTestEntity.class).where(exp).selectCount(env.context());
             assertEquals(1, res);
         } catch (CayenneRuntimeException e) {
             if(testDbAdapter.supportsExtractPart(ExtractExp.DateTimePart.MINUTE)) {
@@ -215,7 +215,7 @@ public class ExtractExpIT {
     public void second() {
         Expression exp = ExpressionFactory.exp("second(timestampColumn) = 39");
         try {
-            long res = ObjectSelect.query(DateTestEntity.class).where(exp).selectCount(env.context());
+            long res = ObjectSelect.of(DateTestEntity.class).where(exp).selectCount(env.context());
             assertEquals(1, res);
         } catch (CayenneRuntimeException e) {
             if(testDbAdapter.supportsExtractPart(ExtractExp.DateTimePart.SECOND)) {

@@ -18,6 +18,7 @@
  ****************************************************************/
 package org.apache.cayenne.ql;
 
+import org.apache.cayenne.exp.DbPathExp;
 import org.apache.cayenne.exp.Expression;
 import org.apache.cayenne.exp.property.Property;
 import org.apache.cayenne.query.ObjectSelect;
@@ -59,7 +60,7 @@ public final class ParsedObjectSelect extends ObjectSelect<Object> {
     ParsedObjectSelect(String entityName, boolean dbRoot) {
         if (dbRoot) {
             fetchDataRows();
-            dbEntityName(entityName);
+            entityName(DbPathExp.DB_PREFIX + entityName);
         } else {
             entityName(entityName);
         }

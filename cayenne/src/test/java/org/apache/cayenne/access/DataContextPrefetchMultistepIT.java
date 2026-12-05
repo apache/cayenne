@@ -124,7 +124,7 @@ public class DataContextPrefetchMultistepIT  {
         assertNull(context.getObjectStore().getObject(oid1));
         assertNull(context.getObjectStore().getObject(oid2));
 
-        List<Gallery> galleries = ObjectSelect.query(Gallery.class)
+        List<Gallery> galleries = ObjectSelect.of(Gallery.class)
                 .where(Gallery.GALLERY_NAME.eq("gallery2"))
                 .prefetch(Gallery.EXHIBITS.dot(Exhibit.ARTIST_EXHIBITS).disjoint())
                 .select(context);
@@ -150,7 +150,7 @@ public class DataContextPrefetchMultistepIT  {
     public void toManyToManyFirstStepResolved() throws Exception {
         createTwoArtistsWithExhibitsDataSet();
 
-        List<Gallery> galleries = ObjectSelect.query(Gallery.class)
+        List<Gallery> galleries = ObjectSelect.of(Gallery.class)
                 .where(Gallery.GALLERY_NAME.eq("gallery2"))
                 .prefetch(Gallery.EXHIBITS.disjoint())
                 .prefetch(Gallery.EXHIBITS.dot(Exhibit.ARTIST_EXHIBITS).disjoint())
@@ -182,7 +182,7 @@ public class DataContextPrefetchMultistepIT  {
     public void mixedPrefetch1() throws Exception {
         createTwoArtistsWithExhibitsDataSet();
 
-        List<Gallery> galleries = ObjectSelect.query(Gallery.class)
+        List<Gallery> galleries = ObjectSelect.of(Gallery.class)
                 .where(Gallery.GALLERY_NAME.eq("gallery2"))
                 .prefetch(Gallery.EXHIBITS.joint())
                 .prefetch(Gallery.EXHIBITS.dot(Exhibit.ARTIST_EXHIBITS).disjoint())
@@ -214,7 +214,7 @@ public class DataContextPrefetchMultistepIT  {
     public void mixedPrefetch2() throws Exception {
         createTwoArtistsWithExhibitsDataSet();
 
-        ObjectSelect<Gallery> gallerySelect = ObjectSelect.query(Gallery.class)
+        ObjectSelect<Gallery> gallerySelect = ObjectSelect.of(Gallery.class)
                 .where(Gallery.GALLERY_NAME.eq("gallery2"))
                 .prefetch(Gallery.EXHIBITS.disjoint())
                 .prefetch(Gallery.EXHIBITS.dot(Exhibit.ARTIST_EXHIBITS).joint());
@@ -246,7 +246,7 @@ public class DataContextPrefetchMultistepIT  {
     public void toManyToOne_EmptyToMany() throws Exception {
         createGalleriesAndArtists();
 
-        List<Gallery> galleries = ObjectSelect.query(Gallery.class)
+        List<Gallery> galleries = ObjectSelect.of(Gallery.class)
                 .where(Gallery.GALLERY_NAME.eq("gallery2"))
                 .prefetch(Gallery.PAINTINGS.disjoint())
                 .prefetch(Gallery.PAINTINGS.dot(Painting.ARTIST).disjoint())
@@ -266,7 +266,7 @@ public class DataContextPrefetchMultistepIT  {
     public void toManyToOne_EmptyToMany_NoRootQualifier() throws Exception {
         createGalleriesAndArtists();
 
-        List<Gallery> galleries = ObjectSelect.query(Gallery.class)
+        List<Gallery> galleries = ObjectSelect.of(Gallery.class)
                 .prefetch(Gallery.PAINTINGS.disjoint())
                 .prefetch(Gallery.PAINTINGS.dot(Painting.ARTIST).disjoint())
                 .select(context);
@@ -305,7 +305,7 @@ public class DataContextPrefetchMultistepIT  {
         assertNotNull(gallery.getPaintings().get(0).getArtist());
 
         // Prefetch the artist through the two relationships
-        ObjectSelect.query(Gallery.class)
+        ObjectSelect.of(Gallery.class)
                 .prefetch(Gallery.PAINTINGS.joint())
                 .prefetch(Gallery.PAINTINGS.dot(Painting.ARTIST).joint())
                 .select(context);
@@ -322,7 +322,7 @@ public class DataContextPrefetchMultistepIT  {
         ObjectContext objectContext = runtime.newContext();
 
         // Prefetch the artist through the two relationships
-        Gallery gallery2 = ObjectSelect.query(Gallery.class)
+        Gallery gallery2 = ObjectSelect.of(Gallery.class)
                 .prefetch(Gallery.PAINTINGS.joint())
                 .prefetch(Gallery.PAINTINGS.dot(Painting.ARTIST).disjoint())
                 .selectOne(objectContext);
@@ -338,7 +338,7 @@ public class DataContextPrefetchMultistepIT  {
         assertNotNull(gallery.getPaintings().get(0).getArtist());
 
         // Prefetch the artist through the two relationships
-        ObjectSelect.query(Gallery.class)
+        ObjectSelect.of(Gallery.class)
                 .prefetch(Gallery.PAINTINGS.joint())
                 .prefetch(Gallery.PAINTINGS.dot(Painting.ARTIST).disjointById())
                 .select(context);
@@ -353,7 +353,7 @@ public class DataContextPrefetchMultistepIT  {
         assertNotNull(gallery.getPaintings().get(0).getArtist());
 
         // Prefetch the artist through the two relationships
-        ObjectSelect.query(Gallery.class)
+        ObjectSelect.of(Gallery.class)
                 .prefetch(Gallery.PAINTINGS.disjoint())
                 .prefetch(Gallery.PAINTINGS.dot(Painting.ARTIST).joint())
                 .select(context);
@@ -368,7 +368,7 @@ public class DataContextPrefetchMultistepIT  {
         assertNotNull(gallery.getPaintings().get(0).getArtist());
 
         // Prefetch the artist through the two relationships
-        ObjectSelect.query(Gallery.class)
+        ObjectSelect.of(Gallery.class)
                 .prefetch(Gallery.PAINTINGS.disjoint())
                 .prefetch(Gallery.PAINTINGS.dot(Painting.ARTIST).disjoint())
                 .select(context);
@@ -383,7 +383,7 @@ public class DataContextPrefetchMultistepIT  {
         assertNotNull(gallery.getPaintings().get(0).getArtist());
 
         // Prefetch the artist through the two relationships
-        ObjectSelect.query(Gallery.class)
+        ObjectSelect.of(Gallery.class)
                 .prefetch(Gallery.PAINTINGS.disjoint())
                 .prefetch(Gallery.PAINTINGS.dot(Painting.ARTIST).disjointById())
                 .select(context);
@@ -398,7 +398,7 @@ public class DataContextPrefetchMultistepIT  {
         assertNotNull(gallery.getPaintings().get(0).getArtist());
 
         // Prefetch the artist through the two relationships
-        ObjectSelect.query(Gallery.class)
+        ObjectSelect.of(Gallery.class)
                 .prefetch(Gallery.PAINTINGS.disjointById())
                 .prefetch(Gallery.PAINTINGS.dot(Painting.ARTIST).joint())
                 .select(context);
@@ -413,7 +413,7 @@ public class DataContextPrefetchMultistepIT  {
         assertNotNull(gallery.getPaintings().get(0).getArtist());
 
         // Prefetch the artist through the two relationships
-        ObjectSelect.query(Gallery.class)
+        ObjectSelect.of(Gallery.class)
                 .prefetch(Gallery.PAINTINGS.disjointById())
                 .prefetch(Gallery.PAINTINGS.dot(Painting.ARTIST).disjoint())
                 .select(context);
@@ -428,7 +428,7 @@ public class DataContextPrefetchMultistepIT  {
         assertNotNull(gallery.getPaintings().get(0).getArtist());
 
         // Prefetch the artist through the two relationships
-        ObjectSelect.query(Gallery.class)
+        ObjectSelect.of(Gallery.class)
                 .prefetch(Gallery.PAINTINGS.disjointById())
                 .prefetch(Gallery.PAINTINGS.dot(Painting.ARTIST).disjointById())
                 .select(context);

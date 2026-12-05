@@ -40,7 +40,7 @@ public class NestedDataContextLocalCacheIT {
     @Test
     public void localCacheStaysLocal() {
 
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class)
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class)
                 .cacheStrategy(QueryCacheStrategy.LOCAL_CACHE);
 
         ObjectContext child1 = env.runtime().newContext(env.context());

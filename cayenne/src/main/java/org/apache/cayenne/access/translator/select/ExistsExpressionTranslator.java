@@ -147,8 +147,8 @@ class ExistsExpressionTranslator {
                 exp = exp.andExp(joinMatchExp);
             }
         }
-        ObjectSelect<Persistent> select = ObjectSelect.query(Persistent.class)
-                .dbEntityName(relationship.target().name())
+        ObjectSelect<Persistent> select = ObjectSelect.of(Persistent.class)
+                .entityName(DbPathExp.DB_PREFIX + relationship.target().name())
                 .where(exp);
         return (not
                 ? ExpressionFactory.notExists(select)

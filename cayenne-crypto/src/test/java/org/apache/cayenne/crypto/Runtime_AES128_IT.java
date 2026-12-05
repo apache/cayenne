@@ -129,7 +129,7 @@ public class Runtime_AES128_IT extends Runtime_AES128_Base {
 
         context.commitChanges();
 
-        ObjectSelect<Table2> select = ObjectSelect.query(Table2.class)
+        ObjectSelect<Table2> select = ObjectSelect.of(Table2.class)
                 .orderBy(Table2.PLAIN_BYTES.asc());
 
         List<Table2> result = runtime.newContext().select(select);
@@ -152,7 +152,7 @@ public class Runtime_AES128_IT extends Runtime_AES128_Base {
 
         context.commitChanges();
 
-        List<Table1> result = ObjectSelect.query(Table1.class).select(runtime.newContext());
+        List<Table1> result = ObjectSelect.of(Table1.class).select(runtime.newContext());
 
         assertEquals(1, result.size());
         assertEquals(59, result.get(0).getPlainInt());
@@ -170,7 +170,8 @@ public class Runtime_AES128_IT extends Runtime_AES128_Base {
         context.commitChanges();
 
         List<Table1> result = ObjectSelect
-                .columnQuery(Table1.class, PropertyFactory.createSelf(Table1.class))
+                .of(Table1.class)
+                .column(PropertyFactory.createSelf(Table1.class))
                 .select(context);
 
         assertEquals(1, result.size());
@@ -190,8 +191,7 @@ public class Runtime_AES128_IT extends Runtime_AES128_Base {
         context.commitChanges();
 
         List<Object[]> result = ObjectSelect
-                .columnQuery(Table1.class,
-                        PropertyFactory.createSelf(Table1.class),
+                .of(Table1.class).columns(PropertyFactory.createSelf(Table1.class),
                         Table1.PLAIN_INT)
                 .select(context);
 
@@ -214,8 +214,7 @@ public class Runtime_AES128_IT extends Runtime_AES128_Base {
         context.commitChanges();
 
         List<Object[]> result = ObjectSelect
-                .columnQuery(Table1.class,
-                        PropertyFactory.createSelf(Table1.class),
+                .of(Table1.class).columns(PropertyFactory.createSelf(Table1.class),
                         Table1.CRYPTO_INT)
                 .select(context);
 
@@ -244,8 +243,7 @@ public class Runtime_AES128_IT extends Runtime_AES128_Base {
         context.commitChanges();
 
         List<Object[]> result = ObjectSelect
-                .columnQuery(Table1.class,
-                        Table1.CRYPTO_INT,
+                .of(Table1.class).columns(Table1.CRYPTO_INT,
                         PropertyFactory.createSelf(Table1.class),
                         Table1.CRYPTO_INT,
                         Table1.TABLE7S.dot(Table7.CRYPTO_INT),
@@ -279,8 +277,7 @@ public class Runtime_AES128_IT extends Runtime_AES128_Base {
         context.commitChanges();
 
         List<Object[]> result = ObjectSelect
-                .columnQuery(Table1.class,
-                        PropertyFactory.createSelf(Table1.class),
+                .of(Table1.class).columns(PropertyFactory.createSelf(Table1.class),
                         Table1.TABLE7S.flat())
                 .select(context);
         assertEquals(1, result.size());
@@ -307,7 +304,7 @@ public class Runtime_AES128_IT extends Runtime_AES128_Base {
 
         context.commitChanges();
 
-        List<Table1> table1s = ObjectSelect.query(Table1.class)
+        List<Table1> table1s = ObjectSelect.of(Table1.class)
                 .prefetch(Table1.TABLE7S.disjoint())
                 .select(context);
 
@@ -326,7 +323,8 @@ public class Runtime_AES128_IT extends Runtime_AES128_Base {
         context.commitChanges();
 
         List<String> result = ObjectSelect
-                .columnQuery(Table1.class, Table1.CRYPTO_STRING)
+                .of(Table1.class)
+                .column(Table1.CRYPTO_STRING)
                 .select(context);
 
         assertEquals(1, result.size());
@@ -343,7 +341,8 @@ public class Runtime_AES128_IT extends Runtime_AES128_Base {
         context.commitChanges();
 
         List<String> result = ObjectSelect
-                .columnQuery(Table1.class, Table1.CRYPTO_STRING)
+                .of(Table1.class)
+                .column(Table1.CRYPTO_STRING)
                 .select(context);
 
         assertEquals(1, result.size());
@@ -361,7 +360,8 @@ public class Runtime_AES128_IT extends Runtime_AES128_Base {
         context.commitChanges();
 
         List<Object[]> result = ObjectSelect
-                .columnQuery(Table1.class, Table1.CRYPTO_STRING, Table1.CRYPTO_INT, Table1.PLAIN_INT)
+                .of(Table1.class)
+                .columns(Table1.CRYPTO_STRING, Table1.CRYPTO_INT, Table1.PLAIN_INT)
                 .select(context);
 
         assertEquals(1, result.size());

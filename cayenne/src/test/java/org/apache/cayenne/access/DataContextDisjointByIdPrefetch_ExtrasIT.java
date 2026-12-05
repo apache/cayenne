@@ -103,7 +103,7 @@ public class DataContextDisjointByIdPrefetch_ExtrasIT {
     public void flattenedRelationship() throws Exception {
         createBagWithTwoBoxesAndPlentyOfBallsDataSet();
 
-        final List<Bag> result = ObjectSelect.query(Bag.class)
+        final List<Bag> result = ObjectSelect.of(Bag.class)
                 .prefetch(Bag.BALLS.disjointById())
                 .select(context);
 
@@ -129,7 +129,7 @@ public class DataContextDisjointByIdPrefetch_ExtrasIT {
     public void flattenedMultiColumnRelationship() throws Exception {
         createBagWithTwoBoxesAndPlentyOfBallsDataSet();
 
-        final List<Box> result = ObjectSelect.query(Box.class)
+        final List<Box> result = ObjectSelect.of(Box.class)
                 .prefetch(Box.THINGS.disjointById())
                 .select(context);
 
@@ -155,7 +155,7 @@ public class DataContextDisjointByIdPrefetch_ExtrasIT {
     public void longFlattenedRelationship() throws Exception {
         createBagWithTwoBoxesAndPlentyOfBallsDataSet();
 
-        final List<Bag> result = ObjectSelect.query(Bag.class)
+        final List<Bag> result = ObjectSelect.of(Bag.class)
                 .prefetch(Box.THINGS.disjointById())
                 .select(context);
 
@@ -181,7 +181,7 @@ public class DataContextDisjointByIdPrefetch_ExtrasIT {
     public void multiColumnRelationship() throws Exception {
         createBagWithTwoBoxesAndPlentyOfBallsDataSet();
 
-        final List<Ball> balls = ObjectSelect.query(Ball.class)
+        final List<Ball> balls = ObjectSelect.of(Ball.class)
                 .or(Ball.THING_VOLUME.eq(40).andExp(Ball.THING_WEIGHT.eq(30)))
                 .or(Ball.THING_VOLUME.eq(20).andExp(Ball.THING_WEIGHT.eq(10)))
                 .prefetch(Ball.THING.disjointById())
@@ -200,7 +200,7 @@ public class DataContextDisjointByIdPrefetch_ExtrasIT {
     public void jointPrefetchInParent() throws Exception {
         createBagWithTwoBoxesAndPlentyOfBallsDataSet();
 
-        final List<Box> result = ObjectSelect.query(Box.class)
+        final List<Box> result = ObjectSelect.of(Box.class)
                 .prefetch(Box.BALLS.disjointById())
                 .prefetch(Box.BALLS.dot(Ball.THING).disjointById())
                 .select(context);
@@ -229,7 +229,7 @@ public class DataContextDisjointByIdPrefetch_ExtrasIT {
     public void jointPrefetchInChild() throws Exception {
         createBagWithTwoBoxesAndPlentyOfBallsDataSet();
 
-        final List<Bag> result = ObjectSelect.query(Bag.class)
+        final List<Bag> result = ObjectSelect.of(Bag.class)
                 .prefetch(Bag.BOXES.disjointById())
                 .prefetch(Bag.BOXES.dot(Box.BALLS).joint())
                 .select(context);

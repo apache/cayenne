@@ -22,6 +22,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 
+import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.DataRow;
 import org.apache.cayenne.exp.Expression;
 import org.apache.cayenne.exp.ExpressionFactory;
@@ -50,7 +51,7 @@ public class ObjectSelectTest {
 
 	@Test
 	public void dataRowQuery() {
-		ObjectSelect<DataRow> q = ObjectSelect.dataRowQuery(Artist.class);
+		ObjectSelect<DataRow> q = ObjectSelect.of(Artist.class).fetchDataRows();
 		assertNotNull(q);
 		assertTrue(resolve(q).fetchingDataRows());
 		assertEquals("from Artist", q.toQL());
@@ -58,7 +59,7 @@ public class ObjectSelectTest {
 
 	@Test
 	public void query_RootType() {
-		ObjectSelect<Artist> q = ObjectSelect.query(Artist.class);
+		ObjectSelect<Artist> q = ObjectSelect.of(Artist.class);
 		assertNotNull(q);
 		assertNull(q.where);
 		assertFalse(resolve(q).fetchingDataRows());
@@ -67,7 +68,7 @@ public class ObjectSelectTest {
 
 	@Test
 	public void query_RootType_WithQualifier() {
-		ObjectSelect<Artist> q = ObjectSelect.query(Artist.class).where(ExpressionFactory.matchExp("a", "A"));
+		ObjectSelect<Artist> q = ObjectSelect.of(Artist.class).where(ExpressionFactory.matchExp("a", "A"));
 		assertNotNull(q);
 		assertEquals("a = \"A\"", q.where.toString());
 		assertFalse(resolve(q).fetchingDataRows());
@@ -76,7 +77,7 @@ public class ObjectSelectTest {
 
 	@Test
 	public void query_TypeAndEntity() {
-		ObjectSelect<Artist> q = ObjectSelect.query(Artist.class, "Painting");
+		ObjectSelect<Artist> q = ObjectSelect.of(Artist.class).entityName("Painting");
 		assertNotNull(q);
 		assertFalse(resolve(q).fetchingDataRows());
 		assertEquals("from Painting", q.toQL());
@@ -84,16 +85,64 @@ public class ObjectSelectTest {
 
 	@Test
 	public void query_TypeAndDbEntity() {
-		ObjectSelect<DataRow> q = ObjectSelect.dbQuery("PAINTING");
+		ObjectSelect<DataRow> q = ObjectSelect.of().entityName("db:PAINTING");
 		assertNotNull(q);
 		assertTrue(resolve(q).fetchingDataRows());
 		assertEquals("from db:PAINTING", q.toQL());
 	}
 
 	@Test
+	public void of_NoRoot_DataRowsByEntityName() {
+		ObjectSelect<DataRow> q = ObjectSelect.of().entityName("Painting");
+		assertTrue(resolve(q).fetchingDataRows());
+		assertEquals("from Painting", q.toQL());
+	}
+
+	@Test
+	public void of_NoRoot_Throws() {
+		CayenneRuntimeException e = assertThrows(CayenneRuntimeException.class, () -> resolve(ObjectSelect.of()));
+		assertTrue(e.getMessage().contains("Undefined root entity"), e.getMessage());
+	}
+
+	@Test
+	public void entityName_DbPrefix_UnknownTable() {
+		CayenneRuntimeException e = assertThrows(CayenneRuntimeException.class,
+				() -> resolve(ObjectSelect.of().entityName("db:NO_SUCH_TABLE")));
+		assertTrue(e.getMessage().contains("NO_SUCH_TABLE"), e.getMessage());
+	}
+
+	@Test
+	public void entityName_DbPrefix_ReplacesEntity() {
+		ObjectSelect<Artist> q = ObjectSelect.of(Artist.class).entityName("db:PAINTING");
+		assertEquals("from db:PAINTING", q.toQL());
+
+		// and back to an entity
+		q.entityName("Painting");
+		assertEquals("from Painting", q.toQL());
+	}
+
+	@Test
+	@SuppressWarnings("removal")
+	public void deprecatedFactories() {
+		assertEquals("from Artist", ObjectSelect.query(Artist.class).toQL());
+		assertTrue(resolve(ObjectSelect.dataRowQuery(Artist.class)).fetchingDataRows());
+		assertEquals("from Painting", ObjectSelect.query(DataRow.class, "Painting").toQL());
+
+		ObjectSelect<DataRow> db = ObjectSelect.dbQuery("PAINTING");
+		assertTrue(resolve(db).fetchingDataRows());
+		assertEquals("from db:PAINTING", db.toQL());
+		assertEquals("from db:PAINTING", ObjectSelect.of(Artist.class).dbEntityName("PAINTING").toQL());
+
+		assertEquals("select artistName from Artist",
+				ObjectSelect.columnQuery(Artist.class, Artist.ARTIST_NAME).toQL());
+		assertEquals("select artistName, dateOfBirth from Artist",
+				ObjectSelect.columnQuery(Artist.class, Artist.ARTIST_NAME, Artist.DATE_OF_BIRTH).toQL());
+	}
+
+	@Test
 	public void where() {
 
-		ObjectSelect<Artist> q = ObjectSelect.query(Artist.class);
+		ObjectSelect<Artist> q = ObjectSelect.of(Artist.class);
 
 		q.where(ExpressionFactory.matchExp("a", 3));
 		assertEquals("a = 3", q.where.toString());
@@ -105,7 +154,7 @@ public class ObjectSelectTest {
 	@Test
 	public void and_Array() {
 
-		ObjectSelect<Artist> q = ObjectSelect.query(Artist.class);
+		ObjectSelect<Artist> q = ObjectSelect.of(Artist.class);
 
 		q.where(ExpressionFactory.matchExp("a", 3));
 		assertEquals("a = 3", q.where.toString());
@@ -117,7 +166,7 @@ public class ObjectSelectTest {
 	@Test
 	public void and_Collection() {
 
-		ObjectSelect<Artist> q = ObjectSelect.query(Artist.class);
+		ObjectSelect<Artist> q = ObjectSelect.of(Artist.class);
 
 		q.where(ExpressionFactory.matchExp("a", 3));
 		assertEquals("a = 3", q.where.toString());
@@ -132,7 +181,7 @@ public class ObjectSelectTest {
 	@Test
 	public void and_ArrayNull() {
 
-		ObjectSelect<Artist> q = ObjectSelect.query(Artist.class);
+		ObjectSelect<Artist> q = ObjectSelect.of(Artist.class);
 
 		q.where(ExpressionFactory.matchExp("a", 3));
 		assertEquals("a = 3", q.where.toString());
@@ -144,7 +193,7 @@ public class ObjectSelectTest {
 	@Test
 	public void and_ArrayEmpty() {
 
-		ObjectSelect<Artist> q = ObjectSelect.query(Artist.class);
+		ObjectSelect<Artist> q = ObjectSelect.of(Artist.class);
 
 		q.where(ExpressionFactory.matchExp("a", 3));
 		assertEquals("a = 3", q.where.toString());
@@ -156,7 +205,7 @@ public class ObjectSelectTest {
 	@Test
 	public void and_CollectionEmpty() {
 
-		ObjectSelect<Artist> q = ObjectSelect.query(Artist.class);
+		ObjectSelect<Artist> q = ObjectSelect.of(Artist.class);
 
 		q.where(ExpressionFactory.matchExp("a", 3));
 		assertEquals("a = 3", q.where.toString());
@@ -168,7 +217,7 @@ public class ObjectSelectTest {
 	@Test
 	public void or_Array() {
 
-		ObjectSelect<Artist> q = ObjectSelect.query(Artist.class);
+		ObjectSelect<Artist> q = ObjectSelect.of(Artist.class);
 
 		q.where(ExpressionFactory.matchExp("a", 3));
 		assertEquals("a = 3", q.where.toString());
@@ -180,7 +229,7 @@ public class ObjectSelectTest {
 	@Test
 	public void or_Collection() {
 
-		ObjectSelect<Artist> q = ObjectSelect.query(Artist.class);
+		ObjectSelect<Artist> q = ObjectSelect.of(Artist.class);
 
 		q.where(ExpressionFactory.matchExp("a", 3));
 		assertEquals("a = 3", q.where.toString());
@@ -195,7 +244,7 @@ public class ObjectSelectTest {
 	@Test
 	public void orderBy_Array() {
 
-		ObjectSelect<Artist> q = ObjectSelect.query(Artist.class);
+		ObjectSelect<Artist> q = ObjectSelect.of(Artist.class);
 
 		Ordering o1 = new Ordering("x");
 		q.orderBy(o1);
@@ -216,7 +265,7 @@ public class ObjectSelectTest {
 	@Test
 	public void orderBy_Collection() {
 
-		ObjectSelect<Artist> q = ObjectSelect.query(Artist.class);
+		ObjectSelect<Artist> q = ObjectSelect.of(Artist.class);
 
 		Ordering o1 = new Ordering("x");
 		q.orderBy(Collections.singletonList(o1));
@@ -237,7 +286,7 @@ public class ObjectSelectTest {
 	@Test
 	public void orderBy_PropertyStrategy() {
 
-		ObjectSelect<Artist> q = ObjectSelect.query(Artist.class);
+		ObjectSelect<Artist> q = ObjectSelect.of(Artist.class);
 
 		q.orderBy("x", SortOrder.ASCENDING_INSENSITIVE);
 
@@ -255,7 +304,7 @@ public class ObjectSelectTest {
 	@Test
 	public void orderBy_Property() {
 
-		ObjectSelect<Artist> q = ObjectSelect.query(Artist.class);
+		ObjectSelect<Artist> q = ObjectSelect.of(Artist.class);
 
 		q.orderBy("x");
 
@@ -276,7 +325,7 @@ public class ObjectSelectTest {
 
 		PrefetchTreeNode root = PrefetchTreeNode.withPath("a.b", PrefetchTreeNode.JOINT_PREFETCH_SEMANTICS);
 
-		ObjectSelect<Artist> q = ObjectSelect.query(Artist.class);
+		ObjectSelect<Artist> q = ObjectSelect.of(Artist.class);
 		q.prefetch(root);
 
 		PrefetchTreeNode root1 = q.prefetches;
@@ -288,7 +337,7 @@ public class ObjectSelectTest {
 	@Test
 	public void prefetch_Path() {
 
-		ObjectSelect<Artist> q = ObjectSelect.query(Artist.class);
+		ObjectSelect<Artist> q = ObjectSelect.of(Artist.class);
 		q.prefetch("a.b", PrefetchTreeNode.DISJOINT_PREFETCH_SEMANTICS);
 		PrefetchTreeNode root1 = q.prefetches;
 
@@ -308,7 +357,7 @@ public class ObjectSelectTest {
 
 		PrefetchTreeNode root = PrefetchTreeNode.withPath("a.b", PrefetchTreeNode.JOINT_PREFETCH_SEMANTICS);
 
-		ObjectSelect<Artist> q = ObjectSelect.query(Artist.class);
+		ObjectSelect<Artist> q = ObjectSelect.of(Artist.class);
 		q.prefetch(root);
 
 		PrefetchTreeNode root1 = q.prefetches;
@@ -330,7 +379,7 @@ public class ObjectSelectTest {
 
 	@Test
 	public void limit() {
-		ObjectSelect<Artist> q = ObjectSelect.query(Artist.class);
+		ObjectSelect<Artist> q = ObjectSelect.of(Artist.class);
 
 		assertEquals(0, resolve(q).fetchLimit());
 		q.limit(2);
@@ -342,7 +391,7 @@ public class ObjectSelectTest {
 
 	@Test
 	public void offset() {
-		ObjectSelect<Artist> q = ObjectSelect.query(Artist.class);
+		ObjectSelect<Artist> q = ObjectSelect.of(Artist.class);
 
 		assertEquals(0, resolve(q).fetchOffset());
 		q.offset(2);
@@ -354,7 +403,7 @@ public class ObjectSelectTest {
 
 	@Test
 	public void statementFetchSize() {
-		ObjectSelect<Artist> q = ObjectSelect.query(Artist.class);
+		ObjectSelect<Artist> q = ObjectSelect.of(Artist.class);
 
 		assertEquals(0, resolve(q).statementFetchSize());
 		q.statementFetchSize(2);
@@ -366,7 +415,7 @@ public class ObjectSelectTest {
 
 	@Test
 	public void cacheGroups_Collection() {
-		ObjectSelect<DataRow> q = ObjectSelect.dataRowQuery(Artist.class);
+		ObjectSelect<DataRow> q = ObjectSelect.of(Artist.class).fetchDataRows();
 
 		assertEquals(QueryCacheStrategy.NO_CACHE, resolve(q).cacheStrategy());
 		assertNull(resolve(q).cacheGroup());
@@ -378,7 +427,7 @@ public class ObjectSelectTest {
 
 	@Test
 	public void cacheStrategy() {
-		ObjectSelect<DataRow> q = ObjectSelect.dataRowQuery(Artist.class);
+		ObjectSelect<DataRow> q = ObjectSelect.of(Artist.class).fetchDataRows();
 
 		assertEquals(QueryCacheStrategy.NO_CACHE, resolve(q).cacheStrategy());
 		assertNull(resolve(q).cacheGroup());
@@ -394,7 +443,7 @@ public class ObjectSelectTest {
 
 	@Test
 	public void localCache() {
-		ObjectSelect<DataRow> q = ObjectSelect.dataRowQuery(Artist.class);
+		ObjectSelect<DataRow> q = ObjectSelect.of(Artist.class).fetchDataRows();
 
 		assertEquals(QueryCacheStrategy.NO_CACHE, resolve(q).cacheStrategy());
 		assertNull(resolve(q).cacheGroup());
@@ -410,7 +459,7 @@ public class ObjectSelectTest {
 
 	@Test
 	public void sharedCache() {
-		ObjectSelect<DataRow> q = ObjectSelect.dataRowQuery(Artist.class);
+		ObjectSelect<DataRow> q = ObjectSelect.of(Artist.class).fetchDataRows();
 
 		assertEquals(QueryCacheStrategy.NO_CACHE, resolve(q).cacheStrategy());
 		assertNull(resolve(q).cacheGroup());
@@ -426,7 +475,7 @@ public class ObjectSelectTest {
 
 	@Test
 	public void queryTimeout() {
-		ObjectSelect<Artist> query = ObjectSelect.query(Artist.class);
+		ObjectSelect<Artist> query = ObjectSelect.of(Artist.class);
 		assertEquals(-1, resolve(query).queryTimeout());
 
 		query.queryTimeout(10);
@@ -438,7 +487,7 @@ public class ObjectSelectTest {
 
 	@Test
 	public void readOnlyMetadata() {
-		assertTrue(resolve(ObjectSelect.query(Artist.class)).readOnly());
+		assertTrue(resolve(ObjectSelect.of(Artist.class)).readOnly());
 	}
 
 }

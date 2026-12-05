@@ -89,7 +89,7 @@ public class DataContextJoinAliasesIT {
         Artist picasso = env.context().objectForPK(Artist.class, 1);
         Artist dali = env.context().objectForPK(Artist.class, 2);
 
-        List<Gallery> galleries = ObjectSelect.query(Gallery.class)
+        List<Gallery> galleries = ObjectSelect.of(Gallery.class)
                 .where(ExpressionFactory.matchAllExp("|exhibits.artistExhibits.artist", picasso, dali))
                 .select(env.context());
 

@@ -216,6 +216,6 @@ public class BindDirectiveIT {
 		template.params(parameters);
 		StatementContext statementContext = StatementContexts.run(env.dataNode(), env.mapping(), template);
 
-		return ObjectSelect.dataRowQuery(Artist.class).selectOne(env.context());
+		return ObjectSelect.of(Artist.class).fetchDataRows().selectOne(env.context());
 	}
 }

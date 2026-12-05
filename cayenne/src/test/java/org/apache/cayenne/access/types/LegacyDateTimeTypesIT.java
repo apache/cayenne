@@ -54,7 +54,7 @@ public class LegacyDateTimeTypesIT {
         test.setCalendarField(cal);
         env.context().commitChanges();
 
-        CalendarEntity testRead = ObjectSelect.query(CalendarEntity.class)
+        CalendarEntity testRead = ObjectSelect.of(CalendarEntity.class)
                 .selectFirst(env.context());
         assertNotNull(testRead.getCalendarField());
         assertEquals(cal, testRead.getCalendarField());
@@ -74,7 +74,7 @@ public class LegacyDateTimeTypesIT {
         test.setDateColumn(nowDate);
         env.context().commitChanges();
 
-        DateTestEntity testRead = ObjectSelect.query(DateTestEntity.class)
+        DateTestEntity testRead = ObjectSelect.of(DateTestEntity.class)
                 .selectFirst(env.context());
         assertNotNull(testRead.getDateColumn());
         assertEquals(nowDate, testRead.getDateColumn());
@@ -92,7 +92,7 @@ public class LegacyDateTimeTypesIT {
         test.setTimeColumn(nowTime);
         env.context().commitChanges();
 
-        DateTestEntity testRead = ObjectSelect.query(DateTestEntity.class)
+        DateTestEntity testRead = ObjectSelect.of(DateTestEntity.class)
                 .selectFirst(env.context());
         assertNotNull(testRead.getTimeColumn());
         assertEquals(Date.class, testRead.getTimeColumn().getClass());
@@ -121,7 +121,7 @@ public class LegacyDateTimeTypesIT {
         test.setTimestampColumn(now);
         env.context().commitChanges();
 
-        DateTestEntity testRead = ObjectSelect.query(DateTestEntity.class)
+        DateTestEntity testRead = ObjectSelect.of(DateTestEntity.class)
                 .selectFirst(env.context());
         assertNotNull(testRead.getTimestampColumn());
         assertEquals(now, testRead.getTimestampColumn());

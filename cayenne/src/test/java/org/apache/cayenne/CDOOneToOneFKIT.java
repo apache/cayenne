@@ -57,7 +57,7 @@ public class CDOOneToOneFKIT {
      * Fetches the object from the database, refreshing any state cached in the given context.
      */
     private static ToOneFK2 refetch(ObjectContext context, ToOneFK2 object) {
-        return ObjectSelect.query(ToOneFK2.class).where(ToOneFK2.SELF.eqId(object.getObjectId())).selectOne(context);
+        return ObjectSelect.of(ToOneFK2.class).where(ToOneFK2.SELF.eqId(object.getObjectId())).selectOne(context);
     }
 
     @Test

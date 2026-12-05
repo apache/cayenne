@@ -74,7 +74,7 @@ public class CayenneRuntimeIT {
 
     @Test
     public void rollbackTransaction() {
-        assertEquals(0, ObjectSelect.query(Artist.class).selectCount(env.context()));
+        assertEquals(0, ObjectSelect.of(Artist.class).selectCount(env.context()));
 
         try {
             env.runtime().performInTransaction(() -> {
@@ -93,6 +93,6 @@ public class CayenneRuntimeIT {
         } catch (Exception ignored) {
         }
 
-        assertEquals(0, ObjectSelect.query(Artist.class).selectCount(env.context()));
+        assertEquals(0, ObjectSelect.of(Artist.class).selectCount(env.context()));
     }
 }

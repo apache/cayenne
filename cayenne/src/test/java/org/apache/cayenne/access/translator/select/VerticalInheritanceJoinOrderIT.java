@@ -41,7 +41,7 @@ public class VerticalInheritanceJoinOrderIT {
      */
     @Test
     public void qualifierJoinsBeforeDependentTableLeftJoins() {
-        ObjectSelect<IvBase> q = ObjectSelect.query(IvBase.class)
+        ObjectSelect<IvBase> q = ObjectSelect.of(IvBase.class)
                 .where(IvBase.OTHERS.dot(IvOther.NAME).eq("test"))
                 .and(IvBase.OTHERS.dot(IvOther.BASE).dot(IvBase.NAME).eq("test2"));
 

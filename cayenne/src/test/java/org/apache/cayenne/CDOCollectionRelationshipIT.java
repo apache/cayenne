@@ -77,7 +77,7 @@ public class CDOCollectionRelationshipIT {
 
     @Test
     public void readToManyPrefetching() throws Exception {
-        CollectionToMany o1 = ObjectSelect.query(CollectionToMany.class)
+        CollectionToMany o1 = ObjectSelect.of(CollectionToMany.class)
                 .where(ExpressionFactory.matchDbExp(CollectionToMany.ID_PK_COLUMN, 1))
                 .prefetch(CollectionToMany.TARGETS.disjoint())
                 .selectOne(env.context());

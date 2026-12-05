@@ -107,7 +107,7 @@ public final class DbPathExp extends PathExp {
 				reversedPathStr.append('.');
 			}
 		}
-		return ObjectSelect.dbQuery(finalTable.name())
+		return ObjectSelect.of().entityName(DB_PREFIX + finalTable.name())
 				.where(ExpressionFactory.matchDbExp(reversedPathStr.toString(), persistent)).selectOne(context);
 	}
 
@@ -120,8 +120,7 @@ public final class DbPathExp extends PathExp {
 		}
 
 		if (oid != null) {
-			return ObjectSelect.query(DataRow.class, oid.getEntityName())
-					.fetchDataRows()
+			return ObjectSelect.of().entityName(oid.getEntityName())
 					.where(ExpressionFactory.matchExp(ExpressionFactory.fullObjectExp(), oid))
 					.selectOne(context);
 		}

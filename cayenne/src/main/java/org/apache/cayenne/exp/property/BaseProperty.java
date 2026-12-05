@@ -431,8 +431,8 @@ public class BaseProperty<E> implements Property<E> {
      * It allows multiple nesting levels to access a corresponding query in case of multiple levels of subqueries.
      *
      * Example: <pre>{@code
-     * ObjectSelect.query(Artist.class)
-     *                 .where(ExpressionFactory.notExists(ObjectSelect.query(Painting.class)
+     * ObjectSelect.of(Artist.class)
+     *                 .where(ExpressionFactory.notExists(ObjectSelect.of(Painting.class)
      *                         .where(Painting.TO_ARTIST.eq(Artist.ARTIST_ID_PK_PROPERTY.enclosing()))))
      * }
      * </pre>

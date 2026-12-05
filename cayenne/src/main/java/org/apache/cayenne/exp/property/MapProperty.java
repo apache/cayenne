@@ -62,7 +62,8 @@ public class MapProperty<K, V extends Persistent> extends BaseProperty<Map<K, V>
      *     Example:
      *     <pre>{@code
      *     List<Object[]> result = ObjectSelect
-     *          .columnQuery(Artist.class, Artist.ARTIST_NAME, Artist.PAINTING_ARRAY.flat(Painting.class))
+     *          .of(Artist.class)
+     *          .columns(Artist.ARTIST_NAME, Artist.PAINTING_ARRAY.flat(Painting.class))
      *          .select(context);
      *     }</pre>
      * </p>

@@ -69,11 +69,11 @@ public class ObjectSelect_RunIT {
 
 	@Test
 	public void selectObjects() {
-		List<Artist> result = ObjectSelect.query(Artist.class).select(context);
+		List<Artist> result = ObjectSelect.of(Artist.class).select(context);
 		assertEquals(20, result.size());
 		assertInstanceOf(Artist.class, result.get(0));
 
-		Artist a = ObjectSelect.query(Artist.class).where(Artist.ARTIST_NAME.in("artist14", "at1", "12", "asdas")).selectOne(context);
+		Artist a = ObjectSelect.of(Artist.class).where(Artist.ARTIST_NAME.in("artist14", "at1", "12", "asdas")).selectOne(context);
 		assertNotNull(a);
 		assertEquals("artist14", a.getArtistName());
 	}
@@ -81,7 +81,7 @@ public class ObjectSelect_RunIT {
 	@Test
 	public void iterate() {
 		final int[] count = new int[1];
-		ObjectSelect.query(Artist.class).iterate(context, object -> {
+		ObjectSelect.of(Artist.class).iterate(context, object -> {
 			assertNotNull(object.getArtistName());
 			count[0]++;
 		});
@@ -91,7 +91,7 @@ public class ObjectSelect_RunIT {
 
 	@Test
 	public void iterator() {
-		try (ResultIterator<Artist> it = ObjectSelect.query(Artist.class).iterator(context)) {
+		try (ResultIterator<Artist> it = ObjectSelect.of(Artist.class).iterator(context)) {
 			int count = 0;
 
 			while(it.hasNextRow()) {
@@ -104,7 +104,7 @@ public class ObjectSelect_RunIT {
 
 	@Test
 	public void batchIterator() {
-		try (ResultBatchIterator<Artist> it = ObjectSelect.query(Artist.class).batchIterator(context, 5)) {
+		try (ResultBatchIterator<Artist> it = ObjectSelect.of(Artist.class).batchIterator(context, 5)) {
 			int count = 0;
 
 			for (List<Artist> artistList : it) {
@@ -118,44 +118,44 @@ public class ObjectSelect_RunIT {
 
 	@Test
 	public void selectDataRows() {
-		List<DataRow> result = ObjectSelect.dataRowQuery(Artist.class).select(context);
+		List<DataRow> result = ObjectSelect.of(Artist.class).fetchDataRows().select(context);
 		assertEquals(20, result.size());
 		assertInstanceOf(DataRow.class, result.get(0));
 
-		DataRow a = ObjectSelect.dataRowQuery(Artist.class).where(Artist.ARTIST_NAME.eq("artist14")).selectOne(context);
+		DataRow a = ObjectSelect.of(Artist.class).fetchDataRows().where(Artist.ARTIST_NAME.eq("artist14")).selectOne(context);
 		assertNotNull(a);
 		assertEquals("artist14", a.get("ARTIST_NAME"));
 	}
 
 	@Test
 	public void selectOne() {
-		Artist a = ObjectSelect.query(Artist.class).where(Artist.ARTIST_NAME.eq("artist13")).selectOne(context);
+		Artist a = ObjectSelect.of(Artist.class).where(Artist.ARTIST_NAME.eq("artist13")).selectOne(context);
 		assertNotNull(a);
 		assertEquals("artist13", a.getArtistName());
 	}
 
 	@Test
 	public void selectOne_NoMatch() {
-		Artist a = ObjectSelect.query(Artist.class).where(Artist.ARTIST_NAME.eq("artist33")).selectOne(context);
+		Artist a = ObjectSelect.of(Artist.class).where(Artist.ARTIST_NAME.eq("artist33")).selectOne(context);
 		assertNull(a);
 	}
 
 	@Test
 	public void selectOne_MoreThanOneMatch() {
 		assertThrows(CayenneRuntimeException.class,
-				() -> ObjectSelect.query(Artist.class).where(Artist.ARTIST_NAME.like("artist%")).selectOne(context));
+				() -> ObjectSelect.of(Artist.class).where(Artist.ARTIST_NAME.like("artist%")).selectOne(context));
 	}
 
 	@Test
 	public void selectFirst() {
-		Artist a = ObjectSelect.query(Artist.class).where(Artist.ARTIST_NAME.eq("artist13")).selectFirst(context);
+		Artist a = ObjectSelect.of(Artist.class).where(Artist.ARTIST_NAME.eq("artist13")).selectFirst(context);
 		assertNotNull(a);
 		assertEquals("artist13", a.getArtistName());
 	}
 
 	@Test
 	public void selectFirstByContext() {
-		ObjectSelect<Artist> q = ObjectSelect.query(Artist.class).where(Artist.ARTIST_NAME.eq("artist13"));
+		ObjectSelect<Artist> q = ObjectSelect.of(Artist.class).where(Artist.ARTIST_NAME.eq("artist13"));
 		Artist a = context.selectFirst(q);
 		assertNotNull(a);
 		assertEquals("artist13", a.getArtistName());
@@ -163,13 +163,13 @@ public class ObjectSelect_RunIT {
 
 	@Test
 	public void selectFirst_NoMatch() {
-		Artist a = ObjectSelect.query(Artist.class).where(Artist.ARTIST_NAME.eq("artist33")).selectFirst(context);
+		Artist a = ObjectSelect.of(Artist.class).where(Artist.ARTIST_NAME.eq("artist33")).selectFirst(context);
 		assertNull(a);
 	}
 
 	@Test
 	public void selectFirst_MoreThanOneMatch() {
-		Artist a = ObjectSelect.query(Artist.class).where(Artist.ARTIST_NAME.like("artist%"))
+		Artist a = ObjectSelect.of(Artist.class).where(Artist.ARTIST_NAME.like("artist%"))
 				.orderBy(Artist.ARTIST_ID_PK_PROPERTY.asc()).selectFirst(context);
 		assertNotNull(a);
 		assertEquals("artist1", a.getArtistName());
@@ -177,7 +177,7 @@ public class ObjectSelect_RunIT {
 
 	@Test
 	public void selectFirst_TrimInWhere() {
-		Artist a = ObjectSelect.query(Artist.class)
+		Artist a = ObjectSelect.of(Artist.class)
 				.where(Artist.ARTIST_NAME.trim().likeIgnoreCase("artist%"))
 				.orderBy(Artist.ARTIST_ID_PK_PROPERTY.asc()).selectFirst(context);
 		assertNotNull(a);
@@ -186,7 +186,7 @@ public class ObjectSelect_RunIT {
 
 	@Test
 	public void selectFirst_SubstringInWhere() {
-		Artist a = ObjectSelect.query(Artist.class)
+		Artist a = ObjectSelect.of(Artist.class)
 				.where(Artist.ARTIST_NAME.substring(2, 3).eq("rti"))
 				.orderBy(Artist.ARTIST_ID_PK_PROPERTY.asc()).selectFirst(context);
 		assertNotNull(a);
@@ -199,7 +199,7 @@ public class ObjectSelect_RunIT {
 		//       It is necessary to provide connection with "fixedString=true" property somehow.
 		//       Also see CAY-1470.
 		assumeFalse(testDbAdapter instanceof OracleTestDbAdapter);
-		Artist a = ObjectSelect.query(Artist.class)
+		Artist a = ObjectSelect.of(Artist.class)
 				.where(Artist.ARTIST_NAME.function("UPPER", String.class).eq("ARTIST1"))
 				.selectOne(context);
 		assertNotNull(a);
@@ -208,7 +208,7 @@ public class ObjectSelect_RunIT {
 
 	@Test
 	public void select_Having() {
-		List<Artist> artists = ObjectSelect.query(Artist.class)
+		List<Artist> artists = ObjectSelect.of(Artist.class)
 				.having(Artist.PAINTINGS.count().gt(3L))
 				.select(context);
 
@@ -217,7 +217,7 @@ public class ObjectSelect_RunIT {
 
 	@Test
 	public void select_Where_Having() {
-		List<Artist> artists = ObjectSelect.query(Artist.class)
+		List<Artist> artists = ObjectSelect.of(Artist.class)
 				.where(Artist.ARTIST_NAME.eq("artist1"))
 				.having(Artist.PAINTINGS.count().gt(3L))
 				.select(context);
@@ -227,7 +227,7 @@ public class ObjectSelect_RunIT {
 
 	@Test
 	public void cay_2092() {
-		List<Artist> artists = ObjectSelect.query(Artist.class)
+		List<Artist> artists = ObjectSelect.of(Artist.class)
 				.orderBy(Artist.PAINTINGS.dot(Painting.PAINTING_TITLE).asc())
 				.pageSize(5)
 				.select(context);
@@ -239,7 +239,7 @@ public class ObjectSelect_RunIT {
 
 	@Test
 	public void cay_2836_countWithOrdering() {
-		long count = ObjectSelect.query(Artist.class)
+		long count = ObjectSelect.of(Artist.class)
 				.orderBy(Artist.ARTIST_NAME.asc())
 				.selectCount(context);
 		assertEquals(20, count);

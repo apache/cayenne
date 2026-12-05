@@ -47,7 +47,7 @@ public interface Query<T> {
      * Resolves this query against the mapping into an immutable description of the statements to run. This is the
      * single step the runtime needs from a query: it routes, translates and executes the resolved query on its own.
      * A query is resolved every time it runs, so a query object may be modified and run again. A custom query
-     * delegates to a standard one, e.g. {@code ObjectSelect.query(..).resolve(mapping)}.
+     * delegates to a standard one, e.g. {@code ObjectSelect.of(..).resolve(mapping)}.
      *
      * @since 6.0
      */

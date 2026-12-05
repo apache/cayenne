@@ -96,7 +96,7 @@ public class ModifiedObjectToOneMergeIT {
         peer.commitChanges();
 
         // the BOX row did not change, so only a re-fetch merges a snapshot into the MODIFIED box
-        ObjectSelect.query(Box.class).select(context);
+        ObjectSelect.of(Box.class).select(context);
 
         assertEquals(PersistenceState.MODIFIED, box.getPersistenceState());
         assertEquals("box modified", box.getName(), "the local change must survive the merge");
@@ -116,7 +116,7 @@ public class ModifiedObjectToOneMergeIT {
         peer.commitChanges();
 
         // ... and so does a re-fetch
-        ObjectSelect.query(Box.class).select(context);
+        ObjectSelect.of(Box.class).select(context);
 
         assertEquals(PersistenceState.MODIFIED, box.getPersistenceState());
         assertEquals("box renamed by peer", box.getName(), "an unmodified attribute takes the snapshot value");

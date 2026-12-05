@@ -27,7 +27,7 @@
  * Typical usage in select queries:
  * <pre>{@code
  * Painting painting = ...
- * Artist artist = ObjectSelect.query(Artist.class)
+ * Artist artist = ObjectSelect.of(Artist.class)
  *        .where(Artist.PAINTING_ARRAY.containsValue(painting))
  *        .and(Artist.DATE_OF_BIRTH.year().gt(1950))
  *        .and(Artist.ARTIST_NAME.like("Pablo%"))

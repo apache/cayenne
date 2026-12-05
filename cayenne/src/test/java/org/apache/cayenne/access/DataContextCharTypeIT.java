@@ -47,14 +47,14 @@ public class DataContextCharTypeIT {
 
             context.commitChanges();
 
-            List<ReturnTypesMap1> result = ObjectSelect.query(ReturnTypesMap1.class)
+            List<ReturnTypesMap1> result = ObjectSelect.of(ReturnTypesMap1.class)
                     .where(ReturnTypesMap1.CHAR_COLUMN.eq("  text"))
                     .select(context);
 
             assertTrue(result.get(0).getCharColumn().startsWith("  text"), "CHAR type trimming is not valid.");
             assertTrue(result.get(1).getCharColumn().startsWith("  text"), "CHAR type trimming is not valid.");
 
-            result = ObjectSelect.query(ReturnTypesMap1.class)
+            result = ObjectSelect.of(ReturnTypesMap1.class)
                     .where(ReturnTypesMap1.CHAR_COLUMN.eq("text"))
                     .select(context);
 

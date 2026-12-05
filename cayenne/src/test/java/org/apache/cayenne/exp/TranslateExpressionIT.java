@@ -65,7 +65,7 @@ public class TranslateExpressionIT {
 
     @Test
     public void prefetchWithTranslatedExp() {
-        List<Painting> result = ObjectSelect.query(Painting.class)
+        List<Painting> result = ObjectSelect.of(Painting.class)
                 .where(Painting.ARTIST
                         .dot(Artist.PAINTINGS)
                         .dot(Painting.PAINTING_TITLE).like("painting7"))
@@ -78,7 +78,7 @@ public class TranslateExpressionIT {
 
     @Test
     public void prefetchWithTheSamePrefetchAndQualifier() {
-        List<Painting> result = ObjectSelect.query(Painting.class)
+        List<Painting> result = ObjectSelect.of(Painting.class)
                 .where(Painting.GALLERY
                         .dot(Gallery.PAINTINGS)
                         .dot(Painting.PAINTING_TITLE)

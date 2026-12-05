@@ -81,7 +81,7 @@ public class DataContextQueryCachingIT {
 
     @Test
     public void localCacheDataRowsRefresh() throws Exception {
-        ObjectSelect<DataRow> select = ObjectSelect.dataRowQuery(Artist.class).localCache();
+        ObjectSelect<DataRow> select = ObjectSelect.of(Artist.class).fetchDataRows().localCache();
 
         MockDataNode engine = MockDataNode.interceptNode(domain, getNode());
 
@@ -120,7 +120,7 @@ public class DataContextQueryCachingIT {
     @Test
     public void sharedCacheDataRowsRefresh() throws Exception {
 
-        ObjectSelect<DataRow> select = ObjectSelect.dataRowQuery(Artist.class).sharedCache();
+        ObjectSelect<DataRow> select = ObjectSelect.of(Artist.class).fetchDataRows().sharedCache();
 
         MockDataNode engine = MockDataNode.interceptNode(domain, getNode());
 
@@ -159,7 +159,7 @@ public class DataContextQueryCachingIT {
     @Test
     public void localCachePersistentObjectsRefresh() throws Exception {
 
-        ObjectSelect<Artist> select = ObjectSelect.query(Artist.class).localCache();
+        ObjectSelect<Artist> select = ObjectSelect.of(Artist.class).localCache();
 
         MockDataNode engine = MockDataNode.interceptNode(domain, getNode());
 
@@ -200,7 +200,7 @@ public class DataContextQueryCachingIT {
     public void localCacheRefreshObjectsRefresh() throws Exception {
         createInsertDataSet();
 
-        ObjectSelect<Artist> query = ObjectSelect.query(Artist.class)
+        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class)
                 .cacheStrategy(QueryCacheStrategy.LOCAL_CACHE_REFRESH);
 
         // no cache yet...

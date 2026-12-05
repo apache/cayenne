@@ -105,7 +105,7 @@ context.commitChanges();
 #### Select Objects
 
 ```java
-List<Painting> paintings = ObjectSelect.query(Painting.class)
+List<Painting> paintings = ObjectSelect.of(Painting.class)
         .where(Painting.ARTIST.dot(Artist.DATE_OF_BIRTH).year().lt(1900))
         .prefetch(Painting.ARTIST.joint())
         .select(context);
@@ -114,7 +114,7 @@ List<Painting> paintings = ObjectSelect.query(Painting.class)
 #### Exists Subqueries
 
 ```java
-long count = ObjectSelect.query(Artist.class)
+long count = ObjectSelect.of(Artist.class)
     .where(Artist.PAINTING_ARRAY.dot(Painting.PAINTING_TITLE).like("painting%").exists())
     .selectCount(context);
 ```
@@ -123,7 +123,8 @@ long count = ObjectSelect.query(Artist.class)
 
 ```java
 List<Object[]> artistAndPaintingCount = ObjectSelect
-    .columnQuery(Artist.class, Artist.SELF, Artist.PAINTING_ARRAY.count())
+    .of(Artist.class)
+    .columns(Artist.SELF, Artist.PAINTING_ARRAY.count())
     .where(Artist.ARTIST_NAME.like("a%"))
     .having(Artist.PAINTING_ARRAY.count().lt(5L))
     .orderBy(Artist.PAINTING_ARRAY.count().desc(), Artist.ARTIST_NAME.asc())

@@ -59,7 +59,7 @@ public class SoftDeleteIT {
         assertEquals(1, tSoftDelete.getRowCount());
         assertNull(tSoftDelete.selectAll().getFirst()[2], "freshly inserted row should have NULL DELETED");
 
-        assertEquals(1, ObjectSelect.query(SoftDelete.class).selectCount(context));
+        assertEquals(1, ObjectSelect.of(SoftDelete.class).selectCount(context));
 
         context.deleteObjects(object);
         context.commitChanges();
@@ -73,7 +73,7 @@ public class SoftDeleteIT {
         assertTrue(toBoolean(rows.getFirst()[2]), "DELETED flag should be true");
 
         // the entity qualifier hides the soft-deleted row
-        assertEquals(0, ObjectSelect.query(SoftDelete.class).selectCount(context));
+        assertEquals(0, ObjectSelect.of(SoftDelete.class).selectCount(context));
     }
 
     @Test
@@ -96,7 +96,7 @@ public class SoftDeleteIT {
             assertTrue(toBoolean(row[2]), "DELETED flag should be true");
         }
 
-        assertEquals(0, ObjectSelect.query(SoftDelete.class).selectCount(context));
+        assertEquals(0, ObjectSelect.of(SoftDelete.class).selectCount(context));
     }
 
     @Test
@@ -116,7 +116,7 @@ public class SoftDeleteIT {
         assertEquals(2, tSoftDelete.getRowCount());
 
         // but the qualifier hides the soft-deleted one, leaving only the survivor visible
-        List<SoftDelete> visible = ObjectSelect.query(SoftDelete.class).select(context);
+        List<SoftDelete> visible = ObjectSelect.of(SoftDelete.class).select(context);
         assertEquals(1, visible.size());
         assertEquals("survivor", visible.getFirst().getName());
     }
@@ -137,7 +137,7 @@ public class SoftDeleteIT {
 
         // no DELETED column -> the translator falls back to a real DELETE and the row is gone
         assertEquals(0, tHardDelete.getRowCount());
-        assertEquals(0, ObjectSelect.query(HardDelete.class).selectCount(context));
+        assertEquals(0, ObjectSelect.of(HardDelete.class).selectCount(context));
     }
 
     @Test
@@ -157,7 +157,7 @@ public class SoftDeleteIT {
         // the SoftDelete row survives, flagged as deleted, and is hidden by the qualifier
         assertEquals(1, tSoftDelete.getRowCount());
         assertTrue(toBoolean(tSoftDelete.selectAll().getFirst()[2]), "DELETED flag should be true");
-        assertEquals(0, ObjectSelect.query(SoftDelete.class).selectCount(context));
+        assertEquals(0, ObjectSelect.of(SoftDelete.class).selectCount(context));
 
         // the HardDelete row is physically gone
         assertEquals(0, tHardDelete.getRowCount());

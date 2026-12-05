@@ -462,7 +462,7 @@ public class QualifierTranslatorTest {
 
     @Test
     public void translateExists() {
-        Node exists = translator.translate(ExpressionFactory.exists(ObjectSelect.dbQuery("mock")));
+        Node exists = translator.translate(ExpressionFactory.exists(ObjectSelect.of().entityName("db:mock")));
         assertInstanceOf(FunctionNode.class, exists);
         assertEquals("EXISTS", ((FunctionNode) exists).getFunctionName());
         assertEquals(1, exists.getChildrenCount());

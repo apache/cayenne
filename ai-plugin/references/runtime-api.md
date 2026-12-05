@@ -139,7 +139,7 @@ a.setArtistName("Picasso");
 ctx.commitChanges();
 
 // Read by ID
-Artist a = ObjectSelect.query(Artist.class).byId(42).selectOne(ctx);
+Artist a = ObjectSelect.of(Artist.class).byId(42).selectOne(ctx);
 
 // Update
 a.setArtistName("Pablo Picasso");

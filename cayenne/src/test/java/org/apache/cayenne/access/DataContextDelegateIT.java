@@ -124,7 +124,7 @@ public class DataContextDelegateIT {
         context.setDelegate(delegate);
 
         // test that delegate is consulted before select;
-        ObjectSelect<Gallery> query = ObjectSelect.query(Gallery.class);
+        ObjectSelect<Gallery> query = ObjectSelect.of(Gallery.class);
         List<Gallery> results = query.select(context);
 
         assertTrue(queriesPerformed.contains(query), "Delegate is not notified of a query being run.");
@@ -146,7 +146,7 @@ public class DataContextDelegateIT {
         };
 
         context.setDelegate(delegate);
-        ObjectSelect<Gallery> query = ObjectSelect.query(Gallery.class);
+        ObjectSelect<Gallery> query = ObjectSelect.of(Gallery.class);
         List<Gallery> results = query.select(context);
 
         assertTrue(queriesPerformed.contains(query), "Delegate is not notified of a query being run.");

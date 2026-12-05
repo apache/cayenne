@@ -86,7 +86,7 @@ public class ConcurrentPkGeneratorIT {
 		
 		// clear out the table
 		ObjectContext context = runtime.newContext();
-		List<Qualified1> qualified1s = context.select(ObjectSelect.query(Qualified1.class));
+		List<Qualified1> qualified1s = context.select(ObjectSelect.of(Qualified1.class));
 		context.deleteObjects(qualified1s);
 		context.commitChanges();
 		
@@ -130,7 +130,7 @@ public class ConcurrentPkGeneratorIT {
 		}
 		
 		// check for gaps in the generated sequence numbers
-		qualified1s = context.select(ObjectSelect.query(Qualified1.class));
+		qualified1s = context.select(ObjectSelect.of(Qualified1.class));
 		assertEquals(insertsPerThread * numThreads, qualified1s.size());
 
 		// PKs will be used in order most of the time, but the implementation doesn't guarantee it.

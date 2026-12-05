@@ -61,7 +61,7 @@ public class ExistsExpIT {
     public void evaluateInMemoryExistsSubquery() {
         assertThrows(ExpressionException.class, () -> {
 
-            ObjectSelect<Painting> subQuery = ObjectSelect.query(Painting.class)
+            ObjectSelect<Painting> subQuery = ObjectSelect.of(Painting.class)
                     .where(Painting.ARTIST.eq(Artist.ARTIST_ID_PK_PROPERTY.enclosing()));
 
             doEvaluateWithQuery(ExpressionFactory.notExists(subQuery));
@@ -73,11 +73,11 @@ public class ExistsExpIT {
     public void evaluateInMemoryUncorrelatedSubquery() {
         // even a subquery that doesn't refer to the enclosing object can't be evaluated in memory: it would need a
         // trip to the database for every object
-        ObjectSelect<Painting> subQuery = ObjectSelect.query(Painting.class)
+        ObjectSelect<Painting> subQuery = ObjectSelect.of(Painting.class)
                 .where(Painting.PAINTING_TITLE.like("p%"));
         Expression exp = ExpressionFactory.exists(subQuery);
 
-        List<Artist> artists = ObjectSelect.query(Artist.class).select(env.context());
+        List<Artist> artists = ObjectSelect.of(Artist.class).select(env.context());
         env.runWithQueriesBlocked(() -> assertThrows(ExpressionException.class, () -> exp.filterObjects(artists)));
     }
 
@@ -116,11 +116,11 @@ public class ExistsExpIT {
     }
 
     private void doEvaluateNoQuery(Expression exp) {
-        List<Artist> artistSelected = ObjectSelect.query(Artist.class).where(exp)
+        List<Artist> artistSelected = ObjectSelect.of(Artist.class).where(exp)
                 .orderBy(Artist.ARTIST_ID_PK_PROPERTY.asc())
                 .select(env.context());
 
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .prefetch(Artist.PAINTINGS.disjoint())
                 .prefetch(Artist.PAINTINGS.dot(Painting.PAINTING_INFO).disjoint())
                 .prefetch(Artist.PAINTINGS.dot(Painting.GALLERY).disjoint())
@@ -134,9 +134,9 @@ public class ExistsExpIT {
     }
 
     private void doEvaluateWithQuery(Expression exp) {
-        List<Artist> artistSelected = ObjectSelect.query(Artist.class).where(exp).select(env.context());
+        List<Artist> artistSelected = ObjectSelect.of(Artist.class).where(exp).select(env.context());
 
-        List<Artist> artists = ObjectSelect.query(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .prefetch(Artist.PAINTINGS.disjoint())
                 .prefetch(Artist.PAINTINGS.dot(Painting.PAINTING_INFO).disjoint())
                 .prefetch(Artist.PAINTINGS.dot(Painting.GALLERY).disjoint())
