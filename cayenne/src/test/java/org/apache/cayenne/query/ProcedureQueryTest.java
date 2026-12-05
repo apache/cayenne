@@ -21,7 +21,6 @@ package org.apache.cayenne.query;
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.DataRow;
 import org.apache.cayenne.GenericPersistentObject;
-import org.apache.cayenne.Persistent;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.map.ObjEntity;
@@ -80,8 +79,7 @@ public class ProcedureQueryTest {
 
     @Test
     public void entityQuery() {
-        ProcedureQuery<Persistent> query = ProcedureQuery.of("SomeProcedure").entityName("Artist");
-        ResolvedProcedure resolved = query.resolve(mapping);
+        ResolvedProcedure resolved = ProcedureQuery.of("SomeProcedure").entityName("Artist").resolve(mapping);
         assertSame(procedure, resolved.procedure());
         assertSame(entity, resolved.entity());
         assertFalse(resolved.fetchingDataRows());
@@ -150,8 +148,7 @@ public class ProcedureQueryTest {
 
     @Test
     public void params() {
-        ProcedureQuery<DataRow> query = ProcedureQuery.of("SomeProcedure").param("a", 1).param("b", null);
-        ResolvedProcedure resolved = query.resolve(mapping);
+        ResolvedProcedure resolved = ProcedureQuery.of("SomeProcedure").param("a", 1).param("b", null).resolve(mapping);
         assertEquals(2, resolved.params().size());
         assertEquals(1, resolved.params().get("a"));
         assertNull(resolved.params().get("b"));

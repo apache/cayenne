@@ -214,11 +214,11 @@ public class DataContextPrefetchMultistepIT  {
     public void mixedPrefetch2() throws Exception {
         createTwoArtistsWithExhibitsDataSet();
 
-        ObjectSelect<Gallery> gallerySelect = ObjectSelect.of(Gallery.class)
+        List<Gallery> galleries = ObjectSelect.of(Gallery.class)
                 .where(Gallery.GALLERY_NAME.eq("gallery2"))
                 .prefetch(Gallery.EXHIBITS.disjoint())
-                .prefetch(Gallery.EXHIBITS.dot(Exhibit.ARTIST_EXHIBITS).joint());
-        List<Gallery> galleries = gallerySelect.select(context);
+                .prefetch(Gallery.EXHIBITS.dot(Exhibit.ARTIST_EXHIBITS).joint())
+                .select(context);
         assertEquals(1, galleries.size());
 
         Gallery g2 = galleries.get(0);

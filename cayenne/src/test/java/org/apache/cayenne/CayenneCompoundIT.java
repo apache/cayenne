@@ -187,11 +187,11 @@ public class CayenneCompoundIT {
 
         // the compound PK columns (KEY1, KEY2) are NOT the first selected columns and are read as a
         // DataRow id map by the paginated id reader
-        SQLQuery<CompoundPkTestEntity> query = SQLQuery.of(CompoundPkTestEntity.class, "SELECT NAME, KEY1, KEY2 FROM COMPOUND_PK_TEST ORDER BY NAME")
+        List<?> result = SQLQuery
+                .of(CompoundPkTestEntity.class, "SELECT NAME, KEY1, KEY2 FROM COMPOUND_PK_TEST ORDER BY NAME")
                 .columnNameCaps(CapsStrategy.UPPER)
-                .pageSize(pageSize);
-
-        List<?> result = env.context().select(query);
+                .pageSize(pageSize)
+                .select(env.context());
         assertEquals(20, result.size());
 
         // resolve every page, including subsequent pages faulted in by compound id
@@ -208,12 +208,11 @@ public class CayenneCompoundIT {
         int pageSize = 7;
 
         // SQLQuery builds a replacement SQLQuery, so it exercises the same compound-PK paginated id reader
-        SQLQuery<CompoundPkTestEntity> query = SQLQuery
+        List<CompoundPkTestEntity> result = SQLQuery
                 .of(CompoundPkTestEntity.class, "SELECT NAME, KEY1, KEY2 FROM COMPOUND_PK_TEST ORDER BY NAME")
                 .columnNameCaps(CapsStrategy.UPPER)
-                .pageSize(pageSize);
-
-        List<CompoundPkTestEntity> result = query.select(env.context());
+                .pageSize(pageSize)
+                .select(env.context());
         assertEquals(20, result.size());
 
         for (int i = 0; i < result.size(); i++) {

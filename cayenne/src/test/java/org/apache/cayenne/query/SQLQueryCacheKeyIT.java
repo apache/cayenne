@@ -56,11 +56,9 @@ public class SQLQueryCacheKeyIT {
     @Test
     public void localCache() {
 
-        SQLQuery<Artist> query = SQLQuery.of(Artist.class, "SELECT ME");
-
-        query.cacheStrategy(QueryCacheStrategy.LOCAL_CACHE);
-
-        ResolvedQuery md1 = query.resolve(env.mapping());
+        ResolvedQuery md1 = SQLQuery.of(Artist.class, "SELECT ME")
+                .cacheStrategy(QueryCacheStrategy.LOCAL_CACHE)
+                .resolve(env.mapping());
         assertEquals(QueryCacheStrategy.LOCAL_CACHE, md1.cacheStrategy());
         assertNotNull(cacheKey(md1));
     }
@@ -68,11 +66,9 @@ public class SQLQueryCacheKeyIT {
     @Test
     public void sharedCache() {
 
-        SQLQuery<Artist> query = SQLQuery.of(Artist.class, "SELECT ME");
-
-        query.cacheStrategy(QueryCacheStrategy.SHARED_CACHE);
-
-        ResolvedQuery md1 = query.resolve(env.mapping());
+        ResolvedQuery md1 = SQLQuery.of(Artist.class, "SELECT ME")
+                .cacheStrategy(QueryCacheStrategy.SHARED_CACHE)
+                .resolve(env.mapping());
         assertEquals(QueryCacheStrategy.SHARED_CACHE, md1.cacheStrategy());
         assertNotNull(cacheKey(md1));
     }
@@ -80,26 +76,24 @@ public class SQLQueryCacheKeyIT {
     @Test
     public void namedQuery() {
 
-        SQLQuery<Artist> query = SQLQuery.of(Artist.class, "SELECT ME");
-
-        query.cacheStrategy(QueryCacheStrategy.SHARED_CACHE);
-
-        ResolvedQuery md1 = query.resolve(env.mapping());
+        ResolvedQuery md1 = SQLQuery.of(Artist.class, "SELECT ME")
+                .cacheStrategy(QueryCacheStrategy.SHARED_CACHE)
+                .resolve(env.mapping());
         assertEquals(QueryCacheStrategy.SHARED_CACHE, md1.cacheStrategy());
         assertFalse("XYZ".equals(cacheKey(md1)));
     }
 
     @Test
     public void cacheFetchLimitAndOffset() {
-        SQLQuery<Artist> q1 = SQLQuery.of(Artist.class, "SELECT ME");
-        q1.offset(5);
-        q1.limit(10);
-        q1.cacheStrategy(QueryCacheStrategy.SHARED_CACHE);
+        SQLQuery<Artist> q1 = SQLQuery.of(Artist.class, "SELECT ME")
+                .offset(5)
+                .limit(10)
+                .cacheStrategy(QueryCacheStrategy.SHARED_CACHE);
         
-        SQLQuery<Artist> q2 = SQLQuery.of(Artist.class, "SELECT ME");
-        q2.offset(5);
-        q2.limit(10);
-        q2.cacheStrategy(QueryCacheStrategy.SHARED_CACHE);
+        SQLQuery<Artist> q2 = SQLQuery.of(Artist.class, "SELECT ME")
+                .offset(5)
+                .limit(10)
+                .cacheStrategy(QueryCacheStrategy.SHARED_CACHE);
 
         assertEquals(cacheKey(q1.resolve(env.mapping())), cacheKey(q2.resolve(env.mapping())));
     }

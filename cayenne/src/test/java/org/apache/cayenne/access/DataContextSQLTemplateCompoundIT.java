@@ -76,13 +76,13 @@ public class DataContextSQLTemplateCompoundIT {
         CompoundPkTestEntity a = context.objectForPK(CompoundPkTestEntity.class,
                 pk);
 
-        String template = "SELECT * FROM COMPOUND_FK_TEST t0"
-                + " WHERE #bindObjectEqual($a [ 't0.F_KEY1', 't0.F_KEY2' ] [ 'KEY1', 'KEY2' ] ) ORDER BY PKEY";
-        SQLQuery<CompoundFkTestEntity> query = SQLQuery.of(CompoundFkTestEntity.class, template);
-        query.columnNameCaps(CapsStrategy.UPPER);
-        query.params(Collections.singletonMap("a", a));
-
-        List<CompoundFkTestEntity> objects = context.select(query);
+        String template = """
+                SELECT * FROM COMPOUND_FK_TEST t0
+                WHERE #bindObjectEqual($a [ 't0.F_KEY1', 't0.F_KEY2' ] [ 'KEY1', 'KEY2' ] ) ORDER BY PKEY""";
+        List<CompoundFkTestEntity> objects = SQLQuery.of(CompoundFkTestEntity.class, template)
+                .columnNameCaps(CapsStrategy.UPPER)
+                .params(Collections.singletonMap("a", a))
+                .select(context);
         assertEquals(1, objects.size());
 
         CompoundFkTestEntity p = objects.get(0);
@@ -100,13 +100,13 @@ public class DataContextSQLTemplateCompoundIT {
         CompoundPkTestEntity a = context.objectForPK(CompoundPkTestEntity.class,
                 pk);
 
-        String template = "SELECT * FROM COMPOUND_FK_TEST t0"
-                + " WHERE #bindObjectNotEqual($a [ 't0.F_KEY1', 't0.F_KEY2' ] [ 'KEY1', 'KEY2' ] ) ORDER BY PKEY";
-        SQLQuery<CompoundFkTestEntity> query = SQLQuery.of(CompoundFkTestEntity.class, template);
-        query.columnNameCaps(CapsStrategy.UPPER);
-        query.params(Collections.singletonMap("a", a));
-
-        List<CompoundFkTestEntity> objects = context.select(query);
+        String template = """
+                SELECT * FROM COMPOUND_FK_TEST t0
+                WHERE #bindObjectNotEqual($a [ 't0.F_KEY1', 't0.F_KEY2' ] [ 'KEY1', 'KEY2' ] ) ORDER BY PKEY""";
+        List<CompoundFkTestEntity> objects = SQLQuery.of(CompoundFkTestEntity.class, template)
+                .columnNameCaps(CapsStrategy.UPPER)
+                .params(Collections.singletonMap("a", a))
+                .select(context);
         assertEquals(1, objects.size());
 
         CompoundFkTestEntity p = objects.get(0);

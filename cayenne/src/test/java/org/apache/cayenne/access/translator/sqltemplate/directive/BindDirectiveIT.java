@@ -54,10 +54,12 @@ public class BindDirectiveIT {
 	@RegisterExtension
 	static final CayenneTestsEnv env = CayenneTestsEnv.forProject(CayenneProjects.TESTMAP_PROJECT);
 
-	private static String INSERT_TEMPLATE = "INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME, DATE_OF_BIRTH) "
-			+ "VALUES (#bind($id), #bind($name), #bind($dob))";
-	private static String INSERT_TEMPLATE_WITH_TYPES = "INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME, DATE_OF_BIRTH) "
-			+ "VALUES (#bind($id), #bind($name), #bind($dob 'DATE'))";
+	private static String INSERT_TEMPLATE = """
+			INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME, DATE_OF_BIRTH)
+			VALUES (#bind($id), #bind($name), #bind($dob))""";
+	private static String INSERT_TEMPLATE_WITH_TYPES = """
+			INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME, DATE_OF_BIRTH)
+			VALUES (#bind($id), #bind($name), #bind($dob 'DATE'))""";
 
 	@Test
 	public void bind_Timestamp() throws Exception {
@@ -212,8 +214,8 @@ public class BindDirectiveIT {
 
 		// TODO: do we really care if an inserting SQLQuery is executed via
 		// ObjectContext?
-		SQLQuery<DataRow> template = SQLQuery.of(templateString);
-		template.params(parameters);
+		SQLQuery<DataRow> template = SQLQuery.of(templateString)
+				.params(parameters);
 		StatementContext statementContext = StatementContexts.run(env.dataNode(), env.mapping(), template);
 
 		return ObjectSelect.of(Artist.class).fetchDataRows().selectOne(env.context());

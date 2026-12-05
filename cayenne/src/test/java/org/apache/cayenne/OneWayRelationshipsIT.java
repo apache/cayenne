@@ -147,10 +147,9 @@ public class OneWayRelationshipsIT {
 
 		assertEquals(2, t3.getManyOneWayDb().size());
 
-		SQLQuery<Integer> fksQuery = SQLQuery.of("SELECT TABLE3_ID FROM oneway_table4").column(Integer.class)
-				.dataMap("oneway-rels");
-
-		List<Integer> fks = env.context().select(fksQuery);
+		List<Integer> fks = SQLQuery.of("SELECT TABLE3_ID FROM oneway_table4").column(Integer.class)
+				.dataMap("oneway-rels")
+				.select(env.context());
 		assertEquals(2, fks.size());
 		for (Integer fk : fks) {
 			assertEquals(Integer.valueOf(1), fk);
@@ -176,10 +175,9 @@ public class OneWayRelationshipsIT {
 
 		assertEquals(2, t3.getManyOneWayDb().size());
 
-		SQLQuery<Integer> fksQuery = SQLQuery.of("SELECT TABLE3_ID FROM oneway_table4").column(Integer.class)
-				.dataMap("oneway-rels");
-
-		List<Integer> fks = env.context().select(fksQuery);
+		List<Integer> fks = SQLQuery.of("SELECT TABLE3_ID FROM oneway_table4").column(Integer.class)
+				.dataMap("oneway-rels")
+				.select(env.context());
 		assertEquals(2, fks.size());
 		for (Integer fk : fks) {
 			assertEquals(Integer.valueOf(1), fk);
@@ -206,10 +204,9 @@ public class OneWayRelationshipsIT {
 
 		assertEquals(1, t3.getManyOneWayDb().size());
 
-		SQLQuery<Integer> fksQuery = SQLQuery.of("SELECT TABLE3_ID FROM oneway_table4").column(Integer.class)
-				.dataMap("oneway-rels");
-
-		List<Integer> fks = env.context().select(fksQuery);
+		List<Integer> fks = SQLQuery.of("SELECT TABLE3_ID FROM oneway_table4").column(Integer.class)
+				.dataMap("oneway-rels")
+				.select(env.context());
 		assertEquals(2, fks.size());
 		assertTrue(fks.contains(1));
 		assertTrue(fks.contains(null));

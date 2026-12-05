@@ -80,12 +80,12 @@ public class CAY_115IT {
 
         createDistinctClobFetchDataSet();
 
-        ObjectSelect<ClobMaster> noDistinct = ObjectSelect.of(ClobMaster.class);
-        noDistinct.orderBy(ClobMaster.NAME.asc());
+        ObjectSelect<ClobMaster> noDistinct = ObjectSelect.of(ClobMaster.class)
+                .orderBy(ClobMaster.NAME.asc());
 
-        ObjectSelect<ClobMaster> distinct = ObjectSelect.of(ClobMaster.class);
-        distinct.distinct();
-        distinct.orderBy(ClobMaster.NAME.asc());
+        ObjectSelect<ClobMaster> distinct = ObjectSelect.of(ClobMaster.class)
+                .distinct()
+                .orderBy(ClobMaster.NAME.asc());
 
         List<?> noDistinctResult = context.select(noDistinct);
         List<?> distinctResult = context.select(distinct);

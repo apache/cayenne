@@ -73,8 +73,8 @@ public class EnumIT {
 
         SQLQuery<EnumEntity> q = SQLQuery.of(
                 EnumEntity.class,
-                "SELECT * FROM ENUM_ENTITY WHERE ENUM_ATTRIBUTE = 'one'");
-        q.columnNameCaps(CapsStrategy.UPPER);
+                "SELECT * FROM ENUM_ENTITY WHERE ENUM_ATTRIBUTE = 'one'")
+                .columnNameCaps(CapsStrategy.UPPER);
 
         EnumEntity e = (EnumEntity) env.context().selectOne(q);
         assertNotNull(e);

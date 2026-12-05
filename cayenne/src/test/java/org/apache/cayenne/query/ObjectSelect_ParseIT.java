@@ -114,8 +114,10 @@ public class ObjectSelect_ParseIT {
         assertEquals(5, names.size());
         assertEquals("artist1", names.get(0));
 
-        List<Object[]> columns = ObjectSelect.parse(Object[].class, "select artistName, count(paintings) from Artist "
-                + "order by artistName").select(context);
+        List<Object[]> columns = ObjectSelect.parse(Object[].class, """
+                select artistName, count(paintings) from Artist
+                order by artistName""")
+                .select(context);
         assertEquals(4, columns.size());
         assertEquals(2L, columns.get(0)[1]);
     }
@@ -171,8 +173,9 @@ public class ObjectSelect_ParseIT {
 
     @Test
     public void aggregatesWithHaving() {
-        List<Object[]> rows = select("select artist.artistName, sum(estimatedPrice), max(estimatedPrice) "
-                + "from Painting having sum(estimatedPrice) > $min order by artist.artistName", 70);
+        List<Object[]> rows = select("""
+                select artist.artistName, sum(estimatedPrice), max(estimatedPrice)
+                from Painting having sum(estimatedPrice) > $min order by artist.artistName""", 70);
 
         assertEquals(3, rows.size());
         assertEquals("artist1", rows.get(0)[0]);
@@ -190,8 +193,9 @@ public class ObjectSelect_ParseIT {
 
     @Test
     public void selfWithAggregate() {
-        List<Object[]> rows = select("select self, count(paintings+) as n from Artist "
-                + "order by count(paintings+), artistName desc");
+        List<Object[]> rows = select("""
+                select self, count(paintings+) as n from Artist
+                order by count(paintings+), artistName desc""");
 
         assertEquals(5, rows.size());
         assertEquals("artist5", assertInstanceOf(Artist.class, rows.get(0)[0]).getArtistName());
@@ -218,8 +222,9 @@ public class ObjectSelect_ParseIT {
 
     @Test
     public void flatToManyColumn() {
-        List<Object[]> rows = select("select artistName, paintings from Artist where artistName = 'artist1' "
-                + "order by paintings.paintingTitle");
+        List<Object[]> rows = select("""
+                select artistName, paintings from Artist where artistName = 'artist1'
+                order by paintings.paintingTitle""");
 
         assertEquals(2, rows.size());
         assertEquals("artist1", rows.get(0)[0]);
@@ -237,15 +242,17 @@ public class ObjectSelect_ParseIT {
         assertNull(rows.get(0)[1]);
 
         // ... unless the qualifier says so
-        List<Object[]> none = select("select artistName, paintings from Artist "
-                + "where artistName = 'artist5' and exists paintings");
+        List<Object[]> none = select("""
+                select artistName, paintings from Artist
+                where artistName = 'artist5' and exists paintings""");
         assertEquals(0, none.size());
     }
 
     @Test
     public void functions() {
-        List<Object[]> rows = select("select upper(artistName), length(trim(artistName)) from Artist "
-                + "where locate('5', artistName) = 7");
+        List<Object[]> rows = select("""
+                select upper(artistName), length(trim(artistName)) from Artist
+                where locate('5', artistName) = 7""");
 
         assertEquals(1, rows.size());
         assertEquals("ARTIST5", rows.get(0)[0]);

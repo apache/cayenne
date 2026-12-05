@@ -45,8 +45,8 @@ public class QueryTimeoutIT {
 
     @Test
     public void sqlTemplate() {
-        SQLQuery<DataRow> sqlTemplate = SQLQuery.of("SELECT * FROM ARTIST");
-        sqlTemplate.queryTimeout(10);
+        SQLQuery<DataRow> sqlTemplate = SQLQuery.of("SELECT * FROM ARTIST")
+                .queryTimeout(10);
         assertEquals(10, sqlTemplate
                 .resolve(env.mapping())
                 .queryTimeout());

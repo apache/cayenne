@@ -75,11 +75,10 @@ public class DataContextCharPKIT {
         context.deleteObjects(object);
         context.commitChanges();
 
-        SQLQuery<DataRow> q = SQLQuery.of(
+        List<?> rows = SQLQuery.of(
                 CharPkTestEntity.class,
-                "SELECT * FROM CHAR_PK_TEST").fetchDataRows();
-
-        List<?> rows = context.select(q);
+                "SELECT * FROM CHAR_PK_TEST").fetchDataRows()
+                .select(context);
         assertNotNull(rows);
         assertEquals(0, rows.size());
     }
@@ -95,11 +94,10 @@ public class DataContextCharPKIT {
         object.setOtherCol("UPDATED");
         context.commitChanges();
 
-        SQLQuery<DataRow> q = SQLQuery.of(
+        List<?> rows = SQLQuery.of(
                 CharPkTestEntity.class,
-                "SELECT * FROM CHAR_PK_TEST").fetchDataRows();
-
-        List<?> rows = context.select(q);
+                "SELECT * FROM CHAR_PK_TEST").fetchDataRows()
+                .select(context);
         assertNotNull(rows);
         assertEquals(1, rows.size());
         DataRow row = (DataRow) rows.get(0);

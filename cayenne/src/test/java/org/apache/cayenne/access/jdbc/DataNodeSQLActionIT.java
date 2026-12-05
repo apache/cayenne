@@ -94,8 +94,8 @@ public class DataNodeSQLActionIT {
         createFourArtists();
 
         String templateString = "SELECT * FROM ARTIST WHERE ARTIST_ID = #bind($id)";
-        SQLQuery<DataRow> template = SQLQuery.of(templateString);
-        template.columnNameCaps(CapsStrategy.UPPER);
+        SQLQuery<DataRow> template = SQLQuery.of(templateString)
+                .columnNameCaps(CapsStrategy.UPPER);
 
         Map<String, Object> bindings = new HashMap<>();
         bindings.put("id", 201L);
@@ -150,10 +150,11 @@ public class DataNodeSQLActionIT {
     public void selectUtilDate() throws Exception {
         createFourArtists();
 
-        String templateString = "SELECT #result('DATE_OF_BIRTH' 'java.util.Date' 'DOB') "
-                + "FROM ARTIST WHERE ARTIST_ID = #bind($id)";
-        SQLQuery<DataRow> template = SQLQuery.of(templateString);
-        template.columnNameCaps(CapsStrategy.UPPER);
+        String templateString = """
+                SELECT #result('DATE_OF_BIRTH' 'java.util.Date' 'DOB')
+                FROM ARTIST WHERE ARTIST_ID = #bind($id)""";
+        SQLQuery<DataRow> template = SQLQuery.of(templateString)
+                .columnNameCaps(CapsStrategy.UPPER);
 
         Map<String, Object> bindings = new HashMap<>();
         bindings.put("id", 101);
@@ -180,10 +181,11 @@ public class DataNodeSQLActionIT {
     public void selectSQLDate() throws Exception {
         createFourArtists();
 
-        String templateString = "SELECT #result('DATE_OF_BIRTH' 'java.sql.Date' 'DOB') "
-                + "FROM ARTIST WHERE ARTIST_ID = #bind($id)";
-        SQLQuery<DataRow> template = SQLQuery.of(templateString);
-        template.columnNameCaps(CapsStrategy.UPPER);
+        String templateString = """
+                SELECT #result('DATE_OF_BIRTH' 'java.sql.Date' 'DOB')
+                FROM ARTIST WHERE ARTIST_ID = #bind($id)""";
+        SQLQuery<DataRow> template = SQLQuery.of(templateString)
+                .columnNameCaps(CapsStrategy.UPPER);
 
         Map<String, Object> bindings = new HashMap<>();
         bindings.put("id", 101);
@@ -210,10 +212,11 @@ public class DataNodeSQLActionIT {
     public void selectSQLTimestamp() throws Exception {
         createFourArtists();
 
-        String templateString = "SELECT #result('DATE_OF_BIRTH' 'java.sql.Timestamp' 'DOB') "
-                + "FROM ARTIST WHERE ARTIST_ID = #bind($id)";
-        SQLQuery<DataRow> template = SQLQuery.of(templateString);
-        template.columnNameCaps(CapsStrategy.UPPER);
+        String templateString = """
+                SELECT #result('DATE_OF_BIRTH' 'java.sql.Timestamp' 'DOB')
+                FROM ARTIST WHERE ARTIST_ID = #bind($id)""";
+        SQLQuery<DataRow> template = SQLQuery.of(templateString)
+                .columnNameCaps(CapsStrategy.UPPER);
 
         Map<String, Object> bindings = new HashMap<>();
         bindings.put("id", 201);
@@ -239,8 +242,9 @@ public class DataNodeSQLActionIT {
 
     @Test
     public void executeUpdate() throws Exception {
-        String templateString = "INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME, DATE_OF_BIRTH) "
-                + "VALUES (#bind($id), #bind($name), #bind($dob 'DATE'))";
+        String templateString = """
+                INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME, DATE_OF_BIRTH)
+                VALUES (#bind($id), #bind($name), #bind($dob 'DATE'))""";
         SQLQuery<DataRow> template = SQLQuery.of(templateString);
 
         Map<String, Object> bindings = new HashMap<>();
@@ -286,8 +290,9 @@ public class DataNodeSQLActionIT {
 
     @Test
     public void executeUpdateWithDollarSigns() throws Exception {
-        String templateString = "INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME, DATE_OF_BIRTH) "
-                + "VALUES (#bind($id), #bind($name), #bind($dob 'DATE'))";
+        String templateString = """
+                INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME, DATE_OF_BIRTH)
+                VALUES (#bind($id), #bind($name), #bind($dob 'DATE'))""";
         SQLQuery<DataRow> template = SQLQuery.of(templateString);
 
         Map<String, Object> bindings = new HashMap<>();

@@ -71,8 +71,8 @@ public class CayenneSqlExceptionTest {
     @Test
     public void sqlWithPercentDoesNotBreakFormatting() {
         // SQL may contain '%' (e.g. LIKE patterns); it must not be interpreted as a format specifier
-        SQLQuery<?> query = SQLQuery.of("SELECT * FROM ARTIST WHERE NAME LIKE '%foo%'");
-        ResolvedSQL resolved = query.resolve(TestMappings.empty());
+        ResolvedSQL resolved = SQLQuery.of("SELECT * FROM ARTIST WHERE NAME LIKE '%foo%'")
+                .resolve(TestMappings.empty());
         TranslatedStatement statement = new TranslatedSQL(resolved, "SELECT * FROM ARTIST WHERE NAME LIKE '%foo%'",
                 null, null);
         CayenneSqlException e = new CayenneSqlException("Query exception.", context(resolved, statement),

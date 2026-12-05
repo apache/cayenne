@@ -60,9 +60,9 @@ public class ProcedureQueryCacheKeyIT {
 
         CompiledMapping mapping = env.mapping();
 
-        ProcedureQuery<Artist> query = ProcedureQuery.of(Artist.class, "cayenne_tst_select_proc").cacheStrategy(QueryCacheStrategy.LOCAL_CACHE);
-
-        ResolvedProcedure md1 = query.resolve(mapping);
+        ResolvedProcedure md1 = ProcedureQuery.of(Artist.class, "cayenne_tst_select_proc")
+                .cacheStrategy(QueryCacheStrategy.LOCAL_CACHE)
+                .resolve(mapping);
         assertEquals(QueryCacheStrategy.LOCAL_CACHE, md1.cacheStrategy());
         assertNotNull(cacheKey(md1));
     }
@@ -72,9 +72,9 @@ public class ProcedureQueryCacheKeyIT {
 
         CompiledMapping mapping = env.mapping();
 
-        ProcedureQuery<Artist> query = ProcedureQuery.of(Artist.class, "cayenne_tst_select_proc").cacheStrategy(QueryCacheStrategy.SHARED_CACHE);
-
-        ResolvedProcedure md1 = query.resolve(mapping);
+        ResolvedProcedure md1 = ProcedureQuery.of(Artist.class, "cayenne_tst_select_proc")
+                .cacheStrategy(QueryCacheStrategy.SHARED_CACHE)
+                .resolve(mapping);
         assertEquals(QueryCacheStrategy.SHARED_CACHE, md1.cacheStrategy());
         assertNotNull(cacheKey(md1));
     }
@@ -84,9 +84,9 @@ public class ProcedureQueryCacheKeyIT {
 
         CompiledMapping mapping = env.mapping();
 
-        ProcedureQuery<Artist> query = ProcedureQuery.of(Artist.class, "cayenne_tst_select_proc").cacheStrategy(QueryCacheStrategy.SHARED_CACHE);
-
-        ResolvedProcedure md1 = query.resolve(mapping);
+        ResolvedProcedure md1 = ProcedureQuery.of(Artist.class, "cayenne_tst_select_proc")
+                .cacheStrategy(QueryCacheStrategy.SHARED_CACHE)
+                .resolve(mapping);
         assertEquals(QueryCacheStrategy.SHARED_CACHE, md1.cacheStrategy());
         assertEquals("proc:cayenne_tst_select_proc", cacheKey(md1));
     }
@@ -95,11 +95,13 @@ public class ProcedureQueryCacheKeyIT {
     public void cacheFetchOffsetAndLimit() {
         CompiledMapping mapping = env.mapping();
         
-        ProcedureQuery<Artist> q1 = ProcedureQuery.of(Artist.class, "cayenne_tst_select_proc").cacheStrategy(QueryCacheStrategy.SHARED_CACHE);
-        q1.offset(5).limit(3);
+        ProcedureQuery<Artist> q1 = ProcedureQuery.of(Artist.class, "cayenne_tst_select_proc")
+                .cacheStrategy(QueryCacheStrategy.SHARED_CACHE)
+                .offset(5).limit(3);
         
-        ProcedureQuery<Artist> q2 = ProcedureQuery.of(Artist.class, "cayenne_tst_select_proc").cacheStrategy(QueryCacheStrategy.SHARED_CACHE);
-        q2.offset(5).limit(3);
+        ProcedureQuery<Artist> q2 = ProcedureQuery.of(Artist.class, "cayenne_tst_select_proc")
+                .cacheStrategy(QueryCacheStrategy.SHARED_CACHE)
+                .offset(5).limit(3);
         
         assertEquals(cacheKey(q1.resolve(mapping)), cacheKey(q2.resolve(mapping)));
     }

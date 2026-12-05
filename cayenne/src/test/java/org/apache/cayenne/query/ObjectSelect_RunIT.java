@@ -73,7 +73,9 @@ public class ObjectSelect_RunIT {
 		assertEquals(20, result.size());
 		assertInstanceOf(Artist.class, result.get(0));
 
-		Artist a = ObjectSelect.of(Artist.class).where(Artist.ARTIST_NAME.in("artist14", "at1", "12", "asdas")).selectOne(context);
+		Artist a = ObjectSelect.of(Artist.class)
+				.where(Artist.ARTIST_NAME.in("artist14", "at1", "12", "asdas"))
+				.selectOne(context);
 		assertNotNull(a);
 		assertEquals("artist14", a.getArtistName());
 	}
@@ -122,7 +124,10 @@ public class ObjectSelect_RunIT {
 		assertEquals(20, result.size());
 		assertInstanceOf(DataRow.class, result.get(0));
 
-		DataRow a = ObjectSelect.of(Artist.class).fetchDataRows().where(Artist.ARTIST_NAME.eq("artist14")).selectOne(context);
+		DataRow a = ObjectSelect.of(Artist.class)
+				.fetchDataRows()
+				.where(Artist.ARTIST_NAME.eq("artist14"))
+				.selectOne(context);
 		assertNotNull(a);
 		assertEquals("artist14", a.get("ARTIST_NAME"));
 	}
@@ -155,8 +160,7 @@ public class ObjectSelect_RunIT {
 
 	@Test
 	public void selectFirstByContext() {
-		ObjectSelect<Artist> q = ObjectSelect.of(Artist.class).where(Artist.ARTIST_NAME.eq("artist13"));
-		Artist a = context.selectFirst(q);
+		Artist a = ObjectSelect.of(Artist.class).where(Artist.ARTIST_NAME.eq("artist13")).selectFirst(context);
 		assertNotNull(a);
 		assertEquals("artist13", a.getArtistName());
 	}

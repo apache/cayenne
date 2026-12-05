@@ -138,10 +138,9 @@ public class DataContextPrefetchIT {
     public void prefetchToMany_ViaPath() throws Exception {
         createTwoArtistsAndTwoPaintingsDataSet();
 
-        ObjectSelect<Artist> q = ObjectSelect.of(Artist.class)
-                .prefetch("paintings", PrefetchTreeNode.UNDEFINED_SEMANTICS);
-
-        final List<Artist> artists = q.select(context);
+        final List<Artist> artists = ObjectSelect.of(Artist.class)
+                .prefetch("paintings", PrefetchTreeNode.UNDEFINED_SEMANTICS)
+                .select(context);
 
         env.runWithQueriesBlocked(() -> {
 
@@ -168,11 +167,10 @@ public class DataContextPrefetchIT {
         params.put("name1", "artist2");
         params.put("name2", "artist3");
         Expression e = ExpressionFactory.exp("artistName = $name1 or artistName = $name2");
-        ObjectSelect<Artist> q = ObjectSelect.of(Artist.class)
+        final List<Artist> artists = ObjectSelect.of(Artist.class)
                 .where(e.params(params))
-                .prefetch(Artist.PAINTINGS.disjoint());
-
-        final List<Artist> artists = q.select(context);
+                .prefetch(Artist.PAINTINGS.disjoint())
+                .select(context);
 
         env.runWithQueriesBlocked(() -> {
 
@@ -202,10 +200,9 @@ public class DataContextPrefetchIT {
     public void prefetchToManyNoQualifier() throws Exception {
         createTwoArtistsAndTwoPaintingsDataSet();
 
-        ObjectSelect<Artist> q = ObjectSelect.of(Artist.class)
-                .prefetch(Artist.PAINTINGS.disjoint());
-
-        List<Artist> artists = q.select(context);
+        List<Artist> artists = ObjectSelect.of(Artist.class)
+                .prefetch(Artist.PAINTINGS.disjoint())
+                .select(context);
 
         env.runWithQueriesBlocked(() -> {
 
@@ -258,11 +255,10 @@ public class DataContextPrefetchIT {
 
         createTwoArtistsWithExhibitsDataSet();
 
-        ObjectSelect<Artist> q = ObjectSelect.of(Artist.class)
+        final List<Artist> artists = ObjectSelect.of(Artist.class)
                 .prefetch(Artist.ARTIST_EXHIBITS.disjoint())
-                .orderBy(Artist.ARTIST_NAME.asc());
-
-        final List<Artist> artists = q.select(context);
+                .orderBy(Artist.ARTIST_NAME.asc())
+                .select(context);
 
         env.runWithQueriesBlocked(() -> {
             assertEquals(2, artists.size());
@@ -295,11 +291,10 @@ public class DataContextPrefetchIT {
     public void prefetchToMany_OnJoinTableJoinedPrefetch() throws Exception {
         createTwoArtistsWithExhibitsDataSet();
 
-        ObjectSelect<Artist> q = ObjectSelect.of(Artist.class)
+        List<Artist> artists = ObjectSelect.of(Artist.class)
                 .prefetch(Artist.ARTIST_EXHIBITS.joint())
-                .orderBy(Artist.ARTIST_NAME.asc());
-
-        List<Artist> artists = q.select(context);
+                .orderBy(Artist.ARTIST_NAME.asc())
+                .select(context);
 
         env.runWithQueriesBlocked(() -> {
 
@@ -397,10 +392,9 @@ public class DataContextPrefetchIT {
     public void prefetch_ToOne() throws Exception {
         createTwoArtistsAndTwoPaintingsDataSet();
 
-        ObjectSelect<Painting> q = ObjectSelect.of(Painting.class)
-                .prefetch(Painting.ARTIST.disjoint());
-
-        List<Painting> result = q.select(context);
+        List<Painting> result = ObjectSelect.of(Painting.class)
+                .prefetch(Painting.ARTIST.disjoint())
+                .select(context);
 
         env.runWithQueriesBlocked(() -> {
             assertFalse(result.isEmpty());
@@ -419,11 +413,10 @@ public class DataContextPrefetchIT {
     public void prefetch_ToOne_DbPath() throws Exception {
         createTwoArtistsAndTwoPaintingsDataSet();
 
-        ObjectSelect<Painting> q = ObjectSelect.of(Painting.class)
+        List<Painting> results = ObjectSelect.of(Painting.class)
                 .prefetch(Painting.ARTIST.disjoint())
-                .and(Painting.ARTIST.dot(Artist.ARTIST_NAME).eq("artist2"));
-
-        List<Painting> results = q.select(context);
+                .and(Painting.ARTIST.dot(Artist.ARTIST_NAME).eq("artist2"))
+                .select(context);
 
         assertEquals(1, results.size());
     }
@@ -432,11 +425,10 @@ public class DataContextPrefetchIT {
     public void prefetch_ToOne_ObjPath() throws Exception {
         createTwoArtistsAndTwoPaintingsDataSet();
 
-        ObjectSelect<Painting> q = ObjectSelect.of(Painting.class)
+        List<Painting> results = ObjectSelect.of(Painting.class)
                 .prefetch(Painting.ARTIST.disjoint())
-                .and(Painting.ARTIST.dot(Artist.ARTIST_NAME).eq("artist2"));
-
-        List<Painting> results = q.select(context);
+                .and(Painting.ARTIST.dot(Artist.ARTIST_NAME).eq("artist2"))
+                .select(context);
         assertEquals(1, results.size());
     }
 
@@ -449,11 +441,10 @@ public class DataContextPrefetchIT {
         child.setParentGroup(parent);
         context.commitChanges();
 
-        ObjectSelect<ArtGroup> q = ObjectSelect.of(ArtGroup.class)
+        List<ArtGroup> results = ObjectSelect.of(ArtGroup.class)
                 .where(ArtGroup.NAME.eq("child"))
-                .prefetch("parentGroup", PrefetchTreeNode.UNDEFINED_SEMANTICS);
-
-        List<ArtGroup> results = q.select(context);
+                .prefetch("parentGroup", PrefetchTreeNode.UNDEFINED_SEMANTICS)
+                .select(context);
 
         env.runWithQueriesBlocked(() -> {
             assertEquals(1, results.size());
@@ -471,11 +462,10 @@ public class DataContextPrefetchIT {
     public void prefetch_ToOneWithQualifierOverlappingPrefetchPath() throws Exception {
         createTwoArtistsAndTwoPaintingsDataSet();
 
-        ObjectSelect<Painting> q = ObjectSelect.of(Painting.class)
+        List<Painting> results = ObjectSelect.of(Painting.class)
                 .where(Painting.ARTIST.dot(Artist.ARTIST_NAME).eq("artist3"))
-                .prefetch(Painting.ARTIST.disjoint());
-
-        List<Painting> results = q.select(context);
+                .prefetch(Painting.ARTIST.disjoint())
+                .select(context);
 
         env.runWithQueriesBlocked(() -> {
             assertEquals(1, results.size());
@@ -505,11 +495,10 @@ public class DataContextPrefetchIT {
         Expression exp = PropertyFactory.createBase("groups+.name", String.class)
                 .eq("XX").orExp(Artist.ARTIST_NAME.eq("artist2"));
 
-        ObjectSelect<Artist> q = ObjectSelect.of(Artist.class)
+        final List<Artist> results = ObjectSelect.of(Artist.class)
                 .where(exp)
-                .prefetch(Artist.PAINTINGS.disjoint());
-
-        final List<Artist> results = q.select(context);
+                .prefetch(Artist.PAINTINGS.disjoint())
+                .select(context);
 
         env.runWithQueriesBlocked(() -> {
             assertEquals(1, results.size());
@@ -530,11 +519,10 @@ public class DataContextPrefetchIT {
                 .select(context)
                 .get(0);
 
-        ObjectSelect<Painting> q = ObjectSelect.of(Painting.class)
+        final List<Painting> results = ObjectSelect.of(Painting.class)
                 .where(Painting.ARTIST.eq(artist1))
-                .prefetch("artist", PrefetchTreeNode.UNDEFINED_SEMANTICS);
-
-        final List<Painting> results = q.select(context);
+                .prefetch("artist", PrefetchTreeNode.UNDEFINED_SEMANTICS)
+                .select(context);
 
         env.runWithQueriesBlocked(() -> {
             assertEquals(1, results.size());
@@ -551,12 +539,11 @@ public class DataContextPrefetchIT {
     public void prefetch_OneToOneWithQualifier() throws Exception {
         createArtistWithTwoPaintingsAndTwoInfosDataSet();
 
-        ObjectSelect<Painting> q = ObjectSelect.of(Painting.class)
+        List<Painting> results = ObjectSelect.of(Painting.class)
                 .where(Painting.ARTIST.dot(Artist.ARTIST_NAME).like("a%"))
                 .prefetch(Painting.PAINTING_INFO.disjoint())
-                .orderBy(Painting.PAINTING_TITLE.asc());
-
-        List<Painting> results = q.select(context);
+                .orderBy(Painting.PAINTING_TITLE.asc())
+                .select(context);
 
         env.runWithQueriesBlocked(() -> {
             assertEquals(2, results.size());
@@ -597,10 +584,9 @@ public class DataContextPrefetchIT {
 
         tPainting.insert(6, "p_Xty", null, 1000, null);
 
-        ObjectSelect<Painting> q = ObjectSelect.of(Painting.class)
-                .prefetch(Painting.ARTIST.disjoint());
-
-        List<Painting> paintings = context.select(q);
+        List<Painting> paintings = ObjectSelect.of(Painting.class)
+                .prefetch(Painting.ARTIST.disjoint())
+                .select(context);
 
         env.runWithQueriesBlocked(() -> {
             assertEquals(1, paintings.size());
@@ -679,11 +665,11 @@ public class DataContextPrefetchIT {
     public void prefetchToOneWithBackRelationship() throws Exception {
         createArtistWithTwoPaintingsAndTwoInfosDataSet();
 
-        ObjectSelect<Painting> query = ObjectSelect.of(Painting.class)
+        List<Painting> results = ObjectSelect.of(Painting.class)
                 .and(Painting.PAINTING_TITLE.eq("p_artist2"))
                 .prefetch(Painting.PAINTING_INFO.disjoint())
-                .prefetch(Painting.PAINTING_INFO.dot(PaintingInfo.PAINTING).disjoint());
-        List<Painting> results = context.select(query);
+                .prefetch(Painting.PAINTING_INFO.dot(PaintingInfo.PAINTING).disjoint())
+                .select(context);
 
         env.runWithQueriesBlocked(() -> {
             assertEquals(1, results.size());
@@ -699,11 +685,11 @@ public class DataContextPrefetchIT {
     public void prefetchPaintingOverToOneAndToMany() throws Exception {
         createArtistWithTwoPaintingsAndTwoInfosDataSet();
 
-        ObjectSelect<Painting> query = ObjectSelect.of(Painting.class)
+        final List<Painting> results = ObjectSelect.of(Painting.class)
                 .and(Painting.PAINTING_TITLE.eq("p_artist2"))
                 .prefetch(Painting.ARTIST.disjoint())
-                .prefetch(Painting.ARTIST.dot(Artist.PAINTINGS).disjoint());
-        final List<Painting> results = context.select(query);
+                .prefetch(Painting.ARTIST.dot(Artist.PAINTINGS).disjoint())
+                .select(context);
 
         env.runWithQueriesBlocked(() -> {
             assertEquals(1, results.size());
@@ -720,11 +706,11 @@ public class DataContextPrefetchIT {
     public void prefetchToOneWithBackRelationship_Joint() throws Exception {
         createArtistWithTwoPaintingsAndTwoInfosDataSet();
 
-        ObjectSelect<Painting> query = ObjectSelect.of(Painting.class)
+        final List<Painting> results = ObjectSelect.of(Painting.class)
                 .and(Painting.PAINTING_TITLE.eq("p_artist2"))
                 .prefetch(Painting.PAINTING_INFO.joint())
-                .prefetch(Painting.PAINTING_INFO.dot(PaintingInfo.PAINTING).joint());
-        final List<Painting> results = context.select(query);
+                .prefetch(Painting.PAINTING_INFO.dot(PaintingInfo.PAINTING).joint())
+                .select(context);
 
         env.runWithQueriesBlocked(() -> {
             assertEquals(1, results.size());
@@ -740,11 +726,11 @@ public class DataContextPrefetchIT {
     public void prefetchJointAndDisjointByIdTogether() throws Exception {
         createArtistWithTwoPaintingsAndTwoInfosDataSet();
 
-        ObjectSelect<Painting> query = ObjectSelect.of(Painting.class)
+        List<Painting> results = ObjectSelect.of(Painting.class)
                 .and(Painting.PAINTING_TITLE.eq("p_artist2"))
                 .prefetch(Painting.ARTIST.joint())
-                .prefetch(Painting.PAINTING_INFO.disjointById());
-        List<Painting> results = context.select(query);
+                .prefetch(Painting.PAINTING_INFO.disjointById())
+                .select(context);
 
         env.runWithQueriesBlocked(() -> {
             assertEquals(1, results.size());

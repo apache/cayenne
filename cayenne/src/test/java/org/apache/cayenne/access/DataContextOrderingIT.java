@@ -59,10 +59,9 @@ public class DataContextOrderingIT  {
 
         env.context().commitChanges();
 
-        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class)
-                .orderBy(Artist.ARTIST_NAME.desc(), Artist.DATE_OF_BIRTH.desc());
-
-        List<Artist> list = query.select(env.context());
+        List<Artist> list = ObjectSelect.of(Artist.class)
+                .orderBy(Artist.ARTIST_NAME.desc(), Artist.DATE_OF_BIRTH.desc())
+                .select(env.context());
         assertEquals(3, list.size());
         assertSame(a2, list.get(0));
         assertSame(a3, list.get(1));
@@ -100,12 +99,11 @@ public class DataContextOrderingIT  {
 
         env.context().commitChanges();
 
-        ObjectSelect<Artist> query1 = ObjectSelect.of(Artist.class)
+        List<Artist> list1 = ObjectSelect.of(Artist.class)
                 // per CAY-1074, adding a to-many join to expression messes up the ordering
                 .and(Artist.PAINTINGS.ne((List<Painting>) null))
-                .orderBy(Artist.ARTIST_NAME.desc(), (Artist.DATE_OF_BIRTH.desc()));
-
-        List<Artist> list1 = query1.select(env.context());
+                .orderBy(Artist.ARTIST_NAME.desc(), (Artist.DATE_OF_BIRTH.desc()))
+                .select(env.context());
         assertEquals(2, list1.size());
     }
 
@@ -129,10 +127,9 @@ public class DataContextOrderingIT  {
 
         env.context().commitChanges();
 
-        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class)
-                .orderBy(Artist.ARTIST_NAME.substring(2, 1).desc());
-
-        List<Artist> list = query.select(env.context());
+        List<Artist> list = ObjectSelect.of(Artist.class)
+                .orderBy(Artist.ARTIST_NAME.substring(2, 1).desc())
+                .select(env.context());
         assertEquals(3, list.size());
         assertSame(a3, list.get(0));
         assertSame(a2, list.get(1));

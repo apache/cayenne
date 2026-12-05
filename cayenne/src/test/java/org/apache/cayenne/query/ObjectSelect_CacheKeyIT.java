@@ -57,10 +57,9 @@ public class ObjectSelect_CacheKeyIT {
     @Test
     public void localCache() {
 
-        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class)
-                .localCache();
-
-        ResolvedQuery md1 = query.resolve(env.mapping());
+        ResolvedQuery md1 = ObjectSelect.of(Artist.class)
+                .localCache()
+                .resolve(env.mapping());
         assertEquals(QueryCacheStrategy.LOCAL_CACHE, md1.cacheStrategy());
         assertNotNull(cacheKey(md1));
     }
@@ -68,18 +67,16 @@ public class ObjectSelect_CacheKeyIT {
     @Test
     public void useLocalCache() {
 
-        ObjectSelect<Artist> q1 = ObjectSelect.of(Artist.class)
-                .localCache();
-
-        ResolvedQuery md1 = q1.resolve(env.mapping());
+        ResolvedQuery md1 = ObjectSelect.of(Artist.class)
+                .localCache()
+                .resolve(env.mapping());
         assertEquals(QueryCacheStrategy.LOCAL_CACHE, md1.cacheStrategy());
         assertNotNull(cacheKey(md1));
         assertNull(md1.cacheGroup());
 
-        ObjectSelect<Artist> q2 = ObjectSelect.of(Artist.class);
-        q2.localCache("g1");
-
-        ResolvedQuery md2 = q2.resolve(env.mapping());
+        ResolvedQuery md2 = ObjectSelect.of(Artist.class)
+                .localCache("g1")
+                .resolve(env.mapping());
         assertEquals(QueryCacheStrategy.LOCAL_CACHE, md2.cacheStrategy());
         assertNotNull(cacheKey(md2));
         assertEquals("g1", md2.cacheGroup());
@@ -88,10 +85,9 @@ public class ObjectSelect_CacheKeyIT {
     @Test
     public void sharedCache() {
 
-        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class)
-                .sharedCache();
-
-        ResolvedQuery md1 = query.resolve(env.mapping());
+        ResolvedQuery md1 = ObjectSelect.of(Artist.class)
+                .sharedCache()
+                .resolve(env.mapping());
         assertEquals(QueryCacheStrategy.SHARED_CACHE, md1.cacheStrategy());
         assertNotNull(cacheKey(md1));
     }
@@ -99,18 +95,16 @@ public class ObjectSelect_CacheKeyIT {
     @Test
     public void useSharedCache() {
 
-        ObjectSelect<Artist> q1 = ObjectSelect.of(Artist.class)
-                .sharedCache();
-
-        ResolvedQuery md1 = q1.resolve(env.mapping());
+        ResolvedQuery md1 = ObjectSelect.of(Artist.class)
+                .sharedCache()
+                .resolve(env.mapping());
         assertEquals(QueryCacheStrategy.SHARED_CACHE, md1.cacheStrategy());
         assertNotNull(cacheKey(md1));
         assertNull(md1.cacheGroup());
 
-        ObjectSelect<Artist> q2 = ObjectSelect.of(Artist.class)
-                .sharedCache("g1");
-
-        ResolvedQuery md2 = q2.resolve(env.mapping());
+        ResolvedQuery md2 = ObjectSelect.of(Artist.class)
+                .sharedCache("g1")
+                .resolve(env.mapping());
         assertEquals(QueryCacheStrategy.SHARED_CACHE, md2.cacheStrategy());
         assertNotNull(cacheKey(md2));
         assertEquals("g1", md2.cacheGroup());
@@ -119,10 +113,9 @@ public class ObjectSelect_CacheKeyIT {
     @Test
     public void namedQuery() {
 
-        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class)
-                .sharedCache();
-
-        ResolvedQuery md1 = query.resolve(env.mapping());
+        ResolvedQuery md1 = ObjectSelect.of(Artist.class)
+                .sharedCache()
+                .resolve(env.mapping());
         assertEquals(QueryCacheStrategy.SHARED_CACHE, md1.cacheStrategy());
         assertNotEquals("XYZ", cacheKey(md1));
     }

@@ -54,11 +54,10 @@ public class DataContextPrefetchQualifierOverlapIT  {
     public void toManyDisjointOverlappingQualifierWithInnerJoin() throws Exception {
         createTwoArtistsThreePaintingsDataSet();
 
-        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class)
+        List<Artist> result = ObjectSelect.of(Artist.class)
                 .and(Artist.PAINTINGS.dot(Painting.PAINTING_TITLE).like("AB%"))
-                .prefetch(Artist.PAINTINGS.disjoint());
-
-        List<Artist> result = query.select(env.context());
+                .prefetch(Artist.PAINTINGS.disjoint())
+                .select(env.context());
         assertEquals(1, result.size());
 
         Artist a = result.get(0);
@@ -69,11 +68,10 @@ public class DataContextPrefetchQualifierOverlapIT  {
     public void toManyJointOverlappingQualifierWithInnerJoin() throws Exception {
         createTwoArtistsThreePaintingsDataSet();
 
-        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class)
+        List<Artist> result = ObjectSelect.of(Artist.class)
                 .and(Artist.PAINTINGS.dot(Painting.PAINTING_TITLE).like("AB%"))
-                .prefetch(Artist.PAINTINGS.joint());
-
-        List<Artist> result = query.select(env.context());
+                .prefetch(Artist.PAINTINGS.joint())
+                .select(env.context());
         assertEquals(1, result.size());
 
         Artist a = result.get(0);
@@ -84,13 +82,12 @@ public class DataContextPrefetchQualifierOverlapIT  {
     public void toManyJointOverlappingQualifierWithOuterJoin() throws Exception {
         createTwoArtistsThreePaintingsDataSet();
 
-        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class)
+        List<Artist> result = ObjectSelect.of(Artist.class)
                 .and(ExpressionFactory.likeExp("paintings+.paintingTitle", "AB%"))
                 .prefetch(Artist.PAINTINGS.joint())
                 .or(Artist.ARTIST_NAME.like("A%"))
-                .orderBy(Artist.ARTIST_NAME.asc());
-
-        List<Artist> result = query.select(env.context());
+                .orderBy(Artist.ARTIST_NAME.asc())
+                .select(env.context());
         assertEquals(2, result.size());
 
         Artist a = result.get(0);

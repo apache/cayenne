@@ -130,11 +130,12 @@ public class DataContextDisjointByIdPrefetchIT {
     public void oneToMany_SQLSelect() throws Exception {
         createArtistWithTwoPaintingsDataSet();
 
-        List<Artist> result = SQLQuery.of(Artist.class, "SELECT "
-                        + "#result('ARTIST_NAME' 'String'), "
-                        + "#result('DATE_OF_BIRTH' 'java.util.Date'), "
-                        + "#result('t0.ARTIST_ID' 'int' '' 'ARTIST_ID') "
-                        + "FROM ARTIST t0")
+        List<Artist> result = SQLQuery.of(Artist.class, """
+                SELECT
+                #result('ARTIST_NAME' 'String'),
+                #result('DATE_OF_BIRTH' 'java.util.Date'),
+                #result('t0.ARTIST_ID' 'int' '' 'ARTIST_ID')
+                FROM ARTIST t0""")
                 .addPrefetch(Artist.PAINTINGS.disjointById())
                 .select(context);
 
@@ -180,14 +181,15 @@ public class DataContextDisjointByIdPrefetchIT {
     public void manyToOne_SQLSelect() throws Exception {
         createArtistWithTwoPaintingsDataSet();
 
-        List<Painting> result = SQLQuery.of(Painting.class, "SELECT "
-                        + "#result('ESTIMATED_PRICE' 'BigDecimal'), "
-                        + "#result('PAINTING_TITLE' 'String'), "
-                        + "#result('PAINTING_DESCRIPTION' 'String'), "
-                        + "#result('GALLERY_ID' 'int'), "
-                        + "#result('PAINTING_ID' 'int'), "
-                        + "#result('ARTIST_ID' 'int') "
-                        + "FROM PAINTING")
+        List<Painting> result = SQLQuery.of(Painting.class, """
+                SELECT
+                #result('ESTIMATED_PRICE' 'BigDecimal'),
+                #result('PAINTING_TITLE' 'String'),
+                #result('PAINTING_DESCRIPTION' 'String'),
+                #result('GALLERY_ID' 'int'),
+                #result('PAINTING_ID' 'int'),
+                #result('ARTIST_ID' 'int')
+                FROM PAINTING""")
                 .addPrefetch(Painting.ARTIST.disjointById())
                 .select(context);
 

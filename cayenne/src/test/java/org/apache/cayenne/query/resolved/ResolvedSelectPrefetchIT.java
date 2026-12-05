@@ -72,12 +72,11 @@ public class ResolvedSelectPrefetchIT {
     @Test
     public void paintingsOrQualifier() {
         CompiledEntity paintingEntity = env.mapping().entity(Painting.class);
-        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class)
+        ResolvedSelect select = ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_NAME.eq("abc"))
                 .or(Artist.ARTIST_NAME.eq("xyz"))
-                .prefetch(Artist.PAINTINGS.disjoint());
-
-        ResolvedSelect select = query.resolve(env.mapping());
+                .prefetch(Artist.PAINTINGS.disjoint())
+                .resolve(env.mapping());
         assertEquals(1, select.prefetches().size());
 
         ResolvedSelect prefetch = select.prefetches().getFirst();
@@ -89,11 +88,10 @@ public class ResolvedSelectPrefetchIT {
     @Test
     public void galleries() {
         CompiledEntity galleryEntity = env.mapping().entity(Gallery.class);
-        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class)
+        ResolvedSelect select = ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_NAME.eq("abc"))
-                .prefetch(Artist.PAINTINGS.dot(Painting.GALLERY).disjoint());
-
-        ResolvedSelect select = query.resolve(env.mapping());
+                .prefetch(Artist.PAINTINGS.dot(Painting.GALLERY).disjoint())
+                .resolve(env.mapping());
         assertEquals(1, select.prefetches().size());
 
         ResolvedSelect prefetch = select.prefetches().getFirst();

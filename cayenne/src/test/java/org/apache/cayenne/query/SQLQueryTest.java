@@ -114,14 +114,13 @@ public class SQLQueryTest {
 
 	@Test
 	public void resolve_Dialect() {
-		SQLQuery<DataRow> q = SQLQuery.of("default")
+		ResolvedSQL resolved = SQLQuery.of("default")
 				.append(" plus")
 				.dialect(MySQLAdapter.class, "mysql")
 				.dialectAppend(MySQLAdapter.class, " plus")
 				.dialectAppend(PostgresAdapter.class, "postgres")
-				.dialectAppend(PostgresAdapter.class, " plus");
-
-		ResolvedSQL resolved = q.resolve(TestMappings.empty());
+				.dialectAppend(PostgresAdapter.class, " plus")
+				.resolve(TestMappings.empty());
 		assertEquals("default plus", resolved.defaultTemplate());
 		assertEquals("mysql plus", resolved.templates().get(MySQLAdapter.class.getName()));
 		assertEquals("postgres plus", resolved.templates().get(PostgresAdapter.class.getName()));

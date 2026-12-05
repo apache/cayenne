@@ -25,7 +25,6 @@ import org.apache.cayenne.OutParametersResult;
 import org.apache.cayenne.QueryResult;
 import org.apache.cayenne.dba.TypesMapping;
 import org.apache.cayenne.log.NoopSQLLogger;
-import org.apache.cayenne.map.Procedure;
 import org.apache.cayenne.query.CapsStrategy;
 import org.apache.cayenne.query.ObjectSelect;
 import org.apache.cayenne.query.PrefetchTreeNode;
@@ -67,8 +66,8 @@ public class DataContextProcedureQueryIT  {
         // create an artist with painting in the database
         createArtist(1000.0);
 
-        ProcedureQuery q = ProcedureQuery.of(UPDATE_STORED_PROCEDURE);
-        q.param("paintingPrice", 3000);
+        ProcedureQuery q = ProcedureQuery.of(UPDATE_STORED_PROCEDURE)
+                .param("paintingPrice", 3000);
 
         // since stored procedure commits its stuff, we must use an explicit
         // non-committing transaction
@@ -140,9 +139,9 @@ public class DataContextProcedureQueryIT  {
         // create an artist with painting in the database
         createArtist(1000.0);
 
-        ProcedureQuery q = ProcedureQuery.of(SELECT_STORED_PROCEDURE);
-        q.param("aName", "An Artist");
-        q.param("paintingPrice", 3000);
+        ProcedureQuery q = ProcedureQuery.of(SELECT_STORED_PROCEDURE)
+                .param("aName", "An Artist")
+                .param("paintingPrice", 3000);
         List<?> artists = runProcedureSelect(q);
 
         // check the results
@@ -166,9 +165,9 @@ public class DataContextProcedureQueryIT  {
         // create an artist with painting in the database
         createArtist(1000.0);
 
-        ProcedureQuery q = ProcedureQuery.of(SELECT_STORED_PROCEDURE);
-        q.param("aName", "An Artist");
-        q.param("paintingPrice", 3000);
+        ProcedureQuery q = ProcedureQuery.of(SELECT_STORED_PROCEDURE)
+                .param("aName", "An Artist")
+                .param("paintingPrice", 3000);
 
         List<?> artists = runProcedureSelect(q);
 
@@ -193,9 +192,9 @@ public class DataContextProcedureQueryIT  {
         // create an artist with painting in the database
         createArtist(1000.0);
 
-        ProcedureQuery q = ProcedureQuery.of(SELECT_STORED_PROCEDURE);
-        q.param("aName", "An Artist");
-        q.param("paintingPrice", 3000);
+        ProcedureQuery q = ProcedureQuery.of(SELECT_STORED_PROCEDURE)
+                .param("aName", "An Artist")
+                .param("paintingPrice", 3000);
 
         List<?> artists = runProcedureSelect(q);
 
@@ -222,10 +221,10 @@ public class DataContextProcedureQueryIT  {
         createArtist(2000.0);
         createArtist(3000.0);
 
-        ProcedureQuery q = ProcedureQuery.of(SELECT_STORED_PROCEDURE);
-        q.param("aName", "An Artist");
-        q.param("paintingPrice", 3000);
-        q.limit(2);
+        ProcedureQuery q = ProcedureQuery.of(SELECT_STORED_PROCEDURE)
+                .param("aName", "An Artist")
+                .param("paintingPrice", 3000)
+                .limit(2);
         List<?> artists = runProcedureSelect(q);
 
         assertEquals(2, artists.size());
@@ -242,10 +241,10 @@ public class DataContextProcedureQueryIT  {
         createArtist(2000.0);
         createArtist(3000.0);
 
-        ProcedureQuery q = ProcedureQuery.of(SELECT_STORED_PROCEDURE);
-        q.param("aName", "An Artist");
-        q.param("paintingPrice", 3000);
-        q.offset(2);
+        ProcedureQuery q = ProcedureQuery.of(SELECT_STORED_PROCEDURE)
+                .param("aName", "An Artist")
+                .param("paintingPrice", 3000)
+                .offset(2);
         List<?> artists = runProcedureSelect(q);
 
         assertEquals(1, artists.size());
@@ -259,16 +258,14 @@ public class DataContextProcedureQueryIT  {
 
         // create an artist with painting in the database
         createArtist(1000.0);
-        ProcedureQuery q = ProcedureQuery.of(SELECT_STORED_PROCEDURE);
-
-        q.columnNameCaps(CapsStrategy.LOWER);
-        q.param("aName", "An Artist");
+        ProcedureQuery q = ProcedureQuery.of(SELECT_STORED_PROCEDURE)
+                .columnNameCaps(CapsStrategy.LOWER)
+                .param("aName", "An Artist");
         List<DataRow> artists = runProcedureSelect(q);
 
-        ProcedureQuery q1 = ProcedureQuery.of(SELECT_STORED_PROCEDURE);
-
-        q1.columnNameCaps(CapsStrategy.UPPER);
-        q1.param("aName", "An Artist");
+        ProcedureQuery q1 = ProcedureQuery.of(SELECT_STORED_PROCEDURE)
+                .columnNameCaps(CapsStrategy.UPPER)
+                .param("aName", "An Artist");
         List<DataRow> artists1 = runProcedureSelect(q1);
 
         assertTrue(artists.get(0).containsKey("date_of_birth"));
@@ -285,8 +282,8 @@ public class DataContextProcedureQueryIT  {
             return;
         }
 
-        ProcedureQuery q = ProcedureQuery.of(OUT_STORED_PROCEDURE);
-        q.param("in_param", 20);
+        ProcedureQuery q = ProcedureQuery.of(OUT_STORED_PROCEDURE)
+                .param("in_param", 20);
 
         List<QueryResult> response = runProcedureGeneric(q);
 
@@ -316,8 +313,8 @@ public class DataContextProcedureQueryIT  {
         // create an artist with painting in the database
         createArtist(1101.01);
 
-        ProcedureQuery q = ProcedureQuery.of(Artist.class, SELECT_STORED_PROCEDURE);
-        q.param("aName", "An Artist");
+        ProcedureQuery q = ProcedureQuery.of(Artist.class, SELECT_STORED_PROCEDURE)
+                .param("aName", "An Artist");
 
         List<?> artists = runProcedureSelect(q);
 
@@ -342,10 +339,10 @@ public class DataContextProcedureQueryIT  {
         // create an artist with painting in the database
         createArtist(1000.0);
 
-        ProcedureQuery q = ProcedureQuery.of(SELECT_STORED_PROCEDURE);
-        q.fetchDataRows();
-        q.param("aName", "An Artist");
-        q.param("paintingPrice", 3000);
+        ProcedureQuery q = ProcedureQuery.of(SELECT_STORED_PROCEDURE)
+                .fetchDataRows()
+                .param("aName", "An Artist")
+                .param("paintingPrice", 3000);
 
         // TESTING THIS ***
         // A.ARTIST_ID, A.DATE_OF_BIRTH, A.ARTIST_NAME

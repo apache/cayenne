@@ -356,14 +356,16 @@ public class DataContextIT {
 
 		createSingleArtistDataSet();
 
-		ObjectSelect<Painting> query = ObjectSelect.of(Painting.class).where(ExpressionFactory.exp("db:PAINTING_ID = 1"));
+		ObjectSelect<Painting> query = ObjectSelect.of(Painting.class)
+				.where(ExpressionFactory.exp("db:PAINTING_ID = 1"));
 
 		assertEquals(0, query.select(context).size());
 
-		SQLQuery<Painting> insert = SQLQuery.of(Painting.class,
-				"INSERT INTO PAINTING (PAINTING_ID, PAINTING_TITLE, ARTIST_ID, ESTIMATED_PRICE) "
-						+ "VALUES (1, 'PX', 33001, 1)");
-		context.execute(insert);
+		SQLQuery.of(Painting.class,
+				"""
+				INSERT INTO PAINTING (PAINTING_ID, PAINTING_TITLE, ARTIST_ID, ESTIMATED_PRICE)
+				VALUES (1, 'PX', 33001, 1)""")
+				.execute(context);
 
 		assertEquals(1, query.select(context).size());
 	}
@@ -373,8 +375,9 @@ public class DataContextIT {
 		createArtistsDataSet();
 
 		SQLQuery<Painting> query = SQLQuery.of(Painting.class,
-				"INSERT INTO PAINTING (PAINTING_ID, PAINTING_TITLE, ARTIST_ID, ESTIMATED_PRICE) "
-						+ "VALUES ($pid, '$pt', $aid, $price)");
+				"""
+				INSERT INTO PAINTING (PAINTING_ID, PAINTING_TITLE, ARTIST_ID, ESTIMATED_PRICE)
+				VALUES ($pid, '$pt', $aid, $price)""");
 
 		Map<String, Object> map = new HashMap<>();
 		map.put("pid", 1);

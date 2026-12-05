@@ -79,17 +79,18 @@ public class TuningTest extends BaseTest {
         createArtistsDataSet();
 
         // tag::sqlSelectPrefetch[]
-        List<Artist> objects = SQLQuery.of(Artist.class, "SELECT "
-                        + "#result('ESTIMATED_PRICE' 'BigDecimal' '' 'paintings.ESTIMATED_PRICE'), "
-                        + "#result('TITLE' 'String' '' 'paintings.TITLE'), "
-                        + "#result('GALLERY_ID' 'int' '' 'paintings.GALLERY_ID'), "
-                        + "#result('t1.ID' 'int' '' 'paintings.ID'), "
-                        + "#result('t1.ARTIST_ID' 'int' '' 'paintings.ARTIST_ID'), "
-                        + "#result('NAME' 'String'), "
-                        + "#result('DATE_OF_BIRTH' 'java.time.LocalDate'), "
-                        + "#result('t0.ID' 'int' '' 'ID') "
-                        + "FROM ARTIST t0, PAINTING t1 "
-                        + "WHERE t0.ID = t1.ARTIST_ID")
+        List<Artist> objects = SQLQuery.of(Artist.class, """
+                SELECT
+                #result('ESTIMATED_PRICE' 'BigDecimal' '' 'paintings.ESTIMATED_PRICE'),
+                #result('TITLE' 'String' '' 'paintings.TITLE'),
+                #result('GALLERY_ID' 'int' '' 'paintings.GALLERY_ID'),
+                #result('t1.ID' 'int' '' 'paintings.ID'),
+                #result('t1.ARTIST_ID' 'int' '' 'paintings.ARTIST_ID'),
+                #result('NAME' 'String'),
+                #result('DATE_OF_BIRTH' 'java.time.LocalDate'),
+                #result('t0.ID' 'int' '' 'ID')
+                FROM ARTIST t0, PAINTING t1
+                WHERE t0.ID = t1.ARTIST_ID""")
                 .addPrefetch(Artist.PAINTINGS.joint())
                 .select(context);
         // end::sqlSelectPrefetch[]
@@ -103,9 +104,7 @@ public class TuningTest extends BaseTest {
         createArtistsDataSet();
 
         // tag::dataRows[]
-        ObjectSelect<DataRow> query = ObjectSelect.of(Artist.class).fetchDataRows();
-
-        List<DataRow> rows = query.select(context);
+        List<DataRow> rows = ObjectSelect.of(Artist.class).fetchDataRows().select(context);
         // end::dataRows[]
 
         assertEquals(3, rows.size());
@@ -135,8 +134,7 @@ public class TuningTest extends BaseTest {
         createArtistsDataSet();
 
         // tag::sqlDataRows[]
-        SQLQuery<DataRow> query = SQLQuery.of("SELECT * FROM ARTIST");
-        List<DataRow> rows = query.select(context);
+        List<DataRow> rows = SQLQuery.of("SELECT * FROM ARTIST").select(context);
         // end::sqlDataRows[]
 
         assertEquals(3, rows.size());

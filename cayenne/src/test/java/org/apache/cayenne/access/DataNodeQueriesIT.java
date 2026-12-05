@@ -79,8 +79,9 @@ public class DataNodeQueriesIT {
 
     @Test
     public void perfomQueriesSQLTemplate() throws Exception {
-        String template = "INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME, DATE_OF_BIRTH) "
-                + "VALUES (#bind($id), #bind($name), #bind($dob 'DATE'))";
+        String template = """
+                INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME, DATE_OF_BIRTH)
+                VALUES (#bind($id), #bind($name), #bind($dob 'DATE'))""";
         SQLQuery<DataRow> query = SQLQuery.of(template);
 
         Map<String, Object> bindings = new HashMap<>();
@@ -121,8 +122,8 @@ public class DataNodeQueriesIT {
         createFourArtists();
 
         String template = "SELECT * FROM ARTIST ORDER BY ARTIST_ID";
-        SQLQuery<DataRow> query = SQLQuery.of(template);
-        query.columnNameCaps(CapsStrategy.UPPER);
+        SQLQuery<DataRow> query = SQLQuery.of(template)
+                .columnNameCaps(CapsStrategy.UPPER);
 
         StatementContext statementContext = StatementContexts.run(node, env.mapping(), query);
 

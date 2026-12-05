@@ -47,11 +47,10 @@ public class ResolvedSelectPrefetchQualifiedEntityIT extends PeopleTestBase {
     @Test
     public void prefetchEmployee() {
         CompiledEntity departmentEntity = mapping.entity(Department.class);
-        ObjectSelect<Employee> query = ObjectSelect.of(Employee.class)
+        ResolvedSelect select = ObjectSelect.of(Employee.class)
                 .where(Employee.NAME.eq("abc"))
-                .prefetch(Employee.DEPARTMENT.disjoint());
-
-        ResolvedSelect select = query.resolve(mapping);
+                .prefetch(Employee.DEPARTMENT.disjoint())
+                .resolve(mapping);
         assertEquals(1, select.prefetches().size());
 
         ResolvedSelect prefetch = select.prefetches().getFirst();
@@ -63,11 +62,10 @@ public class ResolvedSelectPrefetchQualifiedEntityIT extends PeopleTestBase {
     @Test
     public void prefetchManager() {
         CompiledEntity departmentEntity = mapping.entity(Department.class);
-        ObjectSelect<Manager> query = ObjectSelect.of(Manager.class)
+        ResolvedSelect select = ObjectSelect.of(Manager.class)
                 .where(Employee.NAME.eq("abc"))
-                .prefetch(Manager.DEPARTMENT.disjoint());
-
-        ResolvedSelect select = query.resolve(mapping);
+                .prefetch(Manager.DEPARTMENT.disjoint())
+                .resolve(mapping);
         assertEquals(1, select.prefetches().size());
 
         ResolvedSelect prefetch = select.prefetches().getFirst();

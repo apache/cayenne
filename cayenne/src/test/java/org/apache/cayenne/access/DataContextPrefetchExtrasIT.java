@@ -89,11 +89,10 @@ public class DataContextPrefetchExtrasIT  {
     public void prefetchToManyOnCharKey() throws Exception {
         createPrefetchToManyOnCharKeyDataSet();
 
-        ObjectSelect<CharPkTestEntity> q = ObjectSelect.of(CharPkTestEntity.class)
+        List<CharPkTestEntity> pks = ObjectSelect.of(CharPkTestEntity.class)
                 .prefetch("charFKs", PrefetchTreeNode.UNDEFINED_SEMANTICS)
-                .orderBy(CharPkTestEntity.OTHER_COL.asc());
-
-        List<CharPkTestEntity> pks = q.select(env.context());
+                .orderBy(CharPkTestEntity.OTHER_COL.asc())
+                .select(env.context());
         assertEquals(2, pks.size());
 
         CharPkTestEntity pk1 = pks.getFirst();
@@ -115,11 +114,10 @@ public class DataContextPrefetchExtrasIT  {
     public void prefetch10() throws Exception {
         createCompoundDataSet();
 
-        ObjectSelect<CompoundFkTestEntity> q = ObjectSelect.of(CompoundFkTestEntity.class)
+        List<CompoundFkTestEntity> objects = ObjectSelect.of(CompoundFkTestEntity.class)
                 .where(CompoundFkTestEntity.NAME.eq("CFK2"))
-                .prefetch("compoundPk", PrefetchTreeNode.UNDEFINED_SEMANTICS);
-
-        List<CompoundFkTestEntity> objects = q.select(env.context());
+                .prefetch("compoundPk", PrefetchTreeNode.UNDEFINED_SEMANTICS)
+                .select(env.context());
         assertEquals(1, objects.size());
         PersistentObject fk1 = objects.getFirst();
 
@@ -139,11 +137,10 @@ public class DataContextPrefetchExtrasIT  {
     public void prefetch11() throws Exception {
         createCompoundDataSet();
 
-        ObjectSelect<CompoundPkTestEntity> q = ObjectSelect.of(CompoundPkTestEntity.class)
+        List<CompoundPkTestEntity> pks = ObjectSelect.of(CompoundPkTestEntity.class)
                 .where(CompoundPkTestEntity.NAME.eq("CPK2"))
-                .prefetch("compoundFks", PrefetchTreeNode.UNDEFINED_SEMANTICS);
-
-        List<CompoundPkTestEntity> pks = q.select(env.context());
+                .prefetch("compoundFks", PrefetchTreeNode.UNDEFINED_SEMANTICS)
+                .select(env.context());
         assertEquals(1, pks.size());
         PersistentObject pk1 = pks.getFirst();
 

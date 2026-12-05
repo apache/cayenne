@@ -17,8 +17,7 @@ public class _SQLTemplate {
 
     public static final String SELECT_QUERYNAME = "select";
     public List<QueryResult> performSelect(ObjectContext context, Map<String, ?> parameters) {
-        MappedQuery<?> query = MappedQuery.of(SELECT_QUERYNAME).params(parameters);
-        return query.execute(context);
+        return MappedQuery.of(SELECT_QUERYNAME).params(parameters).execute(context);
     }
 
 }

@@ -82,9 +82,9 @@ public class DataContextRollbackIT  {
         DataContext freshContext = (DataContext) env.runtime().newContext();
         assertNotSame(env.context(), freshContext);
 
-        ObjectSelect<Artist> query = ObjectSelect.of(Artist.class)
-                .where(Artist.ARTIST_NAME.eq(artistName));
-        List<Artist> queryResults = query.select(freshContext);
+        List<Artist> queryResults = ObjectSelect.of(Artist.class)
+                .where(Artist.ARTIST_NAME.eq(artistName))
+                .select(freshContext);
 
         assertEquals(0, queryResults.size());
     }

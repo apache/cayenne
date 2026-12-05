@@ -64,11 +64,11 @@ public class DataContextDecoratedStackIT {
 
         SQLQuery<DataRow> query = SQLQuery.of(
                 Artist.class,
-                "select #result('count(1)' 'int' 'x') from ARTIST").fetchDataRows();
-        query.dialect(
+                "select #result('count(1)' 'int' 'x') from ARTIST").fetchDataRows()
+                .dialect(
                 FrontBaseAdapter.class.getName(),
-                "select #result('COUNT(ARTIST_ID)' 'int' 'x') from ARTIST");
-        query.dialect(
+                "select #result('COUNT(ARTIST_ID)' 'int' 'x') from ARTIST")
+                .dialect(
                 MySQLAdapter.class.getName(),
                 "select #result('COUNT(ARTIST_ID)' 'int' 'x') from ARTIST");
         Map<?, ?> count = (Map<?, ?>) context.selectOne(query);

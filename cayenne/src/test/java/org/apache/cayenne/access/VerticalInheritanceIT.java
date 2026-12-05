@@ -295,8 +295,7 @@ public class VerticalInheritanceIT {
 		ivRootTable.insert(2, "xSUB1_ROOT", "IvSub1");
 		ivSub1Table.insert(2, "xSUB1");
 
-		ObjectSelect<IvRoot> query = ObjectSelect.of(IvRoot.class);
-		List<IvRoot> results = env.context().select(query);
+		List<IvRoot> results = ObjectSelect.of(IvRoot.class).select(env.context());
 
 		assertEquals(2, results.size());
 
@@ -343,8 +342,7 @@ public class VerticalInheritanceIT {
 		ivRootTable.insert(4, "xROOT_SUB2", "IvSub2");
 		ivSub2Table.insert(4, "xSUB2");
 
-		ObjectSelect<IvRoot> query = ObjectSelect.of(IvRoot.class);
-		List<IvRoot> results = env.context().select(query);
+		List<IvRoot> results = ObjectSelect.of(IvRoot.class).select(env.context());
 
 		assertEquals(4, results.size());
 
@@ -405,8 +403,7 @@ public class VerticalInheritanceIT {
 		ivRootTable.insert(4, "xROOT_SUB2", "IvSub2");
 		ivSub2Table.insert(4, "xSUB2");
 
-		ObjectSelect<IvSub1> query = ObjectSelect.of(IvSub1.class);
-		List<IvSub1> results = env.context().select(query);
+		List<IvSub1> results = ObjectSelect.of(IvSub1.class).select(env.context());
 
 		assertEquals(2, results.size());
 
@@ -499,8 +496,7 @@ public class VerticalInheritanceIT {
 		iv1RootTable.insert(2, "xSUB1_ROOT", "Iv1Sub1");
 		iv1Sub1Table.insert(2, "xSUB1");
 
-		ObjectSelect<Iv1Root> query = ObjectSelect.of(Iv1Root.class);
-		List<Iv1Root> results = env.context().select(query);
+		List<Iv1Root> results = ObjectSelect.of(Iv1Root.class).select(env.context());
 
 		assertEquals(2, results.size());
 
@@ -1043,10 +1039,9 @@ public class VerticalInheritanceIT {
 		assertEquals(data[0], subsubdata[0]);
 		assertEquals("3DQa", subsubdata[1]);
 
-		ObjectSelect<IvSub1> originalQueryForSub1 = ObjectSelect.of(IvSub1.class)
-				.column(IvSub1.SELF);
-
-		IvSub1 result = originalQueryForSub1.selectOne(env.context());
+		IvSub1 result = ObjectSelect.of(IvSub1.class)
+				.column(IvSub1.SELF)
+				.selectOne(env.context());
 		assertEquals("XyZN", result.getName());
 		assertEquals(Double.valueOf(42.0), result.getPrice());
 		assertEquals("mDA", result.getSub1Name());
@@ -1086,10 +1081,9 @@ public class VerticalInheritanceIT {
 		assertEquals(data[0], subsubdata[0]);
 		assertEquals("3DQa", subsubdata[1]);
 
-		ObjectSelect<IvSub1Sub1> originalQueryForSub1Sub1 = ObjectSelect.of(IvSub1Sub1.class)
-				.column(IvSub1Sub1.SELF);
-
-		IvSub1Sub1 result = originalQueryForSub1Sub1.selectOne(env.context());
+		IvSub1Sub1 result = ObjectSelect.of(IvSub1Sub1.class)
+				.column(IvSub1Sub1.SELF)
+				.selectOne(env.context());
 		assertEquals("XyZN", result.getName());
 		assertEquals(Double.valueOf(42.0), result.getPrice());
 		assertEquals("mDA", result.getSub1Name());
@@ -1119,7 +1113,9 @@ public class VerticalInheritanceIT {
 
 		assertEquals(2, ObjectSelect.of(Persistent.class).entityName("GenStudent").selectCount(env.context()));
 
-		final List<Persistent> students = ObjectSelect.of(Persistent.class).entityName("GenStudent").select(env.context());
+		final List<Persistent> students = ObjectSelect.of(Persistent.class)
+				.entityName("GenStudent")
+				.select(env.context());
 		assertTrue(students.contains(girlEmma));
 		assertTrue(students.contains(boyLuke));
 

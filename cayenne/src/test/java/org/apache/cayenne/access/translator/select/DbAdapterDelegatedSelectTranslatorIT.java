@@ -235,8 +235,8 @@ public class DbAdapterDelegatedSelectTranslatorIT {
 	@Test
 	public void createSqlString2() throws Exception {
 		// query with "distinct" set
-		ObjectSelect<Artist> q = ObjectSelect.of(Artist.class);
-		q.distinct();
+		ObjectSelect<Artist> q = ObjectSelect.of(Artist.class)
+				.distinct();
 
 		String generatedSql = new DbAdapterDelegatedSelectTranslator().translate(q.resolve(env.mapping()), env.dataNode().getAdapter(), env.mapping()).sql();
 

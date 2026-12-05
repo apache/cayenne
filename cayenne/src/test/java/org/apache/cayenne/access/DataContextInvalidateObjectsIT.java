@@ -373,9 +373,9 @@ public class DataContextInvalidateObjectsIT {
     @Test
     public void invalidateAllRegistered() throws Exception {
         createRefreshCollectionDataSet();
-        ObjectSelect<Artist> q = ObjectSelect.of(Artist.class)
-                .orderBy("db:ARTIST_ID", SortOrder.ASCENDING);
-        List<Artist> artists = q.select(context);
+        List<Artist> artists = ObjectSelect.of(Artist.class)
+                .orderBy("db:ARTIST_ID", SortOrder.ASCENDING)
+                .select(context);
 
         Artist a1 = artists.get(0);
         Artist a2 = artists.get(1);

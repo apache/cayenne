@@ -63,8 +63,9 @@ public class ResultDirectiveIT {
 
 	@Test
 	public void withOnlyResultDirective() throws Exception {
-		String sql = "SELECT #result('ARTIST_ID' 'java.lang.Integer'), #result('ARTIST_NAME' 'java.lang.String')"
-				+ " FROM ARTIST";
+		String sql = """
+				SELECT #result('ARTIST_ID' 'java.lang.Integer'), #result('ARTIST_NAME' 'java.lang.String')
+				FROM ARTIST""";
 		Map<String, Object> selectResult = selectForQuery(sql);
 
 		// TODO: is that correct to use Long (coming from DbAttribute) type for
@@ -92,8 +93,8 @@ public class ResultDirectiveIT {
 	}
 
 	private Map<String, Object> selectForQuery(String sql) {
-		SQLQuery<Artist> template = SQLQuery.of(Artist.class, sql);
-		template.columnNameCaps(CapsStrategy.UPPER);
+		SQLQuery<Artist> template = SQLQuery.of(Artist.class, sql)
+				.columnNameCaps(CapsStrategy.UPPER);
 		StatementContext statementContext = StatementContexts.run(runtime.getDataDomain().getDefaultNode(),
 				runtime.getDataDomain().getMapping(), template);
 

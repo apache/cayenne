@@ -81,8 +81,7 @@ public class ValueForNullIT extends MergeCase {
         // check values for null
         // the Painting class has no property for the new column, so the query matches it by its DB path
         Expression qual = ExpressionFactory.matchDbExp(column.getName(), DEFAULT_VALUE_STRING);
-        ObjectSelect<Painting> query = ObjectSelect.of(Painting.class).where(qual);
-        List<Painting> rows = query.select(env.context());
+        List<Painting> rows = ObjectSelect.of(Painting.class).where(qual).select(env.context());
         assertEquals(nrows, rows.size());
 
         // clean up

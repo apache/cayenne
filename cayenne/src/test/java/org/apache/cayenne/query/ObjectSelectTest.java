@@ -325,8 +325,8 @@ public class ObjectSelectTest {
 
 		PrefetchTreeNode root = PrefetchTreeNode.withPath("a.b", PrefetchTreeNode.JOINT_PREFETCH_SEMANTICS);
 
-		ObjectSelect<Artist> q = ObjectSelect.of(Artist.class);
-		q.prefetch(root);
+		ObjectSelect<Artist> q = ObjectSelect.of(Artist.class)
+				.prefetch(root);
 
 		PrefetchTreeNode root1 = q.prefetches;
 		assertNotNull(root1);
@@ -337,8 +337,8 @@ public class ObjectSelectTest {
 	@Test
 	public void prefetch_Path() {
 
-		ObjectSelect<Artist> q = ObjectSelect.of(Artist.class);
-		q.prefetch("a.b", PrefetchTreeNode.DISJOINT_PREFETCH_SEMANTICS);
+		ObjectSelect<Artist> q = ObjectSelect.of(Artist.class)
+				.prefetch("a.b", PrefetchTreeNode.DISJOINT_PREFETCH_SEMANTICS);
 		PrefetchTreeNode root1 = q.prefetches;
 
 		assertNotNull(root1);
@@ -357,8 +357,8 @@ public class ObjectSelectTest {
 
 		PrefetchTreeNode root = PrefetchTreeNode.withPath("a.b", PrefetchTreeNode.JOINT_PREFETCH_SEMANTICS);
 
-		ObjectSelect<Artist> q = ObjectSelect.of(Artist.class);
-		q.prefetch(root);
+		ObjectSelect<Artist> q = ObjectSelect.of(Artist.class)
+				.prefetch(root);
 
 		PrefetchTreeNode root1 = q.prefetches;
 		assertNotNull(root1);

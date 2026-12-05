@@ -221,13 +221,12 @@ public class ObjectSelect_UntypedColumnsIT {
 
     @Test
     public void resultSetMappingCarriesResolvedTypes() {
-        ObjectSelect<Object[]> query = ObjectSelect.of(Painting.class).columns(untyped("paintingTitle"),
+        List<ResultSegment> segments = ObjectSelect.of(Painting.class).columns(untyped("paintingTitle"),
                 untyped("artist"),
                 Painting.ESTIMATED_PRICE,
                 PropertyFactory.createBase(FunctionExpressionFactory.countExp(), null),
-                PropertyFactory.createBase(FunctionExpressionFactory.currentTimestamp(), null));
-
-        List<ResultSegment> segments = query.resolve(context.getMapping()).resultSegments().segments();
+                PropertyFactory.createBase(FunctionExpressionFactory.currentTimestamp(), null))
+                .resolve(context.getMapping()).resultSegments().segments();
         assertEquals(5, segments.size());
 
         ScalarResultSegment title = assertInstanceOf(ScalarResultSegment.class, segments.get(0));

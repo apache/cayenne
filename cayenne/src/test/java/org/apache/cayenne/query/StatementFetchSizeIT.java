@@ -21,7 +21,6 @@ package org.apache.cayenne.query;
 import org.apache.cayenne.testdo.testmap.Artist;
 import org.apache.cayenne.unit.CayenneProjects;
 import org.apache.cayenne.unit.CayenneTestsEnv;
-import org.apache.cayenne.query.resolved.ResolvedQuery;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
@@ -63,8 +62,8 @@ public class StatementFetchSizeIT {
     public void sqlTemplate() {
         SQLQuery<Artist> template = SQLQuery.of(
                 Artist.class,
-                "SELECT ARTIST_ID FROM ARTIST");
-        template.statementFetchSize(10);
+                "SELECT ARTIST_ID FROM ARTIST")
+                .statementFetchSize(10);
 
         assertEquals(10, template
                 .resolve(env.mapping())

@@ -20,14 +20,12 @@ public class _DatamapLazy {
     public static final String SIMPLE_SELECT_QUERYNAME = "simpleSelect";
 
     public List<PaintingLazy> performPrefetchSelect(ObjectContext context) {
-        MappedQuery<PaintingLazy> query = MappedQuery.of(PaintingLazy.class, PREFETCH_SELECT_QUERYNAME);
-        return query.select(context);
+        return MappedQuery.of(PaintingLazy.class, PREFETCH_SELECT_QUERYNAME).select(context);
     }
 
 
     public List<ArtistLazy> performSimpleSelect(ObjectContext context) {
-        MappedQuery<ArtistLazy> query = MappedQuery.of(ArtistLazy.class, SIMPLE_SELECT_QUERYNAME);
-        return query.select(context);
+        return MappedQuery.of(ArtistLazy.class, SIMPLE_SELECT_QUERYNAME).select(context);
     }
 
 }

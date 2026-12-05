@@ -55,9 +55,9 @@ public class SingleTableInheritance1IT {
 
         // Per CAY-1379 removing user and then refetching resulted in a FFE downstream
         group1.removeFromGroupMembers(user);
-        ObjectSelect<Group> query = ObjectSelect.of(Group.class)
-                .where(Role.ROLE_GROUPS.containsValue(group2));
-        env.context().select(query);
+        ObjectSelect.of(Group.class)
+                .where(Role.ROLE_GROUPS.containsValue(group2))
+                .select(env.context());
         env.context().commitChanges();
 
         env.context().deleteObjects(group1);

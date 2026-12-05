@@ -174,18 +174,18 @@ public class JointPrefetchIT {
         // correctly naming columns is the key..
         SQLQuery<Artist> q = SQLQuery.of(
                 Artist.class,
-                "SELECT distinct "
-                        + "#result('ESTIMATED_PRICE' 'BigDecimal' '' 'paintings.ESTIMATED_PRICE'), "
-                        + "#result('PAINTING_TITLE' 'String' '' 'paintings.PAINTING_TITLE'), "
-                        + "#result('GALLERY_ID' 'int' '' 'paintings.GALLERY_ID'), "
-                        + "#result('PAINTING_ID' 'int' '' 'paintings.PAINTING_ID'), "
-                        + "#result('ARTIST_NAME' 'String'), "
-                        + "#result('DATE_OF_BIRTH' 'java.util.Date'), "
-                        + "#result('t0.ARTIST_ID' 'int' '' 'ARTIST_ID') "
-                        + "FROM ARTIST t0, PAINTING t1 "
-                        + "WHERE t0.ARTIST_ID = t1.ARTIST_ID");
-
-        q.addPrefetch(Artist.PAINTINGS.joint());
+                """
+                SELECT distinct
+                #result('ESTIMATED_PRICE' 'BigDecimal' '' 'paintings.ESTIMATED_PRICE'),
+                #result('PAINTING_TITLE' 'String' '' 'paintings.PAINTING_TITLE'),
+                #result('GALLERY_ID' 'int' '' 'paintings.GALLERY_ID'),
+                #result('PAINTING_ID' 'int' '' 'paintings.PAINTING_ID'),
+                #result('ARTIST_NAME' 'String'),
+                #result('DATE_OF_BIRTH' 'java.util.Date'),
+                #result('t0.ARTIST_ID' 'int' '' 'ARTIST_ID')
+                FROM ARTIST t0, PAINTING t1
+                WHERE t0.ARTIST_ID = t1.ARTIST_ID""")
+                .addPrefetch(Artist.PAINTINGS.joint());
 
         @SuppressWarnings("unchecked")
         final List<Artist> objects = (List<Artist>)context.select(q);
@@ -238,15 +238,17 @@ public class JointPrefetchIT {
         // prepare... can't load from XML, as it doesn't yet support dates..
         SQLQuery<Artist> artistSQL = SQLQuery.of(
                 Artist.class,
-                "insert into ARTIST (ARTIST_ID, ARTIST_NAME, DATE_OF_BIRTH) "
-                        + "values (33001, 'a1', #bind($date 'DATE'))");
-        artistSQL.params(Collections.singletonMap(
+                """
+                insert into ARTIST (ARTIST_ID, ARTIST_NAME, DATE_OF_BIRTH)
+                values (33001, 'a1', #bind($date 'DATE'))""")
+                .params(Collections.singletonMap(
                 "date",
                 new Date(System.currentTimeMillis())));
         SQLQuery<Painting> paintingSQL = SQLQuery.of(
                 Painting.class,
-                "INSERT INTO PAINTING (PAINTING_ID, PAINTING_TITLE, ARTIST_ID, ESTIMATED_PRICE) "
-                        + "VALUES (33001, 'p1', 33001, 1000)");
+                """
+                INSERT INTO PAINTING (PAINTING_ID, PAINTING_TITLE, ARTIST_ID, ESTIMATED_PRICE)
+                VALUES (33001, 'p1', 33001, 1000)""");
 
         context.execute(artistSQL);
         context.execute(paintingSQL);
@@ -381,16 +383,17 @@ public class JointPrefetchIT {
     public void jointPrefetchSQLSelectToMany() throws Exception {
         createJointPrefetchDataSet();
 
-        List<Artist> objects = SQLQuery.of(Artist.class, "SELECT "
-                + "#result('ESTIMATED_PRICE' 'BigDecimal' '' 'paintings.ESTIMATED_PRICE'), "
-                + "#result('PAINTING_TITLE' 'String' '' 'paintings.PAINTING_TITLE'), "
-                + "#result('GALLERY_ID' 'int' '' 'paintings.GALLERY_ID'), "
-                + "#result('PAINTING_ID' 'int' '' 'paintings.PAINTING_ID'), "
-                + "#result('ARTIST_NAME' 'String'), "
-                + "#result('DATE_OF_BIRTH' 'java.util.Date'), "
-                + "#result('t0.ARTIST_ID' 'int' '' 'ARTIST_ID') "
-                + "FROM ARTIST t0, PAINTING t1 "
-                + "WHERE t0.ARTIST_ID = t1.ARTIST_ID")
+        List<Artist> objects = SQLQuery.of(Artist.class, """
+                SELECT
+                #result('ESTIMATED_PRICE' 'BigDecimal' '' 'paintings.ESTIMATED_PRICE'),
+                #result('PAINTING_TITLE' 'String' '' 'paintings.PAINTING_TITLE'),
+                #result('GALLERY_ID' 'int' '' 'paintings.GALLERY_ID'),
+                #result('PAINTING_ID' 'int' '' 'paintings.PAINTING_ID'),
+                #result('ARTIST_NAME' 'String'),
+                #result('DATE_OF_BIRTH' 'java.util.Date'),
+                #result('t0.ARTIST_ID' 'int' '' 'ARTIST_ID')
+                FROM ARTIST t0, PAINTING t1
+                WHERE t0.ARTIST_ID = t1.ARTIST_ID""")
                 .addPrefetch(Artist.PAINTINGS.joint())
                 .select(context);
 
@@ -411,11 +414,12 @@ public class JointPrefetchIT {
     @Test
     public void jointPrefetchSQLSelectNestedJoint() throws Exception {
         createJointPrefetchDataSet();
-        SQLQuery.of(Artist.class, "SELECT "
-                + "#result('GALLERY_ID' 'int' '' 'paintings.gallery.GALLERY_ID'),"
-                + "#result('GALLERY_NAME' 'String' '' 'paintings.gallery.GALLERY_NAME'),"
-                + "#result('t0.ARTIST_ID' 'int' '' 'ARTIST_ID') "
-                + "FROM ARTIST t0, GALLERY t2 ")
+        SQLQuery.of(Artist.class, """
+                SELECT
+                #result('GALLERY_ID' 'int' '' 'paintings.gallery.GALLERY_ID'),
+                #result('GALLERY_NAME' 'String' '' 'paintings.gallery.GALLERY_NAME'),
+                #result('t0.ARTIST_ID' 'int' '' 'ARTIST_ID')
+                FROM ARTIST t0, GALLERY t2""")
                 .addPrefetch(Artist.PAINTINGS.dot(Painting.GALLERY).joint())
                 .select(context);
         env.runWithQueriesBlocked(() -> {

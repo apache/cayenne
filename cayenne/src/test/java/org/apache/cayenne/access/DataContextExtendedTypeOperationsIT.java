@@ -50,8 +50,8 @@ public class DataContextExtendedTypeOperationsIT {
 
         SQLQuery<DataRow> checkQ = SQLQuery.of(
                 ExtendedTypeEntity.class,
-                "SELECT * FROM EXTENDED_TYPE_TEST WHERE NAME = 'X'").fetchDataRows();
-        checkQ.columnNameCaps(CapsStrategy.UPPER);
+                "SELECT * FROM EXTENDED_TYPE_TEST WHERE NAME = 'X'").fetchDataRows()
+                .columnNameCaps(CapsStrategy.UPPER);
         assertEquals(1, e1.getObjectContext().select(checkQ).size());
     }
 
