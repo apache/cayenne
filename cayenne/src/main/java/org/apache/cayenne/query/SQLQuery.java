@@ -50,27 +50,38 @@ import java.util.Map;
  */
 public class SQLQuery<T> implements Query<T> {
 
-    private List<Class<?>> resultColumnsTypes;
-    private boolean useScalar;
-    private boolean isFetchingDataRows;
-    Class<T> persistentType;
-    private String entityName;
-    String dataMapName;
-    private String dataNodeName;
-    private final StringBuilder sql;
-    private Map<String, StringBuilder> sqlDialects;
-    private QueryCacheStrategy cacheStrategy;
-    private String cacheGroup;
-    private Map<String, Object> params;
-    private List<Object> positionalParams;
-    private CapsStrategy columnNameCaps;
-    private boolean returnGeneratedKeys;
-    private int limit;
-    private int offset;
-    private int pageSize;
-    private int statementFetchSize;
-    private int queryTimeout;
-    private PrefetchTreeNode prefetches;
+    // a raw SQL statement can't fetch disjoint prefetches, as they need selects of their own
+    private static final PrefetchProcessor NO_DISJOINT_PREFETCHES = new PrefetchProcessor() {
+        @Override
+        public boolean startPhantomPrefetch(PrefetchTreeNode node) {
+            return true;
+        }
+
+        @Override
+        public boolean startDisjointPrefetch(PrefetchTreeNode node) {
+            throw new CayenneRuntimeException("Disjoint prefetches are not supported by SQLQuery: %s. Use joint or "
+                    + "disjoint-by-id prefetches instead.", node.getPath());
+        }
+
+        @Override
+        public boolean startDisjointByIdPrefetch(PrefetchTreeNode node) {
+            return true;
+        }
+
+        @Override
+        public boolean startJointPrefetch(PrefetchTreeNode node) {
+            return true;
+        }
+
+        @Override
+        public boolean startUnknownPrefetch(PrefetchTreeNode node) {
+            return startDisjointPrefetch(node);
+        }
+
+        @Override
+        public void finishPrefetch(PrefetchTreeNode node) {
+        }
+    };
 
     /**
      * Creates a query running provided SQL. If the SQL selects, the rows are returned as DataRows. This is the form to
@@ -78,7 +89,7 @@ public class SQLQuery<T> implements Query<T> {
      * is routed to the default DataNode, unless {@link #dataMap(String)} or {@link #dataNode(String)} says otherwise.
      */
     public static SQLQuery<DataRow> query(String sql) {
-        return new SQLQuery<>(sql).fetchingDataRows();
+        return new SQLQuery<>(sql).fetchDataRows();
     }
 
     /**
@@ -133,38 +144,27 @@ public class SQLQuery<T> implements Query<T> {
         return query.resultColumnsTypes(types).useScalar();
     }
 
-    // a raw SQL statement can't fetch disjoint prefetches, as they need selects of their own
-    private static final PrefetchProcessor NO_DISJOINT_PREFETCHES = new PrefetchProcessor() {
-        @Override
-        public boolean startPhantomPrefetch(PrefetchTreeNode node) {
-            return true;
-        }
-
-        @Override
-        public boolean startDisjointPrefetch(PrefetchTreeNode node) {
-            throw new CayenneRuntimeException("Disjoint prefetches are not supported by SQLQuery: %s. Use joint or "
-                    + "disjoint-by-id prefetches instead.", node.getPath());
-        }
-
-        @Override
-        public boolean startDisjointByIdPrefetch(PrefetchTreeNode node) {
-            return true;
-        }
-
-        @Override
-        public boolean startJointPrefetch(PrefetchTreeNode node) {
-            return true;
-        }
-
-        @Override
-        public boolean startUnknownPrefetch(PrefetchTreeNode node) {
-            return startDisjointPrefetch(node);
-        }
-
-        @Override
-        public void finishPrefetch(PrefetchTreeNode node) {
-        }
-    };
+    private List<Class<?>> resultColumnsTypes;
+    private boolean useScalar;
+    private boolean fetchingDataRows;
+    Class<T> persistentType;
+    private String entityName;
+    String dataMapName;
+    private String dataNodeName;
+    private final StringBuilder sql;
+    private Map<String, StringBuilder> sqlDialects;
+    private QueryCacheStrategy cacheStrategy;
+    private String cacheGroup;
+    private Map<String, Object> params;
+    private List<Object> positionalParams;
+    private CapsStrategy columnNameCaps;
+    private boolean returnGeneratedKeys;
+    private int limit;
+    private int offset;
+    private int pageSize;
+    private int statementFetchSize;
+    private int queryTimeout;
+    private PrefetchTreeNode prefetches;
 
     protected SQLQuery(String sql) {
         this.sql = sql != null ? new StringBuilder(sql) : new StringBuilder();
@@ -217,8 +217,10 @@ public class SQLQuery<T> implements Query<T> {
     /**
      * Makes the query return its rows as DataRows instead of objects.
      */
+    @SuppressWarnings("unchecked")
     public SQLQuery<DataRow> fetchDataRows() {
-        return fetchingDataRows();
+        this.fetchingDataRows = true;
+        return (SQLQuery<DataRow>) this;
     }
 
     /**
@@ -281,11 +283,11 @@ public class SQLQuery<T> implements Query<T> {
     @Override
     public ResolvedSQL resolve(CompiledMapping mapping) {
         boolean typedColumns = resultColumnsTypes != null && !resultColumnsTypes.isEmpty();
-        if (!useScalar && !isFetchingDataRows && typedColumns) {
+        if (!useScalar && !fetchingDataRows && typedColumns) {
             throw new CayenneRuntimeException(
                     "Error caused by using root in query with resultColumnTypes without scalar or dataRow.");
         }
-        if (isFetchingDataRows && useScalar) {
+        if (fetchingDataRows && useScalar) {
             throw new CayenneRuntimeException("Can't set both use scalar and fetching data rows.");
         }
 
@@ -332,7 +334,7 @@ public class SQLQuery<T> implements Query<T> {
         return new ResolvedSQL(this, entity, table, dataMap, dataNodeName, sql, dialects,
                 params, positionalParams, columnNameCaps, returnGeneratedKeys,
                 resultColumnsTypes != null ? resultColumnsTypes : Collections.emptyList(),
-                useScalar, isFetchingDataRows, limit, offset, pageSize, statementFetchSize, queryTimeout,
+                useScalar, fetchingDataRows, limit, offset, pageSize, statementFetchSize, queryTimeout,
                 cacheStrategy, cacheKey, cacheGroup, prefetches != null ? prefetches.deepClone() : null,
                 resultSegments);
     }
@@ -480,7 +482,6 @@ public class SQLQuery<T> implements Query<T> {
      */
     public SQLQuery<T> columnNameCaps(CapsStrategy columnNameCaps) {
         this.columnNameCaps = columnNameCaps;
-
         return this;
     }
 
@@ -527,31 +528,24 @@ public class SQLQuery<T> implements Query<T> {
     /**
      * Flag indicating that generated keys should be returned by this query execution. Generated keys are returned as
      * a {@link SelectResult} item of {@link #execute(ObjectContext)} result.
-     *
-     * @param returnGeneratedKeys flag value
-     * @see java.sql.Statement#RETURN_GENERATED_KEYS
      */
     public SQLQuery<T> returnGeneratedKeys(boolean returnGeneratedKeys) {
         this.returnGeneratedKeys = returnGeneratedKeys;
-
         return this;
     }
 
     public SQLQuery<T> limit(int fetchLimit) {
         this.limit = fetchLimit;
-
         return this;
     }
 
     public SQLQuery<T> offset(int fetchOffset) {
         this.offset = fetchOffset;
-
         return this;
     }
 
     public SQLQuery<T> pageSize(int pageSize) {
         this.pageSize = pageSize;
-
         return this;
     }
 
@@ -560,7 +554,6 @@ public class SQLQuery<T> implements Query<T> {
      */
     public SQLQuery<T> statementFetchSize(int size) {
         this.statementFetchSize = size;
-
         return this;
     }
 
@@ -569,7 +562,6 @@ public class SQLQuery<T> implements Query<T> {
      */
     public SQLQuery<T> queryTimeout(int queryTimeout) {
         this.queryTimeout = queryTimeout;
-
         return this;
     }
 
@@ -621,12 +613,6 @@ public class SQLQuery<T> implements Query<T> {
             resultColumnsTypes = new ArrayList<>(types.length);
         }
         Collections.addAll(resultColumnsTypes, types);
-        return (SQLQuery<E>) this;
-    }
-
-    @SuppressWarnings("unchecked")
-    protected <E> SQLQuery<E> fetchingDataRows() {
-        this.isFetchingDataRows = true;
         return (SQLQuery<E>) this;
     }
 

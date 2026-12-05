@@ -28,8 +28,8 @@ import java.util.Map;
  * A selecting query based on raw SQL and featuring fluent API.
  *
  * @since 4.0
- * @deprecated in favor of {@link SQLQuery}, that combines selecting and non-selecting SQL in a single
- * query. */
+ * @deprecated in favor of {@link SQLQuery}, that combines selecting and non-selecting SQL in a single query.
+ */
 @Deprecated(since = "6.0", forRemoval = true)
 public class SQLSelect<T> extends SQLQuery<T> {
 
@@ -38,7 +38,7 @@ public class SQLSelect<T> extends SQLQuery<T> {
      */
     public static SQLSelect<DataRow> dataRowQuery(String sql) {
         SQLSelect<DataRow> query = new SQLSelect<>(sql);
-        query.fetchingDataRows();
+        query.fetchDataRows();
         return query;
     }
 
@@ -50,7 +50,7 @@ public class SQLSelect<T> extends SQLQuery<T> {
     public static SQLSelect<DataRow> dataRowQuery(String sql, Class<?>... types) {
         SQLSelect<DataRow> query = new SQLSelect<>(sql);
         query.resultColumnsTypes(types);
-        query.fetchingDataRows();
+        query.fetchDataRows();
         return query;
     }
 
@@ -71,7 +71,7 @@ public class SQLSelect<T> extends SQLQuery<T> {
     public static SQLSelect<DataRow> dataRowQuery(String dataMapName, String sql) {
         SQLSelect<DataRow> query = new SQLSelect<>(sql);
         query.dataMapName = dataMapName;
-        query.fetchingDataRows();
+        query.fetchDataRows();
         return query;
     }
 

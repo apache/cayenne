@@ -32,13 +32,13 @@ public enum QueryCacheStrategy {
 
     /**
      * A cache policy stating that query results shall be cached by the ObjectContext that
-     * originated the query, independent from any other ObjectContexts.
+     * originated the query, independent of any other ObjectContexts.
      */
     LOCAL_CACHE,
 
     /**
      * A cache policy stating that query results shall be cached by the ObjectContext that
-     * originated the query, independent from any other ObjectContexts, however the query
+     * originated the query, independent of any other ObjectContexts, however the query
      * that uses this policy should treat current cache state as expired, and force the
      * database fetch.
      */

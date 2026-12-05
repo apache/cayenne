@@ -63,7 +63,7 @@ public class SQLExec extends SQLQuery<DataRow> {
 
     public SQLExec(String sql) {
         super(sql);
-        fetchingDataRows();
+        fetchDataRows();
     }
 
     /**
