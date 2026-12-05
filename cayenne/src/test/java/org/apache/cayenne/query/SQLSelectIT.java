@@ -74,6 +74,26 @@ public class SQLSelectIT {
     }
 
     @Test
+    public void dataRowQuery_Types() {
+        List<DataRow> result = SQLSelect
+                .dataRowQuery("SELECT PAINTING_ID, PAINTING_TITLE FROM PAINTING", Long.class, String.class)
+                .upperColumnNames()
+                .select(env.context());
+        assertEquals(3, result.size());
+        assertInstanceOf(Long.class, result.getFirst().get("PAINTING_ID"));
+    }
+
+    @Test
+    public void columnQuery_SingleType() {
+        // a single declared type is still a column query, returning Object[]
+        List<Object[]> result = SQLSelect.columnQuery("SELECT PAINTING_TITLE FROM PAINTING", String.class)
+                .select(env.context());
+        assertEquals(3, result.size());
+        assertEquals(1, result.getFirst().length);
+        assertInstanceOf(String.class, result.getFirst()[0]);
+    }
+
+    @Test
     public void scalarQuery() {
         Integer count = SQLSelect.scalarQuery("SELECT COUNT(*) FROM PAINTING", Integer.class)
                 .selectOne(env.context());

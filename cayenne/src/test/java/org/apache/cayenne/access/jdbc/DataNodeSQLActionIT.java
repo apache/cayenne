@@ -83,7 +83,7 @@ public class DataNodeSQLActionIT {
 
     @Test
     public void properties() {
-        SQLQuery<DataRow> template = SQLQuery.query("AAAAA");
+        SQLQuery<DataRow> template = SQLQuery.of("AAAAA");
 
         DataNodeSQLAction action = new DataNodeSQLAction(translated(node, template), node);
         assertSame(node, action.dataNode);
@@ -94,7 +94,7 @@ public class DataNodeSQLActionIT {
         createFourArtists();
 
         String templateString = "SELECT * FROM ARTIST WHERE ARTIST_ID = #bind($id)";
-        SQLQuery<DataRow> template = SQLQuery.query(templateString);
+        SQLQuery<DataRow> template = SQLQuery.of(templateString);
         template.columnNameCaps(CapsStrategy.UPPER);
 
         Map<String, Object> bindings = new HashMap<>();
@@ -131,7 +131,7 @@ public class DataNodeSQLActionIT {
         createFourArtists();
 
         String templateString = "SELECT * FROM ARTIST";
-        SQLQuery<Artist> sqlTemplate = SQLQuery.query(Artist.class, templateString);
+        SQLQuery<Artist> sqlTemplate = SQLQuery.of(Artist.class, templateString);
 
         if (testDbAdapter.isLowerCaseNames()) {
             sqlTemplate.columnNameCaps(CapsStrategy.UPPER);
@@ -152,7 +152,7 @@ public class DataNodeSQLActionIT {
 
         String templateString = "SELECT #result('DATE_OF_BIRTH' 'java.util.Date' 'DOB') "
                 + "FROM ARTIST WHERE ARTIST_ID = #bind($id)";
-        SQLQuery<DataRow> template = SQLQuery.query(templateString);
+        SQLQuery<DataRow> template = SQLQuery.of(templateString);
         template.columnNameCaps(CapsStrategy.UPPER);
 
         Map<String, Object> bindings = new HashMap<>();
@@ -182,7 +182,7 @@ public class DataNodeSQLActionIT {
 
         String templateString = "SELECT #result('DATE_OF_BIRTH' 'java.sql.Date' 'DOB') "
                 + "FROM ARTIST WHERE ARTIST_ID = #bind($id)";
-        SQLQuery<DataRow> template = SQLQuery.query(templateString);
+        SQLQuery<DataRow> template = SQLQuery.of(templateString);
         template.columnNameCaps(CapsStrategy.UPPER);
 
         Map<String, Object> bindings = new HashMap<>();
@@ -212,7 +212,7 @@ public class DataNodeSQLActionIT {
 
         String templateString = "SELECT #result('DATE_OF_BIRTH' 'java.sql.Timestamp' 'DOB') "
                 + "FROM ARTIST WHERE ARTIST_ID = #bind($id)";
-        SQLQuery<DataRow> template = SQLQuery.query(templateString);
+        SQLQuery<DataRow> template = SQLQuery.of(templateString);
         template.columnNameCaps(CapsStrategy.UPPER);
 
         Map<String, Object> bindings = new HashMap<>();
@@ -241,7 +241,7 @@ public class DataNodeSQLActionIT {
     public void executeUpdate() throws Exception {
         String templateString = "INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME, DATE_OF_BIRTH) "
                 + "VALUES (#bind($id), #bind($name), #bind($dob 'DATE'))";
-        SQLQuery<DataRow> template = SQLQuery.query(templateString);
+        SQLQuery<DataRow> template = SQLQuery.of(templateString);
 
         Map<String, Object> bindings = new HashMap<>();
         bindings.put("id", 1L);
@@ -269,7 +269,7 @@ public class DataNodeSQLActionIT {
     public void executeUpdateNoParameters() throws Exception {
         createFourArtists();
 
-        SQLQuery<DataRow> template = SQLQuery.query("delete from ARTIST where ARTIST_NAME like 'a%'");
+        SQLQuery<DataRow> template = SQLQuery.of("delete from ARTIST where ARTIST_NAME like 'a%'");
 
         DataNodeSQLAction action = new DataNodeSQLAction(translated(node, template), node);
 
@@ -288,7 +288,7 @@ public class DataNodeSQLActionIT {
     public void executeUpdateWithDollarSigns() throws Exception {
         String templateString = "INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME, DATE_OF_BIRTH) "
                 + "VALUES (#bind($id), #bind($name), #bind($dob 'DATE'))";
-        SQLQuery<DataRow> template = SQLQuery.query(templateString);
+        SQLQuery<DataRow> template = SQLQuery.of(templateString);
 
         Map<String, Object> bindings = new HashMap<>();
         bindings.put("id", 33L);
@@ -323,7 +323,7 @@ public class DataNodeSQLActionIT {
 
     @Test
     public void extractTemplateString() {
-        SQLQuery<Artist> template = SQLQuery.query(Artist.class, "A\nBC");
+        SQLQuery<Artist> template = SQLQuery.of(Artist.class, "A\nBC");
         // line breaks are replaced with spaces before the template is rendered
         assertEquals("A BC", translated(node, template).sql());
     }

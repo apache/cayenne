@@ -45,7 +45,7 @@ public class QueryTimeoutIT {
 
     @Test
     public void sqlTemplate() {
-        SQLQuery<DataRow> sqlTemplate = SQLQuery.query("SELECT * FROM ARTIST");
+        SQLQuery<DataRow> sqlTemplate = SQLQuery.of("SELECT * FROM ARTIST");
         sqlTemplate.queryTimeout(10);
         assertEquals(10, sqlTemplate
                 .resolve(env.mapping())
@@ -67,7 +67,7 @@ public class QueryTimeoutIT {
     @Test
     public void sqlSelect() {
         SQLQuery<Artist> sqlSelect = SQLQuery
-                .query(Artist.class, "SELECT * FROM ARTIST")
+                .of(Artist.class, "SELECT * FROM ARTIST")
                 .queryTimeout(10);
         assertEquals(10, sqlSelect
                 .resolve(env.mapping())
@@ -78,7 +78,7 @@ public class QueryTimeoutIT {
     @Test
     public void sqlExec() {
         SQLQuery<DataRow> sqlExec = SQLQuery
-                .query("SELECT * FROM ARTIST")
+                .of("SELECT * FROM ARTIST")
                 .queryTimeout(10);
         assertEquals(10, sqlExec
                 .resolve(env.mapping())

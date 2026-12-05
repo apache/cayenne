@@ -80,7 +80,7 @@ public abstract class BaseTest {
         context = runtime.newContext();
 
         for (String table : List.of("PAINTING", "ARTIST", "GALLERY", "COMPOUND_PK", "GENERIC_ENTITY")) {
-            SQLQuery.query("DELETE FROM " + table).execute(context);
+            SQLQuery.of("DELETE FROM " + table).execute(context);
         }
     }
 

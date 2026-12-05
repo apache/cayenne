@@ -235,11 +235,11 @@ public class DefaultSQLTemplateTranslatorTest {
     }
 
     private TranslatedSQL translate(String template, Map<String, ?> params) {
-        return processor.translate(SQLQuery.query(template).params(params).resolve(emptyMapping()), adapter);
+        return processor.translate(SQLQuery.of(template).params(params).resolve(emptyMapping()), adapter);
     }
 
     private TranslatedSQL translate(String template, List<Object> params) {
-        return processor.translate(SQLQuery.query(template).paramsList(params).resolve(emptyMapping()), adapter);
+        return processor.translate(SQLQuery.of(template).paramsList(params).resolve(emptyMapping()), adapter);
     }
 
     private static CompiledMapping emptyMapping() {

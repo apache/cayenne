@@ -79,7 +79,7 @@ public class DataContextSQLTemplateIT {
 	public void rootless_DataNodeName() throws Exception {
 		createFourArtists();
 
-		SQLQuery<DataRow> query = SQLQuery.query("SELECT * FROM ARTIST");
+		SQLQuery<DataRow> query = SQLQuery.of("SELECT * FROM ARTIST");
 		query.dataNode(env.dataNode().getName());
 		assertEquals(4, context.select(query).size());
 	}
@@ -87,7 +87,7 @@ public class DataContextSQLTemplateIT {
 	@Test
 	public void rootless_DefaultDataNode() throws Exception {
 		createFourArtists();
-		SQLQuery<DataRow> query = SQLQuery.query("SELECT * FROM ARTIST");
+		SQLQuery<DataRow> query = SQLQuery.of("SELECT * FROM ARTIST");
 		assertEquals(4, context.select(query).size());
 	}
 
@@ -96,7 +96,7 @@ public class DataContextSQLTemplateIT {
 		createFourArtistsAndThreePaintingsDataSet();
 
 		String template = "SELECT * FROM ARTIST ORDER BY ARTIST_ID";
-		SQLQuery<DataRow> query = SQLQuery.query(Artist.class, template).fetchDataRows();
+		SQLQuery<DataRow> query = SQLQuery.of(Artist.class, template).fetchDataRows();
 		query.columnNameCaps(CapsStrategy.LOWER);
 
 		List<DataRow> rows = context.select(query);
@@ -127,7 +127,7 @@ public class DataContextSQLTemplateIT {
 		createFourArtists();
 
 		String template = "SELECT * FROM ARTIST ORDER BY ARTIST_ID";
-		SQLQuery<DataRow> query = SQLQuery.query(Artist.class, template).fetchDataRows();
+		SQLQuery<DataRow> query = SQLQuery.of(Artist.class, template).fetchDataRows();
 
 		query.columnNameCaps(CapsStrategy.UPPER);
 
@@ -145,7 +145,7 @@ public class DataContextSQLTemplateIT {
 		createFourArtists();
 
 		String template = "SELECT * FROM ARTIST ORDER BY ARTIST_ID";
-		SQLQuery<Artist> query = SQLQuery.query(Artist.class, template);
+		SQLQuery<Artist> query = SQLQuery.of(Artist.class, template);
 		query.columnNameCaps(CapsStrategy.UPPER);
 
 		List<?> objects = context.select(query);
@@ -163,7 +163,7 @@ public class DataContextSQLTemplateIT {
 		Artist a = context.objectForPK(Artist.class, 101);
 
 		String template = "SELECT * FROM PAINTING " + "WHERE #bindObjectEqual($a) ORDER BY PAINTING_ID";
-		SQLQuery<Painting> query = SQLQuery.query(Painting.class, template);
+		SQLQuery<Painting> query = SQLQuery.of(Painting.class, template);
 		query.columnNameCaps(CapsStrategy.UPPER);
 		query.params(Collections.singletonMap("a", a));
 
@@ -181,7 +181,7 @@ public class DataContextSQLTemplateIT {
 		Artist a = context.objectForPK(Artist.class, 101);
 
 		String template = "SELECT * FROM PAINTING " + "WHERE #bindObjectNotEqual($a) ORDER BY PAINTING_ID";
-		SQLQuery<Painting> query = SQLQuery.query(Painting.class, template);
+		SQLQuery<Painting> query = SQLQuery.of(Painting.class, template);
 		query.columnNameCaps(CapsStrategy.UPPER);
 		query.params(Collections.singletonMap("a", a));
 
@@ -204,7 +204,7 @@ public class DataContextSQLTemplateIT {
 
 		String template = "SELECT * FROM PAINTING t0"
 				+ " WHERE #bindObjectEqual($a [ 't0.ARTIST_ID' ] [ 'ARTIST_ID' ] ) ORDER BY PAINTING_ID";
-		SQLQuery<Painting> query = SQLQuery.query(Painting.class, template);
+		SQLQuery<Painting> query = SQLQuery.of(Painting.class, template);
 		query.columnNameCaps(CapsStrategy.UPPER);
 		query.params(Collections.singletonMap("a", a));
 
@@ -223,7 +223,7 @@ public class DataContextSQLTemplateIT {
 
 		String template = "SELECT * FROM PAINTING t0"
 				+ " WHERE #bindObjectEqual($a 't0.ARTIST_ID' 'ARTIST_ID' ) ORDER BY PAINTING_ID";
-		SQLQuery<Painting> query = SQLQuery.query(Painting.class, template);
+		SQLQuery<Painting> query = SQLQuery.of(Painting.class, template);
 		query.columnNameCaps(CapsStrategy.UPPER);
 		query.params(Collections.singletonMap("a", a));
 
@@ -240,7 +240,7 @@ public class DataContextSQLTemplateIT {
 
 		String template = "SELECT * FROM PAINTING t0"
 				+ " WHERE #bindObjectEqual($a [ 't0.ARTIST_ID' ] [ 'ARTIST_ID' ] ) ORDER BY PAINTING_ID";
-		SQLQuery<Painting> query = SQLQuery.query(Painting.class, template);
+		SQLQuery<Painting> query = SQLQuery.of(Painting.class, template);
 		query.columnNameCaps(CapsStrategy.UPPER);
 		query.params(Collections.singletonMap("a", null));
 
@@ -259,7 +259,7 @@ public class DataContextSQLTemplateIT {
 
 		String template = "SELECT * FROM PAINTING t0"
 				+ " WHERE #bindObjectNotEqual($a [ 't0.ARTIST_ID' ] [ 'ARTIST_ID' ] ) ORDER BY PAINTING_ID";
-		SQLQuery<Painting> query = SQLQuery.query(Painting.class, template);
+		SQLQuery<Painting> query = SQLQuery.of(Painting.class, template);
 		query.columnNameCaps(CapsStrategy.UPPER);
 		query.params(Collections.singletonMap("a", a));
 
@@ -279,7 +279,7 @@ public class DataContextSQLTemplateIT {
 
 		String template = "SELECT * FROM PAINTING t0"
 				+ " WHERE #bindObjectNotEqual($a [ 't0.ARTIST_ID' ] [ 'ARTIST_ID' ] ) ORDER BY PAINTING_ID";
-		SQLQuery<Painting> query = SQLQuery.query(Painting.class, template);
+		SQLQuery<Painting> query = SQLQuery.of(Painting.class, template);
 		query.columnNameCaps(CapsStrategy.UPPER);
 		query.params(Collections.singletonMap("a", null));
 
@@ -298,7 +298,7 @@ public class DataContextSQLTemplateIT {
 		createFourArtistsAndThreePaintingsDataSet();
 
 		String template = "SELECT * FROM PAINTING t0" + " WHERE t0.ARTIST_ID #bindEqual($id) ORDER BY PAINTING_ID";
-		SQLQuery<Painting> query = SQLQuery.query(Painting.class, template);
+		SQLQuery<Painting> query = SQLQuery.of(Painting.class, template);
 		query.columnNameCaps(CapsStrategy.UPPER);
 		query.params(Collections.singletonMap("id", null));
 
@@ -318,7 +318,7 @@ public class DataContextSQLTemplateIT {
 		// sanity check
 		assertTrue(fetchLimit < 4);
 		String template = "SELECT * FROM ARTIST ORDER BY ARTIST_ID";
-		SQLQuery<Artist> query = SQLQuery.query(Artist.class, template);
+		SQLQuery<Artist> query = SQLQuery.of(Artist.class, template);
 		query.columnNameCaps(CapsStrategy.UPPER);
 		query.limit(fetchLimit);
 
@@ -336,7 +336,7 @@ public class DataContextSQLTemplateIT {
 		// sanity check
 		assertTrue(fetchOffset < 4);
 		String template = "SELECT * FROM ARTIST ORDER BY ARTIST_ID";
-		SQLQuery<Artist> query = SQLQuery.query(Artist.class, template);
+		SQLQuery<Artist> query = SQLQuery.of(Artist.class, template);
 		query.columnNameCaps(CapsStrategy.UPPER);
 		query.offset(fetchOffset);
 
@@ -350,7 +350,7 @@ public class DataContextSQLTemplateIT {
 		createFourArtists();
 
 		String template = "SELECT * FROM ARTIST ORDER BY ARTIST_ID";
-		SQLQuery<Artist> query = SQLQuery.query(Artist.class, template);
+		SQLQuery<Artist> query = SQLQuery.of(Artist.class, template);
 		query.columnNameCaps(CapsStrategy.UPPER);
 		query.offset(1);
 		query.limit(2);
@@ -370,7 +370,7 @@ public class DataContextSQLTemplateIT {
 		assertTrue(pageSize < 4);
 
 		String template = "SELECT * FROM ARTIST ORDER BY ARTIST_ID";
-		SQLQuery<Artist> query = SQLQuery.query(Artist.class, template);
+		SQLQuery<Artist> query = SQLQuery.of(Artist.class, template);
 		query.columnNameCaps(CapsStrategy.UPPER);
 
 		query.pageSize(pageSize);
@@ -403,7 +403,7 @@ public class DataContextSQLTemplateIT {
 
 		// the PK is the SECOND result column - exercises the paginated id reader's column indexing
 		String template = "SELECT ARTIST_NAME, ARTIST_ID FROM ARTIST ORDER BY ARTIST_ID";
-		SQLQuery<Artist> query = SQLQuery.query(Artist.class, template);
+		SQLQuery<Artist> query = SQLQuery.of(Artist.class, template);
 		query.columnNameCaps(CapsStrategy.UPPER);
 
 		query.pageSize(pageSize);
@@ -429,7 +429,7 @@ public class DataContextSQLTemplateIT {
 
 		// SQLQuery builds a replacement SQLQuery, so it goes through the same paginated id reader
 		SQLQuery<Artist> query = SQLQuery
-				.query(Artist.class, "SELECT ARTIST_NAME, ARTIST_ID FROM ARTIST ORDER BY ARTIST_ID")
+				.of(Artist.class, "SELECT ARTIST_NAME, ARTIST_ID FROM ARTIST ORDER BY ARTIST_ID")
 				.columnNameCaps(CapsStrategy.UPPER)
 				.pageSize(pageSize);
 
@@ -446,7 +446,7 @@ public class DataContextSQLTemplateIT {
 
 		// "SELECT *" yields lowercase column names on some DBs (e.g. PostgreSQL), so normalize the DataRow keys
 		SQLQuery<DataRow> query = SQLQuery
-				.query("SELECT * FROM ARTIST ORDER BY ARTIST_ID")
+				.of("SELECT * FROM ARTIST ORDER BY ARTIST_ID")
 				.columnNameCaps(CapsStrategy.UPPER);
 
 		try (ResultIterator<DataRow> it = context.iterator(query)) {
@@ -471,7 +471,7 @@ public class DataContextSQLTemplateIT {
 
 		// see CAY-726 for details
 		String template = "SELECT #result('count(*)' 'int' 'X')" + System.getProperty("line.separator") + "FROM ARTIST";
-		SQLQuery<DataRow> query = SQLQuery.query(Artist.class, template).fetchDataRows();
+		SQLQuery<DataRow> query = SQLQuery.of(Artist.class, template).fetchDataRows();
 		query.columnNameCaps(CapsStrategy.UPPER);
 
 		List<?> result = context.select(query);

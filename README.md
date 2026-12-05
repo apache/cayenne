@@ -141,8 +141,8 @@ for(Object[] next : artistAndPaintingCount) {
 
 ```java
 // Selecting objects
-List<Painting> paintings = SQLSelect
-    .query(Painting.class, "SELECT * FROM PAINTING WHERE PAINTING_TITLE LIKE #bind($title)")
+List<Painting> paintings = SQLQuery
+    .of(Painting.class, "SELECT * FROM PAINTING WHERE PAINTING_TITLE LIKE #bind($title)")
     .param("title", "painting%")
     .upperColumnNames()
     .localCache()
@@ -150,14 +150,15 @@ List<Painting> paintings = SQLSelect
     .select(context);
 
 // Selecting scalar values
-List<String> paintingNames = SQLSelect
-    .scalarQuery("SELECT PAINTING_TITLE FROM PAINTING WHERE ESTIMATED_PRICE > #bind($price)", String.class)
+List<String> paintingNames = SQLQuery
+    .of("SELECT PAINTING_TITLE FROM PAINTING WHERE ESTIMATED_PRICE > #bind($price)")
+    .column(String.class)
     .param("price", 100000)
     .select(context);
 
 // Insert values
-int inserted = SQLExec
-    .query("INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME) VALUES (#bind($id), #bind($name))")
+int inserted = SQLQuery
+    .of("INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME) VALUES (#bind($id), #bind($name))")
     .paramsArray(55, "Picasso")
     .update(context);
 

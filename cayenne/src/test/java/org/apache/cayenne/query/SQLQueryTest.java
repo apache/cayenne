@@ -38,7 +38,7 @@ public class SQLQueryTest {
 
 	@Test
 	public void cacheStrategy() {
-		SQLQuery<DataRow> q = SQLQuery.query("bla");
+		SQLQuery<DataRow> q = SQLQuery.of("bla");
 
 		assertSame(QueryCacheStrategy.NO_CACHE, resolved(q).cacheStrategy());
 		assertNull(resolved(q).cacheGroup());
@@ -54,7 +54,7 @@ public class SQLQueryTest {
 
 	@Test
 	public void localCache() {
-		SQLQuery<DataRow> q = SQLQuery.query("bla");
+		SQLQuery<DataRow> q = SQLQuery.of("bla");
 
 		assertSame(QueryCacheStrategy.NO_CACHE, resolved(q).cacheStrategy());
 		assertNull(resolved(q).cacheGroup());
@@ -70,7 +70,7 @@ public class SQLQueryTest {
 
 	@Test
 	public void sharedCache() {
-		SQLQuery<DataRow> q = SQLQuery.query("bla");
+		SQLQuery<DataRow> q = SQLQuery.of("bla");
 
 		assertSame(QueryCacheStrategy.NO_CACHE, resolved(q).cacheStrategy());
 		assertNull(resolved(q).cacheGroup());
@@ -86,7 +86,7 @@ public class SQLQueryTest {
 
 	@Test
 	public void resolve() {
-		SQLQuery<DataRow> q = SQLQuery.query("bla");
+		SQLQuery<DataRow> q = SQLQuery.of("bla");
 		ResolvedSQL resolved = q.resolve(TestMappings.empty());
 		assertSame(q, resolved.source());
 		assertEquals("bla", resolved.defaultTemplate());
@@ -96,25 +96,25 @@ public class SQLQueryTest {
 
 	@Test
 	public void resolve_ParamsArray_Single() {
-		SQLQuery<DataRow> q = SQLQuery.query("bla").paramsArray("a");
+		SQLQuery<DataRow> q = SQLQuery.of("bla").paramsArray("a");
 		assertArrayEquals(new Object[] { "a" }, q.resolve(TestMappings.empty()).positionalParams().toArray());
 	}
 
 	@Test
 	public void resolve_ParamsArray_Multiple() {
-		SQLQuery<DataRow> q = SQLQuery.query("bla").paramsArray("a", "b");
+		SQLQuery<DataRow> q = SQLQuery.of("bla").paramsArray("a", "b");
 		assertArrayEquals(new Object[] { "a", "b" }, q.resolve(TestMappings.empty()).positionalParams().toArray());
 	}
 
 	@Test
 	public void resolve_DataNode() {
-		SQLQuery<DataRow> q = SQLQuery.query("bla").dataNode("n1");
+		SQLQuery<DataRow> q = SQLQuery.of("bla").dataNode("n1");
 		assertEquals("n1", q.resolve(TestMappings.empty()).dataNodeName());
 	}
 
 	@Test
 	public void resolve_Dialect() {
-		SQLQuery<DataRow> q = SQLQuery.query("default")
+		SQLQuery<DataRow> q = SQLQuery.of("default")
 				.append(" plus")
 				.dialect(MySQLAdapter.class, "mysql")
 				.dialectAppend(MySQLAdapter.class, " plus")
@@ -132,10 +132,10 @@ public class SQLQueryTest {
 	public void getMetadata_ParamsArray_Multiple_Cache() {
 
 		CompiledMapping mapping = TestMappings.empty();
-		ResolvedQuery md0 = SQLQuery.query("bla").localCache().resolve(mapping);
-		ResolvedQuery md1 = SQLQuery.query("bla").localCache().paramsArray("a").resolve(mapping);
-		ResolvedQuery md2 = SQLQuery.query("bla").localCache().paramsArray("a", "b").resolve(mapping);
-		ResolvedQuery md3 = SQLQuery.query("bla").localCache().paramsArray(null, "b").resolve(mapping);
+		ResolvedQuery md0 = SQLQuery.of("bla").localCache().resolve(mapping);
+		ResolvedQuery md1 = SQLQuery.of("bla").localCache().paramsArray("a").resolve(mapping);
+		ResolvedQuery md2 = SQLQuery.of("bla").localCache().paramsArray("a", "b").resolve(mapping);
+		ResolvedQuery md3 = SQLQuery.of("bla").localCache().paramsArray(null, "b").resolve(mapping);
 
 		assertNotNull(md0.cacheKey(null));
 		assertNotNull(md1.cacheKey(null));
@@ -151,6 +151,6 @@ public class SQLQueryTest {
 	@Test
 	public void notReadOnlyMetadata() {
 		// raw SQL is opaque, so SQLQuery keeps the regular transaction
-		assertFalse(SQLQuery.query("SELECT * FROM X").resolve(TestMappings.empty()).readOnly());
+		assertFalse(SQLQuery.of("SELECT * FROM X").resolve(TestMappings.empty()).readOnly());
 	}
 }

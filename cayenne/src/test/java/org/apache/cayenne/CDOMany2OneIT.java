@@ -29,19 +29,14 @@ import org.apache.cayenne.testdo.testmap.Painting;
 import org.apache.cayenne.testdo.testmap.ROPainting;
 import org.apache.cayenne.unit.CayenneProjects;
 import org.apache.cayenne.unit.CayenneTestsEnv;
-import org.apache.cayenne.DataRow;
-import org.junit.jupiter.api.extension.RegisterExtension;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.sql.Types;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class CDOMany2OneIT {
 
@@ -103,10 +98,8 @@ public class CDOMany2OneIT {
 
         env.context().commitChanges();
 
-        SQLQuery<DataRow> q = SQLQuery.query(Painting.class, "SELECT * from PAINTING").fetchDataRows();
-        q.columnNameCaps(CapsStrategy.UPPER);
+        DataRow row = SQLQuery.of("SELECT * from PAINTING").columnNameCaps(CapsStrategy.UPPER).selectOne(env.context());
 
-        DataRow row = (DataRow) env.context().selectOne(q);
         assertNotNull(row);
         assertEquals("P1", row.get("PAINTING_TITLE"));
         assertNull(row.get("ARTIST_ID"));

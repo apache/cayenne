@@ -360,7 +360,7 @@ public class DataContextIT {
 
 		assertEquals(0, query.select(context).size());
 
-		SQLQuery<Painting> insert = SQLQuery.query(Painting.class,
+		SQLQuery<Painting> insert = SQLQuery.of(Painting.class,
 				"INSERT INTO PAINTING (PAINTING_ID, PAINTING_TITLE, ARTIST_ID, ESTIMATED_PRICE) "
 						+ "VALUES (1, 'PX', 33001, 1)");
 		context.execute(insert);
@@ -372,7 +372,7 @@ public class DataContextIT {
 	public void performNonSelectingQueryCounts1() throws Exception {
 		createArtistsDataSet();
 
-		SQLQuery<Painting> query = SQLQuery.query(Painting.class,
+		SQLQuery<Painting> query = SQLQuery.of(Painting.class,
 				"INSERT INTO PAINTING (PAINTING_ID, PAINTING_TITLE, ARTIST_ID, ESTIMATED_PRICE) "
 						+ "VALUES ($pid, '$pt', $aid, $price)");
 
@@ -588,7 +588,7 @@ public class DataContextIT {
 		a.setArtistName("aa");
 		context.commitChanges();
 
-		SQLQuery<Artist> q = SQLQuery.query(Artist.class, "DELETE FROM ARTIST");
+		SQLQuery<Artist> q = SQLQuery.of(Artist.class, "DELETE FROM ARTIST");
 
 		// this way of executing a query makes no sense, but it shouldn't blow
 		// either...

@@ -62,7 +62,7 @@ public class DataContextDecoratedStackIT {
         a.setArtistName("XXX");
         context.commitChanges();
 
-        SQLQuery<DataRow> query = SQLQuery.query(
+        SQLQuery<DataRow> query = SQLQuery.of(
                 Artist.class,
                 "select #result('count(1)' 'int' 'x') from ARTIST").fetchDataRows();
         query.dialect(

@@ -63,7 +63,7 @@ public class CayenneSqlExceptionIT {
     public void selectWithInvalidSql() {
         // deliberately malformed SQL
         String badSql = "SELECT FROM NOT ARTIST WHERE";
-        SQLQuery<Artist> query = SQLQuery.query(Artist.class, badSql);
+        SQLQuery<Artist> query = SQLQuery.of(Artist.class, badSql);
 
         CayenneSqlException e = assertThrows(CayenneSqlException.class, () -> query.select(context));
 //        e.printStackTrace();

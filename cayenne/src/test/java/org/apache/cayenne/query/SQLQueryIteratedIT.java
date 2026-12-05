@@ -78,7 +78,8 @@ public class SQLQueryIteratedIT {
     @Test
     public void scalarQueryWithBatchIterator() {
         try (ResultBatchIterator<Integer> iterator = SQLQuery
-                .scalarQuery("SELECT PAINTING_ID FROM PAINTING ORDER BY PAINTING_ID", Integer.class)
+                .of("SELECT PAINTING_ID FROM PAINTING ORDER BY PAINTING_ID")
+                .column(Integer.class)
                 .batchIterator(context, 5)) {
             int count = 0;
             Integer expectedId = 0;
@@ -97,7 +98,8 @@ public class SQLQueryIteratedIT {
     @Test
     public void scalarQueryWithIterator() {
         try (ResultIterator<Integer> iterator = SQLQuery
-                .scalarQuery("SELECT PAINTING_ID FROM PAINTING ORDER BY PAINTING_ID", Integer.class)
+                .of("SELECT PAINTING_ID FROM PAINTING ORDER BY PAINTING_ID")
+                .column(Integer.class)
                 .iterator(context)) {
             int count = 0;
             Integer expectedId = 0;
@@ -114,7 +116,7 @@ public class SQLQueryIteratedIT {
     @Test
     public void dataRowQueryWithBatchIterator() {
         try (ResultBatchIterator<DataRow> iterator = SQLQuery
-                .query("SELECT * FROM PAINTING ORDER BY PAINTING_ID")
+                .of("SELECT * FROM PAINTING ORDER BY PAINTING_ID")
                 .upperColumnNames()
                 .batchIterator(context, 5)) {
             int count = 0;
@@ -133,7 +135,7 @@ public class SQLQueryIteratedIT {
     @Test
     public void dataRowQueryWithIterator() {
         try (ResultIterator<DataRow> iterator = SQLQuery
-                .query("SELECT * FROM PAINTING ORDER BY PAINTING_ID")
+                .of("SELECT * FROM PAINTING ORDER BY PAINTING_ID")
                 .upperColumnNames()
                 .iterator(context)) {
             int count = 0;
@@ -150,7 +152,7 @@ public class SQLQueryIteratedIT {
     @Test
     public void queryWithBatchIterator() {
         try (ResultBatchIterator<Painting> iterator = SQLQuery
-                .query(Painting.class,"SELECT * FROM PAINTING ORDER BY PAINTING_ID")
+                .of(Painting.class,"SELECT * FROM PAINTING ORDER BY PAINTING_ID")
                 .upperColumnNames()
                 .batchIterator(context, 5)) {
             int count = 0;
@@ -170,7 +172,7 @@ public class SQLQueryIteratedIT {
     @Test
     public void queryWithIterator() {
         try (ResultIterator<Painting> iterator = SQLQuery
-                .query(Painting.class, "SELECT * FROM PAINTING ORDER BY PAINTING_ID")
+                .of(Painting.class, "SELECT * FROM PAINTING ORDER BY PAINTING_ID")
                 .upperColumnNames()
                 .iterator(context)) {
             int count = 0;
@@ -189,7 +191,8 @@ public class SQLQueryIteratedIT {
     @Test
     public void mappingWithBatchIterator() {
         try (ResultBatchIterator<Object[]> iterator = SQLQuery
-                .columnQuery( "SELECT PAINTING_TITLE, ESTIMATED_PRICE FROM PAINTING ORDER BY PAINTING_ID")
+                .of( "SELECT PAINTING_TITLE, ESTIMATED_PRICE FROM PAINTING ORDER BY PAINTING_ID")
+                .columns()
                 .batchIterator(context, 5))  {
             int count = 0;
             while (iterator.hasNext()) {
@@ -208,7 +211,8 @@ public class SQLQueryIteratedIT {
     @Test
     public void mappingWithIterator() {
         try (ResultIterator<Object[]> iterator = SQLQuery
-                .columnQuery("SELECT PAINTING_TITLE, ESTIMATED_PRICE FROM PAINTING ORDER BY PAINTING_ID")
+                .of("SELECT PAINTING_TITLE, ESTIMATED_PRICE FROM PAINTING ORDER BY PAINTING_ID")
+                .columns()
                 .upperColumnNames()
                 .iterator(context)) {
             int count = 0;

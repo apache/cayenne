@@ -172,7 +172,7 @@ public class JointPrefetchIT {
         createJointPrefetchDataSet();
 
         // correctly naming columns is the key..
-        SQLQuery<Artist> q = SQLQuery.query(
+        SQLQuery<Artist> q = SQLQuery.of(
                 Artist.class,
                 "SELECT distinct "
                         + "#result('ESTIMATED_PRICE' 'BigDecimal' '' 'paintings.ESTIMATED_PRICE'), "
@@ -236,14 +236,14 @@ public class JointPrefetchIT {
     @Test
     public void jointPrefetchDataTypes() {
         // prepare... can't load from XML, as it doesn't yet support dates..
-        SQLQuery<Artist> artistSQL = SQLQuery.query(
+        SQLQuery<Artist> artistSQL = SQLQuery.of(
                 Artist.class,
                 "insert into ARTIST (ARTIST_ID, ARTIST_NAME, DATE_OF_BIRTH) "
                         + "values (33001, 'a1', #bind($date 'DATE'))");
         artistSQL.params(Collections.singletonMap(
                 "date",
                 new Date(System.currentTimeMillis())));
-        SQLQuery<Painting> paintingSQL = SQLQuery.query(
+        SQLQuery<Painting> paintingSQL = SQLQuery.of(
                 Painting.class,
                 "INSERT INTO PAINTING (PAINTING_ID, PAINTING_TITLE, ARTIST_ID, ESTIMATED_PRICE) "
                         + "VALUES (33001, 'p1', 33001, 1000)");
@@ -381,7 +381,7 @@ public class JointPrefetchIT {
     public void jointPrefetchSQLSelectToMany() throws Exception {
         createJointPrefetchDataSet();
 
-        List<Artist> objects = SQLQuery.query(Artist.class, "SELECT "
+        List<Artist> objects = SQLQuery.of(Artist.class, "SELECT "
                 + "#result('ESTIMATED_PRICE' 'BigDecimal' '' 'paintings.ESTIMATED_PRICE'), "
                 + "#result('PAINTING_TITLE' 'String' '' 'paintings.PAINTING_TITLE'), "
                 + "#result('GALLERY_ID' 'int' '' 'paintings.GALLERY_ID'), "
@@ -411,7 +411,7 @@ public class JointPrefetchIT {
     @Test
     public void jointPrefetchSQLSelectNestedJoint() throws Exception {
         createJointPrefetchDataSet();
-        SQLQuery.query(Artist.class, "SELECT "
+        SQLQuery.of(Artist.class, "SELECT "
                 + "#result('GALLERY_ID' 'int' '' 'paintings.gallery.GALLERY_ID'),"
                 + "#result('GALLERY_NAME' 'String' '' 'paintings.gallery.GALLERY_NAME'),"
                 + "#result('t0.ARTIST_ID' 'int' '' 'ARTIST_ID') "

@@ -39,7 +39,7 @@ public class CayenneSqlExceptionTest {
 
     @Test
     public void messageIncludesSql() {
-        SQLQuery<?> query = SQLQuery.query("SELECT * FROM ARTIST");
+        SQLQuery<?> query = SQLQuery.of("SELECT * FROM ARTIST");
         ResolvedSQL resolved = query.resolve(TestMappings.empty());
         TranslatedStatement statement = new TranslatedSQL(resolved, "SELECT * FROM ARTIST", null, null);
         Throwable cause = new RuntimeException("boom");
@@ -57,7 +57,7 @@ public class CayenneSqlExceptionTest {
 
     @Test
     public void queryNotIncludedInMessage() {
-        SQLQuery<?> query = SQLQuery.query("SELECT * FROM ARTIST");
+        SQLQuery<?> query = SQLQuery.of("SELECT * FROM ARTIST");
         ResolvedSQL resolved = query.resolve(TestMappings.empty());
         TranslatedStatement statement = new TranslatedSQL(resolved, "SELECT * FROM ARTIST", null, null);
 
@@ -71,7 +71,7 @@ public class CayenneSqlExceptionTest {
     @Test
     public void sqlWithPercentDoesNotBreakFormatting() {
         // SQL may contain '%' (e.g. LIKE patterns); it must not be interpreted as a format specifier
-        SQLQuery<?> query = SQLQuery.query("SELECT * FROM ARTIST WHERE NAME LIKE '%foo%'");
+        SQLQuery<?> query = SQLQuery.of("SELECT * FROM ARTIST WHERE NAME LIKE '%foo%'");
         ResolvedSQL resolved = query.resolve(TestMappings.empty());
         TranslatedStatement statement = new TranslatedSQL(resolved, "SELECT * FROM ARTIST WHERE NAME LIKE '%foo%'",
                 null, null);
@@ -83,7 +83,7 @@ public class CayenneSqlExceptionTest {
 
     @Test
     public void untranslatedRunHasNoStatement() {
-        SQLQuery<?> query = SQLQuery.query("SELECT * FROM ARTIST");
+        SQLQuery<?> query = SQLQuery.of("SELECT * FROM ARTIST");
         CompiledMapping mapping = TestMappings.empty();
         StatementContext context = new StatementContext(query.resolve(mapping), mapping);
 

@@ -42,7 +42,7 @@ public class SQLQueryCacheKeyIT {
     @Test
     public void noCache() {
 
-        SQLQuery<Artist> query = SQLQuery.query(Artist.class, "SELECT ME");
+        SQLQuery<Artist> query = SQLQuery.of(Artist.class, "SELECT ME");
 
         ResolvedQuery md1 = query.resolve(env.mapping());
         assertEquals(QueryCacheStrategy.NO_CACHE, md1.cacheStrategy());
@@ -56,7 +56,7 @@ public class SQLQueryCacheKeyIT {
     @Test
     public void localCache() {
 
-        SQLQuery<Artist> query = SQLQuery.query(Artist.class, "SELECT ME");
+        SQLQuery<Artist> query = SQLQuery.of(Artist.class, "SELECT ME");
 
         query.cacheStrategy(QueryCacheStrategy.LOCAL_CACHE);
 
@@ -68,7 +68,7 @@ public class SQLQueryCacheKeyIT {
     @Test
     public void sharedCache() {
 
-        SQLQuery<Artist> query = SQLQuery.query(Artist.class, "SELECT ME");
+        SQLQuery<Artist> query = SQLQuery.of(Artist.class, "SELECT ME");
 
         query.cacheStrategy(QueryCacheStrategy.SHARED_CACHE);
 
@@ -80,7 +80,7 @@ public class SQLQueryCacheKeyIT {
     @Test
     public void namedQuery() {
 
-        SQLQuery<Artist> query = SQLQuery.query(Artist.class, "SELECT ME");
+        SQLQuery<Artist> query = SQLQuery.of(Artist.class, "SELECT ME");
 
         query.cacheStrategy(QueryCacheStrategy.SHARED_CACHE);
 
@@ -91,12 +91,12 @@ public class SQLQueryCacheKeyIT {
 
     @Test
     public void cacheFetchLimitAndOffset() {
-        SQLQuery<Artist> q1 = SQLQuery.query(Artist.class, "SELECT ME");
+        SQLQuery<Artist> q1 = SQLQuery.of(Artist.class, "SELECT ME");
         q1.offset(5);
         q1.limit(10);
         q1.cacheStrategy(QueryCacheStrategy.SHARED_CACHE);
         
-        SQLQuery<Artist> q2 = SQLQuery.query(Artist.class, "SELECT ME");
+        SQLQuery<Artist> q2 = SQLQuery.of(Artist.class, "SELECT ME");
         q2.offset(5);
         q2.limit(10);
         q2.cacheStrategy(QueryCacheStrategy.SHARED_CACHE);
@@ -106,10 +106,10 @@ public class SQLQueryCacheKeyIT {
 
     @Test
     public void binaryParameter() {
-        assertKeyedByContent(bytes -> cacheKey(SQLQuery.query(Artist.class, "SELECT ME").param("id", bytes)));
+        assertKeyedByContent(bytes -> cacheKey(SQLQuery.of(Artist.class, "SELECT ME").param("id", bytes)));
         assertKeyedByContent(bytes -> cacheKey(
-                SQLQuery.query(Artist.class, "SELECT ME").params(Map.of("ids", List.of(bytes)))));
-        assertKeyedByContent(bytes -> cacheKey(SQLQuery.query(Artist.class, "SELECT ME").paramsArray(bytes)));
+                SQLQuery.of(Artist.class, "SELECT ME").params(Map.of("ids", List.of(bytes)))));
+        assertKeyedByContent(bytes -> cacheKey(SQLQuery.of(Artist.class, "SELECT ME").paramsArray(bytes)));
     }
 
     private static String cacheKey(SQLQuery<Artist> query) {

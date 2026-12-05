@@ -108,7 +108,7 @@ public class DataContextDeleteRulesIT {
 
         context.commitChanges();
 
-        SQLQuery<DataRow> checkQuery = SQLQuery.query(Artist.class, "SELECT * FROM ARTIST_GROUP").fetchDataRows();
+        SQLQuery<DataRow> checkQuery = SQLQuery.of(Artist.class, "SELECT * FROM ARTIST_GROUP").fetchDataRows();
         List<?> joins1 = context.select(checkQuery);
         assertEquals(1, joins1.size());
 
@@ -141,7 +141,7 @@ public class DataContextDeleteRulesIT {
         assertTrue(aGroup.getArtists().contains(anArtist));
         assertTrue(anArtist.getGroups().contains(aGroup));
 
-        SQLQuery<DataRow> checkQuery = SQLQuery.query(Artist.class, "SELECT * FROM ARTIST_GROUP").fetchDataRows();
+        SQLQuery<DataRow> checkQuery = SQLQuery.of(Artist.class, "SELECT * FROM ARTIST_GROUP").fetchDataRows();
         List<?> joins1 = context.select(checkQuery);
         assertEquals(1, joins1.size());
 

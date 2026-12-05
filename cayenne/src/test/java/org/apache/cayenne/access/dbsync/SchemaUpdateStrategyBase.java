@@ -61,7 +61,7 @@ public class SchemaUpdateStrategyBase {
 			// run in a transaction to ensure a single connection is used for all queries
 			env.runtime().performInTransaction(() -> {
 				for (String drop : node.getAdapter().dropTableStatements(mapping.schema().table(name))) {
-					context.execute(SQLQuery.query(drop));
+					context.execute(SQLQuery.of(drop));
 				}
 				return null;
 			});
@@ -85,7 +85,7 @@ public class SchemaUpdateStrategyBase {
 
 	protected void createOneTable(String entityName) {
 		String createTable = node.getAdapter().createTable(env.mapping().schema().table(entityName));
-		context.execute(SQLQuery.query(createTable));
+		context.execute(SQLQuery.of(createTable));
 	}
 
 	protected Map<String, Boolean> tablesMap() {

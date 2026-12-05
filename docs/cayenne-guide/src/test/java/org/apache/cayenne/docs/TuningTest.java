@@ -79,7 +79,7 @@ public class TuningTest extends BaseTest {
         createArtistsDataSet();
 
         // tag::sqlSelectPrefetch[]
-        List<Artist> objects = SQLQuery.query(Artist.class, "SELECT "
+        List<Artist> objects = SQLQuery.of(Artist.class, "SELECT "
                         + "#result('ESTIMATED_PRICE' 'BigDecimal' '' 'paintings.ESTIMATED_PRICE'), "
                         + "#result('TITLE' 'String' '' 'paintings.TITLE'), "
                         + "#result('GALLERY_ID' 'int' '' 'paintings.GALLERY_ID'), "
@@ -135,7 +135,7 @@ public class TuningTest extends BaseTest {
         createArtistsDataSet();
 
         // tag::sqlDataRows[]
-        SQLQuery<DataRow> query = SQLQuery.query("SELECT * FROM ARTIST");
+        SQLQuery<DataRow> query = SQLQuery.of("SELECT * FROM ARTIST");
         List<DataRow> rows = query.select(context);
         // end::sqlDataRows[]
 

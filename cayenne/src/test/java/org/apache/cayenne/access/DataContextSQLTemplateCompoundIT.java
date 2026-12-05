@@ -78,7 +78,7 @@ public class DataContextSQLTemplateCompoundIT {
 
         String template = "SELECT * FROM COMPOUND_FK_TEST t0"
                 + " WHERE #bindObjectEqual($a [ 't0.F_KEY1', 't0.F_KEY2' ] [ 'KEY1', 'KEY2' ] ) ORDER BY PKEY";
-        SQLQuery<CompoundFkTestEntity> query = SQLQuery.query(CompoundFkTestEntity.class, template);
+        SQLQuery<CompoundFkTestEntity> query = SQLQuery.of(CompoundFkTestEntity.class, template);
         query.columnNameCaps(CapsStrategy.UPPER);
         query.params(Collections.singletonMap("a", a));
 
@@ -102,7 +102,7 @@ public class DataContextSQLTemplateCompoundIT {
 
         String template = "SELECT * FROM COMPOUND_FK_TEST t0"
                 + " WHERE #bindObjectNotEqual($a [ 't0.F_KEY1', 't0.F_KEY2' ] [ 'KEY1', 'KEY2' ] ) ORDER BY PKEY";
-        SQLQuery<CompoundFkTestEntity> query = SQLQuery.query(CompoundFkTestEntity.class, template);
+        SQLQuery<CompoundFkTestEntity> query = SQLQuery.of(CompoundFkTestEntity.class, template);
         query.columnNameCaps(CapsStrategy.UPPER);
         query.params(Collections.singletonMap("a", a));
 

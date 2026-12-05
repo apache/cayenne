@@ -22,6 +22,7 @@ package org.apache.cayenne.query;
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.DataRow;
 import org.apache.cayenne.PersistenceState;
+import org.apache.cayenne.Persistent;
 import org.apache.cayenne.access.DataContext;
 import org.apache.cayenne.test.jdbc.TableHelper;
 import org.apache.cayenne.testdo.testmap.Artist;
@@ -73,7 +74,7 @@ public class SQLQueryResultIT {
 
 	@Test
 	public void testSQLTemplateForDataMap() {
-		SQLQuery<DataRow> q1 = SQLQuery.query("SELECT * FROM ARTIST").dataMap("testmap");
+		SQLQuery<DataRow> q1 = SQLQuery.of("SELECT * FROM ARTIST").dataMap("testmap");
 		List<DataRow> result = context.select(q1);
 		assertEquals(0, result.size());
 	}
@@ -82,7 +83,7 @@ public class SQLQueryResultIT {
 	public void testSQLTemplateForDataMapWithInsert() throws SQLException {
 		createArtistDataSet();
 
-		SQLQuery<DataRow> q2 = SQLQuery.query("SELECT * FROM ARTIST").dataMap("testmap");
+		SQLQuery<DataRow> q2 = SQLQuery.of("SELECT * FROM ARTIST").dataMap("testmap");
 		List<DataRow> result = context.select(q2);
 		assertEquals(2, result.size());
 	}
@@ -91,13 +92,13 @@ public class SQLQueryResultIT {
 	public void testReturnGeneratedKeys() {
 		if(testDbAdapter.supportsGeneratedKeys()) {
 			String sql = "INSERT INTO GENERATED_COLUMN (NAME) VALUES ('Surikov')";
-			SQLQuery<DataRow> q1 = SQLQuery.query(sql).dataMap("testmap");
+			SQLQuery<DataRow> q1 = SQLQuery.of(sql).dataMap("testmap");
 			q1.returnGeneratedKeys(true);
 			List<DataRow> response = context.select(q1);
 			assertEquals(1, response.size());
 
 			String sql1 = "INSERT INTO GENERATED_COLUMN (NAME) VALUES ('Test')";
-			SQLQuery<DataRow> q2 = SQLQuery.query(sql1).dataMap("testmap");
+			SQLQuery<DataRow> q2 = SQLQuery.of(sql1).dataMap("testmap");
 			q2.returnGeneratedKeys(false);
 			List<DataRow> response1 = context.select(q2);
 			assertEquals(0, response1.size());
@@ -108,8 +109,8 @@ public class SQLQueryResultIT {
 	public void testWithRootUsingScalar() throws SQLException {
 		createArtistDataSet();
 
-		SQLQuery<Object[]> q3 = SQLQuery.query(Artist.class, "SELECT ARTIST_ID, ARTIST_NAME FROM ARTIST").useScalar();
-		q3.resultColumnsTypes(Double.class, String.class);
+		SQLQuery<Object[]> q3 = SQLQuery.of(Artist.class, "SELECT ARTIST_ID, ARTIST_NAME FROM ARTIST")
+				.columns(Double.class, String.class);
 		List<Object[]> result = context.select(q3);
 		assertEquals(2, result.size());
 		assertTrue(result.get(0) instanceof Object[]);
@@ -117,57 +118,39 @@ public class SQLQueryResultIT {
 	}
 
 	@Test
-	public void testWithRootUsingDataRow() throws SQLException {
+	public void resultSwitch_LastCallWins() throws SQLException {
 		createArtistDataSet();
 
-		SQLQuery<DataRow> q3 = SQLQuery.query(Artist.class, "SELECT ARTIST_ID, ARTIST_NAME FROM ARTIST").fetchDataRows();
-		q3.resultColumnsTypes(Double.class, String.class);
-		q3.columnNameCaps(CapsStrategy.UPPER);
+		SQLQuery<DataRow> q3 = SQLQuery.of(Artist.class, "SELECT ARTIST_ID, ARTIST_NAME FROM ARTIST")
+				.columns(Double.class, String.class)
+				.fetchDataRows()
+				.columnNameCaps(CapsStrategy.UPPER);
 		List<DataRow> result = context.select(q3);
 		assertEquals(2, result.size());
-		assertTrue(result.get(0) instanceof DataRow);
-		assertInstanceOf(Double.class, result.get(0).get("ARTIST_ID"));
+		assertInstanceOf(DataRow.class, result.get(0));
+
+		// the column types of the replaced result are not applied to the DataRows
+		assertFalse(result.get(0).get("ARTIST_ID") instanceof Double);
 	}
 
 	@Test
-	public void withRootException() throws SQLException {
+	public void resultSwitch_EntityName() throws SQLException {
 		createArtistDataSet();
 
-		assertThrows(CayenneRuntimeException.class, () -> {
-			SQLQuery<Artist> q3 = SQLQuery.query(Artist.class, "SELECT ARTIST_ID, ARTIST_NAME FROM ARTIST");
-			q3.resultColumnsTypes(Double.class, String.class);
-			context.select(q3);
-		});
-	}
-
-	@Test
-	public void usingScalarAndDataRow() throws SQLException {
-		createArtistDataSet();
-
-		assertThrows(CayenneRuntimeException.class, () -> {
-			SQLQuery<Object[]> q3 = SQLQuery.query(Artist.class, "SELECT ARTIST_ID, ARTIST_NAME FROM ARTIST").fetchDataRows().useScalar();
-			context.select(q3);
-		});
-	}
-
-	@Test
-	public void testDataRowWithTypes() throws SQLException {
-		createArtistDataSet();
-
-		SQLQuery<DataRow> q3 = SQLQuery.query("SELECT ARTIST_ID, ARTIST_NAME FROM ARTIST").dataMap("testmap");
-		q3.resultColumnsTypes(Double.class, String.class);
-		q3.columnNameCaps(CapsStrategy.UPPER);
-		List<DataRow> artists = context.select(q3);
-		assertEquals(2, artists.size());
-		assertTrue(artists.get(0) instanceof DataRow);
-		assertInstanceOf(Double.class, artists.get(0).get("ARTIST_ID"));
+		SQLQuery<Persistent> q3 = SQLQuery.of("SELECT * FROM ARTIST")
+				.column(String.class)
+				.entityName("Artist")
+				.columnNameCaps(CapsStrategy.UPPER);
+		List<Persistent> result = context.select(q3);
+		assertEquals(2, result.size());
+		assertInstanceOf(Artist.class, result.get(0));
 	}
 
 	@Test
 	public void testDataRowReturnAndDirectives() throws SQLException {
 		createArtistDataSet();
 
-		SQLQuery<DataRow> q3 = SQLQuery.query("SELECT #result('ARTIST_ID' 'java.lang.Long'), #result('ARTIST_NAME' 'java.lang.String') FROM ARTIST").dataMap("testmap");
+		SQLQuery<DataRow> q3 = SQLQuery.of("SELECT #result('ARTIST_ID' 'java.lang.Long'), #result('ARTIST_NAME' 'java.lang.String') FROM ARTIST").dataMap("testmap");
 		List<DataRow> result = context.select(q3);
 		assertEquals(2, result.size());
 		assertTrue(result.get(0) instanceof DataRow);
@@ -177,21 +160,10 @@ public class SQLQueryResultIT {
 	}
 
 	@Test
-	public void dataRowReturnAndDirectivesExc() throws SQLException {
-		createArtistDataSet();
-
-		assertThrows(CayenneRuntimeException.class, () -> {
-			SQLQuery<DataRow> q3 = SQLQuery.query("SELECT #result('ARTIST_ID' 'java.lang.Long'), #result('ARTIST_NAME' 'java.lang.String') FROM ARTIST").dataMap("testmap");
-			q3.resultColumnsTypes(Integer.class, String.class);
-			context.select(q3);
-		});
-	}
-
-	@Test
 	public void testObjectArrayReturnAndDirectives() throws SQLException {
 		createArtistDataSet();
 
-		SQLQuery<Object[]> q3 = SQLQuery.columnQuery("SELECT #result('ARTIST_ID' 'java.lang.Long'), #result('ARTIST_NAME' 'java.lang.String') FROM ARTIST");
+		SQLQuery<Object[]> q3 = SQLQuery.of("SELECT #result('ARTIST_ID' 'java.lang.Long'), #result('ARTIST_NAME' 'java.lang.String') FROM ARTIST").columns();
 		List<Object[]> result = context.select(q3);
 		assertEquals(2, result.size());
 		assertTrue(result.get(0) instanceof Object[]);
@@ -205,8 +177,9 @@ public class SQLQueryResultIT {
 		createArtistDataSet();
 
 		assertThrows(CayenneRuntimeException.class, () -> {
-			SQLQuery<Object[]> q3 = SQLQuery.columnQuery("SELECT #result('ARTIST_ID' 'java.lang.Long'), #result('ARTIST_NAME' 'java.lang.String') FROM ARTIST");
-			q3.resultColumnsTypes(Integer.class, String.class);
+			SQLQuery<Object[]> q3 = SQLQuery
+					.of("SELECT #result('ARTIST_ID' 'java.lang.Long'), #result('ARTIST_NAME' 'java.lang.String') FROM ARTIST")
+					.columns(Integer.class, String.class);
 			context.select(q3);
 		});
 	}
@@ -215,7 +188,7 @@ public class SQLQueryResultIT {
 	public void testObjectArrayWithSingleObjectReturnAndDirectives() throws SQLException {
 		createArtistDataSet();
 
-		SQLQuery<Object[]> q3 = SQLQuery.columnQuery("SELECT #result('ARTIST_ID' 'java.lang.Long') FROM ARTIST");
+		SQLQuery<Object[]> q3 = SQLQuery.of("SELECT #result('ARTIST_ID' 'java.lang.Long') FROM ARTIST").columns();
 		List<Object[]> result = context.select(q3);
 		assertEquals(2, result.size());
 		assertTrue(result.get(0) instanceof Object[]);
@@ -228,8 +201,7 @@ public class SQLQueryResultIT {
 		createArtistDataSet();
 
 		assertThrows(CayenneRuntimeException.class, () -> {
-			SQLQuery<Object[]> q3 = SQLQuery.columnQuery("SELECT ARTIST_ID, ARTIST_NAME FROM ARTIST");
-			q3.resultColumnsTypes(Integer.class);
+			SQLQuery<Object[]> q3 = SQLQuery.of("SELECT ARTIST_ID, ARTIST_NAME FROM ARTIST").columns(Integer.class);
 			context.select(q3);
 		});
 	}
@@ -238,7 +210,7 @@ public class SQLQueryResultIT {
 	public void testObjectArrayWithSingleObjectReturn() throws SQLException {
 		createArtistDataSet();
 
-		SQLQuery<Object[]> q3 = SQLQuery.columnQuery("SELECT ARTIST_ID FROM ARTIST");
+		SQLQuery<Object[]> q3 = SQLQuery.of("SELECT ARTIST_ID FROM ARTIST").columns();
 		List<Object[]> artists = context.select(q3);
 		assertEquals(2, artists.size());
 		assertEquals(1, artists.get(0).length);
@@ -253,7 +225,7 @@ public class SQLQueryResultIT {
 	public void testObjectArrayReturnWithDefaultTypes() throws SQLException {
 		createArtistDataSet();
 
-		SQLQuery<Object[]> q3 = SQLQuery.columnQuery("SELECT ARTIST_ID, ARTIST_NAME FROM ARTIST");
+		SQLQuery<Object[]> q3 = SQLQuery.of("SELECT ARTIST_ID, ARTIST_NAME FROM ARTIST").columns();
 		List<Object[]> artists = context.select(q3);
 		assertEquals(2, artists.size());
 		assertEquals(2, artists.get(0).length);
@@ -268,8 +240,7 @@ public class SQLQueryResultIT {
 	public void testObjectArrayReturn() throws SQLException {
 		createArtistDataSet();
 
-		SQLQuery<Object[]> q5 = SQLQuery.columnQuery("SELECT * FROM ARTIST");
-		q5.resultColumnsTypes(Float.class, String.class, LocalDateTime.class);
+		SQLQuery<Object[]> q5 = SQLQuery.of("SELECT * FROM ARTIST").columns(Float.class, String.class, LocalDateTime.class);
 		List dates = context.select(q5);
 		assertEquals(2, dates.size());
 		assertTrue(dates.get(0) instanceof Object[]);
@@ -281,12 +252,19 @@ public class SQLQueryResultIT {
 	public void testSingleObjectReturn() throws SQLException {
 		tArtistCt.insert(1, "Test", new Date(System.currentTimeMillis()));
 
-		SQLQuery<Object[]> q5 = SQLQuery.columnQuery("SELECT ARTIST_NAME FROM ARTIST_CT");
-		q5.resultColumnsTypes(String.class);
-		List dates = context.select(q5);
-		assertEquals(1, dates.size());
-		assertTrue(dates.get(0) instanceof String);
-		assertEquals("Test", dates.get(0));
+		SQLQuery<String> q5 = SQLQuery.of("SELECT ARTIST_NAME FROM ARTIST_CT").column(String.class);
+		List<String> names = context.select(q5);
+		assertEquals(List.of("Test"), names);
+	}
+
+	@Test
+	public void columnsWithSingleType() throws SQLException {
+		tArtistCt.insert(1, "Test", new Date(System.currentTimeMillis()));
+
+		SQLQuery<Object[]> q5 = SQLQuery.of("SELECT ARTIST_NAME FROM ARTIST_CT").columns(String.class);
+		List<Object[]> rows = context.select(q5);
+		assertEquals(1, rows.size());
+		assertArrayEquals(new Object[]{"Test"}, rows.get(0));
 	}
 
 	@Test
@@ -295,7 +273,7 @@ public class SQLQueryResultIT {
 		String sql = "INSERT INTO PAINTING (PAINTING_ID, PAINTING_TITLE, ESTIMATED_PRICE) "
 				+ "VALUES ($b, '$n', #bind($c 'INTEGER'))";
 
-		SQLQuery<Painting> q1 = SQLQuery.query(Painting.class, sql);
+		SQLQuery<Painting> q1 = SQLQuery.of(Painting.class, sql);
 		q1.paramsArray(76, "The Fiddler", 10005);
 		context.execute(q1);
 
@@ -310,7 +288,7 @@ public class SQLQueryResultIT {
 		String sql = "INSERT INTO PAINTING (PAINTING_ID, PAINTING_TITLE, ESTIMATED_PRICE) "
 				+ "VALUES ($b, '$n', #bind($b 'INTEGER'))";
 
-		SQLQuery<Painting> q1 = SQLQuery.query(Painting.class, sql);
+		SQLQuery<Painting> q1 = SQLQuery.of(Painting.class, sql);
 		q1.paramsArray(11, "The Fiddler");
 		context.execute(q1);
 
@@ -325,7 +303,7 @@ public class SQLQueryResultIT {
 		String sql = "INSERT INTO PAINTING (PAINTING_ID, PAINTING_TITLE, ESTIMATED_PRICE) "
 				+ "VALUES ($b, '$n', #bind($c 'INTEGER'))";
 
-		SQLQuery<Painting> q1 = SQLQuery.query(Painting.class, sql);
+		SQLQuery<Painting> q1 = SQLQuery.of(Painting.class, sql);
 		q1.paramsArray(11, "The Fiddler");
 
 		assertThrows(CayenneRuntimeException.class, () -> context.execute(q1));
@@ -337,7 +315,7 @@ public class SQLQueryResultIT {
 		String sql = "INSERT INTO PAINTING (PAINTING_ID, PAINTING_TITLE, ESTIMATED_PRICE) "
 				+ "VALUES ($b, '$n', #bind($b 'INTEGER'))";
 
-		SQLQuery<Painting> q1 = SQLQuery.query(Painting.class, sql);
+		SQLQuery<Painting> q1 = SQLQuery.of(Painting.class, sql);
 		q1.paramsArray(11, "The Fiddler", 2345, 333);
 
 		assertThrows(CayenneRuntimeException.class, () -> context.execute(q1),
@@ -349,7 +327,7 @@ public class SQLQueryResultIT {
 		tPainting.insert(1, null, "p1", 10);
 
 		String sql = "SELECT p.GALLERY_ID FROM PAINTING p";
-		SQLQuery<Gallery> q1 = SQLQuery.query(Gallery.class, sql);
+		SQLQuery<Gallery> q1 = SQLQuery.of(Gallery.class, sql);
 		q1.columnNameCaps(CapsStrategy.UPPER);
 		List<Gallery> galleries = context.select(q1);
 
@@ -363,7 +341,7 @@ public class SQLQueryResultIT {
 
 		assertThrows(CayenneRuntimeException.class, () -> {
 			String sql = "SELECT p.PAINTING_TITLE FROM PAINTING p";
-			SQLQuery<Gallery> q1 = SQLQuery.query(Gallery.class, sql);
+			SQLQuery<Gallery> q1 = SQLQuery.of(Gallery.class, sql);
 			q1.columnNameCaps(CapsStrategy.UPPER);
 
 			// this should fail as result can't be converted to Gallery class
@@ -380,7 +358,7 @@ public class SQLQueryResultIT {
 		tPainting.insert(2, 2, "p2", 20);
 
 		String sql = "SELECT p.* FROM PAINTING p";
-		SQLQuery<Painting> q1 = SQLQuery.query(Painting.class, sql);
+		SQLQuery<Painting> q1 = SQLQuery.of(Painting.class, sql);
 		q1.addPrefetch(Painting.ARTIST.disjointById());
 		q1.columnNameCaps(CapsStrategy.UPPER);
 
@@ -398,7 +376,7 @@ public class SQLQueryResultIT {
 	public void sqlTemplateWithDisjointPrefetch() {
 		assertThrows(CayenneRuntimeException.class, () -> {
 			String sql = "SELECT p.* FROM PAINTING p";
-			SQLQuery<Painting> q1 = SQLQuery.query(Painting.class, sql);
+			SQLQuery<Painting> q1 = SQLQuery.of(Painting.class, sql);
 			q1.addPrefetch(Painting.ARTIST.disjoint());
 		});
 	}

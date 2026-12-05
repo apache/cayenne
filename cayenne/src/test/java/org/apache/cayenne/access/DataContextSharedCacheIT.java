@@ -80,7 +80,7 @@ public class DataContextSharedCacheIT {
 
         // update artist using raw SQL
         // RTRIM: on Oracle a CHAR column compared with a VARCHAR bind is not blank-padded
-        SQLQuery<Artist> query = SQLQuery.query(Artist.class,
+        SQLQuery<Artist> query = SQLQuery.of(Artist.class,
                 "UPDATE ARTIST SET ARTIST_NAME = #bind($newName) WHERE RTRIM(ARTIST_NAME) = #bind($oldName)");
 
         Map<String, Object> map = new HashMap<>(3);
@@ -517,7 +517,7 @@ public class DataContextSharedCacheIT {
 
         // update artist using raw SQL
         // RTRIM: on Oracle a CHAR column compared with a VARCHAR bind is not blank-padded
-        SQLQuery<Artist> update = SQLQuery.query(Artist.class,
+        SQLQuery<Artist> update = SQLQuery.of(Artist.class,
                 "UPDATE ARTIST SET ARTIST_NAME = #bind($newName) WHERE RTRIM(ARTIST_NAME) = #bind($oldName)");
         Map<String, Object> map = new HashMap<>(3);
         map.put("newName", newName);
@@ -678,7 +678,7 @@ public class DataContextSharedCacheIT {
 
         // now replace the row in the database
         String template = "UPDATE ARTIST SET ARTIST_NAME = #bind($newName) WHERE ARTIST_NAME = #bind($oldName)";
-        SQLQuery<Artist> update = SQLQuery.query(Artist.class, template);
+        SQLQuery<Artist> update = SQLQuery.of(Artist.class, template);
 
         Map<String, Object> map = new HashMap<>(3);
         map.put("newName", backendName);

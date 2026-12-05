@@ -128,7 +128,7 @@ public class BindDirectiveIT {
 		artistNames.add("Artist1");
 		artistNames.add("Artist3");
 		String sql = "SELECT * FROM ARTIST WHERE ARTIST_NAME in (#bind($ARTISTNAMES))";
-		SQLQuery<Artist> query = SQLQuery.query(Artist.class, sql);
+		SQLQuery<Artist> query = SQLQuery.of(Artist.class, sql);
 
 		// customize for DB's that require trimming CHAR spaces
 		query.dialect(OracleAdapter.class.getName(),
@@ -212,7 +212,7 @@ public class BindDirectiveIT {
 
 		// TODO: do we really care if an inserting SQLQuery is executed via
 		// ObjectContext?
-		SQLQuery<DataRow> template = SQLQuery.query(templateString);
+		SQLQuery<DataRow> template = SQLQuery.of(templateString);
 		template.params(parameters);
 		StatementContext statementContext = StatementContexts.run(env.dataNode(), env.mapping(), template);
 

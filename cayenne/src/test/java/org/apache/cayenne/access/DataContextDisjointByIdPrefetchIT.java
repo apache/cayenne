@@ -130,7 +130,7 @@ public class DataContextDisjointByIdPrefetchIT {
     public void oneToMany_SQLSelect() throws Exception {
         createArtistWithTwoPaintingsDataSet();
 
-        List<Artist> result = SQLQuery.query(Artist.class, "SELECT "
+        List<Artist> result = SQLQuery.of(Artist.class, "SELECT "
                         + "#result('ARTIST_NAME' 'String'), "
                         + "#result('DATE_OF_BIRTH' 'java.util.Date'), "
                         + "#result('t0.ARTIST_ID' 'int' '' 'ARTIST_ID') "
@@ -180,7 +180,7 @@ public class DataContextDisjointByIdPrefetchIT {
     public void manyToOne_SQLSelect() throws Exception {
         createArtistWithTwoPaintingsDataSet();
 
-        List<Painting> result = SQLQuery.query(Painting.class, "SELECT "
+        List<Painting> result = SQLQuery.of(Painting.class, "SELECT "
                         + "#result('ESTIMATED_PRICE' 'BigDecimal'), "
                         + "#result('PAINTING_TITLE' 'String'), "
                         + "#result('PAINTING_DESCRIPTION' 'String'), "

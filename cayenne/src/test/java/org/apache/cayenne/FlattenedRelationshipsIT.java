@@ -136,7 +136,7 @@ public class FlattenedRelationshipsIT {
     public void testUnsetJoinWithPK() throws Exception {
         createCircularJoinDataSet();
 
-        SQLQuery<DataRow> joinSelect = SQLQuery.query(
+        SQLQuery<DataRow> joinSelect = SQLQuery.of(
                 FlattenedTest1.class,
                 "SELECT * FROM COMPLEX_JOIN").fetchDataRows();
         assertEquals(3, context.select(joinSelect).size());

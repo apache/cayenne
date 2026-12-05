@@ -48,7 +48,7 @@ public class DataContextExtendedTypeOperationsIT {
         e1.setName(new StringET1("X"));
         env.context().commitChanges();
 
-        SQLQuery<DataRow> checkQ = SQLQuery.query(
+        SQLQuery<DataRow> checkQ = SQLQuery.of(
                 ExtendedTypeEntity.class,
                 "SELECT * FROM EXTENDED_TYPE_TEST WHERE NAME = 'X'").fetchDataRows();
         checkQ.columnNameCaps(CapsStrategy.UPPER);

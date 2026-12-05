@@ -192,11 +192,11 @@ public class VelocitySQLTemplateTranslator_ChainTest {
 	private TranslatedSQL translate(String template, Map<?, ?> params) {
 		Map<String, Object> named = new HashMap<>();
 		params.forEach((k, v) -> named.put(String.valueOf(k), v));
-		return processor.translate(SQLQuery.query(template).params(named).resolve(emptyMapping()), adapter);
+		return processor.translate(SQLQuery.of(template).params(named).resolve(emptyMapping()), adapter);
 	}
 
 	private TranslatedSQL translate(String template, List<Object> params) {
-		return processor.translate(SQLQuery.query(template).paramsList(params).resolve(emptyMapping()), adapter);
+		return processor.translate(SQLQuery.of(template).paramsList(params).resolve(emptyMapping()), adapter);
 	}
 
 	private static CompiledMapping emptyMapping() {

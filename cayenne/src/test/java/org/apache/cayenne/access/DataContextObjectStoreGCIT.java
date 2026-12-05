@@ -44,7 +44,7 @@ public class DataContextObjectStoreGCIT {
 
     @Test
     public void releaseUnreferenced() throws Exception {
-        context.execute(SQLQuery.query(
+        context.execute(SQLQuery.of(
                 Artist.class,
                 "insert into ARTIST (ARTIST_ID, ARTIST_NAME) values (1, 'aa')"));
 
@@ -96,7 +96,7 @@ public class DataContextObjectStoreGCIT {
 
     @Test
     public void retainUnreferencedModified() throws Exception {
-        context.execute(SQLQuery.query(
+        context.execute(SQLQuery.of(
                 Artist.class,
                 "insert into ARTIST (ARTIST_ID, ARTIST_NAME) values (1, 'aa')"));
 

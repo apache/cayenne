@@ -100,7 +100,7 @@ public class ObjectContextTest extends BaseTest {
     @Test
     public void execute() {
         createArtistsDataSet();
-        Query<?> query = SQLQuery.query("UPDATE ARTIST SET NAME = 'Unknown'");
+        Query<?> query = SQLQuery.of("UPDATE ARTIST SET NAME = 'Unknown'");
 
         // tag::execute[]
         List<QueryResult> result = context.execute(query);
@@ -126,8 +126,8 @@ public class ObjectContextTest extends BaseTest {
 
         // tag::executeInTransaction[]
         Collection<Query<?>> queries = List.of( // multiple queries that need to be run together
-                SQLQuery.query("DELETE FROM PAINTING"),
-                SQLQuery.query("DELETE FROM ARTIST"));
+                SQLQuery.of("DELETE FROM PAINTING"),
+                SQLQuery.of("DELETE FROM ARTIST"));
 
         runtime.performInTransaction(() -> {
             queries.forEach(context::execute);
@@ -190,7 +190,7 @@ public class ObjectContextTest extends BaseTest {
 
     @Test
     public void pk() {
-        SQLQuery.query("INSERT INTO ARTIST (ID, NAME) VALUES (34579, 'Dali')").execute(context);
+        SQLQuery.of("INSERT INTO ARTIST (ID, NAME) VALUES (34579, 'Dali')").execute(context);
 
         // tag::objectForPK[]
         Artist artist = context.objectForPK(Artist.class, 34579);

@@ -159,11 +159,11 @@ public class SingleTableInheritanceIT extends PeopleTestBase {
     @Test
     public void relationshipToAbstractSuper() {
         context
-                .execute(SQLQuery.query(
+                .execute(SQLQuery.of(
                         AbstractPerson.class,
                         "INSERT INTO PERSON (PERSON_ID, NAME, PERSON_TYPE) VALUES (1, 'AA', 'EE')"));
 
-        context.execute(SQLQuery.query(
+        context.execute(SQLQuery.of(
                 PersonNotes.class,
                 "INSERT INTO PERSON_NOTES (ID, NOTES, PERSON_ID) VALUES (1, 'AA', 1)"));
 
@@ -176,14 +176,14 @@ public class SingleTableInheritanceIT extends PeopleTestBase {
     @Test
     public void relationshipAbstractFromSuperPrefetchingJoint() {
         context
-                .execute(SQLQuery.query(
+                .execute(SQLQuery.of(
                         AbstractPerson.class,
                         "INSERT INTO PERSON (PERSON_ID, NAME, PERSON_TYPE) VALUES (3, 'AA', 'EE')"));
 
-        context.execute(SQLQuery.query(
+        context.execute(SQLQuery.of(
                 PersonNotes.class,
                 "INSERT INTO PERSON_NOTES (ID, NOTES, PERSON_ID) VALUES (3, 'AA', 3)"));
-        context.execute(SQLQuery.query(
+        context.execute(SQLQuery.of(
                 PersonNotes.class,
                 "INSERT INTO PERSON_NOTES (ID, NOTES, PERSON_ID) VALUES (4, 'BB', 3)"));
 
@@ -210,14 +210,14 @@ public class SingleTableInheritanceIT extends PeopleTestBase {
     @Test
     public void relationshipAbstractFromSuperPrefetchingDisjoint() {
         context
-                .execute(SQLQuery.query(
+                .execute(SQLQuery.of(
                         AbstractPerson.class,
                         "INSERT INTO PERSON (PERSON_ID, NAME, PERSON_TYPE) VALUES (3, 'AA', 'EE')"));
 
-        context.execute(SQLQuery.query(
+        context.execute(SQLQuery.of(
                 PersonNotes.class,
                 "INSERT INTO PERSON_NOTES (ID, NOTES, PERSON_ID) VALUES (3, 'AA', 3)"));
-        context.execute(SQLQuery.query(
+        context.execute(SQLQuery.of(
                 PersonNotes.class,
                 "INSERT INTO PERSON_NOTES (ID, NOTES, PERSON_ID) VALUES (4, 'BB', 3)"));
 
@@ -243,15 +243,15 @@ public class SingleTableInheritanceIT extends PeopleTestBase {
     @Test
     public void relationshipAbstractToSuperPrefetchingDisjoint() {
         context
-                .execute(SQLQuery.query(
+                .execute(SQLQuery.of(
                         AbstractPerson.class,
                         "INSERT INTO PERSON (PERSON_ID, NAME, PERSON_TYPE) VALUES (2, 'AA', 'EE')"));
 
-        context.execute(SQLQuery.query(
+        context.execute(SQLQuery.of(
                 PersonNotes.class,
                 "INSERT INTO PERSON_NOTES (ID, NOTES, PERSON_ID) VALUES (2, 'AA', 2)"));
 
-        context.execute(SQLQuery.query(
+        context.execute(SQLQuery.of(
                 PersonNotes.class,
                 "INSERT INTO PERSON_NOTES (ID, NOTES, PERSON_ID) VALUES (3, 'BB', 2)"));
 
@@ -268,11 +268,11 @@ public class SingleTableInheritanceIT extends PeopleTestBase {
     @Test
     public void relationshipAbstractToSuperPrefetchingJoint() {
         context
-                .execute(SQLQuery.query(
+                .execute(SQLQuery.of(
                         AbstractPerson.class,
                         "INSERT INTO PERSON (PERSON_ID, NAME, PERSON_TYPE) VALUES (3, 'AA', 'EE')"));
 
-        context.execute(SQLQuery.query(
+        context.execute(SQLQuery.of(
                 PersonNotes.class,
                 "INSERT INTO PERSON_NOTES (ID, NOTES, PERSON_ID) VALUES (3, 'AA', 3)"));
 

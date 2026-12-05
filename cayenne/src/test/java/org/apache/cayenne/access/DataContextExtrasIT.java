@@ -304,7 +304,7 @@ public class DataContextExtrasIT {
     @Test
     public void selectException() {
 
-        SQLQuery<Artist> q = SQLQuery.query(Artist.class, "SELECT * FROM NON_EXISTENT_TABLE");
+        SQLQuery<Artist> q = SQLQuery.of(Artist.class, "SELECT * FROM NON_EXISTENT_TABLE");
 
         assertThrows(RuntimeException.class, () -> context.execute(q));
 

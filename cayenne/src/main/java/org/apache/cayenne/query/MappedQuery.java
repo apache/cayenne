@@ -259,8 +259,8 @@ public class MappedQuery<T> implements Query<T> {
     private SQLQuery<?> resolveNamedSQL(CompiledSQLQuery namedQuery, Map<String, ?> parameters) {
         String sql = namedQuery.sql();
         SQLQuery<?> query = namedQuery.rootEntity() != null
-                ? SQLQuery.entityQuery(namedQuery.rootEntity(), sql)
-                : SQLQuery.query(sql);
+                ? SQLQuery.of(sql).entityName(namedQuery.rootEntity())
+                : SQLQuery.of(sql);
         if (namedQuery.rootMap() != null) {
             query = query.dataMap(namedQuery.rootMap());
         }

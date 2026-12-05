@@ -138,7 +138,7 @@ public class GeneratedPkValueTypeIT {
         Object generated = object.getObjectId().getIdSnapshot().get("ID");
         PkWrapper wrapper = assertInstanceOf(PkWrapper.class, generated);
 
-        Integer stored = SQLQuery.scalarQuery("SELECT ID FROM VO_PK", Integer.class).selectOne(context);
+        Integer stored = SQLQuery.of("SELECT ID FROM VO_PK").column(Integer.class).selectOne(context);
         assertEquals(wrapper.value(), stored.longValue());
     }
 }

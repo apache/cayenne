@@ -337,7 +337,7 @@ public class DateTimeTypesTimeZoneIT {
     }
 
     private void insertLiteral(String table, String column, String literal) {
-        SQLQuery.query("insert into " + table + " (ID, " + column + ") values (1, " + literal + ")").execute(context);
+        SQLQuery.of("insert into " + table + " (ID, " + column + ") values (1, " + literal + ")").execute(context);
     }
 
     /**

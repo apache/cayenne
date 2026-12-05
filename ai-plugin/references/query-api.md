@@ -184,20 +184,20 @@ ObjectSelect.query(Painting.class).where(Painting.TO_ARTIST.eqId(42));
 import org.apache.cayenne.query.SQLQuery;
 
 // Select into entities
-List<Artist> artists = SQLQuery.query(Artist.class,
+List<Artist> artists = SQLQuery.of(Artist.class,
         "SELECT * FROM ARTIST WHERE ARTIST_NAME LIKE #bind($name)")
         .params(Map.of("name", "P%"))
         .select(ctx);
 
 // Select into DataRows
-List<DataRow> dataRows = SQLQuery.query("SELECT * FROM ARTIST").select(ctx);
+List<DataRow> dataRows = SQLQuery.of("SELECT * FROM ARTIST").select(ctx);
 
 // Select columns into Object[] rows, or a single column into its type
-List<Object[]> rows = SQLQuery.columnQuery("SELECT ARTIST_ID, ARTIST_NAME FROM ARTIST").select(ctx);
-List<String> names = SQLQuery.scalarQuery("SELECT ARTIST_NAME FROM ARTIST", String.class).select(ctx);
+List<Object[]> rows = SQLQuery.of("SELECT ARTIST_ID, ARTIST_NAME FROM ARTIST").columns().select(ctx);
+List<String> names = SQLQuery.of("SELECT ARTIST_NAME FROM ARTIST").column(String.class).select(ctx);
 
 // Execute (insert/update/delete)
-int affected = SQLQuery.query(
+int affected = SQLQuery.of(
         "UPDATE ARTIST SET ARTIST_NAME = UPPER(ARTIST_NAME)")
         .update(ctx);
 ```

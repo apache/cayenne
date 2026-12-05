@@ -81,7 +81,7 @@ public class DataNodeQueriesIT {
     public void perfomQueriesSQLTemplate() throws Exception {
         String template = "INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME, DATE_OF_BIRTH) "
                 + "VALUES (#bind($id), #bind($name), #bind($dob 'DATE'))";
-        SQLQuery<DataRow> query = SQLQuery.query(template);
+        SQLQuery<DataRow> query = SQLQuery.of(template);
 
         Map<String, Object> bindings = new HashMap<>();
         bindings.put("id", 1L);
@@ -105,7 +105,7 @@ public class DataNodeQueriesIT {
         createFourArtists();
 
         String template = "SELECT #result('ARTIST_ID' 'int') FROM ARTIST ORDER BY ARTIST_ID";
-        SQLQuery<DataRow> query = SQLQuery.query(template);
+        SQLQuery<DataRow> query = SQLQuery.of(template);
 
         StatementContext statementContext = StatementContexts.run(node, env.mapping(), query);
 
@@ -121,7 +121,7 @@ public class DataNodeQueriesIT {
         createFourArtists();
 
         String template = "SELECT * FROM ARTIST ORDER BY ARTIST_ID";
-        SQLQuery<DataRow> query = SQLQuery.query(template);
+        SQLQuery<DataRow> query = SQLQuery.of(template);
         query.columnNameCaps(CapsStrategy.UPPER);
 
         StatementContext statementContext = StatementContexts.run(node, env.mapping(), query);
@@ -141,7 +141,7 @@ public class DataNodeQueriesIT {
         createFourArtists();
 
         String template = "SELECT #result('ARTIST_ID' 'int' 'A') FROM ARTIST ORDER BY ARTIST_ID";
-        Query<?> query = SQLQuery.query(template);
+        Query<?> query = SQLQuery.of(template);
 
         StatementContext statementContext = StatementContexts.run(node, env.mapping(), query);
 
@@ -157,7 +157,7 @@ public class DataNodeQueriesIT {
         String templateString = "INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME)"
                 + "\n"
                 + "VALUES (1, 'A')";
-        Query<?> template = SQLQuery.query(templateString);
+        Query<?> template = SQLQuery.of(templateString);
         StatementContexts.run(node, env.mapping(), template);
     }
 
@@ -166,7 +166,7 @@ public class DataNodeQueriesIT {
         String templateString = "INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME)"
                 + "\r\n"
                 + "VALUES (1, 'A')";
-        Query<?> template = SQLQuery.query(templateString);
+        Query<?> template = SQLQuery.of(templateString);
         StatementContexts.run(node, env.mapping(), template);
     }
 
@@ -175,7 +175,7 @@ public class DataNodeQueriesIT {
         String templateString = "INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME)"
                 + "\r"
                 + "VALUES (1, 'A')";
-        Query<?> template = SQLQuery.query(templateString);
+        Query<?> template = SQLQuery.of(templateString);
         StatementContexts.run(node, env.mapping(), template);
     }
 }

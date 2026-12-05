@@ -87,7 +87,7 @@ public class SQLQueryIT {
 	public void dataRows_DataMapNameRoot() throws Exception {
 		createPaintingsDataSet();
 
-		SQLQuery<DataRow> q1 = SQLQuery.query("SELECT * FROM PAINTING").dataMap("testmap");
+		SQLQuery<DataRow> q1 = SQLQuery.of("SELECT * FROM PAINTING").dataMap("testmap");
 		assertTrue(q1.resolve(env.mapping()).fetchingDataRows());
 
 		List<DataRow> result = context.select(q1);
@@ -99,7 +99,7 @@ public class SQLQueryIT {
 	public void dataRows_DefaultRoot() throws Exception {
 		createPaintingsDataSet();
 
-		SQLQuery<DataRow> q1 = SQLQuery.query("SELECT * FROM PAINTING");
+		SQLQuery<DataRow> q1 = SQLQuery.of("SELECT * FROM PAINTING");
 		assertTrue(q1.resolve(env.mapping()).fetchingDataRows());
 
 		List<DataRow> result = context.select(q1);
@@ -111,7 +111,7 @@ public class SQLQueryIT {
 	public void dataNode() throws Exception {
 		createPaintingsDataSet();
 
-		List<DataRow> result = SQLQuery.query("SELECT * FROM PAINTING")
+		List<DataRow> result = SQLQuery.of("SELECT * FROM PAINTING")
 				.dataNode(env.dataNode().getName())
 				.select(context);
 		assertEquals(20, result.size());
@@ -119,7 +119,7 @@ public class SQLQueryIT {
 
 	@Test
 	public void dataNode_Unknown() throws Exception {
-		SQLQuery<DataRow> query = SQLQuery.query("SELECT * FROM PAINTING").dataNode("no_such_node");
+		SQLQuery<DataRow> query = SQLQuery.of("SELECT * FROM PAINTING").dataNode("no_such_node");
 		CayenneRuntimeException e = assertThrows(CayenneRuntimeException.class, () -> query.select(context));
 		assertTrue(e.getMessage().contains("no_such_node"), e.getMessage());
 	}
@@ -130,13 +130,13 @@ public class SQLQueryIT {
 		Class<? extends DbAdapter> adapterType = env.runtime().getDataDomain().getDefaultNode().getAdapter().getClass();
 
 		// the dialect of the current adapter replaces the default SQL
-		List<DataRow> matching = SQLQuery.query("SELECT * FROM PAINTING")
+		List<DataRow> matching = SQLQuery.of("SELECT * FROM PAINTING")
 				.dialect(adapterType, "SELECT * FROM PAINTING WHERE PAINTING_ID <= 5")
 				.select(context);
 		assertEquals(5, matching.size());
 
 		// the dialect of another adapter is ignored
-		List<DataRow> notMatching = SQLQuery.query("SELECT * FROM PAINTING")
+		List<DataRow> notMatching = SQLQuery.of("SELECT * FROM PAINTING")
 				.dialect(FrontBaseAdapter.class, "SELECT * FROM PAINTING WHERE PAINTING_ID <= 5")
 				.select(context);
 		assertEquals(20, notMatching.size());
@@ -147,7 +147,7 @@ public class SQLQueryIT {
 		createPaintingsDataSet();
 		Class<? extends DbAdapter> adapterType = env.runtime().getDataDomain().getDefaultNode().getAdapter().getClass();
 
-		List<DataRow> result = SQLQuery.query("SELECT * FROM PAINTING")
+		List<DataRow> result = SQLQuery.of("SELECT * FROM PAINTING")
 				.append(" WHERE PAINTING_ID <= 3")
 				.dialect(adapterType, "SELECT * FROM PAINTING")
 				.dialectAppend(adapterType, " WHERE PAINTING_ID <= 5")
@@ -159,7 +159,7 @@ public class SQLQueryIT {
 	public void dataRows_ClassRoot() throws Exception {
 		createPaintingsDataSet();
 
-		SQLQuery<Painting> q1 = SQLQuery.query(Painting.class, "SELECT * FROM PAINTING").columnNameCaps(
+		SQLQuery<Painting> q1 = SQLQuery.of(Painting.class, "SELECT * FROM PAINTING").columnNameCaps(
 				CapsStrategy.UPPER);
 		assertFalse(q1.resolve(env.mapping()).fetchingDataRows());
 		List<Painting> result = context.select(q1);
@@ -168,22 +168,10 @@ public class SQLQueryIT {
 	}
 
 	@Test
-	public void dataRowWithTypes() throws Exception {
-		createArtistDataSet();
-
-		List<DataRow> result = SQLQuery.query("SELECT * FROM ARTIST_CT", Integer.class, String.class, LocalDateTime.class)
-				.columnNameCaps(CapsStrategy.UPPER)
-				.select(context);
-		assertEquals(2, result.size());
-		assertTrue(result.get(0) instanceof DataRow);
-		assertInstanceOf(LocalDateTime.class, result.get(0).get("DATE_OF_BIRTH"));
-	}
-
-	@Test
 	public void dataRowWithDirectives() throws Exception {
 		createArtistDataSet();
 
-		List<DataRow> result = SQLQuery.query("SELECT #result('ARTIST_ID' 'java.lang.Double'), #result('ARTIST_NAME' 'java.lang.String') FROM ARTIST_CT")
+		List<DataRow> result = SQLQuery.of("SELECT #result('ARTIST_ID' 'java.lang.Double'), #result('ARTIST_NAME' 'java.lang.String') FROM ARTIST_CT")
 				.select(context);
 		assertEquals(2, result.size());
 		assertTrue(result.get(0) instanceof DataRow);
@@ -191,19 +179,10 @@ public class SQLQueryIT {
 	}
 
 	@Test
-	public void dataRowWithTypesException() throws Exception {
-		createArtistDataSet();
-
-		assertThrows(CayenneRuntimeException.class, () ->
-				SQLQuery.query("SELECT * FROM ARTIST_CT", Integer.class, String.class)
-						.select(context));
-	}
-
-	@Test
 	public void objectArrayWithDefaultTypesReturnAndDirectives() throws Exception {
 		createArtistDataSet();
 
-		List<Object[]> result = SQLQuery.columnQuery("SELECT #result('ARTIST_ID' 'java.lang.Long'), #result('ARTIST_NAME' 'java.lang.String') FROM ARTIST_CT")
+		List<Object[]> result = SQLQuery.of("SELECT #result('ARTIST_ID' 'java.lang.Long'), #result('ARTIST_NAME' 'java.lang.String') FROM ARTIST_CT").columns()
 				.select(context);
 
 		assertEquals(2, result.size());
@@ -218,7 +197,8 @@ public class SQLQueryIT {
 		createArtistDataSet();
 
 		List<ArtistDataWrapper> result = SQLQuery
-				.columnQuery("SELECT #result('ARTIST_ID' 'java.lang.Long'), #result('ARTIST_NAME' 'java.lang.String') FROM ARTIST_CT")
+				.of("SELECT #result('ARTIST_ID' 'java.lang.Long'), #result('ARTIST_NAME' 'java.lang.String') FROM ARTIST_CT")
+				.columns()
 				.select(context)
 				.stream()
 				.map(ArtistDataWrapper::new)
@@ -234,15 +214,14 @@ public class SQLQueryIT {
 		createArtistDataSet();
 
 		assertThrows(CayenneRuntimeException.class, () ->
-				SQLQuery.columnQuery("SELECT #result('ARTIST_ID' 'java.lang.Long'), #result('ARTIST_NAME' 'java.lang.String') FROM ARTIST_CT",
-						Integer.class, String.class).select(context));
+				SQLQuery.of("SELECT #result('ARTIST_ID' 'java.lang.Long'), #result('ARTIST_NAME' 'java.lang.String') FROM ARTIST_CT").columns(Integer.class, String.class).select(context));
 	}
 
 	@Test
 	public void objectArrayWithOneObjectDefaultTypesReturnAndDirectives() throws Exception {
 		createArtistDataSet();
 
-		List<Object[]> result = SQLQuery.columnQuery("SELECT #result('ARTIST_ID' 'java.lang.Long') FROM ARTIST_CT")
+		List<Object[]> result = SQLQuery.of("SELECT #result('ARTIST_ID' 'java.lang.Long') FROM ARTIST_CT").columns()
 				.select(context);
 
 		assertEquals(2, result.size());
@@ -255,7 +234,7 @@ public class SQLQueryIT {
 	public void objectArrayQueryWithDefaultTypes() throws Exception {
 		createPaintingsDataSet();
 
-		List<Object[]> result = SQLQuery.columnQuery("SELECT PAINTING_ID, PAINTING_TITLE, ESTIMATED_PRICE FROM PAINTING")
+		List<Object[]> result = SQLQuery.of("SELECT PAINTING_ID, PAINTING_TITLE, ESTIMATED_PRICE FROM PAINTING").columns()
 				.select(context);
 
 		assertEquals(20, result.size());
@@ -266,7 +245,7 @@ public class SQLQueryIT {
 	public void objectQueryWithDefaultType() throws Exception {
 		createPaintingsDataSet();
 
-		List<Object[]> result = SQLQuery.columnQuery("SELECT PAINTING_ID FROM PAINTING")
+		List<Object[]> result = SQLQuery.of("SELECT PAINTING_ID FROM PAINTING").columns()
 				.select(context);
 		assertEquals(20, result.size());
 		assertTrue(result.get(0) instanceof Object[]);
@@ -278,7 +257,7 @@ public class SQLQueryIT {
 		createPaintingsDataSet();
 
 		assertThrows(CayenneRuntimeException.class, () -> {
-			SQLQuery<Object[]> query = SQLQuery.columnQuery("SELECT PAINTING_ID, PAINTING_TITLE, ESTIMATED_PRICE FROM PAINTING", Integer.class, String.class);
+			SQLQuery<Object[]> query = SQLQuery.of("SELECT PAINTING_ID, PAINTING_TITLE, ESTIMATED_PRICE FROM PAINTING").columns(Integer.class, String.class);
 			context.select(query);
 		});
 	}
@@ -287,7 +266,7 @@ public class SQLQueryIT {
 	public void singleObjectQuery() throws Exception {
 		createPaintingsDataSet();
 
-		List<Integer> result = SQLQuery.scalarQuery("SELECT PAINTING_ID FROM PAINTING", Integer.class)
+		List<Integer> result = SQLQuery.of("SELECT PAINTING_ID FROM PAINTING").column(Integer.class)
 				.select(context);
 		assertEquals(20, result.size());
 		assertTrue(result.get(0) instanceof Integer);
@@ -297,8 +276,7 @@ public class SQLQueryIT {
 	public void objectArrayWithCustomType() throws SQLException {
 		createArtistDataSet();
 
-		List<Object[]> results = SQLQuery.columnQuery("SELECT * FROM ARTIST_CT",
-				Integer.class, String.class, LocalDateTime.class).select(context);
+		List<Object[]> results = SQLQuery.of("SELECT * FROM ARTIST_CT").columns(Integer.class, String.class, LocalDateTime.class).select(context);
 
 		assertEquals(2, results.size());
 		assertTrue(results.get(0) instanceof Object[]);
@@ -310,8 +288,7 @@ public class SQLQueryIT {
 	public void objectArrayWithCustomTypeMappedToPojo() throws SQLException {
 		createArtistDataSet();
 
-		List<ArtistDataWrapper> result = SQLQuery.columnQuery("SELECT * FROM ARTIST_CT",
-				Integer.class, String.class, LocalDateTime.class)
+		List<ArtistDataWrapper> result = SQLQuery.of("SELECT * FROM ARTIST_CT").columns(Integer.class, String.class, LocalDateTime.class)
 				.select(context)
 				.stream()
 				.map(ArtistDataWrapper::new)
@@ -327,7 +304,7 @@ public class SQLQueryIT {
 	public void dataRows_ClassRoot_Parameters() throws Exception {
 		createPaintingsDataSet();
 
-		SQLQuery<Painting> q1 = SQLQuery.query(Painting.class,
+		SQLQuery<Painting> q1 = SQLQuery.of(Painting.class,
 				"SELECT * FROM PAINTING WHERE PAINTING_TITLE = #bind($a)");
 		q1.param("a", "painting3").columnNameCaps(CapsStrategy.UPPER);
 
@@ -340,7 +317,7 @@ public class SQLQueryIT {
 	public void dataRows_ClassRoot_Bind() throws Exception {
 		createPaintingsDataSet();
 
-		SQLQuery<Painting> q1 = SQLQuery.query(Painting.class,
+		SQLQuery<Painting> q1 = SQLQuery.of(Painting.class,
 				"SELECT * FROM PAINTING WHERE PAINTING_TITLE = #bind($a) OR PAINTING_TITLE = #bind($b)")
 				.columnNameCaps(CapsStrategy.UPPER);
 		q1.param("a", "painting3").param("b", "painting4");
@@ -351,7 +328,7 @@ public class SQLQueryIT {
 
 	@Test
 	public void dataRows_ColumnNameCaps() {
-		SQLQuery<DataRow> q1 = SQLQuery.query("SELECT * FROM PAINTING WHERE PAINTING_TITLE = 'painting2'");
+		SQLQuery<DataRow> q1 = SQLQuery.of("SELECT * FROM PAINTING WHERE PAINTING_TITLE = 'painting2'");
 		q1.upperColumnNames();
 
 				assertEquals(CapsStrategy.UPPER, q1.resolve(context.getMapping()).columnNameCaps());
@@ -364,7 +341,7 @@ public class SQLQueryIT {
 	public void dataRows_FetchLimit() throws Exception {
 		createPaintingsDataSet();
 
-		SQLQuery<DataRow> q1 = SQLQuery.query("SELECT * FROM PAINTING");
+		SQLQuery<DataRow> q1 = SQLQuery.of("SELECT * FROM PAINTING");
 		q1.limit(5);
 
 		assertEquals(5, context.select(q1).size());
@@ -374,7 +351,7 @@ public class SQLQueryIT {
 	public void dataRows_FetchOffset() throws Exception {
 		createPaintingsDataSet();
 
-		SQLQuery<DataRow> q1 = SQLQuery.query("SELECT * FROM PAINTING");
+		SQLQuery<DataRow> q1 = SQLQuery.of("SELECT * FROM PAINTING");
 		q1.offset(4);
 
 		assertEquals(16, context.select(q1).size());
@@ -384,7 +361,7 @@ public class SQLQueryIT {
 	public void append() throws Exception {
 		createPaintingsDataSet();
 
-		SQLQuery<Painting> q1 = SQLQuery.query(Painting.class, "SELECT * FROM PAINTING")
+		SQLQuery<Painting> q1 = SQLQuery.of(Painting.class, "SELECT * FROM PAINTING")
 				.append(" WHERE PAINTING_TITLE = #bind($a)").param("a", "painting3")
 				.columnNameCaps(CapsStrategy.UPPER);
 
@@ -397,7 +374,7 @@ public class SQLQueryIT {
 		createPaintingsDataSet();
 
 		List<Painting> result = SQLQuery
-				.query(Painting.class, "SELECT * FROM PAINTING WHERE PAINTING_TITLE = #bind($a)")
+				.of(Painting.class, "SELECT * FROM PAINTING WHERE PAINTING_TITLE = #bind($a)")
 				.param("a", "painting3")
 				.columnNameCaps(CapsStrategy.UPPER)
 				.select(context);
@@ -409,7 +386,7 @@ public class SQLQueryIT {
 	public void selectOne() throws Exception {
 		createPaintingsDataSet();
 
-		Painting a = SQLQuery.query(Painting.class, "SELECT * FROM PAINTING WHERE PAINTING_TITLE = #bind($a)")
+		Painting a = SQLQuery.of(Painting.class, "SELECT * FROM PAINTING WHERE PAINTING_TITLE = #bind($a)")
 				.param("a", "painting3").columnNameCaps(CapsStrategy.UPPER).selectOne(context);
 
 		assertEquals("painting3", a.getPaintingTitle());
@@ -419,7 +396,7 @@ public class SQLQueryIT {
 	public void selectFirst() throws Exception {
 		createPaintingsDataSet();
 
-		Painting p = SQLQuery.query(Painting.class, "SELECT * FROM PAINTING ORDER BY PAINTING_TITLE").columnNameCaps(CapsStrategy.UPPER).selectFirst(
+		Painting p = SQLQuery.of(Painting.class, "SELECT * FROM PAINTING ORDER BY PAINTING_TITLE").columnNameCaps(CapsStrategy.UPPER).selectFirst(
 				context);
 
 		assertNotNull(p);
@@ -430,7 +407,7 @@ public class SQLQueryIT {
 	public void selectFirstByContext() throws Exception {
 		createPaintingsDataSet();
 
-		SQLQuery<Painting> q = SQLQuery.query(Painting.class, "SELECT * FROM PAINTING ORDER BY PAINTING_TITLE").columnNameCaps(CapsStrategy.UPPER);
+		SQLQuery<Painting> q = SQLQuery.of(Painting.class, "SELECT * FROM PAINTING ORDER BY PAINTING_TITLE").columnNameCaps(CapsStrategy.UPPER);
 		Painting p = context.selectFirst(q);
 
 		assertNotNull(p);
@@ -442,7 +419,7 @@ public class SQLQueryIT {
 		createPaintingsDataSet();
 
 		final int[] count = new int[1];
-		SQLQuery.query(Painting.class, "SELECT * FROM PAINTING").columnNameCaps(CapsStrategy.UPPER)
+		SQLQuery.of(Painting.class, "SELECT * FROM PAINTING").columnNameCaps(CapsStrategy.UPPER)
 				.iterate(context, object -> {
 					assertNotNull(object.getPaintingTitle());
 					count[0]++;
@@ -455,7 +432,7 @@ public class SQLQueryIT {
 	public void iterator() throws Exception {
 		createPaintingsDataSet();
 
-		try (ResultIterator<Painting> it = SQLQuery.query(Painting.class, "SELECT * FROM PAINTING")
+		try (ResultIterator<Painting> it = SQLQuery.of(Painting.class, "SELECT * FROM PAINTING")
 				.columnNameCaps(CapsStrategy.UPPER).iterator(context)) {
 			int count = 0;
 
@@ -471,7 +448,7 @@ public class SQLQueryIT {
 	public void batchIterator() throws Exception {
 		createPaintingsDataSet();
 
-		try (ResultBatchIterator<Painting> it = SQLQuery.query(Painting.class, "SELECT * FROM PAINTING")
+		try (ResultBatchIterator<Painting> it = SQLQuery.of(Painting.class, "SELECT * FROM PAINTING")
 				.columnNameCaps(CapsStrategy.UPPER).batchIterator(context, 5)) {
 			int count = 0;
 
@@ -489,8 +466,8 @@ public class SQLQueryIT {
 		createPaintingsDataSet();
 
 		long id = SQLQuery
-				.scalarQuery( "SELECT PAINTING_ID FROM PAINTING WHERE PAINTING_TITLE = #bind($a)",
-						Integer.class)
+				.of( "SELECT PAINTING_ID FROM PAINTING WHERE PAINTING_TITLE = #bind($a)")
+				.column(Integer.class)
 				.param("a", "painting3").selectOne(context);
 
 		assertEquals(3L, id);
@@ -500,8 +477,7 @@ public class SQLQueryIT {
 	public void selectLongArray() throws Exception {
 		createPaintingsDataSet();
 
-		List<Integer> ids = SQLQuery.scalarQuery("SELECT PAINTING_ID FROM PAINTING ORDER BY PAINTING_ID",
-				Integer.class).select(context);
+		List<Integer> ids = SQLQuery.of("SELECT PAINTING_ID FROM PAINTING ORDER BY PAINTING_ID").column(Integer.class).select(context);
 
 		assertEquals(20, ids.size());
 		assertEquals(2L, ids.get(1).intValue());
@@ -511,7 +487,7 @@ public class SQLQueryIT {
 	public void selectCount() throws Exception {
 		createPaintingsDataSet();
 
-		int c = SQLQuery.scalarQuery("SELECT COUNT(*) FROM PAINTING", Integer.class).selectOne(context);
+		int c = SQLQuery.of("SELECT COUNT(*) FROM PAINTING").column(Integer.class).selectOne(context);
 
 		assertEquals(20, c);
 	}
@@ -521,8 +497,8 @@ public class SQLQueryIT {
 		createPaintingsDataSet();
 
 		Integer id = SQLQuery
-				.scalarQuery( "SELECT PAINTING_ID FROM PAINTING WHERE PAINTING_TITLE = #bind($a)",
-						Integer.class)
+				.of( "SELECT PAINTING_ID FROM PAINTING WHERE PAINTING_TITLE = #bind($a)")
+				.column(Integer.class)
 				.paramsArray("painting3").selectOne(context);
 
 		assertEquals(3L, id.intValue());
@@ -533,9 +509,8 @@ public class SQLQueryIT {
 		createPaintingsDataSet();
 
 		List<Integer> ids = SQLQuery
-				.scalarQuery("SELECT PAINTING_ID FROM PAINTING WHERE PAINTING_TITLE = #bind($a) " +
-						"OR PAINTING_TITLE = #bind($b) ORDER BY PAINTING_ID",
-						Integer.class)
+				.of("SELECT PAINTING_ID FROM PAINTING WHERE PAINTING_TITLE = #bind($a) " +
+						"OR PAINTING_TITLE = #bind($b) ORDER BY PAINTING_ID").column(Integer.class)
 				.paramsArray("painting3", "painting2").select(context);
 
 		assertEquals(2L, ids.get(0).intValue());
@@ -550,11 +525,10 @@ public class SQLQueryIT {
 		tPainting.insert(2, "painting2", null);
 
 		List<Integer> ids = SQLQuery
-				.scalarQuery(
+				.of(
 						"SELECT PAINTING_ID FROM PAINTING #chain('OR' 'WHERE') "
 								+ "#chunk($a) ESTIMATED_PRICE #bindEqual($a) #end "
-								+ "#chunk($b) PAINTING_TITLE #bindEqual($b) #end #end ORDER BY PAINTING_ID",
-						Integer.class)
+								+ "#chunk($b) PAINTING_TITLE #bindEqual($b) #end #end ORDER BY PAINTING_ID").column(Integer.class)
 				.paramsArray(null, "painting1").select(context);
 
 		assertEquals(1, ids.size());
@@ -573,11 +547,10 @@ public class SQLQueryIT {
 		params.put("b", "painting1");
 
 		List<Integer> ids = SQLQuery
-				.scalarQuery(
+				.of(
 						"SELECT PAINTING_ID FROM PAINTING #chain('OR' 'WHERE') "
 								+ "#chunk($a) ESTIMATED_PRICE #bindEqual($a) #end "
-								+ "#chunk($b) PAINTING_TITLE #bindEqual($b) #end #end ORDER BY PAINTING_ID",
-						Integer.class)
+								+ "#chunk($b) PAINTING_TITLE #bindEqual($b) #end #end ORDER BY PAINTING_ID").column(Integer.class)
 				.params(params).select(context);
 
 		assertEquals(1, ids.size());
@@ -591,7 +564,8 @@ public class SQLQueryIT {
 		tPaintingInfo.insert(1, data);
 
 		byte[] bytes = SQLQuery
-				.scalarQuery("SELECT IMAGE_BLOB FROM PAINTING_INFO", byte[].class)
+				.of("SELECT IMAGE_BLOB FROM PAINTING_INFO")
+				.column(byte[].class)
 				.selectOne(context);
 		assertArrayEquals(data, bytes);
 	}
@@ -617,14 +591,14 @@ public class SQLQueryIT {
 
 	@Test
 	public void update_NoUpdateResult() {
-		SQLQuery<DataRow> query = SQLQuery.query("SELECT * FROM ARTIST");
+		SQLQuery<DataRow> query = SQLQuery.of("SELECT * FROM ARTIST");
 		assertThrows(CayenneRuntimeException.class, () -> query.update(context));
 	}
 
 	@Test
 	public void update_IgnoresGeneratedKeys() {
 		if (env.testDbAdapter().supportsGeneratedKeys()) {
-			int inserted = SQLQuery.query("INSERT INTO GENERATED_COLUMN (NAME) VALUES ('Surikov')")
+			int inserted = SQLQuery.of("INSERT INTO GENERATED_COLUMN (NAME) VALUES ('Surikov')")
 					.returnGeneratedKeys(true)
 					.update(context);
 			assertEquals(1, inserted);
@@ -633,20 +607,20 @@ public class SQLQueryIT {
 
 	@Test
 	public void execute_Update_DataMapNameRoot() throws Exception {
-		int inserted = update(SQLQuery.query("INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME) VALUES (1, 'a')")
+		int inserted = update(SQLQuery.of("INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME) VALUES (1, 'a')")
 				.dataMap("testmap"));
 		assertEquals(1, inserted);
 	}
 
 	@Test
 	public void execute_Update_DefaultRoot() throws Exception {
-		int inserted = update(SQLQuery.query("INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME) VALUES (1, 'a')"));
+		int inserted = update(SQLQuery.of("INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME) VALUES (1, 'a')"));
 		assertEquals(1, inserted);
 	}
 
 	@Test
 	public void execute_Update_DataNode() throws Exception {
-		int inserted = update(SQLQuery.query("INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME) VALUES (1, 'a')")
+		int inserted = update(SQLQuery.of("INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME) VALUES (1, 'a')")
 				.dataNode(env.dataNode().getName()));
 		assertEquals(1, inserted);
 		assertEquals(1L, env.table("ARTIST").getLong("ARTIST_ID"));
@@ -654,7 +628,7 @@ public class SQLQueryIT {
 
 	@Test
 	public void execute_Update_DataNode_Unknown() throws Exception {
-		SQLQuery<DataRow> query = SQLQuery.query("INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME) VALUES (1, 'a')")
+		SQLQuery<DataRow> query = SQLQuery.of("INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME) VALUES (1, 'a')")
 				.dataNode("no_such_node");
 		CayenneRuntimeException e = assertThrows(CayenneRuntimeException.class, () -> query.execute(context));
 		assertTrue(e.getMessage().contains("no_such_node"), e.getMessage());
@@ -664,7 +638,7 @@ public class SQLQueryIT {
 	public void execute_Update_Dialect() throws Exception {
 		Class<? extends DbAdapter> adapterType = env.runtime().getDataDomain().getDefaultNode().getAdapter().getClass();
 
-		int inserted = update(SQLQuery.query("INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME) VALUES (1, 'default')")
+		int inserted = update(SQLQuery.of("INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME) VALUES (1, 'default')")
 				.dialect(adapterType, "INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME) VALUES (2, 'dialect')"));
 
 		assertEquals(1, inserted);
@@ -674,7 +648,7 @@ public class SQLQueryIT {
 
 	@Test
 	public void execute_Update_Dialect_OtherAdapter() throws Exception {
-		int inserted = update(SQLQuery.query("INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME) VALUES (1, 'default')")
+		int inserted = update(SQLQuery.of("INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME) VALUES (1, 'default')")
 				.dialect(FrontBaseAdapter.class, "INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME) VALUES (2, 'dialect')"));
 
 		assertEquals(1, inserted);
@@ -686,7 +660,7 @@ public class SQLQueryIT {
 	public void execute_Update_Dialect_Append() throws Exception {
 		Class<? extends DbAdapter> adapterType = env.runtime().getDataDomain().getDefaultNode().getAdapter().getClass();
 
-		int inserted = update(SQLQuery.query("INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME)")
+		int inserted = update(SQLQuery.of("INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME)")
 				.append(" VALUES (1, 'default')")
 				.dialect(adapterType, "INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME)")
 				.dialectAppend(adapterType, " VALUES (2, 'dialect')"));
@@ -698,13 +672,13 @@ public class SQLQueryIT {
 	@Test
 	public void execute_ReturnGeneratedKeys() {
 		if (env.testDbAdapter().supportsGeneratedKeys()) {
-			List<QueryResult> response = SQLQuery.query("INSERT INTO GENERATED_COLUMN (NAME) VALUES ('Surikov')")
+			List<QueryResult> response = SQLQuery.of("INSERT INTO GENERATED_COLUMN (NAME) VALUES ('Surikov')")
 					.dataMap("testmap")
 					.returnGeneratedKeys(true)
 					.execute(context);
 			assertEquals(2, response.size());
 
-			List<QueryResult> response1 = SQLQuery.query("INSERT INTO GENERATED_COLUMN (NAME) VALUES ('Sidorov')")
+			List<QueryResult> response1 = SQLQuery.of("INSERT INTO GENERATED_COLUMN (NAME) VALUES ('Sidorov')")
 					.dataMap("testmap")
 					.returnGeneratedKeys(false)
 					.execute(context);
@@ -714,7 +688,7 @@ public class SQLQueryIT {
 
 	@Test
 	public void execute_Update_ParamsArray_Single() throws Exception {
-		int inserted = update(SQLQuery.query("INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME) VALUES (1, #bind($name))")
+		int inserted = update(SQLQuery.of("INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME) VALUES (1, #bind($name))")
 				.paramsArray("a3"));
 
 		assertEquals(1, inserted);
@@ -723,7 +697,7 @@ public class SQLQueryIT {
 
 	@Test
 	public void execute_Update_ParamsArray_Multiple() throws Exception {
-		int inserted = update(SQLQuery.query("INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME) VALUES (#bind($id), #bind($name))")
+		int inserted = update(SQLQuery.of("INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME) VALUES (#bind($id), #bind($name))")
 				.paramsArray(55, "a3"));
 
 		assertEquals(1, inserted);
@@ -733,10 +707,10 @@ public class SQLQueryIT {
 
 	@Test
 	public void execute_Select() throws Exception {
-		update(SQLQuery.query("INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME) VALUES (1, 'a')"));
+		update(SQLQuery.of("INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME) VALUES (1, 'a')"));
 
 		// the untyped query selects data rows
-		List<QueryResult> result = SQLQuery.query("SELECT * FROM ARTIST").execute(context);
+		List<QueryResult> result = SQLQuery.of("SELECT * FROM ARTIST").execute(context);
 		assertEquals(2, result.size());
 		List<?> rows = ((SelectResult<?>) result.getFirst()).objects();
 		assertEquals(1, rows.size());
@@ -755,9 +729,9 @@ public class SQLQueryIT {
 
 	@Test
 	public void select_UntypedQuery() throws Exception {
-		update(SQLQuery.query("INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME) VALUES (1, 'a')"));
+		update(SQLQuery.of("INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME) VALUES (1, 'a')"));
 
-		List<DataRow> rows = SQLQuery.query("SELECT * FROM ARTIST").select(context);
+		List<DataRow> rows = SQLQuery.of("SELECT * FROM ARTIST").select(context);
 		assertEquals(1, rows.size());
 		assertEquals("a", rows.getFirst().get(env.testDbAdapter().isLowerCaseNames() ? "artist_name" : "ARTIST_NAME"));
 	}
@@ -765,14 +739,14 @@ public class SQLQueryIT {
 	@Test
 	public void select_Update_NoResultSets() throws Exception {
 		// a non-selecting query has no rows to select
-		List<DataRow> rows = SQLQuery.query("INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME) VALUES (1, 'a')").select(context);
+		List<DataRow> rows = SQLQuery.of("INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME) VALUES (1, 'a')").select(context);
 		assertTrue(rows.isEmpty());
 		assertEquals(1L, env.table("ARTIST").getLong("ARTIST_ID"));
 	}
 
 	@Test
 	public void execute_MultipleArrayBind() throws Exception {
-		SQLQuery<DataRow> inserter = SQLQuery.query("INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME) VALUES (#bind($id), #bind($name))");
+		SQLQuery<DataRow> inserter = SQLQuery.of("INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME) VALUES (#bind($id), #bind($name))");
 		for (int i = 0; i < 2; i++) {
 			assertEquals(1, update(inserter.paramsArray(i, "artist " + i)));
 		}
@@ -781,7 +755,7 @@ public class SQLQueryIT {
 
 	@Test
 	public void execute_MultipleMapBind() throws Exception {
-		SQLQuery<DataRow> inserter = SQLQuery.query("INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME) VALUES (#bind($id), #bind($name))");
+		SQLQuery<DataRow> inserter = SQLQuery.of("INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME) VALUES (#bind($id), #bind($name))");
 		for (int i = 0; i < 2; i++) {
 			Map<String, Object> params = new HashMap<>();
 			params.put("id", i);

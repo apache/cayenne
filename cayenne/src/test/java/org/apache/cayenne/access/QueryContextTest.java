@@ -50,7 +50,7 @@ public class QueryContextTest {
 
     @Test
     public void queryAndResolvedQuery() {
-        SQLQuery<DataRow> query = SQLQuery.query("SELECT 1");
+        SQLQuery<DataRow> query = SQLQuery.of("SELECT 1");
         ResolvedQuery resolved = query.resolve(TestMappings.empty());
         ObjectContext objectContext = DataContext.builder(new MockDataChannel()).build();
 

@@ -92,7 +92,7 @@ public class ResultDirectiveIT {
 	}
 
 	private Map<String, Object> selectForQuery(String sql) {
-		SQLQuery<Artist> template = SQLQuery.query(Artist.class, sql);
+		SQLQuery<Artist> template = SQLQuery.of(Artist.class, sql);
 		template.columnNameCaps(CapsStrategy.UPPER);
 		StatementContext statementContext = StatementContexts.run(runtime.getDataDomain().getDefaultNode(),
 				runtime.getDataDomain().getMapping(), template);

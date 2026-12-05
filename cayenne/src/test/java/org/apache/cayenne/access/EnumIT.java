@@ -71,7 +71,7 @@ public class EnumIT {
     public void sQLTemplate() throws Exception {
         createDataSet();
 
-        SQLQuery<EnumEntity> q = SQLQuery.query(
+        SQLQuery<EnumEntity> q = SQLQuery.of(
                 EnumEntity.class,
                 "SELECT * FROM ENUM_ENTITY WHERE ENUM_ATTRIBUTE = 'one'");
         q.columnNameCaps(CapsStrategy.UPPER);

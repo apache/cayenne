@@ -61,15 +61,9 @@ public class GenericMappingIT {
 
     @Test
     public void testSelect() {
-        env.context().execute(SQLQuery.entityQuery(
-                "Generic1",
-                "INSERT INTO GENERIC1 (ID, NAME) VALUES (1, 'AAAA')"));
-        env.context().execute(SQLQuery.entityQuery(
-                "Generic1",
-                "INSERT INTO GENERIC1 (ID, NAME) VALUES (2, 'BBBB')"));
-        env.context().execute(SQLQuery.entityQuery(
-                "Generic1",
-                "INSERT INTO GENERIC2 (GENERIC1_ID, ID, NAME) VALUES (1, 1, 'CCCCC')"));
+        env.context().execute(SQLQuery.of("INSERT INTO GENERIC1 (ID, NAME) VALUES (1, 'AAAA')").entityName("Generic1"));
+        env.context().execute(SQLQuery.of("INSERT INTO GENERIC1 (ID, NAME) VALUES (2, 'BBBB')").entityName("Generic1"));
+        env.context().execute(SQLQuery.of("INSERT INTO GENERIC2 (GENERIC1_ID, ID, NAME) VALUES (1, 1, 'CCCCC')").entityName("Generic1"));
 
         Expression qual = ExpressionFactory.matchExp("name", "AAAA");
         List<?> result = ObjectSelect.query(Object.class, "Generic1").where(qual).select(env.context());

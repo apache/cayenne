@@ -42,7 +42,7 @@ public class SQLExec extends SQLQuery<DataRow> {
     /**
      * Creates a query executing provided SQL run against default database.
      *
-     * @deprecated in favor of {@link SQLQuery#query(String)}
+     * @deprecated use {@link SQLQuery#of(String)}: {@code SQLQuery.of(sql)}
      */
     @Deprecated(since = "6.0", forRemoval = true)
     public static SQLExec query(String sql) {
@@ -52,7 +52,7 @@ public class SQLExec extends SQLQuery<DataRow> {
     /**
      * Creates a query executing provided SQL that performs routing based on the provided DataMap name.
      *
-     * @deprecated in favor of {@link SQLQuery#query(String, String)}
+     * @deprecated use {@link SQLQuery#of(String)}: {@code SQLQuery.of(sql).dataMap(dataMapName)}
      */
     @Deprecated(since = "6.0", forRemoval = true)
     public static SQLExec query(String dataMapName, String sql) {
@@ -63,7 +63,6 @@ public class SQLExec extends SQLQuery<DataRow> {
 
     public SQLExec(String sql) {
         super(sql);
-        fetchDataRows();
     }
 
     /**

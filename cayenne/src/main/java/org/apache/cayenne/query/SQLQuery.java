@@ -41,9 +41,10 @@ import java.util.Map;
 
 /**
  * A query based on raw SQL and featuring fluent API. It can run any SQL: selects, updates, deletes, DDL, etc. A
- * selecting query returns its rows as persistent objects, {@link DataRow}s, scalars or {@code Object[]} depending on
- * the factory method used to create it, and everything a query produced, including update counts, is available via
- * {@link #execute(ObjectContext)}.
+ * selecting query returns its rows as persistent objects, {@link DataRow}s, scalars or {@code Object[]}, as set by
+ * the factory method and the result switching methods ({@link #fetchDataRows()}, {@link #column(Class)},
+ * {@link #columns(Class[])}, {@link #entityName(String)}). Everything a query produced, including update counts, is
+ * available via {@link #execute(ObjectContext)}.
  *
  * @param <T> the type of the rows the query selects
  * @since 6.0
@@ -85,68 +86,30 @@ public class SQLQuery<T> implements Query<T> {
 
     /**
      * Creates a query running provided SQL. If the SQL selects, the rows are returned as DataRows. This is the form to
-     * use for updates, deletes and DDL, when the shape of the result does not matter. A query without a persistent type
-     * is routed to the default DataNode, unless {@link #dataMap(String)} or {@link #dataNode(String)} says otherwise.
+     * use for updates, deletes and DDL, when the shape of the result does not matter. The result can be switched to
+     * scalars with {@link #column(Class)}, to {@code Object[]} with {@link #columns(Class[])}, or to objects of a named
+     * entity with {@link #entityName(String)}. A query without an entity is routed to the default DataNode, unless
+     * {@link #dataMap(String)} or {@link #dataNode(String)} says otherwise.
      */
-    public static SQLQuery<DataRow> query(String sql) {
-        return new SQLQuery<>(sql).fetchDataRows();
+    public static SQLQuery<DataRow> of(String sql) {
+        return new SQLQuery<>(sql);
     }
 
     /**
-     * Creates a query running provided SQL, returning the rows as DataRows with the columns read as the given Java
-     * types, in the order of the columns.
+     * Creates a query running provided SQL and returning the rows as objects of the given persistent type. The type
+     * also routes the query, and stays its root when the result is switched to DataRows, scalars or {@code Object[]}.
      */
-    public static SQLQuery<DataRow> query(String sql, Class<?>... types) {
-        return query(sql).resultColumnsTypes(types);
-    }
-
-    /**
-     * Creates a query that selects Persistent objects.
-     */
-    public static <T> SQLQuery<T> query(Class<T> type, String sql) {
+    public static <T extends Persistent> SQLQuery<T> of(Class<T> type, String sql) {
         SQLQuery<T> query = new SQLQuery<>(sql);
         query.persistentType = type;
+        query.fetchingDataRows = false;
         return query;
-    }
-
-    /**
-     * Creates a query running provided SQL and returning the rows as objects of the named ObjEntity. This is the form
-     * used for queries mapped in a DataMap, where the entity is known by name.
-     */
-    public static SQLQuery<Persistent> entityQuery(String entityName, String sql) {
-        SQLQuery<Persistent> query = new SQLQuery<>(sql);
-        query.entityName = entityName;
-        return query;
-    }
-
-    /**
-     * Creates query that selects scalar value.
-     */
-    public static <T> SQLQuery<T> scalarQuery(String sql, Class<T> type) {
-        SQLQuery<T> query = new SQLQuery<>(sql);
-        return query.resultColumnsTypes(type).useScalar();
-    }
-
-    /**
-     * Creates query that selects scalar values (as Object[]).
-     */
-    public static SQLQuery<Object[]> columnQuery(String sql) {
-        SQLQuery<Object[]> query = new SQLQuery<>(sql);
-        return query.useScalar();
-    }
-
-    /**
-     * Creates query that selects scalar values (as Object[]), with the columns read as the given Java types, in the
-     * order of the columns.
-     */
-    public static SQLQuery<Object[]> columnQuery(String sql, Class<?>... types) {
-        SQLQuery<Object[]> query = new SQLQuery<>(sql);
-        return query.resultColumnsTypes(types).useScalar();
     }
 
     private List<Class<?>> resultColumnsTypes;
     private boolean useScalar;
-    private boolean fetchingDataRows;
+    private boolean singleColumn;
+    boolean fetchingDataRows;
     Class<T> persistentType;
     private String entityName;
     String dataMapName;
@@ -167,6 +130,8 @@ public class SQLQuery<T> implements Query<T> {
     private PrefetchTreeNode prefetches;
 
     protected SQLQuery(String sql) {
+        // a query starts with DataRows, and switches to objects when given an entity
+        this.fetchingDataRows = true;
         this.sql = sql != null ? new StringBuilder(sql) : new StringBuilder();
         this.limit = ResolvedQuery.FETCH_LIMIT_DEFAULT;
         this.offset = ResolvedQuery.FETCH_OFFSET_DEFAULT;
@@ -215,12 +180,93 @@ public class SQLQuery<T> implements Query<T> {
     }
 
     /**
-     * Makes the query return its rows as DataRows instead of objects.
+     * Makes the query return its rows as DataRows, replacing whatever result was set before. The entity of the query,
+     * if any, is preserved, and still routes the query.
      */
     @SuppressWarnings("unchecked")
     public SQLQuery<DataRow> fetchDataRows() {
+        resetResult();
         this.fetchingDataRows = true;
         return (SQLQuery<DataRow>) this;
+    }
+
+    /**
+     * Makes the query return the single column of each row as a value of the given Java type, replacing whatever
+     * result was set before. The entity of the query, if any, is preserved, and still routes the query.
+     * <pre>
+     * {@code
+     * List<String> names = SQLQuery.of("SELECT ARTIST_NAME FROM ARTIST").column(String.class).select(context);
+     * }
+     * </pre>
+     *
+     * @see #columns(Class[])
+     */
+    @SuppressWarnings("unchecked")
+    public <E> SQLQuery<E> column(Class<E> type) {
+        resetResult();
+        this.useScalar = true;
+        this.singleColumn = true;
+        this.resultColumnsTypes = new ArrayList<>(1);
+        this.resultColumnsTypes.add(type);
+        return (SQLQuery<E>) this;
+    }
+
+    /**
+     * Makes the query return each row as an {@code Object[]} with a value per column, or adds the column types to
+     * those set by a previous call. The types are matched to the columns in their order. With no types, the values
+     * are read as the default Java types of the column JDBC types, one per ResultSet column. A result of another kind
+     * set before is replaced. The entity of the query, if any, is preserved, and still routes the query.
+     * <pre>
+     * {@code
+     * List<Object[]> rows = SQLQuery.of("SELECT ARTIST_NAME, DATE_OF_BIRTH FROM ARTIST")
+     *                               .columns(String.class, LocalDate.class)
+     *                               .select(context);
+     * }
+     * </pre>
+     *
+     * @see #column(Class)
+     */
+    @SuppressWarnings("unchecked")
+    public SQLQuery<Object[]> columns(Class<?>... types) {
+        if (!useScalar) {
+            resetResult();
+            this.useScalar = true;
+        }
+        this.singleColumn = false;
+        appendColumnTypes(types);
+        return (SQLQuery<Object[]>) this;
+    }
+
+    /**
+     * Makes the query return its rows as objects of the named entity, replacing the entity and whatever result were
+     * set before. This is the form used when the entity is known by name, e.g. for generic entities that don't map to
+     * a distinct class.
+     */
+    @SuppressWarnings("unchecked")
+    public SQLQuery<Persistent> entityName(String entityName) {
+        resetResult();
+        this.persistentType = null;
+        this.entityName = entityName;
+        return (SQLQuery<Persistent>) this;
+    }
+
+    // clears the result settings, leaving the query returning objects of its entity
+    private void resetResult() {
+        this.fetchingDataRows = false;
+        this.useScalar = false;
+        this.singleColumn = false;
+        this.resultColumnsTypes = null;
+    }
+
+    // declares the Java types of the result columns, in the order of the columns, without changing the result shape
+    void appendColumnTypes(Class<?>... types) {
+        if (types.length == 0) {
+            return;
+        }
+        if (resultColumnsTypes == null) {
+            resultColumnsTypes = new ArrayList<>(types.length);
+        }
+        Collections.addAll(resultColumnsTypes, types);
     }
 
     /**
@@ -282,14 +328,8 @@ public class SQLQuery<T> implements Query<T> {
 
     @Override
     public ResolvedSQL resolve(CompiledMapping mapping) {
+        // the result switching methods keep the result settings consistent, so no need to validate them here
         boolean typedColumns = resultColumnsTypes != null && !resultColumnsTypes.isEmpty();
-        if (!useScalar && !fetchingDataRows && typedColumns) {
-            throw new CayenneRuntimeException(
-                    "Error caused by using root in query with resultColumnTypes without scalar or dataRow.");
-        }
-        if (fetchingDataRows && useScalar) {
-            throw new CayenneRuntimeException("Can't set both use scalar and fetching data rows.");
-        }
 
         // the root: a persistent type or an entity name resolve to the query entity, a DataMap name to the DataMap
         // the query is routed to; without a root the query is routed by its DataNode name
@@ -356,8 +396,8 @@ public class SQLQuery<T> implements Query<T> {
             segments = useScalar ? Collections.emptyList() : null;
         }
 
-        // a single segment is returned as is, anything else - as an Object[]
-        return segments != null ? new ResultSegments(segments, segments.size() != 1) : null;
+        // a single column is returned as is, any number of columns - as an Object[]
+        return segments != null ? new ResultSegments(segments, !singleColumn) : null;
     }
 
     /**
@@ -602,23 +642,5 @@ public class SQLQuery<T> implements Query<T> {
         }
         prefetches.merge(node);
         return this;
-    }
-
-    @SuppressWarnings("unchecked")
-    protected <E> SQLQuery<E> resultColumnsTypes(Class<?>... types) {
-        if (types.length == 0) {
-            throw new IllegalArgumentException("Empty types");
-        }
-        if (resultColumnsTypes == null) {
-            resultColumnsTypes = new ArrayList<>(types.length);
-        }
-        Collections.addAll(resultColumnsTypes, types);
-        return (SQLQuery<E>) this;
-    }
-
-    @SuppressWarnings("unchecked")
-    protected <E> SQLQuery<E> useScalar() {
-        this.useScalar = true;
-        return (SQLQuery<E>) this;
     }
 }

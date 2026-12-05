@@ -61,7 +61,7 @@ public class StatementFetchSizeIT {
 
     @Test
     public void sqlTemplate() {
-        SQLQuery<Artist> template = SQLQuery.query(
+        SQLQuery<Artist> template = SQLQuery.of(
                 Artist.class,
                 "SELECT ARTIST_ID FROM ARTIST");
         template.statementFetchSize(10);

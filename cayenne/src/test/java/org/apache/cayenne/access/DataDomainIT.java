@@ -107,9 +107,9 @@ public class DataDomainIT {
         assertSame(n1, domain.lookupDataNode(ResolvedQueries.select(null, mapping.schema().table("E1"))));
 
         // a rootless SQL statement by its node name, or else to the default node
-        assertSame(n2, domain.lookupDataNode(SQLQuery.query("SELECT 1").dataNode("n2").resolve(mapping)));
+        assertSame(n2, domain.lookupDataNode(SQLQuery.of("SELECT 1").dataNode("n2").resolve(mapping)));
         assertThrows(CayenneRuntimeException.class,
-                () -> domain.lookupDataNode(SQLQuery.query("SELECT 1").dataNode("n3").resolve(mapping)));
+                () -> domain.lookupDataNode(SQLQuery.of("SELECT 1").dataNode("n3").resolve(mapping)));
         assertThrows(CayenneRuntimeException.class, () -> domain.lookupDataNode(ResolvedSQL.raw("SELECT 1")));
 
         domain.setDefaultNode(n1);

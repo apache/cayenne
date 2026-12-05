@@ -52,7 +52,7 @@ public class DataNodeQueryExceptionsIT {
 
         assertEquals(0, activeConnections());
         assertThrows(CayenneRuntimeException.class,
-                () -> StatementContexts.run(failingNode, env.mapping(), SQLQuery.query("SELECT 1")));
+                () -> StatementContexts.run(failingNode, env.mapping(), SQLQuery.of("SELECT 1")));
 
         assertEquals(0, activeConnections());
     }
@@ -69,7 +69,7 @@ public class DataNodeQueryExceptionsIT {
 
         assertEquals(0, activeConnections());
         assertThrows(Error.class,
-                () -> StatementContexts.run(failingNode, env.mapping(), SQLQuery.query("SELECT 1")));
+                () -> StatementContexts.run(failingNode, env.mapping(), SQLQuery.of("SELECT 1")));
 
         assertEquals(0, activeConnections());
     }

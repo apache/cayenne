@@ -30,7 +30,7 @@ public class MyDelegatingQuery implements Query<Artist> {
 
     @Override
     public ResolvedQuery resolve(CompiledMapping mapping) {
-        return SQLQuery.query(Artist.class, generateRawSQL()).resolve(mapping);
+        return SQLQuery.of(Artist.class, generateRawSQL()).resolve(mapping);
     }
 
     protected String generateRawSQL() {

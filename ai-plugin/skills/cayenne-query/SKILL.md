@@ -42,8 +42,8 @@ doesn't apply. Tell the user to install `apache-cayenne-5@apache-cayenne` instea
 | Fetch by primary key | `ObjectSelect.query(Cls.class).byId(pk).selectOne(ctx)` |
 | Aggregate (count, sum) | `ObjectSelect.query(Cls.class).selectCount(ctx)` or `ObjectSelect.query(Cls.class).columns(..)` with aggregate functions |
 | One or a few columns only (DTO-style) | `ObjectSelect.query(Cls.class).columns(Cls.NAME, Cls.AGE).select(ctx)` |
-| Raw SQL with parameter binding | `SQLQuery.query(Cls.class, "SELECT ...").params(...).select(ctx)` |
-| Insert/update/delete bulk | `SQLQuery.query("UPDATE ...").update(ctx)` |
+| Raw SQL with parameter binding | `SQLQuery.of(Cls.class, "SELECT ...").params(...).select(ctx)` |
+| Insert/update/delete bulk | `SQLQuery.of("UPDATE ...").update(ctx)` |
 | Reused named query stored in DataMap | XML `<objectQuery>` / `<sqlQuery>` / `<procedureQuery>` (see `${CLAUDE_PLUGIN_ROOT}/references/datamap-schema.md`) loaded via `NamedQuery` |
 
 ### Primary-key lookups: use `byId(..)` / `byIds(..)`
@@ -115,7 +115,7 @@ Use `sharedCache` for reference data (rarely changes, read often). Use `pageSize
 ## Step 5 — Raw SQL when needed
 
 ```java
-List<Artist> hits = SQLQuery.query(Artist.class,
+List<Artist> hits = SQLQuery.of(Artist.class,
         "SELECT * FROM ARTIST WHERE ARTIST_NAME LIKE #bind($pattern)")
     .params(Map.of("pattern", userInput + "%"))
     .select(ctx);

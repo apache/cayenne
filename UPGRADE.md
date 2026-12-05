@@ -68,8 +68,8 @@
 
    The user-facing queries are aligned with this shape:
 
-   * `SQLSelect` and `SQLExec` are merged into `SQLQuery`, and are deprecated as its subclasses. `SQLQuery.query(sql)`
-     and `SQLQuery.query(sql).dataMap(dataMapName)` replace `SQLExec.query(..)`, and the other `SQLSelect` factory methods are
+   * `SQLSelect` and `SQLExec` are merged into `SQLQuery`, and are deprecated as its subclasses. `SQLQuery.of(sql)`
+     and `SQLQuery.of(sql).dataMap(dataMapName)` replace `SQLExec.query(..)`, and the other `SQLSelect` factory methods are
      kept under the same names. There is no `updateBatch(..)`: batch counts are read from the
      `UpdateResult` items returned by `execute(..)`, as in `((UpdateResult) query.execute(context).getFirst()).counts()`.
    * `SQLSelect.map(..)` and `ColumnSelect.map(..)` are removed without a replacement. Map the selected rows with
@@ -92,10 +92,10 @@
      returns the result of resolving that.
    * `SQLTemplate` is removed in favor of `SQLQuery`, The explicit
      `SQLResult` mapping of `SQLTemplate.setResult(..)` has no replacement; use `#result` directives or
-     `resultColumnsTypes(..)` instead. `SQLQuery` getters (`getSql()`, `getParams()`, `getCacheStrategy()`, etc.) are
-     removed: the query is write-only, and its settings are read from the `ResolvedSQL` it resolves to. The `SQLQuery`
-     and `ProcedureQuery` constructors are no longer public; use the static factory methods (`query(..)`,
-     `columnQuery(..)`, `entityQuery(..)`).
+     `column(..)` / `columns(..)` instead. Column types of DataRows are declared with `#result` directives only.
+     `SQLQuery` getters (`getSql()`, `getParams()`, `getCacheStrategy()`, etc.) are removed: the query is write-only, and its settings are read from the `ResolvedSQL` it resolves to. The `SQLQuery`
+     and `ProcedureQuery` constructors are no longer public; use the static factory methods (`SQLQuery.of(..)`,
+     `ProcedureQuery.query(..)`, `ProcedureQuery.entityQuery(..)`).
      `SQLTemplateDescriptor` is renamed
      `NamedSQLQuery` (the `sqlQuery` XML element is unchanged) and builds `SQLQuery`.
    * The setter-style `ProcedureQuery` is removed, and `ProcedureCall` takes over the name `ProcedureQuery`, keeping

@@ -35,22 +35,25 @@ public class SQLSelect<T> extends SQLQuery<T> {
 
     /**
      * Creates a query that selects DataRows and uses default routing.
+     *
+     * @deprecated use {@link SQLQuery#of(String)}: {@code SQLQuery.of(sql)}
      */
+    @Deprecated(since = "6.0", forRemoval = true)
     public static SQLSelect<DataRow> dataRowQuery(String sql) {
-        SQLSelect<DataRow> query = new SQLSelect<>(sql);
-        query.fetchDataRows();
-        return query;
+        return new SQLSelect<>(sql);
     }
 
     /**
      * Creates a query that selects DataRows and uses default routing.
      *
      * @since 4.1
+     * @deprecated use {@link SQLQuery#of(String)}: {@code SQLQuery.of(sql)}, declaring the column types with
+     *     {@code #result} directives in the SQL
      */
+    @Deprecated(since = "6.0", forRemoval = true)
     public static SQLSelect<DataRow> dataRowQuery(String sql, Class<?>... types) {
-        SQLSelect<DataRow> query = new SQLSelect<>(sql);
-        query.resultColumnsTypes(types);
-        query.fetchDataRows();
+        SQLSelect<DataRow> query = dataRowQuery(sql);
+        query.appendColumnTypes(types);
         return query;
     }
 
@@ -58,26 +61,34 @@ public class SQLSelect<T> extends SQLQuery<T> {
      * Creates a query that selects DataRows and uses routing based on the provided DataMap name.
      *
      * @since 4.1
+     * @deprecated use {@link SQLQuery#of(String)}: {@code SQLQuery.of(sql).dataMap(dataMapName)}, declaring the
+     *     column types with {@code #result} directives in the SQL
      */
+    @Deprecated(since = "6.0", forRemoval = true)
     public static SQLSelect<DataRow> dataRowQuery(String dataMapName, String sql, Class<?>... types) {
         SQLSelect<DataRow> query = dataRowQuery(dataMapName, sql);
-        query.resultColumnsTypes(types);
+        query.appendColumnTypes(types);
         return query;
     }
 
     /**
      * Creates a query that selects DataRows and uses routing based on the provided DataMap name.
+     *
+     * @deprecated use {@link SQLQuery#of(String)}: {@code SQLQuery.of(sql).dataMap(dataMapName)}
      */
+    @Deprecated(since = "6.0", forRemoval = true)
     public static SQLSelect<DataRow> dataRowQuery(String dataMapName, String sql) {
         SQLSelect<DataRow> query = new SQLSelect<>(sql);
         query.dataMapName = dataMapName;
-        query.fetchDataRows();
         return query;
     }
 
     /**
      * Creates a query that selects Persistent objects.
+     *
+     * @deprecated use {@link SQLQuery#of(Class, String)}: {@code SQLQuery.of(type, sql)}
      */
+    @Deprecated(since = "6.0", forRemoval = true)
     public static <T> SQLSelect<T> query(Class<T> type, String sql) {
         return new SQLSelect<>(type, sql);
     }
@@ -86,11 +97,12 @@ public class SQLSelect<T> extends SQLQuery<T> {
      * Creates query that selects scalar value and uses default routing
      *
      * @since 4.1
+     * @deprecated use {@link SQLQuery#column(Class)}: {@code SQLQuery.of(sql).column(type)}
      */
+    @Deprecated(since = "6.0", forRemoval = true)
     public static <T> SQLSelect<T> scalarQuery(String sql, Class<T> type) {
         SQLSelect<T> query = new SQLSelect<>(sql);
-        query.resultColumnsTypes(type);
-        query.useScalar();
+        query.column(type);
         return query;
     }
 
@@ -98,12 +110,13 @@ public class SQLSelect<T> extends SQLQuery<T> {
      * Creates query that selects scalar value and uses routing based on the provided DataMap name.
      *
      * @since 4.1
+     * @deprecated use {@link SQLQuery#column(Class)}: {@code SQLQuery.of(sql).dataMap(dataMapName).column(type)}
      */
+    @Deprecated(since = "6.0", forRemoval = true)
     public static <T> SQLSelect<T> scalarQuery(String sql, String dataMapName, Class<T> type) {
         SQLSelect<T> query = new SQLSelect<>(sql);
         query.dataMapName = dataMapName;
-        query.resultColumnsTypes(type);
-        query.useScalar();
+        query.column(type);
         return query;
     }
 
@@ -111,10 +124,12 @@ public class SQLSelect<T> extends SQLQuery<T> {
      * Creates query that selects scalar values (as Object[]) and uses default routing
      *
      * @since 4.2
+     * @deprecated use {@link SQLQuery#columns(Class[])}: {@code SQLQuery.of(sql).columns()}
      */
+    @Deprecated(since = "6.0", forRemoval = true)
     public static SQLSelect<Object[]> columnQuery(String sql) {
         SQLSelect<Object[]> query = new SQLSelect<>(sql);
-        query.useScalar();
+        query.columns();
         return query;
     }
 
@@ -122,11 +137,13 @@ public class SQLSelect<T> extends SQLQuery<T> {
      * Creates query that selects scalar values (as Object[]) and uses routing based on the provided DataMap name.
      *
      * @since 4.2
+     * @deprecated use {@link SQLQuery#columns(Class[])}: {@code SQLQuery.of(sql).dataMap(dataMapName).columns()}
      */
+    @Deprecated(since = "6.0", forRemoval = true)
     public static SQLSelect<Object[]> columnQuery(String sql, String dataMapName) {
         SQLSelect<Object[]> query = new SQLSelect<>(sql);
         query.dataMapName = dataMapName;
-        query.useScalar();
+        query.columns();
         return query;
     }
 
@@ -134,11 +151,12 @@ public class SQLSelect<T> extends SQLQuery<T> {
      * Creates query that selects scalar values (as Object[]) and uses default routing
      *
      * @since 4.2
+     * @deprecated use {@link SQLQuery#columns(Class[])}: {@code SQLQuery.of(sql).columns(types)}
      */
+    @Deprecated(since = "6.0", forRemoval = true)
     public static SQLSelect<Object[]> columnQuery(String sql, Class<?>... types) {
         SQLSelect<Object[]> query = new SQLSelect<>(sql);
-        query.resultColumnsTypes(types);
-        query.useScalar();
+        query.columns(types);
         return query;
     }
 
@@ -146,12 +164,14 @@ public class SQLSelect<T> extends SQLQuery<T> {
      * Creates query that selects scalar values (as Object[]) and uses routing based on the provided DataMap name.
      *
      * @since 4.2
+     * @deprecated use {@link SQLQuery#columns(Class[])}:
+     *     {@code SQLQuery.of(sql).dataMap(dataMapName).columns(types)}
      */
+    @Deprecated(since = "6.0", forRemoval = true)
     public static SQLSelect<Object[]> columnQuery(String sql, String dataMapName, Class<?>... types) {
         SQLSelect<Object[]> query = new SQLSelect<>(sql);
         query.dataMapName = dataMapName;
-        query.resultColumnsTypes(types);
-        query.useScalar();
+        query.columns(types);
         return query;
     }
 
@@ -162,6 +182,7 @@ public class SQLSelect<T> extends SQLQuery<T> {
     public SQLSelect(Class<T> persistentType, String sql) {
         super(sql);
         this.persistentType = persistentType;
+        this.fetchingDataRows = false;
     }
 
     // --- covariant overrides, so that chains built from the factory methods still assign to SQLSelect ---

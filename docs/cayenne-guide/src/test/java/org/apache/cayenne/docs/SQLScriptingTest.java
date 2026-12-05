@@ -35,7 +35,7 @@ public class SQLScriptingTest extends BaseTest {
 
         // tag::variable[]
         // this will generate SQL like this: "delete from PUBLIC.PAINTING"
-        SQLQuery<DataRow> query = SQLQuery.query("delete from $tableName")
+        SQLQuery<DataRow> query = SQLQuery.of("delete from $tableName")
                 .param("tableName", "PUBLIC.PAINTING");
         // end::variable[]
 
@@ -51,7 +51,7 @@ public class SQLScriptingTest extends BaseTest {
         String sql = "SELECT * FROM PAINTING t0 WHERE #bindObjectEqual($a 't0.ARTIST_ID' 'ID' )";
         Artist artistParam = dali;
 
-        SQLQuery<Painting> select = SQLQuery.query(Painting.class, sql)
+        SQLQuery<Painting> select = SQLQuery.of(Painting.class, sql)
                 .param("a", artistParam);
         // end::bindObjectEqual[]
 
@@ -67,7 +67,7 @@ public class SQLScriptingTest extends BaseTest {
         String sql = "SELECT * FROM PAINTING t0 WHERE #bindObjectNotEqual($a 't0.ARTIST_ID' 'ID' )";
         Artist artistParam = dali;
 
-        SQLQuery<Painting> select = SQLQuery.query(Painting.class, sql)
+        SQLQuery<Painting> select = SQLQuery.of(Painting.class, sql)
                 .param("a", artistParam);
         // end::bindObjectNotEqual[]
 

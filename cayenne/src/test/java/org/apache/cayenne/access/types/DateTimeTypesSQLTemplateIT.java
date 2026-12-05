@@ -66,13 +66,15 @@ public class DateTimeTypesSQLTemplateIT {
         context.commitChanges();
 
         int count = SQLQuery
-                .scalarQuery("SELECT COUNT(*) FROM LOCAL_DATE_TEST WHERE DateField = #bind($d)", Integer.class)
+                .of("SELECT COUNT(*) FROM LOCAL_DATE_TEST WHERE DateField = #bind($d)")
+                .column(Integer.class)
                 .param("d", localDate)
                 .selectOne(context);
         assertEquals(1, count);
 
         count = SQLQuery
-                .scalarQuery("SELECT COUNT(*) FROM LOCAL_DATE_TEST WHERE DateField = #bind($d)", Integer.class)
+                .of("SELECT COUNT(*) FROM LOCAL_DATE_TEST WHERE DateField = #bind($d)")
+                .column(Integer.class)
                 .param("d", localDate.plusDays(1))
                 .selectOne(context);
         assertEquals(0, count);
@@ -86,7 +88,8 @@ public class DateTimeTypesSQLTemplateIT {
         context.commitChanges();
 
         int count = SQLQuery
-                .scalarQuery("SELECT COUNT(*) FROM LOCAL_TIME_TEST WHERE TimeField = #bind($t)", Integer.class)
+                .of("SELECT COUNT(*) FROM LOCAL_TIME_TEST WHERE TimeField = #bind($t)")
+                .column(Integer.class)
                 .param("t", localTime)
                 .selectOne(context);
         assertEquals(1, count);
@@ -100,13 +103,15 @@ public class DateTimeTypesSQLTemplateIT {
         context.commitChanges();
 
         int count = SQLQuery
-                .scalarQuery("SELECT COUNT(*) FROM LOCAL_DATETIME_TEST WHERE TimestampField = #bind($ts)", Integer.class)
+                .of("SELECT COUNT(*) FROM LOCAL_DATETIME_TEST WHERE TimestampField = #bind($ts)")
+                .column(Integer.class)
                 .param("ts", localDateTime)
                 .selectOne(context);
         assertEquals(1, count);
 
         count = SQLQuery
-                .scalarQuery("SELECT COUNT(*) FROM LOCAL_DATETIME_TEST WHERE TimestampField < #bind($ts)", Integer.class)
+                .of("SELECT COUNT(*) FROM LOCAL_DATETIME_TEST WHERE TimestampField < #bind($ts)")
+                .column(Integer.class)
                 .param("ts", localDateTime.plus(1, ChronoUnit.HOURS))
                 .selectOne(context);
         assertEquals(1, count);
@@ -116,13 +121,14 @@ public class DateTimeTypesSQLTemplateIT {
     public void localDateTime_UntypedBind_Insert() {
         LocalDateTime localDateTime = LocalDateTime.of(2024, 3, 15, 13, 45, 30);
 
-        SQLQuery.query("INSERT INTO LOCAL_DATETIME_TEST (ID, TimestampField) VALUES (#bind($id), #bind($ts))")
+        SQLQuery.of("INSERT INTO LOCAL_DATETIME_TEST (ID, TimestampField) VALUES (#bind($id), #bind($ts))")
                 .param("id", 1)
                 .param("ts", localDateTime)
                 .execute(context);
 
         LocalDateTime read = SQLQuery
-                .scalarQuery("SELECT TimestampField FROM LOCAL_DATETIME_TEST WHERE ID = 1", LocalDateTime.class)
+                .of("SELECT TimestampField FROM LOCAL_DATETIME_TEST WHERE ID = 1")
+                .column(LocalDateTime.class)
                 .selectOne(context);
         assertEquals(localDateTime, read);
     }
