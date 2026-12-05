@@ -16,7 +16,7 @@ public class _SelectQuery {
     public static final String SELECT_QUERYNAME = "select";
 
     public List<Test> performSelect(ObjectContext context, String param) {
-        MappedQuery<Test> query = MappedQuery.query(SELECT_QUERYNAME, Test.class);
+        MappedQuery<Test> query = MappedQuery.of(Test.class, SELECT_QUERYNAME);
         query.param("param", param);
         return query.select(context);
     }

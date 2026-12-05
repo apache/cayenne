@@ -24,24 +24,24 @@ public class _SelectQueryResultTypes {
     public static final String FILTERED_QUERYNAME = "filtered";
 
     public List<Object> performNames(ObjectContext context, String name) {
-        MappedQuery<Object> query = MappedQuery.query(NAMES_QUERYNAME, Object.class);
+        MappedQuery<Object> query = MappedQuery.of(Object.class, NAMES_QUERYNAME);
         query.param("name", name);
         return query.select(context);
     }
 
     public List<Object[]> performCounts(ObjectContext context) {
-        MappedQuery<Object[]> query = MappedQuery.query(COUNTS_QUERYNAME, Object[].class);
+        MappedQuery<Object[]> query = MappedQuery.of(Object[].class, COUNTS_QUERYNAME);
         return query.select(context);
     }
 
     public List<DataRow> performRows(ObjectContext context, Object key) {
-        MappedQuery<DataRow> query = MappedQuery.query(ROWS_QUERYNAME, DataRow.class);
+        MappedQuery<DataRow> query = MappedQuery.of(DataRow.class, ROWS_QUERYNAME);
         query.param("key", key);
         return query.select(context);
     }
 
     public List<Test> performFiltered(ObjectContext context, Collection<String> nameList, String namePattern) {
-        MappedQuery<Test> query = MappedQuery.query(FILTERED_QUERYNAME, Test.class);
+        MappedQuery<Test> query = MappedQuery.of(Test.class, FILTERED_QUERYNAME);
         query.param("name_list", nameList);
         query.param("name_pattern", namePattern);
         return query.select(context);

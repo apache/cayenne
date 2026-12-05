@@ -89,7 +89,7 @@ public class QueryTimeoutIT {
     @Test
     public void mappedSelect() {
         MappedQuery<Artist> mappedSelect = MappedQuery
-                .query("SelectTestUpper", Artist.class)
+                .of(Artist.class, "SelectTestUpper")
                 .queryTimeout(10);
         assertEquals(10, mappedSelect
                 .resolve(env.mapping())

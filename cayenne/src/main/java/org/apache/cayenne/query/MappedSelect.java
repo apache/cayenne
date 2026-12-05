@@ -36,7 +36,9 @@ public class MappedSelect<T> extends MappedQuery<T> {
      *
      * @param queryName name of the mapped query
      * @param rootClass the Class of objects fetched by this query
+     * @deprecated use {@link MappedQuery#of(Class, String)}: {@code MappedQuery.of(rootClass, queryName)}
      */
+    @Deprecated(since = "6.0", forRemoval = true)
     public static <T> MappedSelect<T> query(String queryName, Class<T> rootClass) {
         return new MappedSelect<>(queryName, rootClass);
     }
@@ -45,7 +47,9 @@ public class MappedSelect<T> extends MappedQuery<T> {
      * Loads query with the given name from the mapping configuration.
      *
      * @param queryName name of the mapped query
+     * @deprecated use {@link MappedQuery#of(String)}: {@code MappedQuery.of(queryName)}
      */
+    @Deprecated(since = "6.0", forRemoval = true)
     public static MappedSelect<?> query(String queryName) {
         return new MappedSelect<>(queryName);
     }
@@ -55,7 +59,7 @@ public class MappedSelect<T> extends MappedQuery<T> {
     }
 
     protected MappedSelect(String queryName, Class<T> resultClass) {
-        super(queryName, resultClass);
+        super(queryName);
     }
 
     @Override
@@ -67,12 +71,6 @@ public class MappedSelect<T> extends MappedQuery<T> {
     @Override
     public MappedSelect<T> param(String name, Object value) {
         super.param(name, value);
-        return this;
-    }
-
-    @Override
-    public MappedSelect<T> name(String queryName) {
-        super.name(queryName);
         return this;
     }
 

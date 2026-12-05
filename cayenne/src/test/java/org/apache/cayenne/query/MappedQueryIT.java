@@ -58,7 +58,7 @@ public class MappedQueryIT {
     public void selectQuery() throws Exception {
         createArtistsDataSet();
 
-        Artist a = MappedQuery.query("ParameterizedQueryWithLocalCache", Artist.class)
+        Artist a = MappedQuery.of(Artist.class, "ParameterizedQueryWithLocalCache")
                 .param("name", "artist14").select(env.context()).get(0);
         assertNotNull(a);
         assertEquals("artist14", a.getArtistName());
@@ -69,7 +69,7 @@ public class MappedQueryIT {
         createArtistsDataSet();
 
         try (ResultBatchIterator<Artist> iterator = MappedQuery
-                .query("ParameterizedQueryWithSharedCache", Artist.class)
+                .of(Artist.class, "ParameterizedQueryWithSharedCache")
                 .param("name", "artist14")
                 .batchIterator(env.context(), 1)) {
             int count = 0;
@@ -91,7 +91,7 @@ public class MappedQueryIT {
     public void columnQuery() throws Exception {
         createArtistsDataSet();
 
-        List<?> names = MappedQuery.query("ArtistNamesQuery").param("name", "artist1%").select(env.context());
+        List<?> names = MappedQuery.of("ArtistNamesQuery").param("name", "artist1%").select(env.context());
         assertEquals(List.of("artist1", "artist10", "artist11", "artist12", "artist13", "artist14", "artist15",
                 "artist16", "artist17", "artist18", "artist19"), names);
     }
@@ -100,7 +100,7 @@ public class MappedQueryIT {
     public void dbQuery() throws Exception {
         createArtistsDataSet();
 
-        List<DataRow> rows = MappedQuery.query("ArtistRowsQuery", DataRow.class)
+        List<DataRow> rows = MappedQuery.of(DataRow.class, "ArtistRowsQuery")
                 .param("name", "artist3")
                 .select(env.context());
         assertEquals(1, rows.size());
@@ -118,13 +118,13 @@ public class MappedQueryIT {
         tPainting.insert(1, "p1", 1, 100);
         tPainting.insert(2, "p2", 2, 2000);
 
-        List<Artist> expensive = MappedQuery.query("ArtistsWithPaintingsQuery", Artist.class)
+        List<Artist> expensive = MappedQuery.of(Artist.class, "ArtistsWithPaintingsQuery")
                 .param("price", 1000)
                 .select(env.context());
         assertEquals(List.of("artist2"), expensive.stream().map(Artist::getArtistName).toList());
 
         // with the parameter missing, its condition is pruned from the subquery
-        List<Artist> any = MappedQuery.query("ArtistsWithPaintingsQuery", Artist.class).select(env.context());
+        List<Artist> any = MappedQuery.of(Artist.class, "ArtistsWithPaintingsQuery").select(env.context());
         assertEquals(List.of("artist1", "artist2"), any.stream().map(Artist::getArtistName).toList());
     }
 
@@ -132,14 +132,14 @@ public class MappedQueryIT {
     public void sqlTemplateSelect() throws Exception {
         createArtistsDataSet();
 
-        List<DataRow> result = MappedQuery.query("SelectTestLower", DataRow.class).select(env.context());
+        List<DataRow> result = MappedQuery.of(DataRow.class, "SelectTestLower").select(env.context());
         assertEquals(20, result.size());
         assertInstanceOf(DataRow.class, result.get(0));
     }
 
     @Test
     public void sqlTemplateUpdate() throws Exception {
-        int updated = MappedQuery.query("NonSelectingQuery").update(env.context());
+        int updated = MappedQuery.of("NonSelectingQuery").update(env.context());
 
         assertEquals(1, updated);
 
@@ -170,7 +170,7 @@ public class MappedQueryIT {
 
         env.context().commitChanges();
 
-        List<QueryResult> result = runProcedureSelect(MappedQuery.query("ProcedureQuery", Artist.class)
+        List<QueryResult> result = runProcedureSelect(MappedQuery.of(Artist.class, "ProcedureQuery")
                 .param("aName", "An Artist")
                 .param("paintingPrice", 3000).forceNoCache());
         List<?> artists = ((SelectResult<?>) result.getFirst()).objects();
@@ -186,11 +186,11 @@ public class MappedQueryIT {
     public void cacheKey() {
         // ensure queries initialized with different parameters receive different cache keys
         MappedQuery<Artist> query1 = MappedQuery
-                .query("ParameterizedQueryWithLocalCache", Artist.class).param("name", "artist1");
+                .of(Artist.class, "ParameterizedQueryWithLocalCache").param("name", "artist1");
         MappedQuery<Artist> query2 = MappedQuery
-                .query("ParameterizedQueryWithLocalCache", Artist.class).param("name", "artist2");
+                .of(Artist.class, "ParameterizedQueryWithLocalCache").param("name", "artist2");
         MappedQuery<Artist> query3 = MappedQuery
-                .query("ParameterizedQueryWithLocalCache", Artist.class).param("name", "artist2");
+                .of(Artist.class, "ParameterizedQueryWithLocalCache").param("name", "artist2");
 
         assertNotEquals(
                 cacheKey(query1.resolve(env.mapping())),

@@ -77,7 +77,7 @@ public class EOFetchSpecificationParserTest {
 
         // the settings of the named query are applied when it is run as a mapped query
         assertTrue(namedSelectQuery.isFetchingDataRows());
-        ResolvedQuery resolved = MappedQuery.query("Entity1_E1FS1")
+        ResolvedQuery resolved = MappedQuery.of("Entity1_E1FS1")
                 .resolve(TestMappings.compile(map));
         assertEquals(500, resolved.fetchLimit());
         assertTrue(resolved.fetchingDataRows());

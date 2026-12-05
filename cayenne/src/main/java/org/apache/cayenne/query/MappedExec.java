@@ -38,7 +38,7 @@ import java.util.Map;
 public class MappedExec extends MappedQuery<Object> {
 
     /**
-     * @deprecated in favor of {@link MappedQuery#query(String)}
+     * @deprecated use {@link MappedQuery#of(String)}: {@code MappedQuery.of(queryName)}
      */
     @Deprecated(since = "6.0", forRemoval = true)
     public static MappedExec query(String queryName) {
@@ -76,11 +76,5 @@ public class MappedExec extends MappedQuery<Object> {
             }
         }
         throw new CayenneRuntimeException("Expected an update result from query '%s'", queryName);
-    }
-
-    @Override
-    public MappedExec name(String queryName) {
-        super.name(queryName);
-        return this;
     }
 }

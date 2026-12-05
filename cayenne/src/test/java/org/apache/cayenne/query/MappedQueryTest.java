@@ -93,11 +93,11 @@ public class MappedQueryTest {
     }
 
     private static Query<?> build(NamedQuery namedQuery) {
-        return MappedQuery.query("q").resolveNamedQuery(compiled(namedQuery));
+        return MappedQuery.of("q").resolveNamedQuery(compiled(namedQuery));
     }
 
     private static Query<?> build(NamedQuery namedQuery, Map<String, ?> params) {
-        return MappedQuery.query("q").params(params).resolveNamedQuery(compiled(namedQuery));
+        return MappedQuery.of("q").params(params).resolveNamedQuery(compiled(namedQuery));
     }
 
     @Test
@@ -106,12 +106,12 @@ public class MappedQueryTest {
         map.addObjEntity(new ObjEntity("FakeRoot"));
         CompiledMapping mapping = mapping(map, selectQuery("from FakeRoot limit 5"));
 
-        ResolvedQuery resolved = MappedQuery.query("q").resolve(mapping);
+        ResolvedQuery resolved = MappedQuery.of("q").resolve(mapping);
         assertInstanceOf(ResolvedSelect.class, resolved);
         assertEquals(5, resolved.fetchLimit());
 
         CayenneRuntimeException e = assertThrows(CayenneRuntimeException.class,
-                () -> MappedQuery.query("unknown").resolve(mapping));
+                () -> MappedQuery.of("unknown").resolve(mapping));
         assertTrue(e.getUnlabeledMessage().contains("Unknown query name"), e.getUnlabeledMessage());
     }
 
@@ -244,7 +244,7 @@ public class MappedQueryTest {
         namedQuery.setCacheStrategy(QueryCacheStrategy.SHARED_CACHE);
         namedQuery.setCacheGroup("g1");
 
-        ObjectSelect<?> query = (ObjectSelect<?>) MappedQuery.query("q")
+        ObjectSelect<?> query = (ObjectSelect<?>) MappedQuery.of("q")
                 .limit(50)
                 .offset(20)
                 .pageSize(100)
@@ -266,11 +266,11 @@ public class MappedQueryTest {
     @Test
     public void forceNoCacheOfNonCachingQuery() {
         NamedSelectQuery namedQuery = selectQuery("from FakeRoot");
-        ObjectSelect<?> query = (ObjectSelect<?>) MappedQuery.query("q").forceNoCache().resolveNamedQuery(compiled(namedQuery));
+        ObjectSelect<?> query = (ObjectSelect<?>) MappedQuery.of("q").forceNoCache().resolveNamedQuery(compiled(namedQuery));
         assertEquals(QueryCacheStrategy.NO_CACHE, query.resolve(fakeRootMapping()).cacheStrategy());
 
         namedQuery.setCacheStrategy(QueryCacheStrategy.LOCAL_CACHE);
-        query = (ObjectSelect<?>) MappedQuery.query("q").forceNoCache().resolveNamedQuery(compiled(namedQuery));
+        query = (ObjectSelect<?>) MappedQuery.of("q").forceNoCache().resolveNamedQuery(compiled(namedQuery));
         assertEquals(QueryCacheStrategy.LOCAL_CACHE_REFRESH, query.resolve(fakeRootMapping()).cacheStrategy());
     }
 
@@ -364,7 +364,7 @@ public class MappedQueryTest {
         namedQuery.setCacheStrategy(QueryCacheStrategy.LOCAL_CACHE);
         namedQuery.setCacheGroup("g1");
 
-        Query<?> query = MappedQuery.query("q")
+        Query<?> query = MappedQuery.of("q")
                 .limit(50)
                 .offset(20)
                 .pageSize(100)
@@ -508,7 +508,7 @@ public class MappedQueryTest {
         namedQuery.setCacheStrategy(QueryCacheStrategy.SHARED_CACHE);
         namedQuery.setCacheGroup("g1");
 
-        Query<?> query = MappedQuery.query("q")
+        Query<?> query = MappedQuery.of("q")
                 .limit(50)
                 .offset(20)
                 .pageSize(100)

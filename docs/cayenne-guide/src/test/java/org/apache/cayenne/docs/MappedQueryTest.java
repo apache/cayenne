@@ -33,7 +33,7 @@ public class MappedQueryTest extends BaseTest {
         createArtistsDataSet();
 
         // tag::mappedSelect[]
-        List<Artist> results = MappedQuery.query("artistsByName", Artist.class)
+        List<Artist> results = MappedQuery.of(Artist.class, "artistsByName")
                 .param("name", "Dali")
                 .select(context);
         // end::mappedSelect[]
@@ -46,7 +46,7 @@ public class MappedQueryTest extends BaseTest {
         createArtistsDataSet();
 
         // tag::mappedExec[]
-        int updated = MappedQuery.query("updatePaintingTitle")
+        int updated = MappedQuery.of("updatePaintingTitle")
                 .param("title", "Untitled")
                 .update(context);
         // end::mappedExec[]

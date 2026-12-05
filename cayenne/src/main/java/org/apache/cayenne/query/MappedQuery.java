@@ -47,27 +47,29 @@ import java.util.Map;
 public class MappedQuery<T> implements Query<T> {
 
     /**
-     * Loads query with the given name, which selects objects of a given persistent class, from the mapping
-     * configuration.
-     *
-     * @param queryName name of the mapped query
-     * @param rootClass the Class of objects fetched by this query
-     */
-    public static <T> MappedQuery<T> query(String queryName, Class<T> rootClass) {
-        return new MappedQuery<>(queryName, rootClass);
-    }
-
-    /**
-     * Loads query with the given name from the mapping configuration.
+     * Creates a query referencing the named query from the mapping. This is the form to use for queries that don't
+     * select, or when the type of the result rows does not matter.
      *
      * @param queryName name of the mapped query
      */
-    public static MappedQuery<?> query(String queryName) {
+    public static MappedQuery<?> of(String queryName) {
         return new MappedQuery<>(queryName);
     }
 
-    protected String queryName;
-    protected Class<T> resultClass;
+    /**
+     * Creates a query referencing the named query from the mapping, typing its result rows. The type is not checked
+     * against the mapped query, and must match what it selects: persistent objects, DataRows, a scalar or
+     * {@code Object[]}.
+     *
+     * @param type      the type of the result rows of the mapped query
+     * @param queryName name of the mapped query
+     */
+    @SuppressWarnings("unchecked")
+    public static <T> MappedQuery<T> of(Class<T> type, String queryName) {
+        return (MappedQuery<T>) new MappedQuery<>(queryName);
+    }
+
+    protected final String queryName;
     protected Map<String, Object> params;
     protected Integer fetchLimit;
     protected Integer fetchOffset;
@@ -78,16 +80,6 @@ public class MappedQuery<T> implements Query<T> {
 
     protected MappedQuery(String queryName) {
         this.queryName = queryName;
-    }
-
-    protected MappedQuery(String queryName, Class<T> resultClass) {
-        this.queryName = queryName;
-        this.resultClass = resultClass;
-    }
-
-    public MappedQuery<T> name(String queryName) {
-        this.queryName = queryName;
-        return this;
     }
 
     public MappedQuery<T> params(Map<String, ?> parameters) {

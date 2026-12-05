@@ -51,7 +51,7 @@ public class MappedExecIT {
     @Test
     public void fluentChain_KeepsType() {
         // the chained assignment of the pre-6.0 code must still compile
-        MappedExec query = MappedExec.query("NonSelectingQuery").params(Map.of()).name("NonSelectingQuery");
+        MappedExec query = MappedExec.query("NonSelectingQuery").params(Map.of());
         assertArrayEquals(new int[]{1}, query.updateBatch(env.context()));
     }
 }

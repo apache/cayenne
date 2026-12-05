@@ -73,7 +73,7 @@ public class ${superClassName} {
 #if(${dataMapUtils.isValidParameterNames($selectQuery)})
     #set($rootClass = ${stringUtils.stripPackageName(${dataMapUtils.getResultType($selectQuery)})})
     public List<$rootClass> perform${dataMapUtils.getQueryMethodName(${selectQuery})}(ObjectContext context#foreach( $parameter in ${dataMapUtils.getParameters(${selectQuery})}), ${stringUtils.stripPackageName(${parameter.type()})} ${parameter.javaName()}#end) {
-        MappedQuery<${rootClass}> query = MappedQuery.query(${stringUtils.capitalizedAsConstant(${selectQuery.Name})}_QUERYNAME, ${rootClass}.class);
+        MappedQuery<${rootClass}> query = MappedQuery.of(${rootClass}.class, ${stringUtils.capitalizedAsConstant(${selectQuery.Name})}_QUERYNAME);
 #foreach( $parameter in ${dataMapUtils.getParameters(${selectQuery})})
         query.param("${parameter.name()}", ${parameter.javaName()});
 #end
@@ -84,7 +84,7 @@ public class ${superClassName} {
 #end
 #foreach( $execQuery in ${object.ExecQueries})
     public List<QueryResult> perform${dataMapUtils.getQueryMethodName(${execQuery})}(ObjectContext context, Map<String, ?> parameters) {
-        MappedQuery<?> query = MappedQuery.query(${stringUtils.capitalizedAsConstant(${execQuery.Name})}_QUERYNAME).params(parameters);
+        MappedQuery<?> query = MappedQuery.of(${stringUtils.capitalizedAsConstant(${execQuery.Name})}_QUERYNAME).params(parameters);
         return query.execute(context);
     }
 
