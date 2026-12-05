@@ -36,7 +36,7 @@ import java.util.List;
 public class ProcedureCall<T> extends ProcedureQuery<T> {
 
     /**
-     * @deprecated in favor of {@link ProcedureQuery#query(String)}
+     * @deprecated use {@link ProcedureQuery#of(String)}: {@code ProcedureQuery.of(procedure)}
      */
     @Deprecated(since = "6.0", forRemoval = true)
     public static ProcedureCall<DataRow> query(String procedure) {
@@ -44,7 +44,7 @@ public class ProcedureCall<T> extends ProcedureQuery<T> {
     }
 
     /**
-     * @deprecated in favor of {@link ProcedureQuery#query(String)}
+     * @deprecated use {@link ProcedureQuery#of(String)}: {@code ProcedureQuery.of(procedure)}
      */
     @Deprecated(since = "6.0", forRemoval = true)
     public static ProcedureCall<DataRow> dataRowQuery(String procedure) {
@@ -52,7 +52,7 @@ public class ProcedureCall<T> extends ProcedureQuery<T> {
     }
 
     /**
-     * @deprecated in favor of {@link ProcedureQuery#query(String, Class)}
+     * @deprecated use {@link ProcedureQuery#of(Class, String)}: {@code ProcedureQuery.of(resultClass, procedure)}
      */
     @Deprecated(since = "6.0", forRemoval = true)
     public static <T> ProcedureCall<T> query(String procedure, Class<T> resultClass) {
@@ -61,12 +61,12 @@ public class ProcedureCall<T> extends ProcedureQuery<T> {
 
     public ProcedureCall(String procedureName) {
         super(procedureName);
-        fetchDataRows();
     }
 
     public ProcedureCall(String procedureName, Class<T> resultClass) {
         super(procedureName);
         this.resultClass = resultClass;
+        this.fetchingDataRows = false;
     }
 
     /**

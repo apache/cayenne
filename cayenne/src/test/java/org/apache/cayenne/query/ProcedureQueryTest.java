@@ -20,6 +20,7 @@ package org.apache.cayenne.query;
 
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.DataRow;
+import org.apache.cayenne.GenericPersistentObject;
 import org.apache.cayenne.Persistent;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.DbEntity;
@@ -54,7 +55,7 @@ public class ProcedureQueryTest {
         map.addDbEntity(table);
         ObjEntity artist = new ObjEntity("Artist");
         artist.setDbEntity(table);
-        artist.setClassName(Object.class.getName());
+        artist.setClassName(GenericPersistentObject.class.getName());
         map.addObjEntity(artist);
 
         mapping = TestMappings.compile(map);
@@ -64,7 +65,7 @@ public class ProcedureQueryTest {
 
     @Test
     public void query() {
-        ResolvedProcedure resolved = ProcedureQuery.query("SomeProcedure").resolve(mapping);
+        ResolvedProcedure resolved = ProcedureQuery.of("SomeProcedure").resolve(mapping);
         assertSame(procedure, resolved.procedure());
         assertNull(resolved.entity());
         assertTrue(resolved.fetchingDataRows());
@@ -72,14 +73,14 @@ public class ProcedureQueryTest {
 
     @Test
     public void queryResultType() {
-        ResolvedProcedure resolved = ProcedureQuery.query("SomeProcedure", Object.class).resolve(mapping);
+        ResolvedProcedure resolved = ProcedureQuery.of(GenericPersistentObject.class, "SomeProcedure").resolve(mapping);
         assertSame(entity, resolved.entity());
         assertFalse(resolved.fetchingDataRows());
     }
 
     @Test
     public void entityQuery() {
-        ProcedureQuery<Persistent> query = ProcedureQuery.entityQuery("SomeProcedure", "Artist");
+        ProcedureQuery<Persistent> query = ProcedureQuery.of("SomeProcedure").entityName("Artist");
         ResolvedProcedure resolved = query.resolve(mapping);
         assertSame(procedure, resolved.procedure());
         assertSame(entity, resolved.entity());
@@ -87,22 +88,57 @@ public class ProcedureQueryTest {
     }
 
     @Test
+    public void fetchDataRows_KeepsEntity() {
+        ResolvedProcedure resolved = ProcedureQuery.of(GenericPersistentObject.class, "SomeProcedure")
+                .fetchDataRows()
+                .resolve(mapping);
+        assertSame(entity, resolved.entity());
+        assertTrue(resolved.fetchingDataRows());
+    }
+
+    @Test
+    public void entityName_ReplacesClass() {
+        ResolvedProcedure resolved = ProcedureQuery.of(GenericPersistentObject.class, "SomeProcedure")
+                .fetchDataRows()
+                .entityName("Artist")
+                .resolve(mapping);
+        assertSame(entity, resolved.entity());
+        assertFalse(resolved.fetchingDataRows());
+    }
+
+    @Test
+    @SuppressWarnings("removal")
+    public void deprecatedProcedureCall() {
+        assertTrue(ProcedureCall.query("SomeProcedure").resolve(mapping).fetchingDataRows());
+        assertTrue(ProcedureCall.dataRowQuery("SomeProcedure").resolve(mapping).fetchingDataRows());
+
+        ResolvedProcedure resolved = ProcedureCall.query("SomeProcedure", GenericPersistentObject.class)
+                .resolve(mapping);
+        assertSame(entity, resolved.entity());
+        assertFalse(resolved.fetchingDataRows());
+    }
+
+    @Test
     public void unknownProcedure() {
-        ProcedureQuery<DataRow> query = ProcedureQuery.query("NoSuchProcedure");
+        ProcedureQuery<DataRow> query = ProcedureQuery.of("NoSuchProcedure");
         assertThrows(CayenneRuntimeException.class, () -> query.resolve(mapping));
     }
 
     @Test
-    public void capsStrategy() {
-        ProcedureQuery<DataRow> q1 = ProcedureQuery.query("SomeProcedure");
+    public void columnNameCaps() {
+        ProcedureQuery<DataRow> q1 = ProcedureQuery.of("SomeProcedure");
         assertSame(CapsStrategy.DEFAULT, q1.resolve(mapping).columnNameCaps());
-        q1.capsStrategy(CapsStrategy.UPPER);
+        q1.columnNameCaps(CapsStrategy.UPPER);
+        assertEquals(CapsStrategy.UPPER, q1.resolve(mapping).columnNameCaps());
+        q1.lowerColumnNames();
+        assertEquals(CapsStrategy.LOWER, q1.resolve(mapping).columnNameCaps());
+        q1.upperColumnNames();
         assertEquals(CapsStrategy.UPPER, q1.resolve(mapping).columnNameCaps());
     }
 
     @Test
     public void resultDescriptors() {
-        ProcedureQuery<DataRow> query = ProcedureQuery.query("SomeProcedure");
+        ProcedureQuery<DataRow> query = ProcedureQuery.of("SomeProcedure");
         assertTrue(query.resolve(mapping).resultDescriptors().isEmpty());
 
         ProcedureColumn[] descriptor = new ProcedureColumn[5];
@@ -114,7 +150,7 @@ public class ProcedureQueryTest {
 
     @Test
     public void params() {
-        ProcedureQuery<DataRow> query = ProcedureQuery.query("SomeProcedure").param("a", 1).param("b", null);
+        ProcedureQuery<DataRow> query = ProcedureQuery.of("SomeProcedure").param("a", 1).param("b", null);
         ResolvedProcedure resolved = query.resolve(mapping);
         assertEquals(2, resolved.params().size());
         assertEquals(1, resolved.params().get("a"));
@@ -123,7 +159,7 @@ public class ProcedureQueryTest {
 
     @Test
     public void cacheStrategyResetsGroup() {
-        ProcedureQuery<DataRow> query = ProcedureQuery.query("SomeProcedure").sharedCache("g1");
+        ProcedureQuery<DataRow> query = ProcedureQuery.of("SomeProcedure").sharedCache("g1");
         assertEquals(QueryCacheStrategy.SHARED_CACHE, query.resolve(mapping).cacheStrategy());
         assertEquals("g1", query.resolve(mapping).cacheGroup());
 
@@ -134,7 +170,7 @@ public class ProcedureQueryTest {
 
     @Test
     public void resolveReflectsLaterChanges() {
-        ProcedureQuery<DataRow> query = ProcedureQuery.query("SomeProcedure").localCache();
+        ProcedureQuery<DataRow> query = ProcedureQuery.of("SomeProcedure").localCache();
         String key1 = query.resolve(mapping).cacheKey(null);
         query.param("a", 1);
         String key2 = query.resolve(mapping).cacheKey(null);

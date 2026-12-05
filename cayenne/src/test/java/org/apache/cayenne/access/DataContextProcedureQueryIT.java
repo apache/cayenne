@@ -67,7 +67,7 @@ public class DataContextProcedureQueryIT  {
         // create an artist with painting in the database
         createArtist(1000.0);
 
-        ProcedureQuery q = ProcedureQuery.query(UPDATE_STORED_PROCEDURE);
+        ProcedureQuery q = ProcedureQuery.of(UPDATE_STORED_PROCEDURE);
         q.param("paintingPrice", 3000);
 
         // since stored procedure commits its stuff, we must use an explicit
@@ -104,7 +104,7 @@ public class DataContextProcedureQueryIT  {
         // create an artist with painting in the database
         createArtist(1000.0);
 
-        ProcedureQuery q = ProcedureQuery.query(UPDATE_STORED_PROCEDURE_NOPARAM);
+        ProcedureQuery q = ProcedureQuery.of(UPDATE_STORED_PROCEDURE_NOPARAM);
 
         // since stored procedure commits its stuff, we must use an explicit
         // non-committing transaction
@@ -140,7 +140,7 @@ public class DataContextProcedureQueryIT  {
         // create an artist with painting in the database
         createArtist(1000.0);
 
-        ProcedureQuery q = ProcedureQuery.query(SELECT_STORED_PROCEDURE);
+        ProcedureQuery q = ProcedureQuery.of(SELECT_STORED_PROCEDURE);
         q.param("aName", "An Artist");
         q.param("paintingPrice", 3000);
         List<?> artists = runProcedureSelect(q);
@@ -166,7 +166,7 @@ public class DataContextProcedureQueryIT  {
         // create an artist with painting in the database
         createArtist(1000.0);
 
-        ProcedureQuery q = ProcedureQuery.query(SELECT_STORED_PROCEDURE);
+        ProcedureQuery q = ProcedureQuery.of(SELECT_STORED_PROCEDURE);
         q.param("aName", "An Artist");
         q.param("paintingPrice", 3000);
 
@@ -193,7 +193,7 @@ public class DataContextProcedureQueryIT  {
         // create an artist with painting in the database
         createArtist(1000.0);
 
-        ProcedureQuery q = ProcedureQuery.query(SELECT_STORED_PROCEDURE);
+        ProcedureQuery q = ProcedureQuery.of(SELECT_STORED_PROCEDURE);
         q.param("aName", "An Artist");
         q.param("paintingPrice", 3000);
 
@@ -222,7 +222,7 @@ public class DataContextProcedureQueryIT  {
         createArtist(2000.0);
         createArtist(3000.0);
 
-        ProcedureQuery q = ProcedureQuery.query(SELECT_STORED_PROCEDURE);
+        ProcedureQuery q = ProcedureQuery.of(SELECT_STORED_PROCEDURE);
         q.param("aName", "An Artist");
         q.param("paintingPrice", 3000);
         q.limit(2);
@@ -242,7 +242,7 @@ public class DataContextProcedureQueryIT  {
         createArtist(2000.0);
         createArtist(3000.0);
 
-        ProcedureQuery q = ProcedureQuery.query(SELECT_STORED_PROCEDURE);
+        ProcedureQuery q = ProcedureQuery.of(SELECT_STORED_PROCEDURE);
         q.param("aName", "An Artist");
         q.param("paintingPrice", 3000);
         q.offset(2);
@@ -259,15 +259,15 @@ public class DataContextProcedureQueryIT  {
 
         // create an artist with painting in the database
         createArtist(1000.0);
-        ProcedureQuery q = ProcedureQuery.query(SELECT_STORED_PROCEDURE);
+        ProcedureQuery q = ProcedureQuery.of(SELECT_STORED_PROCEDURE);
 
-        q.capsStrategy(CapsStrategy.LOWER);
+        q.columnNameCaps(CapsStrategy.LOWER);
         q.param("aName", "An Artist");
         List<DataRow> artists = runProcedureSelect(q);
 
-        ProcedureQuery q1 = ProcedureQuery.query(SELECT_STORED_PROCEDURE);
+        ProcedureQuery q1 = ProcedureQuery.of(SELECT_STORED_PROCEDURE);
 
-        q1.capsStrategy(CapsStrategy.UPPER);
+        q1.columnNameCaps(CapsStrategy.UPPER);
         q1.param("aName", "An Artist");
         List<DataRow> artists1 = runProcedureSelect(q1);
 
@@ -285,7 +285,7 @@ public class DataContextProcedureQueryIT  {
             return;
         }
 
-        ProcedureQuery q = ProcedureQuery.query(OUT_STORED_PROCEDURE);
+        ProcedureQuery q = ProcedureQuery.of(OUT_STORED_PROCEDURE);
         q.param("in_param", 20);
 
         List<QueryResult> response = runProcedureGeneric(q);
@@ -316,7 +316,7 @@ public class DataContextProcedureQueryIT  {
         // create an artist with painting in the database
         createArtist(1101.01);
 
-        ProcedureQuery q = ProcedureQuery.query(SELECT_STORED_PROCEDURE, Artist.class);
+        ProcedureQuery q = ProcedureQuery.of(Artist.class, SELECT_STORED_PROCEDURE);
         q.param("aName", "An Artist");
 
         List<?> artists = runProcedureSelect(q);
@@ -342,7 +342,7 @@ public class DataContextProcedureQueryIT  {
         // create an artist with painting in the database
         createArtist(1000.0);
 
-        ProcedureQuery q = ProcedureQuery.query(SELECT_STORED_PROCEDURE);
+        ProcedureQuery q = ProcedureQuery.of(SELECT_STORED_PROCEDURE);
         q.fetchDataRows();
         q.param("aName", "An Artist");
         q.param("paintingPrice", 3000);

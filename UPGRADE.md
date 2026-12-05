@@ -93,9 +93,9 @@
    * `SQLTemplate` is removed in favor of `SQLQuery`, The explicit
      `SQLResult` mapping of `SQLTemplate.setResult(..)` has no replacement; use `#result` directives or
      `column(..)` / `columns(..)` instead. Column types of DataRows are declared with `#result` directives only.
-     `SQLQuery` getters (`getSql()`, `getParams()`, `getCacheStrategy()`, etc.) are removed: the query is write-only, and its settings are read from the `ResolvedSQL` it resolves to. The `SQLQuery`
-     and `ProcedureQuery` constructors are no longer public; use the static factory methods (`SQLQuery.of(..)`,
-     `ProcedureQuery.query(..)`, `ProcedureQuery.entityQuery(..)`).
+     `SQLQuery` getters (`getSql()`, `getParams()`, `getCacheStrategy()`, etc.) are removed: the query is
+     write-only, and its settings are read from the `ResolvedSQL` it resolves to. The `SQLQuery` and `ProcedureQuery`
+     constructors are no longer public; use the static factory methods (`SQLQuery.of(..)`, `ProcedureQuery.of(..)`).
      `SQLTemplateDescriptor` is renamed
      `NamedSQLQuery` (the `sqlQuery` XML element is unchanged) and builds `SQLQuery`.
    * The setter-style `ProcedureQuery` is removed, and `ProcedureCall` takes over the name `ProcedureQuery`, keeping

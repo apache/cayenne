@@ -304,8 +304,8 @@ public class MappedQuery<T> implements Query<T> {
 
         String resultEntityName = namedQuery.resultEntity();
         ProcedureQuery<?> query = resultEntityName != null
-                ? ProcedureQuery.entityQuery(procedureName, resultEntityName)
-                : ProcedureQuery.query(procedureName);
+                ? ProcedureQuery.of(procedureName).entityName(resultEntityName)
+                : ProcedureQuery.of(procedureName);
 
         // without a result entity the rows are DataRows regardless of the flag
         if (namedQuery.fetchingDataRows() && resultEntityName != null) {
@@ -324,7 +324,7 @@ public class MappedQuery<T> implements Query<T> {
                 .pageSize(pageSize(namedQuery))
                 .statementFetchSize(statementFetchSize(namedQuery))
                 .cacheStrategy(cacheStrategy(namedQuery), namedQuery.cacheGroup())
-                .capsStrategy(namedQuery.columnNameCaps());
+                .columnNameCaps(namedQuery.columnNameCaps());
     }
 
     private int pageSize(CompiledQuery namedQuery) {

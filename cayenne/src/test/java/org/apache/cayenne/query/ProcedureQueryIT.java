@@ -61,7 +61,7 @@ public class ProcedureQueryIT {
         // create an artist with painting in the database
         createArtist(1000.0);
 
-        runProcedureQuery(ProcedureQuery.query(UPDATE_STORED_PROCEDURE).param("paintingPrice", 3000));
+        runProcedureQuery(ProcedureQuery.of(UPDATE_STORED_PROCEDURE).param("paintingPrice", 3000));
 
         // check that price have doubled
         List<Artist> artists = ObjectSelect.query(Artist.class).prefetch(Artist.PAINTINGS.disjoint()).select(env.context());
@@ -81,7 +81,7 @@ public class ProcedureQueryIT {
         // create an artist with painting in the database
         createArtist(1000.0);
 
-        runProcedureQuery(ProcedureQuery.query(UPDATE_STORED_PROCEDURE_NOPARAM));
+        runProcedureQuery(ProcedureQuery.of(UPDATE_STORED_PROCEDURE_NOPARAM));
 
         // check that price have doubled
         List<Artist> artists = ObjectSelect.query(Artist.class).prefetch(Artist.PAINTINGS.disjoint()).select(env.context());
@@ -102,7 +102,7 @@ public class ProcedureQueryIT {
         createArtist(1000.0);
 
         List<?> artists = runProcedureSelect(
-                ProcedureQuery.query(SELECT_STORED_PROCEDURE)
+                ProcedureQuery.of(SELECT_STORED_PROCEDURE)
                 .param("aName", "An Artist")
                 .param("paintingPrice", 3000)
         );
@@ -131,7 +131,7 @@ public class ProcedureQueryIT {
         createArtist(3000.0);
 
         List<?> artists = runProcedureSelect(
-                ProcedureQuery.query(SELECT_STORED_PROCEDURE)
+                ProcedureQuery.of(SELECT_STORED_PROCEDURE)
                 .param("aName", "An Artist")
                 .param("paintingPrice", 3000)
                 .limit(2)
@@ -152,7 +152,7 @@ public class ProcedureQueryIT {
         createArtist(3000.0);
 
         List<?> artists = runProcedureSelect(
-                ProcedureQuery.query(SELECT_STORED_PROCEDURE)
+                ProcedureQuery.of(SELECT_STORED_PROCEDURE)
                 .param("aName", "An Artist")
                 .param("paintingPrice", 3000)
                 .offset(2)
@@ -171,14 +171,14 @@ public class ProcedureQueryIT {
         createArtist(1000.0);
 
         List<DataRow> artists = runProcedureSelect(
-                ProcedureQuery.query(SELECT_STORED_PROCEDURE)
+                ProcedureQuery.of(SELECT_STORED_PROCEDURE)
                 .param("aName", "An Artist")
-                .capsStrategy(CapsStrategy.LOWER)
+                .columnNameCaps(CapsStrategy.LOWER)
         );
 
-        List<DataRow> artists1 = runProcedureSelect(ProcedureQuery.query(SELECT_STORED_PROCEDURE)
+        List<DataRow> artists1 = runProcedureSelect(ProcedureQuery.of(SELECT_STORED_PROCEDURE)
                 .param("aName", "An Artist")
-                .capsStrategy(CapsStrategy.UPPER)
+                .columnNameCaps(CapsStrategy.UPPER)
         );
 
         assertTrue(artists.get(0).containsKey("date_of_birth"));
@@ -196,7 +196,7 @@ public class ProcedureQueryIT {
         }
 
         List<QueryResult> result = runProcedureQuery(
-                ProcedureQuery.query(OUT_STORED_PROCEDURE)
+                ProcedureQuery.of(OUT_STORED_PROCEDURE)
                 .param("in_param", 20)
         );
 
@@ -219,7 +219,7 @@ public class ProcedureQueryIT {
         // iterating over "execute(..)" with no intermediate variable only compiles if "query(String)" is not a raw type
         int outParams = runProcedure(() -> {
             int count = 0;
-            for (QueryResult item : ProcedureQuery.query(OUT_STORED_PROCEDURE)
+            for (QueryResult item : ProcedureQuery.of(OUT_STORED_PROCEDURE)
                     .param("in_param", 20)
                     .execute(env.context())) {
                 if (item instanceof OutParametersResult out) {
@@ -246,7 +246,7 @@ public class ProcedureQueryIT {
         // create an artist with painting in the database
         createArtist(1101.01);
 
-        List<Artist> artists = runProcedureSelect(ProcedureQuery.query(SELECT_STORED_PROCEDURE, Artist.class)
+        List<Artist> artists = runProcedureSelect(ProcedureQuery.of(Artist.class, SELECT_STORED_PROCEDURE)
                 .param("aName", "An Artist")
         );
 
@@ -279,7 +279,7 @@ public class ProcedureQueryIT {
         columns[1] = new ProcedureColumn("ARTIST_NAME", "ARTIST_NAME", Types.CHAR, TypesMapping.getJavaBySqlType(Types.CHAR));
         columns[2] = new ProcedureColumn("DATE_OF_BIRTH", "DATE_OF_BIRTH", Types.DATE, TypesMapping.getJavaBySqlType(Types.DATE));
 
-        List<?> rows = runProcedureSelect(ProcedureQuery.query(SELECT_STORED_PROCEDURE)
+        List<?> rows = runProcedureSelect(ProcedureQuery.of(SELECT_STORED_PROCEDURE)
                 .param("aName", "An Artist")
                 .param("paintingPrice", 3000)
                 .resultDescriptor(columns)

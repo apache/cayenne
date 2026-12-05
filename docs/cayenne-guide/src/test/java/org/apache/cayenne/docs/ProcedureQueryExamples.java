@@ -37,7 +37,7 @@ public class ProcedureQueryExamples {
 
     public void select() {
         // tag::select[]
-        List<Artist> result = ProcedureQuery.query("my_procedure", Artist.class)
+        List<Artist> result = ProcedureQuery.of(Artist.class, "my_procedure")
                 .param("p1", "abc")
                 .param("p2", 3000)
                 .select(context);
@@ -48,7 +48,7 @@ public class ProcedureQueryExamples {
         // tag::execute[]
         // here we do not bother with root class.
         // Procedure name gives us needed routing information
-        List<QueryResult> result = ProcedureQuery.query("my_procedure")
+        List<QueryResult> result = ProcedureQuery.of("my_procedure")
                 .param("p1", "abc")
                 .param("p2", 3000)
                 .execute(context);
@@ -57,7 +57,7 @@ public class ProcedureQueryExamples {
 
     public void outParameters() {
         // tag::outParameters[]
-        for (QueryResult item : ProcedureQuery.query("my_procedure").execute(context)) {
+        for (QueryResult item : ProcedureQuery.of("my_procedure").execute(context)) {
             switch (item) {
                 case SelectResult<?> select -> process(select.objects());
                 case UpdateResult update -> process(update.counts());

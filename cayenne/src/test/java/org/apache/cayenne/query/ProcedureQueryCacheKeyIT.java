@@ -44,7 +44,7 @@ public class ProcedureQueryCacheKeyIT {
 
         CompiledMapping mapping = env.mapping();
 
-        ProcedureQuery<Artist> query = ProcedureQuery.query("cayenne_tst_select_proc", Artist.class);
+        ProcedureQuery<Artist> query = ProcedureQuery.of(Artist.class, "cayenne_tst_select_proc");
 
         ResolvedProcedure md1 = query.resolve(mapping);
         assertEquals(QueryCacheStrategy.NO_CACHE, md1.cacheStrategy());
@@ -60,7 +60,7 @@ public class ProcedureQueryCacheKeyIT {
 
         CompiledMapping mapping = env.mapping();
 
-        ProcedureQuery<Artist> query = ProcedureQuery.query("cayenne_tst_select_proc", Artist.class).cacheStrategy(QueryCacheStrategy.LOCAL_CACHE);
+        ProcedureQuery<Artist> query = ProcedureQuery.of(Artist.class, "cayenne_tst_select_proc").cacheStrategy(QueryCacheStrategy.LOCAL_CACHE);
 
         ResolvedProcedure md1 = query.resolve(mapping);
         assertEquals(QueryCacheStrategy.LOCAL_CACHE, md1.cacheStrategy());
@@ -72,7 +72,7 @@ public class ProcedureQueryCacheKeyIT {
 
         CompiledMapping mapping = env.mapping();
 
-        ProcedureQuery<Artist> query = ProcedureQuery.query("cayenne_tst_select_proc", Artist.class).cacheStrategy(QueryCacheStrategy.SHARED_CACHE);
+        ProcedureQuery<Artist> query = ProcedureQuery.of(Artist.class, "cayenne_tst_select_proc").cacheStrategy(QueryCacheStrategy.SHARED_CACHE);
 
         ResolvedProcedure md1 = query.resolve(mapping);
         assertEquals(QueryCacheStrategy.SHARED_CACHE, md1.cacheStrategy());
@@ -84,7 +84,7 @@ public class ProcedureQueryCacheKeyIT {
 
         CompiledMapping mapping = env.mapping();
 
-        ProcedureQuery<Artist> query = ProcedureQuery.query("cayenne_tst_select_proc", Artist.class).cacheStrategy(QueryCacheStrategy.SHARED_CACHE);
+        ProcedureQuery<Artist> query = ProcedureQuery.of(Artist.class, "cayenne_tst_select_proc").cacheStrategy(QueryCacheStrategy.SHARED_CACHE);
 
         ResolvedProcedure md1 = query.resolve(mapping);
         assertEquals(QueryCacheStrategy.SHARED_CACHE, md1.cacheStrategy());
@@ -95,10 +95,10 @@ public class ProcedureQueryCacheKeyIT {
     public void cacheFetchOffsetAndLimit() {
         CompiledMapping mapping = env.mapping();
         
-        ProcedureQuery<Artist> q1 = ProcedureQuery.query("cayenne_tst_select_proc", Artist.class).cacheStrategy(QueryCacheStrategy.SHARED_CACHE);
+        ProcedureQuery<Artist> q1 = ProcedureQuery.of(Artist.class, "cayenne_tst_select_proc").cacheStrategy(QueryCacheStrategy.SHARED_CACHE);
         q1.offset(5).limit(3);
         
-        ProcedureQuery<Artist> q2 = ProcedureQuery.query("cayenne_tst_select_proc", Artist.class).cacheStrategy(QueryCacheStrategy.SHARED_CACHE);
+        ProcedureQuery<Artist> q2 = ProcedureQuery.of(Artist.class, "cayenne_tst_select_proc").cacheStrategy(QueryCacheStrategy.SHARED_CACHE);
         q2.offset(5).limit(3);
         
         assertEquals(cacheKey(q1.resolve(mapping)), cacheKey(q2.resolve(mapping)));
@@ -111,7 +111,7 @@ public class ProcedureQueryCacheKeyIT {
     }
 
     private static String cacheKey(String name, Object value) {
-        return cacheKey(ProcedureQuery.query("cayenne_tst_select_proc", Artist.class)
+        return cacheKey(ProcedureQuery.of(Artist.class, "cayenne_tst_select_proc")
                 .localCache()
                 .param(name, value)
                 .resolve(env.mapping()));

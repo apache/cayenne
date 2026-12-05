@@ -51,32 +51,20 @@ public class ProcedureQuery<T> implements Query<T> {
     /**
      * Creates a query calling the named stored procedure. Any result sets it produces are returned as DataRows. This
      * is the form to use for procedures that update rather than select, when the shape of the result does not matter.
+     * The result can be switched to objects of a named entity with {@link #entityName(String)}.
      */
-    public static ProcedureQuery<DataRow> query(String procedure) {
-        ProcedureQuery<DataRow> query = new ProcedureQuery<>(procedure);
-        query.fetchingDataRows = true;
-        return query;
+    public static ProcedureQuery<DataRow> of(String procedure) {
+        return new ProcedureQuery<>(procedure);
     }
 
     /**
      * Creates a query calling the named stored procedure and fetching the result sets as objects of the given
-     * persistent type.
+     * persistent type. The type stays the entity of the query when the result is switched to DataRows.
      */
-    public static <T> ProcedureQuery<T> query(String procedure, Class<T> resultClass) {
+    public static <T extends Persistent> ProcedureQuery<T> of(Class<T> type, String procedure) {
         ProcedureQuery<T> query = new ProcedureQuery<>(procedure);
-        query.resultClass = resultClass;
-        return query;
-    }
-
-    /**
-     * Creates a query calling the named stored procedure and fetching the result sets as objects of the named
-     * ObjEntity. This is the form used for queries mapped in a DataMap, where the entity is known by name.
-     *
-     * @since 6.0
-     */
-    public static ProcedureQuery<Persistent> entityQuery(String procedure, String resultEntityName) {
-        ProcedureQuery<Persistent> query = new ProcedureQuery<>(procedure);
-        query.resultEntityName = resultEntityName;
+        query.resultClass = type;
+        query.fetchingDataRows = false;
         return query;
     }
 
@@ -90,14 +78,17 @@ public class ProcedureQuery<T> implements Query<T> {
     private int pageSize = ResolvedQuery.PAGE_SIZE_DEFAULT;
     private int statementFetchSize = ResolvedQuery.STATEMENT_FETCH_SIZE_DEFAULT;
     private int queryTimeout = ResolvedQuery.QUERY_TIMEOUT_DEFAULT;
-    private CapsStrategy capsStrategy;
-    private boolean fetchingDataRows;
+    private CapsStrategy columnNameCaps;
+    boolean fetchingDataRows;
     private List<ProcedureColumn[]> resultDescriptors;
     private QueryCacheStrategy cacheStrategy = QueryCacheStrategy.getDefaultStrategy();
     private String cacheGroup;
 
     protected ProcedureQuery(String procedureName) {
         this.procedureName = procedureName;
+
+        // a query starts with DataRows, and switches to objects when given an entity
+        this.fetchingDataRows = true;
     }
 
     public ProcedureQuery<T> params(Map<String, ?> parameters) {
@@ -151,13 +142,40 @@ public class ProcedureQuery<T> implements Query<T> {
         return this;
     }
 
-    public ProcedureQuery<T> capsStrategy(CapsStrategy capsStrategy) {
-        this.capsStrategy = capsStrategy;
+    /**
+     * Sets a column name capitalization policy applied to the result sets of the procedure. This is used to simplify
+     * mapping of the result columns, ensuring that a chosen Cayenne column mapping strategy (e.g. all column names in
+     * uppercase) is portable across database engines that can have varying default capitalization. Default (null)
+     * value indicates that column names provided in result set are used unchanged.
+     *
+     * @since 6.0
+     */
+    public ProcedureQuery<T> columnNameCaps(CapsStrategy columnNameCaps) {
+        this.columnNameCaps = columnNameCaps;
         return this;
     }
 
     /**
-     * Makes the query return its rows as DataRows instead of objects.
+     * Equivalent of setting {@link CapsStrategy#UPPER}
+     *
+     * @since 6.0
+     */
+    public ProcedureQuery<T> upperColumnNames() {
+        return columnNameCaps(CapsStrategy.UPPER);
+    }
+
+    /**
+     * Equivalent of setting {@link CapsStrategy#LOWER}
+     *
+     * @since 6.0
+     */
+    public ProcedureQuery<T> lowerColumnNames() {
+        return columnNameCaps(CapsStrategy.LOWER);
+    }
+
+    /**
+     * Makes the query return its rows as DataRows instead of objects. The entity of the query, if any, is preserved,
+     * and still routes the query.
      *
      * @since 6.0
      */
@@ -165,6 +183,20 @@ public class ProcedureQuery<T> implements Query<T> {
     public ProcedureQuery<DataRow> fetchDataRows() {
         this.fetchingDataRows = true;
         return (ProcedureQuery<DataRow>) this;
+    }
+
+    /**
+     * Makes the query return its rows as objects of the named entity, replacing the entity set before. This is the
+     * form used when the entity is known by name, e.g. for generic entities that don't map to a distinct class.
+     *
+     * @since 6.0
+     */
+    @SuppressWarnings("unchecked")
+    public ProcedureQuery<Persistent> entityName(String entityName) {
+        this.resultClass = null;
+        this.resultEntityName = entityName;
+        this.fetchingDataRows = false;
+        return (ProcedureQuery<Persistent>) this;
     }
 
     /**
@@ -262,11 +294,11 @@ public class ProcedureQuery<T> implements Query<T> {
         List<ProcedureColumn[]> resultDescriptors = this.resultDescriptors != null
                 ? this.resultDescriptors
                 : Collections.emptyList();
-        CapsStrategy capsStrategy = this.capsStrategy != null ? this.capsStrategy : CapsStrategy.DEFAULT;
+        CapsStrategy columnNameCaps = this.columnNameCaps != null ? this.columnNameCaps : CapsStrategy.DEFAULT;
         String cacheKey = cacheStrategy != QueryCacheStrategy.NO_CACHE ? cacheKey(procedure, params) : null;
 
         return new ResolvedProcedure(this, procedure, entity, table, dataMap, params,
-                resultDescriptors, capsStrategy, fetchingDataRows, fetchLimit, fetchOffset, pageSize,
+                resultDescriptors, columnNameCaps, fetchingDataRows, fetchLimit, fetchOffset, pageSize,
                 statementFetchSize, queryTimeout, cacheStrategy, cacheKey, cacheGroup);
     }
 
