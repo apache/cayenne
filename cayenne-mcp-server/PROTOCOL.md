@@ -226,3 +226,38 @@ Required.
 - `error` — the project was not upgraded; `changes` is empty. `intermediate_upgrade_needed` means the project is too old to upgrade directly, and the message names the older Cayenne release whose Modeler must upgrade it first. `downgrade_needed` means the project was saved by a newer Cayenne
 
 A change with `affectsRuntime: true` removed or altered a part of the project that has no automatic replacement (e.g. a DataNode, now configured in code), so the application code must change to keep working. Its `details` hold the information needed for that, e.g. the connection settings of a removed DataNode (never the password), the text of a removed query, or the removed callback methods.
+
+## `create_project`
+
+Creates a new empty project with a single empty DataMap, saved in the current project format, the same way CayenneModeler saves a new project. Never overwrites existing files. Like `upgrade_project`, the result has no `validation` block: every failure is reported as `status: "error"` with an error code.
+
+### Input
+
+```json
+{
+  "projectPath": "string (absolute path of the cayenne-<project name>.xml to create)",
+  "dataMap":     "string (name of the DataMap to create)",
+  "defaultPackage": "string (Java package of the classes generated for the DataMap entities; optional, nullable)"
+}
+```
+
+`projectPath` and `dataMap` are required. The DataMap is saved as `<dataMap>.map.xml` next to the project descriptor. Missing parent directories are created.
+
+### Output
+
+```json
+{
+  "status": "created | error",
+  "version": "string (project version of the created files)",
+  "projectPath": "string (absolute path of the created project descriptor; null on error)",
+  "dataMapPath": "string (absolute path of the created DataMap file; null on error)",
+  "error": {
+    "code":    "invalid_project_path | invalid_data_map_name | invalid_default_package | project_exists | create_failed",
+    "message": "string"
+  }
+}
+```
+
+`status` semantics:
+- `created` — both files were written
+- `error` — nothing was written. `invalid_project_path` means the path is not absolute or the file name is not `cayenne-<project name>.xml`. `project_exists` means the project descriptor or the DataMap file is already there

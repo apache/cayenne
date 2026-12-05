@@ -29,7 +29,7 @@ Import a database schema into a Cayenne DataMap using the `dbimport_run` MCP too
 
 - `${CLAUDE_PLUGIN_ROOT}/references/project-layout.md` — locate or create the project descriptor.
 - `${CLAUDE_PLUGIN_ROOT}/references/dbimport-config.md` — field semantics for every dialog screen, so you can explain options in user terms.
-- `${CLAUDE_PLUGIN_ROOT}/references/mcp-tools.md` — `dbimport_run` and `open_project` tool references and failure modes.
+- `${CLAUDE_PLUGIN_ROOT}/references/mcp-tools.md` — `dbimport_run`, `open_project` and `create_project` tool references and failure modes.
 
 ## Ownership
 
@@ -56,8 +56,8 @@ Ask the user (one question, only if not obvious from the request):
 
 Follow `project-layout.md` to find the existing `cayenne-*.xml`. If none exists, the user is starting from scratch:
 
-- Either generate a minimal descriptor first (use `cayenne-modeling`'s patterns — namespace `http://cayenne.apache.org/schema/12/domain`, `project-version="12"`, one empty `<map name="..."/>` plus a sibling empty `*.map.xml`), or
-- Tell the user to use **File → New Project** inside the Modeler once it's open.
+- Create it with the `create_project` MCP tool (see `mcp-tools.md`): a project descriptor and one empty DataMap, in the current format. Don't write the XML by hand.
+- Ask for the project and DataMap names if they aren't obvious; place the files per `project-layout.md`.
 
 The descriptor path needs to be **absolute** when passed to the MCP tools.
 

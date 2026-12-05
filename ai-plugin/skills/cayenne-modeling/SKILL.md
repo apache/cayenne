@@ -79,6 +79,8 @@ Read these before making any edit — they describe the XML formats this skill o
 
 Follow `project-layout.md`. If the user has multiple Cayenne projects and the request is ambiguous, ask which one. Cache the answer for the rest of the session.
 
+If there is no project yet, create it with the `create_project` MCP tool (see `mcp-tools.md`) and then edit the created DataMap.
+
 Check the `project-version` attribute in the descriptor before editing. If it is lower than the version in `project-descriptor-schema.md`, the project was saved by an older Cayenne version: stop and hand off to the `cayenne-upgrade` skill to upgrade it. Don't edit an old-format file and don't migrate the format by hand — the references here describe the current format only.
 
 Decide whether the change belongs in a DataMap or the project descriptor (table at the end of `project-layout.md`):
@@ -139,6 +141,7 @@ CayenneModeler **watches the project XML files** and automatically detects on-di
 
 ## Anti-patterns
 
+- **Don't create a new project by hand** — no hand-written `cayenne-*.xml` / `*.map.xml` for a project that doesn't exist yet. Use the `create_project` MCP tool (see `mcp-tools.md`), then edit the created DataMap.
 - **Don't upgrade an older project by hand** — no bumping `project-version` or rewriting namespaces and elements yourself. The `upgrade_project` MCP tool runs the real upgrade handlers; use `cayenne-upgrade`.
 - **Don't hand-edit the DB layer unless the user explicitly said they don't use DB import.** No `<dbEntity>`, `<dbAttribute>` or `<dbRelationship>` additions, removals or attribute changes — not even "just one column". The single carve-out is `<dbRelationship>` when `<skipRelationshipsLoading>` is `true`.
 - **Don't flip `<skipRelationshipsLoading>` to `true` on your own** to make room for a hand-written relationship. It turns off relationship import for the whole DataMap — the user decides. Don't guess the opt-out from the state of the project — when there is no `<dbImport>` block and no earlier answer, ask once and save the answer. See "Who owns what".

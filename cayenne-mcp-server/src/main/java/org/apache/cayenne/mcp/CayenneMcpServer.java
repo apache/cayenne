@@ -26,6 +26,7 @@ import io.modelcontextprotocol.server.transport.StdioServerTransportProvider;
 import io.modelcontextprotocol.spec.McpSchema;
 import org.apache.cayenne.modeler.pref.PrefsLocator;
 import org.apache.cayenne.mcp.tools.cgen.CgenRunTool;
+import org.apache.cayenne.mcp.tools.createproject.CreateProjectTool;
 import org.apache.cayenne.mcp.tools.dbimport.DbImportRunTool;
 import org.apache.cayenne.mcp.tools.openproject.OpenProjectTool;
 import org.apache.cayenne.mcp.tools.upgrade.UpgradeProjectTool;
@@ -65,6 +66,7 @@ public class CayenneMcpServer {
                 .tools(DbImportRunTool.spec(jsonMapper, prefsLocator))
                 .tools(OpenProjectTool.spec(jsonMapper, prefsLocator, version, cacheDir))
                 .tools(UpgradeProjectTool.spec(jsonMapper))
+                .tools(CreateProjectTool.spec(jsonMapper))
                 .build();
 
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {

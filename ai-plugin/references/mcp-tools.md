@@ -20,7 +20,7 @@
 
 The Cayenne MCP server (`cayenne-mcp-server` module) exposes Cayenne operations to AI agents over stdio.
 
-**Availability: Cayenne 5.0+ only.** The MCP server first shipped with Cayenne 5.0. There is no MCP server for Cayenne 4.x or earlier — skills that depend on these tools (`cayenne-cgen`, `cayenne-modeler`, `cayenne-db-import`, `cayenne-upgrade`) cannot be used against pre-5.0 projects. The `upgrade_project` tool is available starting with the 6.0 MCP server.
+**Availability: Cayenne 5.0+ only.** The MCP server first shipped with Cayenne 5.0. There is no MCP server for Cayenne 4.x or earlier — skills that depend on these tools (`cayenne-cgen`, `cayenne-modeler`, `cayenne-db-import`, `cayenne-upgrade`) cannot be used against pre-5.0 projects. The `upgrade_project` and `create_project` tools are available starting with the 6.0 MCP server.
 
 **Setup: none.** This plugin comes with the server. It declares an MCP server named `cayenne`, started by `mcp/CayenneMcpLauncher.java` in the plugin. On the first start, the launcher takes the `org.apache.cayenne:cayenne-mcp-server` jar of the plugin's Cayenne version from the local Maven repository, or else downloads it from Maven Central (or the Apache snapshots repository) and caches it in the plugin's data directory, where the server also caches the CayenneModeler jar it downloads for `open_project`. The only requirement is Java 21 or newer on the `PATH`. CayenneModeler is only needed for `open_project`.
 
@@ -196,11 +196,57 @@ Upgrades a project saved by an older Cayenne version to the current format: rewr
 
 **Source:** `cayenne-mcp-server/src/main/java/org/apache/cayenne/mcp/tools/upgrade/UpgradeProjectTool.java`.
 
+## Tool: `create_project`
+
+Creates a new empty project: a project descriptor with a single empty DataMap, saved in the current project format, the
+same way CayenneModeler saves a new project. Use it whenever the user has no Cayenne project yet — never write a new
+`cayenne-*.xml` or `*.map.xml` by hand; hand-written files often get the format version wrong. Never overwrites
+existing files.
+
+**Arguments:**
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `projectPath` | string | yes | Absolute path of the project descriptor to create. The file name must be `cayenne-<project name>.xml`. Missing parent directories are created. |
+| `dataMap` | string | yes | Name of the DataMap to create. Saved as `<name>.map.xml` next to the descriptor. |
+| `defaultPackage` | string | no | Java package of the classes generated for the DataMap entities, e.g. `com.example.model`. Pass it when the user's code base makes the package obvious (or ask); omit or `null` for none. |
+
+Pick the location per `project-layout.md` — usually `src/main/resources/` of the module that bootstraps `CayenneRuntime`.
+Ask the user for the project and DataMap names if the request doesn't make them obvious.
+
+**Returns:** JSON object with fields:
+
+```json
+{
+  "status": "created | error",
+  "version": "15",
+  "projectPath": "/abs/path/src/main/resources/cayenne-myproject.xml",
+  "dataMapPath": "/abs/path/src/main/resources/mymap.map.xml",
+  "error": null
+}
+```
+
+After it's created, fill the DataMap via `dbimport_run` (DB layer from an existing database) or direct XML edits
+(`cayenne-modeling`). The application loads the project with
+`CayenneRuntime.of().addConfig("cayenne-<project name>.xml")`.
+
+**Failure modes** (`status: "error"`, nothing written):
+
+| Error code | Meaning | Remediation |
+|---|---|---|
+| `invalid_project_path` | The path is not absolute, or the file name is not `cayenne-<project name>.xml` | Fix the path. |
+| `invalid_data_map_name` | The DataMap name is empty or contains a path separator | Fix the name. |
+| `invalid_default_package` | `defaultPackage` is not a valid Java package name | Fix the package. |
+| `project_exists` | The descriptor or the DataMap file already exists | Use the existing project, or ask the user for another name or location. |
+| `create_failed` | Saving threw (e.g. no write access) | Relay the message. |
+
+**Source:** `cayenne-mcp-server/src/main/java/org/apache/cayenne/mcp/tools/createproject/CreateProjectTool.java`.
+
 ## Detecting whether the server is connected
 
 The tools come from this plugin's `cayenne` server. Claude Code prefixes their names with the server and the plugin
 name, e.g. `mcp__plugin_apache-cayenne-6_cayenne__cgen_run`. The prefix depends on the name the plugin was installed
-under, so look the tools up by the tool name (`cgen_run`, `dbimport_run`, `open_project`, `upgrade_project`).
+under, so look the tools up by the tool name (`cgen_run`, `dbimport_run`, `open_project`, `upgrade_project`, `create_project`).
 
 A Cayenne MCP server registered by hand (`claude mcp add cayenne ...`, tools named like `mcp__cayenne__cgen_run`) is a
 different server, often of another Cayenne version (e.g. the 5.0 one, used by the `apache-cayenne-5` plugin). Don't

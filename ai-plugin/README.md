@@ -95,6 +95,7 @@ ORM workflows go through:
 2. MCP `dbimport_run` — the DB layer of the model, of any size, imported from the database.
 3. MCP `cgen_run` — class generation.
 4. MCP `upgrade_project` — upgrading projects saved by an older Cayenne version.
-5. MCP `open_project` → CayenneModeler GUI — first-time DB connection setup, and visual editing.
+5. MCP `create_project` — creating a new empty project.
+6. MCP `open_project` → CayenneModeler GUI — first-time DB connection setup, and visual editing.
 
 and will NOT use Maven or Gradle plugins

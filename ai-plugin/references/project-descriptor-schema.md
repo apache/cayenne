@@ -39,6 +39,9 @@ Reference for editing the top-level Cayenne project descriptor.
 
 This references a sibling `mydb.map.xml`.
 
+This shows the shape only. To create a new project, use the `create_project` MCP tool (see `mcp-tools.md`) instead of
+writing the descriptor and the DataMap by hand.
+
 ## Contents
 
 The descriptor is a list of DataMaps, two project-wide switches and the validation inspections disabled in

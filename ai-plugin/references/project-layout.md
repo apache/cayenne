@@ -46,6 +46,9 @@ find . -name "*.map.xml" -not -path "*/target/*" -not -path "*/build/*"
 
 Filter out `target/`, `build/`, and any test-resource paths unless the user is explicitly editing test fixtures.
 
+If there is no project yet, create it with the `create_project` MCP tool (see `mcp-tools.md`), usually in
+`src/main/resources/`. Don't write a new descriptor or DataMap by hand.
+
 ## Identifying the active project
 
 If multiple `cayenne-*.xml` files exist, identify the one the application actually uses:
