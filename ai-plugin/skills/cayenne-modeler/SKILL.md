@@ -63,7 +63,7 @@ The tool spawns the Modeler asynchronously, then waits up to ~15 seconds for a s
 
 Once `open_project` returns `ok`, the user is in the GUI. From here, depending on intent:
 
-- **Upgrading an older project**: when the descriptor's `project-version` is lower than the current one, the Modeler offers to upgrade the project as it opens. Tell the user to accept the upgrade and save (File → Save), which rewrites `cayenne-*.xml` and every `*.map.xml` in the current format. Do not migrate the XML by hand, and hold any other model edits until the upgrade is saved.
+- **Upgrading an older project**: when the descriptor was saved by an older Cayenne version (a lower schema version in its namespace, or a `<domain>` root with a `project-version` attribute), the Modeler offers to upgrade the project as it opens. Tell the user to accept the upgrade and save (File → Save), which rewrites `cayenne-*.xml` and every `*.map.xml` in the current format. Do not migrate the XML by hand, and hold any other model edits until the upgrade is saved.
 - **Reverse engineering**: that's the `cayenne-db-import` skill's job to walk them through. Do not duplicate that workflow here — just open and step out.
 - **Visual layout / bulk editing**: tell the user what tab to navigate to (e.g., DataMap → ObjEntity for entity-level edits, DataMap → Class Generation for cgen config) and let them work. Don't try to script GUI actions.
 - **Just wanted to see the project**: nothing more to do.

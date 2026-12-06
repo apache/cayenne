@@ -56,7 +56,7 @@ Ask the user (one question, only if not obvious from the request):
 
 Follow `project-layout.md` to find the existing `cayenne-*.xml`. If none exists, the user is starting from scratch:
 
-- Either generate a minimal descriptor first (use `cayenne-modeling`'s patterns — namespace `http://cayenne.apache.org/schema/12/domain`, `project-version="12"`, one empty `<map name="..."/>` plus a sibling empty `*.map.xml`), or
+- Either generate a minimal descriptor first (use `cayenne-modeling`'s patterns — root `<project>` in namespace `http://cayenne.apache.org/schema/14/project`, one empty `<map name="..."/>` plus a sibling empty `*.map.xml`), or
 - Tell the user to use **File → New Project** inside the Modeler once it's open.
 
 The descriptor path needs to be **absolute** when passed to the MCP tools.
