@@ -20,6 +20,7 @@
 package org.apache.cayenne.access;
 
 import org.apache.cayenne.CayenneRuntime;
+import org.apache.cayenne.RuntimeProperties;
 import org.apache.cayenne.di.Injector;
 
 /**
@@ -37,5 +38,16 @@ public class DataDomain extends CayenneRuntime {
      */
     public DataDomain(Injector injector, boolean sharedCacheEnabled, boolean validatingObjectsOnCommit) {
         super(injector, sharedCacheEnabled, validatingObjectsOnCommit);
+    }
+
+    /**
+     * @since 3.1
+     * @deprecated the value is a setting of each DataContext, configured via the
+     * {@link RuntimeProperties#MAX_ID_QUALIFIER_SIZE_PROPERTY} property
+     */
+    @Deprecated(since = "6.0", forRemoval = true)
+    public int getMaxIdQualifierSize() {
+        return getInjector().getInstance(RuntimeProperties.class)
+                .getInt(RuntimeProperties.MAX_ID_QUALIFIER_SIZE_PROPERTY, -1);
     }
 }

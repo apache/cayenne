@@ -230,7 +230,7 @@ public class CayenneTestsEnv implements BeforeEachCallback, AfterEachCallback {
      * Returns the value object types of the test runtime, needed to compute the cache key of a resolved query.
      */
     public ValueObjectTypeRegistry valueObjectTypes() {
-        return scope.runtime().getValueObjectTypeRegistry();
+        return scope.runtime().getInjector().getInstance(ValueObjectTypeRegistry.class);
     }
 
     public DataNode dataNode() {

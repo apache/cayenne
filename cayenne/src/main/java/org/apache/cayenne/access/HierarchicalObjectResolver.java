@@ -162,7 +162,7 @@ class HierarchicalObjectResolver {
                 return true;
             }
 
-            int maxIdQualifierSize = context.getChannel().getRuntime().getMaxIdQualifierSize();
+            int maxIdQualifierSize = context.getMaxIdQualifierSize();
             CompiledJoin fkJoin = getFkRelationship(relationship);
             List<CompiledColumnPair> joins = fkJoin.columnPairs();
             DataRowLayout.Reader keyReader = DataRowLayout

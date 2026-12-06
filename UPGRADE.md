@@ -1013,11 +1013,13 @@ application can skip it.
 
 *  A custom `ObjectContext` is installed via the `ObjectContextFactory` binding, as before, but `DataContext` lost its
    public constructors. Subclass `DataContext` through its protected constructor, extend `DataContextFactory` and
-   override `newBuilder(DataChannel)` to produce your subclass, then bind the factory:
+   override `newBuilder(DataChannel)` to produce your subclass. `DataContextFactory` is no longer injected, it takes
+   its settings in the constructor, so create it in a subclass of `DataContextFactoryProvider` overriding
+   `createFactory(..)`, and bind the provider:
    ```java
    CayenneRuntime.of()
            .addProject("cayenne-project.xml")
-           .addModule(b -> b.bind(ObjectContextFactory.class).to(MyDataContextFactory.class))
+           .addModule(b -> b.bind(ObjectContextFactory.class).toProvider(MyDataContextFactoryProvider.class))
            .build();
    ```
 

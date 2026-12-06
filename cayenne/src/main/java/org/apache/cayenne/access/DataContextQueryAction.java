@@ -86,7 +86,7 @@ class DataContextQueryAction {
             runQuery();
 
             List<?> rawIds = QueryResults.firstList(response);
-            int maxIdQualifierSize = context.getChannel().getRuntime().getMaxIdQualifierSize();
+            int maxIdQualifierSize = context.getMaxIdQualifierSize();
             IncrementalFaultList<?> paginatedList = createIncrementalFaultList(rawIds, maxIdQualifierSize);
 
             // replace result with a paginated list that will deal with id-to-object resolution
@@ -166,7 +166,7 @@ class DataContextQueryAction {
     // a context not rooted in a CayenneRuntime (as in some tests) has no value object types to render into the key
     private ValueObjectTypeRegistry valueObjectTypes() {
         CayenneRuntime runtime = context.getChannel().getRuntime();
-        return runtime != null ? runtime.getValueObjectTypeRegistry() : null;
+        return runtime != null ? runtime.getInjector().getInstance(ValueObjectTypeRegistry.class) : null;
     }
 
     protected QueryCache getQueryCache() {

@@ -29,6 +29,7 @@ import org.apache.cayenne.QueryResult;
 import org.apache.cayenne.ResultIterator;
 import org.apache.cayenne.SelectResult;
 import org.apache.cayenne.access.lifecycle.LifecycleEventManager;
+import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
 import org.apache.cayenne.cache.QueryCache;
 import org.apache.cayenne.cache.QueryCacheEntryFactory;
 import org.apache.cayenne.exp.path.CayennePath;
@@ -83,6 +84,7 @@ public class RuntimeQueryAction {
     private final CayenneRuntime runtime;
     private final TransactionManager transactionManager;
     private final TransactionFactory transactionFactory;
+    private final ValueObjectTypeRegistry valueObjectTypeRegistry;
     private final ResolvedQuery resolved;
 
     private List<QueryResult> response;
@@ -99,6 +101,7 @@ public class RuntimeQueryAction {
             CayenneRuntime runtime,
             TransactionManager transactionManager,
             TransactionFactory transactionFactory,
+            ValueObjectTypeRegistry valueObjectTypeRegistry,
             QueryContext execContext) {
         ObjectContext context = execContext.getContext();
         if (context != null && !(context instanceof DataContext)) {
@@ -110,6 +113,7 @@ public class RuntimeQueryAction {
         this.runtime = runtime;
         this.transactionManager = transactionManager;
         this.transactionFactory = transactionFactory;
+        this.valueObjectTypeRegistry = valueObjectTypeRegistry;
         this.resolved = execContext.getResolvedQuery();
         this.context = (DataContext) context;
     }
@@ -205,7 +209,7 @@ public class RuntimeQueryAction {
      */
     private boolean interceptSharedCache() {
 
-        String cacheKey = resolved.cacheKey(runtime.getValueObjectTypeRegistry());
+        String cacheKey = resolved.cacheKey(valueObjectTypeRegistry);
         if (cacheKey == null) {
             return !DONE;
         }

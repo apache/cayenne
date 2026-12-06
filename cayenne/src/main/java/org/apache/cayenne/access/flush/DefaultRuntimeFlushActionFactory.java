@@ -20,6 +20,7 @@
 package org.apache.cayenne.access.flush;
 
 import org.apache.cayenne.CayenneRuntime;
+import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
 import org.apache.cayenne.access.flush.operation.DbRowOpPlanner;
 import org.apache.cayenne.access.flush.operation.DeleteDbRowOpFactory;
 import org.apache.cayenne.di.Inject;
@@ -37,8 +38,11 @@ public class DefaultRuntimeFlushActionFactory implements RuntimeFlushActionFacto
     @Inject
     private DeleteDbRowOpFactory deleteDbRowOpFactory;
 
+    @Inject
+    private ValueObjectTypeRegistry valueObjectTypeRegistry;
+
     @Override
     public RuntimeFlushAction createFlushAction(CayenneRuntime runtime) {
-        return new DefaultRuntimeFlushAction(runtime, operationPlanner, deleteDbRowOpFactory);
+        return new DefaultRuntimeFlushAction(runtime, operationPlanner, deleteDbRowOpFactory, valueObjectTypeRegistry);
     }
 }

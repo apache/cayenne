@@ -18,7 +18,7 @@
  ****************************************************************/
 package org.apache.cayenne;
 
-import org.apache.cayenne.access.DataContextFactory;
+import org.apache.cayenne.access.DataContextFactoryProvider;
 import org.apache.cayenne.access.DataNodeFactory;
 import org.apache.cayenne.access.DataRowStoreFactory;
 import org.apache.cayenne.access.DefaultDataNodeFactory;
@@ -246,7 +246,7 @@ public class CoreModule implements Module {
 
         binder.bind(DataNodeFactory.class).to(DefaultDataNodeFactory.class);
 
-        binder.bind(ObjectContextFactory.class).to(DataContextFactory.class);
+        binder.bind(ObjectContextFactory.class).toProvider(DataContextFactoryProvider.class);
         binder.bind(TransactionFactory.class).to(DefaultTransactionFactory.class);
 
         // a service to load project XML descriptors

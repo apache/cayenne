@@ -70,7 +70,7 @@ public class DefaultRuntimeFlushActionTest {
         op[9] = new DeleteDbRowOp(TestObjects.modifiedObject(id10), test,  id10);// -
 
         // the tested methods use no state of the action
-        DefaultRuntimeFlushAction action = new DefaultRuntimeFlushAction(null, null, null);
+        DefaultRuntimeFlushAction action = new DefaultRuntimeFlushAction(null, null, null, null);
 
         Collection<DbRowOp> merged = action.mergeSameObjectIds(new ArrayList<>(Arrays.asList(op)));
         assertEquals(7, merged.size());
@@ -106,7 +106,7 @@ public class DefaultRuntimeFlushActionTest {
         op[3] = new UpdateDbRowOp(TestObjects.modifiedObject(id4),  test,  id4); // +
 
         // the tested methods use no state of the action
-        DefaultRuntimeFlushAction action = new DefaultRuntimeFlushAction(null, null, null);
+        DefaultRuntimeFlushAction action = new DefaultRuntimeFlushAction(null, null, null, null);
 
         Collection<DbRowOp> merged = action.mergeSameObjectIds(new ArrayList<>(Arrays.asList(op)));
         assertEquals(3, merged.size());
@@ -142,7 +142,7 @@ public class DefaultRuntimeFlushActionTest {
         ops.add(new DeleteDbRowOp(TestObjects.modifiedObject(id7),  test,  id4));
 
         // the tested methods use no state of the action
-        DefaultRuntimeFlushAction action = new DefaultRuntimeFlushAction(null, null, null);
+        DefaultRuntimeFlushAction action = new DefaultRuntimeFlushAction(null, null, null, null);
 
         List<ResolvedBatch> queries = action.createQueries(ops);
         assertEquals(4, queries.size());
@@ -200,7 +200,7 @@ public class DefaultRuntimeFlushActionTest {
         );
 
         // the tested methods use no state of the action
-        DefaultRuntimeFlushAction action = new DefaultRuntimeFlushAction(null, null, null);
+        DefaultRuntimeFlushAction action = new DefaultRuntimeFlushAction(null, null, null, null);
 
         List<ResolvedBatch> queries = action.createQueries(ops);
         assertEquals(6, queries.size());

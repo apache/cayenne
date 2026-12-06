@@ -19,32 +19,50 @@
 package org.apache.cayenne.access;
 
 import org.apache.cayenne.CayenneRuntime;
-import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.DataChannel;
 import org.apache.cayenne.ObjectContext;
 import org.apache.cayenne.ObjectId;
 import org.apache.cayenne.Persistent;
-import org.apache.cayenne.RuntimeProperties;
 import org.apache.cayenne.cache.NestedQueryCache;
 import org.apache.cayenne.cache.QueryCache;
-import org.apache.cayenne.di.Inject;
 
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
 
 /**
+ * The default {@link ObjectContextFactory} producing {@link DataContext} instances. Created with all its settings
+ * resolved upfront by {@link DataContextFactoryProvider}.
+ *
  * @since 3.1
  */
 public class DataContextFactory implements ObjectContextFactory {
 
-    @Inject
-    protected DataRowStoreFactory dataRowStoreFactory;
+    protected final DataRowStoreFactory dataRowStoreFactory;
+    protected final QueryCache queryCache;
+    protected final Supplier<Map<ObjectId, Persistent>> objectMapFactory;
+    protected final boolean syncWithSnapshotCache;
+    protected final int maxIdQualifierSize;
 
-    @Inject
-    protected RuntimeProperties runtimeProperties;
+    /**
+     * @param objectMapFactory      produces a map of registered objects for each new ObjectStore. The map
+     *                              determines how strongly the context retains objects, and must be thread-safe.
+     * @param syncWithSnapshotCache whether the contexts should listen to snapshot cache events
+     * @param maxIdQualifierSize    the maximum number of IDs in a single query qualifier, or zero or less for no limit
+     * @since 6.0
+     */
+    public DataContextFactory(
+            DataRowStoreFactory dataRowStoreFactory,
+            QueryCache queryCache,
+            Supplier<Map<ObjectId, Persistent>> objectMapFactory,
+            boolean syncWithSnapshotCache,
+            int maxIdQualifierSize) {
 
-    @Inject
-    protected QueryCache queryCache;
+        this.dataRowStoreFactory = dataRowStoreFactory;
+        this.queryCache = queryCache;
+        this.objectMapFactory = objectMapFactory;
+        this.syncWithSnapshotCache = syncWithSnapshotCache;
+        this.maxIdQualifierSize = maxIdQualifierSize;
+    }
 
     @Override
     public ObjectContext createContext(DataChannel parent) {
@@ -80,28 +98,10 @@ public class DataContextFactory implements ObjectContextFactory {
     }
 
     protected DataContext.Builder newBuilder(DataChannel parent) {
-        boolean sync = runtimeProperties.getBoolean(RuntimeProperties.CONTEXTS_SYNC_PROPERTY, false);
         return DataContext.builder(parent)
-                .objectMap(createObjectMap())
-                .syncWithSnapshotCache(sync)
+                .objectMap(objectMapFactory.get())
+                .syncWithSnapshotCache(syncWithSnapshotCache)
+                .maxIdQualifierSize(maxIdQualifierSize)
                 .queryCache(new NestedQueryCache(queryCache));
-    }
-
-    /**
-     * Creates a map of registered objects for a new ObjectStore, holding the objects with the kind of references
-     * selected by {@link RuntimeProperties#OBJECT_RETAIN_STRATEGY_PROPERTY}: weak (the default), soft or hard. The
-     * store is accessed concurrently, so the map must be thread-safe, with an atomic
-     * {@link Map#computeIfAbsent(Object, java.util.function.Function)} that lets the store register an object under
-     * an id exactly once.
-     */
-    protected Map<ObjectId, Persistent> createObjectMap() {
-        String strategy = runtimeProperties.get(RuntimeProperties.OBJECT_RETAIN_STRATEGY_PROPERTY);
-
-        return switch (strategy == null ? "weak" : strategy) {
-            case "weak" -> ReferenceMap.weakValues();
-            case "soft" -> ReferenceMap.softValues();
-            case "hard" -> new ConcurrentHashMap<>();
-            default -> throw new CayenneRuntimeException("Unsupported retain strategy %s", strategy);
-        };
     }
 }

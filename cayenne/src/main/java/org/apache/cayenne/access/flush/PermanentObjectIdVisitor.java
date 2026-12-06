@@ -47,15 +47,17 @@ class PermanentObjectIdVisitor implements DbRowOpVisitor<Void> {
 
     private final CayenneRuntime runtime;
     private final CompiledMapping mapping;
+    private final ValueObjectTypeRegistry valueObjectTypeRegistry;
 
     private CompiledEntity lastEntity;
     private CompiledTable lastTable;
     private DataNode lastNode;
     private String lastEntityName;
 
-    PermanentObjectIdVisitor(CayenneRuntime runtime) {
+    PermanentObjectIdVisitor(CayenneRuntime runtime, ValueObjectTypeRegistry valueObjectTypeRegistry) {
         this.runtime = runtime;
         this.mapping = runtime.getMapping();
+        this.valueObjectTypeRegistry = valueObjectTypeRegistry;
     }
 
     @Override
@@ -153,12 +155,11 @@ class PermanentObjectIdVisitor implements DbRowOpVisitor<Void> {
      */
     @SuppressWarnings("unchecked")
     private Object toAttributeType(Object pkValue, Class<?> javaType) {
-        ValueObjectTypeRegistry registry = runtime.getValueObjectTypeRegistry();
-        if (registry == null) {
+        if (valueObjectTypeRegistry == null) {
             return pkValue;
         }
 
-        ValueObjectType<Object, Object> converter = (ValueObjectType<Object, Object>) registry.getValueType(javaType);
+        ValueObjectType<Object, Object> converter = (ValueObjectType<Object, Object>) valueObjectTypeRegistry.getValueType(javaType);
         if (converter == null) {
             return pkValue;
         }

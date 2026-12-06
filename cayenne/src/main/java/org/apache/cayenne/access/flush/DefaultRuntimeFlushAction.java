@@ -37,6 +37,7 @@ import org.apache.cayenne.access.flush.operation.DeleteDbRowOpFactory;
 import org.apache.cayenne.access.flush.operation.InsertDbRowOp;
 import org.apache.cayenne.access.flush.operation.OpIdFactory;
 import org.apache.cayenne.access.flush.operation.UpdateDbRowOp;
+import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
 import org.apache.cayenne.graph.CompoundDiff;
 import org.apache.cayenne.graph.GraphDiff;
 import org.apache.cayenne.map.compiled.CompiledMapping;
@@ -62,12 +63,17 @@ public class DefaultRuntimeFlushAction implements RuntimeFlushAction {
     protected final CayenneRuntime runtime;
     protected final DbRowOpPlanner dbRowOpPlanner;
     protected final DeleteDbRowOpFactory deleteDbRowOpFactory;
+    protected final ValueObjectTypeRegistry valueObjectTypeRegistry;
 
-    protected DefaultRuntimeFlushAction(CayenneRuntime runtime, DbRowOpPlanner dbRowOpPlanner,
-                                           DeleteDbRowOpFactory deleteDbRowOpFactory) {
+    protected DefaultRuntimeFlushAction(
+            CayenneRuntime runtime,
+            DbRowOpPlanner dbRowOpPlanner,
+            DeleteDbRowOpFactory deleteDbRowOpFactory,
+            ValueObjectTypeRegistry valueObjectTypeRegistry) {
         this.runtime = runtime;
         this.dbRowOpPlanner = dbRowOpPlanner;
         this.deleteDbRowOpFactory = deleteDbRowOpFactory;
+        this.valueObjectTypeRegistry = valueObjectTypeRegistry;
     }
 
     @Override
@@ -123,7 +129,7 @@ public class DefaultRuntimeFlushAction implements RuntimeFlushAction {
      * @param dbRowOps collection of {@link DbRowOp}
      */
     protected void updateObjectIds(Collection<DbRowOp> dbRowOps) {
-        DbRowOpVisitor<Void> permIdVisitor = new PermanentObjectIdVisitor(runtime);
+        DbRowOpVisitor<Void> permIdVisitor = new PermanentObjectIdVisitor(runtime, valueObjectTypeRegistry);
         dbRowOps.forEach(row -> row.accept(permIdVisitor));
     }
 
