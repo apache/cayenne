@@ -74,9 +74,10 @@ All referenced `*.map.xml` files must sit in the same directory as the descripto
 runtime is created: `CayenneRuntimeBuilder.defaultDataNode(..)` and `addDataNode(..)`, see `runtime-api.md`.
 This keeps DB credentials out of XML and lets the app pick the DataSource per environment (test, dev, prod).
 
-The `<node>`, `<map-ref>` and `<data-source>` elements of the 4.x descriptors are gone. An old descriptor that
-still has them can't be upgraded in memory by the runtime: upgrade it with the `cayenne-upgrade` skill, which drops
-the nodes, reports each removal with its connection settings, and moves the connection into the code.
+The `<node>`, `<map-ref>` and `<data-source>` elements of the descriptors saved before 5.0-M3 are gone. An old
+descriptor that still has them can't be upgraded in memory by the runtime: upgrade it with the `cayenne-upgrade`
+skill, which drops the nodes, reports each removal with its connection settings, and moves the connection into the
+code.
 
 ## Anti-patterns
 

@@ -24,7 +24,7 @@ How a Cayenne project lays out on disk and how to locate the relevant files in a
 
 A Cayenne project consists of two kinds of XML files:
 
-1. **Project descriptor** — one per project. File name pattern: `cayenne-*.xml` (e.g. `cayenne-mydb.xml`). Root element `<project>` in namespace `http://cayenne.apache.org/schema/15/project`. Lists DataMaps and DataNodes.
+1. **Project descriptor** — one per project. File name pattern: `cayenne-*.xml` (e.g. `cayenne-mydb.xml`). Root element `<project>` in namespace `http://cayenne.apache.org/schema/15/project`. Lists DataMaps.
 2. **DataMap files** — one or more per project. File name pattern: `*.map.xml` (commonly `<name>.map.xml`, where `<name>` matches the `<map name="...">` reference in the project descriptor). Root element `<dataMap>` in namespace `http://cayenne.apache.org/schema/15/dataMap`. Contains entities, relationships, queries.
 
 The descriptor and its DataMaps live in the **same directory**. The descriptor references DataMaps by name only (no path), so they must be siblings on the classpath.
@@ -66,7 +66,6 @@ When ambiguous, ask the user which project they mean. Cache the answer for the r
 | Add/remove an `ObjEntity`, `DbEntity`, attribute, relationship, embeddable, named query | DataMap (`*.map.xml`) |
 | Change a DataMap's `defaultPackage` or `defaultSuperclass` | DataMap (`*.map.xml`) — attributes of `<dataMap>` |
 | Add/remove a DataMap from the project | Project descriptor (`cayenne-*.xml`) — `<map>` element |
-| Add/configure a DataNode (DB connection) | Project descriptor (`cayenne-*.xml`) — `<node>` element |
 | Embedded code-generation config (`<cgen>`) | DataMap (`*.map.xml`) |
 | Embedded reverse-engineering config (`<dbImport>`) | DataMap (`*.map.xml`) |
 | Comment on a mapping element | DataMap (`*.map.xml`) — `<comment>` element, first in the commented element |

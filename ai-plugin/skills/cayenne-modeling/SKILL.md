@@ -1,6 +1,6 @@
 ---
 name: cayenne-modeling
-description: "Use this skill whenever the user wants to edit, inspect, or extend the Cayenne ORM model in a project — adding or modifying entities, attributes, relationships, embeddables, named queries, stored procedures, or DataNodes. Trigger on phrases like 'add an ObjEntity', 'add a DbEntity', 'add a relationship', 'expose this column as an attribute', 'create a new DataMap', 'add a named query', 'create an embeddable', 'add a stored procedure', 'change the attribute type', 'mark this column as nullable', 'rename this entity', or any mention of a Cayenne `*.map.xml` or `cayenne-*.xml` file. Also trigger when the user references modeling concepts (ObjEntity, DbEntity, ObjAttribute, DbAttribute, ObjRelationship, DbRelationship, Embeddable, dbEntityName, deleteRule, dbAttributePath, dbRelationshipPath, defaultPackage) in the context of a Cayenne-using app. This is the *primary* skill for a-la-carte ORM model manipulation — direct XML edits, not the Modeler GUI. IMPORTANT — DB layer ownership: the DB layer (DbEntity, DbAttribute, DbRelationship) is owned by DB import and is NOT hand-edited by this skill, unless the user has explicitly said they do not use DB import for this project. Otherwise a DB-layer request, even for a single table or column, is routed to `cayenne-db-import`; this skill hand-edits the Object layer, queries, embeddables and config blocks."
+description: "Use this skill whenever the user wants to edit, inspect, or extend the Cayenne ORM model in a project — adding or modifying entities, attributes, relationships, embeddables, named queries, or stored procedures. Trigger on phrases like 'add an ObjEntity', 'add a DbEntity', 'add a relationship', 'expose this column as an attribute', 'create a new DataMap', 'add a named query', 'create an embeddable', 'add a stored procedure', 'change the attribute type', 'mark this column as nullable', 'rename this entity', or any mention of a Cayenne `*.map.xml` or `cayenne-*.xml` file. Also trigger when the user references modeling concepts (ObjEntity, DbEntity, ObjAttribute, DbAttribute, ObjRelationship, DbRelationship, Embeddable, dbEntityName, deleteRule, dbAttributePath, dbRelationshipPath, defaultPackage) in the context of a Cayenne-using app. This is the *primary* skill for a-la-carte ORM model manipulation — direct XML edits, not the Modeler GUI. IMPORTANT — DB layer ownership: the DB layer (DbEntity, DbAttribute, DbRelationship) is owned by DB import and is NOT hand-edited by this skill, unless the user has explicitly said they do not use DB import for this project. Otherwise a DB-layer request, even for a single table or column, is routed to `cayenne-db-import`; this skill hand-edits the Object layer, queries, embeddables and config blocks."
 ---
 
 <!--
@@ -81,12 +81,12 @@ Follow `project-layout.md`. If the user has multiple Cayenne projects and the re
 
 If there is no project yet, create it with the `create_project` MCP tool (see `mcp-tools.md`) and then edit the created DataMap.
 
-Check the `project-version` attribute in the descriptor before editing. If it is lower than the version in `project-descriptor-schema.md`, the project was saved by an older Cayenne version: stop and hand off to the `cayenne-upgrade` skill to upgrade it. Don't edit an old-format file and don't migrate the format by hand — the references here describe the current format only.
+Check the descriptor's schema version before editing: the number in its namespace (`http://cayenne.apache.org/schema/<N>/project`). If it is lower than the version in `project-descriptor-schema.md`, or the root element is `<domain>` with a `project-version` attribute, the project was saved by an older Cayenne version: stop and hand off to the `cayenne-upgrade` skill to upgrade it. Don't edit an old-format file and don't migrate the format by hand — the references here describe the current format only.
 
 Decide whether the change belongs in a DataMap or the project descriptor (table at the end of `project-layout.md`):
 
 - Entity/relationship/query/embeddable/procedure → DataMap (`*.map.xml`).
-- DataMap list, DataNode (DB connection) → project descriptor (`cayenne-*.xml`).
+- DataMap list → project descriptor (`cayenne-*.xml`).
 
 ## Step 2 — Make the edit
 
@@ -132,7 +132,7 @@ If anything fails, fix it before reporting done.
 - **If the user added a new entity and there's no Java class yet:** same — recommend `cayenne-cgen`.
 - **If the request needs a DB-layer change of any size** (a new table, a new or changed column, an FK, syncing with a changed schema) and the user has not opted out of DB import: hand off to `cayenne-db-import`, or to `cayenne-full-db-sync` when they want names and classes updated too. Do not script it via XML edits.
 - **If the request is about making names descriptive/consistent** (cleaning up reverse-engineered names, fixing `Gametype`/`team1`-style names, normalizing entity/attribute/relationship names across the model): hand off to `cayenne-model-naming` — it knows the naming conventions and the rename cross-reference checklist.
-- **If the project is in an older format** (`project-version` below the current one): hand off to `cayenne-upgrade` to upgrade it before any edit.
+- **If the project is in an older format** (schema version below the current one, or a `<domain>` root): hand off to `cayenne-upgrade` to upgrade it before any edit.
 - **If the change is structurally messy** (bulk renaming relationships, visual graph rework): suggest the `cayenne-modeler` skill. Otherwise do not.
 
 ## Modeler coexistence
@@ -142,7 +142,7 @@ CayenneModeler **watches the project XML files** and automatically detects on-di
 ## Anti-patterns
 
 - **Don't create a new project by hand** — no hand-written `cayenne-*.xml` / `*.map.xml` for a project that doesn't exist yet. Use the `create_project` MCP tool (see `mcp-tools.md`), then edit the created DataMap.
-- **Don't upgrade an older project by hand** — no bumping `project-version` or rewriting namespaces and elements yourself. The `upgrade_project` MCP tool runs the real upgrade handlers; use `cayenne-upgrade`.
+- **Don't upgrade an older project by hand** — no rewriting namespaces, root elements or other elements yourself. The `upgrade_project` MCP tool runs the real upgrade handlers; use `cayenne-upgrade`.
 - **Don't hand-edit the DB layer unless the user explicitly said they don't use DB import.** No `<dbEntity>`, `<dbAttribute>` or `<dbRelationship>` additions, removals or attribute changes — not even "just one column". The single carve-out is `<dbRelationship>` when `<skipRelationshipsLoading>` is `true`.
 - **Don't flip `<skipRelationshipsLoading>` to `true` on your own** to make room for a hand-written relationship. It turns off relationship import for the whole DataMap — the user decides. Don't guess the opt-out from the state of the project — when there is no `<dbImport>` block and no earlier answer, ask once and save the answer. See "Who owns what".
 - **Don't hand-edit `_<Entity>.java` superclass files.** They are regenerated by cgen and your changes will be overwritten. Edit the user `<Entity>.java` subclass instead.
