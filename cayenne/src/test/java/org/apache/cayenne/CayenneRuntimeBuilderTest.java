@@ -53,10 +53,6 @@ public class CayenneRuntimeBuilderTest {
 				Key.getListOf(String.class, CoreModule.PROJECT_LOCATIONS_LIST));
 
 		assertEquals(List.of(), locations);
-
-		// CoreModule + domain name override + DataNodeDescriptors
-		assertEquals(3, runtime.modules.size());
-		assertInstanceOf(CoreModule.class, runtime.modules.iterator().next());
 	}
 
 	@Test
@@ -68,11 +64,6 @@ public class CayenneRuntimeBuilderTest {
 				Key.getListOf(String.class, CoreModule.PROJECT_LOCATIONS_LIST));
 
 		assertEquals(List.of("xxxx"), locations);
-
-		// CoreModule + project locations + DataNodeDescriptors
-		assertEquals(3, runtime.modules.size());
-		assertInstanceOf(CoreModule.class, runtime.modules.iterator().next());
-
 	}
 
 	@Test
@@ -84,24 +75,15 @@ public class CayenneRuntimeBuilderTest {
 				Key.getListOf(String.class, CoreModule.PROJECT_LOCATIONS_LIST));
 
 		assertEquals(Arrays.asList("xxxx", "yyyy"), locations);
-
-		// CoreModule + project locations + domain name override + DataNodeDescriptors
-		assertEquals(4, runtime.modules.size());
-		assertInstanceOf(CoreModule.class, runtime.modules.iterator().next());
 	}
 
 	@Test
 	public void extraModules() {
 
-		Module m = binder -> {};
+		Module m = binder -> binder.bind(Key.get(String.class, "test")).toInstance("xyz");
 
 		runtime = new CayenneRuntimeBuilder(null).addModule(m).build();
-
-		// CoreModule + custom module + domain name override + DataNodeDescriptors
-		assertEquals(4, runtime.modules.size());
-		Module[] array = runtime.modules.toArray(new Module[4]);
-		assertInstanceOf(CoreModule.class, array[0]);
-		assertSame(m, array[1]);
+		assertEquals("xyz", runtime.getInjector().getInstance(Key.get(String.class, "test")));
 	}
 
 	@Test

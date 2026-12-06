@@ -72,8 +72,6 @@ public class CayenneRuntimeTest {
 
         CayenneRuntime runtime = new CayenneRuntime(asList(m1, m2));
 
-        assertEquals(2, runtime.modules.size());
-
         assertTrue(configured[0]);
         assertTrue(configured[1]);
     }

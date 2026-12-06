@@ -52,7 +52,6 @@ import java.util.Objects;
 public class CayenneRuntime {
 
     protected final Injector injector;
-    protected final Collection<Module> modules;
 
     /**
      * Creates a builder of CayenneRuntime.
@@ -81,8 +80,7 @@ public class CayenneRuntime {
      * locations, service overrides and/or user services.
      */
     protected CayenneRuntime(Collection<Module> modules) {
-        this.modules = Objects.requireNonNull(modules);
-        this.injector = DIBootstrap.createInjector(modules);
+        this.injector = DIBootstrap.createInjector(Objects.requireNonNull(modules));
     }
 
     /**
