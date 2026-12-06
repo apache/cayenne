@@ -19,7 +19,6 @@
 
 package org.apache.cayenne.unit;
 
-import org.apache.cayenne.access.DataDomain;
 import org.apache.cayenne.access.DataNode;
 import org.apache.cayenne.project.DataSourceDescriptor;
 import org.apache.cayenne.dba.DbAdapter;
@@ -71,7 +70,7 @@ public class DbSchemaManager {
     private final DataSourceDescriptor dataSourceDescriptor;
     private final DataSource dataSource;
     private final TestDbAdapter testDbAdapter;
-    private final DataDomain domain;
+    private final CayenneRuntime domain;
     private final TestProject project;
     private final List<DataMap> dataMapsInSchemaSetupOrder;
 
@@ -84,7 +83,7 @@ public class DbSchemaManager {
                 .addModule(TestProject.module())
                 .defaultDataNode(dataSource)
                 .build();
-        this.domain = runtime.getDataDomain();
+        this.domain = runtime;
         this.project = TestProject.of(runtime);
 
         this.testDbAdapter = TestDbAdapter.of(domain.getDefaultNode().getAdapter());

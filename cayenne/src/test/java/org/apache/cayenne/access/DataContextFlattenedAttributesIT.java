@@ -201,7 +201,7 @@ public class DataContextFlattenedAttributesIT {
         ObjectSelect<Object[]> originalQuery = ObjectSelect.of(CompoundPaintingLongNames.class)
                 .columns(CompoundPaintingLongNames.SELF);
 
-        DataNode dataNode = context.getChannel().getDataDomain().getDataNodes().iterator().next();
+        DataNode dataNode = context.getChannel().getRuntime().getDataNodes().iterator().next();
         TranslatedSelect translator =
                 new DbAdapterDelegatedSelectTranslator().translate(originalQuery.resolve(context.getMapping()), dataNode.getAdapter(), context.getMapping());
 

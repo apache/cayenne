@@ -92,28 +92,40 @@ public interface DataChannel {
 
     /**
      * Returns the parent channel of this channel in the DataChannel stack, or null if this is a
-     * root channel (such as a {@link org.apache.cayenne.access.DataDomain}).
+     * root channel (such as a {@link CayenneRuntime}).
      *
      * @since 5.0
      */
     DataChannel getParent();
 
     /**
-     * Returns a DataDomain at the root of this channel's stack, looked up by walking the chain of parent channels
-     * starting with this channel. Returns null if the root channel is not a DataDomain.
+     * Returns a CayenneRuntime at the root of this channel's stack, looked up by walking the chain of parent channels
+     * starting with this channel. Returns null if the root channel is not a CayenneRuntime.
      *
-     * @since 5.0
+     * @since 6.0
      */
-    default DataDomain getDataDomain() {
+    default CayenneRuntime getRuntime() {
         DataChannel c = this;
         while (c != null) {
-            if (c instanceof DataDomain dataDomain) {
-                return dataDomain;
+            if (c instanceof CayenneRuntime runtime) {
+                return runtime;
             }
             c = c.getParent();
         }
 
         return null;
+    }
+
+    /**
+     * Returns a DataDomain at the root of this channel's stack, looked up by walking the chain of parent channels
+     * starting with this channel. Returns null if the root channel is not a DataDomain.
+     *
+     * @since 5.0
+     * @deprecated DataDomain is merged into {@link CayenneRuntime}, use {@link #getRuntime()} instead
+     */
+    @Deprecated(since = "6.0", forRemoval = true)
+    default DataDomain getDataDomain() {
+        return getRuntime() instanceof DataDomain dataDomain ? dataDomain : null;
     }
 
     /**

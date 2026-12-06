@@ -58,7 +58,7 @@ public class DataNodeBatchActionGeneratedIT {
     static final CayenneTestsEnv env = CayenneTestsEnv.forProject(CayenneProjects.GENERATED_PROJECT);
 
     private DataNodeBatchAction emptyInsertAction(JdbcAdapter adapter) {
-        CompiledMapping mapping = env.runtime().getDataDomain().getMapping();
+        CompiledMapping mapping = env.runtime().getMapping();
         InsertBatch batch = new InsertBatch(mapping.entity(GeneratedColumnTestEntity.class).table(),
                 List.of());
         TranslatedBatch translated = new InsertBatchTranslator().translate(batch, adapter);

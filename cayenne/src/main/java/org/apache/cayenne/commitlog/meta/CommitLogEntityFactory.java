@@ -19,11 +19,29 @@
 package org.apache.cayenne.commitlog.meta;
 
 import org.apache.cayenne.ObjectId;
+import org.apache.cayenne.map.compiled.CompiledMapping;
 
 /**
  * @since 4.0
  */
 public interface CommitLogEntityFactory {
 
-	CommitLogEntity getEntity(ObjectId id);
+	/**
+	 * Returns the commit log metadata of the entity of the given id.
+	 *
+	 * @param mapping the mapping of the commit the entity is looked up for
+	 * @since 6.0
+	 */
+	default CommitLogEntity getEntity(CompiledMapping mapping, ObjectId id) {
+		return getEntity(id);
+	}
+
+	/**
+	 * @deprecated in favor of {@link #getEntity(CompiledMapping, ObjectId)}
+	 */
+	@Deprecated(since = "6.0", forRemoval = true)
+	default CommitLogEntity getEntity(ObjectId id) {
+		throw new UnsupportedOperationException(
+				"Either 'getEntity(CompiledMapping, ObjectId)' or 'getEntity(ObjectId)' must be implemented");
+	}
 }

@@ -18,6 +18,7 @@
  ****************************************************************/
 package org.apache.cayenne.access;
 
+import org.apache.cayenne.CayenneRuntime;
 import org.apache.cayenne.unit.CayenneProjects;
 import org.apache.cayenne.unit.CayenneTestsEnv;
 import org.junit.jupiter.api.Test;
@@ -34,7 +35,7 @@ public class DataContextFactory_DedicatedCacheIT {
     @Test
     public void createDataContextWithDedicatedCache() {
 
-        DataDomain domain = env.runtime().getDataDomain();
+        CayenneRuntime domain = env.runtime();
 
         DataContext c3 = (DataContext) env.runtime().getInjector()
                 .getInstance(ObjectContextFactory.class)

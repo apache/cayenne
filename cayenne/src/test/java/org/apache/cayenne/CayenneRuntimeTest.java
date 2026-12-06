@@ -19,20 +19,14 @@
 package org.apache.cayenne;
 
 import org.apache.cayenne.access.DataContext;
-import org.apache.cayenne.access.DataDomain;
 import org.apache.cayenne.access.ObjectContextFactory;
 import org.apache.cayenne.di.Module;
 import org.apache.cayenne.tx.BaseTransaction;
 import org.apache.cayenne.tx.TransactionFactory;
 import org.apache.cayenne.tx.Transaction;
 import org.apache.cayenne.tx.ReadOnlyTransaction;
-import org.apache.cayenne.map.compiled.TestMappings;
-import org.apache.cayenne.unit.TestDomains;
 import org.junit.jupiter.api.Test;
 
-import java.util.Collections;
-
-import static java.util.Arrays.asList;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class CayenneRuntimeTest {
@@ -45,7 +39,7 @@ public class CayenneRuntimeTest {
 
         Module module = binder -> binder.bind(TransactionFactory.class).toInstance(txFactory);
 
-        CayenneRuntime runtime = CayenneRuntime.of().addProject("xxxx").addModule(module).build();
+        CayenneRuntime runtime = CayenneRuntime.of().addModule(module).build();
         try {
 
             final Object expectedResult = new Object();
@@ -59,21 +53,6 @@ public class CayenneRuntimeTest {
             runtime.shutdown();
         }
 
-    }
-
-    @Test
-    public void constructor_Modules() {
-
-        final boolean[] configured = new boolean[2];
-
-        Module m1 = binder -> configured[0] = true;
-
-        Module m2 = binder -> configured[1] = true;
-
-        CayenneRuntime runtime = new CayenneRuntime(asList(m1, m2));
-
-        assertTrue(configured[0]);
-        assertTrue(configured[1]);
     }
 
     @Test
@@ -92,14 +71,14 @@ public class CayenneRuntimeTest {
             }
         };
 
-        // 'newContext()' resolves the DataDomain to pass to the factory, so a binding must exist
-        Module module = binder -> {
-            binder.bind(DataDomain.class).toInstance(TestDomains.of(TestMappings.empty()));
-            binder.bind(ObjectContextFactory.class).toInstance(factory);
-        };
+        Module module = binder -> binder.bind(ObjectContextFactory.class).toInstance(factory);
 
-        CayenneRuntime runtime = new CayenneRuntime(Collections.singleton(module));
-        assertSame(context, runtime.newContext());
-        assertSame(context, runtime.newContext());
+        CayenneRuntime runtime = CayenneRuntime.of().addModule(module).build();
+        try {
+            assertSame(context, runtime.newContext());
+            assertSame(context, runtime.newContext());
+        } finally {
+            runtime.shutdown();
+        }
     }
 }

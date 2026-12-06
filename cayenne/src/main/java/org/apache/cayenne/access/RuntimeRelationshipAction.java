@@ -19,6 +19,7 @@
 
 package org.apache.cayenne.access;
 
+import org.apache.cayenne.CayenneRuntime;
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.DataRow;
 import org.apache.cayenne.ObjectContext;
@@ -37,38 +38,40 @@ import java.util.List;
 /**
  * Resolves a relationship at the root of the DataChannel stack. Derives the related object from the snapshot cache
  * when the source FK allows it, and fetches related objects from the database otherwise.
+ * <p>
+ * An internal action of {@link CayenneRuntime}, not intended to be used by the applications directly.
  *
  * @since 5.0
  */
-class DataDomainRelationshipAction {
+public class RuntimeRelationshipAction {
 
-    private final DataDomain domain;
+    private final CayenneRuntime runtime;
     private final DataContext context;
     private final ObjectId sourceId;
     private final String relationshipName;
 
-    DataDomainRelationshipAction(DataDomain domain, ObjectContext context, ObjectId sourceId,
+    public RuntimeRelationshipAction(CayenneRuntime runtime, ObjectContext context, ObjectId sourceId,
                                  String relationshipName) {
 
         if (!(context instanceof DataContext dataContext)) {
-            throw new IllegalArgumentException("DataDomain can only work with DataContext. "
+            throw new IllegalArgumentException("CayenneRuntime can only work with DataContext. "
                     + "Unsupported context type: " + context);
         }
 
-        this.domain = domain;
+        this.runtime = runtime;
         this.context = dataContext;
         this.sourceId = sourceId;
         this.relationshipName = relationshipName;
     }
 
-    List<Persistent> execute() {
+    public List<Persistent> execute() {
 
         if (sourceId.isTemporary() && !sourceId.isReplacementIdAttached()) {
             throw new CayenneRuntimeException("Can't resolve relationship '%s' for temporary id: %s",
                     relationshipName, sourceId);
         }
 
-        CompiledEntity sourceEntity = domain.getMapping().entity(sourceId.getEntityName());
+        CompiledEntity sourceEntity = runtime.getMapping().entity(sourceId.getEntityName());
         CompiledRelationship arc = sourceEntity.relationship(relationshipName);
         if (arc == null) {
             throw new CayenneRuntimeException("No relationship named %s found in entity %s; object id: %s",
@@ -137,10 +140,10 @@ class DataDomainRelationshipAction {
                 .entityName(relationship.target().name())
                 .where(qualifier);
 
-        QueryContext execContext = new QueryContext(context, query, query.resolve(domain.getMapping()),
+        QueryContext execContext = new QueryContext(context, query, query.resolve(runtime.getMapping()),
                 false);
         @SuppressWarnings("unchecked")
-        List<Persistent> related = (List<Persistent>) QueryResults.firstList(domain.onQuery(execContext));
+        List<Persistent> related = (List<Persistent>) QueryResults.firstList(runtime.onQuery(execContext));
         return related;
     }
 
@@ -153,7 +156,7 @@ class DataDomainRelationshipAction {
         List<Persistent> objects = new ObjectResolver(context, arc.target(), false)
                 .objectsFromDataRows(rows);
 
-        LifecycleEventManager postLoad = domain.getLifecycleEventsManager().postLoad();
+        LifecycleEventManager postLoad = runtime.getLifecycleEventsManager().postLoad();
         if (postLoad.hasListeners()) {
             postLoad.onEvent(objects);
         }

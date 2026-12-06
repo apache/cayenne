@@ -19,9 +19,9 @@
 
 package org.apache.cayenne.access.flush;
 
+import org.apache.cayenne.CayenneRuntime;
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.ObjectId;
-import org.apache.cayenne.access.DataDomain;
 import org.apache.cayenne.access.DataNode;
 import org.apache.cayenne.access.flush.operation.DbRowOpVisitor;
 import org.apache.cayenne.access.flush.operation.DeleteDbRowOp;
@@ -45,7 +45,7 @@ import java.util.Map;
  */
 class PermanentObjectIdVisitor implements DbRowOpVisitor<Void> {
 
-    private final DataDomain dataDomain;
+    private final CayenneRuntime runtime;
     private final CompiledMapping mapping;
 
     private CompiledEntity lastEntity;
@@ -53,9 +53,9 @@ class PermanentObjectIdVisitor implements DbRowOpVisitor<Void> {
     private DataNode lastNode;
     private String lastEntityName;
 
-    PermanentObjectIdVisitor(DataDomain dataDomain) {
-        this.dataDomain = dataDomain;
-        this.mapping = dataDomain.getMapping();
+    PermanentObjectIdVisitor(CayenneRuntime runtime) {
+        this.runtime = runtime;
+        this.mapping = runtime.getMapping();
     }
 
     @Override
@@ -70,11 +70,11 @@ class PermanentObjectIdVisitor implements DbRowOpVisitor<Void> {
             if (lastEntityName.startsWith(DbPathExp.DB_PREFIX)) {
                 lastTable = mapping.schema().table(lastEntityName.substring(DbPathExp.DB_PREFIX.length()));
                 lastEntity = null;
-                lastNode = dataDomain.lookupDataNode(lastTable.map());
+                lastNode = runtime.lookupDataNode(lastTable.map());
             } else {
                 lastEntity = mapping.entity(id.getEntityName());
                 lastTable = lastEntity.table();
-                lastNode = dataDomain.lookupDataNode(lastEntity.map());
+                lastNode = runtime.lookupDataNode(lastEntity.map());
             }
         }
 
@@ -153,7 +153,7 @@ class PermanentObjectIdVisitor implements DbRowOpVisitor<Void> {
      */
     @SuppressWarnings("unchecked")
     private Object toAttributeType(Object pkValue, Class<?> javaType) {
-        ValueObjectTypeRegistry registry = dataDomain.getValueObjectTypeRegistry();
+        ValueObjectTypeRegistry registry = runtime.getValueObjectTypeRegistry();
         if (registry == null) {
             return pkValue;
         }

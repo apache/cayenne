@@ -19,6 +19,7 @@
 
 package org.apache.cayenne.event;
 
+import org.apache.cayenne.CayenneRuntime;
 import org.apache.cayenne.di.DIRuntimeException;
 import org.apache.cayenne.di.Provider;
 
@@ -26,7 +27,7 @@ import java.util.Collections;
 
 /**
  * Note that this provider can't depend on the DataDomain: the shared snapshot cache, and hence the EventBridge, is
- * created while the DataDomain itself is being assembled.
+ * created while the CayenneRuntime itself is being assembled.
  */
 public class MockEventBridgeProvider implements Provider<EventBridge> {
 

@@ -21,12 +21,13 @@ package org.apache.cayenne.docs.commitlog;
 import org.apache.cayenne.ObjectId;
 import org.apache.cayenne.commitlog.meta.CommitLogEntity;
 import org.apache.cayenne.commitlog.meta.CommitLogEntityFactory;
+import org.apache.cayenne.map.compiled.CompiledMapping;
 
 // tag::content[]
 public class MyEntityFactory implements CommitLogEntityFactory {
 
     @Override
-    public CommitLogEntity getEntity(ObjectId id) {
+    public CommitLogEntity getEntity(CompiledMapping mapping, ObjectId id) {
 
         // the returned CommitLogEntity defines whether the entity and its individual properties are included
         boolean entityIncluded = !"Painting".equals(id.getEntityName());

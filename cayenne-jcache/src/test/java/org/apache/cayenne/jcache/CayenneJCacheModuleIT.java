@@ -67,7 +67,7 @@ public class CayenneJCacheModuleIT {
     @Test
     public void cachedQueries() throws Exception {
         // make sure that we have JCacheQueryCache
-        assertEquals(JCacheQueryCache.class, ((NestedQueryCache)runtime.getDataDomain().getQueryCache()).getDelegate().getClass());
+        assertEquals(JCacheQueryCache.class, ((NestedQueryCache)runtime.getQueryCache()).getDelegate().getClass());
 
         ObjectSelect<Artist> g1 = ObjectSelect.of(Artist.class).localCache("g1");
         ObjectSelect<Artist> g2 = ObjectSelect.of(Artist.class).localCache("g2");
@@ -85,7 +85,7 @@ public class CayenneJCacheModuleIT {
         assertEquals(4, g2.select(context).size());
 
         // refresh the cache, so that "g1" could see the changes
-        runtime.getDataDomain().getQueryCache().removeGroup("g1");
+        runtime.getQueryCache().removeGroup("g1");
         assertEquals(4, g1.select(context).size());
         assertEquals(4, g2.select(context).size());
     }

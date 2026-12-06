@@ -16,24 +16,29 @@
  *  specific language governing permissions and limitations
  *  under the License.
  ****************************************************************/
-package org.apache.cayenne.unit;
 
-import org.apache.cayenne.access.DataDomain;
-import org.apache.cayenne.map.compiled.CompiledMapping;
+package org.apache.cayenne.access.flush;
+
+import org.apache.cayenne.CayenneRuntime;
+import org.apache.cayenne.access.flush.operation.DbRowOpPlanner;
+import org.apache.cayenne.access.flush.operation.DeleteDbRowOpFactory;
+import org.apache.cayenne.di.Inject;
 
 /**
- * Builds DataDomains for unit tests of the code that only needs a domain to get the mapping from.
+ * Factory that produces {@link DefaultRuntimeFlushAction}.
+ *
+ * @since 4.2
  */
-public final class TestDomains {
+public class DefaultRuntimeFlushActionFactory implements RuntimeFlushActionFactory {
 
-    private TestDomains() {
-    }
+    @Inject
+    private DbRowOpPlanner operationPlanner;
 
-    /**
-     * Returns a domain over the given mapping. The domain has no nodes, and none of the collaborators needed for
-     * queries or commits.
-     */
-    public static DataDomain of(CompiledMapping mapping) {
-        return new DataDomain("test", null, null, null, null, null, null, null, null, 0, false, maps -> mapping, null);
+    @Inject
+    private DeleteDbRowOpFactory deleteDbRowOpFactory;
+
+    @Override
+    public RuntimeFlushAction createFlushAction(CayenneRuntime runtime) {
+        return new DefaultRuntimeFlushAction(runtime, operationPlanner, deleteDbRowOpFactory);
     }
 }

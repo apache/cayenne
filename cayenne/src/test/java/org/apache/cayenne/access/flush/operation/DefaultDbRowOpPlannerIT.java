@@ -31,9 +31,7 @@ import java.util.function.Predicate;
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.ObjectContext;
 import org.apache.cayenne.Persistent;
-import org.apache.cayenne.access.DataDomain;
-import org.apache.cayenne.di.Inject;
-import org.apache.cayenne.di.Provider;
+import org.apache.cayenne.map.compiled.CompiledMapping;
 import org.apache.cayenne.query.ObjectSelect;
 import org.apache.cayenne.testdo.sorting.SortA;
 import org.apache.cayenne.testdo.sorting.SortB;
@@ -499,7 +497,7 @@ public class DefaultDbRowOpPlannerIT {
             fresh.deleteObjects(ObjectSelect.of(SortTree.class).select(fresh));
 
             // the committed rows of all the links are read together, each link once for both FKs
-            env.runtime().getDataDomain().getSharedSnapshotCache().clear();
+            env.runtime().getSharedSnapshotCache().clear();
             fresh.commitChanges();
             assertEquals(1, planner.lastSortQueries);
         }
@@ -530,7 +528,7 @@ public class DefaultDbRowOpPlannerIT {
         }
 
         private void assertSortQueries(int expected) {
-            env.runtime().getDataDomain().getSharedSnapshotCache().clear();
+            env.runtime().getSharedSnapshotCache().clear();
             context.commitChanges();
             assertEquals(expected, planner.lastSortQueries);
         }
@@ -727,12 +725,12 @@ public class DefaultDbRowOpPlannerIT {
         // the queries run while sorting the operations as they came in, i.e. the snapshots read from the DB
         private int lastSortQueries;
 
-        public PermutingPlanner(@Inject Provider<DataDomain> dataDomainProvider) {
-            this.delegate = new DefaultDbRowOpPlanner(dataDomainProvider);
+        public PermutingPlanner() {
+            this.delegate = new DefaultDbRowOpPlanner();
         }
 
         @Override
-        public List<DbRowOp> plan(List<DbRowOp> ops) {
+        public List<DbRowOp> plan(CompiledMapping mapping, List<DbRowOp> ops) {
             List<List<DbRowOp>> permutations = new ArrayList<>();
             permutations.add(new ArrayList<>(ops));
 
@@ -750,9 +748,9 @@ public class DefaultDbRowOpPlannerIT {
 
             List<List<DbRowOp>> sorted = new ArrayList<>(permutations.size());
             // only the first sort is counted, as the snapshots it reads from the DB may be cached for the others
-            lastSortQueries = env.runWithQueryCounter(() -> sorted.add(delegate.plan(permutations.getFirst())));
+            lastSortQueries = env.runWithQueryCounter(() -> sorted.add(delegate.plan(mapping, permutations.getFirst())));
             for (List<DbRowOp> permutation : permutations.subList(1, permutations.size())) {
-                sorted.add(delegate.plan(permutation));
+                sorted.add(delegate.plan(mapping, permutation));
             }
 
             this.lastSorted = sorted;

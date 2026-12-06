@@ -68,7 +68,7 @@ public class DefaultDataNodeFactoryIT {
 
     // the schema of the test project, as compiled by the runtime of the factory
     private CompiledSchema schema() {
-        return runtime.getDataDomain().getMapping().schema();
+        return runtime.getMapping().schema();
     }
 
     private DataNodeFactory factory(Module... extraModules) {
@@ -171,7 +171,7 @@ public class DefaultDataNodeFactoryIT {
 
         DbAdapter adapter = node.getAdapter();
         assertNotNull(adapter);
-        assertSame(runtime.getDataDomain().getDefaultNode().getAdapter().getClass(), adapter.getClass(),
+        assertSame(runtime.getDefaultNode().getAdapter().getClass(), adapter.getClass(),
                 "Must detect the test DB adapter");
 
         // resolved once and cached

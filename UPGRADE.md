@@ -49,11 +49,11 @@
          .addPostPersistListener(listener::objectCommitted);
      ```
 
-     The same registrations are available at runtime via `DataDomain.getLifecycleEventsManager()`.
+     The same registrations are available at runtime via `CayenneRuntime.getLifecycleEventsManager()`.
 
    * A `DataChannelSyncFilter` / `DataChannelQueryFilter` that used to have annotated listener methods overrides the
      new `init(LifecycleEventsManager)` default method instead. It is called once when the filter is added to the
-     DataDomain, and registers the filter's listeners explicitly.
+     runtime, and registers the filter's listeners explicitly.
 
    * `org.apache.cayenne.Validating` is deprecated in favor of `org.apache.cayenne.lifecycle.Validating`.
 
@@ -196,12 +196,12 @@
      so is the Ashwood graph library (`org.apache.cayenne.ashwood.graph`). The dependency order of the tables is a
      fact of the mapping: sort tables by `CompiledTable.dependencyIndex()` for the insert order and reverse it for
      the delete order. `@SortWeight` is removed (see CAY-3086 below).
-   * `DataDomain` is constructed with a `MappingCompiler`, gets its mapping from `recompile(dataMaps)` and keeps
+   * The runtime (formerly `DataDomain`, see CAY-3091 below) gets its mapping from `recompile(dataMaps)` and keeps
      only the compiled mapping: the authored DataMaps are not retained by the runtime, so `DataDomain.getDataMaps()`,
      `getDataMap(name)`, `addDataMap(..)` and `removeDataMap(..)` are gone, and `addNode(..)` takes the names of the
      node's DataMaps. Code that needs the authored model at runtime loads it with the `ProjectLoader` of the
-     runtime's injector, and code that changes the authored DataMaps of a running domain keeps them and calls
-     `DataDomain.recompile(dataMaps)` for the runtime to notice. `EntityResolver.applyDBLayerDefaults()` is gone: the
+     runtime's injector, and code that changes the authored DataMaps of a running runtime keeps them and calls
+     `CayenneRuntime.recompile(dataMaps)` for the runtime to notice. `EntityResolver.applyDBLayerDefaults()` is gone: the
      compiler synthesizes the missing reverse DbRelationships, and infers the FK side of a DbRelationship pair flagged
      on both sides or neither, logging a warning. `ValueComparisonStrategyFactory.getStrategy(..)` takes the value
      `Class` instead of an `ObjAttribute`.
@@ -265,8 +265,7 @@
      `CryptoProjectLoader`.
 
 *  Per [CAY-3090](https://issues.apache.org/jira/browse/CAY-3090) `CayenneRuntimeBuilder.addConfig(..)` /
-   `addConfigs(..)` are deprecated in favor of `addProject(..)` / `addProjects(..)`, and
-   `CoreModuleExtender.addProjectLocation(..)` in favor of `addProject(..)`:
+   `addConfigs(..)` are deprecated in favor of `addProject(..)` / `addProjects(..)`:
 
    ```java
    CayenneRuntime runtime = CayenneRuntime.of()
@@ -289,6 +288,34 @@
    * `ProjectSaver.saveAs(Project, Resource)` is replaced with `saveAs(Project, File)`, taking the target directory,
      and `ProjectSaver.getSupportedVersion()` is removed. `ProjectUpgrader` methods take the project `File`, and
      `PostUpgradeState` no longer has the `resource()`.
+
+*  Per [CAY-3091](https://issues.apache.org/jira/browse/CAY-3091) `DataDomain` is merged into `CayenneRuntime`. The
+   runtime is now the root `DataChannel` of its contexts, and DI only holds services: the loaded mapping and the
+   project locations are no longer in it.
+
+   * `DataDomain` is deprecated. Each runtime made by `CayenneRuntimeBuilder` is still a `DataDomain`, so the old
+     code keeps working, but should be changed to call the former `DataDomain` methods on the runtime:
+     `runtime.getDataDomain().getQueryCache()` becomes `runtime.getQueryCache()`, and
+     `channel.getDataDomain()` becomes `channel.getRuntime()`.
+   * `DataDomain` is no longer bound in DI, and `DataDomainProvider` is removed. A service that injected
+     `DataDomain` or `Provider<DataDomain>` must get it from the runtime or the context it works with instead, e.g.
+     `context.getMapping()` for the mapping. The runtime is assembled by `CayenneRuntimeBuilder.build()` from the
+     DI services (`ProjectLoader`, `ResourceLocator`, `DataNodeFactory`, `DataRowStoreFactory`, the filters and
+     listeners, etc.) that remain customizable. The projects are loaded by `build()`, so a missing or invalid
+     project XML fails there, and not on the first use of the runtime.
+   * `CoreModuleExtender.addProject(..)` / `addProjectLocation(..)` and `CoreModule.PROJECT_LOCATIONS_LIST` are
+     removed. Projects are added with `CayenneRuntimeBuilder.addProject(..)`.
+   * The `CayenneRuntime(Collection<Module>)` and `DataDomain(..)` constructors are replaced with the ones taking
+     an `Injector`. Create the runtime with `CayenneRuntimeBuilder`.
+   * The helper classes named after `DataDomain` are renamed: `DataDomainFlushActionFactory` to
+     `RuntimeFlushActionFactory`, `DataDomainFlushAction` to `RuntimeFlushAction`, and their default implementations
+     to `DefaultRuntimeFlushActionFactory` / `DefaultRuntimeFlushAction`. Update the DI bindings and the subclasses
+     that reference them.
+   * The SPIs that took a `DataDomain` take the runtime or the mapping:
+     `RuntimeFlushActionFactory.createFlushAction(CayenneRuntime)`,
+     `DbRowOpPlanner.plan(CompiledMapping, List<DbRowOp>)` and
+     `CommitLogEntityFactory.getEntity(CompiledMapping, ObjectId)` (the old `getEntity(ObjectId)` is deprecated).
+     `DefaultDbRowOpPlanner` and `AnnotationCommitLogEntityFactory` have no-arg constructors.
 
 ## Upgrading from 4.2 to 5.0
 

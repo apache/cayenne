@@ -31,7 +31,7 @@ public class TestTelemetry {
 
     public static void runWithQueriesBlocked(CayenneRuntime runtime, Runnable task) {
 
-        Collection<DataNode> nodes = runtime.getDataDomain().getDataNodes();
+        Collection<DataNode> nodes = runtime.getDataNodes();
         setBlockingQueries(nodes, true);
         try {
             task.run();
@@ -42,7 +42,6 @@ public class TestTelemetry {
 
     public static int runWithQueryCounter(CayenneRuntime runtime, Runnable task) {
         TelemetricDataNodeFactory.TelemetricDataNode node = (TelemetricDataNodeFactory.TelemetricDataNode) runtime
-                .getDataDomain()
                 .getDataNodes()
                 .iterator()
                 .next();
@@ -61,7 +60,7 @@ public class TestTelemetry {
      * Runs the task, and returns the DML batches it sent to the DB, including the ones the DB rejected.
      */
     public static List<ResolvedBatch> runWithBatchRecorder(CayenneRuntime runtime, Runnable task) {
-        Collection<DataNode> nodes = runtime.getDataDomain().getDataNodes();
+        Collection<DataNode> nodes = runtime.getDataNodes();
         List<ResolvedBatch> batches = Collections.synchronizedList(new ArrayList<>());
         setBatchRecorder(nodes, batches);
         try {

@@ -59,7 +59,7 @@ public class DefaultValueTransformerFactoryIT {
     @BeforeAll
     public static void beforeClass() throws Exception {
         CayenneRuntime runtime = CayenneRuntime.of().addProject("cayenne-crypto.xml").build();
-        CompiledMapping mapping = runtime.getDataDomain().getMapping();
+        CompiledMapping mapping = runtime.getMapping();
         t1 = mapping.schema().table("TABLE1");
         t2 = mapping.schema().table("TABLE2");
         t3 = mapping.schema().table("TABLE3");

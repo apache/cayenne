@@ -22,7 +22,6 @@ import org.apache.cayenne.CayenneRuntime;
 import org.apache.cayenne.CoreModule;
 import org.apache.cayenne.ObjectContext;
 import org.apache.cayenne.Persistent;
-import org.apache.cayenne.access.DataDomain;
 import org.apache.cayenne.access.DataNode;
 import org.apache.cayenne.access.types.ValueObjectType;
 import org.apache.cayenne.datasource.CayenneDataSource;
@@ -122,7 +121,7 @@ public class GeneratedPkValueTypeIT {
         map.addDbEntity(dbEntity);
         map.addObjEntity(objEntity);
 
-        DataDomain domain = runtime.getDataDomain();
+        CayenneRuntime domain = runtime;
         domain.recompile(List.of(map));
 
         try (Connection c = dataSource.getConnection(); Statement s = c.createStatement()) {

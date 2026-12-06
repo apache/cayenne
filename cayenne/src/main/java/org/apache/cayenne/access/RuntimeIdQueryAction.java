@@ -19,6 +19,7 @@
 
 package org.apache.cayenne.access;
 
+import org.apache.cayenne.CayenneRuntime;
 import org.apache.cayenne.DataRow;
 import org.apache.cayenne.FaultFailureException;
 import org.apache.cayenne.ObjectContext;
@@ -34,28 +35,30 @@ import java.util.List;
 /**
  * Resolves an object by id at the root of the DataChannel stack. Converts a cached snapshot to an object when the
  * snapshot cache has one, and fetches the object from the database otherwise.
+ * <p>
+ * An internal action of {@link CayenneRuntime}, not intended to be used by the applications directly.
  *
  * @since 5.0
  */
-class DataDomainIdQueryAction {
+public class RuntimeIdQueryAction {
 
-    private final DataDomain domain;
+    private final CayenneRuntime runtime;
     private final DataContext context;
     private final ObjectId id;
 
-    DataDomainIdQueryAction(DataDomain domain, ObjectContext context, ObjectId id) {
+    public RuntimeIdQueryAction(CayenneRuntime runtime, ObjectContext context, ObjectId id) {
 
         if (!(context instanceof DataContext dataContext)) {
-            throw new IllegalArgumentException("DataDomain can only work with DataContext. "
+            throw new IllegalArgumentException("CayenneRuntime can only work with DataContext. "
                     + "Unsupported context type: " + context);
         }
 
-        this.domain = domain;
+        this.runtime = runtime;
         this.context = dataContext;
         this.id = id;
     }
 
-    Persistent execute() {
+    public Persistent execute() {
 
         // a temporary id without a replacement can't match anything in the database. Return null instead of failing
         // on query translation, so that the caller can report a fault failure (CAY-1651)
@@ -75,11 +78,11 @@ class DataDomainIdQueryAction {
 
         // the entity is the requested entity. The snapshot may belong to one of its subentities, and the
         // resolver picks the right one from the snapshot
-        CompiledEntity entity = domain.getMapping().entity(id.getEntityName());
+        CompiledEntity entity = runtime.getMapping().entity(id.getEntityName());
         List<Persistent> objects = new ObjectResolver(context, entity, false)
                 .objectsFromDataRows(List.of(row));
 
-        LifecycleEventManager postLoad = domain.getLifecycleEventsManager().postLoad();
+        LifecycleEventManager postLoad = runtime.getLifecycleEventsManager().postLoad();
         if (postLoad.hasListeners()) {
             postLoad.onEvent(objects);
         }
@@ -94,9 +97,9 @@ class DataDomainIdQueryAction {
                 .entityName(id.getEntityName())
                 .where(ExpressionFactory.matchAllDbExp(id.getIdSnapshot()));
 
-        QueryContext execContext = new QueryContext(context, query, query.resolve(domain.getMapping()),
+        QueryContext execContext = new QueryContext(context, query, query.resolve(runtime.getMapping()),
                 false);
-        List<?> objects = QueryResults.firstList(domain.onQuery(execContext));
+        List<?> objects = QueryResults.firstList(runtime.onQuery(execContext));
         return switch (objects.size()) {
             case 0 -> null;
             case 1 -> (Persistent) objects.getFirst();

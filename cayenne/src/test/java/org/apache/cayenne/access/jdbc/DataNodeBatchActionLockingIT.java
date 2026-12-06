@@ -69,7 +69,7 @@ public class DataNodeBatchActionLockingIT {
 
 	@Test
 	public void runAsIndividualQueriesSuccess() throws Exception {
-		CompiledMapping mapping = env.runtime().getDataDomain().getMapping();
+		CompiledMapping mapping = env.runtime().getMapping();
 
 		// test with adapter that supports keys...
 		JdbcAdapter adapter = buildAdapter(true);
@@ -93,7 +93,7 @@ public class DataNodeBatchActionLockingIT {
 
 	@Test
 	public void runAsIndividualQueriesOptimisticLockingFailure() throws Exception {
-		CompiledMapping mapping = env.runtime().getDataDomain().getMapping();
+		CompiledMapping mapping = env.runtime().getMapping();
 
 		// test with adapter that supports keys...
 		JdbcAdapter adapter = buildAdapter(true);

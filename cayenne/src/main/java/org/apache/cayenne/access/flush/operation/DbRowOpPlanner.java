@@ -19,6 +19,8 @@
 
 package org.apache.cayenne.access.flush.operation;
 
+import org.apache.cayenne.map.compiled.CompiledMapping;
+
 import java.util.List;
 
 /**
@@ -35,5 +37,8 @@ import java.util.List;
  */
 public interface DbRowOpPlanner {
 
-    List<DbRowOp> plan(List<DbRowOp> ops);
+    /**
+     * Plans the operations of a commit, done against the given mapping.
+     */
+    List<DbRowOp> plan(CompiledMapping mapping, List<DbRowOp> ops);
 }

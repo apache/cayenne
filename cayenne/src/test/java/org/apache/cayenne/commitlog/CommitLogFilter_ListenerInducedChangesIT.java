@@ -65,7 +65,7 @@ public class CommitLogFilter_ListenerInducedChangesIT extends AuditableRuntimeCa
 	public void postCommit_Insert() {
 
 		final InsertListener listener = new InsertListener();
-		runtime.getDataDomain().getLifecycleEventsManager()
+		runtime.getLifecycleEventsManager()
 				.prePersist().addListener(listener::prePersist, Auditable1.class);
 
 		final Auditable1 a1 = context.newObject(Auditable1.class);
@@ -103,7 +103,7 @@ public class CommitLogFilter_ListenerInducedChangesIT extends AuditableRuntimeCa
 		auditableChild1.insert(31, 1, "yyc");
 
 		final DeleteListener listener = new DeleteListener();
-		runtime.getDataDomain().getLifecycleEventsManager()
+		runtime.getLifecycleEventsManager()
 				.preUpdate().addListener(listener::preUpdate, Auditable1.class);
 
 		final Auditable1 a1 = ObjectSelect.of(Auditable1.class)
@@ -144,7 +144,7 @@ public class CommitLogFilter_ListenerInducedChangesIT extends AuditableRuntimeCa
 		auditableChild1.insert(31, 1, "yyc");
 
 		final UpdateListener listener = new UpdateListener();
-		runtime.getDataDomain().getLifecycleEventsManager()
+		runtime.getLifecycleEventsManager()
 				.preUpdate().addListener(listener::preUpdate, Auditable1.class);
 
 		final Auditable1 a1 = ObjectSelect.of(Auditable1.class)

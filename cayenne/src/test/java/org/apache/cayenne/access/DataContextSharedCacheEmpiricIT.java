@@ -67,12 +67,12 @@ public class DataContextSharedCacheEmpiricIT {
                 DefaultDataRowStoreFactory.SNAPSHOT_CACHE_SIZE_DEFAULT,
                 eventManager);
 
-        c1 = DataContext.builder(runtime.getDataDomain())
+        c1 = DataContext.builder(runtime)
                 .snapshotCache(cache)
                 .objectMap(new HashMap<>())
                 .syncWithSnapshotCache(true)
                 .build();
-        c2 = DataContext.builder(runtime.getDataDomain())
+        c2 = DataContext.builder(runtime)
                 .snapshotCache(cache)
                 .objectMap(new HashMap<>())
                 .syncWithSnapshotCache(true)

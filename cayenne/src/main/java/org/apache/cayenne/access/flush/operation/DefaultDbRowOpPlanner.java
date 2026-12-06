@@ -34,13 +34,10 @@ import org.apache.cayenne.DataRow;
 import org.apache.cayenne.ObjectId;
 import org.apache.cayenne.access.DataContext;
 import org.apache.cayenne.access.DataContextObjectStore;
-import org.apache.cayenne.access.DataDomain;
 import org.apache.cayenne.access.DeferredValue;
 import org.apache.cayenne.access.ObjectDiff;
 import org.apache.cayenne.access.flush.EffectiveOpId;
 import org.apache.cayenne.access.types.InternalUnsupportedTypeFactory;
-import org.apache.cayenne.di.Inject;
-import org.apache.cayenne.di.Provider;
 import org.apache.cayenne.exp.DbPathExp;
 import org.apache.cayenne.map.compiled.CompiledColumn;
 import org.apache.cayenne.map.compiled.CompiledColumnPair;
@@ -61,17 +58,10 @@ public class DefaultDbRowOpPlanner implements DbRowOpPlanner {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(DefaultDbRowOpPlanner.class);
 
-    private final Provider<DataDomain> dataDomainProvider;
-
-    // the index of the mapping it was built for; rebuilt when the domain mapping is replaced
+    // the index of the mapping it was built for; rebuilt when the runtime mapping is replaced
     private volatile DefaultDbRowOpPlannerIndex index;
 
-    public DefaultDbRowOpPlanner(@Inject Provider<DataDomain> dataDomainProvider) {
-        this.dataDomainProvider = dataDomainProvider;
-    }
-
-    private DefaultDbRowOpPlannerIndex index() {
-        CompiledMapping mapping = dataDomainProvider.get().getMapping();
+    private DefaultDbRowOpPlannerIndex index(CompiledMapping mapping) {
         DefaultDbRowOpPlannerIndex localIndex = index;
         if (localIndex == null || localIndex.mapping() != mapping) {
             synchronized (this) {
@@ -96,8 +86,8 @@ public class DefaultDbRowOpPlanner implements DbRowOpPlanner {
      * dependencies, and run as such, as the DB may still accept them, e.g. with deferred FK constraints.
      */
     @Override
-    public List<DbRowOp> plan(List<DbRowOp> dbRows) {
-        DefaultDbRowOpPlannerIndex index = index();
+    public List<DbRowOp> plan(CompiledMapping mapping, List<DbRowOp> dbRows) {
+        DefaultDbRowOpPlannerIndex index = index(mapping);
 
         List<DbRowOp> ops = dbRows;
 

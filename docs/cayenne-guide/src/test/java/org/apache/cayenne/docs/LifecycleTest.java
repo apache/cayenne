@@ -59,7 +59,7 @@ public class LifecycleTest {
         OrderListener listener = new OrderListener();
 
         // tag::runtimeRegistration[]
-        runtime.getDataDomain().getLifecycleEventsManager()
+        runtime.getLifecycleEventsManager()
                 .postAdd().addListener(listener::orderCreated, Order.class);
         // end::runtimeRegistration[]
 

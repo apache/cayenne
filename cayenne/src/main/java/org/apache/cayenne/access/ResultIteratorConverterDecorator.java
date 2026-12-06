@@ -27,9 +27,9 @@ import java.util.Objects;
 
 class ResultIteratorConverterDecorator<T, R> implements ResultIterator<R> {
     private final ResultIterator<T> iterator;
-    private final DataDomainQueryAction.ObjectConversionStrategy<T, R> converter;
+    private final RuntimeQueryAction.ObjectConversionStrategy<T, R> converter;
 
-    ResultIteratorConverterDecorator(ResultIterator<T> iterator, DataDomainQueryAction.ObjectConversionStrategy<T, R> converter) {
+    ResultIteratorConverterDecorator(ResultIterator<T> iterator, RuntimeQueryAction.ObjectConversionStrategy<T, R> converter) {
         this.iterator = Objects.requireNonNull(iterator);
         this.converter = Objects.requireNonNull(converter);
     }

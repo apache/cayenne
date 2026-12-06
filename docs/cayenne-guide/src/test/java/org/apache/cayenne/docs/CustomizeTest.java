@@ -121,7 +121,7 @@ public class CustomizeTest {
                 .build();
         // end::extensionsModule[]
 
-        assertNotNull(runtime.getDataDomain());
+        assertNotNull(runtime.getMapping());
         runtime.shutdown();
     }
 
@@ -131,7 +131,7 @@ public class CustomizeTest {
                 .addProject("cayenne-project.xml")
                 .addModule(this::adapterDetector)
                 .build();
-        assertNotNull(runtime.getDataDomain());
+        assertNotNull(runtime.getMapping());
         runtime.shutdown();
     }
 
@@ -153,7 +153,7 @@ public class CustomizeTest {
                 .build();
         // end::valueObjectType[]
 
-        assertNotNull(runtime.getDataDomain());
+        assertNotNull(runtime.getMapping());
         runtime.shutdown();
     }
 
@@ -169,7 +169,7 @@ public class CustomizeTest {
                 .build();
         // end::extendedType[]
 
-        assertNotNull(runtime.getDataDomain());
+        assertNotNull(runtime.getMapping());
         runtime.shutdown();
     }
 }

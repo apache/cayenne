@@ -19,6 +19,7 @@
 
 package org.apache.cayenne.access;
 
+import org.apache.cayenne.CayenneRuntime;
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.DataChannel;
 import org.apache.cayenne.DataRow;
@@ -128,7 +129,7 @@ public class DataContext implements ObjectContext {
     }
 
     /**
-     * Returns the mapping of the parent channel. It is not cached here, as a DataDomain replaces its mapping when
+     * Returns the mapping of the parent channel. It is not cached here, as a CayenneRuntime replaces its mapping when
      * DataMaps are added or removed.
      */
     @Override
@@ -622,7 +623,7 @@ public class DataContext implements ObjectContext {
 
     /**
      * If the parent channel is a DataContext, reverts local changes to make
-     * this context look like the parent, if the parent channel is a DataDomain,
+     * this context look like the parent, if the parent channel is a CayenneRuntime,
      * reverts all changes.
      *
      * @since 1.2
@@ -665,7 +666,7 @@ public class DataContext implements ObjectContext {
     /**
      * "Flushes" the changes to the parent {@link DataChannel}. If the parent
      * channel is a DataContext, it updates its objects with this context's
-     * changes, without a database update. If it is a DataDomain (the most
+     * changes, without a database update. If it is a CayenneRuntime (the most
      * common case), the changes are written to the database. To cause cascading
      * commit all the way to the database, one must use {@link #commitChanges()} .
      *
@@ -717,7 +718,7 @@ public class DataContext implements ObjectContext {
 
                     // note that this is a hack resulting from a fix to CAY-766...
                     // To support valid object state in PostPersist callback,
-                    // 'postprocessAfterCommit' is invoked by DataDomain.onSync(..).
+                    // 'postprocessAfterCommit' is invoked by CayenneRuntime.onSync(..).
                     // Unless the parent is DataContext, and this method is not invoked!! As a result, PostPersist
                     // will contain temp ObjectIds in nested contexts and perm ones in flat contexts.
                     // Pending better callback design .....
@@ -857,7 +858,7 @@ public class DataContext implements ObjectContext {
 
     /**
      * Returns <code>true</code> if the ObjectStore uses shared cache of a
-     * parent DataDomain.
+     * parent CayenneRuntime.
      *
      * @since 1.1
      */
@@ -1020,8 +1021,8 @@ public class DataContext implements ObjectContext {
         }
 
         /**
-         * Sets whether the snapshot cache is the shared cache of the parent DataDomain. Unless set explicitly, this
-         * is determined by comparing the snapshot cache with the shared cache of the channel's DataDomain.
+         * Sets whether the snapshot cache is the shared cache of the parent CayenneRuntime. Unless set explicitly, this
+         * is determined by comparing the snapshot cache with the shared cache of the channel's CayenneRuntime.
          */
         public Builder usingSharedSnapshotCache(boolean usingSharedSnapshotCache) {
             this.usingSharedSnapshotCache = usingSharedSnapshotCache;
@@ -1050,14 +1051,14 @@ public class DataContext implements ObjectContext {
                     snapshotCache,
                     objectMap != null ? objectMap : ReferenceMap.weakValues(),
                     syncWithSnapshotCache,
-                    usingSharedSnapshotCache != null ? usingSharedSnapshotCache : isDomainSharedCache(),
+                    usingSharedSnapshotCache != null ? usingSharedSnapshotCache : isRuntimeSharedCache(),
                     validatingObjectsOnCommit,
                     queryCache);
         }
 
-        private boolean isDomainSharedCache() {
-            DataDomain domain = channel.getDataDomain();
-            return domain != null && snapshotCache != null && snapshotCache == domain.getSharedSnapshotCache();
+        private boolean isRuntimeSharedCache() {
+            CayenneRuntime runtime = channel.getRuntime();
+            return runtime != null && snapshotCache != null && snapshotCache == runtime.getSharedSnapshotCache();
         }
     }
 }

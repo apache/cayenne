@@ -19,10 +19,10 @@
 
 package org.apache.cayenne.access.flush;
 
+import org.apache.cayenne.CayenneRuntime;
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.ObjectId;
 import org.apache.cayenne.access.DataContext;
-import org.apache.cayenne.access.DataDomain;
 import org.apache.cayenne.access.ObjectDiff;
 import org.apache.cayenne.access.DataContextObjectStore;
 import org.apache.cayenne.access.DataNode;
@@ -53,19 +53,19 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Default implementation of {@link DataDomainFlushAction}.
+ * Default implementation of {@link RuntimeFlushAction}.
  *
  * @since 4.2
  */
-public class DefaultDataDomainFlushAction implements DataDomainFlushAction {
+public class DefaultRuntimeFlushAction implements RuntimeFlushAction {
 
-    protected final DataDomain dataDomain;
+    protected final CayenneRuntime runtime;
     protected final DbRowOpPlanner dbRowOpPlanner;
     protected final DeleteDbRowOpFactory deleteDbRowOpFactory;
 
-    protected DefaultDataDomainFlushAction(DataDomain dataDomain, DbRowOpPlanner dbRowOpPlanner,
+    protected DefaultRuntimeFlushAction(CayenneRuntime runtime, DbRowOpPlanner dbRowOpPlanner,
                                            DeleteDbRowOpFactory deleteDbRowOpFactory) {
-        this.dataDomain = dataDomain;
+        this.runtime = runtime;
         this.dbRowOpPlanner = dbRowOpPlanner;
         this.deleteDbRowOpFactory = deleteDbRowOpFactory;
     }
@@ -104,7 +104,7 @@ public class DefaultDataDomainFlushAction implements DataDomainFlushAction {
      * @return collection of {@link DbRowOp}
      */
     protected List<DbRowOp> createDbRowOps(DataContextObjectStore objectStore, ObjectStoreGraphDiff changes) {
-        CompiledMapping mapping = dataDomain.getMapping();
+        CompiledMapping mapping = runtime.getMapping();
 
         Map<ObjectId, ObjectDiff> changesByObjectId = changes.getChangesByObjectId();
         List<DbRowOp> ops = new ArrayList<>(changesByObjectId.size());
@@ -123,7 +123,7 @@ public class DefaultDataDomainFlushAction implements DataDomainFlushAction {
      * @param dbRowOps collection of {@link DbRowOp}
      */
     protected void updateObjectIds(Collection<DbRowOp> dbRowOps) {
-        DbRowOpVisitor<Void> permIdVisitor = new PermanentObjectIdVisitor(dataDomain);
+        DbRowOpVisitor<Void> permIdVisitor = new PermanentObjectIdVisitor(runtime);
         dbRowOps.forEach(row -> row.accept(permIdVisitor));
     }
 
@@ -173,7 +173,7 @@ public class DefaultDataDomainFlushAction implements DataDomainFlushAction {
      * @since 6.0
      */
     protected List<DbRowOp> plan(List<DbRowOp> dbRowOps) {
-        return dbRowOpPlanner.plan(dbRowOps);
+        return dbRowOpPlanner.plan(runtime.getMapping(), dbRowOps);
     }
 
     /**
@@ -192,10 +192,10 @@ public class DefaultDataDomainFlushAction implements DataDomainFlushAction {
      * @param queries to execute
      */
     protected void executeQueries(List<ResolvedBatch> batches) {
-        CompiledMapping mapping = dataDomain.getMapping();
+        CompiledMapping mapping = runtime.getMapping();
         Map<DataNode, List<StatementContext>> statementsByNode = new LinkedHashMap<>();
         for (ResolvedBatch batch : batches) {
-            statementsByNode.computeIfAbsent(dataDomain.lookupDataNode(batch), n -> new ArrayList<>())
+            statementsByNode.computeIfAbsent(runtime.lookupDataNode(batch), n -> new ArrayList<>())
                     .add(new StatementContext(batch, mapping));
         }
 
@@ -210,7 +210,7 @@ public class DefaultDataDomainFlushAction implements DataDomainFlushAction {
      * @param dbRowOps collection of {@link DbRowOp}
      */
     protected void createReplacementIds(DataContextObjectStore store, CompoundDiff afterCommitDiff, List<DbRowOp> dbRowOps) {
-        ReplacementIdVisitor visitor = new ReplacementIdVisitor(store, dataDomain.getMapping(), afterCommitDiff);
+        ReplacementIdVisitor visitor = new ReplacementIdVisitor(store, runtime.getMapping(), afterCommitDiff);
         dbRowOps.forEach(row -> row.accept(visitor));
     }
 
@@ -228,7 +228,7 @@ public class DefaultDataDomainFlushAction implements DataDomainFlushAction {
         PostprocessVisitor postprocessor = new PostprocessVisitor(context);
         dbRowOps.forEach(row -> row.accept(postprocessor));
 
-        DataDomainIndirectDiffBuilder indirectDiffBuilder = new DataDomainIndirectDiffBuilder(context.getMapping());
+        IndirectDiffBuilder indirectDiffBuilder = new IndirectDiffBuilder(context.getMapping());
         indirectDiffBuilder.processChanges(changes);
 
         objectStore.getDataRowCache()

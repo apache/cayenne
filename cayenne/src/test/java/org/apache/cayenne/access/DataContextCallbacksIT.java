@@ -42,7 +42,6 @@ public class DataContextCallbacksIT {
     public void postAddCallbacks() {
         DataContext context = env.context();
         LifecycleEventsManager lifecycleEventsManager = env.runtime()
-                .getDataDomain()
                 .getLifecycleEventsManager();
 
         // no callbacks
@@ -75,7 +74,6 @@ public class DataContextCallbacksIT {
     public void prePersistCallbacks() {
         DataContext context = env.context();
         LifecycleEventsManager lifecycleEventsManager = env.runtime()
-                .getDataDomain()
                 .getLifecycleEventsManager();
 
         // no callbacks
@@ -107,7 +105,6 @@ public class DataContextCallbacksIT {
     public void preRemoveCallbacks() {
         DataContext context = env.context();
         LifecycleEventsManager lifecycleEventsManager = env.runtime()
-                .getDataDomain()
                 .getLifecycleEventsManager();
 
         // no callbacks

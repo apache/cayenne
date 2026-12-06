@@ -20,10 +20,10 @@ package org.apache.cayenne;
 
 import org.apache.cayenne.di.Key;
 import org.apache.cayenne.di.Module;
+import org.apache.cayenne.map.compiled.CompiledDataMap;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -35,9 +35,7 @@ public class CayenneRuntimeBuilderTest {
 	@AfterEach
 	public void stopRuntime() {
 
-		// even though we don't supply real configs here, we sometimes access
-		// DataDomain, and this starts EventManager threads that need to be
-		// shutdown
+		// even without the real configs, the runtime starts EventManager threads that need to be shutdown
 		if (runtime != null) {
 			runtime.shutdown();
 		}
@@ -48,33 +46,25 @@ public class CayenneRuntimeBuilderTest {
 
 		// this is meaningless (no DataSource), but should work...
 		runtime = new CayenneRuntimeBuilder(null).build();
-
-		List<String> locations = runtime.getInjector().getInstance(
-				Key.getListOf(String.class, CoreModule.PROJECT_LOCATIONS_LIST));
-
-		assertEquals(List.of(), locations);
+		assertTrue(runtime.getMapping().schema().maps().isEmpty());
 	}
 
 	@Test
 	public void singleLocation() {
-
-		runtime = new CayenneRuntimeBuilder(null).addProject("xxxx").build();
-
-		List<String> locations = runtime.getInjector().getInstance(
-				Key.getListOf(String.class, CoreModule.PROJECT_LOCATIONS_LIST));
-
-		assertEquals(List.of("xxxx"), locations);
+		runtime = new CayenneRuntimeBuilder(null).addProject("cayenne-testmap.xml").build();
+		assertEquals(List.of("testmap"), mapNames(runtime));
 	}
 
 	@Test
 	public void multipleLocations() {
+		runtime = new CayenneRuntimeBuilder(null).addProjects("cayenne-testmap.xml", "cayenne-compound.xml").build();
+		assertEquals(List.of("compound", "testmap"), mapNames(runtime));
+	}
 
-		runtime = new CayenneRuntimeBuilder(null).addProjects("xxxx", "yyyy").build();
-
-		List<String> locations = runtime.getInjector().getInstance(
-				Key.getListOf(String.class, CoreModule.PROJECT_LOCATIONS_LIST));
-
-		assertEquals(Arrays.asList("xxxx", "yyyy"), locations);
+	@Test
+	public void missingLocation() {
+		CayenneRuntimeBuilder builder = new CayenneRuntimeBuilder(null).addProject("no-such-project.xml");
+		assertThrows(CayenneRuntimeException.class, builder::build);
 	}
 
 	@Test
@@ -89,12 +79,36 @@ public class CayenneRuntimeBuilderTest {
 	@Test
 	public void unnamedDomain_NoLocation() {
 		runtime = new CayenneRuntimeBuilder(null).build();
-		assertEquals("cayenne", runtime.getDataDomain().getName());
+		assertEquals("cayenne", runtime.getName());
 	}
 
 	@Test
 	public void namedDomain_NoLocation() {
 		runtime = new CayenneRuntimeBuilder("myd").build();
-		assertEquals("myd", runtime.getDataDomain().getName());
+		assertEquals("myd", runtime.getName());
+	}
+
+	@Test
+	public void unnamedDomain_SingleLocation() {
+		runtime = new CayenneRuntimeBuilder(null).addProject("cayenne-testmap.xml").build();
+		assertEquals("testmap", runtime.getName());
+	}
+
+	@Test
+	public void unnamedDomain_MultipleLocations() {
+		runtime = new CayenneRuntimeBuilder(null).addProjects("cayenne-testmap.xml", "cayenne-compound.xml").build();
+		assertEquals("cayenne", runtime.getName());
+	}
+
+	@Test
+	public void namedDomain_NameProperty() {
+		runtime = new CayenneRuntimeBuilder("myd")
+				.addModule(b -> CoreModule.extend(b).setProperty(RuntimeProperties.DOMAIN_NAME_PROPERTY, "fromprop"))
+				.build();
+		assertEquals("fromprop", runtime.getName());
+	}
+
+	private static List<String> mapNames(CayenneRuntime runtime) {
+		return runtime.getMapping().schema().maps().stream().map(CompiledDataMap::name).sorted().toList();
 	}
 }

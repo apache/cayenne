@@ -35,7 +35,6 @@ import org.apache.cayenne.di.ListBuilder;
 import org.apache.cayenne.di.MapBuilder;
 import org.apache.cayenne.graph.GraphChangeHandler;
 import org.apache.cayenne.project.ProjectLoadingMode;
-import org.apache.cayenne.resource.ResourceLocator;
 import org.apache.cayenne.tx.TransactionFilter;
 
 import java.util.function.Consumer;
@@ -51,7 +50,6 @@ public class CoreModuleExtender {
     private final Binder binder;
 
     private MapBuilder<String> properties;
-    private ListBuilder<String> projectLocations;
     private ListBuilder<DbAdapterDetector> adapterDetectors;
     private ListBuilder<DataChannelQueryFilter> queryFilters;
     private ListBuilder<DataChannelSyncFilter> syncFilters;
@@ -69,7 +67,6 @@ public class CoreModuleExtender {
 
     protected CoreModuleExtender initAllExtensions() {
         contributeProperties();
-        contributeProjectLocations();
         contributeAdapterDetectors();
         contributeQueryFilters();
         contributeSyncFilters();
@@ -144,25 +141,6 @@ public class CoreModuleExtender {
     public CoreModuleExtender maxIdQualifierSize(int size) {
         contributeProperties().put(RuntimeProperties.MAX_ID_QUALIFIER_SIZE_PROPERTY, Integer.toString(size));
         return this;
-    }
-
-    /**
-     * Adds a location of a project XML file, resolved via the {@link ResourceLocator} (by default, against the
-     * classpath).
-     *
-     * @since 6.0
-     */
-    public CoreModuleExtender addProject(String location) {
-        contributeProjectLocations().add(location);
-        return this;
-    }
-
-    /**
-     * @deprecated in favor of {@link #addProject(String)}
-     */
-    @Deprecated(since = "6.0", forRemoval = true)
-    public CoreModuleExtender addProjectLocation(String location) {
-        return addProject(location);
     }
 
     /**
@@ -525,13 +503,6 @@ public class CoreModuleExtender {
             commitLogListeners = binder.bindList(CommitLogListener.class);
         }
         return commitLogListeners;
-    }
-
-    private ListBuilder<String> contributeProjectLocations() {
-        if (projectLocations == null) {
-            projectLocations = binder.bindList(String.class, CoreModule.PROJECT_LOCATIONS_LIST);
-        }
-        return projectLocations;
     }
 
     private MapBuilder<String> contributeProperties() {

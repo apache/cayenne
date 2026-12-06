@@ -64,8 +64,8 @@ public interface RuntimeProperties {
     String QUERY_CACHE_SIZE_PROPERTY = "cayenne.querycache.size";
 
     /**
-     * An optional name of the runtime DataDomain. If not specified (which is
-     * normally the case), the name is inferred from the configuration name.
+     * An optional name of the CayenneRuntime, overriding the name set in the builder. If neither is specified, the name
+     * is inferred from the project name.
      *
      * @since 4.0
      */

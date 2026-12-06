@@ -23,8 +23,8 @@ import org.apache.cayenne.map.DataMap;
 import java.util.Collection;
 
 /**
- * Compiles authored DataMaps into a {@link CompiledMapping}. An injectable service: a DataDomain compiles its maps on
- * startup, and again whenever a map is added or removed.
+ * Compiles authored DataMaps into a {@link CompiledMapping}. An injectable service: a CayenneRuntime compiles its
+ * maps on startup, and again whenever a map is added or removed.
  *
  * @since 6.0
  */

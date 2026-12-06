@@ -22,10 +22,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 import org.apache.cayenne.ObjectId;
-import org.apache.cayenne.access.DataDomain;
 import org.apache.cayenne.annotation.CommitLog;
-import org.apache.cayenne.di.Inject;
-import org.apache.cayenne.di.Provider;
 import org.apache.cayenne.map.compiled.CompiledMapping;
 import org.apache.cayenne.map.compiled.CompiledEntity;
 
@@ -54,37 +51,22 @@ public class AnnotationCommitLogEntityFactory implements CommitLogEntityFactory 
 		}
 	};
 
-	private Provider<DataDomain> domainProvider;
-	private ConcurrentMap<String, CommitLogEntity> entities;
-
-	public AnnotationCommitLogEntityFactory(@Inject Provider<DataDomain> domainProvider) {
-		this.entities = new ConcurrentHashMap<>();
-
-		// injecting provider instead of DataDomain, as otherwise we end up
-		// with circular dependency.
-		this.domainProvider = domainProvider;
-	}
+	// the entities of the mapping they were created for; reset when the runtime mapping is replaced
+	private volatile MappingEntities entities;
 
 	@Override
-	public CommitLogEntity getEntity(ObjectId id) {
-		String entityName = id.getEntityName();
-
-		CommitLogEntity descriptor = entities.get(entityName);
-		if (descriptor == null) {
-			CommitLogEntity newDescriptor = createDescriptor(entityName);
-			CommitLogEntity existingDescriptor = entities.putIfAbsent(entityName, newDescriptor);
-			descriptor = (existingDescriptor != null) ? existingDescriptor : newDescriptor;
+	public CommitLogEntity getEntity(CompiledMapping mapping, ObjectId id) {
+		MappingEntities localEntities = entities;
+		if (localEntities == null || localEntities.mapping() != mapping) {
+			localEntities = new MappingEntities(mapping, new ConcurrentHashMap<>());
+			entities = localEntities;
 		}
 
-		return descriptor;
+		return localEntities.byName().computeIfAbsent(id.getEntityName(), n -> createDescriptor(mapping, n));
 	}
 
-	private CompiledMapping getMapping() {
-		return domainProvider.get().getMapping();
-	}
-
-	private CommitLogEntity createDescriptor(String entityName) {
-		CompiledEntity entity = getMapping().entity(entityName);
+	private static CommitLogEntity createDescriptor(CompiledMapping mapping, String entityName) {
+		CompiledEntity entity = mapping.entity(entityName);
 		Class<?> objectClass = entity.objectClass();
 
 		CommitLog a = objectClass.getAnnotation(CommitLog.class);
@@ -96,5 +78,8 @@ public class AnnotationCommitLogEntityFactory implements CommitLogEntityFactory 
 		}
 
 		return BLOCKED_ENTITY;
+	}
+
+	private record MappingEntities(CompiledMapping mapping, ConcurrentMap<String, CommitLogEntity> byName) {
 	}
 }

@@ -19,6 +19,7 @@
 
 package org.apache.cayenne.access;
 
+import org.apache.cayenne.CayenneRuntime;
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.DataRow;
 import org.apache.cayenne.EmbeddableObject;
@@ -47,6 +48,8 @@ import org.apache.cayenne.reflect.DefaultConstructor;
 import org.apache.cayenne.tx.BaseTransaction;
 import org.apache.cayenne.tx.ReadOnlyTransaction;
 import org.apache.cayenne.tx.Transaction;
+import org.apache.cayenne.tx.TransactionFactory;
+import org.apache.cayenne.tx.TransactionManager;
 import org.apache.cayenne.util.IdValues;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -64,18 +67,22 @@ import java.util.Set;
  * Performs query routing and execution. Routes the query into {@link StatementContext}s of the
  * {@link QueryContext}, executes them on their nodes, and assembles the response from their results, converting
  * rows to objects.
+ * <p>
+ * An internal action of {@link CayenneRuntime}, not intended to be used by the applications directly.
  *
  * @since 1.2
  */
-class DataDomainQueryAction {
+public class RuntimeQueryAction {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(DataDomainQueryAction.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(RuntimeQueryAction.class);
 
     private static final boolean DONE = true;
 
     private final QueryContext execContext;
     private final DataContext context;
-    private final DataDomain domain;
+    private final CayenneRuntime runtime;
+    private final TransactionManager transactionManager;
+    private final TransactionFactory transactionFactory;
     private final ResolvedQuery resolved;
 
     private List<QueryResult> response;
@@ -88,20 +95,26 @@ class DataDomainQueryAction {
     // or explicit refresh)
     private boolean cacheHit;
 
-    DataDomainQueryAction(DataDomain domain, QueryContext execContext) {
+    public RuntimeQueryAction(
+            CayenneRuntime runtime,
+            TransactionManager transactionManager,
+            TransactionFactory transactionFactory,
+            QueryContext execContext) {
         ObjectContext context = execContext.getContext();
         if (context != null && !(context instanceof DataContext)) {
-            throw new IllegalArgumentException("DataDomain can only work with DataContext. "
+            throw new IllegalArgumentException("CayenneRuntime can only work with DataContext. "
                     + "Unsupported context type: " + context);
         }
 
         this.execContext = execContext;
-        this.domain = domain;
+        this.runtime = runtime;
+        this.transactionManager = transactionManager;
+        this.transactionFactory = transactionFactory;
         this.resolved = execContext.getResolvedQuery();
         this.context = (DataContext) context;
     }
 
-    List<QueryResult> execute() {
+    public List<QueryResult> execute() {
 
         // run chain...
         if (interceptIteratedQuery() != DONE) {
@@ -150,7 +163,7 @@ class DataDomainQueryAction {
 
         // The transaction will be owned by the iterator, and will outlive the query action
         else {
-            Transaction tx = domain.getTransactionFactory().createTransaction();
+            Transaction tx = transactionFactory.createTransaction();
             BaseTransaction.bindThreadTransaction(tx);
             try {
                 // the transaction is unbound from the thread below, so nothing but the iterator will ever use its
@@ -192,7 +205,7 @@ class DataDomainQueryAction {
      */
     private boolean interceptSharedCache() {
 
-        String cacheKey = resolved.cacheKey(domain.getValueObjectTypeRegistry());
+        String cacheKey = resolved.cacheKey(runtime.getValueObjectTypeRegistry());
         if (cacheKey == null) {
             return !DONE;
         }
@@ -204,7 +217,7 @@ class DataDomainQueryAction {
             return !DONE;
         }
 
-        QueryCache queryCache = domain.getQueryCache();
+        QueryCache queryCache = runtime.getQueryCache();
         QueryCacheEntryFactory factory = getCacheObjectFactory();
 
         if (cache) {
@@ -264,12 +277,12 @@ class DataDomainQueryAction {
      */
     void runQueryInTransaction() {
         if (resolved.readOnly() && BaseTransaction.getThreadTransaction() == null) {
-            domain.getTransactionManager().performInTransaction(() -> {
+            transactionManager.performInTransaction(() -> {
                 runQuery();
                 return null;
             }, descriptor -> new ReadOnlyTransaction());
         } else {
-            domain.getTransactionManager().performInTransaction(() -> {
+            transactionManager.performInTransaction(() -> {
                 runQuery();
                 return null;
             });
@@ -282,11 +295,11 @@ class DataDomainQueryAction {
                 ? new HashMap<>() : null;
 
         // the operation's own select, and the selects of its disjoint prefetches, if any
-        CompiledMapping mapping = domain.getMapping();
-        execContext.addStatementContext(domain.lookupDataNode(resolved), new StatementContext(resolved, mapping));
+        CompiledMapping mapping = runtime.getMapping();
+        execContext.addStatementContext(runtime.lookupDataNode(resolved), new StatementContext(resolved, mapping));
         if (resolved instanceof ResolvedSelect select) {
             for (ResolvedSelect prefetch : select.prefetches()) {
-                execContext.addStatementContext(domain.lookupDataNode(prefetch),
+                execContext.addStatementContext(runtime.lookupDataNode(prefetch),
                         new StatementContext(prefetch, mapping));
             }
         }
@@ -444,7 +457,7 @@ class DataDomainQueryAction {
             List<Persistent> objects = node.getObjects();
 
             // apply POST_LOAD callback
-            LifecycleEventManager postLoad = domain.getLifecycleEventsManager().postLoad();
+            LifecycleEventManager postLoad = runtime.getLifecycleEventsManager().postLoad();
             if (postLoad.hasListeners()) {
                 performPostLoadCallbacks(node, postLoad);
             }
@@ -532,7 +545,7 @@ class DataDomainQueryAction {
                 List<PrefetchProcessorNode> segmentNodes = doInPlaceConversion(result);
 
                 // invoke callbacks now that all objects are resolved...
-                LifecycleEventManager postLoad = domain.getLifecycleEventsManager().postLoad();
+                LifecycleEventManager postLoad = runtime.getLifecycleEventsManager().postLoad();
                 if (postLoad.hasListeners()) {
                     for (PrefetchProcessorNode node : segmentNodes) {
                         performPostLoadCallbacks(node, postLoad);

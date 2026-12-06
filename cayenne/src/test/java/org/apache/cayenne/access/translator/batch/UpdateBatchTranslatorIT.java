@@ -63,7 +63,7 @@ public class UpdateBatchTranslatorIT {
      * so the table must be looked up after it.
      */
     private CompiledTable lockingTable() {
-        return runtime.getDataDomain().getMapping().entity(SimpleLockingTestEntity.class).table();
+        return runtime.getMapping().entity(SimpleLockingTestEntity.class).table();
     }
 
     /**

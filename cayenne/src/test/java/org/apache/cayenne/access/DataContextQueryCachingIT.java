@@ -19,6 +19,7 @@
 
 package org.apache.cayenne.access;
 
+import org.apache.cayenne.CayenneRuntime;
 import org.apache.cayenne.DataRow;
 import org.apache.cayenne.DataRowLayout;
 import org.apache.cayenne.Persistent;
@@ -47,7 +48,7 @@ public class DataContextQueryCachingIT {
     protected TableHelper tPainting;
 
     protected DataContext context;
-    protected DataDomain domain;
+    protected CayenneRuntime domain;
 
     protected DataNode getNode() {
         return this.domain.getDataNodes().iterator().next();
@@ -63,7 +64,7 @@ public class DataContextQueryCachingIT {
                 "ARTIST_ID",
                 "ESTIMATED_PRICE");
 
-        domain = context.getChannel().getDataDomain();
+        domain = context.getChannel().getRuntime();
     }
 
     protected void createInsertDataSet() throws Exception {
@@ -96,7 +97,7 @@ public class DataContextQueryCachingIT {
             assertEquals(rows1, resultRows);
 
             ResolvedQuery resolved = select.resolve(context.getMapping());
-            assertNull(context.getChannel().getDataDomain().getQueryCache()
+            assertNull(context.getChannel().getRuntime().getQueryCache()
                     .get(cacheKey(resolved), resolved.cacheGroup()));
 
             assertEquals(rows1, context.getQueryCache().get(cacheKey(resolved), resolved.cacheGroup()));
@@ -109,7 +110,7 @@ public class DataContextQueryCachingIT {
             List<?> freshResultRows = context.select(select);
             assertEquals(1, engine.getRunCount());
             assertEquals(rows2, freshResultRows);
-            assertNull(context.getChannel().getDataDomain().getQueryCache()
+            assertNull(context.getChannel().getRuntime().getQueryCache()
                     .get(cacheKey(resolved), resolved.cacheGroup()));
             assertEquals(rows2, context.getQueryCache().get(cacheKey(resolved), resolved.cacheGroup()));
         } finally {
@@ -135,7 +136,7 @@ public class DataContextQueryCachingIT {
 
             ResolvedQuery resolved = select.resolve(context.getMapping());
 
-            assertEquals(rows1, context.getChannel().getDataDomain().getQueryCache()
+            assertEquals(rows1, context.getChannel().getRuntime().getQueryCache()
                     .get(cacheKey(resolved), resolved.cacheGroup()));
 
             assertNull(context.getQueryCache().get(cacheKey(resolved), resolved.cacheGroup()));
@@ -148,7 +149,7 @@ public class DataContextQueryCachingIT {
             List<?> freshResultRows = context.select(select);
             assertEquals(1, engine.getRunCount());
             assertEquals(rows2, freshResultRows);
-            assertEquals(rows2, context.getChannel().getDataDomain().getQueryCache()
+            assertEquals(rows2, context.getChannel().getRuntime().getQueryCache()
                     .get(cacheKey(resolved), resolved.cacheGroup()));
             assertNull(context.getQueryCache().get(cacheKey(resolved), resolved.cacheGroup()));
         } finally {
@@ -173,7 +174,7 @@ public class DataContextQueryCachingIT {
             assertEquals(2, resultRows.size());
             assertTrue(resultRows.get(0) instanceof Persistent);
             ResolvedQuery resolved = select.resolve(context.getMapping());
-            assertNull(context.getChannel().getDataDomain().getQueryCache()
+            assertNull(context.getChannel().getRuntime().getQueryCache()
                     .get(cacheKey(resolved), resolved.cacheGroup()));
 
             assertEquals(resultRows, context.getQueryCache().get(cacheKey(resolved), resolved.cacheGroup()));
@@ -188,7 +189,7 @@ public class DataContextQueryCachingIT {
             assertEquals(1, engine.getRunCount());
             assertEquals(4, freshResultRows.size());
             assertTrue(resultRows.get(0) instanceof Persistent);
-            assertNull(context.getChannel().getDataDomain().getQueryCache()
+            assertNull(context.getChannel().getRuntime().getQueryCache()
                     .get(cacheKey(resolved), resolved.cacheGroup()));
             assertEquals(freshResultRows, context.getQueryCache().get(cacheKey(resolved), resolved.cacheGroup()));
         } finally {

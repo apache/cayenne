@@ -36,12 +36,12 @@ import org.apache.cayenne.map.compiled.CompiledRelationship;
  *
  * @since 4.2
  */
-final class DataDomainIndirectDiffBuilder implements GraphChangeHandler {
+final class IndirectDiffBuilder implements GraphChangeHandler {
 
     private final CompiledMapping mapping;
     private Collection<ObjectId> indirectModifications;
 
-    DataDomainIndirectDiffBuilder(CompiledMapping mapping) {
+    IndirectDiffBuilder(CompiledMapping mapping) {
         this.mapping = mapping;
     }
 

@@ -18,6 +18,7 @@
  ****************************************************************/
 package org.apache.cayenne.access;
 
+import org.apache.cayenne.CayenneRuntime;
 import org.apache.cayenne.DataChannel;
 import org.apache.cayenne.ObjectContext;
 import org.apache.cayenne.ObjectId;
@@ -52,7 +53,7 @@ public class DataContextDecoratedStackIT {
 
     @Test
     public void commitDecorated() {
-        DataDomain dd = env.runtime().getDataDomain();
+        CayenneRuntime dd = env.runtime();
         DataChannel decorator = new DataChannelDecorator(dd);
         DataContext context = (DataContext) env.runtime().getInjector()
                 .getInstance(ObjectContextFactory.class)
@@ -78,14 +79,14 @@ public class DataContextDecoratedStackIT {
 
     @Test
     public void getDataDomain() {
-        DataDomain dd = env.runtime().getDataDomain();
+        CayenneRuntime dd = env.runtime();
         DataChannel decorator = new DataChannelDecorator(dd);
         DataContext context = (DataContext) env.runtime().getInjector()
                 .getInstance(ObjectContextFactory.class)
                 .createContext(decorator);
 
-        assertSame(dd, decorator.getDataDomain());
-        assertSame(dd, context.getChannel().getDataDomain());
+        assertSame(dd, decorator.getRuntime());
+        assertSame(dd, context.getChannel().getRuntime());
     }
 
     class DataChannelDecorator implements DataChannel {

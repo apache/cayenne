@@ -18,27 +18,57 @@
  ****************************************************************/
 package org.apache.cayenne;
 
+import org.apache.cayenne.access.DataContext;
 import org.apache.cayenne.access.DataDomain;
+import org.apache.cayenne.access.RuntimeIdQueryAction;
+import org.apache.cayenne.access.RuntimeQueryAction;
+import org.apache.cayenne.access.RuntimeRelationshipAction;
 import org.apache.cayenne.access.DataNode;
+import org.apache.cayenne.access.DataRowStore;
+import org.apache.cayenne.access.DataRowStoreFactory;
+import org.apache.cayenne.access.DomainStoppedException;
 import org.apache.cayenne.access.ObjectContextFactory;
+import org.apache.cayenne.access.QueryContext;
+import org.apache.cayenne.access.flush.RuntimeFlushAction;
+import org.apache.cayenne.access.flush.RuntimeFlushActionFactory;
+import org.apache.cayenne.access.lifecycle.LifecycleEventsManager;
+import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
+import org.apache.cayenne.cache.NestedQueryCache;
+import org.apache.cayenne.cache.QueryCache;
 import org.apache.cayenne.di.BeforeScopeEnd;
-import org.apache.cayenne.di.DIBootstrap;
 import org.apache.cayenne.di.Injector;
-import org.apache.cayenne.di.Module;
+import org.apache.cayenne.event.EventManager;
+import org.apache.cayenne.graph.CompoundDiff;
+import org.apache.cayenne.graph.GraphDiff;
+import org.apache.cayenne.map.DataMap;
+import org.apache.cayenne.map.compiled.CompiledDataMap;
+import org.apache.cayenne.map.compiled.CompiledMapping;
+import org.apache.cayenne.map.compiled.MappingCompiler;
+import org.apache.cayenne.query.resolved.ResolvedQuery;
+import org.apache.cayenne.tx.BaseTransaction;
+import org.apache.cayenne.tx.Transaction;
 import org.apache.cayenne.tx.TransactionDescriptor;
+import org.apache.cayenne.tx.TransactionFactory;
 import org.apache.cayenne.tx.TransactionListener;
 import org.apache.cayenne.tx.TransactionManager;
 import org.apache.cayenne.tx.TransactionalOperation;
+import org.apache.cayenne.util.ToStringBuilder;
 
 import javax.sql.DataSource;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * Object representing Cayenne stack. Serves as an entry point to Cayenne for user applications and a factory of
- * ObjectContexts. It provides a default Cayenne configuration as well as a way to customize this configuration via a
- * built-in dependency injection (DI) container. To create CayenneRuntime use builder available with one of the
- * {@link #of()} methods:
+ * ObjectContexts. It is the root {@link DataChannel} of the contexts it creates, holding the compiled mapping and
+ * routing the queries and commits to the DataNodes. The services it is assembled from are provided by a built-in
+ * dependency injection (DI) container that can be customized with modules. To create CayenneRuntime use builder
+ * available with one of the {@link #of()} methods:
  * <pre>
  * {@code
  * CayenneRuntime cayenneRuntime = CayenneRuntime.of()
@@ -49,9 +79,75 @@ import java.util.Objects;
  *
  * @since 5.0
  */
-public class CayenneRuntime {
+public class CayenneRuntime implements DataChannel {
 
-    protected final Injector injector;
+    private final Injector injector;
+    private final String name;
+
+    private final TransactionManager transactionManager;
+    private final TransactionFactory transactionFactory;
+    private final RuntimeFlushActionFactory flushActionFactory;
+    private final EventManager eventManager;
+    private final QueryCache queryCache;
+    private final ValueObjectTypeRegistry valueObjectTypeRegistry;
+    private final DataRowStore sharedSnapshotCache;
+    private final LifecycleEventsManager lifecycleEventsManager;
+
+    private final MappingCompiler mappingCompiler;
+    private volatile CompiledMapping mapping;
+    private final int maxIdQualifierSize;
+    private final boolean validatingObjectsOnCommit;
+
+    // these collections are final, but contents are changeable via the runtime API
+    private final List<DataChannelQueryFilter> queryFilters;
+    private final List<DataChannelSyncFilter> syncFilters;
+    private final Map<String, DataNode> nodes;
+    private final Map<String, DataNode> nodesByDataMapName;
+    private volatile DataNode defaultNode;
+
+    private volatile boolean stopped;
+
+    /**
+     * Creates a runtime with no mapping and no DataNodes, taking its services from the injector. The mapping is
+     * compiled with {@link #recompile(Collection)}, and the nodes are added with
+     * {@link #addNode(DataNode, Collection)}. Normally the runtime is created by {@link CayenneRuntimeBuilder}, that
+     * does both.
+     *
+     * @param sharedCacheEnabled        whether the contexts of the runtime share a snapshot cache
+     * @param validatingObjectsOnCommit whether the contexts of the runtime validate objects before commit
+     * @since 6.0
+     */
+    protected CayenneRuntime(
+            Injector injector,
+            String name,
+            boolean sharedCacheEnabled,
+            boolean validatingObjectsOnCommit) {
+
+        this.injector = Objects.requireNonNull(injector);
+        this.name = Objects.requireNonNull(name);
+
+        this.transactionManager = injector.getInstance(TransactionManager.class);
+        this.transactionFactory = injector.getInstance(TransactionFactory.class);
+        this.flushActionFactory = injector.getInstance(RuntimeFlushActionFactory.class);
+        this.eventManager = injector.getInstance(EventManager.class);
+        this.queryCache = new NestedQueryCache(injector.getInstance(QueryCache.class));
+        this.valueObjectTypeRegistry = injector.getInstance(ValueObjectTypeRegistry.class);
+        this.sharedSnapshotCache = sharedCacheEnabled
+                ? injector.getInstance(DataRowStoreFactory.class).createDataRowStore(name)
+                : null;
+        this.lifecycleEventsManager = new LifecycleEventsManager();
+
+        this.mappingCompiler = injector.getInstance(MappingCompiler.class);
+        this.mapping = mappingCompiler.compile(List.of());
+        this.maxIdQualifierSize = injector.getInstance(RuntimeProperties.class)
+                .getInt(RuntimeProperties.MAX_ID_QUALIFIER_SIZE_PROPERTY, -1);
+        this.validatingObjectsOnCommit = validatingObjectsOnCommit;
+
+        this.queryFilters = new CopyOnWriteArrayList<>();
+        this.syncFilters = new CopyOnWriteArrayList<>();
+        this.nodesByDataMapName = new ConcurrentHashMap<>();
+        this.nodes = new ConcurrentHashMap<>();
+    }
 
     /**
      * Creates a builder of CayenneRuntime.
@@ -75,12 +171,22 @@ public class CayenneRuntime {
     }
 
     /**
-     * Creates a runtime configuring it with a standard set of services
-     * contained in {@link org.apache.cayenne.CoreModule}, and the given modules that may contain the project
-     * locations, service overrides and/or user services.
+     * Returns a new ObjectContext instance rooted in this runtime.
+     *
+     * @since 4.0
      */
-    protected CayenneRuntime(Collection<Module> modules) {
-        this.injector = DIBootstrap.createInjector(Objects.requireNonNull(modules));
+    public ObjectContext newContext() {
+        return injector.getInstance(ObjectContextFactory.class).createContext(this);
+    }
+
+    /**
+     * Returns a new ObjectContext nested in the specified parent context. The nested context selects and commits its
+     * objects via the parent.
+     *
+     * @since 5.0
+     */
+    public ObjectContext newContext(ObjectContext parentContext) {
+        return injector.getInstance(ObjectContextFactory.class).createContext(parentContext);
     }
 
     /**
@@ -94,8 +200,7 @@ public class CayenneRuntime {
      * @since 4.0
      */
     public <T> T performInTransaction(TransactionalOperation<T> op) {
-        TransactionManager tm = injector.getInstance(TransactionManager.class);
-        return tm.performInTransaction(op);
+        return transactionManager.performInTransaction(op);
     }
 
     /**
@@ -109,8 +214,7 @@ public class CayenneRuntime {
      * @since 4.0
      */
     public <T> T performInTransaction(TransactionalOperation<T> op, TransactionListener callback) {
-        TransactionManager tm = injector.getInstance(TransactionManager.class);
-        return tm.performInTransaction(op, callback);
+        return transactionManager.performInTransaction(op, callback);
     }
 
     /**
@@ -128,8 +232,7 @@ public class CayenneRuntime {
      * @since 4.2
      */
     public <T> T performInTransaction(TransactionalOperation<T> op, TransactionDescriptor descriptor) {
-        TransactionManager tm = injector.getInstance(TransactionManager.class);
-        return tm.performInTransaction(op, descriptor);
+        return transactionManager.performInTransaction(op, descriptor);
     }
 
     /**
@@ -147,16 +250,21 @@ public class CayenneRuntime {
      * @return a value returned by the "op" operation.
      * @since 4.2
      */
-    public <T> T performInTransaction(TransactionalOperation<T> op, TransactionListener callback, TransactionDescriptor descriptor) {
-        TransactionManager tm = injector.getInstance(TransactionManager.class);
-        return tm.performInTransaction(op, callback, descriptor);
+    public <T> T performInTransaction(
+            TransactionalOperation<T> op,
+            TransactionListener callback,
+            TransactionDescriptor descriptor) {
+        return transactionManager.performInTransaction(op, callback, descriptor);
     }
 
     /**
-     * Returns the main runtime DataDomain.
+     * Returns this runtime as a DataDomain.
+     *
+     * @deprecated the runtime is the DataDomain now; call the former DataDomain methods on the runtime directly
      */
+    @Deprecated(since = "6.0", forRemoval = true)
     public DataDomain getDataDomain() {
-        return injector.getInstance(DataDomain.class);
+        return (DataDomain) this;
     }
 
     /**
@@ -165,16 +273,14 @@ public class CayenneRuntime {
      * @since 4.0
      */
     public DataSource getDataSource() {
-        DataDomain domain = getDataDomain();
-        DataNode defaultNode = domain.getDefaultNode();
         if (defaultNode == null) {
 
-            int s = domain.getDataNodes().size();
+            int s = nodes.size();
             if (s == 0) {
                 throw new IllegalStateException("No DataSources configured");
             } else {
-                throw new IllegalArgumentException(
-                        "No default DataSource configured. You can get explicitly named DataSource by using 'getDataSource(String)'");
+                throw new IllegalArgumentException("No default DataSource configured. "
+                        + "You can get explicitly named DataSource by using 'getDataSource(String)'");
             }
         }
 
@@ -190,13 +296,12 @@ public class CayenneRuntime {
      * needed, and this method provides a shortcut to raw JDBC.
      */
     public DataSource getDataSource(String dataNodeName) {
-        DataDomain domain = getDataDomain();
 
         if (dataNodeName == null) {
             return getDataSource();
         }
 
-        DataNode node = domain.getDataNode(dataNodeName);
+        DataNode node = getDataNode(dataNodeName);
         if (node == null) {
             throw new IllegalArgumentException("Unknown DataNode name: " + dataNodeName);
         }
@@ -219,35 +324,492 @@ public class CayenneRuntime {
     }
 
     /**
-     * Shuts down the DI injector of this runtime, giving all services that need
-     * to release some resources a chance to do that.
+     * Shuts down the runtime and its DI injector, giving all services that need to release some resources a chance
+     * to do that. The runtime can no longer be used to access the database after that.
      */
     // the following annotation is for environments that manage CayenneRuntimes
     // within another DI registry (e.g. unit tests)
     @BeforeScopeEnd
     public void shutdown() {
-        injector.shutdown();
+        if (!stopped) {
+            stopped = true;
+
+            if (sharedSnapshotCache != null) {
+                sharedSnapshotCache.shutdown();
+            }
+
+            injector.shutdown();
+        }
     }
 
     /**
-     * Returns a new ObjectContext instance based on the runtime's main
-     * DataChannel.
+     * Throws DomainStoppedException if the runtime was previously shut down.
      *
-     * @since 4.0
+     * @since 6.0
      */
-    public ObjectContext newContext() {
-        DataDomain domain = getDataDomain();
-        return injector.getInstance(ObjectContextFactory.class).createContext(domain);
+    protected void checkStopped() throws DomainStoppedException {
+        if (stopped) {
+            throw new DomainStoppedException("Runtime " + name
+                    + " was shutdown and can no longer be used to access the database");
+        }
     }
 
     /**
-     * Returns a new ObjectContext nested in the specified parent context. The nested context selects and commits its
-     * objects via the parent.
+     * Returns the name of this runtime.
      *
-     * @since 5.0
+     * @since 6.0
      */
-    public ObjectContext newContext(ObjectContext parentContext) {
-        return injector.getInstance(ObjectContextFactory.class).createContext(parentContext);
+    public String getName() {
+        return name;
     }
 
+    /**
+     * Returns EventManager used by this runtime.
+     *
+     * @since 6.0
+     */
+    @Override
+    public EventManager getEventManager() {
+        return eventManager;
+    }
+
+    /**
+     * Returns <code>true</code> if the contexts produced by this runtime are using a shared DataRowStore. Returns
+     * <code>false</code> if each DataContext would work with its own DataRowStore. Note that this setting can be
+     * overwritten per DataContext.
+     *
+     * @since 6.0
+     */
+    public boolean isSharedCacheEnabled() {
+        return sharedSnapshotCache != null;
+    }
+
+    /**
+     * Returns whether the contexts of this runtime validate objects before commit by default.
+     *
+     * @since 6.0
+     */
+    public boolean isValidatingObjectsOnCommit() {
+        return validatingObjectsOnCommit;
+    }
+
+    /**
+     * Returns the snapshots cache shared by the DataContexts of this runtime, or null if the runtime runs with
+     * per-DataContext caches.
+     *
+     * @since 6.0
+     */
+    public DataRowStore getSharedSnapshotCache() {
+        return sharedSnapshotCache;
+    }
+
+    /**
+     * Returns the shared {@link QueryCache} of this runtime.
+     *
+     * @since 6.0
+     */
+    public QueryCache getQueryCache() {
+        return queryCache;
+    }
+
+    /**
+     * Returns the registry of the value object types of this runtime, used to render the values of such types in
+     * query cache keys and to convert generated keys to the Java types of the attributes mapped to them.
+     *
+     * @since 6.0
+     */
+    public ValueObjectTypeRegistry getValueObjectTypeRegistry() {
+        return valueObjectTypeRegistry;
+    }
+
+    /**
+     * Returns a maximum number of object IDs to match in a single query for queries that select objects based on
+     * collection of ObjectIds. This affects queries generated by Cayenne when processing paginated queries and
+     * DISJOINT_BY_ID prefetches and is intended to address database limitations on the size of SQL statements as well
+     * as to cap memory use in Cayenne when generating such queries. The default is 10000. It can be changed by setting
+     * the {@link RuntimeProperties#MAX_ID_QUALIFIER_SIZE_PROPERTY} property.
+     *
+     * @since 6.0
+     */
+    public int getMaxIdQualifierSize() {
+        return maxIdQualifierSize;
+    }
+
+    /**
+     * Returns the compiled mapping of this runtime. The mapping is replaced as a whole by {@link #recompile}.
+     *
+     * @since 6.0
+     */
+    @Override
+    public CompiledMapping getMapping() {
+        return mapping;
+    }
+
+    /**
+     * Compiles the DataMaps into the mapping of the runtime, replacing the current one. A new runtime starts with an
+     * empty mapping. The runtime does not keep the authored DataMaps, so the code that changes the authored model of a
+     * running runtime, which the runtime does not notice otherwise, keeps its own maps and passes them here. Contexts
+     * and nodes see the new mapping on their next access to it. The maps that are no longer in the mapping are no
+     * longer routed to a node.
+     *
+     * @since 6.0
+     */
+    public void recompile(Collection<DataMap> dataMaps) {
+        CompiledMapping compiled = mappingCompiler.compile(dataMaps);
+        this.mapping = compiled;
+        nodesByDataMapName.keySet().removeIf(name -> compiled.schema().map(name) == null);
+    }
+
+    /**
+     * @since 6.0
+     */
+    @Override
+    public LifecycleEventsManager getLifecycleEventsManager() {
+        return lifecycleEventsManager;
+    }
+
+    /**
+     * Returns an unmodifiable collection of DataNodes of this runtime.
+     *
+     * @since 6.0
+     */
+    public Collection<DataNode> getDataNodes() {
+        return Collections.unmodifiableCollection(nodes.values());
+    }
+
+    /**
+     * Returns the DataNode with the given name, or null if there is no such node.
+     *
+     * @since 6.0
+     */
+    public DataNode getDataNode(String nodeName) {
+        return nodes.get(nodeName);
+    }
+
+    /**
+     * Adds a DataNode, routing the queries of the named DataMaps to it.
+     *
+     * @since 6.0
+     */
+    public void addNode(DataNode node, Collection<String> mapNames) {
+
+        nodes.put(node.getName(), node);
+
+        for (String mapName : mapNames) {
+            nodesByDataMapName.put(mapName, node);
+        }
+    }
+
+    /**
+     * Removes a DataNode. The maps previously routed to this node are not routed to any node.
+     *
+     * @since 6.0
+     */
+    public void removeDataNode(String nodeName) {
+        DataNode removed = nodes.remove(nodeName);
+        if (removed != null) {
+            nodesByDataMapName.values().removeIf(dataNode -> dataNode == removed);
+        }
+    }
+
+    /**
+     * Returns an optional DataNode that is used for DataMaps that are not linked to a DataNode explicitly.
+     *
+     * @since 6.0
+     */
+    public DataNode getDefaultNode() {
+        return defaultNode;
+    }
+
+    /**
+     * @since 6.0
+     */
+    public void setDefaultNode(DataNode defaultNode) {
+        this.defaultNode = defaultNode;
+    }
+
+    /**
+     * Returns the DataNode that should handle a resolved query: the node of its DataMap (see
+     * {@link #lookupDataNode(CompiledDataMap)}), or, for a raw SQL statement without a root, the node it names, or
+     * else the default node. Fails if the named node does not exist, or if there is no default node to fall back on.
+     *
+     * @since 6.0
+     */
+    public DataNode lookupDataNode(ResolvedQuery query) {
+        CompiledDataMap map = query.dataMap();
+        if (map != null) {
+            return lookupDataNode(map);
+        }
+
+        // a raw SQL statement without a root is routed by its node name, or to the default node
+        String nodeName = query.dataNodeName();
+        if (nodeName != null) {
+            DataNode node = getDataNode(nodeName);
+            if (node == null) {
+                throw new CayenneRuntimeException("No DataNode exists for name %s", nodeName);
+            }
+            return node;
+        }
+
+        DataNode defaultNode = this.defaultNode;
+        if (defaultNode == null) {
+            throw new CayenneRuntimeException("No default DataNode exists.");
+        }
+        return defaultNode;
+    }
+
+    /**
+     * Returns a DataNode that should handle queries for all entities in a DataMap: the node the map was added with,
+     * or the default node for a map not linked to any node.
+     *
+     * @since 6.0
+     */
+    public DataNode lookupDataNode(CompiledDataMap map) {
+        return lookupDataNode(map.name());
+    }
+
+    /**
+     * Returns a DataNode that should handle queries for all entities in the named DataMap.
+     *
+     * @since 6.0
+     */
+    public DataNode lookupDataNode(String mapName) {
+        DataNode node = nodesByDataMapName.get(mapName);
+        if (node == null) {
+            DataNode defaultNode = this.defaultNode;
+            if (defaultNode != null) {
+                nodesByDataMapName.put(mapName, defaultNode);
+                node = defaultNode;
+            } else {
+                throw new CayenneRuntimeException("No DataNode configured for DataMap '%s'"
+                        + " and no default DataNode set", mapName);
+            }
+        }
+        return node;
+    }
+
+    /**
+     * Returns an unmodifiable list of query filters registered with this runtime.
+     * <p>
+     * Filter ordering note: filters are applied in reverse order of their occurrence in the filter list. I.e. the last
+     * filter in the list called first in the chain.
+     *
+     * @since 6.0
+     */
+    public List<DataChannelQueryFilter> getQueryFilters() {
+        return Collections.unmodifiableList(queryFilters);
+    }
+
+    /**
+     * Returns an unmodifiable list of sync filters registered with this runtime.
+     * <p>
+     * Filter ordering note: filters are applied in reverse order of their occurrence in the filter list. I.e. the last
+     * filter in the list called first in the chain.
+     *
+     * @since 6.0
+     */
+    public List<DataChannelSyncFilter> getSyncFilters() {
+        return Collections.unmodifiableList(syncFilters);
+    }
+
+    /**
+     * Adds a new query filter, initializing it with the lifecycle event manager of the runtime.
+     *
+     * @since 6.0
+     */
+    public void addQueryFilter(DataChannelQueryFilter filter) {
+        // init once, if the filter is already in the sync filters list
+        if (!syncFilters.contains(filter)) {
+            filter.init(lifecycleEventsManager);
+        }
+        queryFilters.add(filter);
+    }
+
+    /**
+     * Adds a new sync filter, initializing it with the lifecycle event manager of the runtime.
+     *
+     * @since 6.0
+     */
+    public void addSyncFilter(DataChannelSyncFilter filter) {
+        // init once, if the filter is already in the query filters list
+        if (!queryFilters.contains(filter)) {
+            filter.init(lifecycleEventsManager);
+        }
+        syncFilters.add(filter);
+    }
+
+    /**
+     * Removes a query filter from the filter chain.
+     *
+     * @since 6.0
+     */
+    public void removeQueryFilter(DataChannelQueryFilter filter) {
+        queryFilters.remove(filter);
+    }
+
+    /**
+     * Removes a sync filter from the filter chain.
+     *
+     * @since 6.0
+     */
+    public void removeSyncFilter(DataChannelSyncFilter filter) {
+        syncFilters.remove(filter);
+    }
+
+    /**
+     * Returns null, as the runtime is the root of the DataChannel stack.
+     *
+     * @since 6.0
+     */
+    @Override
+    public DataChannel getParent() {
+        return null;
+    }
+
+    /**
+     * Runs a query, returning all of its results as a list of {@link QueryResult}s.
+     *
+     * @since 6.0
+     */
+    @Override
+    public List<QueryResult> onQuery(QueryContext context) {
+        checkStopped();
+        return new QueryFilterChain().onQuery(context);
+    }
+
+    /**
+     * Evicts snapshots of the given objects from the snapshot cache, notifying all contexts that share it.
+     *
+     * @since 6.0
+     */
+    @Override
+    public void onInvalidate(ObjectContext originatingContext, Collection<ObjectId> objectIds) {
+        checkStopped();
+
+        if (objectIds.isEmpty()) {
+            return;
+        }
+
+        if (!(originatingContext instanceof DataContext context)) {
+            throw new IllegalArgumentException("CayenneRuntime can only work with DataContext. "
+                    + "Unsupported context type: " + originatingContext);
+        }
+
+        // a context either shares the runtime snapshot cache, or has its own
+        DataRowStore snapshotCache = sharedSnapshotCache != null
+                ? sharedSnapshotCache
+                : context.getObjectStore().getDataRowCache();
+
+        if (snapshotCache != null) {
+            snapshotCache.processSnapshotChanges(context.getObjectStore(), Collections.emptyMap(),
+                    Collections.emptyList(), objectIds, Collections.emptyList());
+        }
+    }
+
+    /**
+     * Resolves an object from the snapshot cache, or from the database if the cache lookup fails.
+     *
+     * @since 6.0
+     */
+    @Override
+    public Persistent onIdQuery(ObjectContext context, ObjectId id) {
+        checkStopped();
+        return new RuntimeIdQueryAction(this, context, id).execute();
+    }
+
+    /**
+     * Resolves a relationship from the snapshot cache, or from the database if the cache lookup fails.
+     *
+     * @since 6.0
+     */
+    @Override
+    public List<Persistent> onRelationshipQuery(ObjectContext context, ObjectId sourceId, String relationshipName) {
+        checkStopped();
+        return new RuntimeRelationshipAction(this, context, sourceId, relationshipName).execute();
+    }
+
+    /**
+     * Only handles commit-type synchronization, ignoring any other type.
+     *
+     * @since 6.0
+     */
+    @Override
+    public GraphDiff onSync(ObjectContext context, GraphDiff changes, int syncType) {
+        checkStopped();
+        return new SyncFilterChain().onSync(context, changes, syncType);
+    }
+
+    private List<QueryResult> onQueryNoFilters(QueryContext context) {
+        // transaction note: we don't wrap this code in transaction to reduce transaction scope to just the DB
+        // operation for better performance ... query action will start a transaction itself when and if needed
+        return new RuntimeQueryAction(this, transactionManager, transactionFactory, context).execute();
+    }
+
+    private GraphDiff onSyncNoFilters(ObjectContext originatingContext, GraphDiff changes, int syncType) {
+        return switch (syncType) {
+            case DataChannel.ROLLBACK_CASCADE_SYNC -> onSyncRollback();
+            // "cascade" and "no_cascade" are the same from the runtime perspective
+            case DataChannel.FLUSH_NOCASCADE_SYNC, DataChannel.FLUSH_CASCADE_SYNC ->
+                    onSyncFlush(originatingContext, changes);
+            default -> throw new CayenneRuntimeException("Invalid synchronization type: %d", syncType);
+        };
+    }
+
+    private GraphDiff onSyncRollback() {
+        // if there is a transaction in progress, roll it back
+        Transaction transaction = BaseTransaction.getThreadTransaction();
+        if (transaction != null) {
+            transaction.setRollbackOnly();
+        }
+
+        return new CompoundDiff();
+    }
+
+    private GraphDiff onSyncFlush(ObjectContext originatingContext, GraphDiff childChanges) {
+
+        if (!(originatingContext instanceof DataContext context)) {
+            throw new CayenneRuntimeException("No support for committing ObjectContexts that are not DataContexts yet. "
+                    + "Unsupported context: %s", originatingContext);
+        }
+
+        RuntimeFlushAction action = flushActionFactory.createFlushAction(this);
+        return action.flush(context, childChanges);
+    }
+
+    @Override
+    public String toString() {
+        return new ToStringBuilder(this).append("name", name).toString();
+    }
+
+    private final class QueryFilterChain implements DataChannelQueryFilterChain {
+
+        private int idx;
+
+        QueryFilterChain() {
+            idx = queryFilters.size();
+        }
+
+        @Override
+        public List<QueryResult> onQuery(QueryContext context) {
+            return --idx >= 0
+                    ? queryFilters.get(idx).onQuery(context, this)
+                    : onQueryNoFilters(context);
+        }
+    }
+
+    private final class SyncFilterChain implements DataChannelSyncFilterChain {
+
+        private int idx;
+
+        SyncFilterChain() {
+            idx = syncFilters.size();
+        }
+
+        @Override
+        public GraphDiff onSync(ObjectContext originatingContext, GraphDiff changes, int syncType) {
+            return --idx >= 0
+                    ? syncFilters.get(idx).onSync(originatingContext, changes, syncType, this)
+                    : onSyncNoFilters(originatingContext, changes, syncType);
+        }
+    }
 }

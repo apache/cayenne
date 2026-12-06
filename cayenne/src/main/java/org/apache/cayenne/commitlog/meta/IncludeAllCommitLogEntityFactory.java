@@ -19,6 +19,7 @@
 package org.apache.cayenne.commitlog.meta;
 
 import org.apache.cayenne.ObjectId;
+import org.apache.cayenne.map.compiled.CompiledMapping;
 
 /**
  * @since 4.0
@@ -44,8 +45,7 @@ public class IncludeAllCommitLogEntityFactory implements CommitLogEntityFactory 
 	};
 
 	@Override
-	public CommitLogEntity getEntity(ObjectId id) {
+	public CommitLogEntity getEntity(CompiledMapping mapping, ObjectId id) {
 		return ALLOWED_ENTITY;
-
 	}
 }

@@ -23,6 +23,7 @@ import org.apache.cayenne.graph.ArcId;
 import org.apache.cayenne.graph.GraphChangeHandler;
 import org.apache.cayenne.commitlog.meta.CommitLogEntity;
 import org.apache.cayenne.commitlog.meta.CommitLogEntityFactory;
+import org.apache.cayenne.map.compiled.CompiledMapping;
 
 /**
  * Filters changes passing only auditable object changes to the underlying
@@ -30,38 +31,40 @@ import org.apache.cayenne.commitlog.meta.CommitLogEntityFactory;
  */
 class DiffFilter implements GraphChangeHandler {
 
-	private CommitLogEntityFactory entityFactory;
-	private GraphChangeHandler delegate;
+	private final CommitLogEntityFactory entityFactory;
+	private final CompiledMapping mapping;
+	private final GraphChangeHandler delegate;
 
-	DiffFilter(CommitLogEntityFactory entityFactory, GraphChangeHandler delegate) {
+	DiffFilter(CommitLogEntityFactory entityFactory, CompiledMapping mapping, GraphChangeHandler delegate) {
 		this.entityFactory = entityFactory;
+		this.mapping = mapping;
 		this.delegate = delegate;
 	}
 
 	@Override
 	public void nodeIdChanged(ObjectId id, ObjectId newId) {
-		if (entityFactory.getEntity(id).isIncluded()) {
+		if (entityFactory.getEntity(mapping, id).isIncluded()) {
 			delegate.nodeIdChanged(id, newId);
 		}
 	}
 
 	@Override
 	public void nodeCreated(ObjectId id) {
-		if (entityFactory.getEntity(id).isIncluded()) {
+		if (entityFactory.getEntity(mapping, id).isIncluded()) {
 			delegate.nodeCreated(id);
 		}
 	}
 
 	@Override
 	public void nodeRemoved(ObjectId id) {
-		if (entityFactory.getEntity(id).isIncluded()) {
+		if (entityFactory.getEntity(mapping, id).isIncluded()) {
 			delegate.nodeRemoved(id);
 		}
 	}
 
 	@Override
 	public void nodePropertyChanged(ObjectId id, String property, Object oldValue, Object newValue) {
-		CommitLogEntity entity = entityFactory.getEntity(id);
+		CommitLogEntity entity = entityFactory.getEntity(mapping, id);
 		if (entity.isIncluded(property)) {
 
 			if (entity.isConfidential(property)) {
@@ -75,14 +78,14 @@ class DiffFilter implements GraphChangeHandler {
 
 	@Override
 	public void arcCreated(ObjectId id, ObjectId targetId, ArcId arcId) {
-		if (entityFactory.getEntity(id).isIncluded(arcId.toString())) {
+		if (entityFactory.getEntity(mapping, id).isIncluded(arcId.toString())) {
 			delegate.arcCreated(id, targetId, arcId);
 		}
 	}
 
 	@Override
 	public void arcDeleted(ObjectId id, ObjectId targetId, ArcId arcId) {
-		if (entityFactory.getEntity(id).isIncluded(arcId.toString())) {
+		if (entityFactory.getEntity(mapping, id).isIncluded(arcId.toString())) {
 			delegate.arcDeleted(id, targetId, arcId);
 		}
 	}

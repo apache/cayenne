@@ -19,6 +19,7 @@
 
 package org.apache.cayenne.access;
 
+import org.apache.cayenne.CayenneRuntime;
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.DataRow;
 import org.apache.cayenne.DataRowLayout;
@@ -248,7 +249,7 @@ public class DataContextExtrasIT {
     @Test
     public void commitChangesError() {
 
-        DataDomain domain = context.getChannel().getDataDomain();
+        CayenneRuntime domain = context.getChannel().getRuntime();
 
         // setup mockup PK generator that will blow on PK request
         // to emulate an exception

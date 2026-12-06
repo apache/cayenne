@@ -57,7 +57,7 @@ In the console you'll see output similar to this, indicating that Cayenne stack 
 [main] INFO org.apache.cayenne.datasource.DriverDataSource - +++ Connecting: SUCCESS.
 [main] INFO org.apache.cayenne.project.xml.XMLProjectLoader - Loading
     project XML from file:/.../cayenne-project.xml
-[main] INFO org.apache.cayenne.configuration.runtime.DataDomainProvider - setting DataNode
+[main] INFO org.apache.cayenne.CayenneRuntimeBuilder - setting DataNode
     'cayenne-0' as default, used by all unlinked DataMaps
 ----
 

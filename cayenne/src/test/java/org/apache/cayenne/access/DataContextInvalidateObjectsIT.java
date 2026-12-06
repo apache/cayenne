@@ -97,22 +97,22 @@ public class DataContextInvalidateObjectsIT {
         assertEquals(0, a2.getPaintings().size());
 
         assertNotNull(context
-                .getChannel().getDataDomain()
+                .getChannel().getRuntime()
                 .getSharedSnapshotCache()
                 .getCachedSnapshot(a1.getObjectId()));
         assertNotNull(context
-                .getChannel().getDataDomain()
+                .getChannel().getRuntime()
                 .getSharedSnapshotCache()
                 .getCachedSnapshot(a2.getObjectId()));
 
         context.invalidateObjects(artists);
 
         assertNull(context
-                .getChannel().getDataDomain()
+                .getChannel().getRuntime()
                 .getSharedSnapshotCache()
                 .getCachedSnapshot(a1.getObjectId()));
         assertNull(context
-                .getChannel().getDataDomain()
+                .getChannel().getRuntime()
                 .getSharedSnapshotCache()
                 .getCachedSnapshot(a2.getObjectId()));
 
@@ -140,11 +140,11 @@ public class DataContextInvalidateObjectsIT {
         assertSame(a1, p2.getArtist());
 
         assertNotNull(context
-                .getChannel().getDataDomain()
+                .getChannel().getRuntime()
                 .getSharedSnapshotCache()
                 .getCachedSnapshot(p1.getObjectId()));
         assertNotNull(context
-                .getChannel().getDataDomain()
+                .getChannel().getRuntime()
                 .getSharedSnapshotCache()
                 .getCachedSnapshot(p2.getObjectId()));
 
@@ -153,11 +153,11 @@ public class DataContextInvalidateObjectsIT {
         context.invalidateObjects(paints);
 
         assertNull(context
-                .getChannel().getDataDomain()
+                .getChannel().getRuntime()
                 .getSharedSnapshotCache()
                 .getCachedSnapshot(p1.getObjectId()));
         assertNull(context
-                .getChannel().getDataDomain()
+                .getChannel().getRuntime()
                 .getSharedSnapshotCache()
                 .getCachedSnapshot(p2.getObjectId()));
 
@@ -182,14 +182,14 @@ public class DataContextInvalidateObjectsIT {
         assertEquals(2, a1.getPaintings().size());
 
         assertNotNull(context
-                .getChannel().getDataDomain()
+                .getChannel().getRuntime()
                 .getSharedSnapshotCache()
                 .getCachedSnapshot(a1.getObjectId()));
 
         context.invalidateObjects(a1);
 
         assertNull(context
-                .getChannel().getDataDomain()
+                .getChannel().getRuntime()
                 .getSharedSnapshotCache()
                 .getCachedSnapshot(a1.getObjectId()));
 
@@ -233,12 +233,12 @@ public class DataContextInvalidateObjectsIT {
         assertSame(a1, p1.getArtist());
 
         assertNotNull(context
-                .getChannel().getDataDomain()
+                .getChannel().getRuntime()
                 .getSharedSnapshotCache()
                 .getCachedSnapshot(p1.getObjectId()));
 
         assertNotNull(context
-                .getChannel().getDataDomain()
+                .getChannel().getRuntime()
                 .getSharedSnapshotCache()
                 .getCachedSnapshot(p2.getObjectId()));
 
@@ -247,13 +247,13 @@ public class DataContextInvalidateObjectsIT {
         q.cacheStrategy(QueryCacheStrategy.LOCAL_CACHE_REFRESH).select(context);
 
         assertNotNull(context
-                .getChannel().getDataDomain()
+                .getChannel().getRuntime()
                 .getSharedSnapshotCache()
                 .getCachedSnapshot(p1.getObjectId()));
 
         // probably refreshed eagerly
         assertNotNull(context
-                .getChannel().getDataDomain()
+                .getChannel().getRuntime()
                 .getSharedSnapshotCache()
                 .getCachedSnapshot(p2.getObjectId()));
 
@@ -285,12 +285,12 @@ public class DataContextInvalidateObjectsIT {
         assertSame(a1, p1.getArtist());
 
         assertNotNull(context
-                .getChannel().getDataDomain()
+                .getChannel().getRuntime()
                 .getSharedSnapshotCache()
                 .getCachedSnapshot(p1.getObjectId()));
 
         assertNotNull(context
-                .getChannel().getDataDomain()
+                .getChannel().getRuntime()
                 .getSharedSnapshotCache()
                 .getCachedSnapshot(p2.getObjectId()));
 
@@ -299,13 +299,13 @@ public class DataContextInvalidateObjectsIT {
         q.cacheStrategy(QueryCacheStrategy.SHARED_CACHE_REFRESH).select(context);
 
         assertNotNull(context
-                .getChannel().getDataDomain()
+                .getChannel().getRuntime()
                 .getSharedSnapshotCache()
                 .getCachedSnapshot(p1.getObjectId()));
 
         // probably refreshed eagerly
         assertNotNull(context
-                .getChannel().getDataDomain()
+                .getChannel().getRuntime()
                 .getSharedSnapshotCache()
                 .getCachedSnapshot(p2.getObjectId()));
 
@@ -337,12 +337,12 @@ public class DataContextInvalidateObjectsIT {
         assertSame(a1, p1.getArtist());
 
         assertNotNull(context
-                .getChannel().getDataDomain()
+                .getChannel().getRuntime()
                 .getSharedSnapshotCache()
                 .getCachedSnapshot(p1.getObjectId()));
 
         assertNotNull(context
-                .getChannel().getDataDomain()
+                .getChannel().getRuntime()
                 .getSharedSnapshotCache()
                 .getCachedSnapshot(p2.getObjectId()));
 
@@ -356,7 +356,7 @@ public class DataContextInvalidateObjectsIT {
         assertEquals("c", p2.getArtist().getArtistName());
 
         // this should invalidate results for the next query run
-        context.getChannel().getDataDomain().getQueryCache().removeGroup("X");
+        context.getChannel().getRuntime().getQueryCache().removeGroup("X");
 
         // this should force a refresh
         context.select(q);
@@ -383,19 +383,19 @@ public class DataContextInvalidateObjectsIT {
         Painting p2 = a1.getPaintings().get(0);
 
         assertNotNull(context
-                .getChannel().getDataDomain()
+                .getChannel().getRuntime()
                 .getSharedSnapshotCache()
                 .getCachedSnapshot(a1.getObjectId()));
         assertNotNull(context
-                .getChannel().getDataDomain()
+                .getChannel().getRuntime()
                 .getSharedSnapshotCache()
                 .getCachedSnapshot(a2.getObjectId()));
         assertNotNull(context
-                .getChannel().getDataDomain()
+                .getChannel().getRuntime()
                 .getSharedSnapshotCache()
                 .getCachedSnapshot(p1.getObjectId()));
         assertNotNull(context
-                .getChannel().getDataDomain()
+                .getChannel().getRuntime()
                 .getSharedSnapshotCache()
                 .getCachedSnapshot(p2.getObjectId()));
 
@@ -404,19 +404,19 @@ public class DataContextInvalidateObjectsIT {
         context.invalidateObjects(registered);
 
         assertNull(context
-                .getChannel().getDataDomain()
+                .getChannel().getRuntime()
                 .getSharedSnapshotCache()
                 .getCachedSnapshot(a1.getObjectId()));
         assertNull(context
-                .getChannel().getDataDomain()
+                .getChannel().getRuntime()
                 .getSharedSnapshotCache()
                 .getCachedSnapshot(a2.getObjectId()));
         assertNull(context
-                .getChannel().getDataDomain()
+                .getChannel().getRuntime()
                 .getSharedSnapshotCache()
                 .getCachedSnapshot(p1.getObjectId()));
         assertNull(context
-                .getChannel().getDataDomain()
+                .getChannel().getRuntime()
                 .getSharedSnapshotCache()
                 .getCachedSnapshot(p2.getObjectId()));
 
@@ -444,7 +444,7 @@ public class DataContextInvalidateObjectsIT {
         assertEquals(PersistenceState.HOLLOW, parentArtist.getPersistenceState());
         assertFalse(context.hasChanges());
         assertNull(context
-                .getChannel().getDataDomain()
+                .getChannel().getRuntime()
                 .getSharedSnapshotCache()
                 .getCachedSnapshot(parentArtist.getObjectId()));
 

@@ -19,6 +19,7 @@
 
 package org.apache.cayenne.access;
 
+import org.apache.cayenne.CayenneRuntime;
 import org.apache.cayenne.QueryResult;
 import org.apache.cayenne.SelectResult;
 import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
@@ -85,7 +86,7 @@ class DataContextQueryAction {
             runQuery();
 
             List<?> rawIds = QueryResults.firstList(response);
-            int maxIdQualifierSize = context.getChannel().getDataDomain().getMaxIdQualifierSize();
+            int maxIdQualifierSize = context.getChannel().getRuntime().getMaxIdQualifierSize();
             IncrementalFaultList<?> paginatedList = createIncrementalFaultList(rawIds, maxIdQualifierSize);
 
             // replace result with a paginated list that will deal with id-to-object resolution
@@ -162,10 +163,10 @@ class DataContextQueryAction {
         return DONE;
     }
 
-    // a context not rooted in a DataDomain (as in some tests) has no value object types to render into the key
+    // a context not rooted in a CayenneRuntime (as in some tests) has no value object types to render into the key
     private ValueObjectTypeRegistry valueObjectTypes() {
-        DataDomain domain = context.getChannel().getDataDomain();
-        return domain != null ? domain.getValueObjectTypeRegistry() : null;
+        CayenneRuntime runtime = context.getChannel().getRuntime();
+        return runtime != null ? runtime.getValueObjectTypeRegistry() : null;
     }
 
     protected QueryCache getQueryCache() {

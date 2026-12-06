@@ -8,9 +8,11 @@ description: cayenne core module architecture, conventions, and test infrastruct
 
 ### Core Abstractions
 
-- **`CayenneRuntime`** — Entry point; manages lifecycle and wires together all components via `cayenne-di`
+- **`CayenneRuntime`** — Entry point and the root `DataChannel`: holds the compiled mapping and the DataNodes, routes
+  queries and commits, manages caching. Assembled by `CayenneRuntimeBuilder` from the `cayenne-di` services (DI holds
+  services only). `DataDomain` is a deprecated subclass kept for compatibility
 - **`ObjectContext`** — Primary user-facing API for CRUD operations; tracks object changes and commits transactions
-- **`DataChannel`** / **`DataDomain`** — Sits between `ObjectContext` and the database; routes queries and manages caching
+- **`DataChannel`** — Sits between `ObjectContext` and the database; `CayenneRuntime` and parent contexts implement it
 - **`DataNode`** — Represents a physical database connection (datasource + adapter)
 - **`DbAdapter`** — Database-specific SQL generation; implementations in `org.apache.cayenne.dba.*` (MySQL, PostgreSQL, Oracle, etc.)
 
@@ -33,7 +35,7 @@ description: cayenne core module architecture, conventions, and test infrastruct
 
 | Package          | Purpose                                                             |
 |------------------|---------------------------------------------------------------------|
-| `access/`        | Database access layer, `DataDomain`, `DataContext`                  |
+| `access/`        | Database access layer, `DataContext`, `DataNode`                    |
 | `configuration/` | Runtime bootstrap, XML config loading                               |
 | `query/`         | All query types                                                     |
 | `exp/`           | Expression/criteria parsing and evaluation                          |

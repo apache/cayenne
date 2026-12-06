@@ -19,15 +19,13 @@
 package org.apache.cayenne;
 
 import org.apache.cayenne.access.DataContextFactory;
-import org.apache.cayenne.access.DataDomain;
-import org.apache.cayenne.access.DataDomainProvider;
 import org.apache.cayenne.access.DataNodeFactory;
 import org.apache.cayenne.access.DataRowStoreFactory;
 import org.apache.cayenne.access.DefaultDataNodeFactory;
 import org.apache.cayenne.access.DefaultDataRowStoreFactory;
 import org.apache.cayenne.access.ObjectContextFactory;
-import org.apache.cayenne.access.flush.DataDomainFlushActionFactory;
-import org.apache.cayenne.access.flush.DefaultDataDomainFlushActionFactory;
+import org.apache.cayenne.access.flush.RuntimeFlushActionFactory;
+import org.apache.cayenne.access.flush.DefaultRuntimeFlushActionFactory;
 import org.apache.cayenne.access.flush.operation.DbRowOpPlanner;
 import org.apache.cayenne.access.flush.operation.DefaultDbRowOpPlanner;
 import org.apache.cayenne.access.flush.operation.DeleteDbRowOpFactory;
@@ -133,11 +131,6 @@ public class CoreModule implements Module {
      * @see CoreModuleExtender#addPostAddListener(Consumer, Class[])
      */
     public static final String DOMAIN_LISTENERS_LIST = "cayenne.domain_listeners";
-
-    /**
-     * A DI container key for the List&lt;String&gt; storing locations of the one of more project configuration files.
-     */
-    public static final String PROJECT_LOCATIONS_LIST = "cayenne.project_locations";
 
     /**
      * A DI container key for the List&lt;ExtendedType&gt; storing default adapter-agnostic ExtendedTypes.
@@ -254,8 +247,6 @@ public class CoreModule implements Module {
         binder.bind(EventBridge.class).toProvider(NoopEventBridgeProvider.class);
         binder.bind(DataRowStoreFactory.class).to(DefaultDataRowStoreFactory.class);
 
-        // a service to provide the main stack DataDomain
-        binder.bind(DataDomain.class).toProvider(DataDomainProvider.class);
         binder.bind(DataNodeFactory.class).to(DefaultDataNodeFactory.class);
 
         binder.bind(ObjectContextFactory.class).to(DataContextFactory.class);
@@ -291,7 +282,7 @@ public class CoreModule implements Module {
 
         binder.bind(XMLReader.class).toProviderInstance(new XMLReaderProvider(false)).withoutScope();
 
-        binder.bind(DataDomainFlushActionFactory.class).to(DefaultDataDomainFlushActionFactory.class);
+        binder.bind(RuntimeFlushActionFactory.class).to(DefaultRuntimeFlushActionFactory.class);
         binder.bind(DbRowOpPlanner.class).to(DefaultDbRowOpPlanner.class);
         binder.bind(DeleteDbRowOpFactory.class).to(HardDeleteDbRowOpFactory.class);
 

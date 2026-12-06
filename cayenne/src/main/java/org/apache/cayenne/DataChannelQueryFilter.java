@@ -57,8 +57,9 @@ public interface DataChannelQueryFilter {
     List<QueryResult> onQuery(QueryContext context, DataChannelQueryFilterChain filterChain);
 
     /**
-     * Called once when the filter is added to the DataDomain, letting the filter register lifecycle event listeners,
-     * e.g. to collect the events of a single query in the filter's own state. The default implementation does nothing.
+     * Called once when the filter is added to the CayenneRuntime, letting the filter register lifecycle event
+     * listeners, e.g. to collect the events of a single query in the filter's own state. The default implementation
+     * does nothing.
      *
      * @since 6.0
      */

@@ -233,7 +233,7 @@ public class TuningTest extends BaseTest {
         assertEquals(3, query.select(context).size());
 
         // tag::removeGroup[]
-        QueryCache cache = runtime.getDataDomain().getQueryCache();
+        QueryCache cache = runtime.getQueryCache();
         cache.removeGroup("artists");
         // end::removeGroup[]
     }

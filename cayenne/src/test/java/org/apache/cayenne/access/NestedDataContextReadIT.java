@@ -107,7 +107,7 @@ public class NestedDataContextReadIT {
         assertSame(context, ((DataContextChannel) child1.getChannel()).context());
         assertTrue(((DataContext) child1).isValidatingObjectsOnCommit());
 
-        DataContext nonValidating = DataContext.builder(runtime.getDataDomain())
+        DataContext nonValidating = DataContext.builder(runtime)
                 .validatingObjectsOnCommit(false)
                 .build();
 

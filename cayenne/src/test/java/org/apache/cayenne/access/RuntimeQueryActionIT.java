@@ -18,6 +18,7 @@
  ****************************************************************/
 package org.apache.cayenne.access;
 
+import org.apache.cayenne.CayenneRuntime;
 import org.apache.cayenne.cache.MockQueryCache;
 import org.apache.cayenne.cache.QueryCache;
 import org.apache.cayenne.cache.QueryCacheEntryFactory;
@@ -26,12 +27,14 @@ import org.apache.cayenne.query.QueryCacheStrategy;
 import org.apache.cayenne.testdo.testmap.Painting;
 import org.apache.cayenne.unit.CayenneProjects;
 import org.apache.cayenne.unit.CayenneTestsEnv;
+import org.apache.cayenne.tx.TransactionFactory;
+import org.apache.cayenne.tx.TransactionManager;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.List;
 
-public class DataDomainQueryActionIT {
+public class RuntimeQueryActionIT {
 
     static QueryCache testQQ = new MockQueryCache() {
 
@@ -55,7 +58,7 @@ public class DataDomainQueryActionIT {
     @Test
     public void cachedQuery() {
 
-        DataDomain domain = env.runtime().getDataDomain();
+        CayenneRuntime domain = env.runtime();
 
         Painting p = env.context().newObject(Painting.class);
         p.setPaintingTitle("sample");
@@ -70,7 +73,11 @@ public class DataDomainQueryActionIT {
 
         QueryContext context = new QueryContext(env.context(), query, query.resolve(domain.getMapping()),
                 false);
-        new DataDomainQueryAction(domain, context).execute();
+        new RuntimeQueryAction(
+                domain,
+                domain.getInjector().getInstance(TransactionManager.class),
+                domain.getInjector().getInstance(TransactionFactory.class),
+                context).execute();
     }
 
 }

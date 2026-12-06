@@ -18,7 +18,6 @@
  ****************************************************************/
 package org.apache.cayenne;
 
-import org.apache.cayenne.access.DataDomain;
 import org.apache.cayenne.access.DataNode;
 import org.apache.cayenne.datasource.CayenneDataSource;
 import org.apache.cayenne.map.compiled.CompiledDataMap;
@@ -49,7 +48,7 @@ public class CayenneRuntimeBuilderIT {
     public void stopLocalRuntime() {
 
         // even though we don't supply real configs here, we sometimes access
-        // DataDomain, and this starts EventManager threads that need to be
+        // CayenneRuntime, and this starts EventManager threads that need to be
         // shutdown
         if (localRuntime != null) {
             localRuntime.shutdown();
@@ -95,12 +94,12 @@ public class CayenneRuntimeBuilderIT {
                 .defaultDataNode(dataSourceFromDescriptor())
                 .build();
 
-        CompiledDataMap map = localRuntime.getDataDomain().getMapping().schema().map("testmap");
+        CompiledDataMap map = localRuntime.getMapping().schema().map("testmap");
         assertNotNull(map);
 
-        DataNode node = localRuntime.getDataDomain().getDefaultNode();
+        DataNode node = localRuntime.getDefaultNode();
         assertNotNull(node);
-        assertSame(node, localRuntime.getDataDomain().lookupDataNode(map));
+        assertSame(node, localRuntime.lookupDataNode(map));
     }
 
     @Test
@@ -118,12 +117,12 @@ public class CayenneRuntimeBuilderIT {
         localRuntime = new CayenneRuntimeBuilder(null).addProject(CayenneProjects.TESTMAP_PROJECT).defaultDataNode(dataSource)
                 .build();
 
-        CompiledDataMap map = localRuntime.getDataDomain().getMapping().schema().map("testmap");
+        CompiledDataMap map = localRuntime.getMapping().schema().map("testmap");
         assertNotNull(map);
 
-        DataNode node = localRuntime.getDataDomain().getDefaultNode();
+        DataNode node = localRuntime.getDefaultNode();
         assertNotNull(node);
-        assertSame(node, localRuntime.getDataDomain().lookupDataNode(map));
+        assertSame(node, localRuntime.lookupDataNode(map));
     }
 
     @Test
@@ -133,7 +132,7 @@ public class CayenneRuntimeBuilderIT {
                 .defaultDataNode(dataSource)
                 .build();
 
-        assertEquals("cayenne-0", localRuntime.getDataDomain().getDefaultNode().getName());
+        assertEquals("cayenne-0", localRuntime.getDefaultNode().getName());
     }
 
     @Test
@@ -143,7 +142,7 @@ public class CayenneRuntimeBuilderIT {
                 .defaultDataNode(dataSource)
                 .build();
 
-        assertEquals("myd-0", localRuntime.getDataDomain().getDefaultNode().getName());
+        assertEquals("myd-0", localRuntime.getDefaultNode().getName());
     }
 
     @Test
@@ -154,7 +153,7 @@ public class CayenneRuntimeBuilderIT {
                 .defaultDataNode(dataSource)
                 .build();
 
-        DataDomain domain = localRuntime.getDataDomain();
+        CayenneRuntime domain = localRuntime;
 
         // node names are auto-generated in the order the nodes are added to the builder
         assertNotNull(domain.getDataNode("cayenne-0"));
@@ -166,14 +165,14 @@ public class CayenneRuntimeBuilderIT {
         localRuntime = new CayenneRuntimeBuilder(null).addProjects(CayenneProjects.TESTMAP_PROJECT,
                 CayenneProjects.EMBEDDABLE_PROJECT).build();
 
-        assertEquals("cayenne", localRuntime.getDataDomain().getName());
+        assertEquals("cayenne", localRuntime.getName());
     }
 
     @Test
     public void namedDomain_MultiLocation() {
         localRuntime = new CayenneRuntimeBuilder("myd").addProjects(CayenneProjects.TESTMAP_PROJECT,
                 CayenneProjects.EMBEDDABLE_PROJECT).build();
-        assertEquals("myd", localRuntime.getDataDomain().getName());
+        assertEquals("myd", localRuntime.getName());
     }
 
     /**
@@ -182,7 +181,7 @@ public class CayenneRuntimeBuilderIT {
     @Test
     public void unnamedDomain_CustomNameProjectFile() {
         localRuntime = new CayenneRuntimeBuilder(null).addProjects(CayenneProjects.CUSTOM_NAME_PROJECT).build();
-        assertEquals("cayenne", localRuntime.getDataDomain().getName());
+        assertEquals("cayenne", localRuntime.getName());
 
         ObjectContext context = localRuntime.newContext();
         assertNotNull(context);

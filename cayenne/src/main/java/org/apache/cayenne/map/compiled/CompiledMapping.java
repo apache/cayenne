@@ -28,7 +28,7 @@ import java.util.Map;
 /**
  * The runtime view of the mapping: an immutable graph of compiled entities, tables, procedures and queries built once
  * from the authored DataMaps by a {@link MappingCompiler}, with all references resolved and all derived facts
- * precomputed. A DataDomain holds the current mapping and replaces it as a whole when its DataMaps change.
+ * precomputed. A CayenneRuntime holds the current mapping and replaces it as a whole when its DataMaps change.
  *
  * @since 6.0
  */
@@ -58,7 +58,7 @@ public final class CompiledMapping {
     }
 
     /**
-     * Returns a mapping with no maps, the mapping of a domain that was given none.
+     * Returns a mapping with no maps, the mapping of a runtime that was given none.
      */
     static CompiledMapping empty() {
         return new CompiledMapping(CompiledSchema.empty(), Map.of(), Map.of(), Map.of(), Map.of());

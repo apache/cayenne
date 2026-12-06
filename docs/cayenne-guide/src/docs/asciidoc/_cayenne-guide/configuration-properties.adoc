@@ -104,6 +104,6 @@ Note that the property names below are defined as constants in `org.apache.cayen
    ** Default value: 20
 
 * `cayenne.domain.name`
-   defines an optional name of the runtime DataDomain.
-   If not specified, the name is inferred from the configuration name.
+   defines an optional name of the runtime, overriding the name given to the builder.
+   If neither is specified, the name is inferred from the project name.
    ** Default value: none

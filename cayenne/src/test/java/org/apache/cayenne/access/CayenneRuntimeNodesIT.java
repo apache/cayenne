@@ -19,6 +19,7 @@
 
 package org.apache.cayenne.access;
 
+import org.apache.cayenne.CayenneRuntime;
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.di.Inject;
 import org.apache.cayenne.event.EventManager;
@@ -42,7 +43,7 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class DataDomainIT {
+public class CayenneRuntimeNodesIT {
 
     @RegisterExtension
     final CayenneTestsEnv env = CayenneTestsEnv.forProject(CayenneProjects.TESTMAP_PROJECT)
@@ -51,7 +52,7 @@ public class DataDomainIT {
     @Test
     public void lookupDataNode() {
 
-        DataDomain domain = env.runtime().getDataDomain();
+        CayenneRuntime domain = env.runtime();
 
         // an unmapped DataMap falls back to the default node, so drop it to test the "no node" case below
         domain.setDefaultNode(null);
@@ -71,7 +72,7 @@ public class DataDomainIT {
     @Test
     public void lookupDataNode_Default() {
 
-        DataDomain domain = env.runtime().getDataDomain();
+        CayenneRuntime domain = env.runtime();
 
         DataNode n1 = DataNodes.named("n1");
         domain.addNode(n1, List.of("m1"));
@@ -90,7 +91,7 @@ public class DataDomainIT {
     @Test
     public void lookupDataNodeForQuery() {
 
-        DataDomain domain = env.runtime().getDataDomain();
+        CayenneRuntime domain = env.runtime();
         domain.setDefaultNode(null);
 
         DataMap m1 = new DataMap("m1");
@@ -118,7 +119,7 @@ public class DataDomainIT {
 
     @Test
     public void nodes() throws Exception {
-        DataDomain domain = env.runtime().getDataDomain();
+        CayenneRuntime domain = env.runtime();
         assertEquals(1, domain.getDataNodes().size());
         DataNode node = DataNodes.named("1");
         domain.addNode(node, List.of());
@@ -130,7 +131,7 @@ public class DataDomainIT {
 
     @Test
     public void nodeMaps() {
-        DataDomain domain = env.runtime().getDataDomain();
+        CayenneRuntime domain = env.runtime();
         domain.setDefaultNode(null);
         assertThrows(CayenneRuntimeException.class, () -> domain.lookupDataNode("map"));
 
@@ -141,7 +142,7 @@ public class DataDomainIT {
 
     @Test
     public void recompile() {
-        DataDomain domain = env.runtime().getDataDomain();
+        CayenneRuntime domain = env.runtime();
         CompiledMapping mapping = domain.getMapping();
         assertNotNull(mapping);
         assertNull(mapping.entity("TestEntity"));
@@ -160,7 +161,7 @@ public class DataDomainIT {
 
     @Test
     public void recompileUnroutesMissingMaps() {
-        DataDomain domain = env.runtime().getDataDomain();
+        CayenneRuntime domain = env.runtime();
         domain.setDefaultNode(null);
 
         DataNode node = DataNodes.named("n1");
@@ -174,7 +175,7 @@ public class DataDomainIT {
 
     @Test
     public void shutdownCache() {
-        DataDomain domain = env.runtime().getDataDomain();
+        CayenneRuntime domain = env.runtime();
 
         ShutdownTrackingRowStore cache = (ShutdownTrackingRowStore) domain.getSharedSnapshotCache();
         assertFalse(cache.shutdown);

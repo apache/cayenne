@@ -32,11 +32,7 @@ Note that the collection keys below are defined as constants in `org.apache.caye
 
 .^|`cayenne.domain_listeners`
 .^|`List<Object>`
-.^|Stores DataDomain listeners.
-
-.^|`cayenne.project_locations`
-.^|`List<String>`
-.^|Stores locations of the one of more project configuration files.
+.^|Stores runtime listeners.
 
 .^|`cayenne.default_types`
 .^|`List<ExtendedType>`

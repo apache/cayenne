@@ -32,6 +32,7 @@ import org.apache.cayenne.event.EventManager;
 import org.apache.cayenne.graph.GraphDiff;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.CayenneRuntime;
+import org.apache.cayenne.CayenneRuntimeBuilder;
 import org.apache.cayenne.testdo.db1.CrossdbM1E1;
 import org.apache.cayenne.unit.CayenneProjects;
 import org.apache.cayenne.unit.CayenneTestsEnv;
@@ -51,9 +52,9 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Tests a fully DI-initialized {@link DataDomain} produced by {@link DataDomainProvider}.
+ * Tests a CayenneRuntime assembled by {@link CayenneRuntimeBuilder} from the DI services and the builder settings.
  */
-public class DataDomainProviderIT {
+public class CayenneRuntimeAssemblyIT {
 
     static final TestListener LISTENER = new TestListener();
     static final NoopQueryFilter QUERY_FILTER = new NoopQueryFilter();
@@ -99,7 +100,7 @@ public class DataDomainProviderIT {
 
     @Test
     public void dataMaps() {
-        DataDomain domain = env.runtime().getDataDomain();
+        CayenneRuntime domain = env.runtime();
 
         assertEquals("domain-provider", domain.getName());
         assertEquals(2, domain.getMapping().schema().maps().size());
@@ -109,14 +110,14 @@ public class DataDomainProviderIT {
 
     @Test
     public void eventManagerFromDI() {
-        DataDomain domain = env.runtime().getDataDomain();
+        CayenneRuntime domain = env.runtime();
 
         assertSame(env.runtime().getInjector().getInstance(EventManager.class), domain.getEventManager());
     }
 
     @Test
     public void dataNodes() {
-        DataDomain domain = twoNodeRuntime().getDataDomain();
+        CayenneRuntime domain = twoNodeRuntime();
         assertEquals(2, domain.getDataNodes().size());
 
         DataNode node1 = domain.getDataNode("node1");
@@ -130,7 +131,7 @@ public class DataDomainProviderIT {
 
     @Test
     public void dataNodeConfig() {
-        DataDomain domain = twoNodeRuntime().getDataDomain();
+        CayenneRuntime domain = twoNodeRuntime();
 
         for (DataNode node : domain.getDataNodes()) {
             assertNotNull(node.getDataSource());
@@ -140,7 +141,7 @@ public class DataDomainProviderIT {
 
     @Test
     public void noDefaultNodeWhenNoneIsConfigured() {
-        assertNull(twoNodeRuntime().getDataDomain().getDefaultNode());
+        assertNull(twoNodeRuntime().getDefaultNode());
     }
 
     @Test
@@ -153,7 +154,7 @@ public class DataDomainProviderIT {
                 .defaultDataNode(DataNodeDescriptor.of("default").dataSource(dataSource).build())
                 .build();
 
-        DataDomain domain = twoNodeRuntime.getDataDomain();
+        CayenneRuntime domain = twoNodeRuntime;
         DataNode node1 = domain.getDataNode("node1");
         DataNode defaultNode = domain.getDefaultNode();
 
@@ -175,7 +176,7 @@ public class DataDomainProviderIT {
                 .addDataNode(DataNodeDescriptor.of("node1").dataSource(dataSource).build(), "no-such-map")
                 .build();
 
-        DataDomain domain = twoNodeRuntime.getDataDomain();
+        CayenneRuntime domain = twoNodeRuntime;
 
         // the missing DataMap is ignored, but the node itself is still a part of the domain
         assertNotNull(domain.getDataNode("node1"));
@@ -183,7 +184,7 @@ public class DataDomainProviderIT {
 
     @Test
     public void domainProperties() {
-        DataDomain domain = env.runtime().getDataDomain();
+        CayenneRuntime domain = env.runtime();
 
         // "validatingObjectsOnCommit" is turned off by a <property> in the project file, shared cache is left at its
         // default
@@ -194,7 +195,7 @@ public class DataDomainProviderIT {
 
     @Test
     public void listenersFromDI() {
-        DataDomain domain = env.runtime().getDataDomain();
+        CayenneRuntime domain = env.runtime();
 
         int before = LISTENER.counter.get();
         domain.getLifecycleEventsManager()
@@ -212,7 +213,7 @@ public class DataDomainProviderIT {
 
     @Test
     public void filterListenersFromDI() {
-        DataDomain domain = env.runtime().getDataDomain();
+        CayenneRuntime domain = env.runtime();
 
         int before = ListeningFilter.removed.get();
         domain.getLifecycleEventsManager()
@@ -223,7 +224,7 @@ public class DataDomainProviderIT {
 
     @Test
     public void filtersFromDI() {
-        DataDomain domain = env.runtime().getDataDomain();
+        CayenneRuntime domain = env.runtime();
 
         assertTrue(domain.getQueryFilters().contains(QUERY_FILTER));
         assertTrue(domain.getSyncFilters().contains(SYNC_FILTER));

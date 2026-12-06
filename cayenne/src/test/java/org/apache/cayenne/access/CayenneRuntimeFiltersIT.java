@@ -18,6 +18,7 @@
  ****************************************************************/
 package org.apache.cayenne.access;
 
+import org.apache.cayenne.CayenneRuntime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -39,7 +40,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
-public class DataDomainFiltersIT {
+public class CayenneRuntimeFiltersIT {
 
     @RegisterExtension
     static final CayenneTestsEnv env = CayenneTestsEnv.forProject(CayenneProjects.TESTMAP_PROJECT);
@@ -47,15 +48,15 @@ public class DataDomainFiltersIT {
     @Test
     public void defaultFilters() {
         // There is a default TransactionFilter
-        DataDomain domain = env.runtime().getDataDomain();
-        assertEquals(0, domain.queryFilters.size());
-        assertEquals(1, domain.syncFilters.size());
+        CayenneRuntime domain = env.runtime();
+        assertEquals(0, domain.getQueryFilters().size());
+        assertEquals(1, domain.getSyncFilters().size());
     }
 
     @Test
     public void onQuery_FilterOrdering() {
 
-        DataDomain domain = env.runtime().getDataDomain();
+        CayenneRuntime domain = env.runtime();
         List<String> results = new ArrayList<>();
 
         DataChannelQueryFilter f1 = (context, filterChain) -> {
@@ -72,8 +73,8 @@ public class DataDomainFiltersIT {
             return response;
         };
 
-        domain.queryFilters.add(f1);
-        domain.queryFilters.add(f2);
+        domain.addQueryFilter(f1);
+        domain.addQueryFilter(f2);
 
         ObjectSelect<Artist> query = ObjectSelect.of(Artist.class);
         List<QueryResult> response = domain.onQuery(
@@ -89,7 +90,7 @@ public class DataDomainFiltersIT {
     @Test
     public void onSync_FilterOrdering() {
 
-        DataDomain domain = env.runtime().getDataDomain();
+        CayenneRuntime domain = env.runtime();
         List<String> results = new ArrayList<>();
 
         DataChannelSyncFilter f1 = (originatingContext, changes, syncType, filterChain) -> {
@@ -106,8 +107,8 @@ public class DataDomainFiltersIT {
             return response;
         };
 
-        domain.syncFilters.add(f1);
-        domain.syncFilters.add(f2);
+        domain.addSyncFilter(f1);
+        domain.addSyncFilter(f2);
 
         Artist a = env.context().newObject(Artist.class);
         a.setArtistName("AAA");
@@ -125,7 +126,7 @@ public class DataDomainFiltersIT {
     @Test
     public void onQuery_Blocking() {
 
-        DataDomain domain = env.runtime().getDataDomain();
+        CayenneRuntime domain = env.runtime();
 
         List<QueryResult> r1 = new ArrayList<>();
         List<QueryResult> r2 = new ArrayList<>();
@@ -133,8 +134,8 @@ public class DataDomainFiltersIT {
         DataChannelQueryFilter f1 = (context, filterChain) -> r1;
         DataChannelQueryFilter f2 = (context, filterChain) -> r2;
 
-        domain.queryFilters.add(f1);
-        domain.queryFilters.add(f2);
+        domain.addQueryFilter(f1);
+        domain.addQueryFilter(f2);
 
         ObjectSelect<Artist> query = ObjectSelect.of(Artist.class);
         List<QueryResult> response = domain.onQuery(
@@ -146,7 +147,7 @@ public class DataDomainFiltersIT {
     @Test
     public void syncAndQueryFilter() {
         ComplexFilter complexFilter = new ComplexFilter();
-        DataDomain domain = env.runtime().getDataDomain();
+        CayenneRuntime domain = env.runtime();
 
         domain.addQueryFilter(complexFilter);
         domain.addSyncFilter(complexFilter);

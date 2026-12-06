@@ -21,7 +21,6 @@ package org.apache.cayenne.unit;
 import java.util.Collection;
 import org.apache.cayenne.RuntimeProperties;
 import org.apache.cayenne.access.DataContext;
-import org.apache.cayenne.access.DataDomain;
 import org.apache.cayenne.access.DataNode;
 import org.apache.cayenne.map.compiled.CompiledDataMap;
 import org.apache.cayenne.project.DataSourceDescriptor;
@@ -128,7 +127,7 @@ public class CayenneTestsEnv implements BeforeEachCallback, AfterEachCallback {
         CayenneRuntime runtime = buildRuntime();
         DataContext context = (DataContext) runtime.newContext();
 
-        DbAdapter firstAdapter = runtime.getDataDomain().getDefaultNode().getAdapter();
+        DbAdapter firstAdapter = runtime.getDefaultNode().getAdapter();
         TestDbAdapter testDbAdapter = TestDbAdapter.of(firstAdapter);
         tweakProcedures(runtime, testDbAdapter);
 
@@ -184,7 +183,7 @@ public class CayenneTestsEnv implements BeforeEachCallback, AfterEachCallback {
             }
         }
         if (tweaked) {
-            runtime.getDataDomain().recompile(dataMaps);
+            runtime.recompile(dataMaps);
         }
     }
 
@@ -209,7 +208,7 @@ public class CayenneTestsEnv implements BeforeEachCallback, AfterEachCallback {
      * cache it across such changes.
      */
     public CompiledMapping mapping() {
-        return scope.runtime().getDataDomain().getMapping();
+        return scope.runtime().getMapping();
     }
 
     /**
@@ -224,18 +223,18 @@ public class CayenneTestsEnv implements BeforeEachCallback, AfterEachCallback {
      * Recompiles the authored project into the mapping of the test runtime.
      */
     public void recompile() {
-        scope.runtime().getDataDomain().recompile(project().dataMaps());
+        scope.runtime().recompile(project().dataMaps());
     }
 
     /**
      * Returns the value object types of the test runtime, needed to compute the cache key of a resolved query.
      */
     public ValueObjectTypeRegistry valueObjectTypes() {
-        return scope.runtime().getDataDomain().getValueObjectTypeRegistry();
+        return scope.runtime().getValueObjectTypeRegistry();
     }
 
     public DataNode dataNode() {
-        DataDomain channel = scope.runtime().getDataDomain();
+        CayenneRuntime channel = scope.runtime();
         return channel.getDefaultNode();
     }
 

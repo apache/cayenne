@@ -127,7 +127,7 @@ public class SQLQueryIT {
 	@Test
 	public void dialect() throws Exception {
 		createPaintingsDataSet();
-		Class<? extends DbAdapter> adapterType = env.runtime().getDataDomain().getDefaultNode().getAdapter().getClass();
+		Class<? extends DbAdapter> adapterType = env.runtime().getDefaultNode().getAdapter().getClass();
 
 		// the dialect of the current adapter replaces the default SQL
 		List<DataRow> matching = SQLQuery.of("SELECT * FROM PAINTING")
@@ -145,7 +145,7 @@ public class SQLQueryIT {
 	@Test
 	public void dialect_Append() throws Exception {
 		createPaintingsDataSet();
-		Class<? extends DbAdapter> adapterType = env.runtime().getDataDomain().getDefaultNode().getAdapter().getClass();
+		Class<? extends DbAdapter> adapterType = env.runtime().getDefaultNode().getAdapter().getClass();
 
 		List<DataRow> result = SQLQuery.of("SELECT * FROM PAINTING")
 				.append(" WHERE PAINTING_ID <= 3")
@@ -664,7 +664,7 @@ public class SQLQueryIT {
 
 	@Test
 	public void execute_Update_Dialect() throws Exception {
-		Class<? extends DbAdapter> adapterType = env.runtime().getDataDomain().getDefaultNode().getAdapter().getClass();
+		Class<? extends DbAdapter> adapterType = env.runtime().getDefaultNode().getAdapter().getClass();
 
 		int inserted = update(SQLQuery.of("INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME) VALUES (1, 'default')")
 				.dialect(adapterType, "INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME) VALUES (2, 'dialect')"));
@@ -686,7 +686,7 @@ public class SQLQueryIT {
 
 	@Test
 	public void execute_Update_Dialect_Append() throws Exception {
-		Class<? extends DbAdapter> adapterType = env.runtime().getDataDomain().getDefaultNode().getAdapter().getClass();
+		Class<? extends DbAdapter> adapterType = env.runtime().getDefaultNode().getAdapter().getClass();
 
 		int inserted = update(SQLQuery.of("INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME)")
 				.append(" VALUES (1, 'default')")

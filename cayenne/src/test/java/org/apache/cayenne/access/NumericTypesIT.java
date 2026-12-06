@@ -63,7 +63,7 @@ public class NumericTypesIT {
     protected DataContext context1;
     protected CayenneRuntime runtime;
 
-    private final CommitStats commitStats = new CommitStats(() -> runtime.getDataDomain());
+    private final CommitStats commitStats = new CommitStats(() -> runtime);
 
     protected TableHelper tSmallintTest;
     protected TableHelper tTinyintTest;
@@ -377,9 +377,9 @@ public class NumericTypesIT {
     static class CommitStats implements DataChannelSyncFilter {
 
         private int commitCount;
-        private final Supplier<DataDomain> dataDomain;
+        private final Supplier<CayenneRuntime> dataDomain;
 
-        public CommitStats(Supplier<DataDomain> dataDomain) {
+        public CommitStats(Supplier<CayenneRuntime> dataDomain) {
             this.dataDomain = dataDomain;
         }
 

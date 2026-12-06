@@ -18,7 +18,6 @@
  ****************************************************************/
 package org.apache.cayenne;
 
-import org.apache.cayenne.access.DataDomain;
 import org.apache.cayenne.access.DataNode;
 import org.apache.cayenne.project.DataNodeDescriptor;
 import org.apache.cayenne.datasource.CayenneDataSource;
@@ -69,7 +68,7 @@ public class CayenneRuntimeLazyStartupTest {
         DownDataSource dataSource = new DownDataSource();
         runtime = CayenneRuntime.of().addProject("cayenne-testmap.xml").defaultDataNode(dataSource).build();
 
-        DataDomain domain = runtime.getDataDomain();
+        CayenneRuntime domain = runtime;
         assertEquals(1, domain.getDataNodes().size());
 
         DataNode node = domain.getDataNodes().iterator().next();
@@ -91,7 +90,6 @@ public class CayenneRuntimeLazyStartupTest {
         DataNodeDescriptor node = DataNodeDescriptor.of("n1").dataSource(dataSource).createSchemaIfNeeded().build();
         runtime = CayenneRuntime.of().addProject("cayenne-testmap.xml").defaultDataNode(node).build();
 
-        runtime.getDataDomain();
         runtime.newContext();
         dataSource.assertNotAccessed();
 
@@ -107,7 +105,7 @@ public class CayenneRuntimeLazyStartupTest {
         DataNodeDescriptor node = DataNodeDescriptor.of("n1").dataSource(dataSource).adapter(H2Adapter.class).build();
         runtime = CayenneRuntime.of().addProject("cayenne-testmap.xml").defaultDataNode(node).build();
 
-        DataNode dataNode = runtime.getDataDomain().getDataNodes().iterator().next();
+        DataNode dataNode = runtime.getDataNodes().iterator().next();
         assertNotNull(dataNode.getPkGenerator());
         runtime.newContext();
 
@@ -126,7 +124,6 @@ public class CayenneRuntimeLazyStartupTest {
 
         // ... and the rest of the stack must not go to the pool on startup
         runtime = CayenneRuntime.of().addProject("cayenne-testmap.xml").defaultDataNode(dataSource).build();
-        runtime.getDataDomain();
         ObjectContext context = runtime.newContext();
 
         assertEquals(1, accessStacks.size(), () -> "Unexpected Driver access:\n" + accessStacks.stream()
@@ -145,7 +142,6 @@ public class CayenneRuntimeLazyStartupTest {
         DataSource dataSource = CayenneDataSource.of("jdbc:down:db").driver(driver).pool(0, 2).build();
 
         runtime = CayenneRuntime.of().addProject("cayenne-testmap.xml").defaultDataNode(dataSource).build();
-        runtime.getDataDomain();
         runtime.newContext();
 
         assertTrue(driver.accessStacks.isEmpty());

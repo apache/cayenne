@@ -84,7 +84,7 @@ public class CommitLogTest {
                 .build();
         // end::register[]
 
-        assertNotNull(runtime.getDataDomain());
+        assertNotNull(runtime.getMapping());
         runtime.shutdown();
     }
 

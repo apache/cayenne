@@ -19,8 +19,8 @@
 
 package org.apache.cayenne.dbsync.reverse.configuration;
 
-import org.apache.cayenne.access.flush.DataDomainFlushActionFactory;
-import org.apache.cayenne.access.flush.DefaultDataDomainFlushActionFactory;
+import org.apache.cayenne.access.flush.RuntimeFlushActionFactory;
+import org.apache.cayenne.access.flush.DefaultRuntimeFlushActionFactory;
 import org.apache.cayenne.access.flush.operation.DbRowOpPlanner;
 import org.apache.cayenne.access.flush.operation.DefaultDbRowOpPlanner;
 import org.apache.cayenne.access.flush.operation.DeleteDbRowOpFactory;
@@ -131,7 +131,7 @@ public class ToolsModule implements Module {
         binder.bind(ProjectLoader.class).to(XMLProjectLoader.class);
         binder.bind(ProjectNameMapper.class).to(DefaultProjectNameMapper.class);
         binder.bind(XMLReader.class).toProviderInstance(new XMLReaderProvider(true)).withoutScope();
-        binder.bind(DataDomainFlushActionFactory.class).to(DefaultDataDomainFlushActionFactory.class);
+        binder.bind(RuntimeFlushActionFactory.class).to(DefaultRuntimeFlushActionFactory.class);
         binder.bind(DbRowOpPlanner.class).to(DefaultDbRowOpPlanner.class);
         binder.bind(DeleteDbRowOpFactory.class).to(HardDeleteDbRowOpFactory.class);
     }

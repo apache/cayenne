@@ -20,7 +20,6 @@
 package org.apache.cayenne.access.flush.operation;
 
 import org.apache.cayenne.ObjectId;
-import org.apache.cayenne.access.DataDomain;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.DbAttribute;
 import org.apache.cayenne.map.DbEntity;
@@ -31,7 +30,6 @@ import org.apache.cayenne.map.compiled.CompiledMapping;
 import org.apache.cayenne.map.compiled.TestMappings;
 import org.apache.cayenne.unit.CompiledTables;
 import org.apache.cayenne.unit.TestObjects;
-import org.apache.cayenne.unit.TestDomains;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -63,15 +61,13 @@ public class DefaultDbRowOpPlannerTest {
         parent.addJoin(new DbJoin(parent, "parent_id", "id"));
 
         mapping = TestMappings.compile(map);
-        DataDomain dataDomain = TestDomains.of(mapping);
-
-        planner = new DefaultDbRowOpPlanner(() -> dataDomain);
+        planner = new DefaultDbRowOpPlanner();
     }
 
     @Test
     public void sortEmptyList() {
         List<DbRowOp> rows = new ArrayList<>();
-        List<DbRowOp> sorted = planner.plan(rows);
+        List<DbRowOp> sorted = planner.plan(mapping, rows);
         assertTrue(sorted.isEmpty());
     }
 
@@ -97,7 +93,7 @@ public class DefaultDbRowOpPlannerTest {
         // no dependencies between the rows, so inserts, updates, deletes, each kept together
         List<DbRowOp> expected = Arrays.asList(op1, op4, op2, op5, op3, op6);
 
-        List<DbRowOp> sorted = planner.plan(rows);
+        List<DbRowOp> sorted = planner.plan(mapping, rows);
         assertEquals(expected, sorted);
     }
 
@@ -111,7 +107,7 @@ public class DefaultDbRowOpPlannerTest {
 
         // no dependencies between the rows. The updates of the same columns run as one batch, so they are kept
         // together, the batches in the order of their first update
-        List<DbRowOp> sorted = planner.plan(List.of(a1, b1, b2, a2, b3));
+        List<DbRowOp> sorted = planner.plan(mapping, List.of(a1, b1, b2, a2, b3));
         assertEquals(List.of(a1, a2, b1, b2, b3), sorted);
     }
 
@@ -141,7 +137,7 @@ public class DefaultDbRowOpPlannerTest {
         // no dependencies between the rows, so the table order
         List<DbRowOp> expected = Arrays.asList(op4, op2, op3, op1);
 
-        List<DbRowOp> sorted = planner.plan(rows);
+        List<DbRowOp> sorted = planner.plan(mapping, rows);
         assertEquals(expected, sorted);
     }
 
@@ -163,7 +159,7 @@ public class DefaultDbRowOpPlannerTest {
         // the inserts go first, except for the one of the PK deleted, that waits for the delete
         List<DbRowOp> expected = Arrays.asList(op1, op3, op4, op2);
 
-        List<DbRowOp> sorted = planner.plan(rows);
+        List<DbRowOp> sorted = planner.plan(mapping, rows);
         assertEquals(expected, sorted);
     }
 
@@ -197,7 +193,7 @@ public class DefaultDbRowOpPlannerTest {
         // inserts, updates, deletes (in the reverse table order), each group by table, except for the inserts of the
         // deleted PKs, that wait for the deletes
         List<DbRowOp> expected = Arrays.asList(op[0], op[3], op[7], op[8], op[4], op[2], op[5], op[9], op[1], op[6]);
-        List<DbRowOp> sorted = planner.plan(Arrays.asList(op));
+        List<DbRowOp> sorted = planner.plan(mapping, Arrays.asList(op));
 
         assertEquals(expected, sorted);
     }
@@ -218,7 +214,7 @@ public class DefaultDbRowOpPlannerTest {
         List<DbRowOp> rows = Arrays.asList(op1, op2, op3, op4);
         List<DbRowOp> expected = Arrays.asList(op1, op2, op3, op4);
 
-        List<DbRowOp> sorted = planner.plan(rows);
+        List<DbRowOp> sorted = planner.plan(mapping, rows);
         assertEquals(expected, sorted); // no actual sorting is done
     }
 

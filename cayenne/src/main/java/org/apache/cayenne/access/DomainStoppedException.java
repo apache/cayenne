@@ -21,7 +21,7 @@ package org.apache.cayenne.access;
 import org.apache.cayenne.CayenneRuntimeException;
 
 /**
- * An exception thrown on attempts to access a DataDomain after it was explicitly shut
+ * An exception thrown on attempts to access a CayenneRuntime after it was explicitly shut
  * down by the user.
  * 
  * @since 3.0

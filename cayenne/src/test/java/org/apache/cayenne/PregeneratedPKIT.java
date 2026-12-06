@@ -72,7 +72,7 @@ public class PregeneratedPKIT {
 
     void updateId(DataContext context, ObjectId id) throws Exception {
         CompiledTable table = context.getMapping().schema().table("ARTIST");
-        DataNode node = context.getChannel().getDataDomain().lookupDataNode(table.map());
+        DataNode node = context.getChannel().getRuntime().lookupDataNode(table.map());
 
         Object pk = node.getPkGenerator().generatePk(
                 node,

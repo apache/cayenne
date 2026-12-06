@@ -120,7 +120,7 @@ public class DataNode {
     }
 
     /**
-     * Returns node name. Name is used to uniquely identify DataNode within a DataDomain.
+     * Returns node name. Name is used to uniquely identify DataNode within a CayenneRuntime.
      */
     public String getName() {
         return name;

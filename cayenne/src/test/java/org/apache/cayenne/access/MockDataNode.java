@@ -19,6 +19,7 @@
 
 package org.apache.cayenne.access;
 
+import org.apache.cayenne.CayenneRuntime;
 import org.apache.cayenne.SelectResult;
 import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.TranslatedStatement;
@@ -37,7 +38,7 @@ import java.util.Map;
 
 public class MockDataNode extends DataNode {
 
-    protected DataDomain domain;
+    protected CayenneRuntime domain;
     protected DataNode node;
     protected List<String> mapNames;
     protected boolean wasDefaultNode;
@@ -47,7 +48,7 @@ public class MockDataNode extends DataNode {
     protected Map results = new HashMap();
     protected int runCount;
 
-    public static MockDataNode interceptNode(DataDomain domain, DataNode node) {
+    public static MockDataNode interceptNode(CayenneRuntime domain, DataNode node) {
         MockDataNode mockNode = new MockDataNode(node);
         mockNode.domain = domain;
         mockNode.wasDefaultNode = domain.getDefaultNode() == node;

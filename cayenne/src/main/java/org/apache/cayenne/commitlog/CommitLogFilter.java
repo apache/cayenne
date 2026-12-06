@@ -76,14 +76,14 @@ public class CommitLogFilter implements DataChannelSyncFilter {
 	private void beforeCommit(MutableChangeMap changes, ObjectContext context, GraphDiff contextDiff) {
 
 		// capture snapshots of deleted objects before they are purged from cache
-		GraphChangeHandler handler = new DiffFilter(entityFactory,
+		GraphChangeHandler handler = new DiffFilter(entityFactory, context.getMapping(),
 				new DeletedDiffProcessor(changes, context, entityFactory));
 		contextDiff.apply(handler);
 	}
 
 	private void afterCommit(MutableChangeMap changes, ObjectContext context, GraphDiff contextDiff, GraphDiff dbDiff) {
 
-		GraphChangeHandler handler = new DiffFilter(entityFactory,
+		GraphChangeHandler handler = new DiffFilter(entityFactory, context.getMapping(),
 				new DiffProcessor(changes, context.getMapping()));
 		contextDiff.apply(handler);
 		dbDiff.apply(handler);

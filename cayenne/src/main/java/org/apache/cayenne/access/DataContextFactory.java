@@ -18,6 +18,7 @@
  ****************************************************************/
 package org.apache.cayenne.access;
 
+import org.apache.cayenne.CayenneRuntime;
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.DataChannel;
 import org.apache.cayenne.ObjectContext;
@@ -48,20 +49,20 @@ public class DataContextFactory implements ObjectContextFactory {
     @Override
     public ObjectContext createContext(DataChannel parent) {
 
-        DataDomain domain = parent.getDataDomain();
-        if (domain == null) {
-            throw new IllegalArgumentException("Parent DataChannel is not attached to a DataDomain: " + parent);
+        CayenneRuntime runtime = parent.getRuntime();
+        if (runtime == null) {
+            throw new IllegalArgumentException("Parent DataChannel is not attached to a CayenneRuntime: " + parent);
         }
 
         // for new dataRowStores use the same name for all stores it makes it easier to track the event subject
-        DataRowStore snapshotCache = domain.isSharedCacheEnabled()
-                ? domain.getSharedSnapshotCache()
-                : dataRowStoreFactory.createDataRowStore(domain.getName());
+        DataRowStore snapshotCache = runtime.isSharedCacheEnabled()
+                ? runtime.getSharedSnapshotCache()
+                : dataRowStoreFactory.createDataRowStore(runtime.getName());
 
         return newBuilder(parent)
                 .snapshotCache(snapshotCache)
-                .usingSharedSnapshotCache(domain.isSharedCacheEnabled())
-                .validatingObjectsOnCommit(domain.isValidatingObjectsOnCommit())
+                .usingSharedSnapshotCache(runtime.isSharedCacheEnabled())
+                .validatingObjectsOnCommit(runtime.isValidatingObjectsOnCommit())
                 .build();
     }
 

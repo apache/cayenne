@@ -64,7 +64,7 @@ class DeletedDiffProcessor implements GraphChangeHandler {
 		}
 
 		CompiledEntity objEntity = context.getMapping().entity(id.getEntityName());
-		final CommitLogEntity entity = entityFactory.getEntity(id);
+		final CommitLogEntity entity = entityFactory.getEntity(context.getMapping(), id);
 
 		for (CompiledAttribute attribute : objEntity.attributes()) {
 			if (!entity.isIncluded(attribute.name())) {

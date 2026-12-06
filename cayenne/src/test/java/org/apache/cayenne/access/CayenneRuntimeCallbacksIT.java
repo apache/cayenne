@@ -33,7 +33,7 @@ import org.junit.jupiter.api.BeforeEach;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class DataDomainCallbacksIT {
+public class CayenneRuntimeCallbacksIT {
 
     @RegisterExtension
     static final CayenneTestsEnv env = CayenneTestsEnv.forProject(CayenneProjects.TESTMAP_PROJECT);
@@ -47,7 +47,7 @@ public class DataDomainCallbacksIT {
 
     @Test
     public void postLoad() throws Exception {
-        LifecycleEventsManager lifecycleEventsManager = env.runtime().getDataDomain().getLifecycleEventsManager();
+        LifecycleEventsManager lifecycleEventsManager = env.runtime().getLifecycleEventsManager();
 
         lifecycleEventsManager.postLoad().addListener(Artist::postLoadCallback, Artist.class);
         MockCallingBackListener listener = new MockCallingBackListener();
@@ -97,7 +97,7 @@ public class DataDomainCallbacksIT {
 
     @Test
     public void postLoad_MixedResult() throws Exception {
-        LifecycleEventsManager lifecycleEventsManager = env.runtime().getDataDomain().getLifecycleEventsManager();
+        LifecycleEventsManager lifecycleEventsManager = env.runtime().getLifecycleEventsManager();
 
         lifecycleEventsManager.postLoad().addListener(Artist::postLoadCallback, Artist.class);
         MockCallingBackListener listener = new MockCallingBackListener();
@@ -116,7 +116,7 @@ public class DataDomainCallbacksIT {
 
     @Test
     public void postLoad_Relationship() throws Exception {
-        LifecycleEventsManager lifecycleEventsManager = env.runtime().getDataDomain().getLifecycleEventsManager();
+        LifecycleEventsManager lifecycleEventsManager = env.runtime().getLifecycleEventsManager();
 
         lifecycleEventsManager.postLoad().addListener(Artist::postLoadCallback, Artist.class);
         MockCallingBackListener listener = new MockCallingBackListener();
@@ -146,7 +146,7 @@ public class DataDomainCallbacksIT {
 
     @Test
     public void postLoad_Prefetch() throws Exception {
-        LifecycleEventsManager lifecycleEventsManager = env.runtime().getDataDomain().getLifecycleEventsManager();
+        LifecycleEventsManager lifecycleEventsManager = env.runtime().getLifecycleEventsManager();
 
         lifecycleEventsManager.postLoad().addListener(Artist::postLoadCallback, Artist.class);
         MockCallingBackListener listener = new MockCallingBackListener();
@@ -172,7 +172,7 @@ public class DataDomainCallbacksIT {
 
     @Test
     public void postLoad_LocalObject() throws Exception {
-        LifecycleEventsManager lifecycleEventsManager = env.runtime().getDataDomain().getLifecycleEventsManager();
+        LifecycleEventsManager lifecycleEventsManager = env.runtime().getLifecycleEventsManager();
 
         Artist a1 = env.context().newObject(Artist.class);
         a1.setArtistName("XX");
@@ -195,7 +195,7 @@ public class DataDomainCallbacksIT {
 
     @Test
     public void postLoad_ThatModifiesObject() {
-        LifecycleEventsManager lifecycleEventsManager = env.runtime().getDataDomain().getLifecycleEventsManager();
+        LifecycleEventsManager lifecycleEventsManager = env.runtime().getLifecycleEventsManager();
 
         lifecycleEventsManager.postLoad().addListener(Artist::postLoadCallback, Artist.class);
         MockCallingBackListener listener = new MockCallingBackListener() {
@@ -234,7 +234,7 @@ public class DataDomainCallbacksIT {
     @Test
     public void preUpdate() {
 
-        LifecycleEventsManager lifecycleEventsManager = env.runtime().getDataDomain().getLifecycleEventsManager();
+        LifecycleEventsManager lifecycleEventsManager = env.runtime().getLifecycleEventsManager();
 
         Artist a1 = env.context().newObject(Artist.class);
         a1.setArtistName("XX");
@@ -267,7 +267,7 @@ public class DataDomainCallbacksIT {
     @Test
     public void postUpdate() {
 
-        LifecycleEventsManager lifecycleEventsManager = env.runtime().getDataDomain().getLifecycleEventsManager();
+        LifecycleEventsManager lifecycleEventsManager = env.runtime().getLifecycleEventsManager();
 
         Artist a1 = env.context().newObject(Artist.class);
         a1.setArtistName("XX");
@@ -299,7 +299,7 @@ public class DataDomainCallbacksIT {
     @Test
     public void postRemove() {
 
-        LifecycleEventsManager lifecycleEventsManager = env.runtime().getDataDomain().getLifecycleEventsManager();
+        LifecycleEventsManager lifecycleEventsManager = env.runtime().getLifecycleEventsManager();
 
         Artist a1 = env.context().newObject(Artist.class);
         a1.setArtistName("XX");
@@ -319,7 +319,7 @@ public class DataDomainCallbacksIT {
     @Test
     public void postRemove_UpdatedDeleted() {
 
-        LifecycleEventsManager lifecycleEventsManager = env.runtime().getDataDomain().getLifecycleEventsManager();
+        LifecycleEventsManager lifecycleEventsManager = env.runtime().getLifecycleEventsManager();
 
         Artist a1 = env.context().newObject(Artist.class);
         a1.setArtistName("XX");
@@ -343,7 +343,7 @@ public class DataDomainCallbacksIT {
     @Test
     public void postRemove_InsertedUpdatedDeleted() {
 
-        LifecycleEventsManager lifecycleEventsManager = env.runtime().getDataDomain().getLifecycleEventsManager();
+        LifecycleEventsManager lifecycleEventsManager = env.runtime().getLifecycleEventsManager();
 
         MockCallingBackListener listener0 = new MockCallingBackListener();
         lifecycleEventsManager.postPersist().addListener(listener0::publicCallback, Artist.class);
@@ -367,7 +367,7 @@ public class DataDomainCallbacksIT {
     @Test
     public void postPersist() {
 
-        LifecycleEventsManager lifecycleEventsManager = env.runtime().getDataDomain().getLifecycleEventsManager();
+        LifecycleEventsManager lifecycleEventsManager = env.runtime().getLifecycleEventsManager();
 
         Artist a1 = env.context().newObject(Artist.class);
         a1.setArtistName("XX");

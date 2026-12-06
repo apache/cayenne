@@ -43,7 +43,7 @@ public class StartingTest {
                 .build();
         // end::start[]
 
-        assertNotNull(runtime.getDataDomain());
+        assertNotNull(runtime.getMapping());
 
         // tag::stop[]
         runtime.shutdown();
@@ -62,7 +62,7 @@ public class StartingTest {
                 .build();
         // end::externalTransactions[]
 
-        assertNotNull(runtime.getDataDomain());
+        assertNotNull(runtime.getMapping());
         runtime.shutdown();
     }
 
@@ -76,7 +76,7 @@ public class StartingTest {
                 .build();
         // end::multipleProjects[]
 
-        assertNotNull(runtime.getDataDomain());
+        assertNotNull(runtime.getMapping());
         runtime.shutdown();
     }
 
@@ -95,7 +95,7 @@ public class StartingTest {
                 .build();
         // end::dataSource[]
 
-        assertEquals(1, runtime.getDataDomain().getDataNodes().size());
+        assertEquals(1, runtime.getDataNodes().size());
         runtime.shutdown();
     }
 
@@ -115,7 +115,7 @@ public class StartingTest {
                 .build();
         // end::dataNodeDescriptor[]
 
-        assertNotNull(runtime.getDataDomain().getDataNode("node1"));
+        assertNotNull(runtime.getDataNode("node1"));
         assertEquals(0, ObjectSelect.of(Artist.class).selectCount(runtime.newContext()));
         runtime.shutdown();
     }
@@ -133,7 +133,7 @@ public class StartingTest {
                 .build();
         // end::multipleDataNodes[]
 
-        assertEquals(2, runtime.getDataDomain().getDataNodes().size());
+        assertEquals(2, runtime.getDataNodes().size());
         runtime.shutdown();
     }
 }

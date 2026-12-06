@@ -92,7 +92,7 @@ public class DataContextIdQuery_PolymorphicIT extends PeopleTestBase {
         assertInstanceOf(Manager.class, ap1);
 
         // evict the snapshot, so that only the object graph can serve the lookup
-        env.runtime().getDataDomain().getSharedSnapshotCache().clear();
+        env.runtime().getSharedSnapshotCache().clear();
 
         env.runWithQueriesBlocked(() -> assertSame(ap1, context1.objectForPK(superId(1))));
     }

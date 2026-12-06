@@ -224,8 +224,8 @@ public class CayennePersistentObjectFlattenedRelIT {
         a1.removeFromGroups(g1);
 
         MockDataNode nodeWrapper = MockDataNode.interceptNode(
-                runtime.getDataDomain(),
-                runtime.getDataDomain().getDataNodes().iterator().next());
+                runtime,
+                runtime.getDataNodes().iterator().next());
         try {
             env.context().commitChanges();
         } finally {

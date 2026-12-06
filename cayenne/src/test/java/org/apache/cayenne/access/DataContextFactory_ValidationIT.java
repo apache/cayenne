@@ -34,7 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class DataContextFactory_ValidationIT {
 
     private static DataContext createContext(CayenneTestsEnv env) {
-        return (DataContext) env.runtime().getInjector().getInstance(ObjectContextFactory.class).createContext(env.runtime().getDataDomain());
+        return (DataContext) env.runtime().getInjector().getInstance(ObjectContextFactory.class).createContext(env.runtime());
     }
 
     @Nested

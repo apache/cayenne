@@ -20,8 +20,6 @@
 package org.apache.cayenne.unit;
 
 import org.apache.cayenne.CayenneRuntime;
-import org.apache.cayenne.access.DataDomain;
-import org.apache.cayenne.access.DataDomainProvider;
 import org.apache.cayenne.di.Inject;
 import org.apache.cayenne.di.Module;
 import org.apache.cayenne.map.DataMap;
@@ -30,13 +28,14 @@ import org.apache.cayenne.map.ObjEntity;
 import org.apache.cayenne.map.compiled.CompiledEntity;
 import org.apache.cayenne.map.compiled.CompiledTable;
 import org.apache.cayenne.project.Project;
+import org.apache.cayenne.project.ProjectMerger;
 
 import java.util.Collection;
 
 /**
  * The authored project of a test runtime. The runtime compiles its DataMaps on startup and keeps only the compiled
- * mapping, so the tests that change the authored model and recompile it get the maps from here. Captured by a
- * DataDomain provider bound with {@link #module()}.
+ * mapping, so the tests that change the authored model and recompile it get the maps from here. Captured on
+ * startup by a {@link ProjectMerger} decorator bound with {@link #module()}.
  */
 public class TestProject {
 
@@ -45,13 +44,11 @@ public class TestProject {
     public static Module module() {
         return b -> {
             b.bind(TestProject.class).to(TestProject.class);
-            b.bind(DataDomain.class).toProvider(CapturingDataDomainProvider.class);
+            b.decorate(ProjectMerger.class).before(CapturingProjectMerger.class);
         };
     }
 
     public static TestProject of(CayenneRuntime runtime) {
-        // the project is captured when the domain is created, which may not have happened yet
-        runtime.getDataDomain();
         return runtime.getInjector().getInstance(TestProject.class);
     }
 
@@ -85,16 +82,21 @@ public class TestProject {
         return dataMap(table.map().name()).getDbEntity(table.name());
     }
 
-    static class CapturingDataDomainProvider extends DataDomainProvider {
+    static class CapturingProjectMerger implements ProjectMerger {
 
-        @Inject
-        private TestProject testProject;
+        private final ProjectMerger delegate;
+        private final TestProject testProject;
+
+        public CapturingProjectMerger(@Inject ProjectMerger delegate, @Inject TestProject testProject) {
+            this.delegate = delegate;
+            this.testProject = testProject;
+        }
 
         @Override
-        protected Project loadDescriptor() {
-            Project loaded = super.loadDescriptor();
-            testProject.project = loaded;
-            return loaded;
+        public Project merge(Project... projects) {
+            Project merged = delegate.merge(projects);
+            testProject.project = merged;
+            return merged;
         }
     }
 }

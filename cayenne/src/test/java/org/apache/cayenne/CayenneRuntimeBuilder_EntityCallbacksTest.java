@@ -17,9 +17,8 @@
  *  under the License.
  ****************************************************************/
 
-package org.apache.cayenne.access;
+package org.apache.cayenne;
 
-import org.apache.cayenne.PersistentObject;
 import org.apache.cayenne.access.lifecycle.LifecycleEventsManager;
 import org.apache.cayenne.lifecycle.PostAddAware;
 import org.apache.cayenne.lifecycle.PostLoadAware;
@@ -39,10 +38,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Tests the registration of the callbacks declared by the entity classes, when the DataDomainProvider creates the
- * LifecycleEventsManager.
+ * Tests the registration of the callbacks declared by the entity classes, when the CayenneRuntimeBuilder assembles
+ * the runtime.
  */
-public class DataDomainProvider_EntityCallbacksTest {
+public class CayenneRuntimeBuilder_EntityCallbacksTest {
 
     @Test
     public void entityCallbacks() {
@@ -120,7 +119,7 @@ public class DataDomainProvider_EntityCallbacksTest {
         CompiledMapping mapping = TestMappings.compile(map);
 
         LifecycleEventsManager manager = new LifecycleEventsManager();
-        new DataDomainProvider().registerEntityCallbacks(manager, mapping);
+        CayenneRuntimeBuilder.registerEntityCallbacks(manager, mapping);
         return manager;
     }
 

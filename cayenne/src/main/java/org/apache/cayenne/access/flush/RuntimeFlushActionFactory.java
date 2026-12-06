@@ -19,14 +19,14 @@
 
 package org.apache.cayenne.access.flush;
 
-import org.apache.cayenne.access.DataDomain;
+import org.apache.cayenne.CayenneRuntime;
 
 /**
- * Factory that produces {@link DataDomainFlushAction}
+ * Factory that produces {@link RuntimeFlushAction}
  * @since 4.2
  */
-public interface DataDomainFlushActionFactory {
+public interface RuntimeFlushActionFactory {
 
-    DataDomainFlushAction createFlushAction(DataDomain dataDomain);
+    RuntimeFlushAction createFlushAction(CayenneRuntime runtime);
 
 }

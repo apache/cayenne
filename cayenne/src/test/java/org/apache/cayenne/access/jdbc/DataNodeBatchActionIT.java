@@ -42,7 +42,7 @@ public class DataNodeBatchActionIT {
 
     @Test
     public void hasGeneratedKeys1() throws Exception {
-        CompiledMapping mapping = env.runtime().getDataDomain().getMapping();
+        CompiledMapping mapping = env.runtime().getMapping();
 
         // test with adapter that supports keys
         JdbcAdapter adapter = buildAdapter(true);
@@ -56,7 +56,7 @@ public class DataNodeBatchActionIT {
 
     @Test
     public void hasGeneratedKeys2() throws Exception {
-        CompiledMapping mapping = env.runtime().getDataDomain().getMapping();
+        CompiledMapping mapping = env.runtime().getMapping();
 
         // test with adapter that does not support keys...
         JdbcAdapter adapter = buildAdapter(false);

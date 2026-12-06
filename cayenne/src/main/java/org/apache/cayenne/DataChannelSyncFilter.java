@@ -68,8 +68,9 @@ public interface DataChannelSyncFilter {
             DataChannelSyncFilterChain filterChain);
 
     /**
-     * Called once when the filter is added to the DataDomain, letting the filter register lifecycle event listeners,
-     * e.g. to collect the events of a single commit in the filter's own state. The default implementation does nothing.
+     * Called once when the filter is added to the CayenneRuntime, letting the filter register lifecycle event
+     * listeners, e.g. to collect the events of a single commit in the filter's own state. The default implementation
+     * does nothing.
      *
      * @since 6.0
      */
