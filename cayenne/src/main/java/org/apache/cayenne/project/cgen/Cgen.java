@@ -36,7 +36,7 @@ import java.util.stream.Collectors;
  *
  * @since 6.0
  */
-public class CgenDescriptor {
+public class Cgen {
 
     public static final String DEFAULT_NAME = "Default";
 
@@ -82,7 +82,7 @@ public class CgenDescriptor {
     private Set<String> excludedEntities;
     private Set<String> excludedEmbeddables;
 
-    public CgenDescriptor() {
+    public Cgen() {
         this.name = DEFAULT_NAME;
         this.mode = "entity";
         this.makePairs = true;
@@ -93,7 +93,7 @@ public class CgenDescriptor {
         this.excludedEmbeddables = new LinkedHashSet<>();
     }
 
-    public CgenDescriptor(CgenDescriptor original) {
+    public Cgen(Cgen original) {
         this.name = original.name;
         this.destDir = original.destDir;
         this.mode = original.mode;

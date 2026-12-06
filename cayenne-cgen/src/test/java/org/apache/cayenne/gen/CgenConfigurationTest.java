@@ -23,7 +23,7 @@ import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.Embeddable;
 import org.apache.cayenne.map.ObjEntity;
 import org.apache.cayenne.project.Project;
-import org.apache.cayenne.project.cgen.CgenDescriptor;
+import org.apache.cayenne.project.cgen.Cgen;
 import org.apache.cayenne.validation.ValidationException;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;
@@ -174,7 +174,7 @@ public class CgenConfigurationTest {
         @Test
         public void followsTheProject(@TempDir Path tmp) throws IOException {
             DataMap map = mapIn(tmp.resolve("old"));
-            CgenDescriptor descriptor = new CgenDescriptor();
+            Cgen descriptor = new Cgen();
             descriptor.setDestDir("java");
             CgenConfiguration configuration = new CgenConfiguration(descriptor, map);
             assertEquals(tmp.resolve("old"), configuration.getRootPath());
@@ -196,7 +196,7 @@ public class CgenConfigurationTest {
 
         @Test
         public void rootPathSet(@TempDir Path tmp) throws IOException {
-            CgenConfiguration configuration = new CgenConfiguration(new CgenDescriptor(), mapIn(tmp.resolve("map")));
+            CgenConfiguration configuration = new CgenConfiguration(new Cgen(), mapIn(tmp.resolve("map")));
             configuration.setRootPath(tmp.resolve("root"));
 
             assertEquals(tmp.resolve("root"), configuration.getRootPath());
@@ -208,7 +208,7 @@ public class CgenConfigurationTest {
          */
         @Test
         public void rootPathThenRelativeOutputDir(@TempDir Path tmp) throws IOException {
-            CgenConfiguration configuration = new CgenConfiguration(new CgenDescriptor(), mapIn(tmp.resolve("map")));
+            CgenConfiguration configuration = new CgenConfiguration(new Cgen(), mapIn(tmp.resolve("map")));
             configuration.setRootPath(tmp.resolve("root"));
             configuration.setOutputDir(Path.of("java"));
 
@@ -218,7 +218,7 @@ public class CgenConfigurationTest {
 
         @Test
         public void relativeOutputDirThenRootPath(@TempDir Path tmp) throws IOException {
-            CgenDescriptor descriptor = new CgenDescriptor();
+            Cgen descriptor = new Cgen();
             descriptor.setDestDir("java");
             CgenConfiguration configuration = new CgenConfiguration(descriptor, mapIn(tmp.resolve("map")));
             configuration.setRootPath(tmp.resolve("root"));
@@ -365,7 +365,7 @@ public class CgenConfigurationTest {
             configuration.getExcludedEntityArtifacts().add("Painting");
             configuration.getExcludedEmbeddableArtifacts().add("org.example.Phone");
 
-            CgenDescriptor descriptor = configuration.getDescriptor();
+            Cgen descriptor = configuration.getDescriptor();
             assertEquals("Custom", descriptor.getName());
             assertEquals("../java", descriptor.getDestDir());
             assertEquals("all", descriptor.getMode());
@@ -408,7 +408,7 @@ public class CgenConfigurationTest {
 
         @Test
         public void wrapsTheStoredSettings(@TempDir Path tmp) throws IOException {
-            CgenDescriptor descriptor = new CgenDescriptor();
+            Cgen descriptor = new Cgen();
             descriptor.setName("Custom");
             descriptor.setDestDir("../java");
             descriptor.setMode("all");
@@ -455,7 +455,7 @@ public class CgenConfigurationTest {
 
         @Test
         public void inlineTemplatesHaveTheirOwnType() {
-            CgenDescriptor descriptor = new CgenDescriptor();
+            Cgen descriptor = new Cgen();
             descriptor.setTemplate("subclass");
             descriptor.setSuperTemplate("superclass");
             descriptor.setEmbeddableTemplate("embeddable subclass");
@@ -501,7 +501,7 @@ public class CgenConfigurationTest {
 
         @Test
         public void wrappersOfOneDescriptorAgree() {
-            CgenDescriptor descriptor = new CgenDescriptor();
+            Cgen descriptor = new Cgen();
             DataMap map = new DataMap("test");
             CgenConfiguration first = new CgenConfiguration(descriptor, map);
             CgenConfiguration second = new CgenConfiguration(descriptor, map);
@@ -516,7 +516,7 @@ public class CgenConfigurationTest {
         @Test
         public void singleClassTemplatesWrappedAgain() {
             DataMap map = new DataMap("test");
-            CgenConfiguration configuration = new CgenConfiguration(new CgenDescriptor(), map);
+            CgenConfiguration configuration = new CgenConfiguration(new Cgen(), map);
             configuration.setMakePairs(false);
             configuration.setTemplate(TemplateType.ENTITY_SINGLE_CLASS.defaultTemplate());
             configuration.setEmbeddableTemplate(TemplateType.EMBEDDABLE_SINGLE_CLASS.defaultTemplate());
@@ -560,7 +560,7 @@ public class CgenConfigurationTest {
         @Test
         public void excludedEntities(@TempDir Path tmp) throws IOException {
             DataMap map = savedMapIn(tmp);
-            CgenConfiguration configuration = new CgenConfiguration(new CgenDescriptor(), map);
+            CgenConfiguration configuration = new CgenConfiguration(new Cgen(), map);
             configuration.parseExcludedEntities("Painting,Removed");
 
             assertEquals(List.of("Painting", "Removed"),

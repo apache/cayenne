@@ -23,7 +23,7 @@ import org.apache.cayenne.di.Inject;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.project.ProjectNameMapper;
 import org.apache.cayenne.project.Project;
-import org.apache.cayenne.project.cgen.CgenDescriptor;
+import org.apache.cayenne.project.cgen.Cgen;
 import org.apache.cayenne.project.cgen.CgenPaths;
 import org.apache.cayenne.util.Util;
 import org.apache.cayenne.util.XMLEncoder;
@@ -82,7 +82,7 @@ public class FileProjectSaver implements ProjectSaver {
         File targetFile = new File(directory, nameMapper.fileName(project.getName()));
         checkAccess(targetFile);
 
-        Map<CgenDescriptor, String> originalCgenOutputDirs = new IdentityHashMap<>();
+        Map<Cgen, String> originalCgenOutputDirs = new IdentityHashMap<>();
         File tempFile = null;
         boolean saved = false;
         try {
@@ -92,7 +92,7 @@ public class FileProjectSaver implements ProjectSaver {
             saved = true;
         } finally {
             if (!saved) {
-                originalCgenOutputDirs.forEach(CgenDescriptor::setDestDir);
+                originalCgenOutputDirs.forEach(Cgen::setDestDir);
             }
 
             if (tempFile != null && tempFile.exists()) {
@@ -142,11 +142,11 @@ public class FileProjectSaver implements ProjectSaver {
      *
      * @param originalOutputDirs collects the original directories to restore them if the save fails
      */
-    void rebaseCgenOutputDirs(Project project, File targetFile, Map<CgenDescriptor, String> originalOutputDirs) {
+    void rebaseCgenOutputDirs(Project project, File targetFile, Map<Cgen, String> originalOutputDirs) {
         Path oldRoot = CgenPaths.resourceDir(project.getLocation()).orElse(null);
         Path newRoot = targetFile.getParentFile().toPath();
         for (DataMap dataMap : project.getDataMaps()) {
-            for (CgenDescriptor descriptor : dataMap.getCgenDescriptors()) {
+            for (Cgen descriptor : dataMap.getCgens()) {
                 if (!originalOutputDirs.containsKey(descriptor)) {
                     originalOutputDirs.put(descriptor, descriptor.getDestDir());
                     descriptor.setDestDir(CgenPaths.rebase(descriptor.getDestDir(), oldRoot, newRoot));

@@ -32,7 +32,7 @@ import org.apache.cayenne.map.ObjAttribute;
 import org.apache.cayenne.map.ObjEntity;
 import org.apache.cayenne.map.ObjRelationship;
 import org.apache.cayenne.map.NamedQuery;
-import org.apache.cayenne.project.cgen.CgenDescriptor;
+import org.apache.cayenne.project.cgen.Cgen;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -197,7 +197,7 @@ public class ClassGenerationActionTest extends CgenCase {
 	@Test
 	public void executeArtifactPairsInlineTemplates() throws Exception {
 
-		CgenDescriptor descriptor = new CgenDescriptor();
+		Cgen descriptor = new Cgen();
 		descriptor.setTemplate("subclass template");
 		descriptor.setSuperTemplate("superclass template");
 		cgenConfiguration = new CgenConfiguration(descriptor, new DataMap("testmap"));

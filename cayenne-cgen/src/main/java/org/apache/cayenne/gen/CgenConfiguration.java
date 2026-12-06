@@ -22,7 +22,7 @@ package org.apache.cayenne.gen;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.Embeddable;
 import org.apache.cayenne.map.ObjEntity;
-import org.apache.cayenne.project.cgen.CgenDescriptor;
+import org.apache.cayenne.project.cgen.Cgen;
 import org.apache.cayenne.project.cgen.CgenPaths;
 import org.apache.cayenne.util.Util;
 import org.apache.cayenne.validation.ValidationException;
@@ -39,13 +39,13 @@ import java.util.stream.Collectors;
 
 /**
  * Stores configuration for the code generation tool, used by Modeler and CLI tools (Maven, Gradle and Ant). Wraps a
- * {@link CgenDescriptor} that holds the settings stored in the DataMap.
+ * {@link Cgen} that holds the settings stored in the DataMap.
  *
  * @since 4.1
  */
 public class CgenConfiguration {
 
-    private final CgenDescriptor descriptor;
+    private final Cgen descriptor;
 
     private Path rootProjectPath;
 
@@ -74,7 +74,7 @@ public class CgenConfiguration {
     private String encoding;
 
     public CgenConfiguration() {
-        this(new CgenDescriptor(), false);
+        this(new Cgen(), false);
     }
 
     /**
@@ -83,14 +83,14 @@ public class CgenConfiguration {
      *
      * @since 6.0
      */
-    public CgenConfiguration(CgenDescriptor descriptor, DataMap dataMap) {
+    public CgenConfiguration(Cgen descriptor, DataMap dataMap) {
         this(descriptor, true);
         setDataMap(dataMap);
         resolveExcludedEntities();
         resolveExcludedEmbeddables();
     }
 
-    private CgenConfiguration(CgenDescriptor descriptor, boolean rootPathFromDataMap) {
+    private CgenConfiguration(Cgen descriptor, boolean rootPathFromDataMap) {
         this.descriptor = Objects.requireNonNull(descriptor);
         this.rootPathFromDataMap = rootPathFromDataMap;
         this.artifacts = new ArrayList<>();
@@ -106,7 +106,7 @@ public class CgenConfiguration {
      * @since 5.0
      */
     public static CgenConfiguration createDefault(DataMap dataMap, Path outputDir) {
-        CgenConfiguration config = new CgenConfiguration(new CgenDescriptor(), true);
+        CgenConfiguration config = new CgenConfiguration(new Cgen(), true);
         config.setDataMap(dataMap);
         dataMap.getObjEntities().forEach(config::loadEntity);
         dataMap.getEmbeddables().forEach(config::loadEmbeddable);
@@ -123,7 +123,7 @@ public class CgenConfiguration {
     /**
      * @since 6.0
      */
-    public CgenDescriptor getDescriptor() {
+    public Cgen getDescriptor() {
         return descriptor;
     }
 
@@ -376,7 +376,7 @@ public class CgenConfiguration {
         }
 
         TemplateType singleClassType = singleClassType(type);
-        String template = CgenDescriptor.normalizeTemplate(
+        String template = Cgen.normalizeTemplate(
                 stored,
                 type.pathFromSourceRoot(),
                 singleClassType != null ? singleClassType.pathFromSourceRoot() : null);
@@ -485,7 +485,7 @@ public class CgenConfiguration {
      * @since 5.0 renamed from {@code loadEntities()}
      */
     public void parseExcludedEntities(String entities) {
-        descriptor.getExcludedEntities().addAll(CgenDescriptor.parseExcludedNames(entities));
+        descriptor.getExcludedEntities().addAll(Cgen.parseExcludedNames(entities));
     }
 
     /**
@@ -493,7 +493,7 @@ public class CgenConfiguration {
      * @since 5.0 renamed from {@code loadEmbeddables()}
      */
     public void parseExcludedEmbeddables(String embeddables) {
-        descriptor.getExcludedEmbeddables().addAll(CgenDescriptor.parseExcludedNames(embeddables));
+        descriptor.getExcludedEmbeddables().addAll(Cgen.parseExcludedNames(embeddables));
     }
 
     /**
@@ -538,7 +538,7 @@ public class CgenConfiguration {
      * @return is this configuration with all values set to the default
      */
     public boolean isDefault() {
-        // must be in sync with the CgenDescriptor defaults
+        // must be in sync with the Cgen defaults
         return isMakePairs()
                 && isUsePkgPath()
                 && !isOverwrite()

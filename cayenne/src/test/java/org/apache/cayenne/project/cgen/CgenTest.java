@@ -36,11 +36,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class CgenDescriptorTest {
+public class CgenTest {
 
     @Test
     public void defaults() {
-        CgenDescriptor descriptor = new CgenDescriptor();
+        Cgen descriptor = new Cgen();
 
         assertEquals("Default", descriptor.getName());
         assertNull(descriptor.getDestDir());
@@ -65,7 +65,7 @@ public class CgenDescriptorTest {
 
     @Test
     public void copy() {
-        CgenDescriptor original = new CgenDescriptor();
+        Cgen original = new Cgen();
         original.setName("Custom");
         original.setDestDir("../java");
         original.setMode("all");
@@ -86,7 +86,7 @@ public class CgenDescriptorTest {
         original.setExcludedEntities(List.of("Artist"));
         original.setExcludedEmbeddables(List.of("org.example.Address"));
 
-        CgenDescriptor copy = new CgenDescriptor(original);
+        Cgen copy = new Cgen(original);
 
         assertEquals("Custom", copy.getName());
         assertEquals("../java", copy.getDestDir());
@@ -116,7 +116,7 @@ public class CgenDescriptorTest {
 
     @Test
     public void setMode() {
-        CgenDescriptor descriptor = new CgenDescriptor();
+        Cgen descriptor = new Cgen();
 
         descriptor.setMode("ALL");
         assertEquals("all", descriptor.getMode());
@@ -127,7 +127,7 @@ public class CgenDescriptorTest {
 
     @Test
     public void setMode_Unknown() {
-        CgenDescriptor descriptor = new CgenDescriptor();
+        Cgen descriptor = new Cgen();
 
         descriptor.setMode("bogus");
         assertEquals("all", descriptor.getMode());
@@ -138,7 +138,7 @@ public class CgenDescriptorTest {
 
     @Test
     public void setExcludedEntities() {
-        CgenDescriptor descriptor = new CgenDescriptor();
+        Cgen descriptor = new Cgen();
         descriptor.setExcludedEntities(List.of("Painting", "Artist", "Painting"));
 
         assertEquals(List.of("Painting", "Artist"), List.copyOf(descriptor.getExcludedEntities()));
@@ -146,7 +146,7 @@ public class CgenDescriptorTest {
 
     @Test
     public void setExcludedEntities_Copies() {
-        CgenDescriptor descriptor = new CgenDescriptor();
+        Cgen descriptor = new Cgen();
         List<String> names = new ArrayList<>(List.of("Painting", "Artist"));
         descriptor.setExcludedEntities(names);
 
@@ -156,7 +156,7 @@ public class CgenDescriptorTest {
 
     @Test
     public void setExcludedEntities_Null() {
-        CgenDescriptor descriptor = new CgenDescriptor();
+        Cgen descriptor = new Cgen();
         descriptor.setExcludedEntities(List.of("Painting"));
 
         descriptor.setExcludedEntities(null);
@@ -165,7 +165,7 @@ public class CgenDescriptorTest {
 
     @Test
     public void setExcludedEmbeddables() {
-        CgenDescriptor descriptor = new CgenDescriptor();
+        Cgen descriptor = new Cgen();
         descriptor.setExcludedEmbeddables(List.of("org.example.Phone", "org.example.Address", "org.example.Phone"));
 
         assertEquals(List.of("org.example.Phone", "org.example.Address"),
@@ -174,7 +174,7 @@ public class CgenDescriptorTest {
 
     @Test
     public void setExcludedEmbeddables_Null() {
-        CgenDescriptor descriptor = new CgenDescriptor();
+        Cgen descriptor = new Cgen();
         descriptor.setExcludedEmbeddables(List.of("org.example.Phone"));
 
         descriptor.setExcludedEmbeddables(null);
@@ -183,13 +183,13 @@ public class CgenDescriptorTest {
 
     @Test
     public void parseExcludedNames() {
-        assertEquals(List.of("Painting", "Artist"), CgenDescriptor.parseExcludedNames("Painting,Artist"));
-        assertEquals(List.of("Artist"), CgenDescriptor.parseExcludedNames("Artist"));
+        assertEquals(List.of("Painting", "Artist"), Cgen.parseExcludedNames("Painting,Artist"));
+        assertEquals(List.of("Artist"), Cgen.parseExcludedNames("Artist"));
     }
 
     @Test
     public void encodeAsXML() {
-        CgenDescriptor descriptor = new CgenDescriptor();
+        Cgen descriptor = new Cgen();
         descriptor.setName("Custom");
         descriptor.setDestDir("../java");
         descriptor.setMode("all");
@@ -258,12 +258,12 @@ public class CgenDescriptorTest {
                 \t<createPropertyNames>false</createPropertyNames>
                 \t<createPKProperties>true</createPKProperties>
                 </cgen>
-                """, encode(new CgenDescriptor(), owner()));
+                """, encode(new Cgen(), owner()));
     }
 
     @Test
     public void encodeAsXML_ExcludedNamesMissingFromTheDataMap() {
-        CgenDescriptor descriptor = new CgenDescriptor();
+        Cgen descriptor = new Cgen();
         descriptor.setExcludedEntities(List.of("Removed", "Painting"));
         descriptor.setExcludedEmbeddables(List.of("org.example.Removed"));
 
@@ -274,7 +274,7 @@ public class CgenDescriptorTest {
 
     @Test
     public void encodeAsXML_Escaped() {
-        CgenDescriptor descriptor = new CgenDescriptor();
+        Cgen descriptor = new Cgen();
         descriptor.setName("<Custom> & more");
         descriptor.setDestDir("..\\java");
         descriptor.setSuperPkg("org\\example");
@@ -289,7 +289,7 @@ public class CgenDescriptorTest {
 
     @Test
     public void encodeAsXML_MultiLineTemplate() {
-        CgenDescriptor descriptor = new CgenDescriptor();
+        Cgen descriptor = new Cgen();
         descriptor.setTemplate("line 1\nline 2");
         descriptor.setSuperTemplate("a[i]]>b\r]]>");
 
@@ -304,11 +304,11 @@ public class CgenDescriptorTest {
      */
     @Test
     public void encodeAsXML_DefaultTemplates() {
-        CgenDescriptor descriptor = new CgenDescriptor();
-        descriptor.setTemplate(CgenDescriptor.DEFAULT_SINGLE_CLASS_TEMPLATE);
-        descriptor.setSuperTemplate(CgenDescriptor.DEFAULT_SINGLE_CLASS_TEMPLATE);
-        descriptor.setEmbeddableTemplate(CgenDescriptor.DEFAULT_SUPER_TEMPLATE);
-        descriptor.setDataMapTemplate(CgenDescriptor.DEFAULT_DATA_MAP_SINGLE_CLASS_TEMPLATE);
+        Cgen descriptor = new Cgen();
+        descriptor.setTemplate(Cgen.DEFAULT_SINGLE_CLASS_TEMPLATE);
+        descriptor.setSuperTemplate(Cgen.DEFAULT_SINGLE_CLASS_TEMPLATE);
+        descriptor.setEmbeddableTemplate(Cgen.DEFAULT_SUPER_TEMPLATE);
+        descriptor.setDataMapTemplate(Cgen.DEFAULT_DATA_MAP_SINGLE_CLASS_TEMPLATE);
 
         String xml = encode(descriptor, owner());
         assertTrue(xml.contains("\t<template>templates/v4_1/singleclass.vm</template>\n"), xml);
@@ -326,7 +326,7 @@ public class CgenDescriptorTest {
         return dataMap;
     }
 
-    private static String encode(CgenDescriptor descriptor, DataMap owner) {
+    private static String encode(Cgen descriptor, DataMap owner) {
         StringWriter out = new StringWriter();
         try (PrintWriter writer = new PrintWriter(out)) {
             descriptor.encodeAsXML(new XMLEncoder(writer, "\t"), owner);

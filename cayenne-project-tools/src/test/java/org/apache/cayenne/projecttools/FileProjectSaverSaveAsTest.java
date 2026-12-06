@@ -35,7 +35,7 @@ import org.apache.cayenne.di.Module;
 import org.apache.cayenne.di.spi.DefaultAdhocObjectFactory;
 import org.apache.cayenne.di.spi.DefaultClassLoaderManager;
 import org.apache.cayenne.map.DataMap;
-import org.apache.cayenne.project.cgen.CgenDescriptor;
+import org.apache.cayenne.project.cgen.Cgen;
 import org.apache.cayenne.project.cgen.CgenPaths;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -125,17 +125,17 @@ public class FileProjectSaverSaveAsTest {
 
         Project project = injector.getInstance(ProjectLoader.class).load(source);
         DataMap dataMap = project.getDataMap("testProjectMap2_1");
-        CgenDescriptor relative = new CgenDescriptor();
+        Cgen relative = new Cgen();
         relative.setName("Relative");
         relative.setDestDir("../java");
-        dataMap.addCgenDescriptor(relative);
-        CgenDescriptor absolute = new CgenDescriptor();
+        dataMap.addCgen(relative);
+        Cgen absolute = new Cgen();
         absolute.setName("Absolute");
         absolute.setDestDir(new File(tempDir, "generated").getAbsolutePath());
-        dataMap.addCgenDescriptor(absolute);
-        CgenDescriptor notSet = new CgenDescriptor();
+        dataMap.addCgen(absolute);
+        Cgen notSet = new Cgen();
         notSet.setName("NotSet");
-        dataMap.addCgenDescriptor(notSet);
+        dataMap.addCgen(notSet);
 
         saver.saveAs(project, newDir);
 
@@ -163,8 +163,8 @@ public class FileProjectSaverSaveAsTest {
         DIBootstrap.createInjector(testModule()).injectMembers(saver);
 
         DataMap dataMap = new DataMap("newMap");
-        CgenDescriptor descriptor = new CgenDescriptor();
-        dataMap.addCgenDescriptor(descriptor);
+        Cgen descriptor = new Cgen();
+        dataMap.addCgen(descriptor);
         Project project = new Project();
         project.setName("newProject");
         project.getDataMaps().add(dataMap);
@@ -184,7 +184,7 @@ public class FileProjectSaverSaveAsTest {
         DIBootstrap.createInjector(testModule()).injectMembers(saver);
 
         DataMap dataMap = new DataMap("newMap");
-        dataMap.addCgenDescriptor(new CgenDescriptor());
+        dataMap.addCgen(new Cgen());
         Project project = new Project();
         project.setName("newProject");
         project.getDataMaps().add(dataMap);
@@ -209,10 +209,10 @@ public class FileProjectSaverSaveAsTest {
         injector.injectMembers(saver);
 
         Project project = injector.getInstance(ProjectLoader.class).load(source);
-        CgenDescriptor shared = new CgenDescriptor();
+        Cgen shared = new Cgen();
         shared.setDestDir("../java");
-        project.getDataMap("testProjectMap2_1").addCgenDescriptor(shared);
-        project.getDataMap("testProjectMap2_2").addCgenDescriptor(shared);
+        project.getDataMap("testProjectMap2_1").addCgen(shared);
+        project.getDataMap("testProjectMap2_2").addCgen(shared);
 
         saver.saveAs(project, newDir);
 
@@ -239,14 +239,14 @@ public class FileProjectSaverSaveAsTest {
 
         Project project = injector.getInstance(ProjectLoader.class).load(source);
         DataMap dataMap = project.getDataMap("testProjectMap2_1");
-        List<CgenDescriptor> descriptors = addCgenDescriptors(dataMap);
-        List<String> destDirs = descriptors.stream().map(CgenDescriptor::getDestDir).toList();
+        List<Cgen> descriptors = addCgens(dataMap);
+        List<String> destDirs = descriptors.stream().map(Cgen::getDestDir).toList();
         List<Path> outputDirs = outputDirs(dataMap);
 
         assertThrows(CayenneRuntimeException.class,
                 () -> failingSaver.saveAs(project, newDir));
 
-        assertEquals(destDirs, descriptors.stream().map(CgenDescriptor::getDestDir).toList());
+        assertEquals(destDirs, descriptors.stream().map(Cgen::getDestDir).toList());
         assertEquals(outputDirs, outputDirs(dataMap));
 
         FileProjectSaver saver = new FileProjectSaver();
@@ -260,21 +260,21 @@ public class FileProjectSaverSaveAsTest {
     }
 
     // a relative, an absolute and an unset output directory
-    private List<CgenDescriptor> addCgenDescriptors(DataMap dataMap) {
-        CgenDescriptor relative = new CgenDescriptor();
+    private List<Cgen> addCgens(DataMap dataMap) {
+        Cgen relative = new Cgen();
         relative.setDestDir("../java");
-        CgenDescriptor absolute = new CgenDescriptor();
+        Cgen absolute = new Cgen();
         absolute.setDestDir(new File(tempDir, "generated").getAbsolutePath());
-        CgenDescriptor notSet = new CgenDescriptor();
+        Cgen notSet = new Cgen();
 
-        List<CgenDescriptor> descriptors = List.of(relative, absolute, notSet);
-        descriptors.forEach(dataMap::addCgenDescriptor);
+        List<Cgen> descriptors = List.of(relative, absolute, notSet);
+        descriptors.forEach(dataMap::addCgen);
         return descriptors;
     }
 
     private static List<Path> outputDirs(DataMap dataMap) {
         Path projectDir = CgenPaths.projectDir(dataMap).orElseThrow();
-        return dataMap.getCgenDescriptors().stream()
+        return dataMap.getCgens().stream()
                 .map(descriptor -> projectDir.resolve(Objects.requireNonNullElse(descriptor.getDestDir(), ""))
                         .normalize())
                 .toList();

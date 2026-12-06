@@ -40,7 +40,7 @@ import org.apache.cayenne.map.ObjRelationship;
 import org.apache.cayenne.map.Procedure;
 import org.apache.cayenne.map.ProcedureParameter;
 import org.apache.cayenne.project.Project;
-import org.apache.cayenne.project.cgen.CgenDescriptor;
+import org.apache.cayenne.project.cgen.Cgen;
 import org.apache.cayenne.project.dbimport.Catalog;
 import org.apache.cayenne.project.dbimport.ExcludeColumn;
 import org.apache.cayenne.project.dbimport.ExcludeProcedure;
@@ -126,7 +126,7 @@ public class SchemaConformanceTest {
 
     @Test
     public void freeTextCgenMatchesSchema() throws Exception {
-        CgenDescriptor freeText = new CgenDescriptor();
+        Cgen freeText = new Cgen();
         freeText.setName("<schéma> & \"more\"");
         freeText.setDestDir("C:\\Program Files\\out & in");
         freeText.setMode("all");
@@ -139,7 +139,7 @@ public class SchemaConformanceTest {
         freeText.setExcludedEmbeddables(List.of("org.example.Address"));
 
         DataMap map = createDataMap();
-        map.addCgenDescriptor(freeText);
+        map.addCgen(freeText);
         assertMatchesSchema(map);
     }
 
@@ -159,7 +159,7 @@ public class SchemaConformanceTest {
         addObjEntities(map);
         addQueries(map, procedure);
         map.setDbImport(createDbImport());
-        addCgenDescriptors(map);
+        addCgens(map);
         return map;
     }
 
@@ -389,8 +389,8 @@ public class SchemaConformanceTest {
         container.addExcludeProcedure(new ExcludeProcedure("PROC_OLD"));
     }
 
-    private static void addCgenDescriptors(DataMap map) {
-        CgenDescriptor custom = new CgenDescriptor();
+    private static void addCgens(DataMap map) {
+        Cgen custom = new Cgen();
         custom.setName("custom");
         custom.setDestDir("../java");
         custom.setMode("all");
@@ -410,11 +410,11 @@ public class SchemaConformanceTest {
         custom.setDataMapSuperTemplate("custom/datamap-superclass.vm");
         custom.setExcludedEntities(List.of("Painting"));
         custom.setExcludedEmbeddables(List.of("org.example.Address"));
-        map.addCgenDescriptor(custom);
+        map.addCgen(custom);
 
-        CgenDescriptor defaults = new CgenDescriptor();
+        Cgen defaults = new Cgen();
         defaults.setName("default");
-        map.addCgenDescriptor(defaults);
+        map.addCgen(defaults);
     }
 
     private static void assertContentMatchesSchema(String xml, String schemaFileName) throws Exception {

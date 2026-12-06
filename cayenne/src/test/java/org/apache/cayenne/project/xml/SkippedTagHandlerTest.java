@@ -200,8 +200,8 @@ public class SkippedTagHandlerTest extends BaseHandlerTest {
         assertEquals("dbEntity comment", artist.getComment());
         assertEquals("dbAttribute comment", artist.getAttribute("ID").getComment());
         assertEquals(List.of("OLD_.*"), patterns(map.getDbImport().getExcludeTables()));
-        assertEquals(1, map.getCgenDescriptors().size());
-        assertEquals("Custom", map.getCgenDescriptors().get(0).getName());
+        assertEquals(1, map.getCgens().size());
+        assertEquals("Custom", map.getCgens().get(0).getName());
     }
 
     @Test

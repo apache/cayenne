@@ -33,7 +33,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Path helpers for {@link CgenDescriptor#getDestDir()}, which is stored relative to the directory of the project XML
+ * Path helpers for {@link Cgen#getDestDir()}, which is stored relative to the directory of the project XML
  * where possible.
  *
  * @since 6.0

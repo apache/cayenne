@@ -23,7 +23,7 @@ import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.project.ProjectLoader;
 import org.apache.cayenne.project.ProjectLoadingMode;
-import org.apache.cayenne.project.cgen.CgenDescriptor;
+import org.apache.cayenne.project.cgen.Cgen;
 import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.project.upgrade.UpgradeChange;
 import org.apache.cayenne.project.upgrade.UpgradeType;
@@ -142,8 +142,8 @@ public class DefaultProjectUpgraderTest {
         assertEquals("org.apache.cayenne.dbsync.naming.DefaultObjectNameGenerator",
                 dbImport.getNamingStrategy());
 
-        assertEquals(1, dataMap.getCgenDescriptors().size());
-        CgenDescriptor cgen = dataMap.getCgenDescriptors().get(0);
+        assertEquals(1, dataMap.getCgens().size());
+        Cgen cgen = dataMap.getCgens().get(0);
         assertEquals("Default", cgen.getName());
         assertEquals("entity", cgen.getMode());
         assertEquals("templates/v4_1/superclass.vm", cgen.getSuperTemplate());

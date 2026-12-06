@@ -20,7 +20,7 @@
 package org.apache.cayenne.project.xml;
 
 import org.apache.cayenne.map.DataMap;
-import org.apache.cayenne.project.cgen.CgenDescriptor;
+import org.apache.cayenne.project.cgen.Cgen;
 import org.xml.sax.Attributes;
 
 /**
@@ -50,7 +50,7 @@ final class CgenHandler extends NamespaceAwareNestedTagHandler {
     private static final String EXTERNAL_TOOL_CONFIG_TAG = "externalToolConfig";
 
     private final DataMap dataMap;
-    private CgenDescriptor descriptor;
+    private Cgen descriptor;
 
     CgenHandler(NamespaceAwareNestedTagHandler parentHandler, DataMap dataMap) {
         super(parentHandler);
@@ -61,8 +61,8 @@ final class CgenHandler extends NamespaceAwareNestedTagHandler {
     protected boolean processElement(String namespaceURI, String localName, Attributes attributes) {
         return switch (localName) {
             case CGEN_TAG -> {
-                descriptor = new CgenDescriptor();
-                dataMap.addCgenDescriptor(descriptor);
+                descriptor = new Cgen();
+                dataMap.addCgen(descriptor);
                 yield true;
             }
             case NAME_TAG, EXCLUDE_ENTITIES_TAG, EXCLUDE_EMBEDDABLES_TAG, DEST_DIR_TAG, MODE_TAG, TEMPLATE_TAG,
@@ -83,9 +83,9 @@ final class CgenHandler extends NamespaceAwareNestedTagHandler {
         switch (localName) {
             case NAME_TAG -> descriptor.setName(data);
             case EXCLUDE_ENTITIES_TAG ->
-                    descriptor.getExcludedEntities().addAll(CgenDescriptor.parseExcludedNames(data));
+                    descriptor.getExcludedEntities().addAll(Cgen.parseExcludedNames(data));
             case EXCLUDE_EMBEDDABLES_TAG ->
-                    descriptor.getExcludedEmbeddables().addAll(CgenDescriptor.parseExcludedNames(data));
+                    descriptor.getExcludedEmbeddables().addAll(Cgen.parseExcludedNames(data));
             case DEST_DIR_TAG -> descriptor.setDestDir(data);
             case MODE_TAG -> descriptor.setMode(data);
             case TEMPLATE_TAG -> descriptor.setTemplate(data);

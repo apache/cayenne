@@ -21,7 +21,7 @@
 package org.apache.cayenne.gen;
 
 import org.apache.cayenne.map.DataMap;
-import org.apache.cayenne.project.cgen.CgenDescriptor;
+import org.apache.cayenne.project.cgen.Cgen;
 
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -29,7 +29,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * A live view of the class generation settings of a DataMap ({@link DataMap#getCgenDescriptors()}) as
+ * A live view of the class generation settings of a DataMap ({@link DataMap#getCgens()}) as
  * CgenConfigurations. The list always wraps the same settings in the same configuration, keeping its state that is
  * not stored in the DataMap, while another list of the same DataMap has configurations of its own.
  *
@@ -37,10 +37,10 @@ import java.util.Objects;
  */
 public class CgenConfigList {
 
-    public static final String DEFAULT_CONFIG_NAME = CgenDescriptor.DEFAULT_NAME;
+    public static final String DEFAULT_CONFIG_NAME = Cgen.DEFAULT_NAME;
 
     private final DataMap dataMap;
-    private final Map<CgenDescriptor, CgenConfiguration> configurations;
+    private final Map<Cgen, CgenConfiguration> configurations;
 
     /**
      * @since 6.0
@@ -51,7 +51,7 @@ public class CgenConfigList {
     }
 
     public CgenConfiguration getByName(String name) {
-        return dataMap.getCgenDescriptors().stream()
+        return dataMap.getCgens().stream()
                 .filter(descriptor -> Objects.equals(descriptor.getName(), name))
                 .findFirst()
                 .map(this::configuration)
@@ -62,9 +62,9 @@ public class CgenConfigList {
      * Removes all the configurations with the given name.
      */
     public void removeByName(String name) {
-        for (CgenDescriptor descriptor : List.copyOf(dataMap.getCgenDescriptors())) {
+        for (Cgen descriptor : List.copyOf(dataMap.getCgens())) {
             if (Objects.equals(descriptor.getName(), name)) {
-                dataMap.removeCgenDescriptor(descriptor);
+                dataMap.removeCgen(descriptor);
                 configurations.remove(descriptor);
             }
         }
@@ -83,24 +83,24 @@ public class CgenConfigList {
         }
 
         configuration.attachTo(dataMap);
-        dataMap.addCgenDescriptor(configuration.getDescriptor());
+        dataMap.addCgen(configuration.getDescriptor());
         configurations.put(configuration.getDescriptor(), configuration);
     }
 
     public List<String> getNames() {
-        return dataMap.getCgenDescriptors().stream()
-                .map(CgenDescriptor::getName)
+        return dataMap.getCgens().stream()
+                .map(Cgen::getName)
                 .toList();
     }
 
     public List<CgenConfiguration> getAll() {
-        return dataMap.getCgenDescriptors().stream()
+        return dataMap.getCgens().stream()
                 .map(this::configuration)
                 .toList();
     }
 
     public boolean isExist(String name) {
-        return dataMap.getCgenDescriptors().stream()
+        return dataMap.getCgens().stream()
                 .anyMatch(descriptor -> Objects.equals(descriptor.getName(), name));
     }
 
@@ -108,10 +108,10 @@ public class CgenConfigList {
      * @since 6.0
      */
     public boolean isEmpty() {
-        return dataMap.getCgenDescriptors().isEmpty();
+        return dataMap.getCgens().isEmpty();
     }
 
-    private CgenConfiguration configuration(CgenDescriptor descriptor) {
+    private CgenConfiguration configuration(Cgen descriptor) {
         return configurations.computeIfAbsent(descriptor, d -> new CgenConfiguration(d, dataMap));
     }
 }

@@ -19,7 +19,7 @@
 
 package org.apache.cayenne.map;
 
-import org.apache.cayenne.project.cgen.CgenDescriptor;
+import org.apache.cayenne.project.cgen.Cgen;
 import org.junit.jupiter.api.Test;
 
 import java.util.Collection;
@@ -325,28 +325,28 @@ public class DataMapTest {
     }
 
     @Test
-    public void addCgenDescriptor() {
-        CgenDescriptor first = new CgenDescriptor();
-        CgenDescriptor second = new CgenDescriptor();
+    public void addCgen() {
+        Cgen first = new Cgen();
+        Cgen second = new Cgen();
 
         DataMap map = new DataMap();
-        map.addCgenDescriptor(first);
-        map.addCgenDescriptor(second);
-        map.addCgenDescriptor(first);
-        assertEquals(List.of(first, second), map.getCgenDescriptors());
+        map.addCgen(first);
+        map.addCgen(second);
+        map.addCgen(first);
+        assertEquals(List.of(first, second), map.getCgens());
     }
 
     @Test
-    public void removeCgenDescriptor() {
-        CgenDescriptor first = new CgenDescriptor();
-        CgenDescriptor second = new CgenDescriptor();
+    public void removeCgen() {
+        Cgen first = new Cgen();
+        Cgen second = new Cgen();
 
         DataMap map = new DataMap();
-        map.addCgenDescriptor(first);
-        map.addCgenDescriptor(second);
+        map.addCgen(first);
+        map.addCgen(second);
 
-        map.removeCgenDescriptor(first);
-        assertEquals(List.of(second), map.getCgenDescriptors());
+        map.removeCgen(first);
+        assertEquals(List.of(second), map.getCgens());
     }
 
     @Test

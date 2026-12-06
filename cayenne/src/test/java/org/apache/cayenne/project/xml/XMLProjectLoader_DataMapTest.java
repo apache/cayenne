@@ -40,7 +40,7 @@ import org.apache.cayenne.map.NamedSQLQuery;
 import org.apache.cayenne.map.NamedSelectQuery;
 import org.apache.cayenne.map.ObjEntity;
 import org.apache.cayenne.map.Procedure;
-import org.apache.cayenne.project.cgen.CgenDescriptor;
+import org.apache.cayenne.project.cgen.Cgen;
 import org.apache.cayenne.project.dbimport.Catalog;
 import org.apache.cayenne.project.dbimport.IncludeTable;
 import org.apache.cayenne.project.dbimport.DbImport;
@@ -510,9 +510,9 @@ public class XMLProjectLoader_DataMapTest {
     @Test
     public void loadCgen() {
         DataMap map = createLoader(ProjectLoadingMode.FULL).load(cgenMap());
-        assertEquals(2, map.getCgenDescriptors().size());
+        assertEquals(2, map.getCgens().size());
 
-        CgenDescriptor custom = map.getCgenDescriptors().get(0);
+        Cgen custom = map.getCgens().get(0);
         assertEquals("Custom & more", custom.getName());
         assertEquals(List.of("Painting"), List.copyOf(custom.getExcludedEntities()));
         assertEquals(List.of("org.example.Phone"), List.copyOf(custom.getExcludedEmbeddables()));
@@ -533,7 +533,7 @@ public class XMLProjectLoader_DataMapTest {
         assertFalse(custom.isCreatePKProperties());
         assertEquals("tools.properties", custom.getExternalToolConfig());
 
-        CgenDescriptor defaults = map.getCgenDescriptors().get(1);
+        Cgen defaults = map.getCgens().get(1);
         assertEquals("Default", defaults.getName());
         assertEquals(".", defaults.getDestDir());
         assertEquals("entity", defaults.getMode());
@@ -543,11 +543,11 @@ public class XMLProjectLoader_DataMapTest {
     @Test
     public void skipCgen() {
         DataMap map = loader.load(cgenMap());
-        assertTrue(map.getCgenDescriptors().isEmpty());
+        assertTrue(map.getCgens().isEmpty());
 
         DataMap fullMap = createLoader(ProjectLoadingMode.FULL).load(cgenMap());
         fullMap.setDbImport(null);
-        List.copyOf(fullMap.getCgenDescriptors()).forEach(fullMap::removeCgenDescriptor);
+        List.copyOf(fullMap.getCgens()).forEach(fullMap::removeCgen);
         assertEquals(encode(fullMap), encode(map));
     }
 
@@ -570,7 +570,7 @@ public class XMLProjectLoader_DataMapTest {
 
         Path file = save(map, tempDir);
         DataMap loaded = fullLoader.load(file.toUri().toURL());
-        assertEquals(2, loaded.getCgenDescriptors().size());
+        assertEquals(2, loaded.getCgens().size());
         assertEquals(xml, encode(loaded));
     }
 
@@ -580,8 +580,8 @@ public class XMLProjectLoader_DataMapTest {
         URL url = getClass().getResource("cayenne-testConfigMap20.xml");
         DataMap map = createLoader(ProjectLoadingMode.FULL).load(url);
 
-        assertEquals(1, map.getCgenDescriptors().size());
-        CgenDescriptor descriptor = map.getCgenDescriptors().get(0);
+        assertEquals(1, map.getCgens().size());
+        Cgen descriptor = map.getCgens().get(0);
         assertEquals("Default", descriptor.getName());
         assertEquals(List.of("Artist"), List.copyOf(descriptor.getExcludedEntities()));
         assertEquals("../java", descriptor.getDestDir());
@@ -593,7 +593,7 @@ public class XMLProjectLoader_DataMapTest {
     public void skipOldVersionCgen() {
         // version 14, upgraded in memory
         DataMap map = loader.load(getClass().getResource("cayenne-testConfigMap20.xml"));
-        assertTrue(map.getCgenDescriptors().isEmpty());
+        assertTrue(map.getCgens().isEmpty());
         assertNotNull(map.getObjEntity("Artist"));
     }
 

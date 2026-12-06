@@ -21,7 +21,7 @@ package org.apache.cayenne.gen;
 
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.ObjEntity;
-import org.apache.cayenne.project.cgen.CgenDescriptor;
+import org.apache.cayenne.project.cgen.Cgen;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -67,7 +67,7 @@ public class CgenConfigListTest {
         CgenConfiguration configuration = configuration("Custom");
         configurations.add(configuration);
 
-        assertEquals(List.of(configuration.getDescriptor()), dataMap.getCgenDescriptors());
+        assertEquals(List.of(configuration.getDescriptor()), dataMap.getCgens());
         assertEquals(List.of(configuration), configurations.getAll());
         assertSame(configuration, configurations.getByName("Custom"));
         assertTrue(configurations.isExist("Custom"));
@@ -84,7 +84,7 @@ public class CgenConfigListTest {
         configurations.add(configuration);
         configurations.add(configuration);
 
-        assertEquals(List.of(configuration.getDescriptor()), dataMap.getCgenDescriptors());
+        assertEquals(List.of(configuration.getDescriptor()), dataMap.getCgens());
         assertEquals(List.of(configuration), configurations.getAll());
     }
 
@@ -93,7 +93,7 @@ public class CgenConfigListTest {
         CgenConfiguration configuration = CgenConfiguration.createDefault(new DataMap("other"), null);
 
         assertThrows(IllegalArgumentException.class, () -> configurations.add(configuration));
-        assertTrue(dataMap.getCgenDescriptors().isEmpty());
+        assertTrue(dataMap.getCgens().isEmpty());
     }
 
     @Test
@@ -108,10 +108,10 @@ public class CgenConfigListTest {
 
     @Test
     public void settingsOfTheDataMap() {
-        CgenDescriptor first = descriptor("First");
-        CgenDescriptor second = descriptor("Second");
-        dataMap.addCgenDescriptor(first);
-        dataMap.addCgenDescriptor(second);
+        Cgen first = descriptor("First");
+        Cgen second = descriptor("Second");
+        dataMap.addCgen(first);
+        dataMap.addCgen(second);
 
         assertEquals(List.of("First", "Second"), configurations.getNames());
         List<CgenConfiguration> all = configurations.getAll();
@@ -123,7 +123,7 @@ public class CgenConfigListTest {
 
     @Test
     public void sameConfiguration() {
-        dataMap.addCgenDescriptor(descriptor("Custom"));
+        dataMap.addCgen(descriptor("Custom"));
 
         CgenConfiguration configuration = configurations.getByName("Custom");
         configuration.setEncoding("UTF-16");
@@ -142,7 +142,7 @@ public class CgenConfigListTest {
 
         configurations.removeByName("Custom");
 
-        assertEquals(List.of(other.getDescriptor()), dataMap.getCgenDescriptors());
+        assertEquals(List.of(other.getDescriptor()), dataMap.getCgens());
         assertEquals(List.of(other), configurations.getAll());
         assertFalse(configurations.isExist("Custom"));
     }
@@ -158,7 +158,7 @@ public class CgenConfigListTest {
         assertSame(first, configurations.getByName("Custom"));
 
         configurations.removeByName("Custom");
-        assertTrue(dataMap.getCgenDescriptors().isEmpty());
+        assertTrue(dataMap.getCgens().isEmpty());
     }
 
     private static CgenConfiguration configuration(String name) {
@@ -167,8 +167,8 @@ public class CgenConfigListTest {
         return configuration;
     }
 
-    private static CgenDescriptor descriptor(String name) {
-        CgenDescriptor descriptor = new CgenDescriptor();
+    private static Cgen descriptor(String name) {
+        Cgen descriptor = new Cgen();
         descriptor.setName(name);
         return descriptor;
     }

@@ -24,7 +24,7 @@ import org.apache.cayenne.Persistent;
 import org.apache.cayenne.project.ProjectNode;
 import org.apache.cayenne.project.ProjectNodeVisitor;
 import org.apache.cayenne.project.Project;
-import org.apache.cayenne.project.cgen.CgenDescriptor;
+import org.apache.cayenne.project.cgen.Cgen;
 import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.util.ToStringBuilder;
 import org.apache.cayenne.util.Util;
@@ -68,7 +68,7 @@ public class DataMap implements ProjectNode, XMLSerializable, MappingNamespace, 
     private final Map<String, DbEntity> dbEntityMap;
     private final Map<String, Procedure> procedureMap;
     private final Map<String, NamedQuery> namedQueryMap;
-    private final List<CgenDescriptor> cgenDescriptors;
+    private final List<Cgen> cgens;
 
     protected Project project;
 
@@ -82,7 +82,7 @@ public class DataMap implements ProjectNode, XMLSerializable, MappingNamespace, 
         dbEntityMap = new HashMap<>();
         procedureMap = new HashMap<>();
         namedQueryMap = new HashMap<>();
-        cgenDescriptors = new ArrayList<>();
+        cgens = new ArrayList<>();
         defaultLockType = ObjEntity.LOCK_TYPE_NONE;
         setName(mapName);
     }
@@ -168,7 +168,7 @@ public class DataMap implements ProjectNode, XMLSerializable, MappingNamespace, 
 
         // tool-only settings after everything the runtime uses
         encoder.nested(dbImport);
-        for (CgenDescriptor descriptor : cgenDescriptors) {
+        for (Cgen descriptor : cgens) {
             descriptor.encodeAsXML(encoder, this);
         }
 
@@ -245,25 +245,25 @@ public class DataMap implements ProjectNode, XMLSerializable, MappingNamespace, 
      *
      * @since 6.0
      */
-    public List<CgenDescriptor> getCgenDescriptors() {
-        return Collections.unmodifiableList(cgenDescriptors);
+    public List<Cgen> getCgens() {
+        return Collections.unmodifiableList(cgens);
     }
 
     /**
      * @since 6.0
      */
-    public void addCgenDescriptor(CgenDescriptor descriptor) {
+    public void addCgen(Cgen descriptor) {
         Objects.requireNonNull(descriptor);
-        if (!cgenDescriptors.contains(descriptor)) {
-            cgenDescriptors.add(descriptor);
+        if (!cgens.contains(descriptor)) {
+            cgens.add(descriptor);
         }
     }
 
     /**
      * @since 6.0
      */
-    public void removeCgenDescriptor(CgenDescriptor descriptor) {
-        cgenDescriptors.remove(descriptor);
+    public void removeCgen(Cgen descriptor) {
+        cgens.remove(descriptor);
     }
 
     /**

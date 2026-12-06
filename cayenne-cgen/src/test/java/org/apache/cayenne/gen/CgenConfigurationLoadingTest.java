@@ -105,7 +105,7 @@ public class CgenConfigurationLoadingTest {
         Project project = injector.getInstance(ProjectLoader.class).load(projectFile.toUri().toURL());
         DataMap dataMap = project.getDataMaps().iterator().next();
 
-        assertFalse(dataMap.getCgenDescriptors().isEmpty(), "no cgen configuration was loaded");
+        assertFalse(dataMap.getCgens().isEmpty(), "no cgen configuration was loaded");
         return new CgenConfigList(dataMap);
     }
 }

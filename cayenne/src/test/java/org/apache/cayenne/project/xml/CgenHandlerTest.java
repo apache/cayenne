@@ -21,7 +21,7 @@ package org.apache.cayenne.project.xml;
 
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.project.ProjectLoadingMode;
-import org.apache.cayenne.project.cgen.CgenDescriptor;
+import org.apache.cayenne.project.cgen.Cgen;
 import org.apache.cayenne.util.XMLEncoder;
 import org.junit.jupiter.api.Test;
 
@@ -72,8 +72,8 @@ public class CgenHandlerTest extends BaseHandlerTest {
     public void loadCgen() throws Exception {
         DataMap map = parseDataMap(CGEN, ProjectLoadingMode.FULL);
 
-        assertEquals(2, map.getCgenDescriptors().size());
-        CgenDescriptor descriptor = map.getCgenDescriptors().get(0);
+        assertEquals(2, map.getCgens().size());
+        Cgen descriptor = map.getCgens().get(0);
         assertEquals("Custom", descriptor.getName());
         assertEquals(List.of("Painting", "Artist"), List.copyOf(descriptor.getExcludedEntities()));
         assertEquals(List.of("org.example.Phone"), List.copyOf(descriptor.getExcludedEmbeddables()));
@@ -95,9 +95,9 @@ public class CgenHandlerTest extends BaseHandlerTest {
         assertFalse(descriptor.isCreatePKProperties());
         assertEquals("tools.properties", descriptor.getExternalToolConfig());
 
-        CgenDescriptor defaults = new CgenDescriptor();
+        Cgen defaults = new Cgen();
         defaults.setName("Second");
-        assertEquals(encode(defaults), encode(map.getCgenDescriptors().get(1)));
+        assertEquals(encode(defaults), encode(map.getCgens().get(1)));
 
         assertNotNull(map.getDbEntity("ARTIST"));
     }
@@ -106,7 +106,7 @@ public class CgenHandlerTest extends BaseHandlerTest {
     public void skipCgen() throws Exception {
         DataMap map = parseDataMap(CGEN, ProjectLoadingMode.RUNTIME);
 
-        assertTrue(map.getCgenDescriptors().isEmpty());
+        assertTrue(map.getCgens().isEmpty());
         assertNotNull(map.getDbEntity("ARTIST"));
     }
 
@@ -121,7 +121,7 @@ public class CgenHandlerTest extends BaseHandlerTest {
                 </dataMap>
                 """, ProjectLoadingMode.FULL);
 
-        assertTrue(map.getCgenDescriptors().isEmpty());
+        assertTrue(map.getCgens().isEmpty());
     }
 
     @Test
@@ -143,8 +143,8 @@ public class CgenHandlerTest extends BaseHandlerTest {
                 </dataMap>
                 """, ProjectLoadingMode.FULL);
 
-        CgenDescriptor descriptor = map.getCgenDescriptors().get(0);
-        CgenDescriptor defaults = new CgenDescriptor();
+        Cgen descriptor = map.getCgens().get(0);
+        Cgen defaults = new Cgen();
         assertEquals(defaults.getName(), descriptor.getName());
         assertTrue(descriptor.getExcludedEntities().isEmpty());
         assertNull(descriptor.getDestDir());
@@ -171,11 +171,11 @@ public class CgenHandlerTest extends BaseHandlerTest {
                 </dataMap>
                 """, ProjectLoadingMode.FULL);
 
-        CgenDescriptor descriptor = map.getCgenDescriptors().get(0);
+        Cgen descriptor = map.getCgens().get(0);
         assertEquals("entity", descriptor.getMode());
         assertFalse(descriptor.isUsePkgPath());
         assertFalse(descriptor.isOverwrite());
-        assertEquals("all", map.getCgenDescriptors().get(1).getMode());
+        assertEquals("all", map.getCgens().get(1).getMode());
     }
 
     /**
@@ -192,10 +192,10 @@ public class CgenHandlerTest extends BaseHandlerTest {
                 </dataMap>
                 """, ProjectLoadingMode.FULL);
 
-        assertEquals("out*put", map.getCgenDescriptors().get(0).getDestDir());
+        assertEquals("out*put", map.getCgens().get(0).getDestDir());
     }
 
-    private static String encode(CgenDescriptor descriptor) {
+    private static String encode(Cgen descriptor) {
         StringWriter out = new StringWriter();
         try (PrintWriter writer = new PrintWriter(out)) {
             descriptor.encodeAsXML(new XMLEncoder(writer, "\t"), new DataMap("test"));
