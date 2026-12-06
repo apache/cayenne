@@ -75,7 +75,7 @@ public class CgenOps {
             return Optional.empty();
         }
 
-        return CgenPaths.resourceDir(project.getConfigurationSource())
+        return CgenPaths.resourceDir(project.getURL())
                 .map(projectRoot -> CgenPaths.mavenSourceDir(projectRoot).orElse(projectRoot));
     }
 }

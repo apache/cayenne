@@ -39,8 +39,6 @@ import org.apache.cayenne.di.spi.DefaultAdhocObjectFactory;
 import org.apache.cayenne.di.spi.DefaultClassLoaderManager;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.projecttools.ProjectToolsModule;
-import org.apache.cayenne.resource.Resource;
-import org.apache.cayenne.resource.URLResource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -100,12 +98,11 @@ public class DefaultProjectUpgraderTest {
         File projectFile = copyToTemp("v12/cayenne-project1.xml");
         File mapFile = copyToTemp("v12/map1.map.xml");
         File graphFile = copyToTemp("v12/project1.graph.xml");
-        Resource resource = new URLResource(projectFile.toURI().toURL());
 
         ProjectUpgrader upgrader = injector.getInstance(ProjectUpgrader.class);
-        assertEquals(UpgradeType.UPGRADE_NEEDED, upgrader.checkUpgradeNeeded(resource).requiredUpgrade());
+        assertEquals(UpgradeType.UPGRADE_NEEDED, upgrader.checkUpgradeNeeded(projectFile).requiredUpgrade());
 
-        PostUpgradeState state = upgrader.upgrade(resource);
+        PostUpgradeState state = upgrader.upgrade(projectFile);
         assertChanges(state);
 
         // the project is rewritten in the current version with the DataMap in it, the obsolete DataMap and graph
@@ -132,8 +129,8 @@ public class DefaultProjectUpgraderTest {
         assertFalse(graphFile.exists(), "graph file must be deleted");
 
         // the upgraded project loads without an upgrade
-        assertEquals(UpgradeType.UPGRADE_NOT_NEEDED, upgrader.checkUpgradeNeeded(resource).requiredUpgrade());
-        Project loadedProject = injector.getInstance(ProjectLoader.class).load(resource);
+        assertEquals(UpgradeType.UPGRADE_NOT_NEEDED, upgrader.checkUpgradeNeeded(projectFile).requiredUpgrade());
+        Project loadedProject = injector.getInstance(ProjectLoader.class).load(projectFile.toURI().toURL());
         assertEquals(1, loadedProject.getDataMaps().size());
         DataMap dataMap = loadedProject.getDataMaps().iterator().next();
         assertEquals(2, dataMap.getDbEntities().size());
@@ -178,15 +175,14 @@ public class DefaultProjectUpgraderTest {
         File mapFile = copyToTemp("v12/map1.map.xml");
         byte[] projectBytes = Files.readAllBytes(projectFile.toPath());
         byte[] mapBytes = Files.readAllBytes(mapFile.toPath());
-        Resource resource = new URLResource(projectFile.toURI().toURL());
 
         ProjectUpgrader upgrader = DIBootstrap
                 .createInjector(new ProjectToolsModule(), testModule(ProjectLoadingMode.RUNTIME))
                 .getInstance(ProjectUpgrader.class);
 
-        assertEquals(UpgradeType.UPGRADE_NEEDED, upgrader.checkUpgradeNeeded(resource).requiredUpgrade());
+        assertEquals(UpgradeType.UPGRADE_NEEDED, upgrader.checkUpgradeNeeded(projectFile).requiredUpgrade());
 
-        CayenneRuntimeException e = assertThrows(CayenneRuntimeException.class, () -> upgrader.upgrade(resource));
+        CayenneRuntimeException e = assertThrows(CayenneRuntimeException.class, () -> upgrader.upgrade(projectFile));
         assertTrue(e.getMessage().contains("loadFullProjectModel()"), e.getMessage());
 
         assertArrayEquals(projectBytes, Files.readAllBytes(projectFile.toPath()), "project file must not change");
@@ -204,14 +200,14 @@ public class DefaultProjectUpgraderTest {
         };
     }
 
-    private Resource projectWithVersion(String version) throws IOException {
+    private File projectWithVersion(String version) throws IOException {
         File file = new File(tempDir, "cayenne-v" + version + ".xml");
         // the version is a part of the namespace starting with version 14, and an attribute before that
         String root = Integer.parseInt(version) < 14
                 ? "<domain project-version=\"" + version + "\"/>"
                 : "<project xmlns=\"http://cayenne.apache.org/schema/" + version + "/project\"/>";
         Files.writeString(file.toPath(), root);
-        return new URLResource(file.toURI().toURL());
+        return file;
     }
 
     private File copyToTemp(String resource) throws IOException {

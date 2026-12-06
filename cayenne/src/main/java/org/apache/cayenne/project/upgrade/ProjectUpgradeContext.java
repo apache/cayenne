@@ -19,8 +19,9 @@
 
 package org.apache.cayenne.project.upgrade;
 
-import org.apache.cayenne.resource.Resource;
 import org.w3c.dom.Document;
+
+import java.net.URL;
 
 /**
  * A context for the XML document of a project being upgraded. Provides the upgrader, so that a handler can upgrade
@@ -32,7 +33,7 @@ public class ProjectUpgradeContext extends UpgradeContext {
 
     private final ProjectFileUpgrader upgrader;
 
-    ProjectUpgradeContext(Resource source, Document document, ProjectFileUpgrader upgrader) {
+    ProjectUpgradeContext(URL source, Document document, ProjectFileUpgrader upgrader) {
         super(source, document);
         this.upgrader = upgrader;
     }

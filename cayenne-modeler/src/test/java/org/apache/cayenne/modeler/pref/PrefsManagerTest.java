@@ -21,12 +21,12 @@ package org.apache.cayenne.modeler.pref;
 
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.project.Project;
-import org.apache.cayenne.resource.URLResource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.io.File;
 import java.net.MalformedURLException;
+import java.net.URL;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -89,7 +89,7 @@ public class PrefsManagerTest {
         prefsManager.stageProjectMove(p2, dir2Moved);
         prefsManager.resetTransientState(p1);
 
-        p2.setConfigurationSource(new URLResource(new File(dir2Moved, "cayenne-project.xml").toURI().toURL()));
+        p2.setURL(new File(dir2Moved, "cayenne-project.xml").toURI().toURL());
         prefsManager.commitProject(p2);
 
         assertNotEquals(oldId, prefsManager.projectPref(p2, null).absolutePath());
@@ -103,7 +103,7 @@ public class PrefsManagerTest {
         prefsManager.dataMapPref(m, null).put("k", "m");
 
         prefsManager.stageProjectMove(p, new File("/tmp/prefs-manager-test/p-moved"));
-        p.setConfigurationSource(projectFile(new File("/tmp/prefs-manager-test/p-moved")));
+        p.setURL(projectFile(new File("/tmp/prefs-manager-test/p-moved")));
         prefsManager.commitProject(p);
 
         assertEquals("m", prefsManager.dataMapPref(m, null).get("k", null));
@@ -145,7 +145,7 @@ public class PrefsManagerTest {
 
         prefsManager.stageDataMapRename(p, m, "m1");
         m.setName("m1");
-        p.setConfigurationSource(projectFile(new File("/tmp/prefs-manager-test/new")));
+        p.setURL(projectFile(new File("/tmp/prefs-manager-test/new")));
         prefsManager.commitProject(p);
 
         assertEquals("m", prefsManager.dataMapPref(m, null).get("k", null));
@@ -166,7 +166,7 @@ public class PrefsManagerTest {
         DataMap m = dataMap(p, "m");
         prefsManager.dataMapPref(m, null).put("k", "m");
 
-        p.setConfigurationSource(projectFile(new File("/tmp/prefs-manager-test/new")));
+        p.setURL(projectFile(new File("/tmp/prefs-manager-test/new")));
         prefsManager.commitProject(p);
 
         assertEquals("m", prefsManager.dataMapPref(m, null).get("k", null));
@@ -177,7 +177,7 @@ public class PrefsManagerTest {
         File dir = new File("/tmp/prefs-manager-test/shared");
         Project p1 = savedProject(dir);
         Project p2 = new Project();
-        p2.setConfigurationSource(new URLResource(new File(dir, "cayenne-other.xml").toURI().toURL()));
+        p2.setURL(new File(dir, "cayenne-other.xml").toURI().toURL());
 
         prefsManager.dataMapPref(dataMap(p1, "m"), null).put("k", "p1");
         prefsManager.dataMapPref(dataMap(p2, "m"), null).put("k", "p2");
@@ -193,13 +193,13 @@ public class PrefsManagerTest {
         return map;
     }
 
-    private static URLResource projectFile(File dir) throws MalformedURLException {
-        return new URLResource(new File(dir, "cayenne-project.xml").toURI().toURL());
+    private static URL projectFile(File dir) throws MalformedURLException {
+        return new File(dir, "cayenne-project.xml").toURI().toURL();
     }
 
     private static Project savedProject(File dir) throws MalformedURLException {
         Project p = new Project();
-        p.setConfigurationSource(new URLResource(new File(dir, "cayenne-project.xml").toURI().toURL()));
+        p.setURL(new File(dir, "cayenne-project.xml").toURI().toURL());
         return p;
     }
 }

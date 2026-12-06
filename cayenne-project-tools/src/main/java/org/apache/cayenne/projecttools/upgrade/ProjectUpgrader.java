@@ -19,15 +19,23 @@
 
 package org.apache.cayenne.projecttools.upgrade;
 
-import org.apache.cayenne.resource.Resource;
+import java.io.File;
 
 /**
  * @since 5.0
  */
 public interface ProjectUpgrader {
 
-    PreUpgradeState checkUpgradeNeeded(Resource resource);
+    /**
+     * @since 6.0 takes a File instead of a Resource
+     */
+    PreUpgradeState checkUpgradeNeeded(File projectFile);
 
-    PostUpgradeState upgrade(Resource resource);
+    /**
+     * Upgrades the project file and its DataMap files, if any, in place.
+     *
+     * @since 6.0 takes a File instead of a Resource
+     */
+    PostUpgradeState upgrade(File projectFile);
 
 }

@@ -32,7 +32,6 @@ import org.apache.cayenne.modeler.toolkit.AppAction;
 import org.apache.cayenne.modeler.ui.project.overwrite.OverwriteDialog;
 import org.apache.cayenne.projecttools.ProjectSaver;
 import org.apache.cayenne.projecttools.validation.ProjectValidator;
-import org.apache.cayenne.resource.URLResource;
 import org.apache.cayenne.validation.ValidationResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -88,11 +87,10 @@ public class SaveAsAction extends AppAction {
         PrefsManager repo = app.getPrefsManager();
         repo.stageProjectMove(p, projectDir);
 
-        URLResource res = new URLResource(projectDir.toURI().toURL());
         ProjectSaver saver = app.getProjectSaver();
-        saver.saveAs(p, res);
+        saver.saveAs(p, projectDir);
 
-        File file = new File(p.getConfigurationSource().getURL().toURI());
+        File file = new File(p.getURL().toURI());
         app.getFrame().addToLastProjListAction(file);
         app.getFrame().fireRecentFileListChanged();
 

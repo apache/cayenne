@@ -25,8 +25,8 @@ import org.apache.cayenne.modeler.event.model.ProjectEvent;
 import org.apache.cayenne.modeler.platform.UIInitializer;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.ui.action.UpdateValidationConfigAction;
-import org.apache.cayenne.project.ConfigurationNameMapper;
-import org.apache.cayenne.project.DefaultConfigurationNameMapper;
+import org.apache.cayenne.project.ProjectNameMapper;
+import org.apache.cayenne.project.DefaultProjectNameMapper;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.projecttools.validation.Inspection;
 import org.apache.cayenne.projecttools.validation.ValidationConfig;
@@ -105,7 +105,7 @@ public class UpdateValidationConfigUndoableEditTest {
 
         TestApplication() {
             super(DIBootstrap.createInjector(
-                            binder -> binder.bind(ConfigurationNameMapper.class).to(DefaultConfigurationNameMapper.class)),
+                            binder -> binder.bind(ProjectNameMapper.class).to(DefaultProjectNameMapper.class)),
                     new UIInitializer() {
                     },
                     CliArgs.parse(new String[0]));

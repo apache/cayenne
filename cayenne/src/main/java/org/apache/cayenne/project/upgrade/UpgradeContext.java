@@ -20,11 +20,11 @@
 package org.apache.cayenne.project.upgrade;
 
 import org.apache.cayenne.ConfigurationException;
-import org.apache.cayenne.resource.Resource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.w3c.dom.Document;
 
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -37,12 +37,12 @@ public class UpgradeContext {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(UpgradeContext.class);
 
-    private final Resource source;
+    private final URL source;
     private final Document document;
     private final List<UpgradeChange> changes;
     private final List<String> obsoleteFiles;
 
-    public UpgradeContext(Resource source, Document document) {
+    public UpgradeContext(URL source, Document document) {
         this.source = source;
         this.document = document;
         this.changes = new ArrayList<>();
@@ -74,14 +74,14 @@ public class UpgradeContext {
             throw new ConfigurationException("""
                     Unable to upgrade configuration from %s in memory, as the upgrade requires manual changes. \
                     Upgrade the project files with CayenneModeler or the Cayenne MCP server.%s""",
-                    source.getURL(), changesText);
+                    source, changesText);
         }
 
         LOGGER.warn("""
                 Configuration {} was created with an older version of Cayenne and was upgraded to project \
                 version {} in memory. Upgrade the project files with CayenneModeler or the Cayenne MCP server \
                 to make it permanent""",
-                source.getURL(), UpgradeHandler.CURRENT_VERSION);
+                source, UpgradeHandler.CURRENT_VERSION);
 
         return document;
     }
@@ -89,7 +89,7 @@ public class UpgradeContext {
     /**
      * @since 5.0
      */
-    public Resource getSource() {
+    public URL getSource() {
         return source;
     }
 

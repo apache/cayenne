@@ -302,7 +302,7 @@ public final class UpgradeHandler_V11 implements UpgradeHandler {
         for (int j = 0; j < templates.getLength(); j++) {
             Node node = templates.item(j).getFirstChild();
             if (node != null) {
-                String dataMapPath = upgradeUnit.getSource().getURL().getPath();
+                String dataMapPath = upgradeUnit.getSource().getPath();
                 node.setNodeValue(readTemplateFile(node.getNodeValue(), dataMapPath));
             }
         }

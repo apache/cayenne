@@ -39,6 +39,7 @@ CAY-3086 Remove @SortWeight support
 CAY-3087 MCP Tool to create new projects
 CAY-3088 Single-file projects
 CAY-3089 Remove unused "superclassPackage" Modeler preference
+CAY-3090 Remove Resource abstraction
 
 Bug fixes:
 

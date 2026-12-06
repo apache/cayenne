@@ -27,11 +27,8 @@ import org.apache.cayenne.modeler.ui.MainFrame;
 import org.apache.cayenne.modeler.ui.errors.ErrorDialog;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.project.upgrade.UpgradeChange;
-import org.apache.cayenne.projecttools.upgrade.PostUpgradeState;
 import org.apache.cayenne.projecttools.upgrade.PreUpgradeState;
 import org.apache.cayenne.projecttools.upgrade.ProjectUpgrader;
-import org.apache.cayenne.resource.Resource;
-import org.apache.cayenne.resource.URLResource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -135,13 +132,10 @@ public class OpenProjectAction extends AppAction {
             MainFrame controller = app.getFrame();
             controller.addToLastProjListAction(file);
 
-            URL url = file.toURI().toURL();
-            Resource rootSource = new URLResource(url);
-
             List<UpgradeChange> upgradeChanges = List.of();
 
             ProjectUpgrader projectUpgrader = app.getUpgradeService();
-            PreUpgradeState metaData = projectUpgrader.checkUpgradeNeeded(rootSource);
+            PreUpgradeState metaData = projectUpgrader.checkUpgradeNeeded(file);
             switch (metaData.requiredUpgrade()) {
                 case INTERMEDIATE_UPGRADE_NEEDED:
                     String release = metaData.intermediateUpgradeRelease();
@@ -162,9 +156,7 @@ public class OpenProjectAction extends AppAction {
 
                 case UPGRADE_NEEDED:
                     if (processUpgrades()) {
-                        PostUpgradeState postUpgrade = projectUpgrader.upgrade(rootSource);
-                        rootSource = postUpgrade.resource();
-                        upgradeChanges = postUpgrade.changes();
+                        upgradeChanges = projectUpgrader.upgrade(file).changes();
                     } else {
                         CloseProjectAction.closeProject(app, false);
                         return;
@@ -172,7 +164,7 @@ public class OpenProjectAction extends AppAction {
                     break;
             }
 
-            openProjectResource(rootSource, controller, mcpHandshakeNonce);
+            openProject(file.toURI().toURL(), controller, mcpHandshakeNonce);
 
             List<String> upgradeMessages = upgradeMessages(upgradeChanges);
             if (!upgradeMessages.isEmpty()) {
@@ -186,8 +178,8 @@ public class OpenProjectAction extends AppAction {
         }
     }
 
-    private Project openProjectResource(Resource resource, MainFrame controller, String mcpHandshakeNonce) {
-        Project project = app.getProjectLoader().load(resource);
+    private Project openProject(URL url, MainFrame controller, String mcpHandshakeNonce) {
+        Project project = app.getProjectLoader().load(url);
         controller.onProjectOpened(project, mcpHandshakeNonce);
         return project;
     }

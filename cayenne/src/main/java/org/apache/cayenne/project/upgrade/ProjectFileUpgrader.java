@@ -22,7 +22,6 @@ package org.apache.cayenne.project.upgrade;
 import org.apache.cayenne.ConfigurationException;
 import org.apache.cayenne.di.Inject;
 import org.apache.cayenne.di.Provider;
-import org.apache.cayenne.resource.Resource;
 import org.w3c.dom.Document;
 import org.xml.sax.Attributes;
 import org.xml.sax.InputSource;
@@ -94,9 +93,8 @@ public class ProjectFileUpgrader {
     /**
      * Reads the version from the root tag of a project or DataMap XML, without reading the rest of the document.
      */
-    public String readVersion(Resource resource) {
+    public String readVersion(URL url) {
         RootTagHandler rootHandler = new RootTagHandler();
-        URL url = resource.getURL();
         try (InputStream in = url.openStream()) {
             XMLReader parser = xmlReaderProvider.get();
             parser.setContentHandler(rootHandler);
@@ -137,9 +135,9 @@ public class ProjectFileUpgrader {
      *
      * @throws ConfigurationException if the version is newer than the current one, or is too old to be upgraded
      */
-    public UpgradeContext upgradeProjectDOM(Resource resource, String fromVersion) {
-        checkUpgradable(resource, fromVersion);
-        ProjectUpgradeContext context = new ProjectUpgradeContext(resource, readDocument(resource.getURL()), this);
+    public UpgradeContext upgradeProjectDOM(URL url, String fromVersion) {
+        checkUpgradable(url, fromVersion);
+        ProjectUpgradeContext context = new ProjectUpgradeContext(url, readDocument(url), this);
 
         for (UpgradeHandler handler : handlersForVersion(fromVersion)) {
             handler.upgradeProjectDOM(context);
@@ -152,30 +150,30 @@ public class ProjectFileUpgrader {
      *
      * @throws ConfigurationException if the version is newer than the current one, or is too old to be upgraded
      */
-    public UpgradeContext upgradeDataMapDOM(Resource resource, String fromVersion) {
-        checkUpgradable(resource, fromVersion);
-        UpgradeContext context = new UpgradeContext(resource, readDocument(resource.getURL()));
+    public UpgradeContext upgradeDataMapDOM(URL url, String fromVersion) {
+        checkUpgradable(url, fromVersion);
+        UpgradeContext context = new UpgradeContext(url, readDocument(url));
         for (UpgradeHandler handler : handlersForVersion(fromVersion)) {
             handler.upgradeDataMapDOM(context);
         }
         return context;
     }
 
-    private void checkUpgradable(Resource resource, String fromVersion) {
+    private void checkUpgradable(URL url, String fromVersion) {
         UpgradeType upgradeType = checkUpgradeNeeded(fromVersion);
 
         if (upgradeType == UpgradeType.DOWNGRADE_NEEDED) {
             throw new ConfigurationException("""
                     Unable to load configuration from %s: project version %s is newer than the supported version %s. \
                     It was created with a newer version of Cayenne""",
-                    resource.getURL(), fromVersion, UpgradeHandler.CURRENT_VERSION);
+                    url, fromVersion, UpgradeHandler.CURRENT_VERSION);
         }
 
         if (upgradeType == UpgradeType.INTERMEDIATE_UPGRADE_NEEDED) {
             throw new ConfigurationException("""
                     Unable to load configuration from %s: project version %s is too old to be upgraded. \
                     Open the project in an older CayenneModeler to upgrade it to version %s first""",
-                    resource.getURL(), fromVersion, UpgradeHandler.MIN_SUPPORTED_VERSION);
+                    url, fromVersion, UpgradeHandler.MIN_SUPPORTED_VERSION);
         }
     }
 

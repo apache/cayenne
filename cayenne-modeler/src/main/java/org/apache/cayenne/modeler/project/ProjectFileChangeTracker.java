@@ -68,9 +68,9 @@ class ProjectFileChangeTracker extends Thread {
         Project project = session.project();
 
         // check if project exists and has been saved at least once.
-        if (project != null && project.getConfigurationSource() != null) {
+        if (project != null && project.getURL() != null) {
             try {
-                addFile(project.getConfigurationSource().getURL().toURI());
+                addFile(project.getURL().toURI());
             } catch (URISyntaxException ex) {
                 throw new CayenneRuntimeException("Unable to start change tracker", ex);
             }
@@ -90,10 +90,10 @@ class ProjectFileChangeTracker extends Thread {
                 if (session.project() != null) {
                     File fileDirectory;
                     try {
-                        fileDirectory = new File(session.project().getConfigurationSource().getURL().toURI());
+                        fileDirectory = new File(session.project().getURL().toURI());
                     } catch (URISyntaxException e) {
                         throw new CayenneRuntimeException("Unable to open project %s",
-                                e, session.project().getConfigurationSource().getURL());
+                                e, session.project().getURL());
                     }
                     session.app()
                             .getActionManager()

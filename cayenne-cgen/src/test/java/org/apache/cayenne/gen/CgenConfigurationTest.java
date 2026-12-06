@@ -24,7 +24,6 @@ import org.apache.cayenne.map.Embeddable;
 import org.apache.cayenne.map.ObjEntity;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.project.cgen.CgenDescriptor;
-import org.apache.cayenne.resource.URLResource;
 import org.apache.cayenne.validation.ValidationException;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;
@@ -153,7 +152,7 @@ public class CgenConfigurationTest {
     // puts the DataMap in a project saved to the file
     static void inProject(DataMap map, Path projectFile) throws MalformedURLException {
         Project project = new Project();
-        project.setConfigurationSource(new URLResource(projectFile.toUri().toURL()));
+        project.setURL(projectFile.toUri().toURL());
         project.getDataMaps().add(map);
         map.setProject(project);
     }

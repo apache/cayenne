@@ -19,7 +19,8 @@
 package org.apache.cayenne.projecttools;
 
 import org.apache.cayenne.project.Project;
-import org.apache.cayenne.resource.Resource;
+
+import java.io.File;
 
 /**
  * Defines API of a project saver.
@@ -29,20 +30,17 @@ import org.apache.cayenne.resource.Resource;
 public interface ProjectSaver {
 
     /**
-     * Returns a version of the project configuration supported by the current runtime.
-     */
-    String getSupportedVersion();
-
-    /**
-     * Saves the project XML in the location of its current configuration source. Since the resource name is
-     * determined using a naming convention based on the project name, if the project was renamed, the old location
-     * will be deleted. After saving, resets the configuration source of the project to the new Resource.
+     * Saves the project XML to the file of its current configuration URL. Since the file name is determined using a
+     * naming convention based on the project name, if the project was renamed, the old file is deleted. After saving,
+     * resets the configuration URL of the project to the saved file.
      */
     void save(Project project);
 
     /**
-     * Saves the project in a location defined by the 'baseDirectory' Resource. Does not delete the old resource
-     * location. After saving, resets the configuration source of the project to the new Resource.
+     * Saves the project XML to the given directory. Does not delete the old file. After saving, resets the
+     * configuration URL of the project to the saved file.
+     *
+     * @since 6.0 takes a File instead of a Resource
      */
-    void saveAs(Project project, Resource baseDirectory);
+    void saveAs(Project project, File directory);
 }

@@ -20,14 +20,13 @@
 package org.apache.cayenne.project.xml;
 
 import org.apache.cayenne.ConfigurationException;
-import org.apache.cayenne.project.ConfigurationNameMapper;
+import org.apache.cayenne.project.ProjectNameMapper;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.project.ProjectLoader;
 import org.apache.cayenne.project.ProjectLoadingMode;
 import org.apache.cayenne.project.upgrade.ProjectFileUpgrader;
 import org.apache.cayenne.di.Inject;
 import org.apache.cayenne.di.Provider;
-import org.apache.cayenne.resource.Resource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.w3c.dom.Document;
@@ -48,7 +47,7 @@ public class XMLProjectLoader implements ProjectLoader {
     protected Provider<XMLReader> xmlReaderProvider;
 
     @Inject
-    protected ConfigurationNameMapper nameMapper;
+    protected ProjectNameMapper nameMapper;
 
     @Inject
     protected ProjectFileUpgrader upgrader;
@@ -60,33 +59,30 @@ public class XMLProjectLoader implements ProjectLoader {
     protected ProjectLoadingMode loadingMode;
 
     @Override
-    public Project load(Resource source) throws ConfigurationException {
+    public Project load(URL url) throws ConfigurationException {
 
-        if (source == null) {
-            throw new NullPointerException("Null configurationResource");
+        if (url == null) {
+            throw new NullPointerException("Null url");
         }
 
-        URL configurationURL = source.getURL();
+        LOGGER.info("Loading XML configuration resource from {}", url);
 
-        LOGGER.info("Loading XML configuration resource from {}", configurationURL);
-
-        try (InputStream in = configurationURL.openStream()) {
+        try (InputStream in = url.openStream()) {
             InputSource input = new InputSource(in);
-            input.setSystemId(configurationURL.toString());
-            return parse(source, input);
+            input.setSystemId(url.toString());
+            return parse(url, input);
         } catch (UnsupportedVersionException e) {
-            return upgradeAndLoad(source, e.getVersion());
+            return upgradeAndLoad(url, e.getVersion());
         } catch (Exception e) {
-            throw new ConfigurationException("Error loading configuration from %s", e, configurationURL);
+            throw new ConfigurationException("Error loading configuration from %s", e, url);
         }
     }
 
-    protected Project parse(Resource configurationResource, InputSource input)
-            throws Exception {
+    protected Project parse(URL url, InputSource input) throws Exception {
 
         Project project = new Project();
-        project.setConfigurationSource(configurationResource);
-        project.setName(nameMapper.projectName(configurationResource));
+        project.setURL(url);
+        project.setName(nameMapper.projectName(url));
 
         XMLReader parser = xmlReaderProvider.get();
         LoaderContext loaderContext = new LoaderContext(parser, loadingMode);
@@ -105,13 +101,12 @@ public class XMLProjectLoader implements ProjectLoader {
      *
      * @since 5.0
      */
-    protected Project upgradeAndLoad(Resource configurationResource, String version) {
-        Document upgraded = upgrader.upgradeProjectDOM(configurationResource, version).getDocumentIfLossless();
-        URL configurationURL = configurationResource.getURL();
+    protected Project upgradeAndLoad(URL url, String version) {
+        Document upgraded = upgrader.upgradeProjectDOM(url, version).getDocumentIfLossless();
         try {
-            return parse(configurationResource, DocumentInputSource.of(upgraded, configurationURL.toString()));
+            return parse(url, DocumentInputSource.of(upgraded, url.toString()));
         } catch (Exception e) {
-            throw new ConfigurationException("Error loading configuration from %s", e, configurationURL);
+            throw new ConfigurationException("Error loading configuration from %s", e, url);
         }
     }
 }

@@ -21,7 +21,6 @@ package org.apache.cayenne.project.cgen;
 
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.project.Project;
-import org.apache.cayenne.resource.URLResource;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
@@ -259,19 +258,17 @@ public class CgenPathsTest {
         Path dir = Files.createDirectory(tempDir.resolve("my maps"));
         URL encoded = dir.resolve("cayenne-my project.xml").toUri().toURL();
         URL unencoded = new URL(encoded.toExternalForm().replace("%20", " "));
-        URL resolved = new URLResource(dir.toUri().toURL()).getRelativeResource("cayenne-my project.xml").getURL();
         assertTrue(encoded.toExternalForm().endsWith("/my%20maps/cayenne-my%20project.xml"), encoded.toExternalForm());
         assertTrue(unencoded.toExternalForm().endsWith("/my maps/cayenne-my project.xml"), unencoded.toExternalForm());
-        assertTrue(resolved.toExternalForm().endsWith("/my%20maps/cayenne-my project.xml"), resolved.toExternalForm());
 
-        for (URL url : List.of(encoded, unencoded, resolved)) {
+        for (URL url : List.of(encoded, unencoded)) {
             assertEquals(Optional.of(dir), CgenPaths.projectDir(dataMapInProject(url)), url.toExternalForm());
         }
     }
 
     private static DataMap dataMapInProject(URL projectUrl) {
         Project project = new Project();
-        project.setConfigurationSource(new URLResource(projectUrl));
+        project.setURL(projectUrl);
         DataMap dataMap = new DataMap("test");
         dataMap.setProject(project);
         project.getDataMaps().add(dataMap);

@@ -21,13 +21,10 @@ package org.apache.cayenne.projecttools;
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.di.Inject;
 import org.apache.cayenne.map.DataMap;
-import org.apache.cayenne.project.ConfigurationNameMapper;
+import org.apache.cayenne.project.ProjectNameMapper;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.project.cgen.CgenDescriptor;
 import org.apache.cayenne.project.cgen.CgenPaths;
-import org.apache.cayenne.project.upgrade.UpgradeHandler;
-import org.apache.cayenne.resource.Resource;
-import org.apache.cayenne.resource.URLResource;
 import org.apache.cayenne.util.Util;
 import org.apache.cayenne.util.XMLEncoder;
 
@@ -52,7 +49,7 @@ import java.util.Map;
 public class FileProjectSaver implements ProjectSaver {
 
     @Inject
-    protected ConfigurationNameMapper nameMapper;
+    protected ProjectNameMapper nameMapper;
 
     protected String fileEncoding;
 
@@ -62,32 +59,27 @@ public class FileProjectSaver implements ProjectSaver {
     }
 
     @Override
-    public String getSupportedVersion() {
-        return UpgradeHandler.CURRENT_VERSION;
-    }
-
-    @Override
     public void save(Project project) {
-        save(project, project.getConfigurationSource(), true);
-    }
-
-    @Override
-    public void saveAs(Project project, Resource baseDirectory) {
-        if (baseDirectory == null) {
-            throw new NullPointerException("Null 'baseDirectory'");
-        }
-        save(project, baseDirectory, false);
-    }
-
-    // "deleteRenamed" - whether to delete the file at the old location, if the project was renamed
-    void save(Project project, Resource baseResource, boolean deleteRenamed) {
-        if (baseResource == null) {
+        URL sourceURL = project.getURL();
+        if (sourceURL == null) {
             throw new CayenneRuntimeException("Project '%s' has no location to save it to", project.getName());
         }
 
-        Resource sourceResource = project.getConfigurationSource();
-        String targetLocation = nameMapper.configurationLocation(project.getName());
-        File targetFile = targetFile(baseResource.getRelativeResource(targetLocation));
+        save(project, sourceFile(sourceURL).getParentFile(), true);
+    }
+
+    @Override
+    public void saveAs(Project project, File directory) {
+        if (directory == null) {
+            throw new NullPointerException("Null 'directory'");
+        }
+        save(project, directory, false);
+    }
+
+    // "deleteRenamed" - whether to delete the file at the old location, if the project was renamed
+    void save(Project project, File directory, boolean deleteRenamed) {
+        URL sourceURL = project.getURL();
+        File targetFile = new File(directory, nameMapper.fileName(project.getName()));
         checkAccess(targetFile);
 
         Map<CgenDescriptor, String> originalCgenOutputDirs = new IdentityHashMap<>();
@@ -110,21 +102,20 @@ public class FileProjectSaver implements ProjectSaver {
 
         if (deleteRenamed) {
             try {
-                clearRenamedFile(sourceResource, targetFile);
+                clearRenamedFile(sourceURL, targetFile);
             } catch (IOException ex) {
                 throw new CayenneRuntimeException(ex);
             }
         }
     }
 
-    // the target is always a file, even if the source is an abstract resource
-    File targetFile(Resource targetResource) {
-        URL targetUrl = targetResource.getURL();
+    // a project loaded from a non-file URL (e.g. from a jar) can only be saved with "saveAs"
+    private static File sourceFile(URL sourceURL) {
         try {
-            return Util.toFile(targetUrl);
+            return Util.toFile(sourceURL);
         } catch (IllegalArgumentException e) {
             throw new CayenneRuntimeException("Can't save configuration to the following location: '%s'. "
-                    + "Is this a valid file location?. (%s)", e, targetUrl, e.getMessage());
+                    + "Is this a valid file location?. (%s)", e, sourceURL, e.getMessage());
         }
     }
 
@@ -152,7 +143,7 @@ public class FileProjectSaver implements ProjectSaver {
      * @param originalOutputDirs collects the original directories to restore them if the save fails
      */
     void rebaseCgenOutputDirs(Project project, File targetFile, Map<CgenDescriptor, String> originalOutputDirs) {
-        Path oldRoot = CgenPaths.resourceDir(project.getConfigurationSource()).orElse(null);
+        Path oldRoot = CgenPaths.resourceDir(project.getURL()).orElse(null);
         Path newRoot = targetFile.getParentFile().toPath();
         for (DataMap dataMap : project.getDataMaps()) {
             for (CgenDescriptor descriptor : dataMap.getCgenDescriptors()) {
@@ -212,21 +203,21 @@ public class FileProjectSaver implements ProjectSaver {
         }
 
         try {
-            project.setConfigurationSource(new URLResource(targetFile.toURI().toURL()));
+            project.setURL(targetFile.toURI().toURL());
         } catch (MalformedURLException e) {
             throw new CayenneRuntimeException("Malformed URL for file '%s'", e, targetFile.getAbsolutePath());
         }
     }
 
     // deletes the old file of a renamed project
-    private void clearRenamedFile(Resource sourceResource, File targetFile) throws IOException {
-        if (sourceResource == null) {
+    private void clearRenamedFile(URL sourceURL, File targetFile) throws IOException {
+        if (sourceURL == null) {
             return;
         }
 
         File sourceFile;
         try {
-            sourceFile = Util.toFile(sourceResource.getURL());
+            sourceFile = Util.toFile(sourceURL);
         } catch (IllegalArgumentException e) {
             // ignore non-file configurations...
             return;

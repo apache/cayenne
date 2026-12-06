@@ -23,20 +23,13 @@ import org.apache.cayenne.DataChannel;
 import org.apache.cayenne.DataChannelQueryFilter;
 import org.apache.cayenne.DataChannelSyncFilter;
 import org.apache.cayenne.Persistent;
+import org.apache.cayenne.RuntimeProperties;
 import org.apache.cayenne.access.flush.DataDomainFlushActionFactory;
 import org.apache.cayenne.access.lifecycle.LifecycleEventManager;
 import org.apache.cayenne.access.lifecycle.LifecycleEventsManager;
-import org.apache.cayenne.cache.NestedQueryCache;
 import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
+import org.apache.cayenne.cache.NestedQueryCache;
 import org.apache.cayenne.cache.QueryCache;
-import org.apache.cayenne.map.compiled.CompiledDataMap;
-import org.apache.cayenne.map.compiled.CompiledSchema;
-import org.apache.cayenne.project.Project;
-import org.apache.cayenne.project.ProjectLoader;
-import org.apache.cayenne.project.ProjectMerger;
-import org.apache.cayenne.project.DataNodeDescriptor;
-import org.apache.cayenne.project.DataNodeDescriptors;
-import org.apache.cayenne.RuntimeProperties;
 import org.apache.cayenne.di.AdhocObjectFactory;
 import org.apache.cayenne.di.DIRuntimeException;
 import org.apache.cayenne.di.Inject;
@@ -51,23 +44,29 @@ import org.apache.cayenne.lifecycle.PostUpdateAware;
 import org.apache.cayenne.lifecycle.PrePersistAware;
 import org.apache.cayenne.lifecycle.PreRemoveAware;
 import org.apache.cayenne.lifecycle.PreUpdateAware;
-import org.apache.cayenne.map.DataMap;
-import org.apache.cayenne.map.compiled.CompiledMapping;
+import org.apache.cayenne.map.compiled.CompiledDataMap;
 import org.apache.cayenne.map.compiled.CompiledEntity;
+import org.apache.cayenne.map.compiled.CompiledMapping;
+import org.apache.cayenne.map.compiled.CompiledSchema;
 import org.apache.cayenne.map.compiled.MappingCompiler;
-import org.apache.cayenne.resource.Resource;
+import org.apache.cayenne.project.DataNodeDescriptor;
+import org.apache.cayenne.project.DataNodeDescriptors;
+import org.apache.cayenne.project.Project;
+import org.apache.cayenne.project.ProjectLoader;
+import org.apache.cayenne.project.ProjectMerger;
 import org.apache.cayenne.resource.ResourceLocator;
 import org.apache.cayenne.tx.TransactionFactory;
 import org.apache.cayenne.tx.TransactionManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Map;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
@@ -333,22 +332,22 @@ public class DataDomainProvider implements Provider<DataDomain> {
 
             String location = locations.get(i);
 
-            Collection<Resource> configurations = resourceLocator.findResources(location);
+            Collection<URL> configurations = resourceLocator.findResources(location);
             if (configurations.isEmpty()) {
                 throw new DIRuntimeException("Configuration resource \"%s\" is not found.", location);
             }
 
-            Resource configurationResource = configurations.iterator().next();
+            URL url = configurations.iterator().next();
 
             // no support for multiple configs yet, but this is not a hard error
             if (configurations.size() > 1) {
                 LOGGER.info("found {} configurations for {}, will use the first one: {}",
                         configurations.size(),
                         location,
-                        configurationResource.getURL());
+                        url);
             }
 
-            descriptors[i] = loader.load(configurationResource);
+            descriptors[i] = loader.load(url);
         }
 
         long t1 = System.currentTimeMillis();

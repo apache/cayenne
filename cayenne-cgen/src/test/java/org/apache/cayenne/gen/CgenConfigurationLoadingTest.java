@@ -24,7 +24,6 @@ import org.apache.cayenne.di.Injector;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.project.ProjectLoader;
-import org.apache.cayenne.resource.URLResource;
 import org.apache.cayenne.tools.ToolsInjectorBuilder;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -103,7 +102,7 @@ public class CgenConfigurationLoadingTest {
                 .addModule(new ToolsModule(NOPLogger.NOP_LOGGER))
                 .create();
 
-        Project project = injector.getInstance(ProjectLoader.class).load(new URLResource(projectFile.toUri().toURL()));
+        Project project = injector.getInstance(ProjectLoader.class).load(projectFile.toUri().toURL());
         DataMap dataMap = project.getDataMaps().iterator().next();
 
         assertFalse(dataMap.getCgenDescriptors().isEmpty(), "no cgen configuration was loaded");

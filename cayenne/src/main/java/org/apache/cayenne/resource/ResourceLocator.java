@@ -18,6 +18,7 @@
  ****************************************************************/
 package org.apache.cayenne.resource;
 
+import java.net.URL;
 import java.util.Collection;
 
 /**
@@ -26,9 +27,11 @@ import java.util.Collection;
 public interface ResourceLocator {
 
     /**
-     * Finds a collection of matching resources for a given name. The name components must
-     * be separated by forward slashes.
+     * Finds the URLs of the resources matching a given name. The name components must be separated by forward
+     * slashes.
+     *
+     * @since 6.0 returns URLs instead of Resources
      */
-    Collection<Resource> findResources(String name);
+    Collection<URL> findResources(String name);
 
 }

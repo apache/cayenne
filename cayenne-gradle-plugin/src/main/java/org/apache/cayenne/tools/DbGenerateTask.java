@@ -21,7 +21,6 @@ package org.apache.cayenne.tools;
 
 import java.net.MalformedURLException;
 import org.apache.cayenne.project.Project;
-import org.apache.cayenne.resource.URLResource;
 import org.apache.cayenne.project.ProjectLoader;
 import org.apache.cayenne.projecttools.DataMapSelector;
 import groovy.lang.Closure;
@@ -177,7 +176,7 @@ public class DbGenerateTask extends BaseCayenneTask {
      */
     DataMap loadDataMap(Injector injector) throws MalformedURLException {
         Project project = injector.getInstance(ProjectLoader.class)
-                .load(new URLResource(getCayenneProjectFile().toURI().toURL()));
+                .load(getCayenneProjectFile().toURI().toURL());
         return DataMapSelector.select(project, getDataMap());
     }
 

@@ -29,7 +29,6 @@ import org.apache.cayenne.project.Project;
 import org.apache.cayenne.project.ProjectLoader;
 import org.apache.cayenne.exp.ExpressionException;
 import org.apache.cayenne.exp.path.CayennePath;
-import org.apache.cayenne.resource.URLResource;
 import org.apache.cayenne.CayenneRuntime;
 import org.apache.cayenne.testdo.inheritance_vertical.Iv2Sub1;
 import org.apache.cayenne.unit.CayenneProjects;
@@ -395,7 +394,7 @@ public class ObjRelationshipIT {
 
         ProjectLoader loader = runtime.getInjector().getInstance(ProjectLoader.class);
         URL url = getClass().getClassLoader().getResource(CayenneProjects.INHERITANCE_VERTICAL_PROJECT);
-        Project project = loader.load(new URLResource(url));
+        Project project = loader.load(url);
         EntityResolver resolver = new EntityResolver(project.getDataMaps());
 
         ObjEntity iv2Sub1 = resolver.getObjEntity(Iv2Sub1.class);

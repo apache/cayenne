@@ -58,7 +58,6 @@ import org.apache.cayenne.map.EntityResolver;
 import org.apache.cayenne.map.ObjEntity;
 import org.apache.cayenne.map.ObjRelationship;
 import org.apache.cayenne.projecttools.ProjectSaver;
-import org.apache.cayenne.resource.URLResource;
 import org.apache.cayenne.validation.SimpleValidationFailure;
 import org.apache.cayenne.validation.ValidationFailure;
 import org.apache.cayenne.validation.ValidationResult;
@@ -348,7 +347,7 @@ public class DefaultDbImportAction implements DbImportAction {
     }
 
     private Project loadProject(File projectFile) throws MalformedURLException {
-        return projectLoader.load(new URLResource(projectFile.toURI().toURL()));
+        return projectLoader.load(projectFile.toURI().toURL());
     }
 
     protected DataMap newTargetDataMap(DbImportConfiguration config) throws IOException {
@@ -473,7 +472,7 @@ public class DefaultDbImportAction implements DbImportAction {
             } else {
                 project = new Project();
                 project.setName(getProjectNameFromFileName(projectFile.getName()));
-                project.setConfigurationSource(new URLResource(projectFile.toURI().toURL()));
+                project.setURL(projectFile.toURI().toURL());
                 logger.info("Project file does not exist. New project will be saved into '{}'",
                         projectFile.getAbsolutePath());
             }

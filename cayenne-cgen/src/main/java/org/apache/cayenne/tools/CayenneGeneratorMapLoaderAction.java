@@ -20,7 +20,6 @@ package org.apache.cayenne.tools;
 
 import org.apache.cayenne.CayenneRuntimeException;
 import java.net.MalformedURLException;
-import org.apache.cayenne.resource.URLResource;
 import org.apache.cayenne.project.ProjectLoader;
 import org.apache.cayenne.projecttools.DataMapSelector;
 import java.io.File;
@@ -70,7 +69,7 @@ class CayenneGeneratorMapLoaderAction {
 
     private Project loadProject(File file) {
         try {
-            return injector.getInstance(ProjectLoader.class).load(new URLResource(file.toURI().toURL()));
+            return injector.getInstance(ProjectLoader.class).load(file.toURI().toURL());
         } catch (MalformedURLException e) {
             throw new CayenneRuntimeException("Invalid Cayenne project file: '%s'", e, file);
         }

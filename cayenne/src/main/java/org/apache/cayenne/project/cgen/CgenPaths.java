@@ -21,7 +21,6 @@ package org.apache.cayenne.project.cgen;
 
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.project.Project;
-import org.apache.cayenne.resource.Resource;
 import org.apache.cayenne.util.Util;
 
 import java.io.File;
@@ -50,17 +49,16 @@ public final class CgenPaths {
      */
     public static Optional<Path> projectDir(DataMap dataMap) {
         Project project = dataMap.getProject();
-        return project != null ? resourceDir(project.getConfigurationSource()) : Optional.empty();
+        return project != null ? resourceDir(project.getURL()) : Optional.empty();
     }
 
     /**
-     * Returns the directory of a resource file, which need not exist. Empty if the resource is null or its location is
-     * not a "file:" URL.
+     * Returns the directory of a file with the given URL, which need not exist. Empty if the URL is null or is not a
+     * "file:" URL.
      */
     // Util.toFile(..) handles the unencoded spaces a project URL may have. It rejects the "file://server/share/.."
     // URLs of Windows UNC paths, which fall back to Path.of(..).
-    public static Optional<Path> resourceDir(Resource resource) {
-        URL url = resource != null ? resource.getURL() : null;
+    public static Optional<Path> resourceDir(URL url) {
         if (url == null || !"file".equalsIgnoreCase(url.getProtocol())) {
             return Optional.empty();
         }

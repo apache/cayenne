@@ -32,8 +32,6 @@ import org.apache.cayenne.projecttools.ProjectToolsModule;
 import org.apache.cayenne.projecttools.upgrade.PostUpgradeState;
 import org.apache.cayenne.projecttools.upgrade.PreUpgradeState;
 import org.apache.cayenne.projecttools.upgrade.ProjectUpgrader;
-import org.apache.cayenne.resource.Resource;
-import org.apache.cayenne.resource.URLResource;
 import org.apache.cayenne.tools.ToolsInjectorBuilder;
 
 import java.io.IOException;
@@ -118,11 +116,9 @@ public class UpgradeProjectTool {
         }
 
         ProjectUpgrader upgrader = injector.getInstance(ProjectUpgrader.class);
-        Resource resource;
         PreUpgradeState preUpgrade;
         try {
-            resource = new URLResource(projectFile.toUri().toURL());
-            preUpgrade = upgrader.checkUpgradeNeeded(resource);
+            preUpgrade = upgrader.checkUpgradeNeeded(projectFile.toFile());
         } catch (Exception e) {
             return error(null, UpgradeErrorCode.project_parse_failed,
                     "Can't read the project version: " + message(e));
@@ -154,7 +150,7 @@ public class UpgradeProjectTool {
 
         PostUpgradeState postUpgrade;
         try {
-            postUpgrade = upgrader.upgrade(resource);
+            postUpgrade = upgrader.upgrade(projectFile.toFile());
         } catch (Exception e) {
             return error(fromVersion, UpgradeErrorCode.upgrade_failed, message(e));
         }

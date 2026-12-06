@@ -26,7 +26,6 @@ import org.apache.cayenne.project.Project;
 import org.apache.cayenne.project.ProjectLoader;
 import org.apache.cayenne.projecttools.ProjectSaver;
 import org.apache.cayenne.projecttools.ProjectToolsModule;
-import org.apache.cayenne.resource.URLResource;
 import org.apache.cayenne.tools.ToolsInjectorBuilder;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -202,7 +201,7 @@ public class CgenRoundTripTest {
     }
 
     private static DataMap load(Injector injector, Path mapFile) throws Exception {
-        Project project = injector.getInstance(ProjectLoader.class).load(new URLResource(mapFile.toUri().toURL()));
+        Project project = injector.getInstance(ProjectLoader.class).load(mapFile.toUri().toURL());
         return project.getDataMaps().iterator().next();
     }
 

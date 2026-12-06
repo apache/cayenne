@@ -31,8 +31,8 @@ import org.apache.cayenne.access.translator.batch.InsertBatchTranslator;
 import org.apache.cayenne.access.translator.batch.UpdateBatchTranslator;
 import org.apache.cayenne.access.types.DefaultValueObjectTypeRegistry;
 import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
-import org.apache.cayenne.project.ConfigurationNameMapper;
-import org.apache.cayenne.project.DefaultConfigurationNameMapper;
+import org.apache.cayenne.project.ProjectNameMapper;
+import org.apache.cayenne.project.DefaultProjectNameMapper;
 import org.apache.cayenne.project.ProjectLoader;
 import org.apache.cayenne.DefaultRuntimeProperties;
 import org.apache.cayenne.RuntimeProperties;
@@ -129,7 +129,7 @@ public class ToolsModule implements Module {
 
         binder.bind(ProjectFileUpgrader.class).to(ProjectFileUpgrader.class);
         binder.bind(ProjectLoader.class).to(XMLProjectLoader.class);
-        binder.bind(ConfigurationNameMapper.class).to(DefaultConfigurationNameMapper.class);
+        binder.bind(ProjectNameMapper.class).to(DefaultProjectNameMapper.class);
         binder.bind(XMLReader.class).toProviderInstance(new XMLReaderProvider(true)).withoutScope();
         binder.bind(DataDomainFlushActionFactory.class).to(DefaultDataDomainFlushActionFactory.class);
         binder.bind(DbRowOpPlanner.class).to(DefaultDbRowOpPlanner.class);

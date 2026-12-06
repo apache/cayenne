@@ -62,6 +62,6 @@ public final class DataMapSelector {
     }
 
     private static Object location(Project project) {
-        return project.getConfigurationSource() != null ? project.getConfigurationSource().getURL() : project.getName();
+        return project.getURL() != null ? project.getURL() : project.getName();
     }
 }

@@ -18,7 +18,6 @@
  ****************************************************************/
 package org.apache.cayenne.project.upgrade;
 
-import org.apache.cayenne.resource.URLResource;
 import org.junit.jupiter.api.Test;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -87,7 +86,7 @@ public class UpgradeHandler_V15Test extends BaseUpgradeHandlerTest {
 
     @Test
     public void dataMapDomUpgrade() throws Exception {
-        UpgradeContext unit = new UpgradeContext(new URLResource(getClass().getResource("v15/map1.map.xml")),
+        UpgradeContext unit = new UpgradeContext(getClass().getResource("v15/map1.map.xml"),
                 documentFromResource("v15/map1.map.xml"));
         handler.upgradeDataMapDOM(unit);
         Document document = unit.getDocument();

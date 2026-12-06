@@ -19,9 +19,9 @@
 package org.apache.cayenne.project.xml;
 
 import org.apache.cayenne.CayenneRuntimeException;
-import org.apache.cayenne.project.ConfigurationNameMapper;
+import org.apache.cayenne.project.ProjectNameMapper;
 import org.apache.cayenne.project.Project;
-import org.apache.cayenne.project.DefaultConfigurationNameMapper;
+import org.apache.cayenne.project.DefaultProjectNameMapper;
 import org.apache.cayenne.project.ProjectLoadingMode;
 import org.apache.cayenne.project.upgrade.ProjectFileUpgrader;
 import org.apache.cayenne.di.AdhocObjectFactory;
@@ -46,8 +46,6 @@ import org.apache.cayenne.project.dbimport.IncludeTable;
 import org.apache.cayenne.project.dbimport.ReverseEngineering;
 import org.apache.cayenne.project.dbimport.Schema;
 import org.apache.cayenne.query.CapsStrategy;
-import org.apache.cayenne.resource.Resource;
-import org.apache.cayenne.resource.URLResource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -86,7 +84,7 @@ public class XMLProjectLoader_DataMapTest {
     // loads the single DataMap of a project
     @FunctionalInterface
     private interface DataMapLoader {
-        DataMap load(Resource projectSource);
+        DataMap load(URL projectSource);
     }
 
     private static DataMapLoader createLoader(ProjectLoadingMode loadingMode) {
@@ -94,7 +92,7 @@ public class XMLProjectLoader_DataMapTest {
             binder.bind(ClassLoaderManager.class).to(DefaultClassLoaderManager.class);
             binder.bind(AdhocObjectFactory.class).to(DefaultAdhocObjectFactory.class);
             binder.bind(ProjectFileUpgrader.class).to(ProjectFileUpgrader.class);
-            binder.bind(ConfigurationNameMapper.class).to(DefaultConfigurationNameMapper.class);
+            binder.bind(ProjectNameMapper.class).to(DefaultProjectNameMapper.class);
             binder.bind(ProjectLoadingMode.class).toInstance(loadingMode);
             binder.bind(XMLReader.class).toProviderInstance(new XMLReaderProvider(false)).withoutScope();
         };
@@ -120,14 +118,14 @@ public class XMLProjectLoader_DataMapTest {
     @Test
     public void loadMissingConfig() throws Exception {
         assertThrows(CayenneRuntimeException.class, () ->
-                loader.load(new URLResource(new URL("file:/no_such_file_for_project_xml"))));
+                loader.load(new URL("file:/no_such_file_for_project_xml")));
     }
 
     @Test
     public void loadOldVersionConfig() {
         // version 9, upgraded in memory
         URL url = getClass().getResource("cayenne-testConfigMap5.xml");
-        DataMap map = loader.load(new URLResource(url));
+        DataMap map = loader.load(url);
         assertEquals("testConfigMap5", map.getName());
         assertTrue(map.getDbEntities().isEmpty());
     }
@@ -136,7 +134,7 @@ public class XMLProjectLoader_DataMapTest {
     public void loadOldVersionWithContent() {
         // version 9, upgraded in memory
         URL url = getClass().getResource("cayenne-testConfig9.xml");
-        DataMap map = loader.load(new URLResource(url));
+        DataMap map = loader.load(url);
         assertEquals("testConfigMap9", map.getName());
         assertEquals(2, map.getDbEntity("ARTIST").getAttributes().size());
         assertEquals("org.apache.cayenne.GenericPersistentObject", map.getObjEntity("Artist").getClassName());
@@ -156,7 +154,7 @@ public class XMLProjectLoader_DataMapTest {
     public void loadInvalidObjEntityQualifier() {
         URL url = getClass().getResource("cayenne-testConfigMap11.xml");
         CayenneRuntimeException e = assertThrows(CayenneRuntimeException.class,
-                () -> loader.load(new URLResource(url)));
+                () -> loader.load(url));
         assertTrue(e.getCause().getMessage().contains("Invalid qualifier of ObjEntity 'Artist': name = ((("),
                 e.getCause().getMessage());
     }
@@ -165,7 +163,7 @@ public class XMLProjectLoader_DataMapTest {
     public void loadInvalidDbEntityQualifier() {
         URL url = getClass().getResource("cayenne-testConfigMap12.xml");
         CayenneRuntimeException e = assertThrows(CayenneRuntimeException.class,
-                () -> loader.load(new URLResource(url)));
+                () -> loader.load(url));
         assertTrue(e.getCause().getMessage().contains("Invalid qualifier of DbEntity 'ARTIST': NAME = ((("),
                 e.getCause().getMessage());
     }
@@ -174,7 +172,7 @@ public class XMLProjectLoader_DataMapTest {
     public void loadDbRelationshipWithUnknownSource() {
         URL url = getClass().getResource("cayenne-testConfigMap13.xml");
         CayenneRuntimeException e = assertThrows(CayenneRuntimeException.class,
-                () -> loader.load(new URLResource(url)));
+                () -> loader.load(url));
         assertTrue(e.getCause().getMessage().contains("unable to find source NO_SUCH_ENTITY"),
                 e.getCause().getMessage());
     }
@@ -182,7 +180,7 @@ public class XMLProjectLoader_DataMapTest {
     @Test
     public void loadEmptyConfig() throws Exception {
         URL url = getClass().getResource("cayenne-testConfig2.xml");
-        DataMap map = loader.load(new URLResource(url));
+        DataMap map = loader.load(url);
 
         assertNotNull(map);
         assertEquals("testConfigMap2", map.getName());
@@ -199,7 +197,7 @@ public class XMLProjectLoader_DataMapTest {
     @Test
     public void loadFullDataMap() {
         URL url = getClass().getResource("cayenne-testConfigMap4.xml");
-        DataMap map = loader.load(new URLResource(url));
+        DataMap map = loader.load(url);
 
         assertNotNull(map);
         assertEquals("testConfigMap4", map.getName());
@@ -319,7 +317,7 @@ public class XMLProjectLoader_DataMapTest {
         }
 
         Path file = save(map, tempDir);
-        DataMap loaded = fullLoader.load(new URLResource(file.toUri().toURL()));
+        DataMap loaded = fullLoader.load(file.toUri().toURL());
         assertEquals(comments, comments(loaded));
     }
 
@@ -332,7 +330,7 @@ public class XMLProjectLoader_DataMapTest {
         map.setComment("line\u0007 1\r\nline 2");
 
         Path file = save(map, tempDir);
-        DataMap loaded = createLoader(ProjectLoadingMode.FULL).load(new URLResource(file.toUri().toURL()));
+        DataMap loaded = createLoader(ProjectLoadingMode.FULL).load(file.toUri().toURL());
         assertEquals("line 1\nline 2", loaded.getComment());
     }
 
@@ -340,7 +338,7 @@ public class XMLProjectLoader_DataMapTest {
     public void loadOldVersionComments() {
         // version 14, upgraded in memory
         URL url = getClass().getResource("cayenne-testConfigMap15.xml");
-        DataMap map = createLoader(ProjectLoadingMode.FULL).load(new URLResource(url));
+        DataMap map = createLoader(ProjectLoadingMode.FULL).load(url);
         assertReverseRelationshipCreated(map);
 
         Map<String, String> expected = new TreeMap<>();
@@ -362,7 +360,7 @@ public class XMLProjectLoader_DataMapTest {
     public void loadOldVersionQueryComments() {
         // version 10, upgraded in memory
         URL url = getClass().getResource("cayenne-testConfigMap21.xml");
-        DataMap map = createLoader(ProjectLoadingMode.FULL).load(new URLResource(url));
+        DataMap map = createLoader(ProjectLoadingMode.FULL).load(url);
 
         NamedSelectQuery select = (NamedSelectQuery) map.getNamedQuery("ArtistQuery");
         assertEquals("from Artist where artistName = \"a\" limit 5", select.getQl());
@@ -377,7 +375,7 @@ public class XMLProjectLoader_DataMapTest {
     @Test
     public void upgradeOldVersionQueryComments() {
         // version 10: the upgraded query tags are in the schema order, whatever the position of the comment
-        URLResource resource = new URLResource(getClass().getResource("testConfigMap21.map.xml"));
+        URL resource = getClass().getResource("testConfigMap21.map.xml");
         Element root = new ProjectFileUpgrader(new XMLReaderProvider(false)).upgradeDataMapDOM(resource, "10")
                 .getDocument().getDocumentElement();
 
@@ -398,7 +396,7 @@ public class XMLProjectLoader_DataMapTest {
     public void skipOldVersionComments() {
         // version 14, upgraded in memory
         URL url = getClass().getResource("cayenne-testConfigMap15.xml");
-        DataMap map = loader.load(new URLResource(url));
+        DataMap map = loader.load(url);
         assertReverseRelationshipCreated(map);
 
         Map<String, String> comments = comments(map);
@@ -469,7 +467,7 @@ public class XMLProjectLoader_DataMapTest {
         assertFalse(dbImport.hasAttribute("xmlns"));
 
         Path file = save(map, tempDir);
-        DataMap loaded = fullLoader.load(new URLResource(file.toUri().toURL()));
+        DataMap loaded = fullLoader.load(file.toUri().toURL());
         assertEquals(encode(map.getReverseEngineering()), encode(loaded.getReverseEngineering()));
     }
 
@@ -477,7 +475,7 @@ public class XMLProjectLoader_DataMapTest {
     public void loadOldVersionReverseEngineering() {
         // version 14, upgraded in memory
         URL url = getClass().getResource("cayenne-testConfigMap17.xml");
-        DataMap map = createLoader(ProjectLoadingMode.FULL).load(new URLResource(url));
+        DataMap map = createLoader(ProjectLoadingMode.FULL).load(url);
         ReverseEngineering reverseEngineering = map.getReverseEngineering();
         assertNotNull(reverseEngineering);
         assertEquals(1, reverseEngineering.getCatalogs().size());
@@ -491,7 +489,7 @@ public class XMLProjectLoader_DataMapTest {
     public void loadOldVersionLegacyReverseEngineering() {
         // version 10, with the legacy "config" root tag, upgraded in memory
         URL url = getClass().getResource("cayenne-testConfigMap18.xml");
-        DataMap map = createLoader(ProjectLoadingMode.FULL).load(new URLResource(url));
+        DataMap map = createLoader(ProjectLoadingMode.FULL).load(url);
 
         ReverseEngineering reverseEngineering = map.getReverseEngineering();
         assertNotNull(reverseEngineering);
@@ -504,7 +502,7 @@ public class XMLProjectLoader_DataMapTest {
     @Test
     public void skipOldVersionReverseEngineering() {
         // version 14, upgraded in memory
-        DataMap map = loader.load(new URLResource(getClass().getResource("cayenne-testConfigMap17.xml")));
+        DataMap map = loader.load(getClass().getResource("cayenne-testConfigMap17.xml"));
         assertNull(map.getReverseEngineering());
         assertNotNull(map.getDbEntity("ARTIST"));
     }
@@ -571,7 +569,7 @@ public class XMLProjectLoader_DataMapTest {
         assertEquals("Default", childElements(children.get(7)).get(0).getTextContent());
 
         Path file = save(map, tempDir);
-        DataMap loaded = fullLoader.load(new URLResource(file.toUri().toURL()));
+        DataMap loaded = fullLoader.load(file.toUri().toURL());
         assertEquals(2, loaded.getCgenDescriptors().size());
         assertEquals(xml, encode(loaded));
     }
@@ -580,7 +578,7 @@ public class XMLProjectLoader_DataMapTest {
     public void loadOldVersionCgen() {
         // version 14, upgraded in memory
         URL url = getClass().getResource("cayenne-testConfigMap20.xml");
-        DataMap map = createLoader(ProjectLoadingMode.FULL).load(new URLResource(url));
+        DataMap map = createLoader(ProjectLoadingMode.FULL).load(url);
 
         assertEquals(1, map.getCgenDescriptors().size());
         CgenDescriptor descriptor = map.getCgenDescriptors().get(0);
@@ -594,21 +592,21 @@ public class XMLProjectLoader_DataMapTest {
     @Test
     public void skipOldVersionCgen() {
         // version 14, upgraded in memory
-        DataMap map = loader.load(new URLResource(getClass().getResource("cayenne-testConfigMap20.xml")));
+        DataMap map = loader.load(getClass().getResource("cayenne-testConfigMap20.xml"));
         assertTrue(map.getCgenDescriptors().isEmpty());
         assertNotNull(map.getObjEntity("Artist"));
     }
 
-    private URLResource commentsMap() {
-        return new URLResource(getClass().getResource("cayenne-testConfigMap14.xml"));
+    private URL commentsMap() {
+        return getClass().getResource("cayenne-testConfigMap14.xml");
     }
 
-    private URLResource reverseEngineeringMap() {
-        return new URLResource(getClass().getResource("cayenne-testConfigMap16.xml"));
+    private URL reverseEngineeringMap() {
+        return getClass().getResource("cayenne-testConfigMap16.xml");
     }
 
-    private URLResource cgenMap() {
-        return new URLResource(getClass().getResource("cayenne-testConfigMap19.xml"));
+    private URL cgenMap() {
+        return getClass().getResource("cayenne-testConfigMap19.xml");
     }
 
     private static void assertReverseRelationshipCreated(DataMap map) {

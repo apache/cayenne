@@ -20,9 +20,9 @@ package org.apache.cayenne.project.xml;
 
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.ConfigurationException;
-import org.apache.cayenne.project.ConfigurationNameMapper;
+import org.apache.cayenne.project.ProjectNameMapper;
 import org.apache.cayenne.project.Project;
-import org.apache.cayenne.project.DefaultConfigurationNameMapper;
+import org.apache.cayenne.project.DefaultProjectNameMapper;
 import org.apache.cayenne.project.ProjectLoadingMode;
 import org.apache.cayenne.project.upgrade.ProjectFileUpgrader;
 import org.apache.cayenne.di.AdhocObjectFactory;
@@ -34,7 +34,6 @@ import org.apache.cayenne.di.spi.DefaultAdhocObjectFactory;
 import org.apache.cayenne.di.spi.DefaultClassLoaderManager;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.NamedSelectQuery;
-import org.apache.cayenne.resource.URLResource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -72,7 +71,7 @@ public class XMLProjectLoaderTest {
             binder.bind(ClassLoaderManager.class).to(DefaultClassLoaderManager.class);
             binder.bind(AdhocObjectFactory.class).to(DefaultAdhocObjectFactory.class);
             binder.bind(ProjectFileUpgrader.class).to(ProjectFileUpgrader.class);
-            binder.bind(ConfigurationNameMapper.class).to(DefaultConfigurationNameMapper.class);
+            binder.bind(ProjectNameMapper.class).to(DefaultProjectNameMapper.class);
             binder.bind(ProjectLoadingMode.class).toInstance(loadingMode);
             binder.bind(XMLReader.class).toProviderInstance(new XMLReaderProvider(false)).withoutScope();
         };
@@ -94,7 +93,7 @@ public class XMLProjectLoaderTest {
         String testConfigName = "testConfig1";
 
         URL url = getClass().getResource("cayenne-" + testConfigName + ".xml");
-        Project project = loader.load(new URLResource(url));
+        Project project = loader.load(url);
 
         assertNotNull(project);
         assertEquals(testConfigName, project.getName());
@@ -108,7 +107,7 @@ public class XMLProjectLoaderTest {
         injector.injectMembers(loader);
 
         assertThrows(ConfigurationException.class, () ->
-                loader.load(new URLResource(new URL("file:///no_such_resource"))));
+                loader.load(new URL("file:///no_such_resource")));
     }
 
     @Test
@@ -118,7 +117,7 @@ public class XMLProjectLoaderTest {
 
         // version 9, upgraded in memory
         URL url = getClass().getResource("cayenne-testConfig4.xml");
-        Project project = loader.load(new URLResource(url));
+        Project project = loader.load(url);
         assertEquals("testConfig4", project.getName());
         assertTrue(project.getDataMaps().isEmpty());
     }
@@ -130,7 +129,7 @@ public class XMLProjectLoaderTest {
 
         // version 9 project and DataMap, both upgraded in memory
         URL url = getClass().getResource("cayenne-testConfig9.xml");
-        Project project = loader.load(new URLResource(url));
+        Project project = loader.load(url);
         assertEquals("testConfig9", project.getName());
         assertEquals(1, project.getDataMaps().size());
 
@@ -154,7 +153,7 @@ public class XMLProjectLoaderTest {
         injector.injectMembers(loader);
 
         // version 11 with a graph layout, dropped by the upgrade to version 12
-        Project project = loader.load(new URLResource(projectFile.toURI().toURL()));
+        Project project = loader.load(projectFile.toURI().toURL());
         assertEquals(1, project.getDataMaps().size());
         DataMap map = project.getDataMaps().iterator().next();
         assertNotNull(map.getDbEntity("db_entity"));
@@ -171,7 +170,7 @@ public class XMLProjectLoaderTest {
         injector.injectMembers(loader);
 
         // version 14 project and DataMap, the DataMap file is merged into the project in memory
-        Project project = loader.load(new URLResource(getClass().getResource("cayenne-testConfigMap17.xml")));
+        Project project = loader.load(getClass().getResource("cayenne-testConfigMap17.xml"));
         assertEquals(1, project.getDataMaps().size());
         DataMap map = project.getDataMaps().iterator().next();
         assertEquals("testConfigMap17", map.getName());
@@ -186,7 +185,7 @@ public class XMLProjectLoaderTest {
 
         // version 12 with a DataNode that version 13 removes without a replacement
         URL url = getClass().getResource("cayenne-testConfig8.xml");
-        ConfigurationException e = assertThrows(ConfigurationException.class, () -> loader.load(new URLResource(url)));
+        ConfigurationException e = assertThrows(ConfigurationException.class, () -> loader.load(url));
         assertTrue(e.getMessage().contains("DataNode 'node1'"), e.getMessage());
         assertTrue(e.getMessage().contains("CayenneModeler"), e.getMessage());
     }
@@ -197,7 +196,7 @@ public class XMLProjectLoaderTest {
         injector.injectMembers(loader);
 
         URL url = getClass().getResource("cayenne-testConfig6.xml");
-        ConfigurationException e = assertThrows(ConfigurationException.class, () -> loader.load(new URLResource(url)));
+        ConfigurationException e = assertThrows(ConfigurationException.class, () -> loader.load(url));
         assertTrue(e.getMessage().contains("version 16 is newer"), e.getMessage());
     }
 
@@ -207,7 +206,7 @@ public class XMLProjectLoaderTest {
         injector.injectMembers(loader);
 
         URL url = getClass().getResource("cayenne-testConfig7.xml");
-        ConfigurationException e = assertThrows(ConfigurationException.class, () -> loader.load(new URLResource(url)));
+        ConfigurationException e = assertThrows(ConfigurationException.class, () -> loader.load(url));
         assertTrue(e.getMessage().contains("version 5 is too old"), e.getMessage());
     }
 
@@ -225,7 +224,7 @@ public class XMLProjectLoaderTest {
         injector.injectMembers(loader);
 
         URL url = getClass().getResource("cayenne-testConfig5.xml");
-        assertThrows(CayenneRuntimeException.class, () -> loader.load(new URLResource(url)));
+        assertThrows(CayenneRuntimeException.class, () -> loader.load(url));
     }
 
     @Test
@@ -238,7 +237,7 @@ public class XMLProjectLoaderTest {
         String testConfigName = "testConfig2";
         URL url = getClass().getResource("cayenne-" + testConfigName + ".xml");
 
-        Project project = loader.load(new URLResource(url));
+        Project project = loader.load(url);
 
         assertNotNull(project);
 
@@ -259,7 +258,7 @@ public class XMLProjectLoaderTest {
         String testConfigName = "testConfig3";
         URL url = getClass().getResource("cayenne-" + testConfigName + ".xml");
 
-        Project project = loader.load(new URLResource(url));
+        Project project = loader.load(url);
 
         assertNotNull(project);
         assertEquals(testConfigName, project.getName());
@@ -301,7 +300,7 @@ public class XMLProjectLoaderTest {
     public void skipValidationOfOtherNamespace() {
         // the pre-v15 "validation" extension namespace, not converted in a current version project
         URL url = getClass().getResource("cayenne-testConfig13.xml");
-        Project project = createLoader(ProjectLoadingMode.FULL).load(new URLResource(url));
+        Project project = createLoader(ProjectLoadingMode.FULL).load(url);
 
         assertTrue(project.getDisabledInspections().isEmpty());
     }
@@ -322,7 +321,7 @@ public class XMLProjectLoaderTest {
 
         File projectFile = new File(tempDir, "cayenne-saveAndLoadValidation.xml");
         Files.writeString(projectFile.toPath(), xml);
-        Project loaded = fullLoader.load(new URLResource(projectFile.toURI().toURL()));
+        Project loaded = fullLoader.load(projectFile.toURI().toURL());
         assertEquals(List.copyOf(project.getDisabledInspections()), List.copyOf(loaded.getDisabledInspections()));
     }
 
@@ -339,7 +338,7 @@ public class XMLProjectLoaderTest {
     public void loadOldVersionValidation() {
         // version 14, upgraded in memory
         URL url = getClass().getResource("cayenne-testConfig12.xml");
-        Project project = createLoader(ProjectLoadingMode.FULL).load(new URLResource(url));
+        Project project = createLoader(ProjectLoadingMode.FULL).load(url);
 
         // the inspection renamed in version 15 is upgraded
         assertEquals(List.of("PROJECT_NO_NAME", "DB_RELATIONSHIP_FOREIGN_KEY_IN_GENERATED_PK"),
@@ -353,12 +352,12 @@ public class XMLProjectLoaderTest {
 
         // version 14, upgraded in memory
         URL url = getClass().getResource("cayenne-testConfig12.xml");
-        Project project = loader.load(new URLResource(url));
+        Project project = loader.load(url);
 
         assertTrue(project.getDisabledInspections().isEmpty());
     }
 
-    private URLResource validationProject() {
-        return new URLResource(getClass().getResource("cayenne-testConfig11.xml"));
+    private URL validationProject() {
+        return getClass().getResource("cayenne-testConfig11.xml");
     }
 }

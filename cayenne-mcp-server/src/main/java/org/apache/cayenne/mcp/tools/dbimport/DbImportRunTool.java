@@ -44,7 +44,6 @@ import org.apache.cayenne.mcp.tools.dbimport.protocol.DbImportRunResult;
 import org.apache.cayenne.mcp.tools.dbimport.protocol.DbImportSummary;
 import org.apache.cayenne.mcp.tools.dbimport.protocol.DbImportValidation;
 import org.apache.cayenne.projecttools.ProjectToolsModule;
-import org.apache.cayenne.resource.URLResource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -161,7 +160,7 @@ public class DbImportRunTool {
             // TODO: loading the project here, and then again within InstrumentedDbImportAction
             project = injector
                     .getInstance(ProjectLoader.class)
-                    .load(new URLResource(projectFile.toUri().toURL()));
+                    .load(projectFile.toUri().toURL());
         } catch (Exception e) {
             return validationFailed(DbImportErrorCode.project_parse_failed,
                     "Cayenne project loader rejected the descriptor: %s".formatted(e.getMessage()),
@@ -185,7 +184,7 @@ public class DbImportRunTool {
         // Keep this in sync with PrefsManager.dataMapPref(...), which keys Modeler preferences by the project
         // URL.getPath(). On Windows file:/D:/... has a leading slash here, and a java.nio Path string would point
         // to a different preference node.
-        String projectUrlPath = project.getConfigurationSource().getURL().getPath();
+        String projectUrlPath = project.getURL().getPath();
         String projectId = PreferenceNodeIds.idForPath(projectUrlPath);
         prefsLocator.copyV5DataMapNodeIfNeeded(projectId, projectUrlPath, dataMapName);
         DBConnector connector = new DataMapPrefs(prefsLocator.dataMapNode(projectId, dataMapName)).getConnector();

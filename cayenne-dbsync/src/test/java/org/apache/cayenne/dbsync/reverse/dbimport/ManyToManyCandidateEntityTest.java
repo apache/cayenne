@@ -19,9 +19,9 @@
 
 package org.apache.cayenne.dbsync.reverse.dbimport;
 
-import org.apache.cayenne.project.ConfigurationNameMapper;
+import org.apache.cayenne.project.ProjectNameMapper;
 import org.apache.cayenne.project.Project;
-import org.apache.cayenne.project.DefaultConfigurationNameMapper;
+import org.apache.cayenne.project.DefaultProjectNameMapper;
 import org.apache.cayenne.project.ProjectLoadingMode;
 import org.apache.cayenne.project.upgrade.ProjectFileUpgrader;
 import org.apache.cayenne.project.xml.XMLProjectLoader;
@@ -36,7 +36,6 @@ import org.apache.cayenne.di.spi.DefaultAdhocObjectFactory;
 import org.apache.cayenne.di.spi.DefaultClassLoaderManager;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.ObjEntity;
-import org.apache.cayenne.resource.URLResource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.xml.sax.XMLReader;
@@ -56,7 +55,7 @@ public class ManyToManyCandidateEntityTest {
             binder.bind(ClassLoaderManager.class).to(DefaultClassLoaderManager.class);
             binder.bind(AdhocObjectFactory.class).to(DefaultAdhocObjectFactory.class);
             binder.bind(ProjectFileUpgrader.class).to(ProjectFileUpgrader.class);
-            binder.bind(ConfigurationNameMapper.class).to(DefaultConfigurationNameMapper.class);
+            binder.bind(ProjectNameMapper.class).to(DefaultProjectNameMapper.class);
             binder.bind(ProjectLoadingMode.class).toInstance(ProjectLoadingMode.FULL);
             binder.bind(XMLReader.class).toProviderInstance(new XMLReaderProvider(false)).withoutScope();
         };
@@ -70,7 +69,7 @@ public class ManyToManyCandidateEntityTest {
         String testConfigName = "relationship-optimisation";
         URL url = getClass().getResource("cayenne-" + testConfigName + ".xml");
 
-        Project project = loader.load(new URLResource(url));
+        Project project = loader.load(url);
 
         map = project.getDataMap(testConfigName);
     }

@@ -18,21 +18,21 @@
  ****************************************************************/
 package org.apache.cayenne.project;
 
-import org.apache.cayenne.resource.Resource;
+import java.net.URL;
 
 /**
- * Maps the project names to the "cayenne-&lt;name&gt;.xml" resources.
+ * Maps the project names to the "cayenne-&lt;name&gt;.xml" file names.
  *
- * @since 3.1
+ * @since 6.0
  */
-public class DefaultConfigurationNameMapper implements ConfigurationNameMapper {
+public class DefaultProjectNameMapper implements ProjectNameMapper {
 
 	private static final String DEFAULT_NAME = "cayenne";
 	private static final String CAYENNE_PREFIX = "cayenne-";
 	private static final String CAYENNE_SUFFIX = ".xml";
 
 	@Override
-	public String configurationLocation(String projectName) {
+	public String fileName(String projectName) {
 		if (projectName == null) {
 			throw new NullPointerException("Null Project name");
 		}
@@ -41,9 +41,9 @@ public class DefaultConfigurationNameMapper implements ConfigurationNameMapper {
 	}
 
 	@Override
-	public String projectName(Resource resource) {
+	public String projectName(URL url) {
 
-		String path = resource.getURL().getPath();
+		String path = url.getPath();
 		if (path == null || path.isEmpty()) {
 			return null;
 		}

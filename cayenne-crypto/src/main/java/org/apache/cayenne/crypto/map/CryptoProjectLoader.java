@@ -26,7 +26,8 @@ import org.apache.cayenne.map.ObjAttribute;
 import org.apache.cayenne.map.ObjEntity;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.project.ProjectLoader;
-import org.apache.cayenne.resource.Resource;
+
+import java.net.URL;
 
 /**
  * A ProjectLoader decorator that warns about and disables optimistic locking on the encrypted attributes, as they
@@ -52,8 +53,8 @@ public class CryptoProjectLoader implements ProjectLoader {
 	}
 
 	@Override
-	public Project load(Resource source) throws ConfigurationException {
-		Project project = delegate.load(source);
+	public Project load(URL url) throws ConfigurationException {
+		Project project = delegate.load(url);
 		for (DataMap dataMap : project.getDataMaps()) {
 			disableEncryptedLocking(dataMap);
 		}

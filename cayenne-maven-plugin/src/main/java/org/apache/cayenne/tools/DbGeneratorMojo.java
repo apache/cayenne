@@ -19,7 +19,6 @@
 
 package org.apache.cayenne.tools;
 
-import org.apache.cayenne.resource.URLResource;
 import org.apache.cayenne.project.ProjectLoader;
 import org.apache.cayenne.projecttools.DataMapSelector;
 import org.apache.cayenne.access.DbGenerator;
@@ -164,7 +163,7 @@ public class DbGeneratorMojo extends AbstractMojo {
 
             // Load the data map and run the db generator.
             Project project = injector.getInstance(ProjectLoader.class)
-                    .load(new URLResource(cayenneProject.toURI().toURL()));
+                    .load(cayenneProject.toURI().toURL());
             DataMap dataMap = DataMapSelector.select(project, this.dataMap);
             CompiledSchema schema = SchemaCompiler.compile(project.getDataMaps());
             DbGenerator generator = new DbGenerator(dbAdapter, schema, dataMap.getName(), NoopSQLLogger.getInstance());

@@ -28,12 +28,12 @@ import org.apache.cayenne.modeler.service.validator.ConfigurableProjectValidator
 import org.apache.cayenne.projecttools.ProjectToolsModule;
 import org.apache.cayenne.projecttools.validation.Inspection;
 import org.apache.cayenne.projecttools.validation.ValidationConfig;
-import org.apache.cayenne.resource.URLResource;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.net.URL;
 import java.util.EnumSet;
 import java.util.List;
 
@@ -66,7 +66,7 @@ public class CayenneModelerValidationIT {
 
     @Test
     public void configLoaded() {
-        URLResource projectResource = new URLResource(getClass().getResource(CAYENNE_CONFIGURED_VALIDATION_PROJECT));
+        URL projectResource = getClass().getResource(CAYENNE_CONFIGURED_VALIDATION_PROJECT);
         Project project = injector.getInstance(ProjectLoader.class).load(projectResource);
         ValidationConfig config = ValidationConfig.fromProject(project);
 

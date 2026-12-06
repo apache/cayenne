@@ -21,6 +21,7 @@ package org.apache.cayenne.resource;
 import org.apache.cayenne.di.spi.DefaultClassLoaderManager;
 import org.junit.jupiter.api.Test;
 
+import java.net.URL;
 import java.util.Collection;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -33,17 +34,13 @@ public class ClassLoaderResourceLocatorTest {
     public void findResources() {
         ClassLoaderResourceLocator locator = new ClassLoaderResourceLocator(new DefaultClassLoaderManager());
 
-        Collection<Resource> resources = locator
-                .findResources("org/apache/cayenne/resource/ClassLoaderResourceLocatorTest.class");
+        Collection<URL> urls = locator.findResources("org/apache/cayenne/resource/ClassLoaderResourceLocatorTest.class");
 
-        assertNotNull(resources);
-        assertEquals(1, resources.size());
+        assertNotNull(urls);
+        assertEquals(1, urls.size());
 
-        Resource resource = resources.iterator().next();
-        assertNotNull(resource);
-
-        assertNotNull(resource.getURL());
-        assertTrue(resource.getURL().toExternalForm()
-                .endsWith("org/apache/cayenne/resource/ClassLoaderResourceLocatorTest.class"));
+        URL url = urls.iterator().next();
+        assertNotNull(url);
+        assertTrue(url.toExternalForm().endsWith("org/apache/cayenne/resource/ClassLoaderResourceLocatorTest.class"));
     }
 }

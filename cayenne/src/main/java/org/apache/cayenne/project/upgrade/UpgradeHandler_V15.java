@@ -18,7 +18,7 @@
  ****************************************************************/
 package org.apache.cayenne.project.upgrade;
 
-import org.apache.cayenne.resource.Resource;
+import org.apache.cayenne.ConfigurationException;
 import org.w3c.dom.Attr;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -29,6 +29,8 @@ import org.w3c.dom.NodeList;
 import javax.xml.xpath.XPath;
 import javax.xml.xpath.XPathConstants;
 import javax.xml.xpath.XPathFactory;
+import java.net.MalformedURLException;
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -97,9 +99,8 @@ public final class UpgradeHandler_V15 implements UpgradeHandler {
             String location = name + ".map.xml";
 
             // the DataMap file may be older than the project, and needs all the handlers from its own version
-            Resource dataMapResource = context.getSource().getRelativeResource(location);
-            UpgradeContext dataMapContext =
-                    upgrader.upgradeDataMapDOM(dataMapResource, upgrader.readVersion(dataMapResource));
+            URL dataMapURL = relativeURL(context.getSource(), location);
+            UpgradeContext dataMapContext = upgrader.upgradeDataMapDOM(dataMapURL, upgrader.readVersion(dataMapURL));
 
             Element dataMap = (Element) document.importNode(dataMapContext.getDocument().getDocumentElement(), true);
 
@@ -125,6 +126,17 @@ public final class UpgradeHandler_V15 implements UpgradeHandler {
                 to the DataMap files (the "map", "additionalMaps" and "defaultDataMap" parameters of the Maven, \
                 Gradle and Ant tasks) must refer to the project file ("cayenneProject") and the DataMap name \
                 ("dataMap") instead""", details, false);
+    }
+
+    // Unlike URI.resolve(..), the URL constructor resolves against the opaque "jar:" URLs of the projects on the
+    // classpath, and takes the unencoded spaces of the DataMap names
+    @SuppressWarnings("deprecation")
+    private static URL relativeURL(URL base, String location) {
+        try {
+            return new URL(base, location);
+        } catch (MalformedURLException e) {
+            throw new ConfigurationException("Error resolving '%s' relative to %s", e, location, base);
+        }
     }
 
     private void updateDataMapSchema(UpgradeContext upgradeUnit) {

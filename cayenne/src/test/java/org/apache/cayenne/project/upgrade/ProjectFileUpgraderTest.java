@@ -20,8 +20,6 @@
 package org.apache.cayenne.project.upgrade;
 
 import org.apache.cayenne.project.xml.XMLReaderProvider;
-import org.apache.cayenne.resource.Resource;
-import org.apache.cayenne.resource.URLResource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -29,6 +27,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -91,7 +90,7 @@ public class ProjectFileUpgraderTest {
         assertEquals("14", upgrader.readVersion(getResourceForVersion("14")));
         assertEquals("15", upgrader.readVersion(getResourceForVersion("15")));
         assertEquals("16", upgrader.readVersion(getResourceForVersion("16")));
-        assertEquals("6", upgrader.readVersion(new URLResource(getClass().getResource("test-map-v6.map.xml"))));
+        assertEquals("6", upgrader.readVersion(getClass().getResource("test-map-v6.map.xml")));
     }
 
     @ParameterizedTest
@@ -137,7 +136,7 @@ public class ProjectFileUpgraderTest {
 
     @Test
     public void upgradeDataMapDOM() {
-        Resource resource = new URLResource(getClass().getResource("test-map-v9.map.xml"));
+        URL resource = getClass().getResource("test-map-v9.map.xml");
 
         UpgradeContext context = upgrader.upgradeDataMapDOM(resource, "9");
         Element root = context.getDocument().getDocumentElement();
@@ -146,8 +145,8 @@ public class ProjectFileUpgraderTest {
         assertEquals("http://cayenne.apache.org/schema/15/dataMap", root.getAttribute("xmlns"));
     }
 
-    private Resource getResourceForVersion(String version) {
-        return new URLResource(getClass().getResource("cayenne-project-v" + version + ".xml"));
+    private URL getResourceForVersion(String version) {
+        return getClass().getResource("cayenne-project-v" + version + ".xml");
     }
 
     private static List<Element> childElements(Element parent, String name) {

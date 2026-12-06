@@ -29,11 +29,11 @@ import org.apache.cayenne.modeler.pref.migration.toV5._6_ProjectSplitPaneMigrati
 import org.apache.cayenne.modeler.pref.migration.toV5._7_EntityTablePrefsMigration;
 import org.apache.cayenne.modeler.pref.migration.toV5._8_RemoveRedundantPathIndexMigration;
 import org.apache.cayenne.modeler.pref.migration.toV5._9_RemoveSuperclassPackageMigration;
-import org.apache.cayenne.resource.Resource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.File;
+import java.net.URL;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
@@ -316,8 +316,8 @@ public class PrefsManager {
             return null;
         }
 
-        Resource resource = project.getConfigurationSource();
-        return resource == null ? null : resource.getURL().getPath();
+        URL url = project.getURL();
+        return url == null ? null : url.getPath();
     }
 
     /**

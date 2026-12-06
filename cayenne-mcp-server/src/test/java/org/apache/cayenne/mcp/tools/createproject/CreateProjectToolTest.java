@@ -28,7 +28,6 @@ import org.apache.cayenne.mcp.tools.upgrade.UpgradeProjectTool;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.project.ProjectLoader;
 import org.apache.cayenne.projecttools.ProjectToolsModule;
-import org.apache.cayenne.resource.URLResource;
 import org.apache.cayenne.tools.ToolsInjectorBuilder;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -78,7 +77,7 @@ public class CreateProjectToolTest {
         assertTrue(xml.contains("<dataMap name=\"mymap\""));
 
         Project project = loaderInjector.getInstance(ProjectLoader.class)
-                .load(new URLResource(projectFile.toUri().toURL()));
+                .load(projectFile.toUri().toURL());
         assertEquals("myproject", project.getName());
         assertEquals(List.of("mymap"), project.getDataMaps().stream().map(DataMap::getName).toList());
         assertTrue(project.getDataMap("mymap").getObjEntities().isEmpty());
@@ -95,7 +94,7 @@ public class CreateProjectToolTest {
         assertEquals("created", result.status());
 
         Project project = loaderInjector.getInstance(ProjectLoader.class)
-                .load(new URLResource(projectFile.toUri().toURL()));
+                .load(projectFile.toUri().toURL());
         assertEquals("com.example.model", project.getDataMap("m").getDefaultPackage());
     }
 

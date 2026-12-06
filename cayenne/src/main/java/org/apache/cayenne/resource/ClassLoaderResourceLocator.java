@@ -24,46 +24,29 @@ import org.apache.cayenne.di.Inject;
 
 import java.io.IOException;
 import java.net.URL;
-import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Enumeration;
+import java.util.Collections;
 
 /**
- * A {@link ResourceLocator} that looks up resources is the application
- * classpath based on the current thread ClassLoader.
+ * A {@link ResourceLocator} that looks up resources is the application classpath based on the current thread ClassLoader.
  * 
  * @since 3.1
  */
 public class ClassLoaderResourceLocator implements ResourceLocator {
 
-    private ClassLoaderManager classLoaderManager;
+    private final ClassLoaderManager classLoaderManager;
 
     public ClassLoaderResourceLocator(@Inject ClassLoaderManager classLoaderManager) {
         this.classLoaderManager = classLoaderManager;
     }
 
     @Override
-    public Collection<Resource> findResources(String name) {
-
-        Collection<Resource> resources = new ArrayList<>(3);
-
-        Enumeration<URL> urls;
+    public Collection<URL> findResources(String name) {
         try {
-            urls = classLoaderManager.getClassLoader(name).getResources(name);
+            return Collections.list(classLoaderManager.getClassLoader(name).getResources(name));
         } catch (IOException e) {
-            throw new ConfigurationException("Error getting resources for ");
+            throw new ConfigurationException("Error getting resources for '%s'", e, name);
         }
-
-        while (urls.hasMoreElements()) {
-
-            // TODO: andrus 11/30/2009 - replace URLResource that resolves
-            // relative URL's as truly relative with some kind of
-            // ClasspathResource that creates a relative *path* and then
-            // resolves it against the entire classpath space.
-            resources.add(new URLResource(urls.nextElement()));
-        }
-
-        return resources;
     }
 
 }

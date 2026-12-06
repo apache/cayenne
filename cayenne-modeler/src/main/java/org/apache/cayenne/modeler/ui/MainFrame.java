@@ -285,7 +285,7 @@ public class MainFrame extends AppFrame {
         session.restoreSelectionFromPrefs();
 
         // do status update AFTER the project is actually opened...
-        if (project.getConfigurationSource() == null) {
+        if (project.getURL() == null) {
             updateStatus("New project created...");
         } else {
             updateStatus("Project opened...");
@@ -364,11 +364,11 @@ public class MainFrame extends AppFrame {
     }
 
     private String getProjectLocationString() {
-        if (session.project().getConfigurationSource() == null) {
+        if (session.project().getURL() == null) {
             return "[New Project]";
         }
         try {
-            File projectFile = new File(session.project().getConfigurationSource().getURL().toURI());
+            File projectFile = new File(session.project().getURL().toURI());
             return projectFile.toString();
         } catch (URISyntaxException e) {
             throw new CayenneRuntimeException("Invalid project source URL", e);

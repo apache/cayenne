@@ -18,25 +18,23 @@
  ****************************************************************/
 package org.apache.cayenne.project;
 
-import org.apache.cayenne.resource.Resource;
+import java.net.URL;
 
 /**
- * A service that maps project names to the names of the project XML resources and back.
+ * Maps project names to the names of the project XML files and back.
+ *
+ * @since 6.0
  */
-public interface ConfigurationNameMapper {
+public interface ProjectNameMapper {
 
 	/**
-	 * Returns the name of the XML resource of a project with the given name, based on a naming convention.
-	 *
-	 * @since 6.0
+	 * Returns the name of the XML file of a project with the given name, based on a naming convention.
 	 */
-	String configurationLocation(String projectName);
+	String fileName(String projectName);
 
 	/**
-	 * Returns the name of a project stored in the given XML resource. This operation is the opposite of
-	 * {@link #configurationLocation(String)}.
-	 *
-	 * @since 6.0
+	 * Returns the name of a project stored in the XML file with the given URL. This operation is the opposite of
+	 * {@link #fileName(String)}.
 	 */
-	String projectName(Resource resource);
+	String projectName(URL url);
 }

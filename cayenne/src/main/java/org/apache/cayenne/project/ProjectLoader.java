@@ -19,7 +19,8 @@
 package org.apache.cayenne.project;
 
 import org.apache.cayenne.ConfigurationException;
-import org.apache.cayenne.resource.Resource;
+
+import java.net.URL;
 
 /**
  * A loader of projects.
@@ -29,7 +30,9 @@ import org.apache.cayenne.resource.Resource;
 public interface ProjectLoader {
 
     /**
-     * Loads a Project from some resource, usually an XML file found on classpath.
+     * Loads a Project from the XML at the given URL, usually of a file or a classpath resource.
+     *
+     * @since 6.0 takes a URL instead of a Resource
      */
-    Project load(Resource source) throws ConfigurationException;
+    Project load(URL url) throws ConfigurationException;
 }

@@ -40,14 +40,12 @@ public class RevertAction extends AppAction {
             return;
         }
 
-        boolean isNew = project.getConfigurationSource() == null;
+        boolean isNew = project.getURL() == null;
 
         // close ... don't use OpenProjectAction close method as it will ask for save, we don't want that here
         app.getFrame().onProjectClosed();
 
-        File fileDirectory = new File(project.getConfigurationSource()
-                .getURL()
-                .getPath());
+        File fileDirectory = new File(project.getURL().getPath());
 
         // reopen existing
         if (!isNew && fileDirectory.isFile()) {

@@ -39,7 +39,6 @@ import org.apache.cayenne.mcp.tools.cgen.protocol.CgenRunResult;
 import org.apache.cayenne.mcp.tools.cgen.protocol.CgenSummary;
 import org.apache.cayenne.mcp.tools.cgen.protocol.CgenValidation;
 import org.apache.cayenne.projecttools.ProjectToolsModule;
-import org.apache.cayenne.resource.URLResource;
 import org.apache.cayenne.tools.ToolsInjectorBuilder;
 import org.slf4j.helpers.NOPLogger;
 
@@ -135,7 +134,7 @@ public class CgenRunTool {
         Project project;
         try {
             ProjectLoader loader = injector.getInstance(ProjectLoader.class);
-            project = loader.load(new URLResource(projectFile.toUri().toURL()));
+            project = loader.load(projectFile.toUri().toURL());
         } catch (Exception e) {
             return validationFailed(CgenErrorCode.project_parse_failed,
                     "Cayenne project loader rejected the descriptor: " + e.getMessage(),

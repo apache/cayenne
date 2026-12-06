@@ -19,15 +19,14 @@
 package org.apache.cayenne.projecttools.upgrade;
 
 import org.apache.cayenne.project.upgrade.UpgradeChange;
-import org.apache.cayenne.resource.Resource;
 
 import java.util.List;
 
 /**
- * A result of a project upgrade: the resource of the upgraded project plus the changes made by the upgrade, including
- * those that require manual steps from the user to complete the upgrade.
+ * A result of a project upgrade: the changes made by the upgrade, including those that require manual steps from the
+ * user to complete the upgrade.
  *
  * @since 5.0
  */
-public record PostUpgradeState(Resource resource, List<UpgradeChange> changes) {
+public record PostUpgradeState(List<UpgradeChange> changes) {
 }

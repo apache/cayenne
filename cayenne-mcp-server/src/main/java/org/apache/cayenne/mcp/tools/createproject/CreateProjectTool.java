@@ -32,7 +32,6 @@ import org.apache.cayenne.project.Project;
 import org.apache.cayenne.project.upgrade.UpgradeHandler;
 import org.apache.cayenne.projecttools.ProjectSaver;
 import org.apache.cayenne.projecttools.ProjectToolsModule;
-import org.apache.cayenne.resource.URLResource;
 import org.apache.cayenne.tools.ToolsInjectorBuilder;
 
 import javax.lang.model.SourceVersion;
@@ -176,7 +175,7 @@ public class CreateProjectTool {
 
         try {
             Files.createDirectories(dir);
-            injector.getInstance(ProjectSaver.class).saveAs(project, new URLResource(dir.toUri().toURL()));
+            injector.getInstance(ProjectSaver.class).saveAs(project, dir.toFile());
         } catch (Exception e) {
             return error(CreateProjectErrorCode.create_failed, message(e));
         }

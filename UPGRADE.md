@@ -264,6 +264,21 @@
      with `setCayenneProject(File)`). In `cayenne-crypto` `CryptoDataMapLoader` is replaced with
      `CryptoProjectLoader`.
 
+*  Per [CAY-3090](https://issues.apache.org/jira/browse/CAY-3090) `org.apache.cayenne.resource.Resource` and
+   `URLResource` are removed. If your code uses the APIs below, pass a `URL` (e.g. `file.toURI().toURL()`) instead of
+   a `Resource`:
+
+   * `ResourceLocator.findResources(String)` returns `Collection<URL>`. Custom `ResourceLocator`s must return the URLs
+     of the resources they find.
+   * `ProjectLoader.load(Resource)` is replaced with `load(URL)`.
+   * `Project.getConfigurationSource()` / `setConfigurationSource(..)` are replaced with `getURL()` / `setURL(..)`.
+   * `ConfigurationNameMapper` is renamed to `ProjectNameMapper` (and `DefaultConfigurationNameMapper` to
+     `DefaultProjectNameMapper`), with `configurationLocation(String)` renamed to `fileName(String)` and
+     `projectName(Resource)` replaced with `projectName(URL)`.
+   * `ProjectSaver.saveAs(Project, Resource)` is replaced with `saveAs(Project, File)`, taking the target directory,
+     and `ProjectSaver.getSupportedVersion()` is removed. `ProjectUpgrader` methods take the project `File`, and
+     `PostUpgradeState` no longer has the `resource()`.
+
 ## Upgrading from 4.2 to 5.0
 
 Cayenne 5.0 removes a lot of legacy API and changes the project structure. Read (or, more likely, feed the notes below 

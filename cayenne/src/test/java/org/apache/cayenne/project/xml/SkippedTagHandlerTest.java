@@ -26,7 +26,6 @@ import org.apache.cayenne.map.NamedSelectQuery;
 import org.apache.cayenne.map.ObjEntity;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.project.ProjectLoadingMode;
-import org.apache.cayenne.resource.URLResource;
 import org.junit.jupiter.api.Test;
 import org.xml.sax.InputSource;
 import org.xml.sax.XMLReader;
@@ -231,7 +230,7 @@ public class SkippedTagHandlerTest extends BaseHandlerTest {
 
     private static Project parseProject(String xml) throws Exception {
         Project project = new Project();
-        project.setConfigurationSource(new URLResource(new URL("file:/project/cayenne-project.xml")));
+        project.setURL(new URL("file:/project/cayenne-project.xml"));
 
         XMLReader parser = new XMLReaderProvider(false).get();
         ProjectHandler handler = new ProjectHandler(project, new LoaderContext(parser, ProjectLoadingMode.FULL));

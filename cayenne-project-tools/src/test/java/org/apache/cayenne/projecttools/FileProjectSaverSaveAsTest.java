@@ -19,11 +19,11 @@
 package org.apache.cayenne.projecttools;
 
 import org.apache.cayenne.CayenneRuntimeException;
-import org.apache.cayenne.project.ConfigurationNameMapper;
+import org.apache.cayenne.project.ProjectNameMapper;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.project.ProjectLoader;
 import org.apache.cayenne.project.ProjectLoadingMode;
-import org.apache.cayenne.project.DefaultConfigurationNameMapper;
+import org.apache.cayenne.project.DefaultProjectNameMapper;
 import org.apache.cayenne.project.upgrade.ProjectFileUpgrader;
 import org.apache.cayenne.project.xml.XMLProjectLoader;
 import org.apache.cayenne.project.xml.XMLReaderProvider;
@@ -37,8 +37,6 @@ import org.apache.cayenne.di.spi.DefaultClassLoaderManager;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.project.cgen.CgenDescriptor;
 import org.apache.cayenne.project.cgen.CgenPaths;
-import org.apache.cayenne.resource.Resource;
-import org.apache.cayenne.resource.URLResource;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.xml.sax.XMLReader;
@@ -71,10 +69,9 @@ public class FileProjectSaverSaveAsTest {
         URL url = getClass().getClassLoader().getResource(
                 baseUrl + "/cayenne-" + testConfigName + ".xml");
 
-        Resource source = new URLResource(url);
-        Project project = injector.getInstance(ProjectLoader.class).load(source);
+        Project project = injector.getInstance(ProjectLoader.class).load(url);
 
-        saver.saveAs(project, new URLResource(tempDir.toURI().toURL()));
+        saver.saveAs(project, tempDir);
 
         File rootFile = new File(tempDir, "cayenne-PROJECT2.xml");
         assertTrue(rootFile.exists());
@@ -106,13 +103,12 @@ public class FileProjectSaverSaveAsTest {
         URL url = getClass().getClassLoader().getResource(
                 baseUrl + "/cayenne-" + testConfigName + ".xml");
 
-        Resource source = new URLResource(url);
-        Project project = injector.getInstance(ProjectLoader.class).load(source);
+        Project project = injector.getInstance(ProjectLoader.class).load(url);
 
         assertEquals(0, tempDir.list().length);
 
         assertThrows(CayenneRuntimeException.class,
-                () -> saver.saveAs(project, new URLResource(tempDir.toURI().toURL())));
+                () -> saver.saveAs(project, tempDir));
 
         assertEquals(0, tempDir.list().length);
     }
@@ -121,7 +117,7 @@ public class FileProjectSaverSaveAsTest {
     public void saveAs_KeepsCgenOutputDir() throws Exception {
         File oldDir = new File(tempDir, "old");
         File newDir = Files.createDirectories(tempDir.toPath().resolve(Path.of("new", "project"))).toFile();
-        Resource source = copyProject("PROJECT2", oldDir);
+        URL source = copyProject("PROJECT2", oldDir);
 
         FileProjectSaver saver = new FileProjectSaver();
         Injector injector = DIBootstrap.createInjector(testModule());
@@ -141,7 +137,7 @@ public class FileProjectSaverSaveAsTest {
         notSet.setName("NotSet");
         dataMap.addCgenDescriptor(notSet);
 
-        saver.saveAs(project, new URLResource(newDir.toURI().toURL()));
+        saver.saveAs(project, newDir);
 
         String xml = Files.readString(new File(newDir, "cayenne-PROJECT2.xml").toPath());
         assertTrue(xml.contains("<destDir>../../java</destDir>"), xml);
@@ -173,7 +169,7 @@ public class FileProjectSaverSaveAsTest {
         project.setName("newProject");
         project.getDataMaps().add(dataMap);
 
-        saver.saveAs(project, new URLResource(resourceDir.toURI().toURL()));
+        saver.saveAs(project, resourceDir);
 
         String xml = Files.readString(new File(resourceDir, "cayenne-newProject.xml").toPath());
         assertTrue(xml.contains("<destDir>../java</destDir>"), xml);
@@ -193,7 +189,7 @@ public class FileProjectSaverSaveAsTest {
         project.setName("newProject");
         project.getDataMaps().add(dataMap);
 
-        saver.saveAs(project, new URLResource(dir.toURI().toURL()));
+        saver.saveAs(project, dir);
 
         String xml = Files.readString(new File(dir, "cayenne-newProject.xml").toPath());
         assertTrue(xml.contains("<destDir>.</destDir>"), xml);
@@ -206,7 +202,7 @@ public class FileProjectSaverSaveAsTest {
     public void saveAs_SharedCgenSettings() throws Exception {
         File oldDir = new File(tempDir, "old");
         File newDir = Files.createDirectories(tempDir.toPath().resolve(Path.of("new", "project"))).toFile();
-        Resource source = copyProject("PROJECT2", oldDir);
+        URL source = copyProject("PROJECT2", oldDir);
 
         FileProjectSaver saver = new FileProjectSaver();
         Injector injector = DIBootstrap.createInjector(testModule());
@@ -218,7 +214,7 @@ public class FileProjectSaverSaveAsTest {
         project.getDataMap("testProjectMap2_1").addCgenDescriptor(shared);
         project.getDataMap("testProjectMap2_2").addCgenDescriptor(shared);
 
-        saver.saveAs(project, new URLResource(newDir.toURI().toURL()));
+        saver.saveAs(project, newDir);
 
         assertEquals("../../java", shared.getDestDir());
         String xml = Files.readString(new File(newDir, "cayenne-PROJECT2.xml").toPath());
@@ -229,7 +225,7 @@ public class FileProjectSaverSaveAsTest {
     public void saveAs_FailedSaveKeepsCgenOutputDirs() throws Exception {
         File oldDir = new File(tempDir, "old");
         File newDir = Files.createDirectories(tempDir.toPath().resolve(Path.of("new", "project"))).toFile();
-        Resource source = copyProject("PROJECT2", oldDir);
+        URL source = copyProject("PROJECT2", oldDir);
 
         FileProjectSaver failingSaver = new FileProjectSaver() {
 
@@ -248,7 +244,7 @@ public class FileProjectSaverSaveAsTest {
         List<Path> outputDirs = outputDirs(dataMap);
 
         assertThrows(CayenneRuntimeException.class,
-                () -> failingSaver.saveAs(project, new URLResource(newDir.toURI().toURL())));
+                () -> failingSaver.saveAs(project, newDir));
 
         assertEquals(destDirs, descriptors.stream().map(CgenDescriptor::getDestDir).toList());
         assertEquals(outputDirs, outputDirs(dataMap));
@@ -290,19 +286,19 @@ public class FileProjectSaverSaveAsTest {
             binder.bind(AdhocObjectFactory.class).to(DefaultAdhocObjectFactory.class);
             binder.bind(ProjectFileUpgrader.class).to(ProjectFileUpgrader.class);
             binder.bind(ProjectLoader.class).to(XMLProjectLoader.class);
-            binder.bind(ConfigurationNameMapper.class).to(DefaultConfigurationNameMapper.class);
+            binder.bind(ProjectNameMapper.class).to(DefaultProjectNameMapper.class);
             binder.bind(ProjectLoadingMode.class).toInstance(ProjectLoadingMode.FULL);
             binder.bind(XMLReader.class).toProviderInstance(new XMLReaderProvider(false)).withoutScope();
         };
     }
 
-    private Resource copyProject(String projectName, File dir) throws Exception {
+    private URL copyProject(String projectName, File dir) throws Exception {
         Files.createDirectories(dir.toPath());
         String file = "cayenne-" + projectName + ".xml";
         String packagePath = getClass().getPackage().getName().replace('.', '/');
         try (InputStream in = getClass().getClassLoader().getResourceAsStream(packagePath + "/" + file)) {
             Files.copy(in, new File(dir, file).toPath());
         }
-        return new URLResource(new File(dir, file).toURI().toURL());
+        return new File(dir, file).toURI().toURL();
     }
 }

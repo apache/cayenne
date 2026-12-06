@@ -19,7 +19,6 @@
 
 package org.apache.cayenne.tools;
 
-import org.apache.cayenne.resource.URLResource;
 import org.apache.cayenne.project.ProjectLoader;
 import org.apache.cayenne.projecttools.DataMapSelector;
 import org.apache.cayenne.access.DbGenerator;
@@ -79,7 +78,7 @@ public class DbGeneratorTask extends CayenneTask {
 
 			// Load the data map and run the db generator.
 			DataMap dataMap = DataMapSelector.select(
-					injector.getInstance(ProjectLoader.class).load(new URLResource(cayenneProject.toURI().toURL())),
+					injector.getInstance(ProjectLoader.class).load(cayenneProject.toURI().toURL()),
 					this.dataMap);
 
 			// load driver taking custom CLASSPATH into account...

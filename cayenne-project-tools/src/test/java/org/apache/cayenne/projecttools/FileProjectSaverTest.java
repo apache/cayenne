@@ -18,14 +18,13 @@
  ****************************************************************/
 package org.apache.cayenne.projecttools;
 
-import org.apache.cayenne.project.ConfigurationNameMapper;
+import org.apache.cayenne.project.ProjectNameMapper;
 import org.apache.cayenne.project.Project;
-import org.apache.cayenne.project.DefaultConfigurationNameMapper;
+import org.apache.cayenne.project.DefaultProjectNameMapper;
 import org.apache.cayenne.di.DIBootstrap;
 import org.apache.cayenne.di.Injector;
 import org.apache.cayenne.di.Module;
 import org.apache.cayenne.map.DataMap;
-import org.apache.cayenne.resource.URLResource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -52,8 +51,8 @@ public class FileProjectSaverTest {
     @BeforeEach
     public void setUp() throws Exception {
         Module testModule = binder -> binder
-                .bind(ConfigurationNameMapper.class)
-                .to(DefaultConfigurationNameMapper.class);
+                .bind(ProjectNameMapper.class)
+                .to(DefaultProjectNameMapper.class);
 
         saver = new FileProjectSaver();
         Injector injector = DIBootstrap.createInjector(testModule);
@@ -71,7 +70,7 @@ public class FileProjectSaverTest {
         rootNode.getDataMaps().add(new DataMap("B"));
         rootNode.getDataMaps().add(new DataMap("A"));
 
-        saver.saveAs(rootNode, new URLResource(tempDir.toURI().toURL()));
+        saver.saveAs(rootNode, tempDir);
 
         File target = new File(tempDir, "cayenne-test.xml");
         assertTrue(target.isFile());
@@ -108,7 +107,7 @@ public class FileProjectSaverTest {
 
         Project project = new Project();
         project.setName("test");
-        project.setConfigurationSource(new URLResource(new URL(subDir.toURI() + "../cayenne-test.xml")));
+        project.setURL(new URL(subDir.toURI() + "../cayenne-test.xml"));
         project.getDataMaps().add(new DataMap("map"));
         saver.save(project);
 

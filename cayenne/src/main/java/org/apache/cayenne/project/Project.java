@@ -19,10 +19,10 @@
 package org.apache.cayenne.project;
 
 import org.apache.cayenne.map.DataMap;
-import org.apache.cayenne.resource.Resource;
 import org.apache.cayenne.util.XMLEncoder;
 import org.apache.cayenne.util.XMLSerializable;
 
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -48,7 +48,7 @@ public class Project implements ProjectNode, XMLSerializable {
 	protected boolean sharedCacheEnabled;
 	protected boolean validatingObjectsOnCommit;
 	protected Collection<DataMap> dataMaps;
-	protected Resource configurationSource;
+	protected URL url;
 
 	/**
 	 * @since 6.0
@@ -168,11 +168,19 @@ public class Project implements ProjectNode, XMLSerializable {
 		return null;
 	}
 
-	public Resource getConfigurationSource() {
-		return configurationSource;
+	/**
+	 * Returns the URL of the project XML file, or null if the project was never saved.
+	 *
+	 * @since 6.0
+	 */
+	public URL getURL() {
+		return url;
 	}
 
-	public void setConfigurationSource(Resource configurationSource) {
-		this.configurationSource = configurationSource;
+	/**
+	 * @since 6.0
+	 */
+	public void setURL(URL url) {
+		this.url = url;
 	}
 }

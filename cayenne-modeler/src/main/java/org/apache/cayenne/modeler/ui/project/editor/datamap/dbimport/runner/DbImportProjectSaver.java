@@ -24,7 +24,8 @@ import org.apache.cayenne.modeler.event.model.DataMapEvent;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.projecttools.ProjectSaver;
-import org.apache.cayenne.resource.Resource;
+
+import java.io.File;
 
 /**
  * A "saver" that leaves saving to the user and instead notifies the Modeler that the DB import changed the target
@@ -41,19 +42,13 @@ public class DbImportProjectSaver implements ProjectSaver {
     }
 
     @Override
-    public String getSupportedVersion() {
-        // not important in the context of non-saving saver
-        return "-1";
-    }
-
-    @Override
     public void save(Project project) {
         session.fireDataMapEvent(DataMapEvent.ofRemove(session.app().getFrame(), dataMap));
         session.fireDataMapEvent(DataMapEvent.ofAdd(session.app().getFrame(), dataMap));
     }
 
     @Override
-    public void saveAs(Project project, Resource baseDirectory) {
+    public void saveAs(Project project, File directory) {
         save(project);
     }
 }

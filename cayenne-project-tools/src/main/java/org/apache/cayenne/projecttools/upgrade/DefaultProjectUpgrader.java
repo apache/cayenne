@@ -31,7 +31,6 @@ import org.apache.cayenne.di.Inject;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.EntityResolver;
 import org.apache.cayenne.projecttools.ProjectSaver;
-import org.apache.cayenne.resource.Resource;
 import org.apache.cayenne.util.Util;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -44,6 +43,8 @@ import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
 import java.io.File;
 import java.io.IOException;
+import java.net.MalformedURLException;
+import java.net.URL;
 import java.nio.file.Files;
 import java.util.Map;
 
@@ -81,8 +82,8 @@ public class DefaultProjectUpgrader implements ProjectUpgrader {
     private ProjectLoadingMode loadingMode;
 
     @Override
-    public PreUpgradeState checkUpgradeNeeded(Resource resource) {
-        String version = upgrader.readVersion(resource);
+    public PreUpgradeState checkUpgradeNeeded(File projectFile) {
+        String version = upgrader.readVersion(url(projectFile));
         UpgradeType upgradeType = upgrader.checkUpgradeNeeded(version);
         boolean intermediate = upgradeType == UpgradeType.INTERMEDIATE_UPGRADE_NEEDED;
         return new PreUpgradeState(
@@ -94,7 +95,7 @@ public class DefaultProjectUpgrader implements ProjectUpgrader {
     }
 
     @Override
-    public PostUpgradeState upgrade(Resource resource) {
+    public PostUpgradeState upgrade(File projectFile) {
         // a runtime-only load would drop the tool-only parts on save
         if (loadingMode != ProjectLoadingMode.FULL) {
             throw new CayenneRuntimeException("Upgrading project files requires the %s project loading mode, "
@@ -102,23 +103,24 @@ public class DefaultProjectUpgrader implements ProjectUpgrader {
                     ProjectLoadingMode.FULL, loadingMode);
         }
 
-        String version = upgrader.readVersion(resource);
+        URL url = url(projectFile);
+        String version = upgrader.readVersion(url);
 
         // upgrade and save the project DOM, that includes all its DataMaps
-        UpgradeContext context = upgrader.upgradeProjectDOM(resource, version);
+        UpgradeContext context = upgrader.upgradeProjectDOM(url, version);
         saveDocument(context);
         deleteObsoleteFiles(context);
 
         // load the model back from the upgraded XML and save once again via the project saver,
         // which normalizes the XML to minimize the final diff
-        Project project = loadProject(resource);
+        Project project = loadProject(url);
         projectSaver.save(project);
 
-        return new PostUpgradeState(resource, context.getChanges());
+        return new PostUpgradeState(context.getChanges());
     }
 
-    protected Project loadProject(Resource resource) {
-        Project project = loader.load(resource);
+    protected Project loadProject(URL url) {
+        Project project = loader.load(url);
 
         // link all datamaps, or else we will lose cross-datamaps relationships
         EntityResolver resolver = new EntityResolver();
@@ -131,7 +133,7 @@ public class DefaultProjectUpgrader implements ProjectUpgrader {
     }
 
     protected void deleteObsoleteFiles(UpgradeContext context) {
-        File directory = Util.toFile(context.getSource().getURL()).getParentFile();
+        File directory = Util.toFile(context.getSource()).getParentFile();
         for (String relativePath : context.getObsoleteFiles()) {
             File file = new File(directory, relativePath);
             try {
@@ -147,11 +149,19 @@ public class DefaultProjectUpgrader implements ProjectUpgrader {
     protected void saveDocument(UpgradeContext context) {
         try {
             Source input = new DOMSource(context.getDocument());
-            Result output = new StreamResult(Util.toFile(context.getSource().getURL()));
+            Result output = new StreamResult(Util.toFile(context.getSource()));
             Transformer transformer = TransformerFactory.newInstance().newTransformer();
             transformer.transform(input, output);
         } catch (Exception ex) {
             LOGGER.warn("Can't save the document: ", ex);
+        }
+    }
+
+    private static URL url(File file) {
+        try {
+            return file.toURI().toURL();
+        } catch (MalformedURLException e) {
+            throw new CayenneRuntimeException("Invalid project file '%s'", e, file);
         }
     }
 }
