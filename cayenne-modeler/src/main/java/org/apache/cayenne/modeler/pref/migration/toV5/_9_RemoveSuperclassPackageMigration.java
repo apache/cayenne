@@ -31,7 +31,7 @@ import java.util.prefs.Preferences;
  * the DataMap default package, but nothing ever read it. Neither the Modeler 5.0 nor 6.0 reads it, so removing it
  * from the shared tree is safe for both.
  *
- * @since 6.0
+ * @since 5.0
  */
 public class _9_RemoveSuperclassPackageMigration implements PreferenceMigration {
 
