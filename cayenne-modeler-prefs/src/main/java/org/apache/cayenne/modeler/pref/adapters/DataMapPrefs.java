@@ -25,35 +25,8 @@ import java.util.prefs.Preferences;
 
 public final class DataMapPrefs extends PrefsAdapter {
 
-    public static final String SUPERCLASS_PACKAGE_PROPERTY = "superclassPackage";
-    public static final String DEFAULT_SUPERCLASS_PACKAGE_SUFFIX = "auto";
-
     public DataMapPrefs(Preferences prefs) {
         super(prefs);
-    }
-
-    /**
-     * Sets superclass package, building it by "normalizing" and concatenating prefix and suffix.
-     */
-    public void setSuperclassPackage(String prefix, String suffix) {
-        if (prefix == null) {
-            prefix = "";
-        } else if (prefix.endsWith(".")) {
-            prefix = prefix.substring(0, prefix.length() - 1);
-        }
-
-        if (suffix == null) {
-            suffix = "";
-        } else if (suffix.startsWith(".")) {
-            suffix = suffix.substring(1);
-        }
-
-        String dot = (!suffix.isEmpty() && !prefix.isEmpty()) ? "." : "";
-        setSuperclassPackage(prefix + dot + suffix);
-    }
-
-    public void setSuperclassPackage(String superclassPackage) {
-        putOrRemove(SUPERCLASS_PACKAGE_PROPERTY, superclassPackage);
     }
 
     /**
