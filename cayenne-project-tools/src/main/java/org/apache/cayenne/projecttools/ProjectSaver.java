@@ -18,12 +18,8 @@
  ****************************************************************/
 package org.apache.cayenne.projecttools;
 
-import org.apache.cayenne.project.ProjectNode;
+import org.apache.cayenne.project.Project;
 import org.apache.cayenne.resource.Resource;
-
-import java.net.URL;
-import java.util.Collection;
-import java.util.List;
 
 /**
  * Defines API of a project saver.
@@ -38,28 +34,15 @@ public interface ProjectSaver {
     String getSupportedVersion();
 
     /**
-     * Saves the project or a standalone DataMap defined by the root node in the location of its current
-     * configuration sources. Since resource names are determined using a naming convention based on the project
-     * node names, if any of the nodes were renamed, the old locations will be deleted. After saving, resets
-     * configuration sources of all project objects to the new Resources.
+     * Saves the project XML in the location of its current configuration source. Since the resource name is
+     * determined using a naming convention based on the project name, if the project was renamed, the old location
+     * will be deleted. After saving, resets the configuration source of the project to the new Resource.
      */
-    default void save(ProjectNode rootNode) {
-        save(rootNode, List.of());
-    }
+    void save(Project project);
 
     /**
-     * Saves the project the same way as {@link #save(ProjectNode)}, and then deletes the files at the
-     * "unusedResources" locations (e.g. the files of the DataMaps removed from the project), except for those
-     * that were just saved.
-     *
-     * @since 5.0
+     * Saves the project in a location defined by the 'baseDirectory' Resource. Does not delete the old resource
+     * location. After saving, resets the configuration source of the project to the new Resource.
      */
-    void save(ProjectNode rootNode, Collection<URL> unusedResources);
-
-    /**
-     * Saves project in a location defined by the 'baseDirectory' Resource. Does not
-     * delete the old resource locations. After saving, resets configuration sources of
-     * all project objects to the new Resources.
-     */
-    void saveAs(ProjectNode rootNode, Resource baseDirectory);
+    void saveAs(Project project, Resource baseDirectory);
 }

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<project xmlns="http://cayenne.apache.org/schema/15/project"
+	 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	 xsi:schemaLocation="http://cayenne.apache.org/schema/15/project https://cayenne.apache.org/schema/15/project.xsd">
+	<dataMap name="testCustomObjectLayerSettings"
+		 defaultSchema="SCHEMA_01">
+		<dbEntity name="EXISTING_TABLE" schema="SCHEMA_01">
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true" length="10"/>
+		</dbEntity>
+		<objEntity name="ExistingTable" className="ExistingTable" dbEntityName="EXISTING_TABLE">
+		</objEntity>
+	</dataMap>
+</project>

@@ -28,7 +28,8 @@
             <plugin>
                 <artifactId>cayenne-maven-plugin</artifactId>
                 <configuration>
-                    <map>target/test/org/apache/cayenne/tools/dbimporter-map1.map.xml</map>
+                    <cayenneProject>target/test/org/apache/cayenne/tools/cayenne-dbimporter-map1.xml</cayenneProject>
+                    <dataMap>dbimporter-map1</dataMap>
 
                     <dbimport>
                         <catalog>catalog-name-01</catalog>

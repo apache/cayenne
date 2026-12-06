@@ -2,5 +2,80 @@
 <project xmlns="http://cayenne.apache.org/schema/15/project"
 	 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	 xsi:schemaLocation="http://cayenne.apache.org/schema/15/project https://cayenne.apache.org/schema/15/project.xsd">
-	<map name="inheritance-single-table1"/>
+	<dataMap name="inheritance-single-table1"
+		 defaultPackage="org.apache.cayenne.testdo.inheritance_flat">
+		<dbEntity name="GROUP_MEMBERS">
+			<dbAttribute name="group_id" type="BIGINT" mandatory="true"/>
+			<dbAttribute name="id" type="BIGINT" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="role_id" type="BIGINT" mandatory="true"/>
+		</dbEntity>
+		<dbEntity name="GROUP_PROPERTIES">
+			<dbAttribute name="description" type="VARCHAR" length="100"/>
+			<dbAttribute name="id" type="BIGINT" primaryKey="true" mandatory="true"/>
+		</dbEntity>
+		<dbEntity name="ROLES">
+			<dbAttribute name="id" type="BIGINT" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="name" type="VARCHAR" mandatory="true" length="32"/>
+			<dbAttribute name="type" type="SMALLINT" mandatory="true"/>
+		</dbEntity>
+		<dbEntity name="USER_PROPERTIES">
+			<dbAttribute name="id" type="BIGINT" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="nickname" type="VARCHAR" length="32"/>
+		</dbEntity>
+		<objEntity name="Group" superEntityName="User" className="org.apache.cayenne.testdo.inheritance_flat.Group">
+			<qualifier><![CDATA[type = 2]]></qualifier>
+		</objEntity>
+		<objEntity name="GroupProperties" className="org.apache.cayenne.testdo.inheritance_flat.GroupProperties" dbEntityName="GROUP_PROPERTIES">
+			<objAttribute name="description" type="java.lang.String" dbAttributePath="description"/>
+			<objAttribute name="id" type="java.lang.Long" dbAttributePath="id"/>
+		</objEntity>
+		<objEntity name="Role" className="org.apache.cayenne.testdo.inheritance_flat.Role" dbEntityName="ROLES">
+			<qualifier><![CDATA[type = 0]]></qualifier>
+			<objAttribute name="id" type="long" dbAttributePath="id"/>
+			<objAttribute name="name" type="java.lang.String" lock="true" dbAttributePath="name"/>
+			<objAttribute name="type" type="int" dbAttributePath="type"/>
+			<postPersist methodName="onPostPersist"/>
+			<postUpdate methodName="onPostUpdate"/>
+		</objEntity>
+		<objEntity name="User" superEntityName="Role" className="org.apache.cayenne.testdo.inheritance_flat.User">
+			<qualifier><![CDATA[type = 1]]></qualifier>
+			<attributeOverride name="id" dbAttributePath="id"/>
+			<attributeOverride name="name" dbAttributePath="name"/>
+			<attributeOverride name="type" dbAttributePath="type"/>
+		</objEntity>
+		<objEntity name="UserProperties" className="org.apache.cayenne.testdo.inheritance_flat.UserProperties" dbEntityName="USER_PROPERTIES">
+			<objAttribute name="id" type="java.lang.Long" dbAttributePath="id"/>
+			<objAttribute name="nickname" type="java.lang.String" dbAttributePath="nickname"/>
+		</objEntity>
+		<dbRelationship name="group" source="GROUP_MEMBERS" target="ROLES" foreignKey="true">
+			<dbAttributePair source="group_id" target="id"/>
+		</dbRelationship>
+		<dbRelationship name="role" source="GROUP_MEMBERS" target="ROLES" foreignKey="true">
+			<dbAttributePair source="role_id" target="id"/>
+		</dbRelationship>
+		<dbRelationship name="group" source="GROUP_PROPERTIES" target="ROLES" foreignKey="true">
+			<dbAttributePair source="id" target="id"/>
+		</dbRelationship>
+		<dbRelationship name="group_members" source="ROLES" target="GROUP_MEMBERS" toMany="true">
+			<dbAttributePair source="id" target="group_id"/>
+		</dbRelationship>
+		<dbRelationship name="group_properties" source="ROLES" target="GROUP_PROPERTIES">
+			<dbAttributePair source="id" target="id"/>
+		</dbRelationship>
+		<dbRelationship name="role_groups" source="ROLES" target="GROUP_MEMBERS" toMany="true">
+			<dbAttributePair source="id" target="role_id"/>
+		</dbRelationship>
+		<dbRelationship name="user_properties" source="ROLES" target="USER_PROPERTIES">
+			<dbAttributePair source="id" target="id"/>
+		</dbRelationship>
+		<dbRelationship name="user" source="USER_PROPERTIES" target="ROLES" foreignKey="true">
+			<dbAttributePair source="id" target="id"/>
+		</dbRelationship>
+		<objRelationship name="groupMembers" source="Group" target="Role" deleteRule="nullify" dbRelationshipPath="group_members.role"/>
+		<objRelationship name="groupProperties" source="Group" target="GroupProperties" deleteRule="cascade" dbRelationshipPath="group_properties"/>
+		<objRelationship name="group" source="GroupProperties" target="Group" deleteRule="nullify" dbRelationshipPath="group"/>
+		<objRelationship name="roleGroups" source="Role" target="Group" deleteRule="nullify" dbRelationshipPath="role_groups.group"/>
+		<objRelationship name="userProperties" source="User" target="UserProperties" deleteRule="cascade" dbRelationshipPath="user_properties"/>
+		<objRelationship name="user" source="UserProperties" target="User" deleteRule="nullify" dbRelationshipPath="user"/>
+	</dataMap>
 </project>

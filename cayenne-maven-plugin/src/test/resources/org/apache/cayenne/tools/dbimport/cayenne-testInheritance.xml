@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<project xmlns="http://cayenne.apache.org/schema/15/project"
+	 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	 xsi:schemaLocation="http://cayenne.apache.org/schema/15/project https://cayenne.apache.org/schema/15/project.xsd">
+	<dataMap name="testInheritance">
+		<dbEntity name="CHILD" schema="SCHEMA_01">
+			<dbAttribute name="id" type="INTEGER" primaryKey="true" mandatory="true" length="10"/>
+			<dbAttribute name="parent_id" type="INTEGER" length="10"/>
+		</dbEntity>
+		<dbEntity name="PARENT" schema="SCHEMA_01">
+			<dbAttribute name="id" type="INTEGER" primaryKey="true" mandatory="true" length="10"/>
+		</dbEntity>
+		<objEntity name="Child" className="Child" dbEntityName="CHILD">
+		</objEntity>
+		<objEntity name="Parent" className="Parent" dbEntityName="PARENT">
+		</objEntity>
+		<objEntity name="ParentSub" className="ParentSub" dbEntityName="PARENT" superEntityName="Parent">
+		</objEntity>
+	</dataMap>
+</project>

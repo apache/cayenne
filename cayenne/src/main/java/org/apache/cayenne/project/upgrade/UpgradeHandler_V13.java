@@ -43,7 +43,7 @@ public final class UpgradeHandler_V13 implements UpgradeHandler {
     }
 
     @Override
-    public void upgradeProjectDOM(UpgradeContext context) {
+    public void upgradeProjectDOM(ProjectUpgradeContext context) {
         upgradeProjectSchemaAndVersion(context);
         removeDataNodes(context);
         removeDataNodeInspections(context);

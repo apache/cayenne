@@ -40,7 +40,6 @@ import java.nio.file.Path;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -72,11 +71,11 @@ public class CreateProjectToolTest {
         assertEquals("created", result.status());
         assertEquals("15", result.version());
         assertEquals(projectFile.toString(), result.projectPath());
-        Path dataMapFile = tempDir.resolve("src/main/resources/mymap.map.xml");
-        assertEquals(dataMapFile.toString(), result.dataMapPath());
+        assertEquals(List.of("cayenne-myproject.xml"), List.of(projectFile.getParent().toFile().list()));
 
-        assertTrue(Files.readString(projectFile).contains("http://cayenne.apache.org/schema/15/project"));
-        assertTrue(Files.readString(dataMapFile).contains("http://cayenne.apache.org/schema/15/dataMap"));
+        String xml = Files.readString(projectFile);
+        assertTrue(xml.contains("http://cayenne.apache.org/schema/15/project"));
+        assertTrue(xml.contains("<dataMap name=\"mymap\""));
 
         Project project = loaderInjector.getInstance(ProjectLoader.class)
                 .load(new URLResource(projectFile.toUri().toURL()));
@@ -132,7 +131,6 @@ public class CreateProjectToolTest {
     public void badDataMapName() {
         String projectPath = tempDir.resolve("cayenne-p.xml").toString();
         assertError(CreateProjectErrorCode.invalid_data_map_name, tool.run(projectPath, "", null));
-        assertError(CreateProjectErrorCode.invalid_data_map_name, tool.run(projectPath, "../m", null));
         assertEquals(0, tempDir.toFile().list().length);
     }
 
@@ -143,24 +141,11 @@ public class CreateProjectToolTest {
 
         assertError(CreateProjectErrorCode.project_exists, tool.run(projectFile.toString(), "m", null));
         assertEquals("x", Files.readString(projectFile));
-        assertFalse(Files.exists(tempDir.resolve("m.map.xml")));
-    }
-
-    @Test
-    public void dataMapExists() throws IOException {
-        Path dataMapFile = tempDir.resolve("m.map.xml");
-        Files.writeString(dataMapFile, "x");
-
-        assertError(CreateProjectErrorCode.project_exists,
-                tool.run(tempDir.resolve("cayenne-p.xml").toString(), "m", null));
-        assertEquals("x", Files.readString(dataMapFile));
-        assertFalse(Files.exists(tempDir.resolve("cayenne-p.xml")));
     }
 
     private static void assertError(CreateProjectErrorCode expected, CreateProjectResult result) {
         assertEquals("error", result.status());
         assertEquals(expected, result.error().code(), result.error().message());
         assertNull(result.projectPath());
-        assertNull(result.dataMapPath());
     }
 }

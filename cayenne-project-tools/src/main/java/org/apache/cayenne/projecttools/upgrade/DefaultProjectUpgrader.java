@@ -23,7 +23,6 @@ import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.project.ProjectLoader;
 import org.apache.cayenne.project.ProjectLoadingMode;
-import org.apache.cayenne.project.upgrade.UpgradeChange;
 import org.apache.cayenne.project.upgrade.UpgradeContext;
 import org.apache.cayenne.project.upgrade.ProjectFileUpgrader;
 import org.apache.cayenne.project.upgrade.UpgradeHandler;
@@ -36,8 +35,6 @@ import org.apache.cayenne.resource.Resource;
 import org.apache.cayenne.util.Util;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.w3c.dom.Node;
-import org.w3c.dom.NodeList;
 
 import javax.xml.transform.Result;
 import javax.xml.transform.Source;
@@ -45,14 +42,9 @@ import javax.xml.transform.Transformer;
 import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
-import javax.xml.xpath.XPath;
-import javax.xml.xpath.XPathConstants;
-import javax.xml.xpath.XPathFactory;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -112,25 +104,17 @@ public class DefaultProjectUpgrader implements ProjectUpgrader {
 
         String version = upgrader.readVersion(resource);
 
-        // upgrade and save DOM of the project and all its DataMaps
-        UpgradeContext projectContext = upgrader.upgradeProjectDOM(resource, version);
-        List<UpgradeContext> contexts = new ArrayList<>();
-        contexts.add(projectContext);
-        for (Resource dataMapResource : dataMapResources(projectContext)) {
-            contexts.add(upgrader.upgradeDataMapDOM(dataMapResource, version));
-        }
-        for (UpgradeContext context : contexts) {
-            saveDocument(context);
-            deleteObsoleteFiles(context);
-        }
+        // upgrade and save the project DOM, that includes all its DataMaps
+        UpgradeContext context = upgrader.upgradeProjectDOM(resource, version);
+        saveDocument(context);
+        deleteObsoleteFiles(context);
 
         // load the model back from the upgraded XML and save once again via the project saver,
         // which normalizes the XML to minimize the final diff
         Project project = loadProject(resource);
         projectSaver.save(project);
 
-        List<UpgradeChange> changes = contexts.stream().flatMap(c -> c.getChanges().stream()).toList();
-        return new PostUpgradeState(resource, changes);
+        return new PostUpgradeState(resource, context.getChanges());
     }
 
     protected Project loadProject(Resource resource) {
@@ -144,25 +128,6 @@ public class DefaultProjectUpgrader implements ProjectUpgrader {
         }
 
         return project;
-    }
-
-    /**
-     * Returns the resources of the DataMaps referenced by the project XML, resolved relative to the project resource.
-     */
-    protected List<Resource> dataMapResources(UpgradeContext projectContext) {
-        List<Resource> resources = new ArrayList<>();
-        try {
-            XPath xpath = XPathFactory.newInstance().newXPath();
-            NodeList nodes = (NodeList) xpath.evaluate("/*/map/@name", projectContext.getDocument(),
-                    XPathConstants.NODESET);
-            for (int i = 0; i < nodes.getLength(); i++) {
-                Node mapNode = nodes.item(i);
-                resources.add(projectContext.getSource().getRelativeResource(mapNode.getNodeValue() + ".map.xml"));
-            }
-        } catch (Exception ex) {
-            LOGGER.warn("Can't get additional dataMap resources: ", ex);
-        }
-        return resources;
     }
 
     protected void deleteObsoleteFiles(UpgradeContext context) {

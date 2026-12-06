@@ -37,11 +37,11 @@ public class DbGenerateTaskIT extends BaseTaskIT {
         BuildResult result = runner.buildAndFail();
 
         // NOTE: There will be no result for the task, as build will fail earlier because
-        // datamap is required parameter that is validated directly by Gradle before task execution.
+        // the project is a required parameter that is validated directly by Gradle before task execution.
         //assertNotNull(result.task(":cdbgen"));
         //assertEquals(TaskOutcome.FAILED, result.task(":cdbgen").getOutcome());
 
-        assertTrue(result.getOutput().contains("No datamap configured in task or in cayenne.defaultDataMap"));
+        assertTrue(result.getOutput().contains("No Cayenne project configured in task or in cayenne.defaultProject"));
     }
 
     @Test
@@ -52,7 +52,7 @@ public class DbGenerateTaskIT extends BaseTaskIT {
                 "cdbgen_simple",
                 "cdbgen",
                 "-PdbUrl=" + dbUrl,
-                "-PdataMap=test_datamap.map.xml",
+                "-PprojectFile=cayenne-test_datamap.xml",
                 "--info"
         );
 
@@ -81,7 +81,7 @@ public class DbGenerateTaskIT extends BaseTaskIT {
                 "cdbgen_custom",
                 "customCdbgen",
                 "-PdbUrl=" + dbUrl,
-                "-PdataMap=test_datamap.map.xml",
+                "-PprojectFile=cayenne-test_datamap.xml",
                 "--info"
         );
 

@@ -37,7 +37,8 @@
             <plugin>
                 <artifactId>cayenne-maven-plugin</artifactId>
                 <configuration>
-                    <map>src/test/resources/cgen/testCgen.map.xml</map>
+                    <cayenneProject>src/test/resources/cgen/cayenne-testCgen.xml</cayenneProject>
+                    <dataMap>testCgen</dataMap>
                     <destDir>target/testForMode</destDir>
                     <outputPattern>*.txt</outputPattern>
                     <makePairs>true</makePairs>

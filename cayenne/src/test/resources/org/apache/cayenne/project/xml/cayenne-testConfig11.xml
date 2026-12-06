@@ -20,7 +20,8 @@
 
 <!-- Validation settings, with an inspection name padded with whitespace, a blank name and an unknown name -->
 <project xmlns="http://cayenne.apache.org/schema/15/project" validateOnCommit="false">
-	<map name="testConfigMap2"/>
+	<dataMap name="testConfigMap2">
+	</dataMap>
 	<validation>
 		<exclude>SQL_TEMPLATE_NO_ROOT</exclude>
 		<exclude>

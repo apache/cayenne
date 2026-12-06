@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <project xmlns="http://cayenne.apache.org/schema/15/project">
-	<map name="map1"/>
-	<map name="map2"/>
+	<dataMap name="map1">
+		<objEntity name="Entity11">
+		</objEntity>
+		<objEntity name="Entity12" superEntityName="Entity22">
+		</objEntity>
+	</dataMap>
+	<dataMap name="map2">
+		<objEntity name="Entity21" superEntityName="Entity11">
+		</objEntity>
+		<objEntity name="Entity22">
+		</objEntity>
+	</dataMap>
 </project>

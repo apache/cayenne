@@ -50,7 +50,7 @@ Reference for the options shown by the CayenneModeler reverse-engineering dialog
 </dbImport>
 ```
 
-`<dbImport>` is in the DataMap namespace, with no `xmlns` of its own. A DataMap has at most one, placed after the named queries and before any `<cgen>`. In a version 15 DataMap, a `<dbImport>` with an `xmlns` of its own was written by a 6.0 snapshot build and is ignored, so the import runs unfiltered — see "Files written by a 6.0 snapshot build" in `datamap-schema.md`.
+`<dbImport>` is in the project namespace, with no `xmlns` of its own. A DataMap has at most one, placed after the named queries and before any `<cgen>`.
 
 Every child element is optional. The children that are present must follow this order: the filters (`<includeTable>`, `<excludeTable>`, `<includeColumn>`, `<excludeColumn>`, `<includeProcedure>`, `<excludeProcedure>`, each kind grouped together in this order), `<catalog>`s, `<schema>`s, `<tableTypes>`, `<defaultPackage>`, `<forceDataMapCatalog>`, `<forceDataMapSchema>`, `<meaningfulPkTables>`, `<namingStrategy>`, `<skipPrimaryKeyLoading>`, `<skipRelationshipsLoading>`, `<stripFromTableNames>`, `<useJava7Types>`. Write the values without surrounding whitespace, and `true` / `false` in lowercase.
 

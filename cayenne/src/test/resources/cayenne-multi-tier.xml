@@ -2,5 +2,96 @@
 <project xmlns="http://cayenne.apache.org/schema/15/project"
 	 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	 xsi:schemaLocation="http://cayenne.apache.org/schema/15/project https://cayenne.apache.org/schema/15/project.xsd">
-	<map name="multi-tier"/>
+	<dataMap name="multi-tier"
+		 defaultPackage="org.apache.cayenne.testdo.mt">
+		<dbEntity name="MT_JOIN45">
+			<dbAttribute name="TABLE4_ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="TABLE5_ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+		</dbEntity>
+		<dbEntity name="MT_TABLE1">
+			<dbAttribute name="GLOBAL_ATTRIBUTE1" type="VARCHAR" length="100"/>
+			<dbAttribute name="SERVER_ATTRIBUTE1" type="VARCHAR" length="100"/>
+			<dbAttribute name="SUBCLASS_ATTRIBUTE1" type="VARCHAR" length="100"/>
+			<dbAttribute name="TABLE1_ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+		</dbEntity>
+		<dbEntity name="MT_TABLE2">
+			<dbAttribute name="GLOBAL_ATTRIBUTE" type="VARCHAR" length="100"/>
+			<dbAttribute name="TABLE1_ID" type="INTEGER"/>
+			<dbAttribute name="TABLE2_ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="TABLE3_ID" type="INTEGER"/>
+		</dbEntity>
+		<dbEntity name="MT_TABLE3">
+			<dbAttribute name="BINARY_COLUMN" type="VARBINARY" length="100"/>
+			<dbAttribute name="CHAR_COLUMN" type="VARCHAR" length="100"/>
+			<dbAttribute name="INT_COLUMN" type="INTEGER"/>
+			<dbAttribute name="TABLE3_ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+		</dbEntity>
+		<dbEntity name="MT_TABLE4">
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+		</dbEntity>
+		<dbEntity name="MT_TABLE5">
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+		</dbEntity>
+		<objEntity name="MtTable1" className="org.apache.cayenne.testdo.mt.MtTable1" dbEntityName="MT_TABLE1">
+			<objAttribute name="globalAttribute1" type="java.lang.String" dbAttributePath="GLOBAL_ATTRIBUTE1"/>
+			<objAttribute name="serverAttribute1" type="java.lang.String" dbAttributePath="SERVER_ATTRIBUTE1"/>
+		</objEntity>
+		<objEntity name="MtTable1Subclass1" superEntityName="MtTable1" className="org.apache.cayenne.testdo.mt.MtTable1Subclass1">
+			<qualifier><![CDATA[globalAttribute1 = "sub1"]]></qualifier>
+			<objAttribute name="subclass1Attribute1" type="java.lang.String" dbAttributePath="SUBCLASS_ATTRIBUTE1"/>
+		</objEntity>
+		<objEntity name="MtTable1Subclass2" superEntityName="MtTable1" className="org.apache.cayenne.testdo.mt.MtTable1Subclass2">
+			<qualifier><![CDATA[globalAttribute1 = "sub2"]]></qualifier>
+			<objAttribute name="subclass2Attribute1" type="java.lang.String" dbAttributePath="SUBCLASS_ATTRIBUTE1"/>
+		</objEntity>
+		<objEntity name="MtTable2" className="org.apache.cayenne.testdo.mt.MtTable2" dbEntityName="MT_TABLE2">
+			<objAttribute name="globalAttribute" type="java.lang.String" dbAttributePath="GLOBAL_ATTRIBUTE"/>
+		</objEntity>
+		<objEntity name="MtTable3" className="org.apache.cayenne.testdo.mt.MtTable3" dbEntityName="MT_TABLE3">
+			<objAttribute name="binaryColumn" type="byte[]" dbAttributePath="BINARY_COLUMN"/>
+			<objAttribute name="charColumn" type="java.lang.String" dbAttributePath="CHAR_COLUMN"/>
+			<objAttribute name="intColumn" type="java.lang.Integer" dbAttributePath="INT_COLUMN"/>
+		</objEntity>
+		<objEntity name="MtTable4" className="org.apache.cayenne.testdo.mt.MtTable4" dbEntityName="MT_TABLE4"/>
+		<objEntity name="MtTable5" className="org.apache.cayenne.testdo.mt.MtTable5" dbEntityName="MT_TABLE5"/>
+		<dbRelationship name="table4" source="MT_JOIN45" target="MT_TABLE4" foreignKey="true">
+			<dbAttributePair source="TABLE4_ID" target="ID"/>
+		</dbRelationship>
+		<dbRelationship name="table5" source="MT_JOIN45" target="MT_TABLE5" foreignKey="true">
+			<dbAttributePair source="TABLE5_ID" target="ID"/>
+		</dbRelationship>
+		<dbRelationship name="table2s" source="MT_TABLE1" target="MT_TABLE2" toMany="true">
+			<dbAttributePair source="TABLE1_ID" target="TABLE1_ID"/>
+		</dbRelationship>
+		<dbRelationship name="table1" source="MT_TABLE2" target="MT_TABLE1" foreignKey="true">
+			<dbAttributePair source="TABLE1_ID" target="TABLE1_ID"/>
+		</dbRelationship>
+		<dbRelationship name="table3" source="MT_TABLE2" target="MT_TABLE3" foreignKey="true">
+			<dbAttributePair source="TABLE3_ID" target="TABLE3_ID"/>
+		</dbRelationship>
+		<dbRelationship name="table2s" source="MT_TABLE3" target="MT_TABLE2" toMany="true">
+			<dbAttributePair source="TABLE3_ID" target="TABLE3_ID"/>
+		</dbRelationship>
+		<dbRelationship name="joins" source="MT_TABLE4" target="MT_JOIN45" toMany="true">
+			<dbAttributePair source="ID" target="TABLE4_ID"/>
+		</dbRelationship>
+		<dbRelationship name="joins" source="MT_TABLE5" target="MT_JOIN45" toMany="true">
+			<dbAttributePair source="ID" target="TABLE5_ID"/>
+		</dbRelationship>
+		<objRelationship name="table2s" source="MtTable1" target="MtTable2" dbRelationshipPath="table2s"/>
+		<objRelationship name="table1" source="MtTable2" target="MtTable1" dbRelationshipPath="table1"/>
+		<objRelationship name="table3" source="MtTable2" target="MtTable3" deleteRule="nullify" dbRelationshipPath="table3"/>
+		<objRelationship name="table2s" source="MtTable3" target="MtTable2" deleteRule="deny" dbRelationshipPath="table2s"/>
+		<objRelationship name="table5s" source="MtTable4" target="MtTable5" dbRelationshipPath="joins.table5"/>
+		<objRelationship name="table4s" source="MtTable5" target="MtTable4" dbRelationshipPath="joins.table4"/>
+		<objectQuery name="AllMtTable1">
+			<ql><![CDATA[from MtTable1]]></ql>
+		</objectQuery>
+		<objectQuery name="MtQueryWithLocalCache" cacheStrategy="LOCAL_CACHE">
+			<ql><![CDATA[from MtTable1]]></ql>
+		</objectQuery>
+		<objectQuery name="ParameterizedMtQueryWithLocalCache" cacheStrategy="LOCAL_CACHE">
+			<ql><![CDATA[from MtTable1 where globalAttribute1 = $g]]></ql>
+		</objectQuery>
+	</dataMap>
 </project>

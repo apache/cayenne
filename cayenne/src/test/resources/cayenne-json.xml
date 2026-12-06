@@ -20,5 +20,22 @@
 <project xmlns="http://cayenne.apache.org/schema/15/project"
 	 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	 xsi:schemaLocation="http://cayenne.apache.org/schema/15/project https://cayenne.apache.org/schema/15/project.xsd">
-	<map name="json"/>
+	<dataMap name="json"
+		 defaultPackage="org.apache.cayenne.testdo.json"
+		 defaultSuperclass="org.apache.cayenne.GenericPersistentObject">
+		<dbEntity name="JSON_OTHER">
+			<dbAttribute name="DATA" type="OTHER" mandatory="true"/>
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+		</dbEntity>
+		<dbEntity name="JSON_VARCHAR">
+			<dbAttribute name="DATA" type="LONGNVARCHAR" mandatory="true"/>
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+		</dbEntity>
+		<objEntity name="JsonOther" className="org.apache.cayenne.testdo.json.JsonOther" dbEntityName="JSON_OTHER">
+			<objAttribute name="data" type="org.apache.cayenne.value.Json" dbAttributePath="DATA"/>
+		</objEntity>
+		<objEntity name="JsonVarchar" className="org.apache.cayenne.testdo.json.JsonVarchar" dbEntityName="JSON_VARCHAR">
+			<objAttribute name="data" type="org.apache.cayenne.value.Json" dbAttributePath="DATA"/>
+		</objEntity>
+	</dataMap>
 </project>

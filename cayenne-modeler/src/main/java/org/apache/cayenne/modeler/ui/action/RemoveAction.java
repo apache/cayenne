@@ -301,9 +301,6 @@ ObjRelationshipEvent e = ObjRelationshipEvent.ofRemove(app.getFrame(), rel, enti
         DataMapEvent e = DataMapEvent.ofRemove(app.getFrame(), map);
 
         project.getDataMaps().remove(map);
-        if (map.getConfigurationSource() != null) {
-            session.unusedResources().add(map.getConfigurationSource().getURL());
-        }
 
         session.fireDataMapEvent(e);
     }

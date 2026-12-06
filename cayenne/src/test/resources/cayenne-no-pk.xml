@@ -2,5 +2,14 @@
 <project xmlns="http://cayenne.apache.org/schema/15/project"
 	 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	 xsi:schemaLocation="http://cayenne.apache.org/schema/15/project https://cayenne.apache.org/schema/15/project.xsd">
-	<map name="no-pk"/>
+	<dataMap name="no-pk"
+		 defaultPackage="org.apache.cayenne.testdo.no_pk"
+		 defaultSuperclass="org.apache.cayenne.GenericPersistentObject">
+		<dbEntity name="NO_PK_TEST">
+			<dbAttribute name="ATTRIBUTE1" type="INTEGER"/>
+		</dbEntity>
+		<objEntity name="NoPkTestEntity" className="org.apache.cayenne.testdo.no_pk.NoPkTestEntity" dbEntityName="NO_PK_TEST">
+			<objAttribute name="attribute1" type="java.lang.Integer" dbAttributePath="ATTRIBUTE1"/>
+		</objEntity>
+	</dataMap>
 </project>

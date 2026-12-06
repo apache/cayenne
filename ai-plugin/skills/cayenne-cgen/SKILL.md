@@ -35,10 +35,10 @@ Run Cayenne's class generator on a DataMap via the `cgen_run` MCP tool. The tool
 
 The MCP tool needs two arguments:
 
-- `projectPath` — **absolute path** to the top-level project descriptor (`cayenne-*.xml`). **Not** a DataMap file.
-- `dataMap` — the **name** as it appears in `<map name="...">` in the descriptor. **Not** a file path.
+- `projectPath` — **absolute path** to the top-level project descriptor (`cayenne-*.xml`).
+- `dataMap` — the **name** as it appears in `<dataMap name="...">` in the descriptor. **Not** a file path.
 
-Locate the descriptor via `project-layout.md`. If multiple descriptors exist, ask which one. Open the descriptor to extract the DataMap names from `<map>` elements.
+Locate the descriptor via `project-layout.md`. If multiple descriptors exist, ask which one. Get the DataMap names with the `<dataMap name=` grep from `project-layout.md`, without reading the whole descriptor.
 
 If the user named the DataMap directly (e.g. "regenerate classes for the customers DataMap"), use that. If they said "regenerate everything" and there are multiple DataMaps, run `cgen_run` once per DataMap in sequence (the tool generates per-DataMap).
 
@@ -47,7 +47,7 @@ If the user named the DataMap directly (e.g. "regenerate classes for the custome
 ```
 cgen_run({
   "projectPath": "<absolute path to cayenne-*.xml>",
-  "dataMap": "<map name from the descriptor>"
+  "dataMap": "<dataMap name from the descriptor>"
 })
 ```
 
@@ -76,4 +76,4 @@ cgen always runs in full, but rewrites a file only when the generated contents d
 - **Do not** pre-check the DataMap for a `<cgen>` block before calling `cgen_run`, and **do not** add a block before running. A missing block is not an error — the tool generates with defaults. Only add a `<cgen>` block afterward if the user wants to persist or customize the config.
 - **Do not** suggest Maven (`mvn cayenne:cgen`) or Gradle (`cayenneCgen`) goals when MCP is unavailable. Those build plugins are out of scope.
 - **Do not** edit `_<Entity>.java` files. Generated superclasses. Edit `<Entity>.java` subclasses.
-- **Do not** confuse `projectPath` and `dataMap` arguments. `projectPath` is a file system path to `cayenne-*.xml`. `dataMap` is a logical name (e.g. `mydb`), not a path to `mydb.map.xml`.
+- **Do not** confuse `projectPath` and `dataMap` arguments. `projectPath` is a file system path to `cayenne-*.xml`. `dataMap` is a logical name (e.g. `mydb`), the `name` of a `<dataMap>` element in the descriptor, not a path.

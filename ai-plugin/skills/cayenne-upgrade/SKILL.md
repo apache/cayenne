@@ -48,8 +48,8 @@ stop. Do not upgrade the XML by hand.
 
 ## Step 2 — Make the upgrade reversible
 
-The upgrade rewrites the project and DataMap files in place and deletes the files the project no longer needs. Git
-is the undo.
+The upgrade rewrites the project descriptor in place, merges the separate DataMap files (`*.map.xml`) of the older
+formats into it, and deletes the files the project no longer needs (including the merged map files). Git is the undo.
 
 - Run `git status` on the project files. If they have uncommitted changes, ask the user to commit or stash them first,
   so the upgrade is a clean, reviewable diff that can be reverted. If the project is not under version control, ask
@@ -79,6 +79,7 @@ information in `details`.
 - `fromVersion` → `toVersion`.
 - **Every** change with `affectsRuntime: true`, with its `message` and `details`. These are the parts that were
   removed or altered and need code changes.
+- The "DataMap files were merged into the project file" change, if any (see Step 5).
 - The number of other changes (informational, no action needed).
 
 If any change affects the runtime, ask the user whether to proceed with the code changes, or to revert the upgrade
@@ -109,6 +110,17 @@ hold the facts. Find the affected application code and fix it. Common cases:
 
 If a change can't be addressed (e.g. the code that used a removed part is not in this repository), tell the user
 explicitly. Never drop a runtime-affecting change silently.
+
+### Build configurations
+
+If the project had separate DataMap files, a change says they were merged into the project file and deleted. It does
+not affect the runtime (which loads either format), but the builds that use the Cayenne Maven, Gradle or Ant tasks
+break. `details` list the merged files as `DataMap: <name> (<file>)`. Find the build configurations that refer to
+them (`pom.xml`, `build.gradle(.kts)`, Ant `build.xml`) and switch the Maven `cgen` / `cdbimport` / `cdbgen` goals,
+the Gradle tasks and the Ant tasks from `map` to `cayenneProject` (the project file) plus `dataMap` (the DataMap name,
+optional when the project has one DataMap). `additionalMaps` becomes `additionalProjects` (project files), and
+Gradle's `cayenne.defaultDataMap` becomes `cayenne.defaultProject`. The old parameters fail the build. Also update
+anything else that pointed at the deleted files (scripts, resource filters, docs).
 
 ## Step 6 — Code changes beyond the project XML
 

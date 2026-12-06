@@ -2,5 +2,15 @@
 <project xmlns="http://cayenne.apache.org/schema/15/project"
 	 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	 xsi:schemaLocation="http://cayenne.apache.org/schema/15/project https://cayenne.apache.org/schema/15/project.xsd">
-	<map name="extended-type"/>
+	<dataMap name="extended-type"
+		 defaultPackage="org.apache.cayenne.testdo.extended_type"
+		 defaultSuperclass="org.apache.cayenne.GenericPersistentObject">
+		<dbEntity name="EXTENDED_TYPE_TEST">
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="NAME" type="VARCHAR" length="200"/>
+		</dbEntity>
+		<objEntity name="ExtendedTypeEntity" className="org.apache.cayenne.testdo.extended_type.ExtendedTypeEntity" dbEntityName="EXTENDED_TYPE_TEST">
+			<objAttribute name="name" type="org.apache.cayenne.testdo.extended_type.StringET1" dbAttributePath="NAME"/>
+		</objEntity>
+	</dataMap>
 </project>

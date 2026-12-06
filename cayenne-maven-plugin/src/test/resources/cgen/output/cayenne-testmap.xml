@@ -1,0 +1,705 @@
+<?xml version="1.0" encoding="utf-8"?>
+<project xmlns="http://cayenne.apache.org/schema/15/project"
+	 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	 xsi:schemaLocation="http://cayenne.apache.org/schema/15/project https://cayenne.apache.org/schema/15/project.xsd">
+	<dataMap name="testmap"
+		 defaultPackage="org.apache.cayenne.testdo.testmap"
+		 defaultSuperclass="org.apache.cayenne.GenericPersistentObject">
+		<procedure name="cayenne_tst_out_proc">
+			<procedureParameter name="in_param" type="INTEGER" direction="in"/>
+			<procedureParameter name="out_param" type="INTEGER" direction="out"/>
+		</procedure>
+		<procedure name="cayenne_tst_select_proc">
+			<procedureParameter name="aName" type="VARCHAR" length="254" direction="in"/>
+			<procedureParameter name="paintingPrice" type="INTEGER" direction="in"/>
+		</procedure>
+		<procedure name="cayenne_tst_upd_proc">
+			<procedureParameter name="paintingPrice" type="INTEGER" direction="in"/>
+		</procedure>
+		<procedure name="cayenne_tst_upd_proc2">
+		</procedure>
+		<dbEntity name="ARRAYS_ENTITY">
+			<dbAttribute name="BYTE_ARRAY" type="VARBINARY" length="200"/>
+			<dbAttribute name="BYTE_WRAPPER_ARRAY" type="VARBINARY" length="200"/>
+			<dbAttribute name="CHAR_ARRAY" type="VARCHAR" length="200"/>
+			<dbAttribute name="CHAR_WRAPPER_ARRAY" type="VARCHAR" length="200"/>
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+		</dbEntity>
+		<dbEntity name="ARTGROUP">
+			<dbAttribute name="GROUP_ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="NAME" type="VARCHAR" mandatory="true" length="100"/>
+			<dbAttribute name="PARENT_GROUP_ID" type="INTEGER"/>
+		</dbEntity>
+		<dbEntity name="ARTIST">
+			<dbAttribute name="ARTIST_ID" type="BIGINT" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="ARTIST_NAME" type="CHAR" mandatory="true" length="254"/>
+			<dbAttribute name="DATE_OF_BIRTH" type="DATE"/>
+		</dbEntity>
+		<dbEntity name="ARTIST_CT">
+			<dbAttribute name="ARTIST_ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="ARTIST_NAME" type="CHAR" mandatory="true" length="254"/>
+			<dbAttribute name="DATE_OF_BIRTH" type="DATE"/>
+		</dbEntity>
+		<dbEntity name="ARTIST_EXHIBIT">
+			<dbAttribute name="ARTIST_ID" type="BIGINT" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="EXHIBIT_ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+		</dbEntity>
+		<dbEntity name="ARTIST_GROUP">
+			<dbAttribute name="ARTIST_ID" type="BIGINT" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="GROUP_ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+		</dbEntity>
+		<dbEntity name="BIGDECIMAL_ENTITY">
+			<dbAttribute name="BIGDECIMAL_FIELD" type="NUMERIC" length="12" scale="2"/>
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+		</dbEntity>
+		<dbEntity name="BIGINTEGER_ENTITY">
+			<dbAttribute name="BIG_INTEGER_FIELD" type="BIGINT"/>
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+		</dbEntity>
+		<dbEntity name="BINARY_PK_TEST1">
+			<dbAttribute name="BIN_ID" type="VARBINARY" primaryKey="true" mandatory="true" length="32"/>
+			<dbAttribute name="NAME" type="VARCHAR" length="10"/>
+		</dbEntity>
+		<dbEntity name="BINARY_PK_TEST2">
+			<dbAttribute name="DETAIL_NAME" type="VARCHAR" length="10"/>
+			<dbAttribute name="FK_ID" type="VARBINARY" length="32"/>
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+		</dbEntity>
+		<dbEntity name="BIT_TEST">
+			<dbAttribute name="BIT_COLUMN" type="BIT" mandatory="true"/>
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+		</dbEntity>
+		<dbEntity name="BLOB_TEST">
+			<dbAttribute name="BLOB_COL" type="BLOB"/>
+			<dbAttribute name="BLOB_TEST_ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+		</dbEntity>
+		<dbEntity name="BOOLEAN_TEST">
+			<dbAttribute name="BOOLEAN_COLUMN" type="BOOLEAN" mandatory="true"/>
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+		</dbEntity>
+		<dbEntity name="CALENDAR_TEST">
+			<dbAttribute name="CALENDAR_FIELD" type="TIMESTAMP"/>
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+		</dbEntity>
+		<dbEntity name="CHARACTER_ENTITY">
+			<dbAttribute name="CHARACTER_FIELD" type="CHAR" length="1"/>
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+		</dbEntity>
+		<dbEntity name="CHAR_FK_TEST">
+			<dbAttribute name="FK_COL" type="CHAR" length="10"/>
+			<dbAttribute name="NAME" type="VARCHAR" length="100"/>
+			<dbAttribute name="PK" type="INTEGER" primaryKey="true" mandatory="true"/>
+		</dbEntity>
+		<dbEntity name="CHAR_PK_TEST">
+			<dbAttribute name="OTHER_COL" type="CHAR" length="10"/>
+			<dbAttribute name="PK_COL" type="CHAR" primaryKey="true" mandatory="true" length="10"/>
+		</dbEntity>
+		<dbEntity name="CLOB_TEST">
+			<dbAttribute name="CLOB_COL" type="CLOB"/>
+			<dbAttribute name="CLOB_TEST_ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+		</dbEntity>
+		<dbEntity name="CLOB_TEST_RELATION">
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="ID_CLOB" type="INTEGER" mandatory="true"/>
+			<dbAttribute name="VALUE" type="INTEGER"/>
+		</dbEntity>
+		<dbEntity name="COMPOUND_FK_TEST">
+			<dbAttribute name="F_KEY1" type="VARCHAR" length="20"/>
+			<dbAttribute name="F_KEY2" type="VARCHAR" length="20"/>
+			<dbAttribute name="NAME" type="VARCHAR" length="255"/>
+			<dbAttribute name="PKEY" type="INTEGER" primaryKey="true" mandatory="true"/>
+		</dbEntity>
+		<dbEntity name="COMPOUND_PK_TEST">
+			<dbAttribute name="KEY1" type="VARCHAR" primaryKey="true" mandatory="true" length="20"/>
+			<dbAttribute name="KEY2" type="VARCHAR" primaryKey="true" mandatory="true" length="20"/>
+			<dbAttribute name="NAME" type="VARCHAR" length="255"/>
+		</dbEntity>
+		<dbEntity name="DATE_TEST">
+			<dbAttribute name="DATE_COLUMN" type="DATE"/>
+			<dbAttribute name="DATE_TEST_ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="TIMESTAMP_COLUMN" type="TIMESTAMP"/>
+			<dbAttribute name="TIME_COLUMN" type="TIME"/>
+		</dbEntity>
+		<dbEntity name="DECIMAL_PK_TST">
+			<dbAttribute name="DECIMAL_PK" type="DECIMAL" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="NAME" type="VARCHAR" length="100"/>
+		</dbEntity>
+		<dbEntity name="ENUM_ENTITY">
+			<dbAttribute name="ENUM_ATTRIBUTE" type="VARCHAR" length="250"/>
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+		</dbEntity>
+		<dbEntity name="EXHIBIT">
+			<dbAttribute name="CLOSING_DATE" type="TIMESTAMP" mandatory="true"/>
+			<dbAttribute name="EXHIBIT_ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="GALLERY_ID" type="INTEGER" mandatory="true"/>
+			<dbAttribute name="OPENING_DATE" type="TIMESTAMP" mandatory="true"/>
+		</dbEntity>
+		<dbEntity name="EXTENDED_TYPE_TEST">
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="NAME" type="VARCHAR" length="200"/>
+		</dbEntity>
+		<dbEntity name="FLOAT_TEST">
+			<dbAttribute name="FLOAT_COL" type="FLOAT"/>
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+		</dbEntity>
+		<dbEntity name="GALLERY">
+			<dbAttribute name="GALLERY_ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="GALLERY_NAME" type="VARCHAR" mandatory="true" length="100"/>
+		</dbEntity>
+		<dbEntity name="GENERATED_COLUMN_COMP_KEY">
+			<dbAttribute name="AUTO_PK" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="GENERATED_COLUMN" type="INTEGER" primaryKey="true" generated="true" mandatory="true"/>
+			<dbAttribute name="NAME" type="VARCHAR" length="100"/>
+			<dbAttribute name="PROPAGATED_PK" type="INTEGER" primaryKey="true" mandatory="true"/>
+		</dbEntity>
+		<dbEntity name="GENERATED_COLUMN_COMP_M">
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="NAME" type="VARCHAR" length="100"/>
+		</dbEntity>
+		<dbEntity name="GENERATED_COLUMN_DEP">
+			<dbAttribute name="GENERATED_COLUMN_FK" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="NAME" type="VARCHAR" length="100"/>
+		</dbEntity>
+		<dbEntity name="GENERATED_COLUMN_TEST">
+			<dbAttribute name="GENERATED_COLUMN" type="INTEGER" primaryKey="true" generated="true" mandatory="true"/>
+			<dbAttribute name="NAME" type="VARCHAR" length="250"/>
+		</dbEntity>
+		<dbEntity name="GENERATED_COLUMN_TEST2">
+			<dbAttribute name="GENERATED_COLUMN" type="INTEGER" primaryKey="true" generated="true" mandatory="true"/>
+			<dbAttribute name="NAME" type="VARCHAR" length="100"/>
+		</dbEntity>
+		<dbEntity name="GENERATED_F1">
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+		</dbEntity>
+		<dbEntity name="GENERATED_F2">
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+		</dbEntity>
+		<dbEntity name="GENERATED_JOIN">
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" generated="true" mandatory="true"/>
+			<dbAttribute name="ID1" type="INTEGER"/>
+			<dbAttribute name="ID2" type="INTEGER"/>
+		</dbEntity>
+		<dbEntity name="LONG_ENTITY">
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="LONG_FIELD" type="BIGINT"/>
+		</dbEntity>
+		<dbEntity name="MEANINGFUL_PK_DEP">
+			<dbAttribute name="DESCR" type="VARCHAR" length="50"/>
+			<dbAttribute name="MASTER_PK" type="INTEGER"/>
+			<dbAttribute name="PK_ATTRIBUTE" type="INTEGER" primaryKey="true" mandatory="true"/>
+		</dbEntity>
+		<dbEntity name="MEANINGFUL_PK_TEST1">
+			<dbAttribute name="DESCR" type="VARCHAR" length="50"/>
+			<dbAttribute name="PK_ATTRIBUTE" type="INTEGER" primaryKey="true" mandatory="true"/>
+		</dbEntity>
+		<dbEntity name="MIXED_PERSISTENCE_STRATEGY">
+			<dbAttribute name="DESCRIPTION" type="VARCHAR" length="200"/>
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="NAME" type="VARCHAR" length="200"/>
+		</dbEntity>
+		<dbEntity name="MIXED_PERSISTENCE_STRATEGY2">
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="MASTER_ID" type="INTEGER"/>
+			<dbAttribute name="NAME" type="VARCHAR" length="200"/>
+		</dbEntity>
+		<dbEntity name="NO_PK_TEST">
+			<dbAttribute name="ATTRIBUTE1" type="INTEGER"/>
+		</dbEntity>
+		<dbEntity name="PAINTING">
+			<dbAttribute name="ARTIST_ID" type="BIGINT"/>
+			<dbAttribute name="ESTIMATED_PRICE" type="DECIMAL" length="10" scale="2"/>
+			<dbAttribute name="GALLERY_ID" type="INTEGER"/>
+			<dbAttribute name="PAINTING_DESCRIPTION" type="VARCHAR" length="255"/>
+			<dbAttribute name="PAINTING_ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="PAINTING_TITLE" type="VARCHAR" mandatory="true" length="255"/>
+		</dbEntity>
+		<dbEntity name="PAINTING1">
+			<dbAttribute name="ARTIST_ID" type="BIGINT"/>
+			<dbAttribute name="ESTIMATED_PRICE" type="DECIMAL" length="10" scale="2"/>
+			<dbAttribute name="GALLERY_ID" type="INTEGER"/>
+			<dbAttribute name="PAINTING_ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="PAINTING_TITLE" type="VARCHAR" mandatory="true" length="255"/>
+		</dbEntity>
+		<dbEntity name="PAINTING_INFO">
+			<dbAttribute name="IMAGE_BLOB" type="LONGVARBINARY"/>
+			<dbAttribute name="PAINTING_ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="TEXT_REVIEW" type="LONGVARCHAR"/>
+		</dbEntity>
+		<dbEntity name="PRIMITIVES_TEST">
+			<dbAttribute name="BOOLEAN_COLUMN" type="BOOLEAN"/>
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="INT_COLUMN" type="INTEGER"/>
+		</dbEntity>
+		<dbEntity name="SERIALIZABLE_ENTITY">
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="SERIALIZABLE_FIELD" type="BLOB"/>
+		</dbEntity>
+		<dbEntity name="SMALLINT_TEST">
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="SMALLINT_COL" type="SMALLINT"/>
+		</dbEntity>
+		<dbEntity name="TINYINT_TEST">
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="TINYINT_COL" type="TINYINT"/>
+		</dbEntity>
+		<dbEntity name="TYPES_MAPPING_TEST1">
+			<dbAttribute name="AAAID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="BIGINT_COLUMN" type="BIGINT"/>
+			<dbAttribute name="BIT_COLUMN" type="BIT"/>
+			<dbAttribute name="BOOLEAN_COLUMN" type="BOOLEAN"/>
+			<dbAttribute name="CHAR_COLUMN" type="CHAR" length="254"/>
+			<dbAttribute name="CLOB_COLUMN" type="CLOB"/>
+			<dbAttribute name="DATE_COLUMN" type="DATE"/>
+			<dbAttribute name="DECIMAL_COLUMN" type="DECIMAL" length="12" scale="5"/>
+			<dbAttribute name="DOUBLE_COLUMN" type="DOUBLE" scale="7"/>
+			<dbAttribute name="FLOAT_COLUMN" type="FLOAT" scale="3"/>
+			<dbAttribute name="INTEGER_COLUMN" type="INTEGER"/>
+			<dbAttribute name="LONGVARCHAR_COLUMN" type="LONGVARCHAR"/>
+			<dbAttribute name="NUMERIC_COLUMN" type="NUMERIC" length="12" scale="5"/>
+			<dbAttribute name="REAL_COLUMN" type="REAL" scale="5"/>
+			<dbAttribute name="SMALLINT_COLUMN" type="SMALLINT"/>
+			<dbAttribute name="TIMESTAMP_COLUMN" type="TIMESTAMP"/>
+			<dbAttribute name="TIME_COLUMN" type="TIME"/>
+			<dbAttribute name="TINYINT_COLUMN" type="TINYINT"/>
+			<dbAttribute name="VARCHAR_COLUMN" type="VARCHAR" length="255"/>
+		</dbEntity>
+		<dbEntity name="TYPES_MAPPING_TEST2">
+			<dbAttribute name="AAAID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="BINARY_COLUMN" type="BINARY" length="14"/>
+			<dbAttribute name="BLOB_COLUMN" type="BLOB"/>
+			<dbAttribute name="LONGVARBINARY_COLUMN" type="LONGVARBINARY"/>
+			<dbAttribute name="VARBINARY_COLUMN" type="VARBINARY" length="1000"/>
+		</dbEntity>
+		<dbEntity name="UUID_TEST">
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="UUID" type="VARCHAR" length="100"/>
+		</dbEntity>
+		<objEntity name="ArraysEntity" className="org.apache.cayenne.testdo.misc_types.ArraysEntity" dbEntityName="ARRAYS_ENTITY">
+			<objAttribute name="byteArray" type="byte[]" dbAttributePath="BYTE_ARRAY"/>
+			<objAttribute name="byteWrapperArray" type="java.lang.Byte[]" dbAttributePath="BYTE_WRAPPER_ARRAY"/>
+			<objAttribute name="charArray" type="char[]" dbAttributePath="CHAR_ARRAY"/>
+			<objAttribute name="charWrapperArray" type="java.lang.Character[]" dbAttributePath="CHAR_WRAPPER_ARRAY"/>
+		</objEntity>
+		<objEntity name="ArtGroup" className="org.apache.cayenne.testdo.testmap.ArtGroup" dbEntityName="ARTGROUP">
+			<objAttribute name="name" type="java.lang.String" dbAttributePath="NAME"/>
+		</objEntity>
+		<objEntity name="Artist" className="org.apache.cayenne.testdo.testmap.Artist" dbEntityName="ARTIST">
+			<objAttribute name="artistName" type="java.lang.String" dbAttributePath="ARTIST_NAME"/>
+			<objAttribute name="dateOfBirth" type="java.util.Date" dbAttributePath="DATE_OF_BIRTH"/>
+		</objEntity>
+		<objEntity name="ArtistCallbackTest" className="org.apache.cayenne.testdo.testmap.ArtistCallbackTest" dbEntityName="ARTIST_CT">
+			<objAttribute name="artistName" type="java.lang.String"/>
+			<objAttribute name="dateOfBirth" type="java.util.Date"/>
+		</objEntity>
+		<objEntity name="ArtistExhibit" className="org.apache.cayenne.testdo.testmap.ArtistExhibit" dbEntityName="ARTIST_EXHIBIT">
+		</objEntity>
+		<objEntity name="BigDecimalEntity" className="org.apache.cayenne.testdo.numeric_types.BigDecimalEntity" dbEntityName="BIGDECIMAL_ENTITY">
+			<objAttribute name="bigDecimalField" type="java.math.BigDecimal" dbAttributePath="BIGDECIMAL_FIELD"/>
+		</objEntity>
+		<objEntity name="BigIntegerEntity" className="org.apache.cayenne.testdo.numeric_types.BigIntegerEntity" dbEntityName="BIGINTEGER_ENTITY">
+			<objAttribute name="bigIntegerField" type="java.math.BigInteger" dbAttributePath="BIG_INTEGER_FIELD"/>
+		</objEntity>
+		<objEntity name="BinaryPKTest1" className="org.apache.cayenne.testdo.binary_pk.BinaryPKTest1" dbEntityName="BINARY_PK_TEST1">
+			<objAttribute name="name" type="java.lang.String" dbAttributePath="NAME"/>
+		</objEntity>
+		<objEntity name="BinaryPKTest2" className="org.apache.cayenne.testdo.binary_pk.BinaryPKTest2" dbEntityName="BINARY_PK_TEST2">
+			<objAttribute name="detailName" type="java.lang.String" dbAttributePath="DETAIL_NAME"/>
+		</objEntity>
+		<objEntity name="BitNumberTestEntity" className="org.apache.cayenne.testdo.numeric_types.BitNumberTestEntity" dbEntityName="BIT_TEST">
+			<objAttribute name="bitColumn" type="java.lang.Integer" dbAttributePath="BIT_COLUMN"/>
+		</objEntity>
+		<objEntity name="BitTestEntity" className="org.apache.cayenne.testdo.numeric_types.BitTestEntity" dbEntityName="BIT_TEST">
+			<objAttribute name="bitColumn" type="java.lang.Boolean" dbAttributePath="BIT_COLUMN"/>
+		</objEntity>
+		<objEntity name="BlobTestEntity" className="org.apache.cayenne.testdo.lob.BlobTestEntity" dbEntityName="BLOB_TEST">
+			<objAttribute name="blobCol" type="byte[]" dbAttributePath="BLOB_COL"/>
+		</objEntity>
+		<objEntity name="BooleanTestEntity" className="org.apache.cayenne.testdo.numeric_types.BooleanTestEntity" dbEntityName="BOOLEAN_TEST">
+			<objAttribute name="booleanColumn" type="java.lang.Boolean" dbAttributePath="BOOLEAN_COLUMN"/>
+		</objEntity>
+		<objEntity name="CalendarEntity" className="org.apache.cayenne.testdo.legacy_datetime.CalendarEntity" dbEntityName="CALENDAR_TEST">
+			<objAttribute name="calendarField" type="java.util.Calendar" dbAttributePath="CALENDAR_FIELD"/>
+		</objEntity>
+		<objEntity name="CharFkTestEntity" className="org.apache.cayenne.testdo.compound.CharFkTestEntity" dbEntityName="CHAR_FK_TEST">
+			<objAttribute name="name" type="java.lang.String" dbAttributePath="NAME"/>
+		</objEntity>
+		<objEntity name="CharPkTestEntity" className="org.apache.cayenne.testdo.compound.CharPkTestEntity" dbEntityName="CHAR_PK_TEST">
+			<objAttribute name="otherCol" type="java.lang.String" dbAttributePath="OTHER_COL"/>
+			<objAttribute name="pkCol" type="java.lang.String" dbAttributePath="PK_COL"/>
+		</objEntity>
+		<objEntity name="CharacterEntity" className="org.apache.cayenne.testdo.misc_types.CharacterEntity" dbEntityName="CHARACTER_ENTITY">
+			<objAttribute name="characterField" type="java.lang.Character" dbAttributePath="CHARACTER_FIELD"/>
+		</objEntity>
+		<objEntity name="ClobTestEntity" className="org.apache.cayenne.testdo.lob.ClobTestEntity" dbEntityName="CLOB_TEST">
+			<objAttribute name="clobCol" type="java.lang.String" dbAttributePath="CLOB_COL"/>
+		</objEntity>
+		<objEntity name="ClobTestRelation" className="org.apache.cayenne.testdo.lob.ClobTestRelation" dbEntityName="CLOB_TEST_RELATION">
+			<objAttribute name="id" type="java.lang.Integer" dbAttributePath="ID"/>
+			<objAttribute name="value" type="java.lang.Integer" dbAttributePath="VALUE"/>
+		</objEntity>
+		<objEntity name="CompoundFkTestEntity" className="org.apache.cayenne.testdo.compound.CompoundFkTestEntity" dbEntityName="COMPOUND_FK_TEST">
+			<objAttribute name="name" type="java.lang.String" dbAttributePath="NAME"/>
+		</objEntity>
+		<objEntity name="CompoundPainting" className="org.apache.cayenne.testdo.testmap.CompoundPainting" dbEntityName="PAINTING">
+			<objAttribute name="artistName" type="java.lang.String" dbAttributePath="artist.ARTIST_NAME"/>
+			<objAttribute name="estimatedPrice" type="java.math.BigDecimal" dbAttributePath="ESTIMATED_PRICE"/>
+			<objAttribute name="galleryName" type="java.lang.String" dbAttributePath="gallery.GALLERY_NAME"/>
+			<objAttribute name="paintingTitle" type="java.lang.String" dbAttributePath="PAINTING_TITLE"/>
+			<objAttribute name="textReview" type="java.lang.String" dbAttributePath="paintingInfo.TEXT_REVIEW"/>
+		</objEntity>
+		<objEntity name="CompoundPkTestEntity" className="org.apache.cayenne.testdo.compound.CompoundPkTestEntity" dbEntityName="COMPOUND_PK_TEST">
+			<objAttribute name="key1" type="java.lang.String" dbAttributePath="KEY1"/>
+			<objAttribute name="key2" type="java.lang.String" dbAttributePath="KEY2"/>
+			<objAttribute name="name" type="java.lang.String" dbAttributePath="NAME"/>
+		</objEntity>
+		<objEntity name="DateTestEntity" className="org.apache.cayenne.testdo.legacy_datetime.DateTestEntity" dbEntityName="DATE_TEST">
+			<objAttribute name="dateColumn" type="java.util.Date" dbAttributePath="DATE_COLUMN"/>
+			<objAttribute name="timeColumn" type="java.util.Date" dbAttributePath="TIME_COLUMN"/>
+			<objAttribute name="timestampColumn" type="java.util.Date" dbAttributePath="TIMESTAMP_COLUMN"/>
+		</objEntity>
+		<objEntity name="DecimalPKTest1" className="org.apache.cayenne.testdo.numeric_types.DecimalPKTest1" dbEntityName="DECIMAL_PK_TST">
+			<objAttribute name="decimalPK" type="java.lang.Double" dbAttributePath="DECIMAL_PK"/>
+			<objAttribute name="name" type="java.lang.String" dbAttributePath="NAME"/>
+		</objEntity>
+		<objEntity name="DecimalPKTestEntity" className="org.apache.cayenne.testdo.numeric_types.DecimalPKTestEntity" dbEntityName="DECIMAL_PK_TST">
+			<objAttribute name="decimalPK" type="java.math.BigDecimal" dbAttributePath="DECIMAL_PK"/>
+			<objAttribute name="name" type="java.lang.String" dbAttributePath="NAME"/>
+		</objEntity>
+		<objEntity name="EnumEntity" className="org.apache.cayenne.testdo.enum_test.EnumEntity" dbEntityName="ENUM_ENTITY">
+			<objAttribute name="enumAttribute" type="org.apache.cayenne.testdo.enum_test.Enum1" dbAttributePath="ENUM_ATTRIBUTE"/>
+		</objEntity>
+		<objEntity name="Exhibit" className="org.apache.cayenne.testdo.testmap.Exhibit" dbEntityName="EXHIBIT">
+			<objAttribute name="closingDate" type="java.util.Date" dbAttributePath="CLOSING_DATE"/>
+			<objAttribute name="openingDate" type="java.util.Date" dbAttributePath="OPENING_DATE"/>
+		</objEntity>
+		<objEntity name="ExtendedTypeEntity" className="org.apache.cayenne.testdo.extended_type.ExtendedTypeEntity" dbEntityName="EXTENDED_TYPE_TEST">
+			<objAttribute name="name" type="org.apache.cayenne.testdo.extended_type.StringET1" dbAttributePath="NAME"/>
+		</objEntity>
+		<objEntity name="Gallery" className="org.apache.cayenne.testdo.testmap.Gallery" dbEntityName="GALLERY">
+			<objAttribute name="galleryName" type="java.lang.String" dbAttributePath="GALLERY_NAME"/>
+		</objEntity>
+		<objEntity name="GeneratedColumnCompKey" className="org.apache.cayenne.testdo.generated.GeneratedColumnCompKey" dbEntityName="GENERATED_COLUMN_COMP_KEY">
+			<objAttribute name="name" type="java.lang.String" dbAttributePath="NAME"/>
+		</objEntity>
+		<objEntity name="GeneratedColumnCompMaster" className="org.apache.cayenne.testdo.generated.GeneratedColumnCompMaster" dbEntityName="GENERATED_COLUMN_COMP_M">
+			<objAttribute name="name" type="java.lang.String" dbAttributePath="NAME"/>
+		</objEntity>
+		<objEntity name="GeneratedColumnDep" className="org.apache.cayenne.testdo.generated.GeneratedColumnDep" dbEntityName="GENERATED_COLUMN_DEP">
+			<objAttribute name="name" type="java.lang.String" dbAttributePath="NAME"/>
+		</objEntity>
+		<objEntity name="GeneratedColumnTest2" className="org.apache.cayenne.testdo.generated.GeneratedColumnTest2" dbEntityName="GENERATED_COLUMN_TEST2">
+			<objAttribute name="name" type="java.lang.String" dbAttributePath="NAME"/>
+		</objEntity>
+		<objEntity name="GeneratedColumnTestEntity" className="org.apache.cayenne.testdo.generated.GeneratedColumnTestEntity" dbEntityName="GENERATED_COLUMN_TEST">
+			<objAttribute name="name" type="java.lang.String" dbAttributePath="NAME"/>
+		</objEntity>
+		<objEntity name="GeneratedF1" className="org.apache.cayenne.testdo.generated.GeneratedF1" dbEntityName="GENERATED_F1" superClassName="org.apache.cayenne.GenericPersistentObject">
+		</objEntity>
+		<objEntity name="GeneratedF2" className="org.apache.cayenne.testdo.generated.GeneratedF2" dbEntityName="GENERATED_F2" superClassName="org.apache.cayenne.GenericPersistentObject">
+		</objEntity>
+		<objEntity name="LongEntity" className="org.apache.cayenne.testdo.numeric_types.LongEntity" dbEntityName="LONG_ENTITY">
+			<objAttribute name="longField" type="java.lang.Long" dbAttributePath="LONG_FIELD"/>
+		</objEntity>
+		<objEntity name="MeaningfulGeneratedColumnTestEntity" className="org.apache.cayenne.testdo.testmap.MeaningfulGeneratedColumnTestEntity" dbEntityName="GENERATED_COLUMN_TEST">
+			<objAttribute name="generatedColumn" type="java.lang.Integer" dbAttributePath="GENERATED_COLUMN"/>
+			<objAttribute name="name" type="java.lang.String" dbAttributePath="NAME"/>
+		</objEntity>
+		<objEntity name="MeaningfulPKDep" className="org.apache.cayenne.testdo.meaningful_pk.MeaningfulPKDep" dbEntityName="MEANINGFUL_PK_DEP">
+			<objAttribute name="descr" type="java.lang.String" dbAttributePath="DESCR"/>
+		</objEntity>
+		<objEntity name="MeaningfulPKTest1" className="org.apache.cayenne.testdo.meaningful_pk.MeaningfulPKTest1" dbEntityName="MEANINGFUL_PK_TEST1">
+			<objAttribute name="descr" type="java.lang.String" dbAttributePath="DESCR"/>
+			<objAttribute name="pkAttribute" type="java.lang.Integer" dbAttributePath="PK_ATTRIBUTE"/>
+		</objEntity>
+		<objEntity name="MixedPersistenceStrategy" className="org.apache.cayenne.testdo.mixed_persistence_strategy.MixedPersistenceStrategy" dbEntityName="MIXED_PERSISTENCE_STRATEGY">
+			<objAttribute name="description" type="java.lang.String" dbAttributePath="DESCRIPTION"/>
+			<objAttribute name="name" type="java.lang.String" dbAttributePath="NAME"/>
+		</objEntity>
+		<objEntity name="MixedPersistenceStrategy2" className="org.apache.cayenne.testdo.mixed_persistence_strategy.MixedPersistenceStrategy2" dbEntityName="MIXED_PERSISTENCE_STRATEGY2">
+			<objAttribute name="name" type="java.lang.String" dbAttributePath="NAME"/>
+		</objEntity>
+		<objEntity name="NoPkTestEntity" className="org.apache.cayenne.testdo.no_pk.NoPkTestEntity" dbEntityName="NO_PK_TEST">
+			<objAttribute name="attribute1" type="java.lang.Integer" dbAttributePath="ATTRIBUTE1"/>
+		</objEntity>
+		<objEntity name="Painting" className="org.apache.cayenne.testdo.testmap.Painting" dbEntityName="PAINTING" superClassName="org.apache.cayenne.testdo.testmap.ArtPersistentObject">
+			<objAttribute name="estimatedPrice" type="java.math.BigDecimal" dbAttributePath="ESTIMATED_PRICE"/>
+			<objAttribute name="paintingDescription" type="java.lang.String" dbAttributePath="PAINTING_DESCRIPTION"/>
+			<objAttribute name="paintingTitle" type="java.lang.String" dbAttributePath="PAINTING_TITLE"/>
+		</objEntity>
+		<objEntity name="Painting1" className="org.apache.cayenne.testdo.testmap.Painting1" dbEntityName="PAINTING1">
+			<objAttribute name="estimatedPrice" type="java.math.BigDecimal" dbAttributePath="ESTIMATED_PRICE"/>
+			<objAttribute name="paintingTitle" type="java.lang.String" dbAttributePath="PAINTING_TITLE"/>
+		</objEntity>
+		<objEntity name="PaintingInfo" className="org.apache.cayenne.testdo.testmap.PaintingInfo" dbEntityName="PAINTING_INFO">
+			<objAttribute name="imageBlob" type="byte[]" dbAttributePath="IMAGE_BLOB"/>
+			<objAttribute name="textReview" type="java.lang.String" dbAttributePath="TEXT_REVIEW"/>
+		</objEntity>
+		<objEntity name="PrimitivesTestEntity" className="org.apache.cayenne.testdo.primitive.PrimitivesTestEntity" dbEntityName="PRIMITIVES_TEST">
+			<objAttribute name="booleanColumn" type="boolean" dbAttributePath="BOOLEAN_COLUMN"/>
+			<objAttribute name="intColumn" type="int" dbAttributePath="INT_COLUMN"/>
+		</objEntity>
+		<objEntity name="ROArtist" className="org.apache.cayenne.testdo.testmap.ROArtist" readOnly="true" dbEntityName="ARTIST">
+			<objAttribute name="artistName" type="java.lang.String" dbAttributePath="ARTIST_NAME"/>
+			<objAttribute name="dateOfBirth" type="java.sql.Date" dbAttributePath="DATE_OF_BIRTH"/>
+		</objEntity>
+		<objEntity name="ROPainting" className="org.apache.cayenne.testdo.testmap.ROPainting" readOnly="true" dbEntityName="PAINTING">
+			<objAttribute name="estimatedPrice" type="java.math.BigDecimal" dbAttributePath="ESTIMATED_PRICE"/>
+			<objAttribute name="paintingTitle" type="java.lang.String" dbAttributePath="PAINTING_TITLE"/>
+		</objEntity>
+		<objEntity name="RWCompoundPainting" className="org.apache.cayenne.testdo.testmap.RWCompoundPainting" dbEntityName="PAINTING">
+			<objAttribute name="estimatedPrice" type="java.math.BigDecimal" dbAttributePath="ESTIMATED_PRICE"/>
+			<objAttribute name="paintingTitle" type="java.lang.String" dbAttributePath="PAINTING_TITLE"/>
+			<objAttribute name="textReview" type="java.lang.String" dbAttributePath="paintingInfo.TEXT_REVIEW"/>
+		</objEntity>
+		<objEntity name="ReturnTypesMap1" className="org.apache.cayenne.testdo.return_types.ReturnTypesMap1" dbEntityName="TYPES_MAPPING_TEST1" superClassName="org.apache.cayenne.GenericPersistentObject">
+			<objAttribute name="bigintColumn" type="java.lang.Long" dbAttributePath="BIGINT_COLUMN"/>
+			<objAttribute name="bitColumn" type="java.lang.Boolean" dbAttributePath="BIT_COLUMN"/>
+			<objAttribute name="booleanColumn" type="java.lang.Boolean" dbAttributePath="BOOLEAN_COLUMN"/>
+			<objAttribute name="charColumn" type="java.lang.String" dbAttributePath="CHAR_COLUMN"/>
+			<objAttribute name="clobColumn" type="java.lang.String" dbAttributePath="CLOB_COLUMN"/>
+			<objAttribute name="dateColumn" type="java.util.Date" dbAttributePath="DATE_COLUMN"/>
+			<objAttribute name="decimalColumn" type="java.math.BigDecimal" dbAttributePath="DECIMAL_COLUMN"/>
+			<objAttribute name="doubleColumn" type="java.lang.Double" dbAttributePath="DOUBLE_COLUMN"/>
+			<objAttribute name="floatColumn" type="java.lang.Float" dbAttributePath="FLOAT_COLUMN"/>
+			<objAttribute name="integerColumn" type="java.lang.Integer" dbAttributePath="INTEGER_COLUMN"/>
+			<objAttribute name="longvarcharColumn" type="java.lang.String" dbAttributePath="LONGVARCHAR_COLUMN"/>
+			<objAttribute name="numericColumn" type="java.math.BigDecimal" dbAttributePath="NUMERIC_COLUMN"/>
+			<objAttribute name="realColumn" type="java.lang.Float" dbAttributePath="REAL_COLUMN"/>
+			<objAttribute name="smallintColumn" type="java.lang.Short" dbAttributePath="SMALLINT_COLUMN"/>
+			<objAttribute name="timeColumn" type="java.util.Date" dbAttributePath="TIME_COLUMN"/>
+			<objAttribute name="timestampColumn" type="java.util.Date" dbAttributePath="TIMESTAMP_COLUMN"/>
+			<objAttribute name="tinyintColumn" type="java.lang.Byte" dbAttributePath="TINYINT_COLUMN"/>
+			<objAttribute name="varcharColumn" type="java.lang.String" dbAttributePath="VARCHAR_COLUMN"/>
+		</objEntity>
+		<objEntity name="ReturnTypesMap2" className="org.apache.cayenne.testdo.return_types.ReturnTypesMap2" dbEntityName="TYPES_MAPPING_TEST2" superClassName="org.apache.cayenne.GenericPersistentObject">
+			<objAttribute name="binaryColumn" type="byte[]" dbAttributePath="BINARY_COLUMN"/>
+			<objAttribute name="blobColumn" type="byte[]" dbAttributePath="BLOB_COLUMN"/>
+			<objAttribute name="longvarbinaryColumn" type="byte[]" dbAttributePath="LONGVARBINARY_COLUMN"/>
+			<objAttribute name="varbinaryColumn" type="byte[]" dbAttributePath="VARBINARY_COLUMN"/>
+		</objEntity>
+		<objEntity name="SerializableEntity" className="org.apache.cayenne.testdo.misc_types.SerializableEntity" dbEntityName="SERIALIZABLE_ENTITY">
+			<objAttribute name="serializableField" type="org.apache.cayenne.MockSerializable" dbAttributePath="SERIALIZABLE_FIELD"/>
+		</objEntity>
+		<objEntity name="SmallintTestEntity" className="org.apache.cayenne.testdo.numeric_types.SmallintTestEntity" dbEntityName="SMALLINT_TEST">
+			<objAttribute name="smallintCol" type="java.lang.Short" dbAttributePath="SMALLINT_COL"/>
+		</objEntity>
+		<objEntity name="SubPainting" className="org.apache.cayenne.testdo.testmap.SubPainting" dbEntityName="PAINTING">
+			<objAttribute name="paintingTitle" type="java.lang.String" dbAttributePath="PAINTING_TITLE"/>
+		</objEntity>
+		<objEntity name="TinyintTestEntity" className="org.apache.cayenne.testdo.numeric_types.TinyintTestEntity" dbEntityName="TINYINT_TEST">
+			<objAttribute name="tinyintCol" type="java.lang.Byte" dbAttributePath="TINYINT_COL"/>
+		</objEntity>
+		<objEntity name="UuidTestEntity" className="org.apache.cayenne.testdo.uuid.UuidTestEntity" dbEntityName="UUID_TEST">
+			<objAttribute name="uuid" type="java.util.UUID" dbAttributePath="UUID"/>
+		</objEntity>
+		<dbRelationship name="artistGroups" source="ARTGROUP" target="ARTIST_GROUP" toMany="true">
+			<dbAttributePair source="GROUP_ID" target="GROUP_ID"/>
+		</dbRelationship>
+		<dbRelationship name="childGroups" source="ARTGROUP" target="ARTGROUP" toMany="true">
+			<dbAttributePair source="GROUP_ID" target="PARENT_GROUP_ID"/>
+		</dbRelationship>
+		<dbRelationship name="parentGroup" source="ARTGROUP" target="ARTGROUP" foreignKey="true" toMany="false">
+			<dbAttributePair source="PARENT_GROUP_ID" target="GROUP_ID"/>
+		</dbRelationship>
+		<dbRelationship name="artistExhibits" source="ARTIST" target="ARTIST_EXHIBIT" toMany="true">
+			<dbAttributePair source="ARTIST_ID" target="ARTIST_ID"/>
+		</dbRelationship>
+		<dbRelationship name="artistGroups" source="ARTIST" target="ARTIST_GROUP" toMany="true">
+			<dbAttributePair source="ARTIST_ID" target="ARTIST_ID"/>
+		</dbRelationship>
+		<dbRelationship name="paintings" source="ARTIST" target="PAINTING" toMany="true">
+			<dbAttributePair source="ARTIST_ID" target="ARTIST_ID"/>
+		</dbRelationship>
+		<dbRelationship name="artist" source="ARTIST_EXHIBIT" target="ARTIST" foreignKey="true" toMany="false">
+			<dbAttributePair source="ARTIST_ID" target="ARTIST_ID"/>
+		</dbRelationship>
+		<dbRelationship name="exhibit" source="ARTIST_EXHIBIT" target="EXHIBIT" foreignKey="true" toMany="false">
+			<dbAttributePair source="EXHIBIT_ID" target="EXHIBIT_ID"/>
+		</dbRelationship>
+		<dbRelationship name="artist" source="ARTIST_GROUP" target="ARTIST" foreignKey="true" toMany="false">
+			<dbAttributePair source="ARTIST_ID" target="ARTIST_ID"/>
+		</dbRelationship>
+		<dbRelationship name="group" source="ARTIST_GROUP" target="ARTGROUP" foreignKey="true" toMany="false">
+			<dbAttributePair source="GROUP_ID" target="GROUP_ID"/>
+		</dbRelationship>
+		<dbRelationship name="binaryPKDetails" source="BINARY_PK_TEST1" target="BINARY_PK_TEST2" toMany="true">
+			<dbAttributePair source="BIN_ID" target="FK_ID"/>
+		</dbRelationship>
+		<dbRelationship name="binaryPKMaster" source="BINARY_PK_TEST2" target="BINARY_PK_TEST1" foreignKey="true" toMany="false">
+			<dbAttributePair source="FK_ID" target="BIN_ID"/>
+		</dbRelationship>
+		<dbRelationship name="charPK" source="CHAR_FK_TEST" target="CHAR_PK_TEST" foreignKey="true" toMany="false">
+			<dbAttributePair source="FK_COL" target="PK_COL"/>
+		</dbRelationship>
+		<dbRelationship name="charFKs" source="CHAR_PK_TEST" target="CHAR_FK_TEST" toMany="true">
+			<dbAttributePair source="PK_COL" target="FK_COL"/>
+		</dbRelationship>
+		<dbRelationship name="clob" source="CLOB_TEST" target="CLOB_TEST_RELATION" toMany="true">
+			<dbAttributePair source="CLOB_TEST_ID" target="ID_CLOB"/>
+		</dbRelationship>
+		<dbRelationship name="CLOB_REL" source="CLOB_TEST_RELATION" target="CLOB_TEST" foreignKey="true" toMany="false">
+			<dbAttributePair source="ID_CLOB" target="CLOB_TEST_ID"/>
+		</dbRelationship>
+		<dbRelationship name="compoundPk" source="COMPOUND_FK_TEST" target="COMPOUND_PK_TEST" foreignKey="true" toMany="false">
+			<dbAttributePair source="F_KEY1" target="KEY1"/>
+			<dbAttributePair source="F_KEY2" target="KEY2"/>
+		</dbRelationship>
+		<dbRelationship name="compoundFks" source="COMPOUND_PK_TEST" target="COMPOUND_FK_TEST" toMany="true">
+			<dbAttributePair source="KEY1" target="F_KEY1"/>
+			<dbAttributePair source="KEY2" target="F_KEY2"/>
+		</dbRelationship>
+		<dbRelationship name="artistExhibits" source="EXHIBIT" target="ARTIST_EXHIBIT" toMany="true">
+			<dbAttributePair source="EXHIBIT_ID" target="EXHIBIT_ID"/>
+		</dbRelationship>
+		<dbRelationship name="gallery" source="EXHIBIT" target="GALLERY" foreignKey="true" toMany="false">
+			<dbAttributePair source="GALLERY_ID" target="GALLERY_ID"/>
+		</dbRelationship>
+		<dbRelationship name="exhibits" source="GALLERY" target="EXHIBIT" toMany="true">
+			<dbAttributePair source="GALLERY_ID" target="GALLERY_ID"/>
+		</dbRelationship>
+		<dbRelationship name="paintings" source="GALLERY" target="PAINTING" toMany="true">
+			<dbAttributePair source="GALLERY_ID" target="GALLERY_ID"/>
+		</dbRelationship>
+		<dbRelationship name="master" source="GENERATED_COLUMN_COMP_KEY" target="GENERATED_COLUMN_COMP_M" foreignKey="true" toMany="false">
+			<dbAttributePair source="PROPAGATED_PK" target="ID"/>
+		</dbRelationship>
+		<dbRelationship name="detail" source="GENERATED_COLUMN_COMP_M" target="GENERATED_COLUMN_COMP_KEY" toMany="true">
+			<dbAttributePair source="ID" target="PROPAGATED_PK"/>
+		</dbRelationship>
+		<dbRelationship name="master" source="GENERATED_COLUMN_DEP" target="GENERATED_COLUMN_TEST" foreignKey="true" toMany="false">
+			<dbAttributePair source="GENERATED_COLUMN_FK" target="GENERATED_COLUMN"/>
+		</dbRelationship>
+		<dbRelationship name="dep" source="GENERATED_COLUMN_TEST" target="GENERATED_COLUMN_DEP" toMany="false">
+			<dbAttributePair source="GENERATED_COLUMN" target="GENERATED_COLUMN_FK"/>
+		</dbRelationship>
+		<dbRelationship name="join" source="GENERATED_F1" target="GENERATED_JOIN" toMany="true">
+			<dbAttributePair source="ID" target="ID1"/>
+		</dbRelationship>
+		<dbRelationship name="join" source="GENERATED_F2" target="GENERATED_JOIN" toMany="true">
+			<dbAttributePair source="ID" target="ID2"/>
+		</dbRelationship>
+		<dbRelationship name="f1" source="GENERATED_JOIN" target="GENERATED_F1" foreignKey="true" toMany="false">
+			<dbAttributePair source="ID1" target="ID"/>
+		</dbRelationship>
+		<dbRelationship name="f2" source="GENERATED_JOIN" target="GENERATED_F2" foreignKey="true" toMany="false">
+			<dbAttributePair source="ID2" target="ID"/>
+		</dbRelationship>
+		<dbRelationship name="meaningfulPK" source="MEANINGFUL_PK_DEP" target="MEANINGFUL_PK_TEST1" foreignKey="true" toMany="false">
+			<dbAttributePair source="MASTER_PK" target="PK_ATTRIBUTE"/>
+		</dbRelationship>
+		<dbRelationship name="meaningfulPKDeps" source="MEANINGFUL_PK_TEST1" target="MEANINGFUL_PK_DEP" toMany="true">
+			<dbAttributePair source="PK_ATTRIBUTE" target="MASTER_PK"/>
+		</dbRelationship>
+		<dbRelationship name="details" source="MIXED_PERSISTENCE_STRATEGY" target="MIXED_PERSISTENCE_STRATEGY2" toMany="true">
+			<dbAttributePair source="ID" target="MASTER_ID"/>
+		</dbRelationship>
+		<dbRelationship name="master" source="MIXED_PERSISTENCE_STRATEGY2" target="MIXED_PERSISTENCE_STRATEGY" foreignKey="true" toMany="false">
+			<dbAttributePair source="MASTER_ID" target="ID"/>
+		</dbRelationship>
+		<dbRelationship name="artist" source="PAINTING" target="ARTIST" foreignKey="true" toMany="false">
+			<dbAttributePair source="ARTIST_ID" target="ARTIST_ID"/>
+		</dbRelationship>
+		<dbRelationship name="gallery" source="PAINTING" target="GALLERY" foreignKey="true" toMany="false">
+			<dbAttributePair source="GALLERY_ID" target="GALLERY_ID"/>
+		</dbRelationship>
+		<dbRelationship name="paintingInfo" source="PAINTING" target="PAINTING_INFO" toMany="false">
+			<dbAttributePair source="PAINTING_ID" target="PAINTING_ID"/>
+		</dbRelationship>
+		<dbRelationship name="artist" source="PAINTING1" target="ARTIST" foreignKey="true" toMany="false">
+			<dbAttributePair source="ARTIST_ID" target="ARTIST_ID"/>
+		</dbRelationship>
+		<dbRelationship name="painting" source="PAINTING_INFO" target="PAINTING" foreignKey="true" toMany="false">
+			<dbAttributePair source="PAINTING_ID" target="PAINTING_ID"/>
+		</dbRelationship>
+		<objRelationship name="artists" source="ArtGroup" target="Artist" deleteRule="nullify" dbRelationshipPath="artistGroups.artist"/>
+		<objRelationship name="childGroups" source="ArtGroup" target="ArtGroup" deleteRule="nullify" dbRelationshipPath="childGroups"/>
+		<objRelationship name="parentGroup" source="ArtGroup" target="ArtGroup" deleteRule="nullify" dbRelationshipPath="parentGroup"/>
+		<objRelationship name="artistExhibits" source="Artist" target="ArtistExhibit" deleteRule="cascade" dbRelationshipPath="artistExhibits"/>
+		<objRelationship name="groups" source="Artist" target="ArtGroup" deleteRule="cascade" dbRelationshipPath="artistGroups.group"/>
+		<objRelationship name="paintings" source="Artist" target="Painting" deleteRule="cascade" dbRelationshipPath="paintings"/>
+		<objRelationship name="artist" source="ArtistExhibit" target="Artist" deleteRule="nullify" dbRelationshipPath="artist"/>
+		<objRelationship name="exhibit" source="ArtistExhibit" target="Exhibit" deleteRule="nullify" dbRelationshipPath="exhibit"/>
+		<objRelationship name="binaryPKDetails" source="BinaryPKTest1" target="BinaryPKTest2" dbRelationshipPath="binaryPKDetails"/>
+		<objRelationship name="binaryPKMaster" source="BinaryPKTest2" target="BinaryPKTest1" dbRelationshipPath="binaryPKMaster"/>
+		<objRelationship name="charPK" source="CharFkTestEntity" target="CharPkTestEntity" dbRelationshipPath="charPK"/>
+		<objRelationship name="charFKs" source="CharPkTestEntity" target="CharFkTestEntity" dbRelationshipPath="charFKs"/>
+		<objRelationship name="clobValue" source="ClobTestEntity" target="ClobTestRelation" dbRelationshipPath="clob"/>
+		<objRelationship name="clobId" source="ClobTestRelation" target="ClobTestEntity" dbRelationshipPath="CLOB_REL"/>
+		<objRelationship name="compoundPk" source="CompoundFkTestEntity" target="CompoundPkTestEntity" dbRelationshipPath="compoundPk"/>
+		<objRelationship name="artist" source="CompoundPainting" target="Artist" deleteRule="nullify" dbRelationshipPath="artist"/>
+		<objRelationship name="gallery" source="CompoundPainting" target="Gallery" deleteRule="nullify" dbRelationshipPath="gallery"/>
+		<objRelationship name="paintingInfo" source="CompoundPainting" target="PaintingInfo" deleteRule="cascade" dbRelationshipPath="paintingInfo"/>
+		<objRelationship name="compoundFks" source="CompoundPkTestEntity" target="CompoundFkTestEntity" dbRelationshipPath="compoundFks"/>
+		<objRelationship name="artistExhibits" source="Exhibit" target="ArtistExhibit" deleteRule="cascade" dbRelationshipPath="artistExhibits"/>
+		<objRelationship name="gallery" source="Exhibit" target="Gallery" deleteRule="nullify" dbRelationshipPath="gallery"/>
+		<objRelationship name="exhibits" source="Gallery" target="Exhibit" deleteRule="cascade" dbRelationshipPath="exhibits"/>
+		<objRelationship name="paintings" source="Gallery" target="Painting" deleteRule="deny" dbRelationshipPath="paintings"/>
+		<objRelationship name="master" source="GeneratedColumnCompKey" target="GeneratedColumnCompMaster" dbRelationshipPath="master"/>
+		<objRelationship name="detail" source="GeneratedColumnCompMaster" target="GeneratedColumnCompKey" dbRelationshipPath="detail"/>
+		<objRelationship name="master" source="GeneratedColumnDep" target="GeneratedColumnTestEntity" dbRelationshipPath="master"/>
+		<objRelationship name="dep" source="GeneratedColumnTestEntity" target="GeneratedColumnDep" dbRelationshipPath="dep"/>
+		<objRelationship name="f2" source="GeneratedF1" target="GeneratedF2" deleteRule="nullify" dbRelationshipPath="join.f2"/>
+		<objRelationship name="f1" source="GeneratedF2" target="GeneratedF1" deleteRule="nullify" dbRelationshipPath="join.f1"/>
+		<objRelationship name="meaningfulPK" source="MeaningfulPKDep" target="MeaningfulPKTest1" dbRelationshipPath="meaningfulPK"/>
+		<objRelationship name="meaningfulPKDeps" source="MeaningfulPKTest1" target="MeaningfulPKDep" dbRelationshipPath="meaningfulPKDeps"/>
+		<objRelationship name="details" source="MixedPersistenceStrategy" target="MixedPersistenceStrategy2" dbRelationshipPath="details"/>
+		<objRelationship name="master" source="MixedPersistenceStrategy2" target="MixedPersistenceStrategy" dbRelationshipPath="master"/>
+		<objRelationship name="artist" source="Painting" target="Artist" deleteRule="nullify" dbRelationshipPath="artist"/>
+		<objRelationship name="gallery" source="Painting" target="Gallery" deleteRule="nullify" dbRelationshipPath="gallery"/>
+		<objRelationship name="paintingInfo" source="Painting" target="PaintingInfo" deleteRule="cascade" dbRelationshipPath="paintingInfo"/>
+		<objRelationship name="artist" source="Painting1" target="Artist" deleteRule="nullify" dbRelationshipPath="artist"/>
+		<objRelationship name="painting" source="PaintingInfo" target="Painting" deleteRule="nullify" dbRelationshipPath="painting"/>
+		<objRelationship name="paintings" source="ROArtist" target="Painting" deleteRule="deny" dbRelationshipPath="paintings"/>
+		<objRelationship name="artist" source="ROPainting" target="Artist" deleteRule="nullify" dbRelationshipPath="artist"/>
+		<sqlQuery name="NonSelectingQuery" root="dataMap" rootName="testmap" columnNameCapitalization="UPPER">
+			<sql><![CDATA[INSERT INTO PAINTING (PAINTING_ID, PAINTING_TITLE, ESTIMATED_PRICE)
+VALUES (512, 'No Painting Like This', 12.5)]]></sql>
+			<sql adapterClass="org.apache.cayenne.dba.db2.DB2Adapter"><![CDATA[INSERT INTO PAINTING (PAINTING_ID, PAINTING_TITLE, ESTIMATED_PRICE) VALUES (512, 'No Painting Like This', 12.5)]]></sql>
+		</sqlQuery>
+		<objectQuery name="ObjectQuery">
+			<ql><![CDATA[from Painting where artist = $artist order by paintingTitle]]></ql>
+		</objectQuery>
+		<sqlQuery name="ParameterizedNonSelectingQuery" root="dataMap" rootName="testmap">
+			<sql><![CDATA[INSERT INTO PAINTING (PAINTING_ID, PAINTING_TITLE, ESTIMATED_PRICE)
+VALUES (#bind($id), #bind($title), #bind($price))]]></sql>
+			<sql adapterClass="org.apache.cayenne.dba.db2.DB2Adapter"><![CDATA[INSERT INTO PAINTING (PAINTING_ID, PAINTING_TITLE, ESTIMATED_PRICE) values (#bind($id), #bind($title), #bind($price))]]></sql>
+		</sqlQuery>
+		<objectQuery name="ParameterizedQueryWithLocalCache" cacheStrategy="LOCAL_CACHE">
+			<ql><![CDATA[from Artist where artistName like $name]]></ql>
+		</objectQuery>
+		<objectQuery name="ParameterizedQueryWithSharedCache" cacheStrategy="SHARED_CACHE">
+			<ql><![CDATA[from Artist where artistName like $name]]></ql>
+		</objectQuery>
+		<procedureQuery name="ProcedureQuery" root="procedure" rootName="cayenne_tst_select_proc" resultEntity="Artist"/>
+		<objectQuery name="QueryWithLocalCache" cacheStrategy="LOCAL_CACHE">
+			<ql><![CDATA[from Artist]]></ql>
+		</objectQuery>
+		<objectQuery name="QueryWithOrdering">
+			<ql><![CDATA[from Artist order by artistName desc insensitive, dateOfBirth]]></ql>
+		</objectQuery>
+		<objectQuery name="QueryWithPrefetch">
+			<ql><![CDATA[from Gallery prefetch paintings]]></ql>
+		</objectQuery>
+		<objectQuery name="QueryWithQualifier">
+			<ql><![CDATA[from Artist where artistName = $param1]]></ql>
+		</objectQuery>
+		<objectQuery name="QueryWithSharedCache" cacheStrategy="SHARED_CACHE">
+			<ql><![CDATA[from Artist]]></ql>
+		</objectQuery>
+		<sqlQuery name="SelectDateTest" root="dataMap" rootName="testmap" dataRows="true" columnNameCapitalization="UPPER">
+			<sql><![CDATA[SELECT * FROM DATE_TEST]]></sql>
+		</sqlQuery>
+		<sqlQuery name="SelectReturnTypesMap1" root="dataMap" rootName="testmap" dataRows="true" columnNameCapitalization="UPPER">
+			<sql><![CDATA[SELECT * FROM TYPES_MAPPING_TEST1]]></sql>
+		</sqlQuery>
+		<sqlQuery name="SelectReturnTypesMap2" root="dataMap" rootName="testmap" dataRows="true" columnNameCapitalization="UPPER">
+			<sql><![CDATA[SELECT * FROM TYPES_MAPPING_TEST2]]></sql>
+		</sqlQuery>
+		<sqlQuery name="SelectTestLower" root="dataMap" rootName="testmap" dataRows="true" columnNameCapitalization="LOWER">
+			<sql><![CDATA[select * from ARTIST]]></sql>
+		</sqlQuery>
+		<sqlQuery name="SelectTestUpper" root="dataMap" rootName="testmap" dataRows="true" columnNameCapitalization="UPPER">
+			<sql><![CDATA[select * from ARTIST]]></sql>
+		</sqlQuery>
+	</dataMap>
+</project>

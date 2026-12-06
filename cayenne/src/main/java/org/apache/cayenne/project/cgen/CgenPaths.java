@@ -20,6 +20,7 @@
 package org.apache.cayenne.project.cgen;
 
 import org.apache.cayenne.map.DataMap;
+import org.apache.cayenne.project.Project;
 import org.apache.cayenne.resource.Resource;
 import org.apache.cayenne.util.Util;
 
@@ -33,8 +34,8 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Path helpers for {@link CgenDescriptor#getDestDir()}, which is stored relative to the DataMap directory where
- * possible.
+ * Path helpers for {@link CgenDescriptor#getDestDir()}, which is stored relative to the directory of the project XML
+ * where possible.
  *
  * @since 6.0
  */
@@ -44,18 +45,19 @@ public final class CgenPaths {
     }
 
     /**
-     * Returns the directory of the DataMap file, which need not exist. Empty if the DataMap location is not a "file:"
-     * URL.
+     * Returns the directory of the XML file of the DataMap project, which need not exist. Empty if the DataMap has no
+     * project, or the project location is not a "file:" URL.
      */
-    public static Optional<Path> dataMapDir(DataMap dataMap) {
-        return resourceDir(dataMap.getConfigurationSource());
+    public static Optional<Path> projectDir(DataMap dataMap) {
+        Project project = dataMap.getProject();
+        return project != null ? resourceDir(project.getConfigurationSource()) : Optional.empty();
     }
 
     /**
      * Returns the directory of a resource file, which need not exist. Empty if the resource is null or its location is
      * not a "file:" URL.
      */
-    // Util.toFile(..) handles the unencoded spaces a DataMap URL may have. It rejects the "file://server/share/.."
+    // Util.toFile(..) handles the unencoded spaces a project URL may have. It rejects the "file://server/share/.."
     // URLs of Windows UNC paths, which fall back to Path.of(..).
     public static Optional<Path> resourceDir(Resource resource) {
         URL url = resource != null ? resource.getURL() : null;
@@ -74,22 +76,6 @@ public final class CgenPaths {
             }
         }
         return Optional.ofNullable(path.getParent());
-    }
-
-    /**
-     * Sets a new location of a DataMap, rebasing the output directories of its class generation settings with
-     * {@link #rebase(String, Path, Path)}. Not needed when saving, as the project saver rebases them itself.
-     */
-    public static void moveDataMap(DataMap dataMap, Resource newLocation) {
-        Optional<Path> newRoot = resourceDir(newLocation);
-        if (newRoot.isPresent()) {
-            Path oldRoot = dataMapDir(dataMap).orElse(null);
-            for (CgenDescriptor descriptor : dataMap.getCgenDescriptors()) {
-                descriptor.setDestDir(rebase(descriptor.getDestDir(), oldRoot, newRoot.get()));
-            }
-        }
-
-        dataMap.setConfigurationSource(newLocation);
     }
 
     /**
@@ -136,7 +122,7 @@ public final class CgenPaths {
      * encodes it as {@link #encode(Path, Path)} does. With no old root, a relative directory stays relative to the new
      * root, and an unset one is the Maven source directory of the new root, if it has one.
      *
-     * @param oldRoot the old root, or null for a DataMap that was never saved or was loaded from a non-file URL
+     * @param oldRoot the old root, or null for a project that was never saved or was loaded from a non-file URL
      */
     public static String rebase(String destDir, Path oldRoot, Path newRoot) {
         Path dir;

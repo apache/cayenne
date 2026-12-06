@@ -1,5 +1,60 @@
 <?xml version="1.0" encoding="utf-8"?>
 <project xmlns="http://cayenne.apache.org/schema/15/project">
-	<map name="testAdditionalMap"/>
-	<map name="testDomainMap"/>
+	<dataMap name="testAdditionalMap"
+		 defaultPackage="pack">
+		<dbEntity name="TestRelEntity">
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="NAME" type="VARCHAR" length="200"/>
+		</dbEntity>
+		<objEntity name="TestRelEntity" className="pack.TestRelEntity" dbEntityName="TestRelEntity">
+			<objAttribute name="name" type="java.lang.String" dbAttributePath="NAME"/>
+		</objEntity>
+		<dbRelationship name="additionalRel" source="TestRelEntity" target="TestEntity" foreignKey="true">
+			<dbAttributePair source="ID" target="TestRelEntity_ID"/>
+		</dbRelationship>
+		<objRelationship name="additionalRel" source="TestRelEntity" target="TestEntity" deleteRule="nullify" dbRelationshipPath="additionalRel"/>
+	</dataMap>
+	<dataMap name="testDomainMap"
+		 defaultPackage="pack">
+		<embeddable className="pack.Embeddable">
+			<embeddableAttribute name="embAttr" type="java.lang.String" dbAttributeName="EMB_ATTR"/>
+		</embeddable>
+		<dbEntity name="NotIncludedEntity">
+			<dbAttribute name="id" type="BIGINT" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="name" type="VARCHAR" length="255"/>
+		</dbEntity>
+		<dbEntity name="TestEntity">
+			<dbAttribute name="id" type="BIGINT" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="testAttr" type="VARCHAR" length="255"/>
+			<dbAttribute name="TestRelEntity_ID" type="INTEGER"/>
+		</dbEntity>
+		<dbEntity name="TestExcludedEntity">
+			<dbAttribute name="id" type="BIGINT" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="name" type="VARCHAR" length="255"/>
+		</dbEntity>
+		<objEntity name="NotIncludedEntity" className="pack.NotIncludedEntity" dbEntityName="NotIncludedEntity">
+			<objAttribute name="name" type="java.lang.String" dbAttributePath="name"/>
+		</objEntity>
+		<objEntity name="TestEntity" className="pack.TestEntity" dbEntityName="TestEntity">
+			<embeddedAttribute name="embeddedAtr" type="pack.Embeddable"/>
+			<objAttribute name="testAttr" type="java.lang.String" dbAttributePath="testAttr">
+				<comment>comment for test attribute</comment>
+			</objAttribute>
+		</objEntity>
+		<objEntity name="TestExcludedEntity" className="pack.TestExcludedEntity" dbEntityName="TestExcludedEntity">
+			<objAttribute name="name" type="java.lang.String" dbAttributePath="name"/>
+		</objEntity>
+		<dbRelationship name="childrenRel" source="TestEntity" target="TestEntity" toMany="true">
+			<dbAttributePair source="id" target="id"/>
+		</dbRelationship>
+		<dbRelationship name="parentRel" source="TestEntity" target="TestEntity" foreignKey="true" toMany="false">
+			<dbAttributePair source="id" target="id"/>
+		</dbRelationship>
+		<dbRelationship name="additionalRel" source="TestEntity" target="TestRelEntity" toMany="true">
+			<dbAttributePair source="TestRelEntity_ID" target="ID"/>
+		</dbRelationship>
+		<objRelationship name="childrenRel" source="TestEntity" target="TestEntity" deleteRule="deny" dbRelationshipPath="childrenRel"/>
+		<objRelationship name="parentRel" source="TestEntity" target="TestEntity" deleteRule="nullify" dbRelationshipPath="parentRel"/>
+		<objRelationship name="additionalRel" source="TestEntity" target="TestRelEntity" deleteRule="deny" dbRelationshipPath="additionalRel"/>
+	</dataMap>
 </project>

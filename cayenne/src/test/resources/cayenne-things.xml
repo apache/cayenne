@@ -2,5 +2,106 @@
 <project xmlns="http://cayenne.apache.org/schema/15/project"
 	 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	 xsi:schemaLocation="http://cayenne.apache.org/schema/15/project https://cayenne.apache.org/schema/15/project.xsd">
-	<map name="things"/>
+	<dataMap name="things"
+		 defaultPackage="org.apache.cayenne.testdo.things">
+		<dbEntity name="BAG">
+			<dbAttribute name="ID" type="BIGINT" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="NAME" type="VARCHAR" length="200"/>
+		</dbEntity>
+		<dbEntity name="BALL">
+			<dbAttribute name="BOX_ID" type="BIGINT" mandatory="true"/>
+			<dbAttribute name="ID" type="BIGINT" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="THING_VOLUME" type="INTEGER" mandatory="true"/>
+			<dbAttribute name="THING_WEIGHT" type="INTEGER" mandatory="true"/>
+		</dbEntity>
+		<dbEntity name="BOX">
+			<dbAttribute name="BAG_ID" type="BIGINT" mandatory="true"/>
+			<dbAttribute name="ID" type="BIGINT" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="NAME" type="VARCHAR" length="200"/>
+		</dbEntity>
+		<dbEntity name="BOX_INFO">
+			<dbAttribute name="BOX_ID" type="BIGINT" mandatory="true"/>
+			<dbAttribute name="COLOR" type="VARCHAR" mandatory="true" length="200"/>
+			<dbAttribute name="ID" type="BIGINT" primaryKey="true" mandatory="true"/>
+		</dbEntity>
+		<dbEntity name="BOX_THING">
+			<dbAttribute name="BOX_ID" type="BIGINT" mandatory="true"/>
+			<dbAttribute name="THING_VOLUME" type="INTEGER" mandatory="true"/>
+			<dbAttribute name="THING_WEIGHT" type="INTEGER" mandatory="true"/>
+		</dbEntity>
+		<dbEntity name="THING">
+			<dbAttribute name="ID" type="BIGINT" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="VOLUME" type="INTEGER" mandatory="true"/>
+			<dbAttribute name="WEIGHT" type="INTEGER" mandatory="true"/>
+		</dbEntity>
+		<objEntity name="Bag" className="org.apache.cayenne.testdo.things.Bag" dbEntityName="BAG" superClassName="org.apache.cayenne.GenericPersistentObject">
+			<objAttribute name="name" type="java.lang.String" dbAttributePath="NAME"/>
+		</objEntity>
+		<objEntity name="Ball" className="org.apache.cayenne.testdo.things.Ball" dbEntityName="BALL" superClassName="org.apache.cayenne.GenericPersistentObject">
+			<objAttribute name="thingVolume" type="java.lang.Integer" dbAttributePath="THING_VOLUME"/>
+			<objAttribute name="thingWeight" type="java.lang.Integer" dbAttributePath="THING_WEIGHT"/>
+		</objEntity>
+		<objEntity name="Box" className="org.apache.cayenne.testdo.things.Box" dbEntityName="BOX" superClassName="org.apache.cayenne.GenericPersistentObject">
+			<objAttribute name="name" type="java.lang.String" dbAttributePath="NAME"/>
+		</objEntity>
+		<objEntity name="BoxInfo" className="org.apache.cayenne.testdo.things.BoxInfo" dbEntityName="BOX_INFO" superClassName="org.apache.cayenne.GenericPersistentObject">
+			<objAttribute name="color" type="java.lang.String" dbAttributePath="COLOR"/>
+		</objEntity>
+		<objEntity name="Thing" className="org.apache.cayenne.testdo.things.Thing" dbEntityName="THING" superClassName="org.apache.cayenne.GenericPersistentObject">
+			<objAttribute name="volume" type="java.lang.Integer" dbAttributePath="VOLUME"/>
+			<objAttribute name="weight" type="java.lang.Integer" dbAttributePath="WEIGHT"/>
+		</objEntity>
+		<dbRelationship name="BOXES" source="BAG" target="BOX" toMany="true">
+			<dbAttributePair source="ID" target="BAG_ID"/>
+		</dbRelationship>
+		<dbRelationship name="BOX" source="BALL" target="BOX" foreignKey="true">
+			<dbAttributePair source="BOX_ID" target="ID"/>
+		</dbRelationship>
+		<dbRelationship name="THING" source="BALL" target="THING">
+			<dbAttributePair source="THING_VOLUME" target="VOLUME"/>
+			<dbAttributePair source="THING_WEIGHT" target="WEIGHT"/>
+		</dbRelationship>
+		<dbRelationship name="BAG" source="BOX" target="BAG" foreignKey="true">
+			<dbAttributePair source="BAG_ID" target="ID"/>
+		</dbRelationship>
+		<dbRelationship name="BALLS" source="BOX" target="BALL" toMany="true">
+			<dbAttributePair source="ID" target="BOX_ID"/>
+		</dbRelationship>
+		<dbRelationship name="BOX_INFO" source="BOX" target="BOX_INFO">
+			<dbAttributePair source="ID" target="BOX_ID"/>
+		</dbRelationship>
+		<dbRelationship name="BOX_THING" source="BOX" target="BOX_THING" toMany="true">
+			<dbAttributePair source="ID" target="BOX_ID"/>
+		</dbRelationship>
+		<dbRelationship name="BOX" source="BOX_INFO" target="BOX" foreignKey="true">
+			<dbAttributePair source="BOX_ID" target="ID"/>
+		</dbRelationship>
+		<dbRelationship name="BOX" source="BOX_THING" target="BOX" foreignKey="true">
+			<dbAttributePair source="BOX_ID" target="ID"/>
+		</dbRelationship>
+		<dbRelationship name="THING" source="BOX_THING" target="THING">
+			<dbAttributePair source="THING_VOLUME" target="VOLUME"/>
+			<dbAttributePair source="THING_WEIGHT" target="WEIGHT"/>
+		</dbRelationship>
+		<dbRelationship name="BALL" source="THING" target="BALL">
+			<dbAttributePair source="VOLUME" target="THING_VOLUME"/>
+			<dbAttributePair source="WEIGHT" target="THING_WEIGHT"/>
+		</dbRelationship>
+		<dbRelationship name="BOX_THING" source="THING" target="BOX_THING" toMany="true">
+			<dbAttributePair source="VOLUME" target="THING_VOLUME"/>
+			<dbAttributePair source="WEIGHT" target="THING_WEIGHT"/>
+		</dbRelationship>
+		<objRelationship name="balls" source="Bag" target="Ball" deleteRule="deny" dbRelationshipPath="BOXES.BALLS"/>
+		<objRelationship name="boxes" source="Bag" target="Box" deleteRule="deny" dbRelationshipPath="BOXES"/>
+		<objRelationship name="things" source="Bag" target="Thing" deleteRule="deny" dbRelationshipPath="BOXES.BOX_THING.THING"/>
+		<objRelationship name="box" source="Ball" target="Box" deleteRule="nullify" dbRelationshipPath="BOX"/>
+		<objRelationship name="thing" source="Ball" target="Thing" deleteRule="nullify" dbRelationshipPath="THING"/>
+		<objRelationship name="bag" source="Box" target="Bag" deleteRule="nullify" dbRelationshipPath="BAG"/>
+		<objRelationship name="balls" source="Box" target="Ball" deleteRule="deny" dbRelationshipPath="BALLS"/>
+		<objRelationship name="boxInfo" source="Box" target="BoxInfo" deleteRule="deny" dbRelationshipPath="BOX_INFO"/>
+		<objRelationship name="things" source="Box" target="Thing" deleteRule="deny" dbRelationshipPath="BOX_THING.THING"/>
+		<objRelationship name="box" source="BoxInfo" target="Box" deleteRule="nullify" dbRelationshipPath="BOX"/>
+		<objRelationship name="ball" source="Thing" target="Ball" deleteRule="nullify" dbRelationshipPath="BALL"/>
+		<objRelationship name="box" source="Thing" target="Box" deleteRule="deny" dbRelationshipPath="BOX_THING.BOX"/>
+	</dataMap>
 </project>

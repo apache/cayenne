@@ -19,6 +19,9 @@
 
 package org.apache.cayenne.tools;
 
+import org.apache.cayenne.resource.URLResource;
+import org.apache.cayenne.project.ProjectLoader;
+import org.apache.cayenne.projecttools.DataMapSelector;
 import org.apache.cayenne.access.DbGenerator;
 import org.apache.cayenne.datasource.CayenneDataSource;
 import org.apache.cayenne.dba.DbAdapter;
@@ -35,7 +38,6 @@ import org.slf4j.Logger;
 import org.apache.tools.ant.BuildException;
 import org.apache.tools.ant.Project;
 
-import java.util.List;
 import javax.sql.DataSource;
 
 /**
@@ -76,7 +78,9 @@ public class DbGeneratorTask extends CayenneTask {
 			Thread.currentThread().setContextClassLoader(DbGeneratorTask.class.getClassLoader());
 
 			// Load the data map and run the db generator.
-			DataMap dataMap = loadDataMap(injector);
+			DataMap dataMap = DataMapSelector.select(
+					injector.getInstance(ProjectLoader.class).load(new URLResource(cayenneProject.toURI().toURL())),
+					this.dataMap);
 
 			// load driver taking custom CLASSPATH into account...
 			DataSource dataSource = CayenneDataSource.of(url)
@@ -87,7 +91,7 @@ public class DbGeneratorTask extends CayenneTask {
 
 			DbAdapter adapter = getAdapter(injector, dataSource);
 
-			CompiledSchema schema = SchemaCompiler.compile(List.of(dataMap));
+			CompiledSchema schema = SchemaCompiler.compile(dataMap.getProject().getDataMaps());
 			DbGenerator generator = new DbGenerator(adapter, schema, dataMap.getName(), NoopSQLLogger.getInstance());
 			generator.setShouldCreateFKConstraints(createFK);
 			generator.setShouldCreatePKSupport(createPK);
@@ -120,8 +124,8 @@ public class DbGeneratorTask extends CayenneTask {
 	protected void validateAttributes() throws BuildException {
 		StringBuilder error = new StringBuilder("");
 
-		if (map == null) {
-			error.append("The 'map' attribute must be set.\n");
+		if (cayenneProject == null) {
+			error.append("The 'cayenneProject' attribute must be set.\n");
 		}
 
 		if (driver == null) {

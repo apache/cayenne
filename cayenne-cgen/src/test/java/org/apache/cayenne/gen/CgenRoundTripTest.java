@@ -22,7 +22,8 @@ package org.apache.cayenne.gen;
 import org.apache.cayenne.dbsync.reverse.configuration.ToolsModule;
 import org.apache.cayenne.di.Injector;
 import org.apache.cayenne.map.DataMap;
-import org.apache.cayenne.project.DataMapLoader;
+import org.apache.cayenne.project.Project;
+import org.apache.cayenne.project.ProjectLoader;
 import org.apache.cayenne.projecttools.ProjectSaver;
 import org.apache.cayenne.projecttools.ProjectToolsModule;
 import org.apache.cayenne.resource.URLResource;
@@ -50,31 +51,33 @@ public class CgenRoundTripTest {
     public void roundTrip() throws Exception {
         assertEquals("""
                 <?xml version="1.0" encoding="utf-8"?>
-                <dataMap xmlns="http://cayenne.apache.org/schema/15/dataMap"
+                <project xmlns="http://cayenne.apache.org/schema/15/project"
                 \t xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                \t xsi:schemaLocation="http://cayenne.apache.org/schema/15/dataMap \
-                https://cayenne.apache.org/schema/15/dataMap.xsd">
-                \t<objEntity name="Artist" className="org.example.Artist"/>
-                \t<cgen>
-                \t\t<name>Default</name>
-                \t\t<destDir>../java</destDir>
-                \t\t<mode>entity</mode>
-                \t\t<template>templates/v4_1/subclass.vm</template>
-                \t\t<superTemplate>templates/v4_1/superclass.vm</superTemplate>
-                \t\t<embeddableTemplate>templates/v4_1/embeddable-subclass.vm</embeddableTemplate>
-                \t\t<embeddableSuperTemplate>custom embeddable superclass template</embeddableSuperTemplate>
-                \t\t<dataMapTemplate>templates/v4_1/datamap-subclass.vm</dataMapTemplate>
-                \t\t<dataMapSuperTemplate>templates/v4_1/datamap-superclass.vm</dataMapSuperTemplate>
-                \t\t<outputPattern>*.java</outputPattern>
-                \t\t<makePairs>true</makePairs>
-                \t\t<usePkgPath>true</usePkgPath>
-                \t\t<overwrite>false</overwrite>
-                \t\t<createPropertyNames>false</createPropertyNames>
-                \t\t<createPKProperties>true</createPKProperties>
-                \t\t<externalToolConfig>tools.properties</externalToolConfig>
-                \t</cgen>
-                </dataMap>
-                """, loadAndSave("cgenRoundTrip.map.xml"));
+                \t xsi:schemaLocation="http://cayenne.apache.org/schema/15/project \
+                https://cayenne.apache.org/schema/15/project.xsd">
+                \t<dataMap name="cgenRoundTrip">
+                \t\t<objEntity name="Artist" className="org.example.Artist"/>
+                \t\t<cgen>
+                \t\t\t<name>Default</name>
+                \t\t\t<destDir>../java</destDir>
+                \t\t\t<mode>entity</mode>
+                \t\t\t<template>templates/v4_1/subclass.vm</template>
+                \t\t\t<superTemplate>templates/v4_1/superclass.vm</superTemplate>
+                \t\t\t<embeddableTemplate>templates/v4_1/embeddable-subclass.vm</embeddableTemplate>
+                \t\t\t<embeddableSuperTemplate>custom embeddable superclass template</embeddableSuperTemplate>
+                \t\t\t<dataMapTemplate>templates/v4_1/datamap-subclass.vm</dataMapTemplate>
+                \t\t\t<dataMapSuperTemplate>templates/v4_1/datamap-superclass.vm</dataMapSuperTemplate>
+                \t\t\t<outputPattern>*.java</outputPattern>
+                \t\t\t<makePairs>true</makePairs>
+                \t\t\t<usePkgPath>true</usePkgPath>
+                \t\t\t<overwrite>false</overwrite>
+                \t\t\t<createPropertyNames>false</createPropertyNames>
+                \t\t\t<createPKProperties>true</createPKProperties>
+                \t\t\t<externalToolConfig>tools.properties</externalToolConfig>
+                \t\t</cgen>
+                \t</dataMap>
+                </project>
+                """, loadAndSave("cayenne-cgenRoundTrip.xml"));
     }
 
     /**
@@ -84,60 +87,62 @@ public class CgenRoundTripTest {
     public void roundTripAllSettings() throws Exception {
         assertEquals("""
                 <?xml version="1.0" encoding="utf-8"?>
-                <dataMap xmlns="http://cayenne.apache.org/schema/15/dataMap"
+                <project xmlns="http://cayenne.apache.org/schema/15/project"
                 \t xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                \t xsi:schemaLocation="http://cayenne.apache.org/schema/15/dataMap \
-                https://cayenne.apache.org/schema/15/dataMap.xsd">
-                \t<embeddable className="org.example.Address"/>
-                \t<embeddable className="org.example.Phone"/>
-                \t<objEntity name="Artist" className="org.example.Artist"/>
-                \t<objEntity name="Gallery" className="org.example.Gallery"/>
-                \t<objEntity name="Painting" className="org.example.Painting"/>
-                \t<cgen>
-                \t\t<name>Custom</name>
-                \t\t<excludeEntities>Artist,Painting</excludeEntities>
-                \t\t<excludeEmbeddables>org.example.Phone</excludeEmbeddables>
-                \t\t<destDir>../java</destDir>
-                \t\t<mode>all</mode>
-                \t\t<template>subclass template</template>
-                \t\t<superTemplate>superclass template</superTemplate>
-                \t\t<embeddableTemplate>embeddable subclass template</embeddableTemplate>
-                \t\t<embeddableSuperTemplate>embeddable superclass template</embeddableSuperTemplate>
-                \t\t<dataMapTemplate>datamap subclass template</dataMapTemplate>
-                \t\t<dataMapSuperTemplate>datamap superclass template</dataMapSuperTemplate>
-                \t\t<outputPattern>*.groovy</outputPattern>
-                \t\t<makePairs>false</makePairs>
-                \t\t<usePkgPath>false</usePkgPath>
-                \t\t<overwrite>true</overwrite>
-                \t\t<createPropertyNames>true</createPropertyNames>
-                \t\t<superPkg>org.example.auto</superPkg>
-                \t\t<createPKProperties>false</createPKProperties>
-                \t\t<externalToolConfig>tools.properties</externalToolConfig>
-                \t</cgen>
-                \t<cgen>
-                \t\t<name>Default</name>
-                \t\t<destDir>.</destDir>
-                \t\t<mode>entity</mode>
-                \t\t<template>templates/v4_1/subclass.vm</template>
-                \t\t<superTemplate>templates/v4_1/superclass.vm</superTemplate>
-                \t\t<embeddableTemplate>templates/v4_1/embeddable-subclass.vm</embeddableTemplate>
-                \t\t<embeddableSuperTemplate>templates/v4_1/embeddable-superclass.vm</embeddableSuperTemplate>
-                \t\t<dataMapTemplate>templates/v4_1/datamap-subclass.vm</dataMapTemplate>
-                \t\t<dataMapSuperTemplate>templates/v4_1/datamap-superclass.vm</dataMapSuperTemplate>
-                \t\t<outputPattern>*.java</outputPattern>
-                \t\t<makePairs>true</makePairs>
-                \t\t<usePkgPath>true</usePkgPath>
-                \t\t<overwrite>false</overwrite>
-                \t\t<createPropertyNames>false</createPropertyNames>
-                \t\t<createPKProperties>true</createPKProperties>
-                \t</cgen>
-                </dataMap>
-                """, loadAndSave("cgenRoundTripAll.map.xml"));
+                \t xsi:schemaLocation="http://cayenne.apache.org/schema/15/project \
+                https://cayenne.apache.org/schema/15/project.xsd">
+                \t<dataMap name="cgenRoundTripAll">
+                \t\t<embeddable className="org.example.Address"/>
+                \t\t<embeddable className="org.example.Phone"/>
+                \t\t<objEntity name="Artist" className="org.example.Artist"/>
+                \t\t<objEntity name="Gallery" className="org.example.Gallery"/>
+                \t\t<objEntity name="Painting" className="org.example.Painting"/>
+                \t\t<cgen>
+                \t\t\t<name>Custom</name>
+                \t\t\t<excludeEntities>Artist,Painting</excludeEntities>
+                \t\t\t<excludeEmbeddables>org.example.Phone</excludeEmbeddables>
+                \t\t\t<destDir>../java</destDir>
+                \t\t\t<mode>all</mode>
+                \t\t\t<template>subclass template</template>
+                \t\t\t<superTemplate>superclass template</superTemplate>
+                \t\t\t<embeddableTemplate>embeddable subclass template</embeddableTemplate>
+                \t\t\t<embeddableSuperTemplate>embeddable superclass template</embeddableSuperTemplate>
+                \t\t\t<dataMapTemplate>datamap subclass template</dataMapTemplate>
+                \t\t\t<dataMapSuperTemplate>datamap superclass template</dataMapSuperTemplate>
+                \t\t\t<outputPattern>*.groovy</outputPattern>
+                \t\t\t<makePairs>false</makePairs>
+                \t\t\t<usePkgPath>false</usePkgPath>
+                \t\t\t<overwrite>true</overwrite>
+                \t\t\t<createPropertyNames>true</createPropertyNames>
+                \t\t\t<superPkg>org.example.auto</superPkg>
+                \t\t\t<createPKProperties>false</createPKProperties>
+                \t\t\t<externalToolConfig>tools.properties</externalToolConfig>
+                \t\t</cgen>
+                \t\t<cgen>
+                \t\t\t<name>Default</name>
+                \t\t\t<destDir>.</destDir>
+                \t\t\t<mode>entity</mode>
+                \t\t\t<template>templates/v4_1/subclass.vm</template>
+                \t\t\t<superTemplate>templates/v4_1/superclass.vm</superTemplate>
+                \t\t\t<embeddableTemplate>templates/v4_1/embeddable-subclass.vm</embeddableTemplate>
+                \t\t\t<embeddableSuperTemplate>templates/v4_1/embeddable-superclass.vm</embeddableSuperTemplate>
+                \t\t\t<dataMapTemplate>templates/v4_1/datamap-subclass.vm</dataMapTemplate>
+                \t\t\t<dataMapSuperTemplate>templates/v4_1/datamap-superclass.vm</dataMapSuperTemplate>
+                \t\t\t<outputPattern>*.java</outputPattern>
+                \t\t\t<makePairs>true</makePairs>
+                \t\t\t<usePkgPath>true</usePkgPath>
+                \t\t\t<overwrite>false</overwrite>
+                \t\t\t<createPropertyNames>false</createPropertyNames>
+                \t\t\t<createPKProperties>true</createPKProperties>
+                \t\t</cgen>
+                \t</dataMap>
+                </project>
+                """, loadAndSave("cayenne-cgenRoundTripAll.xml"));
     }
 
     @Test
     public void singleClassTemplates() throws Exception {
-        Path mapFile = copy("cgenRoundTrip.map.xml");
+        Path mapFile = copy("cayenne-cgenRoundTrip.xml");
         Injector injector = injector();
         DataMap dataMap = load(injector, mapFile);
 
@@ -183,7 +188,7 @@ public class CgenRoundTripTest {
     private Path copy(String resource) throws Exception {
         Path mapFile = tempDir.resolve(resource);
         try (InputStream in = getClass().getResourceAsStream("/" + resource)) {
-            assertNotNull(in, "test DataMap is missing from the classpath");
+            assertNotNull(in, "test project is missing from the classpath");
             Files.copy(in, mapFile);
         }
         return mapFile;
@@ -197,11 +202,12 @@ public class CgenRoundTripTest {
     }
 
     private static DataMap load(Injector injector, Path mapFile) throws Exception {
-        return injector.getInstance(DataMapLoader.class).load(new URLResource(mapFile.toUri().toURL()));
+        Project project = injector.getInstance(ProjectLoader.class).load(new URLResource(mapFile.toUri().toURL()));
+        return project.getDataMaps().iterator().next();
     }
 
     private static void save(Injector injector, DataMap dataMap) {
-        injector.getInstance(ProjectSaver.class).save(dataMap, null);
+        injector.getInstance(ProjectSaver.class).save(dataMap.getProject());
     }
 
     private static CgenConfiguration defaultConfiguration(DataMap dataMap) {

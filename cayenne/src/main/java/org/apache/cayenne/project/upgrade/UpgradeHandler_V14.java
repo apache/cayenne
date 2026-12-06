@@ -52,7 +52,7 @@ public final class UpgradeHandler_V14 implements UpgradeHandler {
     }
 
     @Override
-    public void upgradeProjectDOM(UpgradeContext context) {
+    public void upgradeProjectDOM(ProjectUpgradeContext context) {
         updateProjectSchema(context);
         upgradeDomainExtensionSchema(context, "validation");
         removeEjbqlInspection(context);

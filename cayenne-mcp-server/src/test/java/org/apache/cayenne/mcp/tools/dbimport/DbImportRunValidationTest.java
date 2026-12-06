@@ -18,8 +18,8 @@
  ****************************************************************/
 package org.apache.cayenne.mcp.tools.dbimport;
 
-import org.apache.cayenne.modeler.pref.PreferenceNodeIds;
 import org.apache.cayenne.mcp.InMemoryPreferences;
+import org.apache.cayenne.modeler.pref.PreferenceNodeIds;
 import org.apache.cayenne.modeler.pref.PrefsLocator;
 import org.apache.cayenne.modeler.pref.adapters.DataMapPrefs;
 import org.apache.cayenne.modeler.pref.dbconnector.DBConnector;
@@ -154,7 +154,6 @@ public class DbImportRunValidationTest {
     @Test
     public void jdbcDriverNotLoadable(@TempDir Path tmp) throws IOException {
         Path projectFile = copyFixture("with-dbimport", tmp);
-        Path dataMapFile = tmp.resolve("TestMap.map.xml");
 
         Preferences isolatedRoot = isolatedPrefsRoot();
         PrefsLocator locator = new PrefsLocator(isolatedRoot);
@@ -165,9 +164,8 @@ public class DbImportRunValidationTest {
         connector.setPassword("");
         connector.setJdbcDriver("com.nonexistent.Driver");
         connector.setDbAdapter("org.apache.cayenne.dba.hsqldb.HSQLDBAdapter");
-        new DataMapPrefs(locator.dataMapNode(
-                PreferenceNodeIds.idForPath(dataMapFile.toUri().getRawPath())))
-                .setConnector(connector);
+        String projectId = PreferenceNodeIds.idForPath(projectFile.toUri().getRawPath());
+        new DataMapPrefs(locator.dataMapNode(projectId, "TestMap")).setConnector(connector);
 
         DbImportRunTool isolatedTool = new DbImportRunTool(locator);
         DbImportRunResult result = isolatedTool.run(projectFile.toString(), "TestMap");
@@ -186,7 +184,6 @@ public class DbImportRunValidationTest {
     @Test
     public void jdbcConnectionFailed(@TempDir Path tmp) throws IOException {
         Path projectFile = copyFixture("with-dbimport", tmp);
-        Path dataMapFile = tmp.resolve("TestMap.map.xml");
 
         Preferences isolatedRoot = isolatedPrefsRoot();
         PrefsLocator locator = new PrefsLocator(isolatedRoot);
@@ -198,9 +195,8 @@ public class DbImportRunValidationTest {
         connector.setPassword("");
         connector.setJdbcDriver("org.hsqldb.jdbc.JDBCDriver");
         connector.setDbAdapter("org.apache.cayenne.dba.hsqldb.HSQLDBAdapter");
-        new DataMapPrefs(locator.dataMapNode(
-                PreferenceNodeIds.idForPath(dataMapFile.toUri().getRawPath())))
-                .setConnector(connector);
+        String projectId = PreferenceNodeIds.idForPath(projectFile.toUri().getRawPath());
+        new DataMapPrefs(locator.dataMapNode(projectId, "TestMap")).setConnector(connector);
 
         DbImportRunTool isolatedTool = new DbImportRunTool(locator);
         DbImportRunResult result = isolatedTool.run(projectFile.toString(), "TestMap");
@@ -225,13 +221,12 @@ public class DbImportRunValidationTest {
     }
 
     static Path copyFixture(String fixture, Path dir) throws IOException {
-        for (String name : new String[]{"cayenne-project.xml", "TestMap.map.xml"}) {
-            try (InputStream in = DbImportRunValidationTest.class
-                    .getResourceAsStream("/dbimport-fixtures/" + fixture + "/" + name)) {
-                Files.copy(in, dir.resolve(name));
-            }
+        Path projectFile = dir.resolve("cayenne-project.xml");
+        try (InputStream in = DbImportRunValidationTest.class
+                .getResourceAsStream("/dbimport-fixtures/" + fixture + "/cayenne-project.xml")) {
+            Files.copy(in, projectFile);
         }
-        return dir.resolve("cayenne-project.xml");
+        return projectFile;
     }
 
     private static void assertNoCredentialsInResult(DbImportRunResult result) {

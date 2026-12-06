@@ -60,8 +60,9 @@ All three stages operate on the same project. Resolve these before starting so y
 through:
 
 - **`projectPath`** — absolute path to the top-level project descriptor (`cayenne-*.xml`), via
-  `project-layout.md`. Not a DataMap file.
-- **`dataMap`** — the DataMap name from `<map name="...">` in the descriptor. If the project has
+  `project-layout.md`.
+- **`dataMap`** — the DataMap name from `<dataMap name="...">` in the descriptor (grep it, per
+  `project-layout.md`). If the project has
   multiple DataMaps and the user wants "everything", run the whole pipeline once per DataMap. If
   ambiguous, ask which DataMap; cache the answer.
 

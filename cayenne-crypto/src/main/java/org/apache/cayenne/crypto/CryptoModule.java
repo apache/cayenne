@@ -20,12 +20,12 @@ package org.apache.cayenne.crypto;
 
 import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.BatchTranslator;
-import org.apache.cayenne.project.DataMapLoader;
+import org.apache.cayenne.project.ProjectLoader;
 import org.apache.cayenne.crypto.batch.CryptoBatchTranslator;
 import org.apache.cayenne.di.Key;
 import org.apache.cayenne.crypto.cipher.DefaultCipherFactory;
 import org.apache.cayenne.crypto.key.JceksKeySource;
-import org.apache.cayenne.crypto.map.CryptoDataMapLoader;
+import org.apache.cayenne.crypto.map.CryptoProjectLoader;
 import org.apache.cayenne.crypto.reader.CryptoRowReaderFactoryDecorator;
 import org.apache.cayenne.crypto.transformer.DefaultTransformerFactory;
 import org.apache.cayenne.crypto.transformer.TransformerFactory;
@@ -152,7 +152,7 @@ public class CryptoModule implements Module {
 
         binder.bind(TransformerFactory.class).to(DefaultTransformerFactory.class);
 
-        binder.decorate(DataMapLoader.class).before(CryptoDataMapLoader.class);
+        binder.decorate(ProjectLoader.class).before(CryptoProjectLoader.class);
         binder.decorate(Key.get(BatchTranslator.class, BatchTranslator.INSERT)).before(CryptoBatchTranslator.class);
         binder.decorate(Key.get(BatchTranslator.class, BatchTranslator.UPDATE)).before(CryptoBatchTranslator.class);
         binder.decorate(Key.get(BatchTranslator.class, BatchTranslator.DELETE)).before(CryptoBatchTranslator.class);

@@ -54,8 +54,7 @@ public class CayenneGeneratorTask extends CayenneTask {
      */
     protected String excludeEmbeddablesPattern;
 
-    protected File map;
-    protected File additionalMaps[];
+    protected File[] additionalProjects;
     protected File destDir;
     protected String encoding;
     protected Boolean makepairs;
@@ -108,8 +107,9 @@ public class CayenneGeneratorTask extends CayenneTask {
         logger = new AntLogger(this);
         CayenneGeneratorMapLoaderAction loadAction = new CayenneGeneratorMapLoaderAction(injector);
 
-        loadAction.setMainDataMapFile(map);
-        loadAction.setAdditionalDataMapFiles(additionalMaps);
+        loadAction.setProjectFile(cayenneProject);
+        loadAction.setDataMapName(dataMap);
+        loadAction.setAdditionalProjectFiles(additionalProjects);
         try {
             Thread.currentThread().setContextClassLoader(CayenneGeneratorTask.class.getClassLoader());
 
@@ -220,32 +220,33 @@ public class CayenneGeneratorTask extends CayenneTask {
      * BuildException if attributes are invalid.
      */
     protected void validateAttributes() throws BuildException {
-        if (map == null && this.getProject() == null) {
-            throw new BuildException("either 'map' or 'project' is required.");
+        if (cayenneProject == null) {
+            throw new BuildException("The 'cayenneProject' attribute must be set.");
         }
     }
 
     /**
-     * Sets the map.
+     * Sets the additional Cayenne project files, with the DataMaps the generated DataMap refers to.
      *
-     * @param map The map to set
+     * @since 6.0
      */
-    public void setMap(File map) {
-        this.map = map;
+    public void setAdditionalProjects(Path additionalProjectsPath) {
+        String[] additionalProjectFilenames = additionalProjectsPath.list();
+        this.additionalProjects = new File[additionalProjectFilenames.length];
+
+        for (int i = 0; i < additionalProjectFilenames.length; i++) {
+            additionalProjects[i] = new File(additionalProjectFilenames[i]);
+        }
     }
 
     /**
-     * Sets the additional DataMaps.
+     * Not supported since 6.0, as the DataMaps are stored in the project files. Use "additionalProjects".
      *
-     * @param additionalMapsPath The additional DataMaps to set
+     * @deprecated since 6.0
      */
+    @Deprecated(since = "6.0")
     public void setAdditionalMaps(Path additionalMapsPath) {
-        String[] additionalMapFilenames = additionalMapsPath.list();
-        this.additionalMaps = new File[additionalMapFilenames.length];
-
-        for (int i = 0; i < additionalMapFilenames.length; i++) {
-            additionalMaps[i] = new File(additionalMapFilenames[i]);
-        }
+        throw removedAttribute("additionalMaps", "'additionalProjects'");
     }
 
     /**

@@ -31,13 +31,13 @@ import org.apache.cayenne.access.translator.batch.InsertBatchTranslator;
 import org.apache.cayenne.access.translator.batch.UpdateBatchTranslator;
 import org.apache.cayenne.access.types.DefaultValueObjectTypeRegistry;
 import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
+import org.apache.cayenne.project.ConfigurationNameMapper;
+import org.apache.cayenne.project.DefaultConfigurationNameMapper;
 import org.apache.cayenne.project.ProjectLoader;
-import org.apache.cayenne.project.DataMapLoader;
 import org.apache.cayenne.DefaultRuntimeProperties;
 import org.apache.cayenne.RuntimeProperties;
 import org.apache.cayenne.project.upgrade.ProjectFileUpgrader;
 import org.apache.cayenne.project.xml.XMLProjectLoader;
-import org.apache.cayenne.project.xml.XMLDataMapLoader;
 import org.apache.cayenne.project.xml.XMLReaderProvider;
 import org.apache.cayenne.dba.db2.DB2Detector;
 import org.apache.cayenne.dba.derby.DerbyDetector;
@@ -127,9 +127,9 @@ public class ToolsModule implements Module {
 
         binder.bind(DbAdapterFactory.class).to(DefaultDbAdapterFactory.class);
 
-        binder.bind(DataMapLoader.class).to(XMLDataMapLoader.class);
         binder.bind(ProjectFileUpgrader.class).to(ProjectFileUpgrader.class);
         binder.bind(ProjectLoader.class).to(XMLProjectLoader.class);
+        binder.bind(ConfigurationNameMapper.class).to(DefaultConfigurationNameMapper.class);
         binder.bind(XMLReader.class).toProviderInstance(new XMLReaderProvider(true)).withoutScope();
         binder.bind(DataDomainFlushActionFactory.class).to(DefaultDataDomainFlushActionFactory.class);
         binder.bind(DbRowOpPlanner.class).to(DefaultDbRowOpPlanner.class);

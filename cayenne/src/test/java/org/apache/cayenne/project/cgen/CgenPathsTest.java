@@ -20,6 +20,7 @@
 package org.apache.cayenne.project.cgen;
 
 import org.apache.cayenne.map.DataMap;
+import org.apache.cayenne.project.Project;
 import org.apache.cayenne.resource.URLResource;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;
@@ -39,7 +40,6 @@ import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class CgenPathsTest {
@@ -50,14 +50,6 @@ public class CgenPathsTest {
 
     private static Path resolve(Path root, String destDir) {
         return root.resolve(destDir).normalize();
-    }
-
-    private static CgenDescriptor addCgenDescriptor(DataMap dataMap, String destDir) {
-        CgenDescriptor descriptor = new CgenDescriptor();
-        descriptor.setName("cgen" + dataMap.getCgenDescriptors().size());
-        descriptor.setDestDir(destDir);
-        dataMap.addCgenDescriptor(descriptor);
-        return descriptor;
     }
 
     /**
@@ -214,130 +206,83 @@ public class CgenPathsTest {
     }
 
     @Test
-    public void dataMapDir(@TempDir Path tempDir) throws Exception {
-        Path mapFile = Files.createFile(tempDir.resolve("test.map.xml"));
-        DataMap dataMap = new DataMap("test");
-        dataMap.setConfigurationSource(new URLResource(mapFile.toUri().toURL()));
-
-        assertEquals(Optional.of(tempDir), CgenPaths.dataMapDir(dataMap));
+    public void projectDir(@TempDir Path tempDir) throws Exception {
+        Path projectFile = Files.createFile(tempDir.resolve("cayenne-test.xml"));
+        assertEquals(Optional.of(tempDir), CgenPaths.projectDir(dataMapInProject(projectFile.toUri().toURL())));
     }
 
     @Test
-    public void dataMapDir_MissingFile(@TempDir Path tempDir) throws Exception {
-        DataMap dataMap = new DataMap("test");
-        dataMap.setConfigurationSource(new URLResource(tempDir.resolve("missing.map.xml").toUri().toURL()));
-
-        assertEquals(Optional.of(tempDir), CgenPaths.dataMapDir(dataMap));
+    public void projectDir_MissingFile(@TempDir Path tempDir) throws Exception {
+        URL missing = tempDir.resolve("cayenne-missing.xml").toUri().toURL();
+        assertEquals(Optional.of(tempDir), CgenPaths.projectDir(dataMapInProject(missing)));
     }
 
     @Test
-    public void dataMapDir_NotSaved() {
-        assertTrue(CgenPaths.dataMapDir(new DataMap("test")).isEmpty());
+    public void projectDir_NoProject() {
+        assertTrue(CgenPaths.projectDir(new DataMap("test")).isEmpty());
     }
 
     @Test
-    public void dataMapDir_NotAFile() throws Exception {
+    public void projectDir_NotSaved() {
         DataMap dataMap = new DataMap("test");
-        dataMap.setConfigurationSource(new URLResource(URI.create("jar:file:/tmp/maps.jar!/test.map.xml").toURL()));
-        assertTrue(CgenPaths.dataMapDir(dataMap).isEmpty());
+        dataMap.setProject(new Project());
+        assertTrue(CgenPaths.projectDir(dataMap).isEmpty());
+    }
 
-        dataMap.setConfigurationSource(new URLResource(new URL("jar:file:/tmp/my maps.jar!/my map.map.xml")));
-        assertTrue(CgenPaths.dataMapDir(dataMap).isEmpty());
+    @Test
+    public void projectDir_NotAFile() throws Exception {
+        URL jar = URI.create("jar:file:/tmp/maps.jar!/cayenne-test.xml").toURL();
+        assertTrue(CgenPaths.projectDir(dataMapInProject(jar)).isEmpty());
+
+        URL jarWithSpaces = new URL("jar:file:/tmp/my maps.jar!/cayenne-my project.xml");
+        assertTrue(CgenPaths.projectDir(dataMapInProject(jarWithSpaces)).isEmpty());
     }
 
     /**
      * Path.of(..) can resolve a "jar:" URL once a file system is open for the jar.
      */
     @Test
-    public void dataMapDir_JarWithOpenFileSystem(@TempDir Path tempDir) throws Exception {
+    public void projectDir_JarWithOpenFileSystem(@TempDir Path tempDir) throws Exception {
         URI jar = URI.create("jar:" + tempDir.resolve("maps.jar").toUri());
         try (FileSystem fileSystem = FileSystems.newFileSystem(jar, Map.of("create", "true"))) {
-            URI location = URI.create(jar + "!/maps/test.map.xml");
-            assertEquals(fileSystem.getPath("/maps/test.map.xml"), Path.of(location));
-
-            DataMap dataMap = new DataMap("test");
-            dataMap.setConfigurationSource(new URLResource(location.toURL()));
-            assertTrue(CgenPaths.dataMapDir(dataMap).isEmpty());
+            URI location = URI.create(jar + "!/maps/cayenne-test.xml");
+            assertEquals(fileSystem.getPath("/maps/cayenne-test.xml"), Path.of(location));
+            assertTrue(CgenPaths.projectDir(dataMapInProject(location.toURL())).isEmpty());
         }
     }
 
     /**
-     * The spaces in the location of a DataMap may be unencoded.
+     * The spaces in the location of a project may be unencoded.
      */
     @Test
-    public void dataMapDir_Spaces(@TempDir Path tempDir) throws Exception {
+    public void projectDir_Spaces(@TempDir Path tempDir) throws Exception {
         Path dir = Files.createDirectory(tempDir.resolve("my maps"));
-        URL encoded = dir.resolve("my map.map.xml").toUri().toURL();
+        URL encoded = dir.resolve("cayenne-my project.xml").toUri().toURL();
         URL unencoded = new URL(encoded.toExternalForm().replace("%20", " "));
-        URL resolved = new URLResource(dir.toUri().toURL()).getRelativeResource("my map.map.xml").getURL();
-        assertTrue(encoded.toExternalForm().endsWith("/my%20maps/my%20map.map.xml"), encoded.toExternalForm());
-        assertTrue(unencoded.toExternalForm().endsWith("/my maps/my map.map.xml"), unencoded.toExternalForm());
-        assertTrue(resolved.toExternalForm().endsWith("/my%20maps/my map.map.xml"), resolved.toExternalForm());
+        URL resolved = new URLResource(dir.toUri().toURL()).getRelativeResource("cayenne-my project.xml").getURL();
+        assertTrue(encoded.toExternalForm().endsWith("/my%20maps/cayenne-my%20project.xml"), encoded.toExternalForm());
+        assertTrue(unencoded.toExternalForm().endsWith("/my maps/cayenne-my project.xml"), unencoded.toExternalForm());
+        assertTrue(resolved.toExternalForm().endsWith("/my%20maps/cayenne-my project.xml"), resolved.toExternalForm());
 
         for (URL url : List.of(encoded, unencoded, resolved)) {
-            DataMap dataMap = new DataMap("my map");
-            dataMap.setConfigurationSource(new URLResource(url));
-            assertEquals(Optional.of(dir), CgenPaths.dataMapDir(dataMap), url.toExternalForm());
+            assertEquals(Optional.of(dir), CgenPaths.projectDir(dataMapInProject(url)), url.toExternalForm());
         }
     }
 
-    /**
-     * As done by CayenneModeler when a DataMap is imported into a project.
-     */
-    @Test
-    public void moveDataMap() throws Exception {
-        DataMap dataMap = new DataMap("ext");
-        dataMap.setConfigurationSource(new URLResource(absolute("/tmp/other/res/ext.map.xml").toUri().toURL()));
-        CgenDescriptor relative = addCgenDescriptor(dataMap, "../gen");
-        CgenDescriptor absoluteDir = addCgenDescriptor(dataMap, absolute("/tmp/abs").toString());
-        CgenDescriptor notSet = addCgenDescriptor(dataMap, null);
-
-        URLResource newLocation = new URLResource(absolute("/tmp/proj/ext.map.xml").toUri().toURL());
-        CgenPaths.moveDataMap(dataMap, newLocation);
-
-        assertSame(newLocation, dataMap.getConfigurationSource());
-        assertEquals("../other/gen", relative.getDestDir());
-        assertEquals("../abs", absoluteDir.getDestDir());
-        assertEquals("../other/res", notSet.getDestDir());
-
-        Path newRoot = CgenPaths.dataMapDir(dataMap).orElseThrow();
-        assertEquals(absolute("/tmp/other/gen"), resolve(newRoot, relative.getDestDir()));
-        assertEquals(absolute("/tmp/abs"), resolve(newRoot, absoluteDir.getDestDir()));
-        assertEquals(absolute("/tmp/other/res"), resolve(newRoot, notSet.getDestDir()));
-    }
-
-    @Test
-    public void moveDataMap_NotSaved() throws Exception {
-        DataMap dataMap = new DataMap("ext");
-        CgenDescriptor relative = addCgenDescriptor(dataMap, "gen");
-        CgenDescriptor notSet = addCgenDescriptor(dataMap, null);
-
-        URLResource newLocation = new URLResource(absolute("/tmp/proj/ext.map.xml").toUri().toURL());
-        CgenPaths.moveDataMap(dataMap, newLocation);
-
-        assertSame(newLocation, dataMap.getConfigurationSource());
-        assertEquals("gen", relative.getDestDir());
-        assertEquals(".", notSet.getDestDir());
-    }
-
-    @Test
-    public void moveDataMap_NewLocationNotAFile() throws Exception {
-        DataMap dataMap = new DataMap("ext");
-        dataMap.setConfigurationSource(new URLResource(absolute("/tmp/other/res/ext.map.xml").toUri().toURL()));
-        CgenDescriptor relative = addCgenDescriptor(dataMap, "../gen");
-
-        URLResource newLocation = new URLResource(URI.create("jar:file:/tmp/maps.jar!/ext.map.xml").toURL());
-        CgenPaths.moveDataMap(dataMap, newLocation);
-
-        assertSame(newLocation, dataMap.getConfigurationSource());
-        assertEquals("../gen", relative.getDestDir());
+    private static DataMap dataMapInProject(URL projectUrl) {
+        Project project = new Project();
+        project.setConfigurationSource(new URLResource(projectUrl));
+        DataMap dataMap = new DataMap("test");
+        dataMap.setProject(project);
+        project.getDataMaps().add(dataMap);
+        return dataMap;
     }
 
     /**
      * Path.toUri() gives a "file:" URL with an authority for a Windows UNC path, which java.io.File rejects.
      */
     @Nested
-    public class WindowsDataMapDirTest {
+    public class WindowsProjectDirTest {
 
         @BeforeEach
         public void checkPlatform() {
@@ -348,16 +293,13 @@ public class CgenPathsTest {
         public void uncPath() throws Exception {
             Path dir = Path.of("\\\\server\\share\\my maps");
             URL projectUrl = dir.resolve("cayenne-project.xml").toUri().toURL();
-            URL dataMapUrl = new URLResource(projectUrl).getRelativeResource("my map.map.xml").getURL();
-
-            DataMap dataMap = new DataMap("my map");
-            dataMap.setConfigurationSource(new URLResource(dataMapUrl));
-            assertEquals(Optional.of(dir), CgenPaths.dataMapDir(dataMap), dataMapUrl.toExternalForm());
+            assertEquals(Optional.of(dir), CgenPaths.projectDir(dataMapInProject(projectUrl)),
+                    projectUrl.toExternalForm());
         }
     }
 
     @Nested
-    public class UnixDataMapDirTest {
+    public class UnixProjectDirTest {
 
         @BeforeEach
         public void checkPlatform() {
@@ -370,12 +312,7 @@ public class CgenPathsTest {
         @Test
         public void authority() throws Exception {
             URL projectUrl = new URL("file://server/share/my%20maps/cayenne-project.xml");
-            URL dataMapUrl = new URLResource(projectUrl).getRelativeResource("my map.map.xml").getURL();
-            assertEquals("file://server/share/my%20maps/my map.map.xml", dataMapUrl.toExternalForm());
-
-            DataMap dataMap = new DataMap("my map");
-            dataMap.setConfigurationSource(new URLResource(dataMapUrl));
-            assertTrue(CgenPaths.dataMapDir(dataMap).isEmpty());
+            assertTrue(CgenPaths.projectDir(dataMapInProject(projectUrl)).isEmpty());
         }
     }
 

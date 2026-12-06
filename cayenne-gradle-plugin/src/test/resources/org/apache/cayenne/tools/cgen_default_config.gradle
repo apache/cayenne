@@ -23,5 +23,5 @@ plugins {
 }
 
 cgen {
-    map dataMap
+    cayenneProject projectFile
 }

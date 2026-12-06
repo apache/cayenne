@@ -78,10 +78,10 @@ public class GradleCayenneExtension {
     private final Class<DbGenerateTask> cdbgen = DbGenerateTask.class;
 
     /**
-     * Default data map that will be used in all tasks.
+     * Default Cayenne project file that will be used in all tasks.
      * Can be overridden per task.
      */
-    private String defaultDataMap;
+    private String defaultProject;
 
     public GradleCayenneExtension(Project project) {
         this.dependencies = project.getDependencies();
@@ -105,12 +105,28 @@ public class GradleCayenneExtension {
         return dependencies.create(GROUP + ":cayenne-" + name + ":" + version);
     }
 
-    public String getDefaultDataMap() {
-        return defaultDataMap;
+    /**
+     * @since 6.0
+     */
+    public String getDefaultProject() {
+        return defaultProject;
     }
 
+    /**
+     * @since 6.0
+     */
+    public void setDefaultProject(String defaultProject) {
+        this.defaultProject = defaultProject;
+    }
+
+    /**
+     * Not supported since 6.0, as the DataMaps are stored in the project file. Use "defaultProject".
+     *
+     * @deprecated since 6.0
+     */
+    @Deprecated(since = "6.0")
     public void setDefaultDataMap(String defaultDataMap) {
-        this.defaultDataMap = defaultDataMap;
+        throw BaseCayenneTask.removedProperty("defaultDataMap", "'defaultProject'");
     }
 
     public Class<CgenTask> getCgen() {

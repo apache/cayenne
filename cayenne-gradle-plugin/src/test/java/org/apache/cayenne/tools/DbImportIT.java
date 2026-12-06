@@ -24,12 +24,15 @@ import java.io.File;
 import java.io.InputStreamReader;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
+import java.util.List;
 import java.util.Objects;
 import org.gradle.testkit.runner.BuildResult;
 import org.gradle.testkit.runner.GradleRunner;
@@ -50,7 +53,7 @@ public class DbImportIT extends BaseTaskIT {
 //        assertNotNull(result.task(":cdbimport"));
 //        assertEquals(TaskOutcome.FAILED, result.task(":cdbimport").getOutcome());
 
-        assertTrue(result.getOutput().contains("No datamap configured in task or in cayenne.defaultDataMap"));
+        assertTrue(result.getOutput().contains("No Cayenne project configured in task or in cayenne.defaultProject"));
     }
 
     @Test
@@ -63,8 +66,8 @@ public class DbImportIT extends BaseTaskIT {
         assertNotNull(result.task(":cdbimport"));
         assertEquals(TaskOutcome.SUCCESS, result.task(":cdbimport").getOutcome());
 
-        File dataMap = new File(projectDir.getAbsolutePath() + "/datamap.map.xml");
-        assertTrue(dataMap.exists());
+        File projectFile = new File(projectDir.getAbsolutePath() + "/cayenne-datamap.xml");
+        assertTrue(projectFile.exists());
         assertTrue(result.getOutput().contains("Detected changes: No changes to import."));
     }
 
@@ -78,16 +81,16 @@ public class DbImportIT extends BaseTaskIT {
         assertNotNull(result.task(":cdbimport"));
         assertEquals(TaskOutcome.SUCCESS, result.task(":cdbimport").getOutcome());
 
-        File dataMap = new File(projectDir.getAbsolutePath() + "/datamap.map.xml");
-        assertTrue(dataMap.exists());
+        File projectFile = new File(projectDir.getAbsolutePath() + "/cayenne-datamap.xml");
+        assertTrue(projectFile.exists());
         assertTrue(result.getOutput().contains("Detected changes: No changes to import."));
     }
 
     @Test
     public void simpleDbTaskSuccess() throws Exception {
         String dbUrl = prepareDerbyDatabase("test_map_db");
-        File dataMap = new File(projectDir.getAbsolutePath() + "/datamap.map.xml");
-        assertFalse(dataMap.exists());
+        File projectFile = new File(projectDir.getAbsolutePath() + "/cayenne-datamap.xml");
+        assertFalse(projectFile.exists());
 
         GradleRunner runner = createRunner("dbimport_simple_db", "cdbimport", "--info", "-PdbUrl=" + dbUrl);
 
@@ -96,7 +99,7 @@ public class DbImportIT extends BaseTaskIT {
         assertNotNull(result.task(":cdbimport"));
         assertEquals(TaskOutcome.SUCCESS, result.task(":cdbimport").getOutcome());
 
-        assertTrue(dataMap.exists());
+        assertTrue(projectFile.exists());
 
         // Check few lines from reverse engineering output
         assertTrue(result.getOutput().contains("Table: APP.PAINTING"));
@@ -111,8 +114,8 @@ public class DbImportIT extends BaseTaskIT {
     @Test
     public void excludeRelDbTaskSuccess() throws Exception {
         String dbUrl = prepareDerbyDatabase("exclude_Table");
-        File dataMap = new File(projectDir.getAbsolutePath() + "/datamap.map.xml");
-        assertFalse(dataMap.exists());
+        File projectFile = new File(projectDir.getAbsolutePath() + "/cayenne-datamap.xml");
+        assertFalse(projectFile.exists());
 
         GradleRunner runner = createRunner("dbimport_excludeRel", "cdbimport", "--info", "-PdbUrl=" + dbUrl);
 
@@ -121,7 +124,7 @@ public class DbImportIT extends BaseTaskIT {
         assertNotNull(result.task(":cdbimport"));
         assertEquals(TaskOutcome.SUCCESS, result.task(":cdbimport").getOutcome());
 
-        assertTrue(dataMap.exists());
+        assertTrue(projectFile.exists());
 
         // Check few lines from reverse engineering output
         assertTrue(result.getOutput().contains("Table: SCHEMA_01.TEST1"));
@@ -131,8 +134,6 @@ public class DbImportIT extends BaseTaskIT {
     @Test
     public void withProjectTaskSuccess() throws Exception {
         String dbUrl = prepareDerbyDatabase("test_project_db");
-        File dataMap = new File(projectDir.getAbsolutePath() + "/datamap.map.xml");
-        assertFalse(dataMap.exists());
         File project = new File(projectDir.getAbsolutePath() + "/cayenne-project.xml");
         assertFalse(project.exists());
 
@@ -143,8 +144,10 @@ public class DbImportIT extends BaseTaskIT {
         assertNotNull(result.task(":cdbimport"));
         assertEquals(TaskOutcome.SUCCESS, result.task(":cdbimport").getOutcome());
 
-        assertTrue(dataMap.isFile());
+        // the DataMap is saved in the project file
         assertTrue(project.isFile());
+        assertTrue(Files.readString(project.toPath()).contains("<dataMap name=\"datamap\""));
+        assertEquals(List.of("cayenne-project.xml"), xmlFiles());
 
         // Check few lines from reverse engineering output
         assertTrue(result.getOutput().contains("Table: APP.PAINTING"));
@@ -198,5 +201,12 @@ public class DbImportIT extends BaseTaskIT {
             if (!statement.isEmpty()) statements.add(statement.toString());
         }
         return statements;
+    }
+
+    private List<String> xmlFiles() {
+        return Arrays.stream(Objects.requireNonNull(projectDir.list()))
+                .filter(name -> name.endsWith(".xml"))
+                .sorted()
+                .toList();
     }
 }

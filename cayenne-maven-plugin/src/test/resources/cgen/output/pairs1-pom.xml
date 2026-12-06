@@ -29,7 +29,8 @@
 			<plugin>
 				<artifactId>cayenne-maven-plugin</artifactId>
 				<configuration>
-					<map>src/test/resources/cgen/output/testmap.map.xml</map>
+					<cayenneProject>src/test/resources/cgen/output/cayenne-testmap.xml</cayenneProject>
+					<dataMap>testmap</dataMap>
 					<destDir>target/generated-tests/pairs1</destDir>
 					<makePairs>true</makePairs>
 					<usePkgPath>true</usePkgPath>

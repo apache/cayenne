@@ -28,6 +28,7 @@ import org.apache.cayenne.map.EntityResolver;
 import org.apache.cayenne.map.ObjAttribute;
 import org.apache.cayenne.map.ObjEntity;
 import org.apache.cayenne.map.ObjRelationship;
+import org.apache.cayenne.unit.CayenneProjects;
 import org.apache.cayenne.unit.CayenneTestsEnv;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -54,7 +55,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class DefaultMappingCompilerIT {
 
     @RegisterExtension
-    static final CayenneTestsEnv env = CayenneTestsEnv.forProject("cayenne-ALL.xml").withoutAutoClean();
+    static final CayenneTestsEnv env = CayenneTestsEnv.forProjects(CayenneProjects.ALL_PROJECTS).withoutAutoClean();
 
     private EntityResolver authored() {
         return new EntityResolver(env.project().dataMaps());

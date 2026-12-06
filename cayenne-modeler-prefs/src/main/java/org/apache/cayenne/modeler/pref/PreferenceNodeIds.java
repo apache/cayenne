@@ -25,7 +25,7 @@ import java.security.NoSuchAlgorithmException;
 import java.util.prefs.Preferences;
 
 /**
- * Does repeatable encoding of a file path into a single-segment {@link Preferences} node name. The id has
+ * Does repeatable encoding of a file path or a name into a single-segment {@link Preferences} node name. The id has
  * the form {@code <16-hex-sha256>-<sanitized-basename>} and stays under {@link Preferences#MAX_NAME_LENGTH}.
  */
 public class PreferenceNodeIds {
@@ -40,10 +40,17 @@ public class PreferenceNodeIds {
      * Returns a stable single-segment id for the given absolute path.
      */
     public static String idForPath(String absolutePath) {
-        String canonical = canonicalize(absolutePath);
-        String hash = sha256Hex(canonical).substring(0, HASH_LEN);
-        String basename = basename(canonical);
-        String sanitized = sanitize(basename);
+        return idForName(canonicalize(absolutePath));
+    }
+
+    /**
+     * Returns a stable single-segment id for the given name (e.g. of a DataMap within its project).
+     *
+     * @since 6.0
+     */
+    public static String idForName(String name) {
+        String hash = sha256Hex(name).substring(0, HASH_LEN);
+        String sanitized = sanitize(basename(name));
 
         int budget = MAX_LEN - HASH_LEN - 1;
         if (sanitized.length() > budget) {

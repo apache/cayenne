@@ -42,7 +42,7 @@ public class GradlePluginIT extends BaseTaskIT {
         GradleRunner runner = createRunner(
                 "cgen_default_config",
                 "cgen",
-                "-PdataMap=test_datamap.map.xml"
+                "-PprojectFile=cayenne-test_datamap.xml"
         );
         runner.withGradleVersion(version);
         runner.build();

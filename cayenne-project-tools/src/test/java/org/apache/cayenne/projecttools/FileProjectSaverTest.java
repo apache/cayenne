@@ -87,7 +87,7 @@ public class FileProjectSaverTest {
         assertEquals("", xpath.evaluate("/project/@name", document));
 
         NodeList maps = (NodeList) xpath.evaluate(
-                "/project/map",
+                "/project/dataMap",
                 document,
                 XPathConstants.NODESET);
         assertEquals(3, maps.getLength());
@@ -106,13 +106,13 @@ public class FileProjectSaverTest {
         File subDir = new File(tempDir, "sub");
         subDir.mkdirs();
 
-        String mapFileName = "test";
-        String mapFilePath = subDir.toURI() + "../" + mapFileName + ".map.xml";
-        DataMap testDataMap = new DataMap(mapFileName);
-        testDataMap.setConfigurationSource(new URLResource(new URL(mapFilePath)));
-        saver.save(testDataMap);
+        Project project = new Project();
+        project.setName("test");
+        project.setConfigurationSource(new URLResource(new URL(subDir.toURI() + "../cayenne-test.xml")));
+        project.getDataMaps().add(new DataMap("map"));
+        saver.save(project);
 
-        File target = new File(tempDir, mapFileName + ".map.xml");
+        File target = new File(tempDir, "cayenne-test.xml");
         assertTrue(target.isFile());
     }
 

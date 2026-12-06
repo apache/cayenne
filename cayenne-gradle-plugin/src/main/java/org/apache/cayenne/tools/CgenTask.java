@@ -49,12 +49,10 @@ import java.util.Set;
  */
 public class CgenTask extends BaseCayenneTask {
 
-    private static final File[] NO_FILES = new File[0];
-
     /**
-     * Path to additional DataMap XML files to use for class generation.
+     * Additional Cayenne project files, with the DataMaps the generated DataMap refers to.
      */
-    private File additionalMaps;
+    private List<File> additionalProjects = new ArrayList<>();
 
     /**
      * Destination directory for Java classes (ignoring their package names).
@@ -247,16 +245,16 @@ public class CgenTask extends BaseCayenneTask {
 
     @TaskAction
     public void generate() {
-        File dataMapFile = getDataMapFile();
 
         injector = new ToolsInjectorBuilder()
                 .addModule(new ToolsModule(LoggerFactory.getLogger(CgenTask.class)))
                 .create();
 
         CayenneGeneratorMapLoaderAction loaderAction = new CayenneGeneratorMapLoaderAction(injector);
-        loaderAction.setMainDataMapFile(dataMapFile);
+        loaderAction.setProjectFile(getCayenneProjectFile());
+        loaderAction.setDataMapName(getDataMap());
+        loaderAction.setAdditionalProjectFiles(additionalProjects.toArray(new File[0]));
         try {
-            loaderAction.setAdditionalDataMapFiles(convertAdditionalDataMaps());
 
             DataMap dataMap = loaderAction.getMainDataMap();
             for (ClassGenerationAction generator : this.createGenerators(dataMap)) {
@@ -278,23 +276,6 @@ public class CgenTask extends BaseCayenneTask {
         } catch (Exception exception) {
             throw new GradleException("Error generating classes: ", exception);
         }
-    }
-
-    /**
-     * Loads and returns DataMap based on <code>cgenConfiguration</code> attribute.
-     */
-    private File[] convertAdditionalDataMaps() throws Exception {
-        if (additionalMaps == null) {
-            return NO_FILES;
-        }
-
-        if (!additionalMaps.isDirectory()) {
-            throw new GradleException("'additionalMaps' must be a directory.");
-        }
-
-        return additionalMaps.listFiles(
-                (dir, name) -> name != null && name.toLowerCase().endsWith(".map.xml")
-        );
     }
 
     /**
@@ -429,8 +410,8 @@ public class CgenTask extends BaseCayenneTask {
     }
 
     @InputFile
-    public File getDataMapFile() {
-        return super.getDataMapFile();
+    public File getCayenneProjectFile() {
+        return super.getCayenneProjectFile();
     }
 
     @Optional
@@ -455,16 +436,44 @@ public class CgenTask extends BaseCayenneTask {
         setDestDir(destDir);
     }
 
-    @Optional
-    @InputDirectory
-    public File getAdditionalMaps() {
-        return additionalMaps;
+    /**
+     * @since 6.0
+     */
+    @InputFiles
+    public List<File> getAdditionalProjects() {
+        return additionalProjects;
     }
 
+    /**
+     * @since 6.0
+     */
+    public void setAdditionalProjects(List<File> additionalProjects) {
+        this.additionalProjects = additionalProjects;
+    }
+
+    /**
+     * @since 6.0
+     */
+    public void additionalProjects(Object... additionalProjects) {
+        for (Object additionalProject : additionalProjects) {
+            this.additionalProjects.add(getProject().file(additionalProject));
+        }
+    }
+
+    /**
+     * Not supported since 6.0, as the DataMaps are stored in the project files. Use "additionalProjects".
+     *
+     * @deprecated since 6.0
+     */
+    @Deprecated(since = "6.0")
     public void setAdditionalMaps(File additionalMaps) {
-        this.additionalMaps = additionalMaps;
+        throw removedProperty("additionalMaps", "'additionalProjects'");
     }
 
+    /**
+     * @deprecated since 6.0
+     */
+    @Deprecated(since = "6.0")
     public void additionalMaps(File additionalMaps) {
         setAdditionalMaps(additionalMaps);
     }

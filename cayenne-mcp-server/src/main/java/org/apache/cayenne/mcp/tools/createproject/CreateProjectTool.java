@@ -28,7 +28,6 @@ import org.apache.cayenne.mcp.project.McpProjectLoaderModule;
 import org.apache.cayenne.mcp.tools.createproject.protocol.CreateProjectError;
 import org.apache.cayenne.mcp.tools.createproject.protocol.CreateProjectErrorCode;
 import org.apache.cayenne.mcp.tools.createproject.protocol.CreateProjectResult;
-import org.apache.cayenne.project.ConfigurationNameMapper;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.project.upgrade.UpgradeHandler;
 import org.apache.cayenne.projecttools.ProjectSaver;
@@ -83,8 +82,7 @@ public class CreateProjectTool {
                                         "dataMap", Map.of(
                                                 "type", "string",
                                                 "description", """
-                                                        Name of the DataMap to create. Its file \
-                                                        "<name>.map.xml" is saved next to the project descriptor"""),
+                                                        Name of the DataMap to create in the project"""),
                                         "defaultPackage", Map.of(
                                                 "type", List.of("string", "null"),
                                                 "description", """
@@ -96,7 +94,7 @@ public class CreateProjectTool {
                 .description("""
                         Create a new empty Cayenne project with a single empty DataMap, in the current project \
                         format. Use it instead of writing the project XML by hand. Never overwrites existing files. \
-                        Returns the paths of the created project descriptor and DataMap files.""")
+                        Returns the path of the created project descriptor.""")
                 .build();
 
         return new McpServerFeatures.SyncToolSpecification(descriptor, (exchange, request) -> {
@@ -153,11 +151,6 @@ public class CreateProjectTool {
             return error(CreateProjectErrorCode.invalid_data_map_name, "DataMap name is empty");
         }
 
-        if (dataMapName.contains("/") || dataMapName.contains("\\")) {
-            return error(CreateProjectErrorCode.invalid_data_map_name,
-                    "DataMap name must not contain path separators: " + dataMapName);
-        }
-
         if (defaultPackage != null && defaultPackage.isBlank()) {
             defaultPackage = null;
         }
@@ -175,15 +168,11 @@ public class CreateProjectTool {
         dataMap.setProject(project);
         project.getDataMaps().add(dataMap);
 
-        Path dir = projectFile.getParent();
-        ConfigurationNameMapper nameMapper = injector.getInstance(ConfigurationNameMapper.class);
-        Path dataMapFile = dir.resolve(nameMapper.configurationLocation(dataMap));
-
-        for (Path file : List.of(projectFile, dataMapFile)) {
-            if (Files.exists(file)) {
-                return error(CreateProjectErrorCode.project_exists, "File already exists: " + file);
-            }
+        if (Files.exists(projectFile)) {
+            return error(CreateProjectErrorCode.project_exists, "File already exists: " + projectFile);
         }
+
+        Path dir = projectFile.getParent();
 
         try {
             Files.createDirectories(dir);
@@ -196,12 +185,11 @@ public class CreateProjectTool {
                 "created",
                 UpgradeHandler.CURRENT_VERSION,
                 projectFile.toString(),
-                dataMapFile.toString(),
                 null);
     }
 
     private static CreateProjectResult error(CreateProjectErrorCode code, String message) {
-        return new CreateProjectResult("error", UpgradeHandler.CURRENT_VERSION, null, null,
+        return new CreateProjectResult("error", UpgradeHandler.CURRENT_VERSION, null,
                 new CreateProjectError(code, message));
     }
 

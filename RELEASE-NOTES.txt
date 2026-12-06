@@ -37,6 +37,7 @@ CAY-3084 Bootstrap MCP and Modeler from the AI plugin
 CAY-3085 Publish cayenne-modeler artifact as a jar with dependencies
 CAY-3086 Remove @SortWeight support
 CAY-3087 MCP Tool to create new projects
+CAY-3088 Single-file projects
 CAY-3089 Remove unused "superclassPackage" Modeler preference
 
 Bug fixes:

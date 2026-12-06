@@ -33,7 +33,8 @@
             <plugin>
                 <artifactId>cayenne-maven-plugin</artifactId>
                 <configuration>
-                    <map>target/test-classes/org/apache/cayenne/tools/dbimport/testForceDataMapSchema.map.xml</map>
+                    <cayenneProject>target/test-classes/org/apache/cayenne/tools/dbimport/cayenne-testForceDataMapSchema.xml</cayenneProject>
+                    <dataMap>testForceDataMapSchema</dataMap>
 
                     <dataSource>
                         <driver>org.apache.derby.jdbc.EmbeddedDriver</driver>

@@ -29,7 +29,6 @@ import org.apache.cayenne.modeler.pref.migration.toV5._6_ProjectSplitPaneMigrati
 import org.apache.cayenne.modeler.pref.migration.toV5._7_EntityTablePrefsMigration;
 import org.apache.cayenne.modeler.pref.migration.toV5._8_RemoveRedundantPathIndexMigration;
 import org.apache.cayenne.modeler.pref.migration.toV5._9_RemoveSuperclassPackageMigration;
-import org.apache.cayenne.project.ConfigurationNameMapper;
 import org.apache.cayenne.resource.Resource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -62,20 +61,18 @@ public class PrefsManager {
 
     private static final String MIGRATIONS_VERSION_KEY = "migrationsAppliedVersion";
 
-    private final ConfigurationNameMapper nameMapper;
     private final List<PreferenceMigration> migrations;
 
     private final PrefsLocator locator;
 
     // Unsaved ids are keyed by identity and can't clash between projects. They are removed per project on reset
     private final Map<Project, String> newProjectIds;
-    private final Map<DataMap, String> newDataMapIds;
 
     // Staging records are keyed by the new path id, and are kept per project, so that with several projects open at
     // once, resetting the state of one of them (on save, open or close) doesn't affect the others
     private final Map<Project, Staging> staging;
 
-    private static List<PreferenceMigration> toV5Migrations() {
+    private static List<PreferenceMigration> migrations() {
         return Stream.of(
                         new _1_DbConnectorsMigration(),
                         new _2_ClasspathMigration(),
@@ -92,12 +89,10 @@ public class PrefsManager {
                 .collect(Collectors.toList());
     }
 
-    public PrefsManager(ConfigurationNameMapper nameMapper, PrefsLocator locator) {
-        this.nameMapper = nameMapper;
+    public PrefsManager(PrefsLocator locator) {
         this.locator = locator;
-        this.migrations = toV5Migrations();
+        this.migrations = migrations();
         this.newProjectIds = new IdentityHashMap<>();
-        this.newDataMapIds = new IdentityHashMap<>();
         this.staging = new IdentityHashMap<>();
     }
 
@@ -105,11 +100,7 @@ public class PrefsManager {
      * Returns the preferences node for the given {@link Project}, optionally descending into a subtree within it.
      */
     public Preferences projectPref(Project project, String relativePath) {
-        String path = projectPath(project);
-        String id = path != null
-                ? PreferenceNodeIds.idForPath(path)
-                : newProjectIds.computeIfAbsent(project, p -> newUnsavedId());
-        Preferences node = locator.projectNode(id);
+        Preferences node = locator.projectNode(projectId(project));
         return relativePath == null || relativePath.isEmpty() ? node : node.node(relativePath);
     }
 
@@ -125,14 +116,25 @@ public class PrefsManager {
     }
 
     /**
-     * Returns the preferences node for the given {@link DataMap}, optionally descending into a subtree within it.
+     * Returns the preferences node for the given {@link DataMap}, optionally descending into a subtree within it. The
+     * DataMap preferences are stored under the preferences of its project.
      */
     public Preferences dataMapPref(DataMap map, String relativePath) {
-        String path = dataMapPath(map);
-        String id = path != null
-                ? PreferenceNodeIds.idForPath(path)
-                : newDataMapIds.computeIfAbsent(map, m -> newUnsavedId());
-        Preferences node = locator.dataMapNode(id);
+        Project project = map.getProject();
+        String projectId = projectId(project);
+
+        // until the project is saved, a renamed DataMap keeps its preferences under the saved name
+        Staging projectStaging = staging.get(project);
+        String name = projectStaging != null
+                ? projectStaging.dataMapRenames.getOrDefault(map.getName(), map.getName())
+                : map.getName();
+
+        String projectPath = projectPath(project);
+        if (projectPath != null) {
+            locator.copyV5DataMapNodeIfNeeded(projectId, projectPath, name);
+        }
+
+        Preferences node = locator.dataMapNode(projectId, name);
         return relativePath == null || relativePath.isEmpty() ? node : node.node(relativePath);
     }
 
@@ -144,11 +146,7 @@ public class PrefsManager {
             return;
         }
         reconcileProject(project);
-
-        for (DataMap map : project.getDataMaps()) {
-            reconcileDataMap(project, map);
-        }
-
+        reconcileDataMapRenames(project);
         resetTransientState(project);
     }
 
@@ -157,14 +155,10 @@ public class PrefsManager {
      * the DataMap's preferences subtree from the old node to the new one.
      */
     public void stageDataMapRename(Project project, DataMap map, String newName) {
-        String oldPath = dataMapPath(map);
-        if (oldPath == null) {
-            return;
-        }
-        int slash = oldPath.lastIndexOf('/');
-        String dir = slash >= 0 ? oldPath.substring(0, slash + 1) : "";
-        String newPath = dir + nameMapper.configurationLocation(DataMap.class, newName);
-        staging(project).dataMaps.put(PreferenceNodeIds.idForPath(newPath), oldPath);
+        // a DataMap renamed more than once since the last save keeps the name of the saved one
+        Map<String, String> renames = staging(project).dataMapRenames;
+        String savedName = renames.remove(map.getName());
+        renames.put(newName, savedName != null ? savedName : map.getName());
     }
 
     /**
@@ -172,41 +166,24 @@ public class PrefsManager {
      * preferences from the old node to the new one.
      */
     public void stageProjectRename(Project project, String newProjectName) {
-        String oldPath = projectPath(project);
-        if (oldPath == null) {
-            return;
-        }
-        int slash = oldPath.lastIndexOf('/');
-        String dir = slash >= 0 ? oldPath.substring(0, slash + 1) : "";
-        String newPath = dir + nameMapper.configurationLocation(Project.class, newProjectName);
-        staging(project).projects.put(PreferenceNodeIds.idForPath(newPath), oldPath);
+        stageProjectMove(project);
     }
 
     /**
-     * Records a pending DataMap move (project Save As) so that preferences are carried to
-     * the new location. Must be called before the save writes updated paths to disk.
-     */
-    public void stageDataMapMove(Project project, DataMap map, File newProjectDir) {
-        String oldPath = dataMapPath(map);
-        if (oldPath == null) {
-            return;
-        }
-        String newPath = new File(newProjectDir, nameMapper.configurationLocation(DataMap.class, map.getName())).getPath();
-        staging(project).dataMaps.put(PreferenceNodeIds.idForPath(newPath), oldPath);
-    }
-
-    /**
-     * Records a pending project move (Save As) so that project-level preferences are
+     * Records a pending project move (Save As) so that the preferences of the project (including its DataMaps) are
      * carried to the new location. Must be called before the save writes updated paths.
      */
     public void stageProjectMove(Project project, File newProjectDir) {
+        stageProjectMove(project);
+    }
+
+    // records the saved location of the project, unless the project was moved since the last save already
+    private void stageProjectMove(Project project) {
         String oldPath = projectPath(project);
-        if (oldPath == null) {
-            return;
+        Staging projectStaging = staging(project);
+        if (oldPath != null && projectStaging.oldProjectPath == null) {
+            projectStaging.oldProjectPath = oldPath;
         }
-        String fileName = new File(oldPath).getName();
-        String newPath = new File(newProjectDir, fileName).getPath();
-        staging(project).projects.put(PreferenceNodeIds.idForPath(newPath), oldPath);
     }
 
     /**
@@ -219,9 +196,6 @@ public class PrefsManager {
         }
 
         newProjectIds.remove(project);
-        for (DataMap map : project.getDataMaps()) {
-            newDataMapIds.remove(map);
-        }
         staging.remove(project);
     }
 
@@ -252,7 +226,6 @@ public class PrefsManager {
             LOGGER.warn("Error deleting all preferences under '{}'", root.absolutePath(), e);
         }
         newProjectIds.clear();
-        newDataMapIds.clear();
         staging.clear();
 
         if (!importLegacyPreferences && !migrations.isEmpty()) {
@@ -300,42 +273,27 @@ public class PrefsManager {
         String savedId = PreferenceNodeIds.idForPath(currentPath);
 
         Staging projectStaging = staging.get(project);
-        String stagedOldPath = projectStaging != null ? projectStaging.projects.get(savedId) : null;
-        if (stagedOldPath != null) {
-            String oldId = PreferenceNodeIds.idForPath(stagedOldPath);
-            if (!oldId.equals(savedId)) {
-                relocate(locator::projectNode, oldId, savedId);
-            }
-            return;
-        }
-
-        String oldId = newProjectIds.remove(project);
+        String oldPath = projectStaging != null ? projectStaging.oldProjectPath : null;
+        String oldId = oldPath != null ? PreferenceNodeIds.idForPath(oldPath) : newProjectIds.remove(project);
         if (oldId != null && !oldId.equals(savedId)) {
             relocate(locator::projectNode, oldId, savedId);
         }
     }
 
-    private void reconcileDataMap(Project project, DataMap map) {
-        String currentPath = dataMapPath(map);
-        if (currentPath == null) {
-            return;
-        }
-        String savedId = PreferenceNodeIds.idForPath(currentPath);
-
+    // moves the preferences of the DataMaps renamed since the last save, within the (already relocated) project node
+    private void reconcileDataMapRenames(Project project) {
         Staging projectStaging = staging.get(project);
-        String stagedOldPath = projectStaging != null ? projectStaging.dataMaps.get(savedId) : null;
-        if (stagedOldPath != null) {
-            String oldId = PreferenceNodeIds.idForPath(stagedOldPath);
-            if (!oldId.equals(savedId)) {
-                relocate(locator::dataMapNode, oldId, savedId);
-            }
+        String currentPath = projectPath(project);
+        if (projectStaging == null || currentPath == null) {
             return;
         }
 
-        String oldId = newDataMapIds.remove(map);
-        if (oldId != null && !oldId.equals(savedId)) {
-            relocate(locator::dataMapNode, oldId, savedId);
-        }
+        String projectId = PreferenceNodeIds.idForPath(currentPath);
+        projectStaging.dataMapRenames.forEach((newName, savedName) -> {
+            if (!newName.equals(savedName) && project.getDataMap(newName) != null) {
+                PrefsCopier.move(locator.dataMapNode(projectId, savedName), locator.dataMapNode(projectId, newName));
+            }
+        });
     }
 
     private Staging staging(Project project) {
@@ -344,6 +302,13 @@ public class PrefsManager {
 
     private static void relocate(Function<String, Preferences> nodeForId, String oldId, String newId) {
         PrefsCopier.move(nodeForId.apply(oldId), nodeForId.apply(newId));
+    }
+
+    private String projectId(Project project) {
+        String path = projectPath(project);
+        return path != null
+                ? PreferenceNodeIds.idForPath(path)
+                : newProjectIds.computeIfAbsent(project, p -> newUnsavedId());
     }
 
     private static String projectPath(Project project) {
@@ -355,21 +320,13 @@ public class PrefsManager {
         return resource == null ? null : resource.getURL().getPath();
     }
 
-    private static String dataMapPath(DataMap map) {
-        if (map == null) {
-            return null;
-        }
-
-        Resource resource = map.getConfigurationSource();
-        return resource == null ? null : resource.getURL().getPath();
-    }
-
     /**
-     * Pending rename / move records of a single project, keyed by the new path id, with the old path as a value.
+     * Pending rename / move records of a single project: the saved project location, and the saved names of the
+     * renamed DataMaps, keyed by their new names.
      */
     private static class Staging {
-        final Map<String, String> dataMaps = new HashMap<>();
-        final Map<String, String> projects = new HashMap<>();
+        String oldProjectPath;
+        final Map<String, String> dataMapRenames = new HashMap<>();
     }
 
     private static String newUnsavedId() {

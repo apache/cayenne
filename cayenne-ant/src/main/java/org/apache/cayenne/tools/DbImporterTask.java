@@ -175,8 +175,8 @@ public class DbImporterTask extends Task {
     protected void validateAttributes() throws BuildException {
         StringBuilder error = new StringBuilder("");
 
-        if (config.getTargetDataMap() == null) {
-            error.append("The 'map' attribute must be set.\n");
+        if (config.getCayenneProject() == null) {
+            error.append("The 'cayenneProject' attribute must be set.\n");
         }
 
         DataSourceDescriptor dataSourceInfo = config.getDataSourceInfo();
@@ -257,12 +257,30 @@ public class DbImporterTask extends Task {
         return reverseEngineering;
     }
 
-    public File getMap() {
-        return config.getTargetDataMap();
+    /**
+     * Not supported since 6.0, as the DataMaps are stored in the project file. Use "cayenneProject" and "dataMap".
+     *
+     * @deprecated since 6.0
+     */
+    @Deprecated(since = "6.0")
+    public void setMap(File map) {
+        throw CayenneTask.removedAttribute("map", "'cayenneProject' and 'dataMap'");
     }
 
-    public void setMap(File map) {
-        config.setTargetDataMap(map);
+    /**
+     * @since 6.0
+     */
+    public String getDataMap() {
+        return config.getDataMapName();
+    }
+
+    /**
+     * Sets the name of the DataMap of the project to import into. Optional, if the project has a single DataMap.
+     *
+     * @since 6.0
+     */
+    public void setDataMap(String dataMap) {
+        config.setDataMapName(dataMap);
     }
 
     /**

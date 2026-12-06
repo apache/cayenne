@@ -23,7 +23,7 @@
              classpath="${basedir}"/>
 
     <target name="dist">
-        <cdbimport map="build-include-table.map.xml"
+        <cdbimport cayenneProject="cayenne-build-include-table.xml" dataMap="build-include-table"
                    driver="org.apache.derby.jdbc.EmbeddedDriver"
                    url="jdbc:derby:memory:DbImporterMojoTest;create=true">
             <includeTable>Parent</includeTable>

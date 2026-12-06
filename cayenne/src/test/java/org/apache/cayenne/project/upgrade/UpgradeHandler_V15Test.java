@@ -73,6 +73,16 @@ public class UpgradeHandler_V15Test extends BaseUpgradeHandlerTest {
         List<Element> excludes = elements(validation.get(0), "exclude");
         assertEquals(List.of("PROJECT_NO_NAME", "DB_RELATIONSHIP_FOREIGN_KEY_IN_GENERATED_PK", "SQL_TEMPLATE_NO_ROOT"),
                 excludes.stream().map(Element::getTextContent).toList());
+
+        // the DataMap file is upgraded and moved into the project, in the project namespace
+        assertEquals(List.of(), elements(document, "/project/map"));
+        List<Element> dataMaps = elements(document, "/project/dataMap");
+        assertEquals(1, dataMaps.size());
+        assertEquals("map1", dataMaps.get(0).getAttribute("name"));
+        assertEquals("org.apache.cayenne.x", dataMaps.get(0).getAttribute("defaultPackage"));
+        assertFalse(dataMaps.get(0).hasAttribute("xmlns"));
+        assertFalse(dataMaps.get(0).hasAttribute("xsi:schemaLocation"));
+        assertEquals(1, elements(dataMaps.get(0), "cgen").size());
     }
 
     @Test

@@ -42,15 +42,12 @@ import org.apache.cayenne.modeler.service.action.GlobalActions;
 import org.apache.cayenne.projecttools.ProjectNodeParentGetter;
 
 import javax.swing.event.EventListenerList;
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.EventListener;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 
 
 
@@ -71,7 +68,6 @@ public class ProjectSession {
     private EventListenerList listeners;
     private boolean dirty;
     private Project project;
-    private Set<URL> unusedResources;
     private State state;
     private EntityResolver entityResolver;
     private ProjectFileChangeTracker fileChangeTracker;
@@ -87,14 +83,6 @@ public class ProjectSession {
 
     public Project project() {
         return project;
-    }
-
-    /**
-     * Returns a mutable set of locations of the project files that are no longer used (e.g. the files of the
-     * removed DataMaps), and should be deleted when the project is saved.
-     */
-    public Set<URL> unusedResources() {
-        return unusedResources;
     }
 
     public EntityResolver entityResolver() {
@@ -156,7 +144,6 @@ public class ProjectSession {
     public void projectOpened(Project project) {
 
         this.project = project;
-        this.unusedResources = new HashSet<>();
 
         this.navigationHistory = new ProjectNavigationHistory();
         this.state = new State();
@@ -191,7 +178,6 @@ public class ProjectSession {
         app.getPrefsManager().resetTransientState(project);
 
         this.project = null;
-        this.unusedResources = null;
         this.entityResolver = null;
 
         if (fileChangeTracker != null) {

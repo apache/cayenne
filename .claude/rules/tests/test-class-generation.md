@@ -6,9 +6,10 @@ description: generating the classes of test DataMaps with the locally built Caye
 
 ## Generating Test Entity Classes
 
-Generate the Java classes of a test DataMap (e.g. `cayenne/src/test/resources/*.map.xml` → `org.apache.cayenne.testdo.*`)
-with the `cgen_run` tool of the MCP server built from this repo. Don't hand-write them, don't use the Maven or Gradle
-cgen goals, and don't use a registered `cayenne` MCP server, as it may be of an older Cayenne version.
+Generate the Java classes of a test DataMap (e.g. `cayenne/src/test/resources/cayenne-*.xml` →
+`org.apache.cayenne.testdo.*`) with the `cgen_run` tool of the MCP server built from this repo. Don't hand-write them,
+don't use the Maven or Gradle cgen goals, and don't use a registered `cayenne` MCP server, as it may be of an older
+Cayenne version.
 
 ```bash
 # build the server, if cayenne-mcp-server/target has no jar
@@ -31,5 +32,6 @@ The result lists the files written. cgen only rewrites the files whose contents 
 existing subclasses. Add the ASF license header to the new subclasses (the generated `auto/_*.java` superclasses need
 none).
 
-A new test DataMap also needs its project descriptor (`cayenne-<name>.xml`), a `<map>` entry in `cayenne-ALL.xml` (the
-schema of all the test maps), and a constant in `CayenneProjects`.
+A new test DataMap lives in its own project descriptor (`cayenne-<name>.xml`, with a `<dataMap name="<name>">`), and
+needs a constant in `CayenneProjects`, added to `CayenneProjects.ALL_PROJECTS` (the projects whose schema is created in
+the test DB).

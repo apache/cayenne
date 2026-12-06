@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  ~   Licensed to the Apache Software Foundation (ASF) under one
+  ~  or more contributor license agreements.  See the NOTICE file
+  ~  distributed with this work for additional information
+  ~  regarding copyright ownership.  The ASF licenses this file
+  ~  to you under the Apache License, Version 2.0 (the
+  ~  "License"); you may not use this file except in compliance
+  ~  with the License.  You may obtain a copy of the License at
+  ~
+  ~    https://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~  Unless required by applicable law or agreed to in writing,
+  ~  software distributed under the License is distributed on an
+  ~  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+  ~  KIND, either express or implied.  See the License for the
+  ~  specific language governing permissions and limitations
+  ~  under the License.
+  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~-->
+<project xmlns="http://cayenne.apache.org/schema/15/project"
+	 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	 xsi:schemaLocation="http://cayenne.apache.org/schema/15/project https://cayenne.apache.org/schema/15/project.xsd">
+	<dataMap name="testComplexChangeOrder"
+		 defaultSchema="SCHEMA_01">
+		<dbEntity name="ADDRESS" schema="SCHEMA_01">
+			<dbAttribute name="ADDRSTR" type="VARCHAR" length="250"/>
+			<dbAttribute name="id" type="INTEGER" primaryKey="true" mandatory="true"/>
+		</dbEntity>
+		<dbEntity name="CHILD" schema="SCHEMA_01">
+			<dbAttribute name="ADDRESS_ID" type="INTEGER" length="10"/>
+			<dbAttribute name="date" type="DATE" length="10" />
+			<dbAttribute name="id" type="INTEGER" length="10"/>
+			<dbAttribute name="name" type="VARCHAR" mandatory="true" length="30" />
+			<dbAttribute name="parent_id" type="INTEGER" length="10"/>
+		</dbEntity>
+		<objEntity name="Address" className="Address" dbEntityName="ADDRESS">
+			<objAttribute name="addrstr" type="java.lang.String" dbAttributePath="ADDRSTR"/>
+		</objEntity>
+		<objEntity name="Child" className="Child" dbEntityName="CHILD">
+			<objAttribute name="id" type="java.lang.Integer" dbAttributePath="id"/>
+			<objAttribute name="name" type="java.lang.String"/>
+		</objEntity>
+		<dbRelationship name="children" source="ADDRESS" target="CHILD" toMany="true">
+			<dbAttributePair source="id" target="ADDRESS_ID"/>
+		</dbRelationship>
+		<dbRelationship name="address" source="CHILD" target="ADDRESS" foreignKey="true">
+			<dbAttributePair source="ADDRESS_ID" target="id"/>
+		</dbRelationship>
+		<objRelationship name="children" source="Address" target="Child" deleteRule="deny" dbRelationshipPath="children"/>
+		<objRelationship name="address" source="Child" target="Address" deleteRule="nullify" dbRelationshipPath="address"/>
+	</dataMap>
+</project>

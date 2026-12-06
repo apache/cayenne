@@ -78,8 +78,6 @@ public class DbImportTask extends BaseCayenneTask {
     @Internal
     private ReverseEngineering reverseEngineering;
 
-    private File cayenneProject;
-
     public DbImportTask() {
         // this task should be executed every invocation, so it is never up to date.
         getOutputs().upToDateWhen(task -> false);
@@ -142,7 +140,6 @@ public class DbImportTask extends BaseCayenneTask {
         config.setDriver(dataSource.getDriver());
         config.setLogger(getLogger());
         config.setPassword(dataSource.getPassword());
-        config.setTargetDataMap(getDataMapFile());
         config.setUrl(dataSource.getUrl());
         config.setUsername(dataSource.getUsername());
         config.setSkipRelationshipsLoading(reverseEngineering.getSkipRelationshipsLoading());
@@ -155,14 +152,15 @@ public class DbImportTask extends BaseCayenneTask {
         config.setForceDataMapSchema(reverseEngineering.isForceDataMapSchema());
         config.setDefaultPackage(reverseEngineering.getDefaultPackage());
         config.setUseJava7Types(reverseEngineering.isUseJava7Types());
-        config.setCayenneProject(cayenneProject);
+        config.setCayenneProject(getCayenneProjectFile());
+        config.setDataMapName(getDataMap());
 
         return config;
     }
 
     @OutputFile
-    public File getDataMapFile() {
-        return super.getDataMapFile();
+    public File getCayenneProjectFile() {
+        return super.getCayenneProjectFile();
     }
 
     public void dbImport(final Closure<?> closure) {
@@ -199,23 +197,5 @@ public class DbImportTask extends BaseCayenneTask {
 
     public ReverseEngineering getReverseEngineering() {
         return reverseEngineering;
-    }
-
-    @OutputFile
-    @Optional
-    public File getCayenneProject() {
-        return cayenneProject;
-    }
-
-    public void setCayenneProject(final File cayenneProject) {
-        this.cayenneProject = cayenneProject;
-    }
-
-    public void cayenneProject(final File cayenneProject) {
-        this.cayenneProject = cayenneProject;
-    }
-
-    public void cayenneProject(final String cayenneProjectFileName) {
-        this.cayenneProject = getProject().file(cayenneProjectFileName);
     }
 }

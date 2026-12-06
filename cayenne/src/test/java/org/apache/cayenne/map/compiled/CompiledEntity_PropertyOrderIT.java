@@ -18,6 +18,7 @@
  ****************************************************************/
 package org.apache.cayenne.map.compiled;
 
+import org.apache.cayenne.unit.CayenneProjects;
 import org.apache.cayenne.unit.CayenneTestsEnv;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -39,7 +40,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class CompiledEntity_PropertyOrderIT {
 
     @RegisterExtension
-    static final CayenneTestsEnv env = CayenneTestsEnv.forProject("cayenne-ALL.xml").withoutAutoClean();
+    static final CayenneTestsEnv env = CayenneTestsEnv.forProjects(CayenneProjects.ALL_PROJECTS).withoutAutoClean();
 
     private static void assertSortedAttributes(CompiledEntity entity, Collection<CompiledAttribute> attributes) {
         List<String> names = new ArrayList<>();

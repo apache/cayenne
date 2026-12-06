@@ -23,14 +23,12 @@ import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.project.ProjectLoader;
 import org.apache.cayenne.project.ProjectLoadingMode;
-import org.apache.cayenne.project.DataMapLoader;
 import org.apache.cayenne.project.cgen.CgenDescriptor;
 import org.apache.cayenne.project.dbimport.ReverseEngineering;
 import org.apache.cayenne.project.upgrade.UpgradeChange;
 import org.apache.cayenne.project.upgrade.UpgradeType;
 import org.apache.cayenne.project.upgrade.ProjectFileUpgrader;
 import org.apache.cayenne.project.xml.XMLProjectLoader;
-import org.apache.cayenne.project.xml.XMLDataMapLoader;
 import org.apache.cayenne.project.xml.XMLReaderProvider;
 import org.apache.cayenne.di.AdhocObjectFactory;
 import org.apache.cayenne.di.ClassLoaderManager;
@@ -110,7 +108,8 @@ public class DefaultProjectUpgraderTest {
         PostUpgradeState state = upgrader.upgrade(resource);
         assertChanges(state);
 
-        // files are rewritten in the current version, the obsolete graph file is deleted
+        // the project is rewritten in the current version with the DataMap in it, the obsolete DataMap and graph
+        // files are deleted
         String project = Files.readString(projectFile.toPath());
         assertFalse(project.contains("project-version"), project);
         assertTrue(project.contains("http://cayenne.apache.org/schema/15/project"), project);
@@ -119,16 +118,17 @@ public class DefaultProjectUpgraderTest {
         assertTrue(project.contains("<validation>"), project);
         assertFalse(project.contains("/validation\""), project);
 
-        String map = Files.readString(mapFile.toPath());
-        assertFalse(map.contains("project-version"), map);
-        assertTrue(map.contains("http://cayenne.apache.org/schema/15/dataMap"), map);
-        assertTrue(map.contains("<comment>mixed case column names</comment>"), map);
-        assertFalse(map.contains("/info\""), map);
-        assertTrue(map.contains("<dbImport>"), map);
-        assertFalse(map.contains("/dbimport\""), map);
-        assertTrue(map.contains("<cgen>"), map);
-        assertFalse(map.contains("/cgen\""), map);
+        assertTrue(project.contains("<dataMap name=\"map1\""), project);
+        assertFalse(project.contains("<map "), project);
+        assertFalse(project.contains("/dataMap\""), project);
+        assertTrue(project.contains("<comment>mixed case column names</comment>"), project);
+        assertFalse(project.contains("/info\""), project);
+        assertTrue(project.contains("<dbImport>"), project);
+        assertFalse(project.contains("/dbimport\""), project);
+        assertTrue(project.contains("<cgen>"), project);
+        assertFalse(project.contains("/cgen\""), project);
 
+        assertFalse(mapFile.exists(), "DataMap file must be deleted");
         assertFalse(graphFile.exists(), "graph file must be deleted");
 
         // the upgraded project loads without an upgrade
@@ -161,12 +161,15 @@ public class DefaultProjectUpgraderTest {
 
     private static void assertChanges(PostUpgradeState state) {
         List<UpgradeChange> changes = state.changes();
-        assertEquals(2, changes.size(), changes.toString());
+        assertEquals(3, changes.size(), changes.toString());
         assertTrue(changes.get(0).message().contains("'graph' diagram layout"));
         assertFalse(changes.get(0).affectsRuntime());
         assertTrue(changes.get(1).message().contains("DataNode 'node1'"));
         assertTrue(changes.get(1).affectsRuntime());
         assertFalse(changes.get(1).details().isEmpty());
+        assertTrue(changes.get(2).message().contains("merged into the project file"));
+        assertFalse(changes.get(2).affectsRuntime());
+        assertEquals(List.of("DataMap: map1 (map1.map.xml)"), changes.get(2).details());
     }
 
     @Test
@@ -194,7 +197,6 @@ public class DefaultProjectUpgraderTest {
         return binder -> {
             binder.bind(ClassLoaderManager.class).to(DefaultClassLoaderManager.class);
             binder.bind(AdhocObjectFactory.class).to(DefaultAdhocObjectFactory.class);
-            binder.bind(DataMapLoader.class).to(XMLDataMapLoader.class);
             binder.bind(ProjectFileUpgrader.class).to(ProjectFileUpgrader.class);
             binder.bind(ProjectLoader.class).to(XMLProjectLoader.class);
             binder.bind(ProjectLoadingMode.class).toInstance(loadingMode);

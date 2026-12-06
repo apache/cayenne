@@ -78,8 +78,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Checks that the saved XML of a project and of a DataMap with every element and setting matches the XML schemas, and
- * covers every attribute and child element the schemas declare.
+ * Checks that the saved XML of a project with every element and setting matches the XML schema, and covers every
+ * attribute and child element the schema declares.
  */
 public class SchemaConformanceTest {
 
@@ -90,20 +90,12 @@ public class SchemaConformanceTest {
         Project project = new Project();
         project.setSharedCacheEnabled(false);
         project.setValidatingObjectsOnCommit(false);
-        project.getDataMaps().add(new DataMap("map1"));
+        project.getDataMaps().add(createDataMap());
         project.getDataMaps().add(new DataMap("map2"));
         project.setDisabledInspections(List.of("PROJECT_NO_NAME", "DB_ENTITY_NO_PK"));
 
         assertMatchesSchema(project);
         assertContentMatchesSchema(encode(project), "project.xsd");
-    }
-
-    @Test
-    public void dataMapMatchesSchema() throws Exception {
-        DataMap map = createDataMap();
-
-        assertMatchesSchema(map);
-        assertContentMatchesSchema(encode(map), "dataMap.xsd");
     }
 
     @Test

@@ -19,10 +19,13 @@
 
 package org.apache.cayenne.tools;
 
+import org.apache.cayenne.resource.URLResource;
+import org.apache.cayenne.project.ProjectLoader;
+import org.apache.cayenne.projecttools.DataMapSelector;
 import org.apache.cayenne.access.DbGenerator;
 import org.apache.cayenne.map.compiled.CompiledSchema;
 import org.apache.cayenne.map.compiled.SchemaCompiler;
-import org.apache.cayenne.project.DataMapLoader;
+import org.apache.cayenne.project.Project;
 import org.apache.cayenne.datasource.CayenneDataSource;
 import org.apache.cayenne.dba.DbAdapter;
 import org.apache.cayenne.dbsync.DbSyncModule;
@@ -33,10 +36,10 @@ import org.apache.cayenne.di.DIBootstrap;
 import org.apache.cayenne.di.Injector;
 import org.apache.cayenne.log.NoopSQLLogger;
 import org.apache.cayenne.map.DataMap;
-import org.apache.cayenne.resource.URLResource;
 import org.apache.cayenne.util.Util;
 import org.apache.maven.plugin.AbstractMojo;
 import org.apache.maven.plugin.MojoExecutionException;
+import org.apache.maven.plugin.MojoFailureException;
 import org.apache.maven.plugins.annotations.LifecyclePhase;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
@@ -44,7 +47,6 @@ import org.apache.maven.plugins.annotations.ResolutionScope;
 import org.apache.maven.project.MavenProject;
 import org.slf4j.Logger;
 
-import java.util.List;
 import javax.sql.DataSource;
 import java.io.File;
 
@@ -58,9 +60,27 @@ import java.io.File;
 public class DbGeneratorMojo extends AbstractMojo {
 
     /**
-     * DataMap XML file to use as a schema descriptor.
+     * Cayenne project file ({@code cayenne-*.xml}) with the DataMap to use.
+     *
+     * @since 6.0
      */
     @Parameter(required = true)
+    private File cayenneProject;
+
+    /**
+     * The name of the DataMap of the project to use. Optional, if the project has a single DataMap.
+     *
+     * @since 6.0
+     */
+    @Parameter
+    private String dataMap;
+
+    /**
+     * Not supported since 6.0, as the DataMaps are stored in the project file. Use "cayenneProject" and "dataMap".
+     * Kept to fail with a clear message.
+     */
+    @Parameter
+    @Deprecated(since = "6.0")
     private File map;
 
     /**
@@ -118,8 +138,9 @@ public class DbGeneratorMojo extends AbstractMojo {
     @Parameter(defaultValue = "${project}")
     private MavenProject project;
 
-    public void execute() throws MojoExecutionException {
+    public void execute() throws MojoExecutionException, MojoFailureException {
 
+        DbImporterMojo.checkRemovedParameter(map, "map", "'cayenneProject' and 'dataMap'");
         Logger logger = new MavenLogger(this);
 
         // check missing data source parameters
@@ -142,8 +163,10 @@ public class DbGeneratorMojo extends AbstractMojo {
             DbAdapter dbAdapter = createDbAdapter(injector, ds);
 
             // Load the data map and run the db generator.
-            DataMap dataMap = loadDataMap(injector);
-            CompiledSchema schema = SchemaCompiler.compile(List.of(dataMap));
+            Project project = injector.getInstance(ProjectLoader.class)
+                    .load(new URLResource(cayenneProject.toURI().toURL()));
+            DataMap dataMap = DataMapSelector.select(project, this.dataMap);
+            CompiledSchema schema = SchemaCompiler.compile(project.getDataMaps());
             DbGenerator generator = new DbGenerator(dbAdapter, schema, dataMap.getName(), NoopSQLLogger.getInstance());
             generator.setShouldCreateFKConstraints(createFK);
             generator.setShouldCreatePKSupport(createPK);
@@ -165,13 +188,6 @@ public class DbGeneratorMojo extends AbstractMojo {
 
     private DbAdapter createDbAdapter(Injector injector, DataSource dataSource) {
         return injector.getInstance(DbAdapterFactory.class).createAdapter(adapter, dataSource);
-    }
-
-    /**
-     * Loads and returns DataMap based on <code>map</code> attribute.
-     */
-    private DataMap loadDataMap(Injector injector) throws Exception {
-        return injector.getInstance(DataMapLoader.class).load(new URLResource(map.toURI().toURL()));
     }
 
 }

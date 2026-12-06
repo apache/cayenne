@@ -99,7 +99,7 @@ Tell the user how to smoke-test:
 1. Build and run the app.
 2. From a request handler: `ObjectContext ctx = runtime.newContext(); long count = ObjectSelect.of(SomeEntity.class).selectCount(ctx);` — should return a number without throwing.
 
-If they hit `CayenneRuntimeException: No DataNode...`, the descriptor's `<map>` reference doesn't have a node — confirm the DataSource wiring went through `CayenneRuntimeBuilder.defaultDataNode(...)`, or that `addDataNode(..)` lists that map.
+If they hit `CayenneRuntimeException: No DataNode...`, a DataMap of the descriptor doesn't have a node — confirm the DataSource wiring went through `CayenneRuntimeBuilder.defaultDataNode(...)`, or that `addDataNode(..)` lists that map.
 
 ## Anti-patterns
 

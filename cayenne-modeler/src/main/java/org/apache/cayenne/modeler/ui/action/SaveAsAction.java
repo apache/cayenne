@@ -22,7 +22,6 @@ package org.apache.cayenne.modeler.ui.action;
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.project.ProjectNode;
 import org.apache.cayenne.project.Project;
-import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.modeler.Application;
 import org.apache.cayenne.modeler.event.model.ProjectBeforeSaveEvent;
 import org.apache.cayenne.modeler.event.model.ProjectAfterSaveEvent;
@@ -88,14 +87,10 @@ public class SaveAsAction extends AppAction {
 
         PrefsManager repo = app.getPrefsManager();
         repo.stageProjectMove(p, projectDir);
-        for (DataMap map : p.getDataMaps()) {
-            repo.stageDataMapMove(p, map, projectDir);
-        }
 
         URLResource res = new URLResource(projectDir.toURI().toURL());
         ProjectSaver saver = app.getProjectSaver();
         saver.saveAs(p, res);
-        getProjectSession().unusedResources().clear();
 
         File file = new File(p.getConfigurationSource().getURL().toURI());
         app.getFrame().addToLastProjListAction(file);

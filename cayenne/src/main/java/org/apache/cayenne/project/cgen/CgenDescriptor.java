@@ -31,7 +31,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * Class generation settings of a DataMap, stored in the DataMap XML. A DataMap can have several of them, told apart by
+ * Class generation settings of a DataMap, stored in the project XML. A DataMap can have several of them, told apart by
  * name. The values are kept as they are set, and normalized when written to XML.
  *
  * @since 6.0
@@ -124,8 +124,8 @@ public class CgenDescriptor {
     }
 
     /**
-     * Returns the directory to generate the classes into, either absolute or relative to the DataMap directory. Null
-     * means the DataMap directory.
+     * Returns the directory to generate the classes into, either absolute or relative to the directory of the project
+     * XML. Null means the project directory.
      */
     public String getDestDir() {
         return destDir;

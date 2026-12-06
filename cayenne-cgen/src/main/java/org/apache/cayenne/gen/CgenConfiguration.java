@@ -49,7 +49,7 @@ public class CgenConfiguration {
 
     private Path rootProjectPath;
 
-    // if no root path is set, use the DataMap directory, following the DataMap when it is moved
+    // if no root path is set, use the project directory, following the project when it is moved
     private boolean rootPathFromDataMap;
 
     private final Collection<Artifact> artifacts;
@@ -159,7 +159,7 @@ public class CgenConfiguration {
     // makes this configuration behave as if created for the stored settings of the DataMap
     void attachTo(DataMap dataMap) {
         if (this.dataMap != dataMap || !rootPathFromDataMap) {
-            // a relative output directory of the stored settings is relative to the DataMap directory, so the one
+            // a relative output directory of the stored settings is relative to the project directory, so the one
             // resolved against the root path is made absolute
             if (rootProjectPath != null) {
                 outputDirectory().ifPresent(this::storeOutputDir);
@@ -188,20 +188,20 @@ public class CgenConfiguration {
     }
 
     /**
-     * Returns the root path set for this configuration, or the DataMap directory for a configuration of a DataMap.
+     * Returns the root path set for this configuration, or the project directory for a configuration of a DataMap.
      *
      * @see #setRootPath(Path)
      */
     public Path getRootPath() {
         if (rootProjectPath == null && rootPathFromDataMap && dataMap != null) {
-            return CgenPaths.dataMapDir(dataMap).orElse(null);
+            return CgenPaths.projectDir(dataMap).orElse(null);
         }
         return rootProjectPath;
     }
 
     /**
      * Sets the root path, that relative template paths and a relative output directory are resolved against. The
-     * stored settings of a DataMap keep a relative output directory relative to the DataMap directory, as they are
+     * stored settings of a DataMap keep a relative output directory relative to the project directory, as they are
      * saved, so for them the output directory is made absolute instead, keeping its effective location.
      *
      * @param rootProjectPath root path for the Cayenne project this config relates to

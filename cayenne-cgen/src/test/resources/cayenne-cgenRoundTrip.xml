@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<project xmlns="http://cayenne.apache.org/schema/15/project"
+	 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	 xsi:schemaLocation="http://cayenne.apache.org/schema/15/project https://cayenne.apache.org/schema/15/project.xsd">
+	<dataMap name="cgenRoundTrip">
+		<objEntity name="Artist" className="org.example.Artist">
+		</objEntity>
+		<cgen>
+			<name>Default</name>
+			<destDir>../java</destDir>
+			<mode>entity</mode>
+			<embeddableSuperTemplate><![CDATA[custom embeddable superclass template]]></embeddableSuperTemplate>
+			<outputPattern>*.java</outputPattern>
+			<makePairs>true</makePairs>
+			<usePkgPath>true</usePkgPath>
+			<overwrite>false</overwrite>
+			<createPropertyNames>false</createPropertyNames>
+			<createPKProperties>true</createPKProperties>
+			<externalToolConfig>tools.properties</externalToolConfig>
+		</cgen>
+	</dataMap>
+</project>

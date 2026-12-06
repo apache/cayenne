@@ -56,8 +56,8 @@ Ask the user (one question, only if not obvious from the request):
 
 Follow `project-layout.md` to find the existing `cayenne-*.xml`. If none exists, the user is starting from scratch:
 
-- Create it with the `create_project` MCP tool (see `mcp-tools.md`): a project descriptor and one empty DataMap, in the current format. Don't write the XML by hand.
-- Ask for the project and DataMap names if they aren't obvious; place the files per `project-layout.md`.
+- Create it with the `create_project` MCP tool (see `mcp-tools.md`): a project descriptor holding one empty DataMap, in the current format. Don't write the XML by hand.
+- Ask for the project and DataMap names if they aren't obvious; place the project per `project-layout.md`.
 
 The descriptor path needs to be **absolute** when passed to the MCP tools.
 

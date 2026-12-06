@@ -26,7 +26,7 @@ package org.apache.cayenne.mcp.tools.dbimport.protocol;
  * @since 5.0
  */
 public record DbImportResolved(
-        String dataMapFile,
+        String projectFile,
         String jdbcUrl,
         String jdbcDriver,
         String dbAdapter

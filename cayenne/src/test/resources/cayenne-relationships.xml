@@ -2,5 +2,67 @@
 <project xmlns="http://cayenne.apache.org/schema/15/project"
 	 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	 xsi:schemaLocation="http://cayenne.apache.org/schema/15/project https://cayenne.apache.org/schema/15/project.xsd">
-	<map name="relationships"/>
+	<dataMap name="relationships"
+		 defaultPackage="org.apache.cayenne.testdo.relationships">
+		<dbEntity name="FK_OF_DIFFERENT_TYPE">
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="RELATIONSHIP_HELPER_FK" type="SMALLINT"/>
+		</dbEntity>
+		<dbEntity name="MEANINGFUL_FK">
+			<dbAttribute name="MEANIGNFUL_FK_ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="RELATIONSHIP_HELPER_ID" type="INTEGER" mandatory="true"/>
+		</dbEntity>
+		<dbEntity name="REFLEXIVE_AND_TO_ONE">
+			<dbAttribute name="NAME" type="VARCHAR" length="100"/>
+			<dbAttribute name="PARENT_ID" type="INTEGER"/>
+			<dbAttribute name="REFLEXIVE_AND_TO_ONE_ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="RELATIONSHIP_HELPER_ID" type="INTEGER"/>
+		</dbEntity>
+		<dbEntity name="RELATIONSHIP_HELPER">
+			<dbAttribute name="NAME" type="VARCHAR" length="100"/>
+			<dbAttribute name="RELATIONSHIP_HELPER_ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+		</dbEntity>
+		<objEntity name="FkOfDifferentType" className="org.apache.cayenne.testdo.relationships.FkOfDifferentType" dbEntityName="FK_OF_DIFFERENT_TYPE"/>
+		<objEntity name="MeaningfulFK" className="org.apache.cayenne.testdo.relationships.MeaningfulFK" dbEntityName="MEANINGFUL_FK">
+			<objAttribute name="relationshipHelperID" type="int" dbAttributePath="RELATIONSHIP_HELPER_ID"/>
+		</objEntity>
+		<objEntity name="ReflexiveAndToOne" className="org.apache.cayenne.testdo.relationships.ReflexiveAndToOne" dbEntityName="REFLEXIVE_AND_TO_ONE">
+			<objAttribute name="name" type="java.lang.String" dbAttributePath="NAME"/>
+		</objEntity>
+		<objEntity name="RelationshipHelper" className="org.apache.cayenne.testdo.relationships.RelationshipHelper" dbEntityName="RELATIONSHIP_HELPER">
+			<objAttribute name="name" type="java.lang.String" dbAttributePath="NAME"/>
+		</objEntity>
+		<dbRelationship name="relationshipHelper" source="FK_OF_DIFFERENT_TYPE" target="RELATIONSHIP_HELPER" foreignKey="true">
+			<dbAttributePair source="RELATIONSHIP_HELPER_FK" target="RELATIONSHIP_HELPER_ID"/>
+		</dbRelationship>
+		<dbRelationship name="relationshipHelper" source="MEANINGFUL_FK" target="RELATIONSHIP_HELPER" foreignKey="true">
+			<dbAttributePair source="RELATIONSHIP_HELPER_ID" target="RELATIONSHIP_HELPER_ID"/>
+		</dbRelationship>
+		<dbRelationship name="children" source="REFLEXIVE_AND_TO_ONE" target="REFLEXIVE_AND_TO_ONE" toMany="true">
+			<dbAttributePair source="REFLEXIVE_AND_TO_ONE_ID" target="PARENT_ID"/>
+		</dbRelationship>
+		<dbRelationship name="helper" source="REFLEXIVE_AND_TO_ONE" target="RELATIONSHIP_HELPER" foreignKey="true">
+			<dbAttributePair source="RELATIONSHIP_HELPER_ID" target="RELATIONSHIP_HELPER_ID"/>
+		</dbRelationship>
+		<dbRelationship name="parent" source="REFLEXIVE_AND_TO_ONE" target="REFLEXIVE_AND_TO_ONE" foreignKey="true">
+			<dbAttributePair source="PARENT_ID" target="REFLEXIVE_AND_TO_ONE_ID"/>
+		</dbRelationship>
+		<dbRelationship name="fksOfDifferentType" source="RELATIONSHIP_HELPER" target="FK_OF_DIFFERENT_TYPE" toMany="true">
+			<dbAttributePair source="RELATIONSHIP_HELPER_ID" target="RELATIONSHIP_HELPER_FK"/>
+		</dbRelationship>
+		<dbRelationship name="meanigfulFKs" source="RELATIONSHIP_HELPER" target="MEANINGFUL_FK" toMany="true">
+			<dbAttributePair source="RELATIONSHIP_HELPER_ID" target="RELATIONSHIP_HELPER_ID"/>
+		</dbRelationship>
+		<dbRelationship name="reflexiveAndToOnes" source="RELATIONSHIP_HELPER" target="REFLEXIVE_AND_TO_ONE" toMany="true">
+			<dbAttributePair source="RELATIONSHIP_HELPER_ID" target="RELATIONSHIP_HELPER_ID"/>
+		</dbRelationship>
+		<objRelationship name="relationshipHelper" source="FkOfDifferentType" target="RelationshipHelper" dbRelationshipPath="relationshipHelper"/>
+		<objRelationship name="relationshipHelper" source="MeaningfulFK" target="RelationshipHelper" dbRelationshipPath="relationshipHelper"/>
+		<objRelationship name="children" source="ReflexiveAndToOne" target="ReflexiveAndToOne" dbRelationshipPath="children"/>
+		<objRelationship name="helper" source="ReflexiveAndToOne" target="RelationshipHelper" dbRelationshipPath="helper"/>
+		<objRelationship name="parent" source="ReflexiveAndToOne" target="ReflexiveAndToOne" dbRelationshipPath="parent"/>
+		<objRelationship name="fksOfDifferentType" source="RelationshipHelper" target="FkOfDifferentType" dbRelationshipPath="fksOfDifferentType"/>
+		<objRelationship name="meanigfulFKs" source="RelationshipHelper" target="MeaningfulFK" dbRelationshipPath="meanigfulFKs"/>
+		<objRelationship name="reflexiveAndToOnes" source="RelationshipHelper" target="ReflexiveAndToOne" dbRelationshipPath="reflexiveAndToOnes"/>
+	</dataMap>
 </project>

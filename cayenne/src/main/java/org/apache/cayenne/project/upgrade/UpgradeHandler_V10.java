@@ -37,7 +37,7 @@ public final class UpgradeHandler_V10 implements UpgradeHandler {
     }
 
     @Override
-    public void upgradeProjectDOM(UpgradeContext context) {
+    public void upgradeProjectDOM(ProjectUpgradeContext context) {
         // introduce xml namespace and schema for domain
         upgradeProjectSchemaAndVersion(context);
     }

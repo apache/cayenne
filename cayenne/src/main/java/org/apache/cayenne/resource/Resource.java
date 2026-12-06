@@ -33,8 +33,7 @@ public interface Resource {
     URL getURL();
 
     /**
-     * Returns a resource resolved relatively to the current resource. E.g. DataMap files
-     * can be resolved relatively to cayenne.xml.
+     * Returns a resource resolved relatively to the current resource.
      */
     Resource getRelativeResource(String relativePath);
 }

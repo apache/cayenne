@@ -21,12 +21,10 @@ package org.apache.cayenne.dbsync.reverse.dbimport;
 
 import org.apache.cayenne.project.ConfigurationNameMapper;
 import org.apache.cayenne.project.Project;
-import org.apache.cayenne.project.DataMapLoader;
 import org.apache.cayenne.project.DefaultConfigurationNameMapper;
 import org.apache.cayenne.project.ProjectLoadingMode;
 import org.apache.cayenne.project.upgrade.ProjectFileUpgrader;
 import org.apache.cayenne.project.xml.XMLProjectLoader;
-import org.apache.cayenne.project.xml.XMLDataMapLoader;
 import org.apache.cayenne.project.xml.XMLReaderProvider;
 import org.apache.cayenne.dbsync.naming.DefaultObjectNameGenerator;
 import org.apache.cayenne.di.AdhocObjectFactory;
@@ -57,7 +55,6 @@ public class ManyToManyCandidateEntityTest {
         Module testModule = binder -> {
             binder.bind(ClassLoaderManager.class).to(DefaultClassLoaderManager.class);
             binder.bind(AdhocObjectFactory.class).to(DefaultAdhocObjectFactory.class);
-            binder.bind(DataMapLoader.class).to(XMLDataMapLoader.class);
             binder.bind(ProjectFileUpgrader.class).to(ProjectFileUpgrader.class);
             binder.bind(ConfigurationNameMapper.class).to(DefaultConfigurationNameMapper.class);
             binder.bind(ProjectLoadingMode.class).toInstance(ProjectLoadingMode.FULL);

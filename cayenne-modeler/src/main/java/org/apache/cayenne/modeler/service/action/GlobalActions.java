@@ -18,7 +18,6 @@
  ****************************************************************/
 package org.apache.cayenne.modeler.service.action;
 
-import org.apache.cayenne.project.ConfigurationNameMapper;
 import org.apache.cayenne.project.ProjectNode;
 import org.apache.cayenne.modeler.Application;
 import org.apache.cayenne.modeler.toolkit.AppAction;
@@ -54,7 +53,6 @@ public class GlobalActions {
 
     public GlobalActions(
             Application application,
-            ConfigurationNameMapper nameMapper,
             ProjectNodeParentGetter nodeParentGetter) {
 
         this.nodeParentGetter = nodeParentGetter;
@@ -78,7 +76,6 @@ public class GlobalActions {
 
         projectRootActions = new HashSet<>(projectActions);
         projectRootActions.addAll(Arrays.asList(
-                ImportDataMapAction.class.getName(),
                 CreateDataMapAction.class.getName(),
                 ImportEOModelAction.class.getName(),
                 GenerateDBAction.class.getName(),
@@ -142,7 +139,6 @@ public class GlobalActions {
         registerAction(new CloseProjectAction(application));
         registerAction(new NewProjectAction(application)).setAlwaysOn(true);
         registerAction(new OpenProjectAction(application)).setAlwaysOn(true);
-        registerAction(new ImportDataMapAction(application, nameMapper));
         registerAction(new SaveAction(application));
         registerAction(new SaveAsAction(application));
         registerAction(new RevertAction(application));

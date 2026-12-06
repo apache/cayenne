@@ -23,7 +23,7 @@
              classpath="${basedir}"/>
 
     <target name="dist">
-        <cdbimport map="${context.dir}/WEB-INF/DefaultMap.map.xml"
+        <cdbimport cayenneProject="${context.dir}/WEB-INF/cayenne-DefaultMap.xml" dataMap="DefaultMap"
                    adapter="org.apache.cayenne.dba.hsqldb.HSQLDBAdapter"
                    driver="org.hsqldb.jdbcDriver"
                    url="jdbc:hsqldb:hsql://localhost/bookmarker"

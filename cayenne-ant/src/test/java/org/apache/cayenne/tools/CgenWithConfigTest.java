@@ -43,9 +43,9 @@ public class CgenWithConfigTest {
     @BeforeAll
     static void setUpClass() throws Exception {
         baseDir = tempDir.toFile();
-        map = new File(baseDir, "antmap-cgen.xml");
+        map = new File(baseDir, "cayenne-cgenTest.xml");
 
-        Files.copy(CgenWithConfigTest.class.getResourceAsStream("/cgenTest.map.xml"), map.toPath());
+        Files.copy(CgenWithConfigTest.class.getResourceAsStream("/cayenne-cgenTest.xml"), map.toPath());
     }
 
     protected CayenneGeneratorTask task;
@@ -67,7 +67,7 @@ public class CgenWithConfigTest {
         File mapDir = new File(baseDir, "cgenConfigTest");
         assertTrue(mapDir.mkdirs());
 
-        task.setMap(map);
+        task.setCayenneProject(map);
 
         // run task
         task.execute();
@@ -76,13 +76,13 @@ public class CgenWithConfigTest {
         File entity = new File(mapDir, convertPath("ObjEntity1.txt"));
         assertTrue(entity.isFile());
 
-        File datamap = new File(mapDir, convertPath("Antmap_cgen_xml.txt"));
+        File datamap = new File(mapDir, convertPath("CgenTest.txt"));
         assertTrue(datamap.isFile());
 
         File notIncludedEntity = new File(mapDir, "ObjEntity.txt");
         assertFalse(notIncludedEntity.exists());
 
-        File notIncludeSuperDatamap = new File(mapDir, convertPath("auto/_Antmap_cgen_xml.txt"));
+        File notIncludeSuperDatamap = new File(mapDir, convertPath("auto/_CgenTest.txt"));
         assertFalse(notIncludeSuperDatamap.exists());
     }
 
@@ -92,7 +92,7 @@ public class CgenWithConfigTest {
         assertTrue(mapDir.mkdirs());
 
         task.setDestDir(mapDir);
-        task.setMap(map);
+        task.setCayenneProject(map);
         task.setExcludeEntities("ObjEntity1");
         task.setMode("entity");
         task.setMakepairs(false);
@@ -108,13 +108,13 @@ public class CgenWithConfigTest {
         File embeddable = new File(mapDir, convertPath("Embeddable.txt"));
         assertTrue(embeddable.isFile());
 
-        File datamap = new File(mapDir, convertPath("Antmap_cgen_xml.txt"));
+        File datamap = new File(mapDir, convertPath("CgenTest.txt"));
         assertFalse(datamap.exists());
 
         File notIncludedEntity = new File(mapDir, "ObjEntity1.txt");
         assertFalse(notIncludedEntity.exists());
 
-        File notIncludeSuperDatamap = new File(mapDir, convertPath("_Antmap_cgen_xml.txt"));
+        File notIncludeSuperDatamap = new File(mapDir, convertPath("_CgenTest.txt"));
         assertFalse(notIncludeSuperDatamap.exists());
 
         File notIncludedSuperEntity = new File(mapDir, convertPath("_ObjEntity.txt"));
@@ -127,7 +127,7 @@ public class CgenWithConfigTest {
         assertTrue(mapDir.mkdirs());
 
         task.setDestDir(mapDir);
-        task.setMap(map);
+        task.setCayenneProject(map);
         task.setMode("datamap");
         task.setMakepairs(true);
         task.setOutputPattern("*.txt");
@@ -142,13 +142,13 @@ public class CgenWithConfigTest {
         File notIncludedEmbeddable = new File(mapDir, convertPath("Embeddable.txt"));
         assertFalse(notIncludedEmbeddable.isFile());
 
-        File datamap = new File(mapDir, convertPath("Antmap_cgen_xml.txt"));
+        File datamap = new File(mapDir, convertPath("CgenTest.txt"));
         assertTrue(datamap.exists());
 
         File notIncludedEntity1 = new File(mapDir, "ObjEntity1.txt");
         assertFalse(notIncludedEntity1.exists());
 
-        File includeSuperDatamap = new File(mapDir, convertPath("auto/_Antmap_cgen_xml.txt"));
+        File includeSuperDatamap = new File(mapDir, convertPath("auto/_CgenTest.txt"));
         assertTrue(includeSuperDatamap.exists());
 
         File notIncludedSuperEntity = new File(mapDir, convertPath("auto/_ObjEntity.txt"));

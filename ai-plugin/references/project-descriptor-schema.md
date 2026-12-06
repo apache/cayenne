@@ -18,7 +18,8 @@
 -->
 # Project descriptor XML schema (`cayenne-*.xml`)
 
-Reference for editing the top-level Cayenne project descriptor.
+Reference for editing the top-level Cayenne project descriptor. A project is this single file: its DataMaps are
+stored inline as `<dataMap>` elements. There are no separate DataMap files.
 
 - **Namespace**: `http://cayenne.apache.org/schema/15/project`
 - **XSD**: `http://cayenne.apache.org/schema/15/project.xsd`
@@ -33,40 +34,51 @@ Reference for editing the top-level Cayenne project descriptor.
 <project xmlns="http://cayenne.apache.org/schema/15/project"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://cayenne.apache.org/schema/15/project https://cayenne.apache.org/schema/15/project.xsd">
-    <map name="mydb"/>
+    <dataMap name="mydb"
+             defaultPackage="com.example.model">
+        ...
+    </dataMap>
 </project>
 ```
-
-This references a sibling `mydb.map.xml`.
 
 This shows the shape only. To create a new project, use the `create_project` MCP tool (see `mcp-tools.md`) instead of
 writing the descriptor and the DataMap by hand.
 
 ## Contents
 
-The descriptor is a list of DataMaps, two project-wide switches and the validation inspections disabled in
+The descriptor is a list of inline DataMaps, two project-wide switches and the validation inspections disabled in
 CayenneModeler. That is all the schema allows.
 
 | Element/attribute | Meaning |
 |---|---|
-| `<map name="...">` | References a sibling DataMap file. Must match the `*.map.xml` file name minus the extension. A descriptor may list any number of maps. |
+| `<dataMap name="...">` | A DataMap, stored inline. `name` is required and is the DataMap name (the `dataMap` argument of the MCP tools). Its attributes and contents are described in `datamap-schema.md`. A descriptor may have any number of DataMaps. |
 | `sharedCache="false"` | Attribute of `<project>`. Turns off the snapshot cache shared between all `ObjectContext`s. Default `true`. |
 | `validateOnCommit="false"` | Attribute of `<project>`. Turns off object validation before commit. Default `true`. |
-| `<validation>` | Optional, after the `<map>` elements. One `<exclude>` per validation inspection disabled in CayenneModeler, e.g. `<exclude>OBJ_ENTITY_NO_NAME</exclude>`. Ignored by the runtime. |
+| `<validation>` | Optional, after the `<dataMap>` elements. One `<exclude>` per validation inspection disabled in CayenneModeler, e.g. `<exclude>OBJ_ENTITY_NO_NAME</exclude>`. Ignored by the runtime. |
 
 ```xml
 <project xmlns="http://cayenne.apache.org/schema/15/project" ...
          sharedCache="true"
          validateOnCommit="true">
-    <map name="customers"/>
-    <map name="orders"/>
+    <dataMap name="customers">
+        ...
+    </dataMap>
+    <dataMap name="orders">
+        ...
+    </dataMap>
     <validation>
         <exclude>OBJ_ENTITY_NO_NAME</exclude>
     </validation>
 </project>
 ```
 
-All referenced `*.map.xml` files must sit in the same directory as the descriptor.
+`<dataMap>` and everything inside it are in the project namespace; `<dataMap>` has no `xmlns` or `xsi` attributes of
+its own.
+
+Projects saved in older formats keep each DataMap in a separate `*.map.xml` file, referenced from the descriptor by a
+`<map name="..."/>` element. Such a project must be upgraded
+with the `cayenne-upgrade` skill, which merges the DataMap files into the descriptor and deletes them. Don't merge
+them by hand.
 
 ## Where the database connection goes
 
@@ -83,4 +95,5 @@ code.
 
 - Adding `<node>` or `<data-source>` elements, or a `project-version` attribute, from memory of older Cayenne
   versions — the schema rejects them.
-- Referencing a DataMap that doesn't exist as a sibling file — the runtime will fail to load.
+- Adding `<map name="..."/>` links or creating separate `*.map.xml` files from memory of older Cayenne versions —
+  DataMaps are inline `<dataMap>` elements.

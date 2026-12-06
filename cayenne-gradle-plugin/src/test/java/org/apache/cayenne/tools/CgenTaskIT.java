@@ -25,7 +25,6 @@ import org.gradle.testkit.runner.TaskOutcome;
 import org.junit.jupiter.api.Test;
 
 import java.io.File;
-import java.net.URLDecoder;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -42,7 +41,7 @@ public class CgenTaskIT extends BaseTaskIT {
         GradleRunner runner = createRunner(
                 "cgen_default_config",
                 "cgen",
-                "-PdataMap=test_datamap.map.xml"
+                "-PprojectFile=cayenne-test_datamap.xml"
         );
 
         BuildResult result = runner.forwardOutput().build();
@@ -65,7 +64,7 @@ public class CgenTaskIT extends BaseTaskIT {
         GradleRunner runner = createRunner(
                 "cgen_custom_config",
                 "cgen",
-                "-PdataMap=test_datamap.map.xml"
+                "-PprojectFile=cayenne-test_datamap.xml"
         );
         BuildResult result = runner.build();
 
@@ -93,7 +92,7 @@ public class CgenTaskIT extends BaseTaskIT {
         GradleRunner runner = createRunner(
                 "cgen_with_config",
                 "cgen",
-                "-PdataMap=cgen_with_config.map.xml"
+                "-PprojectFile=cayenne-cgen_with_config.xml"
         );
 
         BuildResult result = runner.forwardOutput().build();
@@ -122,7 +121,7 @@ public class CgenTaskIT extends BaseTaskIT {
         GradleRunner runner = createRunner(
                 "cgen_with_configs",
                 "cgen",
-                "-PdataMap=cgenMap.map.xml"
+                "-PprojectFile=cayenne-cgenMap.xml"
         );
 
         BuildResult result = runner.forwardOutput().build();
@@ -149,7 +148,7 @@ public class CgenTaskIT extends BaseTaskIT {
         GradleRunner runner = createRunner(
                 "cgen_replaceDatamapMode",
                 "cgen",
-                "-PdataMap=cgenMap.map.xml"
+                "-PprojectFile=cayenne-cgenMap.xml"
         );
 
         BuildResult result = runner.forwardOutput().build();

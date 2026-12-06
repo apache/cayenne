@@ -2,5 +2,99 @@
 <project xmlns="http://cayenne.apache.org/schema/15/project"
 	 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	 xsi:schemaLocation="http://cayenne.apache.org/schema/15/project https://cayenne.apache.org/schema/15/project.xsd">
-	<map name="datamap"/>
+	<dataMap name="datamap"
+		 defaultPackage="org.example.cayenne.persistent">
+		<dbEntity name="artist" catalog="cayenne_demo">
+			<dbAttribute name="DATE_OF_BIRTH" type="DATE" length="10"/>
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" generated="true" mandatory="true" length="10"/>
+			<dbAttribute name="NAME" type="VARCHAR" length="200"/>
+		</dbEntity>
+		<dbEntity name="gallery" catalog="cayenne_demo">
+			<dbAttribute name="FOUNDED_DATE" type="DATE" length="10"/>
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" generated="true" mandatory="true" length="10"/>
+			<dbAttribute name="NAME" type="VARCHAR" length="200"/>
+		</dbEntity>
+		<dbEntity name="painting" catalog="cayenne_demo">
+			<dbAttribute name="ARTIST_ID" type="INTEGER" length="10"/>
+			<dbAttribute name="GALLERY_ID" type="INTEGER" length="10"/>
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" generated="true" mandatory="true" length="10"/>
+			<dbAttribute name="NAME" type="VARCHAR" length="200"/>
+		</dbEntity>
+		<dbEntity name="painting_info" catalog="cayenne_demo">
+			<dbAttribute name="INFO" type="VARCHAR" length="255"/>
+			<dbAttribute name="PAINTING_ID" type="INTEGER" primaryKey="true" mandatory="true" length="10"/>
+		</dbEntity>
+		<objEntity name="Artist" className="org.example.cayenne.persistent.Artist" dbEntityName="artist">
+			<objAttribute name="dateOfBirth" type="java.time.LocalDate" dbAttributePath="DATE_OF_BIRTH"/>
+			<objAttribute name="name" type="java.lang.String" dbAttributePath="NAME"/>
+		</objEntity>
+		<objEntity name="Gallery" className="org.example.cayenne.persistent.Gallery" dbEntityName="gallery">
+			<objAttribute name="foundedDate" type="java.time.LocalDate" dbAttributePath="FOUNDED_DATE"/>
+			<objAttribute name="name" type="java.lang.String" dbAttributePath="NAME"/>
+		</objEntity>
+		<objEntity name="Painting" className="org.example.cayenne.persistent.Painting" dbEntityName="painting">
+			<objAttribute name="name" type="java.lang.String" dbAttributePath="NAME"/>
+		</objEntity>
+		<objEntity name="PaintingInfo" className="org.example.cayenne.persistent.PaintingInfo" dbEntityName="painting_info">
+			<objAttribute name="info" type="java.lang.String" dbAttributePath="INFO"/>
+		</objEntity>
+		<dbRelationship name="paintings" source="artist" target="painting" toMany="true">
+			<dbAttributePair source="ID" target="ARTIST_ID"/>
+		</dbRelationship>
+		<dbRelationship name="paintings" source="gallery" target="painting" toMany="true">
+			<dbAttributePair source="ID" target="GALLERY_ID"/>
+		</dbRelationship>
+		<dbRelationship name="artist" source="painting" target="artist" foreignKey="true">
+			<dbAttributePair source="ARTIST_ID" target="ID"/>
+		</dbRelationship>
+		<dbRelationship name="gallery" source="painting" target="gallery" foreignKey="true">
+			<dbAttributePair source="GALLERY_ID" target="ID"/>
+		</dbRelationship>
+		<dbRelationship name="id" source="painting" target="painting_info">
+			<dbAttributePair source="ID" target="PAINTING_ID"/>
+		</dbRelationship>
+		<dbRelationship name="painting" source="painting_info" target="painting" foreignKey="true">
+			<dbAttributePair source="PAINTING_ID" target="ID"/>
+		</dbRelationship>
+		<objRelationship name="paintings" source="Artist" target="Painting" deleteRule="cascade" dbRelationshipPath="paintings"/>
+		<objRelationship name="paintings" source="Gallery" target="Painting" deleteRule="deny" dbRelationshipPath="paintings"/>
+		<objRelationship name="artist" source="Painting" target="Artist" deleteRule="nullify" dbRelationshipPath="artist"/>
+		<objRelationship name="gallery" source="Painting" target="Gallery" deleteRule="nullify" dbRelationshipPath="gallery"/>
+		<objRelationship name="info" source="Painting" target="PaintingInfo" deleteRule="nullify" dbRelationshipPath="id"/>
+		<objRelationship name="painting" source="PaintingInfo" target="Painting" deleteRule="nullify" dbRelationshipPath="painting"/>
+		<dbImport>
+			<catalog>
+				<excludeTable>legacy_painting_info</excludeTable>
+				<excludeColumn>__service_column</excludeColumn>
+				<name>cayenne_demo</name>
+			</catalog>
+			<tableTypes>
+				<tableType>TABLE</tableType>
+				<tableType>VIEW</tableType>
+			</tableTypes>
+			<forceDataMapCatalog>false</forceDataMapCatalog>
+			<forceDataMapSchema>false</forceDataMapSchema>
+			<namingStrategy>org.apache.cayenne.dbsync.naming.DefaultObjectNameGenerator</namingStrategy>
+			<skipPrimaryKeyLoading>false</skipPrimaryKeyLoading>
+			<skipRelationshipsLoading>false</skipRelationshipsLoading>
+			<useJava7Types>false</useJava7Types>
+		</dbImport>
+		<cgen>
+			<name>Default</name>
+			<destDir>../java</destDir>
+			<mode>entity</mode>
+			<template>templates/v4_1/subclass.vm</template>
+			<superTemplate>templates/v4_1/superclass.vm</superTemplate>
+			<embeddableTemplate>templates/v4_1/embeddable-subclass.vm</embeddableTemplate>
+			<embeddableSuperTemplate>templates/v4_1/embeddable-superclass.vm</embeddableSuperTemplate>
+			<dataMapTemplate>templates/v4_1/datamap-subclass.vm</dataMapTemplate>
+			<dataMapSuperTemplate>templates/v4_1/datamap-superclass.vm</dataMapSuperTemplate>
+			<outputPattern>*.java</outputPattern>
+			<makePairs>true</makePairs>
+			<usePkgPath>true</usePkgPath>
+			<overwrite>false</overwrite>
+			<createPropertyNames>false</createPropertyNames>
+			<createPKProperties>true</createPKProperties>
+		</cgen>
+	</dataMap>
 </project>

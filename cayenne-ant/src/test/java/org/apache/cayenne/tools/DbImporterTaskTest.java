@@ -126,26 +126,27 @@ public class DbImporterTaskTest {
 
     private void test(String name) throws Exception {
         DbImporterTask cdbImport = getCdbImport(name);
-        File mapFile = cdbImport.getMap();
+        File projectFile = cdbImport.getCayenneProject();
 
-        URL mapUrlRes = this.getClass().getResource(mapFile.getName() + "-result");
-        assertTrue(mapUrlRes != null && new File(mapUrlRes.toURI()).exists());
-        Files.copy(mapUrlRes.openStream(), new File(mapFile.getParentFile(), mapFile.getName() + "-result").toPath());
+        URL resultUrl = this.getClass().getResource(projectFile.getName() + "-result");
+        assertTrue(resultUrl != null && new File(resultUrl.toURI()).exists());
+        Files.copy(resultUrl.openStream(),
+                new File(projectFile.getParentFile(), projectFile.getName() + "-result").toPath());
 
-
-        File mapFileCopy = distDir("copy-" + mapFile.getName());
-        if (mapFile.exists()) {
-            FileUtils.getFileUtils().copyFile(mapFile, mapFileCopy);
-            cdbImport.setMap(mapFileCopy);
+        // the copy is a "cayenne-*.xml" file too, as the file name of a saved project follows its name
+        File projectFileCopy = distDir(projectFile.getName().replaceFirst("^cayenne-", "cayenne-copy-"));
+        if (projectFile.exists()) {
+            FileUtils.getFileUtils().copyFile(projectFile, projectFileCopy);
+            cdbImport.setCayenneProject(projectFileCopy);
         } else {
-            mapFileCopy = mapFile;
+            projectFileCopy = projectFile;
         }
 
         prepareDatabase(name, cdbImport.toParameters());
 
         try {
             cdbImport.execute();
-            verifyResult(mapFile, mapFileCopy);
+            verifyResult(projectFile, projectFileCopy);
         } finally {
             cleanDb(cdbImport.toParameters());
         }
@@ -172,13 +173,13 @@ public class DbImporterTaskTest {
         }
     }
 
-    private void verifyResult(File map, File mapFileCopy) {
+    private void verifyResult(File project, File projectFileCopy) {
         // compare Files, not Readers: XMLUnit's Input.from() has no Reader branch and would silently fall back to
         // its JAXB builder, making the comparison a no-op. Comments are ignored, as the "-result" files carry an
-        // ASF license header that the DataMap writer does not emit.
-        File control = new File(map.getAbsolutePath() + "-result");
+        // ASF license header that the project writer does not emit.
+        File control = new File(project.getAbsolutePath() + "-result");
 
-        assertThat(mapFileCopy, CompareMatcher.isSimilarTo(control).ignoreWhitespace().ignoreComments());
+        assertThat(projectFileCopy, CompareMatcher.isSimilarTo(control).ignoreWhitespace().ignoreComments());
     }
 
     private void prepareDatabase(String sqlFile, DbImportConfiguration dbImportConfiguration) throws Exception {

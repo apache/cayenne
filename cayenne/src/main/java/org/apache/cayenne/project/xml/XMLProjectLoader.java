@@ -24,7 +24,6 @@ import org.apache.cayenne.project.ConfigurationNameMapper;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.project.ProjectLoader;
 import org.apache.cayenne.project.ProjectLoadingMode;
-import org.apache.cayenne.project.DataMapLoader;
 import org.apache.cayenne.project.upgrade.ProjectFileUpgrader;
 import org.apache.cayenne.di.Inject;
 import org.apache.cayenne.di.Provider;
@@ -47,9 +46,6 @@ public class XMLProjectLoader implements ProjectLoader {
 
     @Inject
     protected Provider<XMLReader> xmlReaderProvider;
-
-    @Inject
-    protected DataMapLoader dataMapLoader;
 
     @Inject
     protected ConfigurationNameMapper nameMapper;
@@ -90,12 +86,12 @@ public class XMLProjectLoader implements ProjectLoader {
 
         Project project = new Project();
         project.setConfigurationSource(configurationResource);
-        project.setName(nameMapper.projectNodeName(Project.class, configurationResource));
+        project.setName(nameMapper.projectName(configurationResource));
 
         XMLReader parser = xmlReaderProvider.get();
         LoaderContext loaderContext = new LoaderContext(parser, loadingMode);
 
-        ProjectHandler rootHandler = new ProjectHandler(project, loaderContext, nameMapper, dataMapLoader);
+        ProjectHandler rootHandler = new ProjectHandler(project, loaderContext);
         parser.setContentHandler(rootHandler);
         parser.setErrorHandler(rootHandler);
         parser.parse(input);

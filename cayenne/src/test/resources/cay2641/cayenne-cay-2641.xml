@@ -2,5 +2,38 @@
 <project xmlns="http://cayenne.apache.org/schema/15/project"
 	 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	 xsi:schemaLocation="http://cayenne.apache.org/schema/15/project https://cayenne.apache.org/schema/15/project.xsd">
-	<map name="datamapLazy"/>
+	<dataMap name="datamapLazy"
+		 defaultPackage="org.apache.cayenne.testdo.cay_2641">
+		<dbEntity name="ArtistLazy">
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true" length="5"/>
+			<dbAttribute name="NAME" type="VARCHAR" length="10"/>
+			<dbAttribute name="SURNAME" type="VARCHAR" length="10"/>
+		</dbEntity>
+		<dbEntity name="PaintingLazy">
+			<dbAttribute name="ARTIST_ID" type="INTEGER" length="10"/>
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true" length="10"/>
+			<dbAttribute name="NAME" type="VARCHAR" length="10"/>
+		</dbEntity>
+		<objEntity name="ArtistLazy" className="org.apache.cayenne.testdo.cay_2641.ArtistLazy" dbEntityName="ArtistLazy">
+			<objAttribute name="name" type="java.lang.String" lazy="true" dbAttributePath="NAME"/>
+			<objAttribute name="surname" type="java.lang.String" dbAttributePath="SURNAME"/>
+		</objEntity>
+		<objEntity name="PaintingLazy" className="org.apache.cayenne.testdo.cay_2641.PaintingLazy" lockType="optimistic" dbEntityName="PaintingLazy">
+			<objAttribute name="name" type="java.lang.String" lazy="true" dbAttributePath="NAME"/>
+		</objEntity>
+		<dbRelationship name="paintings" source="ArtistLazy" target="PaintingLazy" toMany="true">
+			<dbAttributePair source="ID" target="ARTIST_ID"/>
+		</dbRelationship>
+		<dbRelationship name="artist" source="PaintingLazy" target="ArtistLazy" foreignKey="true">
+			<dbAttributePair source="ARTIST_ID" target="ID"/>
+		</dbRelationship>
+		<objRelationship name="paintings" source="ArtistLazy" target="PaintingLazy" deleteRule="deny" dbRelationshipPath="paintings"/>
+		<objRelationship name="artist" source="PaintingLazy" target="ArtistLazy" deleteRule="nullify" dbRelationshipPath="artist"/>
+		<objectQuery name="prefetchSelect">
+			<ql><![CDATA[from PaintingLazy prefetch artist disjoint]]></ql>
+		</objectQuery>
+		<objectQuery name="simpleSelect">
+			<ql><![CDATA[from ArtistLazy]]></ql>
+		</objectQuery>
+	</dataMap>
 </project>

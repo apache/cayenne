@@ -75,12 +75,12 @@ public class DbSchemaManager {
     private final TestProject project;
     private final List<DataMap> dataMapsInSchemaSetupOrder;
 
-    public DbSchemaManager(String project, DataSourceDescriptor dataSourceDescriptor, DataSource dataSource) {
+    public DbSchemaManager(DataSourceDescriptor dataSourceDescriptor, DataSource dataSource, String... projects) {
 
         this.dataSourceDescriptor = dataSourceDescriptor;
         this.dataSource = dataSource;
         CayenneRuntime runtime = CayenneRuntime.of()
-                .addConfig(project)
+                .addConfigs(projects)
                 .addModule(TestProject.module())
                 .defaultDataNode(dataSource)
                 .build();

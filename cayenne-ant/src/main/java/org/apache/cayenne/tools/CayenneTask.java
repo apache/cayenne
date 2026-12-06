@@ -19,19 +19,16 @@
 
 package org.apache.cayenne.tools;
 
-import org.apache.cayenne.project.DataMapLoader;
 import org.apache.cayenne.dbsync.reverse.configuration.DbAdapterFactory;
 import org.apache.cayenne.dba.DbAdapter;
 import org.apache.cayenne.di.Injector;
-import org.apache.cayenne.map.DataMap;
-import org.apache.cayenne.resource.URLResource;
+import org.apache.tools.ant.BuildException;
 import org.apache.tools.ant.Task;
 import org.apache.tools.ant.types.Path;
 import org.apache.tools.ant.types.Reference;
 
 import javax.sql.DataSource;
 import java.io.File;
-import java.net.URL;
 
 /**
  * Base task for all Cayenne ant tasks, providing support for common configuration items.
@@ -42,7 +39,8 @@ public abstract class CayenneTask extends Task {
     protected Path classpath;
 
     protected String adapter;
-    protected File map;
+    protected File cayenneProject;
+    protected String dataMap;
     protected String driver;
     protected String url;
     protected String userName;
@@ -78,10 +76,37 @@ public abstract class CayenneTask extends Task {
     }
 
     /**
-     * Sets the map.
+     * Sets the Cayenne project file ({@code cayenne-*.xml}) with the DataMap to use.
+     *
+     * @since 6.0
      */
+    public void setCayenneProject(File cayenneProject) {
+        this.cayenneProject = cayenneProject;
+    }
+
+    /**
+     * Sets the name of the DataMap of the project to use. Optional, if the project has a single DataMap.
+     *
+     * @since 6.0
+     */
+    public void setDataMap(String dataMap) {
+        this.dataMap = dataMap;
+    }
+
+    /**
+     * Not supported since 6.0, as the DataMaps are stored in the project file. Use "cayenneProject" and "dataMap".
+     *
+     * @deprecated since 6.0
+     */
+    @Deprecated(since = "6.0")
     public void setMap(File map) {
-        this.map = map;
+        throw removedAttribute("map", "'cayenneProject' and 'dataMap'");
+    }
+
+    // fails on the attributes of the build files written for the projects with separate DataMap files
+    static BuildException removedAttribute(String name, String replacement) {
+        return new BuildException("'" + name + "' attribute is no longer supported, as the DataMaps are stored in "
+                + "the Cayenne project file since 6.0. Use " + replacement + " instead.");
     }
 
     /**
@@ -117,14 +142,6 @@ public abstract class CayenneTask extends Task {
      */
     public void setPassword(String password) {
         this.password = password;
-    }
-
-    /**
-     * Loads and returns DataMap based on <code>map</code> attribute.
-     */
-    protected DataMap loadDataMap(Injector injector) throws Exception {
-        DataMapLoader loader = injector.getInstance(DataMapLoader.class);
-        return loader.load(new URLResource(new URL(map.getCanonicalPath())));
     }
 
     protected DbAdapter getAdapter(Injector injector, DataSource dataSource) {

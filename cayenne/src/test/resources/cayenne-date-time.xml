@@ -2,5 +2,52 @@
 <project xmlns="http://cayenne.apache.org/schema/15/project"
 	 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	 xsi:schemaLocation="http://cayenne.apache.org/schema/15/project https://cayenne.apache.org/schema/15/project.xsd">
-	<map name="date-time"/>
+	<dataMap name="date-time"
+		 defaultPackage="org.apache.cayenne.testdo.datetime">
+		<dbEntity name="DURATION_TEST">
+			<dbAttribute name="DURATION_BIG_INT" type="BIGINT"/>
+			<dbAttribute name="DURATION_DECIMAL" type="DECIMAL" length="19" scale="2"/>
+			<dbAttribute name="DURATION_INT" type="INTEGER"/>
+			<dbAttribute name="DURATION_LONG_VARCHAR" type="LONGVARCHAR"/>
+			<dbAttribute name="DURATION_NUMERIC" type="NUMERIC" length="19" scale="2"/>
+			<dbAttribute name="DURATION_VARCHAR" type="VARCHAR" length="255"/>
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+		</dbEntity>
+		<dbEntity name="LOCAL_DATETIME_TEST">
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="TimestampField" type="TIMESTAMP"/>
+		</dbEntity>
+		<dbEntity name="LOCAL_DATE_TEST">
+			<dbAttribute name="DateField" type="DATE"/>
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+		</dbEntity>
+		<dbEntity name="LOCAL_TIME_TEST">
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="TimeField" type="TIME" scale="3"/>
+		</dbEntity>
+		<dbEntity name="PERIOD_TEST">
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="PeriodField" type="VARCHAR" length="100"/>
+		</dbEntity>
+		<objEntity name="DurationTest" className="org.apache.cayenne.testdo.datetime.DurationTestEntity" dbEntityName="DURATION_TEST">
+			<objAttribute name="durationBigInt" type="java.time.Duration" dbAttributePath="DURATION_BIG_INT"/>
+			<objAttribute name="durationDecimal" type="java.time.Duration" dbAttributePath="DURATION_DECIMAL"/>
+			<objAttribute name="durationInt" type="java.time.Duration" dbAttributePath="DURATION_INT"/>
+			<objAttribute name="durationLongVarchar" type="java.time.Duration" dbAttributePath="DURATION_LONG_VARCHAR"/>
+			<objAttribute name="durationNumeric" type="java.time.Duration" dbAttributePath="DURATION_NUMERIC"/>
+			<objAttribute name="durationVarchar" type="java.time.Duration" dbAttributePath="DURATION_VARCHAR"/>
+		</objEntity>
+		<objEntity name="LocalDateTest" className="org.apache.cayenne.testdo.datetime.LocalDateTestEntity" dbEntityName="LOCAL_DATE_TEST">
+			<objAttribute name="date" type="java.time.LocalDate" dbAttributePath="DateField"/>
+		</objEntity>
+		<objEntity name="LocalDateTimeTest" className="org.apache.cayenne.testdo.datetime.LocalDateTimeTestEntity" dbEntityName="LOCAL_DATETIME_TEST">
+			<objAttribute name="timestamp" type="java.time.LocalDateTime" dbAttributePath="TimestampField"/>
+		</objEntity>
+		<objEntity name="LocalTimeTest" className="org.apache.cayenne.testdo.datetime.LocalTimeTestEntity" dbEntityName="LOCAL_TIME_TEST">
+			<objAttribute name="time" type="java.time.LocalTime" dbAttributePath="TimeField"/>
+		</objEntity>
+		<objEntity name="PeriodTest" className="org.apache.cayenne.testdo.datetime.PeriodTestEntity" dbEntityName="PERIOD_TEST">
+			<objAttribute name="periodField" type="java.time.Period" dbAttributePath="PeriodField"/>
+		</objEntity>
+	</dataMap>
 </project>

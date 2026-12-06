@@ -24,7 +24,6 @@ import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.map.NamedSQLQuery;
 import org.apache.cayenne.map.NamedSelectQuery;
 import org.apache.cayenne.map.ObjEntity;
-import org.apache.cayenne.project.DefaultConfigurationNameMapper;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.project.ProjectLoadingMode;
 import org.apache.cayenne.resource.URLResource;
@@ -210,13 +209,13 @@ public class SkippedTagHandlerTest extends BaseHandlerTest {
     public void skipUnknownProjectTags() throws Exception {
         Project project = parseProject("""
                 <project xmlns="http://cayenne.apache.org/schema/15/project" xmlns:ext="http://example.org/ext">
-                    <ext:map name="skipped"/>
-                    <map name="map1"/>
+                    <ext:dataMap name="skipped"/>
+                    <dataMap name="map1"/>
                     <unknown>
-                        <map name="skipped"/>
+                        <dataMap name="skipped"/>
                     </unknown>
                     <ext:unknown>
-                        <map name="skipped"/>
+                        <dataMap name="skipped"/>
                     </ext:unknown>
                     <validation>
                         <ext:exclude>SKIPPED_BEFORE</ext:exclude>
@@ -235,8 +234,7 @@ public class SkippedTagHandlerTest extends BaseHandlerTest {
         project.setConfigurationSource(new URLResource(new URL("file:/project/cayenne-project.xml")));
 
         XMLReader parser = new XMLReaderProvider(false).get();
-        ProjectHandler handler = new ProjectHandler(project, new LoaderContext(parser, ProjectLoadingMode.FULL),
-                new DefaultConfigurationNameMapper(), source -> new DataMap());
+        ProjectHandler handler = new ProjectHandler(project, new LoaderContext(parser, ProjectLoadingMode.FULL));
         parser.setContentHandler(handler);
         parser.parse(new InputSource(new StringReader(xml)));
         return project;

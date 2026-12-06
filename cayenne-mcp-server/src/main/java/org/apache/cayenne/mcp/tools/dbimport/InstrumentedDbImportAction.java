@@ -19,7 +19,6 @@
 package org.apache.cayenne.mcp.tools.dbimport;
 
 import org.apache.cayenne.project.ProjectLoader;
-import org.apache.cayenne.project.DataMapLoader;
 import org.apache.cayenne.dbsync.reverse.configuration.DbAdapterFactory;
 import org.apache.cayenne.dbsync.merge.token.MergerToken;
 import org.apache.cayenne.dbsync.merge.token.model.AddRelationshipToModel;
@@ -52,11 +51,9 @@ public class InstrumentedDbImportAction extends DefaultDbImportAction {
             @Inject Logger logger,
             @Inject ProjectSaver projectSaver,
             @Inject DbAdapterFactory adapterFactory,
-            @Inject DataMapLoader mapLoader,
             @Inject MergerTokenFactoryProvider mergerTokenFactoryProvider,
             @Inject ProjectLoader projectLoader) {
-        super(logger, projectSaver, adapterFactory, mapLoader,
-                mergerTokenFactoryProvider, projectLoader);
+        super(logger, projectSaver, adapterFactory, mergerTokenFactoryProvider, projectLoader);
     }
 
     @Override

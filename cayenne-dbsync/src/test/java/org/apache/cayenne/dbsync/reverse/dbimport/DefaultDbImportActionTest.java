@@ -18,8 +18,9 @@
  ****************************************************************/
 package org.apache.cayenne.dbsync.reverse.dbimport;
 
+import org.apache.cayenne.CayenneRuntimeException;
+import org.apache.cayenne.project.Project;
 import org.apache.cayenne.project.ProjectLoader;
-import org.apache.cayenne.project.DataMapLoader;
 import org.apache.cayenne.dbsync.reverse.configuration.DbAdapterFactory;
 import org.apache.cayenne.dba.DbAdapter;
 import org.apache.cayenne.dbsync.DbSyncModule;
@@ -41,11 +42,9 @@ import org.apache.cayenne.di.Injector;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.projecttools.FileProjectSaver;
-import org.apache.cayenne.project.ProjectNode;
 import org.apache.cayenne.project.dbimport.ExcludeTable;
 import org.apache.cayenne.project.dbimport.ReverseEngineering;
 import org.apache.cayenne.project.dbimport.Schema;
-import org.apache.cayenne.resource.URLResource;
 import org.apache.cayenne.util.Util;
 import org.apache.cayenne.unit.TestAdapters;
 import org.apache.cayenne.unit.jdbc.TestConnection;
@@ -53,6 +52,7 @@ import org.apache.cayenne.unit.jdbc.TestDataSource;
 import org.apache.cayenne.dbsync.reverse.dbload.DefaultDbLoaderDelegate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.slf4j.Logger;
 import org.slf4j.Marker;
 import org.slf4j.event.Level;
@@ -61,12 +61,7 @@ import org.slf4j.helpers.MessageFormatter;
 import org.slf4j.helpers.NOPLogger;
 
 import javax.sql.DataSource;
-import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileReader;
-import java.io.IOException;
-import java.net.URL;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -82,7 +77,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class DefaultDbImportActionTest {
 
-    public static final File FILE_STUB = new File("") {
+    public static final File FILE_STUB = new File("cayenne-stub.xml") {
         @Override
         public boolean exists() {
             return true;
@@ -93,6 +88,9 @@ public class DefaultDbImportActionTest {
             return true;
         }
     };
+
+    @TempDir
+    public File tempDir;
 
     private DbAdapter adapter;
     private Connection connection;
@@ -113,7 +111,8 @@ public class DefaultDbImportActionTest {
     public void newDataMapImport() throws Exception {
 
         DbImportConfiguration config = new TestDbImportConfiguration();
-        config.setTargetDataMap(new File("xyz.map.xml"));
+        config.setCayenneProject(new File(tempDir, "cayenne-xyz.xml"));
+        config.setDataMapName("xyz");
 
         DbLoader dbLoader = new DbLoader(adapter, connection, config.getDbLoaderConfig(), loaderDelegate,
                 nameGenerator) {
@@ -128,11 +127,15 @@ public class DefaultDbImportActionTest {
         final boolean[] haveWeTriedToSave = {false};
         DefaultDbImportAction action = buildDbImportAction(new FileProjectSaver() {
             @Override
-            public void save(ProjectNode rootNode) {
+            public void save(Project project) {
                 haveWeTriedToSave[0] = true;
 
                 // Validation phase
-                assertTrue(rootNode instanceof DataMap);
+                assertEquals("xyz", project.getName());
+                DataMap dataMap = project.getDataMap("xyz");
+                assertNotNull(dataMap);
+                assertSame(project, dataMap.getProject());
+                assertEquals(2, dataMap.getDbEntities().size());
             }
         }, null, dbLoader);
 
@@ -145,7 +148,7 @@ public class DefaultDbImportActionTest {
     public void importWithFieldChanged() throws Exception {
 
         DbImportConfiguration config = new TestDbImportConfiguration();
-        config.setTargetDataMap(FILE_STUB);
+        config.setCayenneProject(FILE_STUB);
 
         DbLoader dbLoader = new DbLoader(adapter, connection, config.getDbLoaderConfig(), loaderDelegate,
                 nameGenerator) {
@@ -170,11 +173,11 @@ public class DefaultDbImportActionTest {
         DefaultDbImportAction action = buildDbImportAction(
             new FileProjectSaver() {
                 @Override
-                public void save(ProjectNode node) {
+                public void save(Project project) {
                     haveWeTriedToSave[0] = true;
 
                     // Validation phase
-                    DataMap rootNode = (DataMap) node;
+                    DataMap rootNode = project.getDataMap("map");
                     assertEquals(1, rootNode.getObjEntities().size());
                     assertEquals(1, rootNode.getDbEntityMap().size());
 
@@ -185,7 +188,7 @@ public class DefaultDbImportActionTest {
                 }
             },
 
-            configurationResource -> new DataMapBuilder()
+            source -> projectWith(new DataMapBuilder(new DataMap("map"))
                     .with(
                         dbEntity("ARTGROUP").attributes(
                                 dbAttr("GROUP_ID").typeInt().primaryKey(),
@@ -196,7 +199,7 @@ public class DefaultDbImportActionTest {
                         objEntity("org.apache.cayenne.testdo.testmap", "ArtGroup", "ARTGROUP").attributes(
                                 objAttr("name").type(String.class).dbPath("NAME")
                         ))
-                    .build()
+                    .build())
                 , dbLoader
         );
 
@@ -208,7 +211,7 @@ public class DefaultDbImportActionTest {
     @Test
     public void importWithoutChanges() throws Exception {
         DbImportConfiguration config = new TestDbImportConfiguration();
-        config.setTargetDataMap(FILE_STUB);
+        config.setCayenneProject(FILE_STUB);
 
         DbLoader dbLoader = new DbLoader(adapter, connection, config.getDbLoaderConfig(), loaderDelegate,
                 nameGenerator) {
@@ -225,27 +228,30 @@ public class DefaultDbImportActionTest {
 
         RecordingProjectSaver projectSaver = new RecordingProjectSaver();
 
-        AtomicInteger mapLoads = new AtomicInteger();
-        DataMapLoader mapLoader = resource -> {
-            mapLoads.incrementAndGet();
-            return new DataMapBuilder().with(
+        AtomicInteger projectLoads = new AtomicInteger();
+        ProjectLoader projectLoader = source -> {
+            projectLoads.incrementAndGet();
+            return projectWith(new DataMapBuilder(new DataMap("map")).with(
                     dbEntity("ARTGROUP").attributes(
                             dbAttr("NAME").typeVarchar(100).mandatory()
-                    )).build();
+                    )).build());
         };
 
-        DefaultDbImportAction action = buildDbImportAction(projectSaver, mapLoader, dbLoader);
+        DefaultDbImportAction action = buildDbImportAction(projectSaver, projectLoader, dbLoader);
 
         action.execute(config);
 
         // no changes - nothing is saved, but the existing map is still loaded to compare against
         assertEquals(0, projectSaver.saves);
-        assertEquals(1, mapLoads.get());
+        assertEquals(1, projectLoads.get());
+        assertEquals("map", config.getDataMapName());
     }
 
     @Test
     public void importWithDbError() throws Exception {
         DbImportConfiguration params = new TestDbImportConfiguration();
+        params.setCayenneProject(new File(tempDir, "cayenne-xyz.xml"));
+        params.setDataMapName("xyz");
 
         DbLoader dbLoader = new DbLoader(adapter, connection, params.getDbLoaderConfig(), loaderDelegate,
                 nameGenerator) {
@@ -257,18 +263,11 @@ public class DefaultDbImportActionTest {
 
         RecordingProjectSaver projectSaver = new RecordingProjectSaver();
 
-        AtomicInteger mapLoads = new AtomicInteger();
-        DataMapLoader mapLoader = resource -> {
-            mapLoads.incrementAndGet();
-            return null;
-        };
-
-        DefaultDbImportAction action = buildDbImportAction(projectSaver, mapLoader, dbLoader);
+        DefaultDbImportAction action = buildDbImportAction(projectSaver, null, dbLoader);
 
         assertThrows(SQLException.class, () -> action.execute(params));
 
         assertEquals(0, projectSaver.saves);
-        assertEquals(0, mapLoads.get());
     }
 
     @Test
@@ -323,6 +322,72 @@ public class DefaultDbImportActionTest {
         assertEquals(List.of(missing, missing), logger.warnings);
     }
 
+    @Test
+    public void targetDataMapNameNotSet() throws Exception {
+        DbImportConfiguration config = new DbImportConfiguration();
+        config.setCayenneProject(FILE_STUB);
+
+        DataMap map = new DataMap("map");
+        DefaultDbImportAction action = buildDbImportAction(null, source -> projectWith(map), null);
+
+        assertSame(map, action.existingTargetMap(config));
+        assertEquals("map", config.getDataMapName());
+    }
+
+    @Test
+    public void targetDataMapNameNotSetAmbiguous() throws Exception {
+        DbImportConfiguration config = new DbImportConfiguration();
+        config.setCayenneProject(FILE_STUB);
+
+        DefaultDbImportAction action = buildDbImportAction(null,
+                source -> projectWith(new DataMap("map2"), new DataMap("map1")), null);
+
+        CayenneRuntimeException e = assertThrows(CayenneRuntimeException.class,
+                () -> action.existingTargetMap(config));
+        assertTrue(e.getMessage().contains("[map1, map2]"), e.getMessage());
+    }
+
+    @Test
+    public void targetDataMapNameNotSetNoProject() throws Exception {
+        DbImportConfiguration config = new DbImportConfiguration();
+        config.setCayenneProject(new File(tempDir, "cayenne-xyz.xml"));
+
+        DefaultDbImportAction action = buildDbImportAction(null, null, null);
+
+        CayenneRuntimeException e = assertThrows(CayenneRuntimeException.class,
+                () -> action.existingTargetMap(config));
+        assertTrue(e.getMessage().contains("does not exist"), e.getMessage());
+    }
+
+    @Test
+    public void targetDataMapNotInProject() throws Exception {
+        DbImportConfiguration config = new DbImportConfiguration();
+        config.setCayenneProject(FILE_STUB);
+        config.setDataMapName("other");
+
+        DefaultDbImportAction action = buildDbImportAction(null, source -> projectWith(new DataMap("map")), null);
+
+        assertNull(action.existingTargetMap(config));
+    }
+
+    @Test
+    public void projectNotSet() throws Exception {
+        DbImportConfiguration config = new DbImportConfiguration();
+        config.setDataMapName("map");
+
+        DefaultDbImportAction action = buildDbImportAction(null, null, null);
+        assertThrows(CayenneRuntimeException.class, () -> action.existingTargetMap(config));
+    }
+
+    private static Project projectWith(DataMap... dataMaps) {
+        Project project = new Project();
+        for (DataMap dataMap : dataMaps) {
+            dataMap.setProject(project);
+            project.getDataMaps().add(dataMap);
+        }
+        return project;
+    }
+
     private static ReverseEngineering reverseEngineering() {
         ReverseEngineering reverseEngineering = new ReverseEngineering();
         reverseEngineering.setDefaultPackage("org.example");
@@ -334,20 +399,19 @@ public class DefaultDbImportActionTest {
         return reverseEngineering;
     }
 
-    private DefaultDbImportAction buildDbImportAction(FileProjectSaver projectSaver, DataMapLoader mapLoader, final DbLoader dbLoader)
-            throws Exception {
+    private DefaultDbImportAction buildDbImportAction(FileProjectSaver projectSaver, ProjectLoader projectLoader,
+                                                      DbLoader dbLoader) {
 
         DbAdapterFactory adapterFactory = (adapterType, dataSource) -> adapter;
         MergerTokenFactoryProvider mergerTokenFactoryProvider =
                 new MergerTokenFactoryProvider(Map.of(), new DefaultMergerTokenFactory());
 
-        // the imports here have no Cayenne project to load
-        ProjectLoader projectLoader = source -> {
+        // no loader - no Cayenne project to load
+        ProjectLoader loader = projectLoader != null ? projectLoader : source -> {
             throw new UnsupportedOperationException("Unexpected project load: " + source);
         };
 
-        return new DefaultDbImportAction(logger, projectSaver, adapterFactory, mapLoader, mergerTokenFactoryProvider,
-                projectLoader) {
+        return new DefaultDbImportAction(logger, projectSaver, adapterFactory, mergerTokenFactoryProvider, loader) {
 
             protected DbLoader createDbLoader(DbAdapter adapter,
                                                Connection connection,
@@ -357,172 +421,70 @@ public class DefaultDbImportActionTest {
         };
     }
 
-    private URL getPackageURL() {
-        String packagePath = getClass().getPackage().getName().replace('.', '/');
-        URL packageUrl = getClass().getClassLoader().getResource(packagePath);
-        assertNotNull(packageUrl);
-        return packageUrl;
-    }
-
     @Test
-    public void saveLoadedNoProject() throws Exception {
-        Logger log = NOPLogger.NOP_LOGGER;
-        Injector i = DIBootstrap.createInjector(new DbSyncModule(), new ToolsModule(log), new DbImportModule());
+    public void saveLoadedNewProject() throws Exception {
+        File projectFile = new File(tempDir, "cayenne-testProject2.xml");
         DbImportConfiguration params = new DbImportConfiguration();
-
-        URL outUrl = new URL(getPackageURL(), "dbimport/testSaveLoaded1.map.xml");
-
-        DefaultDbImportAction action = (DefaultDbImportAction) i.getInstance(DbImportAction.class);
-
-        File out = new File(outUrl.toURI());
-        out.delete();
-        assertFalse(out.exists());
-
-        DataMap map = new DataMap("testSaveLoaded1");
-        map.setConfigurationSource(new URLResource(outUrl));
-
-        action.saveLoaded(map, params);
-
-        assertTrue(out.isFile());
-
-        String contents = stringFromFile(out);
-        assertTrue(contents.contains("http://cayenne.apache.org/schema/15/"), "Has no project version saved");
-    }
-
-    @Test
-    public void saveLoadedWithEmptyProject() throws Exception {
-        Logger log = NOPLogger.NOP_LOGGER;
-        Injector i = DIBootstrap.createInjector(new DbSyncModule(), new ToolsModule(log), new DbImportModule());
-        DbImportConfiguration params = new DbImportConfiguration();
-
-        URL projectURL = new URL(getPackageURL(), "dbimport/cayenne-testProject2.map.xml");
-        File projectFile = new File(projectURL.toURI());
-        projectFile.delete();
-        assertFalse(projectFile.exists());
         params.setCayenneProject(projectFile);
 
-        DefaultDbImportAction action = (DefaultDbImportAction) i.getInstance(DbImportAction.class);
+        createDbImportAction().saveLoaded(new DataMap("testSaveLoaded2"), params);
 
-        URL dataMapURL = new URL(getPackageURL(), "dbimport/testSaveLoaded2.map.xml");
-
-        File dataMapFile = new File(dataMapURL.toURI());
-        dataMapFile.delete();
-        assertFalse(dataMapFile.exists());
-
-        DataMap map = new DataMap("testSaveLoaded2");
-        map.setConfigurationSource(new URLResource(dataMapURL));
-
-        action.saveLoaded(map, params);
-
-        assertTrue(dataMapFile.isFile());
-        assertTrue(projectFile.isFile());
-
-        String dataMapContents = stringFromFile(dataMapFile);
-        assertTrue(dataMapContents.contains("http://cayenne.apache.org/schema/15/"), "Has no project version saved");
-
-        String projectContents = stringFromFile(projectFile);
+        // the DataMap is saved in the project file
+        assertEquals(List.of("cayenne-testProject2.xml"), List.of(tempDir.list()));
+        String projectContents = Files.readString(projectFile.toPath());
         assertTrue(projectContents.contains("http://cayenne.apache.org/schema/15/"), "Has no project version saved");
-        assertTrue(projectContents.contains("<map name=\"testSaveLoaded2\"/>"), "Has no datamap in project");
+        assertTrue(projectContents.contains("<dataMap name=\"testSaveLoaded2\""), projectContents);
     }
 
     @Test
     public void saveLoadedWithNonEmptyProject() throws Exception {
-        Logger log = NOPLogger.NOP_LOGGER;
-        Injector i = DIBootstrap.createInjector(new DbSyncModule(), new ToolsModule(log), new DbImportModule());
+        File projectFile = new File(tempDir, "cayenne-testProject3.xml");
+        Files.writeString(projectFile.toPath(), """
+                <?xml version="1.0" encoding="utf-8"?>
+                <project xmlns="http://cayenne.apache.org/schema/15/project">
+                	<dataMap name="other"/>
+                </project>
+                """);
+
         DbImportConfiguration params = new DbImportConfiguration();
-
-        URL projectURL = new URL(getPackageURL(), "dbimport/cayenne-testProject3.map.xml");
-        File projectFile = new File(projectURL.toURI());
-        projectFile.delete();
-        assertFalse(projectFile.exists());
-
-        Files.write(projectFile.toPath(), ("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" +
-                "<project xmlns=\"http://cayenne.apache.org/schema/15/project\"\n" +
-                "\t xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n" +
-                "\t xsi:schemaLocation=\"http://cayenne.apache.org/schema/15/project https://cayenne.apache.org/schema/15/project.xsd\">\n" +
-                "</project>").getBytes(StandardCharsets.UTF_8));
-        assertTrue(projectFile.isFile());
-
         params.setCayenneProject(projectFile);
 
-        DefaultDbImportAction action = (DefaultDbImportAction) i.getInstance(DbImportAction.class);
+        createDbImportAction().saveLoaded(new DataMap("testSaveLoaded3"), params);
 
-        URL dataMapURL = new URL(getPackageURL(), "dbimport/testSaveLoaded3.map.xml");
-
-        File dataMapFile = new File(dataMapURL.toURI());
-        dataMapFile.delete();
-        assertFalse(dataMapFile.exists());
-
-        DataMap map = new DataMap("testSaveLoaded3");
-        map.setConfigurationSource(new URLResource(dataMapURL));
-
-        action.saveLoaded(map, params);
-
-        assertTrue(dataMapFile.isFile());
-        assertTrue(projectFile.isFile());
-
-        String dataMapContents = stringFromFile(dataMapFile);
-        assertTrue(dataMapContents.contains("http://cayenne.apache.org/schema/15/"), "Has no project version saved");
-
-        String projectContents = stringFromFile(projectFile);
-        assertTrue(projectContents.contains("http://cayenne.apache.org/schema/15/"), "Has no project version saved");
-        assertTrue(projectContents.contains("<map name=\"testSaveLoaded3\"/>"), "Has no datamap in project");
+        assertEquals(List.of("cayenne-testProject3.xml"), List.of(tempDir.list()));
+        String projectContents = Files.readString(projectFile.toPath());
+        assertTrue(projectContents.contains("<dataMap name=\"other\""), projectContents);
+        assertTrue(projectContents.contains("<dataMap name=\"testSaveLoaded3\""), projectContents);
     }
 
     @Test
-    public void saveLoadedWithNonEmptyProjectAndNonEmptyDataMap() throws Exception {
-        Logger log = NOPLogger.NOP_LOGGER;
-        Injector i = DIBootstrap.createInjector(new DbSyncModule(), new ToolsModule(log), new DbImportModule());
+    public void saveLoadedReplacesDataMap() throws Exception {
+        File projectFile = new File(tempDir, "cayenne-testProject4.xml");
+        Files.writeString(projectFile.toPath(), """
+                <?xml version="1.0" encoding="utf-8"?>
+                <project xmlns="http://cayenne.apache.org/schema/15/project">
+                	<dataMap name="testSaveLoaded4">
+                		<dbEntity name="test">
+                			<dbAttribute name="test" type="INTEGER"/>
+                		</dbEntity>
+                	</dataMap>
+                </project>
+                """);
+
         DbImportConfiguration params = new DbImportConfiguration();
-
-        URL projectURL = new URL(getPackageURL(), "dbimport/cayenne-testProject4.map.xml");
-        File projectFile = new File(projectURL.toURI());
-        projectFile.delete();
-        assertFalse(projectFile.exists());
-
-        Files.write(projectFile.toPath(), ("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" +
-                "<project xmlns=\"http://cayenne.apache.org/schema/15/project\"\n" +
-                "\t xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n" +
-                "\t xsi:schemaLocation=\"http://cayenne.apache.org/schema/15/project https://cayenne.apache.org/schema/15/project.xsd\">\n" +
-                "\t<map name=\"testSaveLoaded4\"/>\n" +
-                "</project>").getBytes(StandardCharsets.UTF_8));
-        assertTrue(projectFile.isFile());
-
         params.setCayenneProject(projectFile);
 
-        DefaultDbImportAction action = (DefaultDbImportAction) i.getInstance(DbImportAction.class);
+        createDbImportAction().saveLoaded(new DataMap("testSaveLoaded4"), params);
 
-        URL dataMapURL = new URL(getPackageURL(), "dbimport/testSaveLoaded4.map.xml");
+        String projectContents = Files.readString(projectFile.toPath());
+        assertEquals(1, Util.countMatches(projectContents, "<dataMap name=\"testSaveLoaded4\""), projectContents);
+        assertFalse(projectContents.contains("<dbEntity"), projectContents);
+    }
 
-        File dataMapFile = new File(dataMapURL.toURI());
-        dataMapFile.delete();
-        assertFalse(dataMapFile.exists());
-
-        Files.write(dataMapFile.toPath(), ("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" +
-                "<dataMap xmlns=\"http://cayenne.apache.org/schema/15/dataMap\"\n" +
-                "\t xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n" +
-                "\t xsi:schemaLocation=\"http://cayenne.apache.org/schema/15/dataMap https://cayenne.apache.org/schema/15/dataMap.xsd\">\n" +
-                "\t<dbEntity name=\"test\">\n" +
-                "\t\t<dbAttribute name=\"test\" type=\"INT\"/>\n" +
-                "\t</dbEntity>\n" +
-                "</dataMap>").getBytes(StandardCharsets.UTF_8));
-        assertTrue(dataMapFile.isFile());
-
-        DataMap map = new DataMap("testSaveLoaded4");
-        map.setConfigurationSource(new URLResource(dataMapURL));
-
-        action.saveLoaded(map, params);
-
-        assertTrue(dataMapFile.isFile());
-        assertTrue(projectFile.isFile());
-
-        String dataMapContents = stringFromFile(dataMapFile);
-        assertTrue(dataMapContents.contains("http://cayenne.apache.org/schema/15/"), "Has no project version saved");
-        assertFalse(dataMapContents.contains("<dbEntity"));
-
-        String projectContents = stringFromFile(projectFile);
-        assertTrue(projectContents.contains("http://cayenne.apache.org/schema/15/"), "Has no project version saved");
-        assertEquals(1, Util.countMatches(projectContents, "<map name=\"testSaveLoaded4\"/>"), "Has no or too many datamaps in project");
+    private static DefaultDbImportAction createDbImportAction() {
+        Logger log = NOPLogger.NOP_LOGGER;
+        Injector i = DIBootstrap.createInjector(new DbSyncModule(), new ToolsModule(log), new DbImportModule());
+        return (DefaultDbImportAction) i.getInstance(DbImportAction.class);
     }
 
     @Test
@@ -545,18 +507,6 @@ public class DefaultDbImportActionTest {
         return res;
     }
 
-    private static String stringFromFile(File file) throws IOException {
-        StringBuilder buf = new StringBuilder();
-
-        try (BufferedReader in = new BufferedReader(new FileReader(file))) {
-            String line;
-            while ((line = in.readLine()) != null) {
-                buf.append(line).append(System.lineSeparator());
-            }
-        }
-        return buf.toString();
-    }
-
     /**
      * A configuration whose DataSource hands out an in-memory connection stub.
      */
@@ -576,7 +526,7 @@ public class DefaultDbImportActionTest {
         int saves;
 
         @Override
-        public void save(ProjectNode rootNode) {
+        public void save(Project project) {
             saves++;
         }
     }

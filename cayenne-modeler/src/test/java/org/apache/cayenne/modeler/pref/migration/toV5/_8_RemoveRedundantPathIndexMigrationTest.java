@@ -58,7 +58,7 @@ public class _8_RemoveRedundantPathIndexMigrationTest {
         projectEntry.put("path", "/tmp/cayenne-project.xml");
         projectEntry.put("domain", "project");
 
-        Preferences dataMapEntry = locator.dataMapNode("def-datamap");
+        Preferences dataMapEntry = locator.modelerRoot().node("datamap/" + "def-datamap");
         dataMapEntry.put("path", "/tmp/datamap.map.xml");
         dataMapEntry.put("superclassPackage", "org.example");
 

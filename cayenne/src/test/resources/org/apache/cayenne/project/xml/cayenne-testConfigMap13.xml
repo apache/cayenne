@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<project xmlns="http://cayenne.apache.org/schema/15/project"
+	 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	 xsi:schemaLocation="http://cayenne.apache.org/schema/15/project https://cayenne.apache.org/schema/15/project.xsd">
+	<dataMap name="testConfigMap13">
+		<dbEntity name="ARTIST">
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+		</dbEntity>
+		<dbRelationship name="paintings" source="NO_SUCH_ENTITY" target="ARTIST" toMany="true">
+			<dbAttributePair source="ID" target="ID"/>
+		</dbRelationship>
+	</dataMap>
+</project>

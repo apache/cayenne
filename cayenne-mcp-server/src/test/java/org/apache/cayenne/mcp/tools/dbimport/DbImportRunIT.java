@@ -54,7 +54,6 @@ public class DbImportRunIT {
     private PrefsLocator prefsLocator;
     private DbImportRunTool tool;
     private Path projectFile;
-    private Path dataMapFile;
 
     @BeforeEach
     public void setUp() throws Exception {
@@ -83,7 +82,6 @@ public class DbImportRunIT {
 
         // Write fixture files
         projectFile = DbImportRunValidationTest.copyFixture("with-dbimport", tempDir);
-        dataMapFile = tempDir.resolve("TestMap.map.xml");
 
         // Store connector in prefs
         storeConnector(dbUrl, "SA", "", HSQL_DRIVER, HSQL_ADAPTER);
@@ -119,8 +117,8 @@ public class DbImportRunIT {
         assertTrue(result.validation().jdbcDriverLoadable());
         assertTrue(result.validation().jdbcConnectionOpened());
 
-        // DataMap XML on disk should now contain the two db-entities
-        String xml = Files.readString(dataMapFile);
+        // the project XML on disk should now contain the two db-entities
+        String xml = Files.readString(projectFile);
         assertTrue(xml.contains("artist"), "DataMap XML should contain 'artist' entity");
         assertTrue(xml.contains("painting"), "DataMap XML should contain 'painting' entity");
     }
@@ -159,15 +157,15 @@ public class DbImportRunIT {
         assertEquals(0, result.summary().entitiesAdded());
 
         // Verify column is in the XML
-        String xml = Files.readString(dataMapFile);
+        String xml = Files.readString(projectFile);
         assertTrue(xml.contains("bio"), "bio attribute should be present in DataMap XML");
     }
 
     @Test
     public void connectorNotConfigured() {
         // Clear the connector from prefs
-        new DataMapPrefs(prefsLocator.dataMapNode(
-                PreferenceNodeIds.idForPath(dataMapFile.toUri().getRawPath())))
+        String projectId = PreferenceNodeIds.idForPath(projectFile.toUri().getRawPath());
+        new DataMapPrefs(prefsLocator.dataMapNode(projectId, "TestMap"))
                 .setConnector(new DBConnector()); // empty connector clears URL sentinel
 
         DbImportRunResult result = tool.run(projectFile.toString(), "TestMap");
@@ -191,7 +189,8 @@ public class DbImportRunIT {
         c.setJdbcDriver(driver);
         c.setDbAdapter(adapter);
 
-        Preferences mapPrefs = prefsLocator.dataMapNode(PreferenceNodeIds.idForPath(dataMapFile.toUri().getRawPath()));
+        String projectId = PreferenceNodeIds.idForPath(projectFile.toUri().getRawPath());
+        Preferences mapPrefs = prefsLocator.dataMapNode(projectId, "TestMap");
         new DataMapPrefs(mapPrefs).setConnector(c);
     }
 }

@@ -25,6 +25,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.apache.cayenne.map.DataMap;
+import org.apache.cayenne.project.Project;
 import org.apache.cayenne.project.ProjectLoadingMode;
 import org.xml.sax.Attributes;
 import org.xml.sax.ContentHandler;
@@ -59,7 +60,7 @@ public abstract class BaseHandlerTest {
     protected DataMap parseDataMap(String xml, ProjectLoadingMode loadingMode) throws Exception {
         List<DataMapHandler> handlers = new ArrayList<>();
         parse("dataMap", xml, loadingMode, parent -> {
-            DataMapHandler handler = new DataMapHandler(parent, null);
+            DataMapHandler handler = new DataMapHandler(parent, new Project());
             handlers.add(handler);
             return handler;
         });

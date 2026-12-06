@@ -35,8 +35,8 @@ with the right cardinality, leave it exactly as it is.
   already correct and must be left alone) and the specific gaps where your judgment adds value.
 - `${CLAUDE_PLUGIN_ROOT}/references/model-naming-rename-safety.md` — the cross-reference checklist for
   every rename, so a rename never leaves a dangling reference.
-- `${CLAUDE_PLUGIN_ROOT}/references/datamap-schema.md` — element shapes for `*.map.xml`.
-- `${CLAUDE_PLUGIN_ROOT}/references/project-layout.md` — locate the project descriptor and DataMap.
+- `${CLAUDE_PLUGIN_ROOT}/references/datamap-schema.md` — element shapes inside `<dataMap>`.
+- `${CLAUDE_PLUGIN_ROOT}/references/project-layout.md` — locate the project descriptor, which holds the DataMap.
 
 ## Step 1 — Determine scope: changed elements vs the entire model
 
@@ -49,15 +49,15 @@ There are two modes, and picking the right one is the most important decision in
   for it ("clean up the whole model", "normalize all the names", "go over every entity").
 
 `dbimport_run` does **not** report which entities changed (it reports change counts though, so use it as an extra
-hint), so detect the changed set with git. Run these from the repo containing the DataMap file:
+hint), so detect the changed set with git. Run these from the repo containing the project descriptor:
 
 ```bash
-# Is the DataMap under version control at all?
+# Is the project under version control at all?
 git -C <repo-dir> rev-parse --is-inside-work-tree
 
 # What did the import change (unstaged), and did anything get staged already?
-git -C <repo-dir> diff -- <path/to/datamap>.map.xml
-git -C <repo-dir> diff --cached -- <path/to/datamap>.map.xml
+git -C <repo-dir> diff -- <path/to/cayenne-project>.xml
+git -C <repo-dir> diff --cached -- <path/to/cayenne-project>.xml
 ```
 
 From the diff, collect the added/modified `<objEntity>`, `<objAttribute>`, `<objRelationship>`, and
@@ -125,7 +125,7 @@ If there are many domain abbreviations to expand, ask the user for a glossary ra
 
 ## Step 4 — Apply the renames safely
 
-Edit the `*.map.xml`. For **every** rename, walk the matching checklist in
+Edit the DataMap in the project descriptor (`cayenne-*.xml`). For **every** rename, walk the matching checklist in
 `model-naming-rename-safety.md` and update all references in the same edit:
 
 - ObjEntity → `className`, every `objRelationship` `source`/`target`, query `rootName`,

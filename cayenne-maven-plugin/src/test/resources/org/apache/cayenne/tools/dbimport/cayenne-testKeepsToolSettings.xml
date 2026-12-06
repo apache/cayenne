@@ -18,7 +18,19 @@
 	under the License.
 -->
 <project xmlns="http://cayenne.apache.org/schema/15/project">
-	<map name="testKeepsToolSettings"/>
+	<dataMap name="testKeepsToolSettings">
+		<comment>imported &amp; kept</comment>
+		<dbEntity name="ARTIST" schema="APP">
+			<comment>artists</comment>
+			<dbAttribute name="ARTIST_ID" type="INTEGER" primaryKey="true" mandatory="true" length="10"/>
+		</dbEntity>
+		<cgen>
+			<name>Custom</name>
+			<destDir>../java</destDir>
+			<mode>all</mode>
+			<superPkg>org.example.auto</superPkg>
+		</cgen>
+	</dataMap>
 	<validation>
 		<exclude>PROJECT_NO_NAME</exclude>
 	</validation>

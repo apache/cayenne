@@ -2,5 +2,16 @@
 <project xmlns="http://cayenne.apache.org/schema/15/project"
 	 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	 xsi:schemaLocation="http://cayenne.apache.org/schema/15/project https://cayenne.apache.org/schema/15/project.xsd">
-	<map name="datamapEntityCallbacks"/>
+	<dataMap name="datamapEntityCallbacks"
+		 defaultPackage="org.apache.cayenne.testdo.entity_callbacks">
+		<dbEntity name="callback_artist">
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="PostCallback" type="VARCHAR" length="15"/>
+			<dbAttribute name="PreCallback" type="VARCHAR" length="15"/>
+		</dbEntity>
+		<objEntity name="CallbackArtist" className="org.apache.cayenne.testdo.entity_callbacks.CallbackArtist" dbEntityName="callback_artist">
+			<objAttribute name="postCallback" type="java.lang.String" dbAttributePath="PostCallback"/>
+			<objAttribute name="preCallback" type="java.lang.String" dbAttributePath="PreCallback"/>
+		</objEntity>
+	</dataMap>
 </project>

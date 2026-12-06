@@ -2,5 +2,104 @@
 <project xmlns="http://cayenne.apache.org/schema/15/project"
 	 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	 xsi:schemaLocation="http://cayenne.apache.org/schema/15/project https://cayenne.apache.org/schema/15/project.xsd">
-	<map name="people"/>
+	<dataMap name="people"
+		 defaultPackage="org.apache.cayenne.testdo.inheritance_people">
+		<dbEntity name="ADDRESS">
+			<dbAttribute name="ADDRESS_ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="CITY" type="VARCHAR" length="100"/>
+			<dbAttribute name="PERSON_ID" type="INTEGER" mandatory="true"/>
+		</dbEntity>
+		<dbEntity name="CLIENT_COMPANY">
+			<dbAttribute name="CLIENT_COMPANY_ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="NAME" type="VARCHAR" length="100"/>
+		</dbEntity>
+		<dbEntity name="DEPARTMENT">
+			<dbAttribute name="DEPARTMENT_ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="MANAGER_ID" type="INTEGER"/>
+			<dbAttribute name="NAME" type="VARCHAR" mandatory="true" length="100"/>
+		</dbEntity>
+		<dbEntity name="PERSON">
+			<dbAttribute name="CLIENT_COMPANY_ID" type="INTEGER"/>
+			<dbAttribute name="CLIENT_CONTACT_TYPE" type="VARCHAR" length="50"/>
+			<dbAttribute name="DEPARTMENT_ID" type="INTEGER"/>
+			<dbAttribute name="NAME" type="VARCHAR" mandatory="true" length="100"/>
+			<dbAttribute name="PERSON_ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="PERSON_TYPE" type="CHAR" mandatory="true" length="2"/>
+			<dbAttribute name="SALARY" type="FLOAT"/>
+		</dbEntity>
+		<dbEntity name="PERSON_NOTES">
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="NOTES" type="VARCHAR" length="255"/>
+			<dbAttribute name="PERSON_ID" type="INTEGER"/>
+		</dbEntity>
+		<objEntity name="AbstractPerson" abstract="true" className="org.apache.cayenne.testdo.inheritance_people.AbstractPerson" dbEntityName="PERSON">
+			<objAttribute name="name" type="java.lang.String" dbAttributePath="NAME"/>
+			<objAttribute name="personType" type="java.lang.String" dbAttributePath="PERSON_TYPE"/>
+		</objEntity>
+		<objEntity name="Address" className="org.apache.cayenne.testdo.inheritance_people.Address" dbEntityName="ADDRESS">
+			<objAttribute name="city" type="java.lang.String" dbAttributePath="CITY"/>
+		</objEntity>
+		<objEntity name="ClientCompany" className="org.apache.cayenne.testdo.inheritance_people.ClientCompany" dbEntityName="CLIENT_COMPANY">
+			<objAttribute name="name" type="java.lang.String" dbAttributePath="NAME"/>
+		</objEntity>
+		<objEntity name="CustomerRepresentative" superEntityName="AbstractPerson" className="org.apache.cayenne.testdo.inheritance_people.CustomerRepresentative">
+			<qualifier><![CDATA[personType = "C"]]></qualifier>
+			<objAttribute name="clientContactType" type="java.lang.String" dbAttributePath="CLIENT_CONTACT_TYPE"/>
+		</objEntity>
+		<objEntity name="Department" className="org.apache.cayenne.testdo.inheritance_people.Department" dbEntityName="DEPARTMENT">
+			<objAttribute name="name" type="java.lang.String" dbAttributePath="NAME"/>
+		</objEntity>
+		<objEntity name="Employee" superEntityName="AbstractPerson" className="org.apache.cayenne.testdo.inheritance_people.Employee">
+			<qualifier><![CDATA[personType = "EE"]]></qualifier>
+			<objAttribute name="salary" type="java.lang.Float" dbAttributePath="SALARY"/>
+			<attributeOverride name="name" dbAttributePath="NAME"/>
+			<attributeOverride name="personType" dbAttributePath="PERSON_TYPE"/>
+		</objEntity>
+		<objEntity name="Manager" superEntityName="Employee" className="org.apache.cayenne.testdo.inheritance_people.Manager">
+			<qualifier><![CDATA[personType = "EM"]]></qualifier>
+		</objEntity>
+		<objEntity name="PersonNotes" className="org.apache.cayenne.testdo.inheritance_people.PersonNotes" dbEntityName="PERSON_NOTES">
+			<objAttribute name="notes" type="java.lang.String" dbAttributePath="NOTES"/>
+		</objEntity>
+		<dbRelationship name="person" source="ADDRESS" target="PERSON" foreignKey="true">
+			<dbAttributePair source="PERSON_ID" target="PERSON_ID"/>
+		</dbRelationship>
+		<dbRelationship name="representatives" source="CLIENT_COMPANY" target="PERSON" toMany="true">
+			<dbAttributePair source="CLIENT_COMPANY_ID" target="CLIENT_COMPANY_ID"/>
+		</dbRelationship>
+		<dbRelationship name="employees" source="DEPARTMENT" target="PERSON" toMany="true">
+			<dbAttributePair source="DEPARTMENT_ID" target="DEPARTMENT_ID"/>
+		</dbRelationship>
+		<dbRelationship name="manager" source="DEPARTMENT" target="PERSON" foreignKey="true">
+			<dbAttributePair source="MANAGER_ID" target="PERSON_ID"/>
+		</dbRelationship>
+		<dbRelationship name="employeeAddresses" source="PERSON" target="ADDRESS" toMany="true">
+			<dbAttributePair source="PERSON_ID" target="PERSON_ID"/>
+		</dbRelationship>
+		<dbRelationship name="managedDepartments" source="PERSON" target="DEPARTMENT" toMany="true">
+			<dbAttributePair source="PERSON_ID" target="MANAGER_ID"/>
+		</dbRelationship>
+		<dbRelationship name="notes" source="PERSON" target="PERSON_NOTES" toMany="true">
+			<dbAttributePair source="PERSON_ID" target="PERSON_ID"/>
+		</dbRelationship>
+		<dbRelationship name="clientCompany" source="PERSON" target="CLIENT_COMPANY" foreignKey="true">
+			<dbAttributePair source="CLIENT_COMPANY_ID" target="CLIENT_COMPANY_ID"/>
+		</dbRelationship>
+		<dbRelationship name="department" source="PERSON" target="DEPARTMENT" foreignKey="true">
+			<dbAttributePair source="DEPARTMENT_ID" target="DEPARTMENT_ID"/>
+		</dbRelationship>
+		<dbRelationship name="person" source="PERSON_NOTES" target="PERSON" foreignKey="true">
+			<dbAttributePair source="PERSON_ID" target="PERSON_ID"/>
+		</dbRelationship>
+		<objRelationship name="notes" source="AbstractPerson" target="PersonNotes" deleteRule="nullify" dbRelationshipPath="notes"/>
+		<objRelationship name="employee" source="Address" target="Employee" dbRelationshipPath="person"/>
+		<objRelationship name="representatives" source="ClientCompany" target="CustomerRepresentative" dbRelationshipPath="representatives"/>
+		<objRelationship name="clientCompany" source="CustomerRepresentative" target="ClientCompany" dbRelationshipPath="clientCompany"/>
+		<objRelationship name="employees" source="Department" target="Employee" dbRelationshipPath="employees"/>
+		<objRelationship name="manager" source="Department" target="Manager" dbRelationshipPath="manager"/>
+		<objRelationship name="addresses" source="Employee" target="Address" dbRelationshipPath="employeeAddresses"/>
+		<objRelationship name="department" source="Employee" target="Department" dbRelationshipPath="department"/>
+		<objRelationship name="managedDepartments" source="Manager" target="Department" dbRelationshipPath="managedDepartments"/>
+		<objRelationship name="person" source="PersonNotes" target="AbstractPerson" deleteRule="nullify" dbRelationshipPath="person"/>
+	</dataMap>
 </project>

@@ -112,13 +112,12 @@ public class CgenRunIT {
         assertEquals("generated", first.status());
 
         // add an attribute to the entity - the superclass must pick it up
-        Path dataMapFile = tempDir.resolve("PersonMap.map.xml");
-        Files.writeString(dataMapFile, Files.readString(dataMapFile).replace(
+        Files.writeString(projectFile, Files.readString(projectFile).replace(
                 "<objEntity name=\"Person\" className=\"com.example.Person\"/>",
                 """
                 <objEntity name="Person" className="com.example.Person">
-                        <objAttribute name="nickname" type="java.lang.String"/>
-                    </objEntity>"""));
+                            <objAttribute name="nickname" type="java.lang.String"/>
+                        </objEntity>"""));
 
         CgenRunResult second = tool.run(projectFile.toString(), "PersonMap");
 
@@ -153,21 +152,14 @@ public class CgenRunIT {
         // synthesize a default config rather than failing, deriving destDir from src/main/resources
         // → src/main/java.
         Path resources = tempDir.resolve("src/main/resources");
-        Path mapFile = resources.resolve("DefaultMap.map.xml");
         Files.createDirectories(resources);
         Files.writeString(resources.resolve("cayenne-project.xml"), """
                 <?xml version="1.0" encoding="utf-8"?>
                 <project xmlns="http://cayenne.apache.org/schema/15/project">
-                    <map name="DefaultMap"/>
+                    <dataMap name="DefaultMap" defaultPackage="com.example">
+                        <objEntity name="Person" className="com.example.Person"/>
+                    </dataMap>
                 </project>
-                """);
-        Files.writeString(mapFile, """
-                <?xml version="1.0" encoding="utf-8"?>
-                <dataMap xmlns="http://cayenne.apache.org/schema/15/dataMap"
-                          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                          defaultPackage="com.example">
-                    <objEntity name="Person" className="com.example.Person"/>
-                </dataMap>
                 """);
 
         CgenRunResult result = tool.run(resources.resolve("cayenne-project.xml").toString(), "DefaultMap");
@@ -189,31 +181,23 @@ public class CgenRunIT {
 
     private Path writeFixture(String mapName, String pkg, Path destDir, boolean makePairs) throws IOException {
 
-        // Project descriptor
+        // project with a DataMap with one entity and embedded cgen config
         Path projectDescriptor = tempDir.resolve("cayenne-project.xml");
         Files.writeString(projectDescriptor, String.format("""
                 <?xml version="1.0" encoding="utf-8"?>
                 <project xmlns="http://cayenne.apache.org/schema/15/project">
-                    <map name="%s"/>
+                    <dataMap name="%s" defaultPackage="%s">
+                        <objEntity name="Person" className="%s.Person"/>
+                        <cgen>
+                            <destDir>%s</destDir>
+                            <mode>entity</mode>
+                            <makePairs>%s</makePairs>
+                            <usePkgPath>true</usePkgPath>
+                            <overwrite>false</overwrite>
+                        </cgen>
+                    </dataMap>
                 </project>
-                """, mapName));
-
-        // DataMap with one entity and embedded cgen config
-        Files.writeString(tempDir.resolve(mapName + ".map.xml"), String.format("""
-                <?xml version="1.0" encoding="utf-8"?>
-                <dataMap xmlns="http://cayenne.apache.org/schema/15/dataMap"
-                          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                          defaultPackage="%s">
-                    <objEntity name="Person" className="%s.Person"/>
-                    <cgen>
-                        <destDir>%s</destDir>
-                        <mode>entity</mode>
-                        <makePairs>%s</makePairs>
-                        <usePkgPath>true</usePkgPath>
-                        <overwrite>false</overwrite>
-                    </cgen>
-                </dataMap>
-                """, pkg, pkg, destDir.toAbsolutePath(), makePairs));
+                """, mapName, pkg, pkg, destDir.toAbsolutePath(), makePairs));
 
         return projectDescriptor;
     }

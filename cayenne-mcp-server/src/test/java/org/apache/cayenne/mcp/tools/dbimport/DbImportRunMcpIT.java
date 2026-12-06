@@ -59,7 +59,6 @@ public class DbImportRunMcpIT {
     private String dbUrl;
     private Connection dbConn;
     private Path projectFile;
-    private Path dataMapFile;
     private Preferences dataMapPrefsNode;
 
     @BeforeEach
@@ -83,13 +82,12 @@ public class DbImportRunMcpIT {
         }
 
         projectFile = DbImportRunValidationTest.copyFixture("with-dbimport", tempDir);
-        dataMapFile = tempDir.resolve("TestMap.map.xml");
 
         // The in-process MCP server uses new PrefsLocator() → Preferences.userRoot().
         // Write the connector there so the server can find it when the tool runs.
-        String dataMapId = PreferenceNodeIds.idForPath(dataMapFile.toUri().getRawPath());
         PrefsLocator locator = new PrefsLocator(Preferences.userRoot());
-        dataMapPrefsNode = locator.dataMapNode(dataMapId);
+        String projectId = PreferenceNodeIds.idForPath(projectFile.toUri().getRawPath());
+        dataMapPrefsNode = locator.dataMapNode(projectId, "TestMap");
         DBConnector connector = new DBConnector();
         connector.setUrl(dbUrl);
         connector.setUserName("SA");
@@ -159,7 +157,7 @@ public class DbImportRunMcpIT {
     public void happyPathImportsEntities() {
         client.sendToolCall(4, "dbimport_run", projectFile, "TestMap");
 
-        String dataMapPath = dataMapFile.toAbsolutePath().toString().replace("\\", "\\\\");
+        String projectPath = projectFile.toAbsolutePath().toString().replace("\\", "\\\\");
         String escapedDbUrl = dbUrl.replace("\\", "\\\\");
 
         assertEquals("""
@@ -174,7 +172,7 @@ public class DbImportRunMcpIT {
                     "relationshipsAdded" : 0
                   },
                   "resolved" : {
-                    "dataMapFile" : "%s",
+                    "projectFile" : "%s",
                     "jdbcUrl" : "%s",
                     "jdbcDriver" : "%s",
                     "dbAdapter" : "%s"
@@ -188,7 +186,7 @@ public class DbImportRunMcpIT {
                     "jdbcConnectionOpened" : true
                   },
                   "error" : null
-                }""".formatted(dataMapPath, escapedDbUrl, HSQL_DRIVER, HSQL_ADAPTER),
+                }""".formatted(projectPath, escapedDbUrl, HSQL_DRIVER, HSQL_ADAPTER),
                 client.readLineAsJson(30_000));
     }
 
@@ -199,7 +197,7 @@ public class DbImportRunMcpIT {
 
         client.sendToolCall(6, "dbimport_run", projectFile, "TestMap");
 
-        String dataMapPath = dataMapFile.toAbsolutePath().toString().replace("\\", "\\\\");
+        String projectPath = projectFile.toAbsolutePath().toString().replace("\\", "\\\\");
         String escapedDbUrl = dbUrl.replace("\\", "\\\\");
 
         assertEquals("""
@@ -214,7 +212,7 @@ public class DbImportRunMcpIT {
                     "relationshipsAdded" : 0
                   },
                   "resolved" : {
-                    "dataMapFile" : "%s",
+                    "projectFile" : "%s",
                     "jdbcUrl" : "%s",
                     "jdbcDriver" : "%s",
                     "dbAdapter" : "%s"
@@ -228,7 +226,7 @@ public class DbImportRunMcpIT {
                     "jdbcConnectionOpened" : true
                   },
                   "error" : null
-                }""".formatted(dataMapPath, escapedDbUrl, HSQL_DRIVER, HSQL_ADAPTER),
+                }""".formatted(projectPath, escapedDbUrl, HSQL_DRIVER, HSQL_ADAPTER),
                 client.readLineAsJson(30_000));
     }
 }

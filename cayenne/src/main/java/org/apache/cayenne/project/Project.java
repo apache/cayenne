@@ -39,7 +39,7 @@ import java.util.Set;
 public class Project implements ProjectNode, XMLSerializable {
 
 	/**
-	 * The namespace in which the data map XML file will be created.
+	 * The namespace of the project XML.
 	 */
 	public static final String SCHEMA_XSD = "http://cayenne.apache.org/schema/15/project";
 	public static final String SCHEMA_XSD_LOCATION = "https://cayenne.apache.org/schema/15/project.xsd";
@@ -78,7 +78,7 @@ public class Project implements ProjectNode, XMLSerializable {
 			Collections.sort(maps);
 
 			for (DataMap dataMap : maps) {
-				encoder.start("map").attribute("name", dataMap.getName().trim()).end();
+				dataMap.encodeAsXML(encoder);
 			}
 		}
 

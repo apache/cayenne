@@ -55,10 +55,11 @@ public class DbImportTaskTest {
 
     @Test
     public void fullConfigCreation() {
-        File mapFile = new File("map.map.xml");
+        File projectFile = new File("cayenne-project.xml");
 
         // configure task
-        task.setMap(mapFile);
+        task.setCayenneProject(projectFile);
+        task.setDataMap("map");
         task.setAdapter("org.apache.cayenne.test.adapter");
         task.dataSource(new Closure<DataSourceConfig>(task, task) {
             DataSourceConfig doCall(DataSourceConfig dataSourceConfig) {
@@ -114,6 +115,8 @@ public class DbImportTaskTest {
         assertTrue(dbImportConfiguration.isForceDataMapCatalog());
         assertTrue(dbImportConfiguration.isForceDataMapSchema());
         assertTrue(dbImportConfiguration.isUseJava7Types());
+        assertEquals(projectFile, dbImportConfiguration.getCayenneProject());
+        assertEquals("map", dbImportConfiguration.getDataMapName());
     }
 
 }

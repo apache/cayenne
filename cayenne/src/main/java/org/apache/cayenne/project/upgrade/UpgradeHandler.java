@@ -79,7 +79,7 @@ public sealed interface UpgradeHandler permits
     /**
      * @since 5.0
      */
-    void upgradeProjectDOM(UpgradeContext context);
+    void upgradeProjectDOM(ProjectUpgradeContext context);
 
     /**
      * @since 5.0

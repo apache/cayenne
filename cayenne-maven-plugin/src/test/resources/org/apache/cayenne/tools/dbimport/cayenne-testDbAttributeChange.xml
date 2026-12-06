@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<project xmlns="http://cayenne.apache.org/schema/15/project"
+	 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	 xsi:schemaLocation="http://cayenne.apache.org/schema/15/project https://cayenne.apache.org/schema/15/project.xsd">
+	<dataMap name="testDbAttributeChange">
+		<dbEntity name="parent" schema="SCHEMA_01">
+			<dbAttribute name="COL2" type="CHAR" length="25"/>
+			<dbAttribute name="COL3" type="DECIMAL" length="10" scale="2"/>
+			<dbAttribute name="COL4" type="VARCHAR" length="25"/>
+			<dbAttribute name="COL5" type="DATE" length="10"/>
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true" length="10"/>
+		</dbEntity>
+		<dbEntity name="CHILD" schema="SCHEMA_01">
+			<dbAttribute name="col1" type="INTEGER"/>
+			<dbAttribute name="col2" type="DECIMAL" length="10" scale="2"/>
+			<dbAttribute name="COL4" type="VARCHAR" length="25"/>
+			<dbAttribute name="COL5" type="DATE" length="10"/>
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true" length="10"/>
+			<dbAttribute name="parent_id" type="CHAR" length="25"/>
+		</dbEntity>
+		<objEntity name="Child" className="Child" dbEntityName="CHILD">
+			<objAttribute name="col3" type="java.math.BigDecimal" dbAttributePath="COL3"/>
+			<objAttribute name="col4" type="java.lang.String" dbAttributePath="COL4"/>
+			<objAttribute name="col5" type="java.util.Date" dbAttributePath="COL5"/>
+			<objAttribute name="parentId" type="java.lang.String" dbAttributePath="PARENT_ID"/>
+		</objEntity>
+		<objEntity name="Parent" className="Parent" dbEntityName="parent">
+			<objAttribute name="col2" type="java.lang.String" dbAttributePath="COL2"/>
+			<objAttribute name="col3" type="java.math.BigDecimal" dbAttributePath="COL3"/>
+			<objAttribute name="col4" type="java.lang.String" dbAttributePath="COL4"/>
+			<objAttribute name="col5" type="java.util.Date" dbAttributePath="COL5"/>
+		</objEntity>
+		<dbRelationship name="parent" source="CHILD" target="parent" foreignKey="true">
+			<dbAttributePair source="parent_id" target="ID"/>
+		</dbRelationship>
+		<dbRelationship name="children" source="parent" target="CHILD" toMany="true">
+			<dbAttributePair source="ID" target="parent_id"/>
+		</dbRelationship>
+		<objRelationship name="parent" source="Child" target="Parent" deleteRule="nullify" dbRelationshipPath="parent"/>
+		<objRelationship name="children" source="Parent" target="Child" deleteRule="deny" dbRelationshipPath="children"/>
+	</dataMap>
+</project>

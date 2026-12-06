@@ -22,6 +22,7 @@ package org.apache.cayenne.gen;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.Embeddable;
 import org.apache.cayenne.map.ObjEntity;
+import org.apache.cayenne.project.Project;
 import org.apache.cayenne.project.cgen.CgenDescriptor;
 import org.apache.cayenne.resource.URLResource;
 import org.apache.cayenne.validation.ValidationException;
@@ -66,9 +67,9 @@ public class CgenConfigurationTest {
     @Nested
     public class CreateDefaultTest {
 
-        private DataMap savedMap(Path mapFile) throws MalformedURLException {
+        private DataMap savedMap(Path projectFile) throws MalformedURLException {
             DataMap map = unsavedMap();
-            map.setConfigurationSource(new URLResource(mapFile.toUri().toURL()));
+            inProject(map, projectFile);
             return map;
         }
 
@@ -88,8 +89,8 @@ public class CgenConfigurationTest {
 
         @Test
         public void populatesNonGenericArtifacts(@TempDir Path tmp) throws IOException {
-            Path mapFile = Files.createFile(tmp.resolve("test.map.xml"));
-            CgenConfiguration config = CgenConfiguration.createDefault(savedMap(mapFile), tmp);
+            Path projectFile = Files.createFile(tmp.resolve("cayenne-test.xml"));
+            CgenConfiguration config = CgenConfiguration.createDefault(savedMap(projectFile), tmp);
 
             assertTrue(config.getEntities().contains("Person"));
             assertFalse(config.getEntities().contains("Generic"), "Generic entity must be skipped");
@@ -99,10 +100,10 @@ public class CgenConfigurationTest {
         @Test
         public void derivesMavenOutputDir(@TempDir Path tmp) throws IOException {
             Path resources = Files.createDirectories(tmp.resolve("src/main/resources"));
-            Path mapFile = Files.createFile(resources.resolve("test.map.xml"));
+            Path projectFile = Files.createFile(resources.resolve("cayenne-test.xml"));
 
-            // src/main/resources -> src/main/java, derived from the map's own directory
-            CgenConfiguration config = CgenConfiguration.createDefault(savedMap(mapFile), null);
+            // src/main/resources -> src/main/java, derived from the project directory
+            CgenConfiguration config = CgenConfiguration.createDefault(savedMap(projectFile), null);
 
             assertEquals(resources, config.getRootPath());
             assertEquals(tmp.resolve("src/main/java"), config.requireOutputDirectory());
@@ -110,24 +111,23 @@ public class CgenConfigurationTest {
 
         @Test
         public void explicitOutputDir(@TempDir Path tmp) throws IOException {
-            Path mapFile = Files.createFile(tmp.resolve("test.map.xml"));
+            Path projectFile = Files.createFile(tmp.resolve("cayenne-test.xml"));
             Path outputDir = tmp.resolve("custom/output");
 
-            CgenConfiguration config = CgenConfiguration.createDefault(savedMap(mapFile), outputDir);
+            CgenConfiguration config = CgenConfiguration.createDefault(savedMap(projectFile), outputDir);
 
             assertEquals(outputDir, config.requireOutputDirectory());
         }
 
         /**
-         * The Import DataMap state: the map has a configuration source but no output dir was supplied,
-         * and the layout is not a Maven one. Used to leave the config with a root and no output path at
-         * all, which made the effective output directory null.
+         * The map is in a saved project, but no output dir was supplied, and the layout is not a Maven one. Used to
+         * leave the config with a root and no output path at all, which made the effective output directory null.
          */
         @Test
-        public void savedMapWithoutOutputDirFallsBackToMapDir(@TempDir Path tmp) throws IOException {
-            Path mapFile = Files.createFile(tmp.resolve("test.map.xml"));
+        public void savedMapWithoutOutputDirFallsBackToProjectDir(@TempDir Path tmp) throws IOException {
+            Path projectFile = Files.createFile(tmp.resolve("cayenne-test.xml"));
 
-            CgenConfiguration config = CgenConfiguration.createDefault(savedMap(mapFile), null);
+            CgenConfiguration config = CgenConfiguration.createDefault(savedMap(projectFile), null);
 
             assertEquals(tmp, config.getRootPath());
             assertEquals(tmp, config.requireOutputDirectory());
@@ -147,9 +147,17 @@ public class CgenConfigurationTest {
     }
 
     /**
-     * A configuration of a DataMap uses the DataMap directory as the root path, unless one is set. A configuration
+     * A configuration of a DataMap uses the project directory as the root path, unless one is set. A configuration
      * given a DataMap later, as by the build tool plugins, doesn't.
      */
+    // puts the DataMap in a project saved to the file
+    static void inProject(DataMap map, Path projectFile) throws MalformedURLException {
+        Project project = new Project();
+        project.setConfigurationSource(new URLResource(projectFile.toUri().toURL()));
+        project.getDataMaps().add(map);
+        map.setProject(project);
+    }
+
     @Nested
     public class DataMapRootPathTest {
 
@@ -160,12 +168,12 @@ public class CgenConfigurationTest {
         }
 
         private void moveTo(DataMap map, Path dir) throws IOException {
-            Path mapFile = Files.createFile(Files.createDirectories(dir).resolve("test.map.xml"));
-            map.setConfigurationSource(new URLResource(mapFile.toUri().toURL()));
+            Path projectFile = Files.createFile(Files.createDirectories(dir).resolve("cayenne-test.xml"));
+            inProject(map, projectFile);
         }
 
         @Test
-        public void followsTheDataMap(@TempDir Path tmp) throws IOException {
+        public void followsTheProject(@TempDir Path tmp) throws IOException {
             DataMap map = mapIn(tmp.resolve("old"));
             CgenDescriptor descriptor = new CgenDescriptor();
             descriptor.setDestDir("java");
@@ -178,7 +186,7 @@ public class CgenConfigurationTest {
         }
 
         @Test
-        public void defaultConfigurationFollowsTheDataMap(@TempDir Path tmp) throws IOException {
+        public void defaultConfigurationFollowsTheProject(@TempDir Path tmp) throws IOException {
             DataMap map = mapIn(tmp.resolve("old"));
             CgenConfiguration configuration = CgenConfiguration.createDefault(map, null);
 
@@ -196,7 +204,7 @@ public class CgenConfigurationTest {
         }
 
         /**
-         * The saved output directory of a DataMap is relative to the DataMap directory, so the one relative to another
+         * The saved output directory of a DataMap is relative to the project directory, so the one relative to another
          * root path is stored absolute, pointing at the same directory before and after the DataMap is saved.
          */
         @Test
@@ -296,9 +304,9 @@ public class CgenConfigurationTest {
     public class DescriptorTest {
 
         private DataMap savedMapIn(Path dir) throws IOException {
-            Path mapFile = Files.createFile(dir.resolve("test.map.xml"));
+            Path projectFile = Files.createFile(dir.resolve("cayenne-test.xml"));
             DataMap map = new DataMap("test");
-            map.setConfigurationSource(new URLResource(mapFile.toUri().toURL()));
+            inProject(map, projectFile);
 
             ObjEntity artist = new ObjEntity("Artist");
             artist.setClassName("org.example.Artist");

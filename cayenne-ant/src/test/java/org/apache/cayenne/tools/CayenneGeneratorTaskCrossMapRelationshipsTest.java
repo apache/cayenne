@@ -60,23 +60,25 @@ public class CayenneGeneratorTaskCrossMapRelationshipsTest {
 			assertTrue(destDir.mkdirs());
 		}
 
-		File map = new File(destDir, "cgen-dependent.map.xml");
-		Files.copy(getClass().getResourceAsStream("/org/apache/cayenne/tools/cgen-dependent.map.xml"), map.toPath());
+		File project = new File(destDir, "cayenne-cgen-dependent.xml");
+		Files.copy(getClass().getResourceAsStream("/org/apache/cayenne/tools/cayenne-cgen-dependent.xml"),
+				project.toPath());
 
-		File additionalMaps[] = new File[1];
-		additionalMaps[0] = new File(destDir, "cgen.map.xml");
-		Files.copy(getClass().getResourceAsStream("/org/apache/cayenne/tools/cgen.map.xml"), additionalMaps[0].toPath());
+		// the DataMap refers to the entities of a DataMap of another project
+		File additionalProject = new File(destDir, "cayenne-cgen.xml");
+		Files.copy(getClass().getResourceAsStream("/org/apache/cayenne/tools/cayenne-cgen.xml"),
+				additionalProject.toPath());
 
-		FileList additionalMapsFilelist = new FileList();
-		additionalMapsFilelist.setDir(additionalMaps[0].getParentFile());
-		additionalMapsFilelist.setFiles(additionalMaps[0].getName());
+		FileList additionalProjectsFilelist = new FileList();
+		additionalProjectsFilelist.setDir(additionalProject.getParentFile());
+		additionalProjectsFilelist.setFiles(additionalProject.getName());
 
-		Path additionalMapsPath = new Path(task.getProject());
-		additionalMapsPath.addFilelist(additionalMapsFilelist);
+		Path additionalProjectsPath = new Path(task.getProject());
+		additionalProjectsPath.addFilelist(additionalProjectsFilelist);
 
 		// setup task
-		task.setMap(map);
-		task.setAdditionalMaps(additionalMapsPath);
+		task.setCayenneProject(project);
+		task.setAdditionalProjects(additionalProjectsPath);
 		task.setMakepairs(true);
 		task.setOverwrite(false);
 		task.setMode("entity");

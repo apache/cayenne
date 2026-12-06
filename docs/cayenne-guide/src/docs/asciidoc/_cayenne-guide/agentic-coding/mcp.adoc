@@ -123,14 +123,14 @@ ____
 
 ===== cgen_run
 
-Runs the Cayenne class generator (`cgen`) for a single DataMap inside the project, using the `cgen` configuration stored in the DataMap XML. The tool returns a JSON report describing which files were written, which were already up-to-date, and any errors encountered.
+Runs the Cayenne class generator (`cgen`) for a single DataMap inside the project, using the `cgen` configuration stored in the DataMap. The tool returns a JSON report describing which files were written, which were already up-to-date, and any errors encountered.
 
 .Parameters
 [cols="1,1,3", options="header"]
 |===
 | Name | Required | Description
-| `projectPath` | yes | Absolute path to the top-level Cayenne project descriptor (`cayenne-*.xml`), not a DataMap file.
-| `dataMap` | yes | Name of the target DataMap as it appears in the `<map name='...'>` element of the project descriptor.
+| `projectPath` | yes | Absolute path to the Cayenne project descriptor (`cayenne-*.xml`).
+| `dataMap` | yes | Name of the target DataMap as it appears in the `<dataMap name='...'>` element of the project descriptor.
 |===
 
 A typical agent prompt that triggers this tool:
@@ -150,7 +150,7 @@ ____
 Runs Cayenne reverse engineering (dbimport) for a single DataMap inside the project.
 The tool reads the JDBC connection from CayenneModeler preferences on the local machine (the agent doesn't see the credentials).
 If the DataMap has a `<dbImport>` block its filters are applied; otherwise the full database schema is imported.
-The DataMap XML is rewritten on disk with the merged schema, and a JSON summary of what changed is returned.
+The project descriptor is rewritten on disk with the merged schema, and a JSON summary of what changed is returned.
 
 If no connection has been saved yet (`dbconnector_not_configured` error), open the project in the Modeler with
 `open_project`, run the dialog once to save the connection, then call `dbimport_run` again.
@@ -159,8 +159,8 @@ If no connection has been saved yet (`dbconnector_not_configured` error), open t
 [cols="1,1,3", options="header"]
 |===
 | Name | Required | Description
-| `projectPath` | yes | Absolute path to the top-level Cayenne project descriptor (`cayenne-*.xml`), not a DataMap file.
-| `dataMap` | yes | Name of the target DataMap as it appears in the `<map name='...'>` element of the project descriptor.
+| `projectPath` | yes | Absolute path to the Cayenne project descriptor (`cayenne-*.xml`).
+| `dataMap` | yes | Name of the target DataMap as it appears in the `<dataMap name='...'>` element of the project descriptor.
 |===
 
 A typical agent prompt that triggers this tool:
@@ -178,8 +178,8 @@ ____
 ===== upgrade_project
 
 Upgrades a project saved by an older Cayenne version to the current format, the same way CayenneModeler does when it
-opens such a project. The project and DataMap XML files are rewritten in place, and the files the project no longer
-needs are deleted. The tool returns a JSON list of the changes made. Some changes may affect the application behavior,
+opens such a project. The project descriptor is rewritten in place, with the separate DataMap files of the older
+formats merged into it, and the files the project no longer needs are deleted. The tool returns a JSON list of the changes made. Some changes may affect the application behavior,
 as a part of the old project was removed without a replacement in the current format (e.g. a DataNode, that is now
 configured in code). Such changes are flagged and come with the details that the upgraded project no longer has
 (e.g. the DataNode connection settings, except for the password), so that the agent can make the code changes needed
@@ -189,7 +189,7 @@ to keep the application working.
 [cols="1,1,3", options="header"]
 |===
 | Name | Required | Description
-| `projectPath` | yes | Absolute path to the top-level Cayenne project descriptor (`cayenne-*.xml`), not a DataMap file.
+| `projectPath` | yes | Absolute path to the Cayenne project descriptor (`cayenne-*.xml`).
 |===
 
 A typical agent prompt that triggers this tool:
@@ -201,8 +201,7 @@ ____
 ===== create_project
 
 Creates a new empty project with a single empty DataMap, saved in the current project format, the same way
-CayenneModeler saves a new project. The DataMap file is saved next to the project descriptor. Existing files are never
-overwritten. Agents should use this tool rather than writing new project XML files themselves, as hand-written files
+CayenneModeler saves a new project. Existing files are never overwritten. Agents should use this tool rather than writing new project XML files themselves, as hand-written files
 often get the format version wrong.
 
 .Parameters
@@ -210,7 +209,7 @@ often get the format version wrong.
 |===
 | Name | Required | Description
 | `projectPath` | yes | Absolute path of the project descriptor to create. The file name must be `cayenne-<project name>.xml`.
-| `dataMap` | yes | Name of the DataMap to create. It is saved as `<name>.map.xml`.
+| `dataMap` | yes | Name of the DataMap to create.
 | `defaultPackage` | no | Java package of the classes generated for the DataMap entities.
 |===
 

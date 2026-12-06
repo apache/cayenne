@@ -33,10 +33,10 @@ public class _9_RemoveSuperclassPackageMigrationTest {
 
     @Test
     public void removesSuperclassPackage() {
-        Preferences map1 = locator.dataMapNode("map1");
+        Preferences map1 = locator.modelerRoot().node("datamap/" + "map1");
         map1.put("superclassPackage", "org.example.auto");
         map1.put("url", "jdbc:x");
-        Preferences map2 = locator.dataMapNode("map2");
+        Preferences map2 = locator.modelerRoot().node("datamap/" + "map2");
         map2.put("superclassPackage", "org.example2.auto");
 
         new _9_RemoveSuperclassPackageMigration().apply(locator);

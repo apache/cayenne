@@ -19,8 +19,6 @@
 
 package org.apache.cayenne.project.xml;
 
-import org.apache.cayenne.project.ConfigurationNameMapper;
-import org.apache.cayenne.project.DataMapLoader;
 import org.apache.cayenne.project.Project;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -37,15 +35,10 @@ public final class ProjectHandler extends VersionAwareHandler {
 
     static final String PROJECT_TAG = "project";
 
-    private final ConfigurationNameMapper nameMapper;
-    private final DataMapLoader dataMapLoader;
     Project project;
 
-    public ProjectHandler(Project project, LoaderContext loaderContext, ConfigurationNameMapper nameMapper,
-                          DataMapLoader dataMapLoader) {
+    public ProjectHandler(Project project, LoaderContext loaderContext) {
         super(loaderContext, PROJECT_TAG);
-        this.nameMapper = nameMapper;
-        this.dataMapLoader = dataMapLoader;
         this.project = project;
         setTargetNamespace(Project.SCHEMA_XSD);
     }
@@ -71,7 +64,7 @@ public final class ProjectHandler extends VersionAwareHandler {
                                                    String name, Attributes attributes) {
 
         if (localName.equals(PROJECT_TAG)) {
-            return new ProjectChildrenHandler(this, nameMapper, dataMapLoader);
+            return new ProjectChildrenHandler(this);
         }
 
         LOGGER.info(unexpectedTagMessage(localName, PROJECT_TAG));

@@ -81,7 +81,7 @@ public class BaseTaskIT {
 
     protected GradleRunner createRunner(String projectName, String... args) throws Exception {
         prepareBuildScript(projectName);
-        prepareDataMap(args);
+        prepareProjectFile(args);
 
         List<String> gradleArguments = new ArrayList<>(Arrays.asList(args));
         gradleArguments.add("--stacktrace");
@@ -100,8 +100,8 @@ public class BaseTaskIT {
         Files.writeString(dst, Files.readString(src) + DERBY_SHUTDOWN);
     }
 
-    private void prepareDataMap(String... args) throws Exception {
-        String pattern = "-PdataMap=";
+    private void prepareProjectFile(String... args) throws Exception {
+        String pattern = "-PprojectFile=";
         for(String arg : args) {
             if(arg.startsWith(pattern)) {
                 String path = arg.substring(pattern.length());

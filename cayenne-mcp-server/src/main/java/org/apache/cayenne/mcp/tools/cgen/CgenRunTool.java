@@ -81,10 +81,12 @@ public class CgenRunTool {
                                 "properties", Map.of(
                                         "projectPath", Map.of(
                                                 "type", "string",
-                                                "description", "Absolute path to the top-level Cayenne project descriptor (cayenne-*.xml), not a DataMap file"),
+                                                "description", "Absolute path to the Cayenne project descriptor (cayenne-*.xml)"),
                                         "dataMap", Map.of(
                                                 "type", "string",
-                                                "description", "Name of the target DataMap as it appears in the <map name='...'> element of the project descriptor")
+                                                "description", """
+                                                        Name of the target DataMap as it appears in the \
+                                                        <dataMap name='...'> element of the project descriptor""")
                                 ),
                                 "required", List.of("projectPath", "dataMap")
                         ))

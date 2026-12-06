@@ -37,7 +37,8 @@
             <plugin>
                 <artifactId>cayenne-maven-plugin</artifactId>
                 <configuration>
-                    <map>src/test/resources/cgen/testCgenMap.map.xml</map>
+                    <cayenneProject>src/test/resources/cgen/cayenne-testCgenMap.xml</cayenneProject>
+                    <dataMap>testCgenMap</dataMap>
                 </configuration>
             </plugin>
         </plugins>

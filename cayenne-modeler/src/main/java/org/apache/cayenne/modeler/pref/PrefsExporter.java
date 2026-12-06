@@ -121,6 +121,6 @@ public class PrefsExporter {
     }
 
     private static void indent(StringBuilder sb, int level) {
-        sb.append("  ".repeat(Math.max(0, level)));
+        sb.repeat("  ", Math.max(0, level));
     }
 }

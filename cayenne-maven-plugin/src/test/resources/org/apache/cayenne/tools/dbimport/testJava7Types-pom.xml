@@ -35,7 +35,8 @@
             <plugin>
                 <artifactId>cayenne-maven-plugin</artifactId>
                 <configuration>
-                    <map>target/test-classes/org/apache/cayenne/tools/dbimport/testJava7Types.map.xml</map>
+                    <cayenneProject>target/test-classes/org/apache/cayenne/tools/dbimport/cayenne-testJava7Types.xml</cayenneProject>
+                    <dataMap>testJava7Types</dataMap>
                     <dataSource>
                         <driver>org.apache.derby.jdbc.EmbeddedDriver</driver>
                         <url>jdbc:derby:memory:DbImporterMojoTest;create=true</url>

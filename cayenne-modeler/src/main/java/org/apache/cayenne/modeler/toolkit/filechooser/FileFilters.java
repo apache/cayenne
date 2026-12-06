@@ -28,9 +28,6 @@ import java.io.File;
 public class FileFilters {
 
     protected static final FileFilter applicationFilter = new ApplicationFileFilter();
-    protected static final FileFilter dataMapFilter = new DataMapFileFilter();
-
-    private static final String DATA_MAP_LOCATION_SUFFIX = ".map.xml";
 
     /**
      * Returns a FileFilter used to select Cayenne Application project files.
@@ -38,14 +35,6 @@ public class FileFilters {
     public static FileFilter getApplicationFilter() {
         return applicationFilter;
     }
-
-    /**
-     * Returns a FileFilter used to select DataMap files.
-     */
-    public static FileFilter getDataMapFilter() {
-        return dataMapFilter;
-    }
-
 
     /**
      * Returns filter that checks if file has specified extension
@@ -69,33 +58,6 @@ public class FileFilters {
          */
         public String getDescription() {
             return "Cayenne Applications (" + "cayenne*.xml" + ")";
-        }
-    }
-
-    static final class DataMapFileFilter extends FileFilter {
-
-        /**
-         * Accepts all directories and all *.map.xml files.
-         */
-        public boolean accept(File f) {
-            if (f.isDirectory()) {
-                return true;
-            }
-
-            String name = f.getName();
-            if (name.endsWith(DATA_MAP_LOCATION_SUFFIX)
-                    && !name.equals(DATA_MAP_LOCATION_SUFFIX)) {
-                return true;
-            }
-
-            return false;
-        }
-
-        /**
-         * Returns description of this filter.
-         */
-        public String getDescription() {
-            return "DataMaps (*" + DATA_MAP_LOCATION_SUFFIX + ")";
         }
     }
 

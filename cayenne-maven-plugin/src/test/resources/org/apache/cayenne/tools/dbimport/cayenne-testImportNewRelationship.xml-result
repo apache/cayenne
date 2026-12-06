@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  ~   Licensed to the Apache Software Foundation (ASF) under one
+  ~  or more contributor license agreements.  See the NOTICE file
+  ~  distributed with this work for additional information
+  ~  regarding copyright ownership.  The ASF licenses this file
+  ~  to you under the Apache License, Version 2.0 (the
+  ~  "License"); you may not use this file except in compliance
+  ~  with the License.  You may obtain a copy of the License at
+  ~
+  ~    https://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~  Unless required by applicable law or agreed to in writing,
+  ~  software distributed under the License is distributed on an
+  ~  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+  ~  KIND, either express or implied.  See the License for the
+  ~  specific language governing permissions and limitations
+  ~  under the License.
+  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~-->
+<project xmlns="http://cayenne.apache.org/schema/15/project"
+	 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	 xsi:schemaLocation="http://cayenne.apache.org/schema/15/project https://cayenne.apache.org/schema/15/project.xsd">
+	<dataMap name="testImportNewRelationship"
+		 defaultSchema="SCHEMA_01">
+		<dbEntity name="TABLE1" schema="SCHEMA_01">
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true" length="10"/>
+			<dbAttribute name="T1_NAME" type="VARCHAR" length="45"/>
+		</dbEntity>
+		<dbEntity name="TABLE2" schema="SCHEMA_01">
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true" length="10"/>
+			<dbAttribute name="T2_NAME" type="VARCHAR" length="45"/>
+			<dbAttribute name="TABLE1_ID" type="INTEGER" mandatory="true" length="10"/>
+		</dbEntity>
+		<dbEntity name="TABLE3" schema="SCHEMA_01">
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true" length="10"/>
+			<dbAttribute name="T3_NAME" type="VARCHAR" length="45"/>
+			<dbAttribute name="TABLE1_ID" type="INTEGER" mandatory="true" length="10"/>
+		</dbEntity>
+		<objEntity name="Table1" className="Table1" dbEntityName="TABLE1">
+			<objAttribute name="t1Name" type="java.lang.String" dbAttributePath="T1_NAME"/>
+		</objEntity>
+		<objEntity name="Table2" className="Table2" dbEntityName="TABLE2">
+			<objAttribute name="t2Name" type="java.lang.String" dbAttributePath="T2_NAME"/>
+		</objEntity>
+		<objEntity name="Table3" className="Table3" dbEntityName="TABLE3">
+			<objAttribute name="t3Name" type="java.lang.String" dbAttributePath="T3_NAME"/>
+		</objEntity>
+		<dbRelationship name="table2s" source="TABLE1" target="TABLE2" toMany="true">
+			<dbAttributePair source="ID" target="TABLE1_ID"/>
+		</dbRelationship>
+		<dbRelationship name="table3s" source="TABLE1" target="TABLE3" toMany="true">
+			<dbAttributePair source="ID" target="TABLE1_ID"/>
+		</dbRelationship>
+		<dbRelationship name="table1" source="TABLE2" target="TABLE1" foreignKey="true">
+			<dbAttributePair source="TABLE1_ID" target="ID"/>
+		</dbRelationship>
+		<dbRelationship name="table1" source="TABLE3" target="TABLE1" foreignKey="true">
+			<dbAttributePair source="TABLE1_ID" target="ID"/>
+		</dbRelationship>
+		<objRelationship name="table2s" source="Table1" target="Table2" deleteRule="deny" dbRelationshipPath="table2s"/>
+		<objRelationship name="table3s" source="Table1" target="Table3" deleteRule="deny" dbRelationshipPath="table3s"/>
+		<objRelationship name="table1" source="Table2" target="Table1" deleteRule="nullify" dbRelationshipPath="table1"/>
+		<objRelationship name="table1" source="Table3" target="Table1" deleteRule="nullify" dbRelationshipPath="table1"/>
+	</dataMap>
+</project>

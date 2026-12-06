@@ -23,7 +23,7 @@ Reference for the embedded `<cgen>` block inside a DataMap that drives `cgen_run
 ## XML shape (embedded in a DataMap)
 
 ```xml
-<dataMap xmlns="http://cayenne.apache.org/schema/15/dataMap" ...>
+<dataMap name="mydb" ...>
     ...entities, relationships, etc...
 
     <cgen>
@@ -40,7 +40,7 @@ Reference for the embedded `<cgen>` block inside a DataMap that drives `cgen_run
 </dataMap>
 ```
 
-`<cgen>` is in the DataMap namespace, with no `xmlns` of its own. It goes last in the DataMap, after `<dbImport>` if there is one. A DataMap may have several `<cgen>` blocks with different `<name>`s; `cgen_run` uses the first one. In a version 15 DataMap, a `<cgen>` with an `xmlns` of its own was written by a 6.0 snapshot build and is ignored — see "Files written by a 6.0 snapshot build" in `datamap-schema.md`.
+`<cgen>` goes last in the DataMap, after `<dbImport>` if there is one. A DataMap may have several `<cgen>` blocks with different `<name>`s; `cgen_run` uses the first one.
 
 Every child element is optional; a missing one takes its default. The children that are present must follow this order: `<name>`, `<excludeEntities>`, `<excludeEmbeddables>`, `<destDir>`, `<mode>`, `<template>`, `<superTemplate>`, `<embeddableTemplate>`, `<embeddableSuperTemplate>`, `<dataMapTemplate>`, `<dataMapSuperTemplate>`, `<outputPattern>`, `<makePairs>`, `<usePkgPath>`, `<overwrite>`, `<createPropertyNames>`, `<superPkg>`, `<createPKProperties>`, `<externalToolConfig>`. Write the values without surrounding whitespace, and `true` / `false` in lowercase. The tables below group the fields by topic, not in this order.
 
@@ -51,7 +51,7 @@ Every child element is optional; a missing one takes its default. The children t
 | Field | Default | Meaning |
 |---|---|---|
 | `<name>` | `Default` | Name of the config, shown in CayenneModeler. Keep it unique within the DataMap. |
-| `<destDir>` | `.` | Output directory, **relative to the directory containing `*.map.xml`**, or absolute (avoid it, see "Anti-patterns" below). The default is the DataMap's own directory, which is rarely right — set it, see "Determining `destDir`" below. Typical values: `../java`, `../../main/java`. |
+| `<destDir>` | `.` | Output directory, **relative to the directory containing the project descriptor (`cayenne-*.xml`)**, or absolute (avoid it, see "Anti-patterns" below). The default is the project's own directory, which is rarely right — set it, see "Determining `destDir`" below. Typical values: `../java`, `../../main/java`. |
 | `<mode>` | `entity` | What to generate. `entity` = per-entity classes. `all` = per-entity classes + a single DataMap class with named-query helpers. |
 
 ### Pairs vs single class
@@ -112,31 +112,31 @@ The MCP tool:
 1. Loads the project at `projectPath`.
 2. Finds the named DataMap (`dataMap` argument).
 3. Reads its first `<cgen>` block — or, if there is none, synthesizes a default config (see below).
-4. Resolves `destDir` relative to the `*.map.xml` file.
+4. Resolves `destDir` relative to the directory of the project descriptor.
 5. Runs the generator. Returns a JSON object listing files `written`, files `skipped` (already up-to-date), and any `errors`.
 
-If the DataMap has no `<cgen>` block, the tool does **not** fail. It synthesizes a default config — all entities and embeddables, `makePairs=true`, with `destDir` derived from the Maven layout (`src/main/resources` → `src/main/java`, likewise for `test`; non-Maven layouts fall back to the DataMap's own directory). This mirrors what the Maven plugin and CayenneModeler do.
+If the DataMap has no `<cgen>` block, the tool does **not** fail. It synthesizes a default config — all entities and embeddables, `makePairs=true`, with `destDir` derived from the Maven layout (`src/main/resources` → `src/main/java`, likewise for `test`; non-Maven layouts fall back to the project's own directory). This mirrors what the Maven plugin and CayenneModeler do.
 
 The synthesized config is **not** written back to the DataMap — it is used for that one run only. If the user wants to persist or customize it (different destination, templates, entity filtering), add a `<cgen>` block via the `cayenne-modeling` skill or the Modeler GUI. The starting config below is a good template for that.
 
 ## Determining `destDir`
 
-`destDir` is relative to the directory that contains `*.map.xml`.
+`destDir` is relative to the directory that contains the project descriptor (`cayenne-*.xml`).
 
-**Before writing the default config, inspect the project tree** to find the Java source root and express it as a relative path from the map file's directory. Do not blindly paste `../java`.
+**Before writing the default config, inspect the project tree** to find the Java source root and express it as a relative path from the descriptor's directory. Do not blindly paste `../java`.
 
 ### Standard Maven layout
 
-Map files are frequently placed in a package subdirectory under `resources/` rather than directly in `resources/` itself. Count the directory levels between `resources/` and the map file and add that many extra `../` segments.
+Project descriptors are sometimes placed in a package subdirectory under `resources/` rather than directly in `resources/` itself. Count the directory levels between `resources/` and the descriptor and add that many extra `../` segments.
 
-| Map file location | `destDir` |
+| Descriptor location | `destDir` |
 |---|---|
-| `src/main/resources/mydb.map.xml` | `../java` |
-| `src/main/resources/com/mydb.map.xml` | `../../java` |
-| `src/main/resources/com/example/mydb.map.xml` | `../../../java` |
-| `src/main/resources/com/example/app/mydb.map.xml` | `../../../../java` |
-| `src/test/resources/mydb.map.xml` | `../java` |
-| `src/test/resources/com/example/app/mydb.map.xml` | `../../../../java` |
+| `src/main/resources/cayenne-mydb.xml` | `../java` |
+| `src/main/resources/com/cayenne-mydb.xml` | `../../java` |
+| `src/main/resources/com/example/cayenne-mydb.xml` | `../../../java` |
+| `src/main/resources/com/example/app/cayenne-mydb.xml` | `../../../../java` |
+| `src/test/resources/cayenne-mydb.xml` | `../java` |
+| `src/test/resources/com/example/app/cayenne-mydb.xml` | `../../../../java` |
 
 The rule: one `../` to escape `resources/`, then one `../` per package segment, then `java`. Always verify by resolving the resulting path mentally before writing it.
 
@@ -144,13 +144,13 @@ The rule: one `../` to escape `resources/`, then one `../` per package segment, 
 
 If the project doesn't follow Maven conventions, locate the actual Java sources:
 
-1. Look for existing `.java` files or a `src/` directory near the map file.
-2. Compute the relative path from the map file's directory to that sources root.
+1. Look for existing `.java` files or a `src/` directory near the descriptor.
+2. Compute the relative path from the descriptor's directory to that sources root.
 3. If no Java sources exist yet, ask the user where generated classes should go.
 
 ### Distinguishing main vs test maps
 
-If the map file lives under a test resource directory (`src/test/resources/`, `test/`, or a path containing `test`), the generated classes belong in the test source tree. Point `destDir` there rather than at the main sources — test entity classes mixed into `src/main/java/` are a common mistake.
+If the descriptor lives under a test resource directory (`src/test/resources/`, `test/`, or a path containing `test`), the generated classes belong in the test source tree. Point `destDir` there rather than at the main sources — test entity classes mixed into `src/main/java/` are a common mistake.
 
 ## Recommended starting config
 

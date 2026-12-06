@@ -52,6 +52,11 @@ public class OpenProjectAction extends AppAction {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(OpenProjectAction.class);
 
+    private static final String MESSAGES_STYLE = """
+            <head><style>
+            body { margin: 6px } p { margin: 0 0 8px 0 } ul { margin-top: 0; margin-bottom: 8px }
+            </style></head>""";
+
     public OpenProjectAction(Application application) {
         super(application, "Open Project");
         resetClipboard();
@@ -192,23 +197,33 @@ public class OpenProjectAction extends AppAction {
         return changes.stream()
                 .sorted(Comparator.comparing(c -> !c.affectsRuntime()))
                 .map(c -> c.details().isEmpty()
-                        ? c.message()
-                        : c.message() + c.details().stream().map(d -> "\n    " + d).collect(Collectors.joining()))
+                        ? "<p>" + html(c.message()) + "</p>"
+                        : "<p>" + html(c.message()) + "</p><ul>" + c.details().stream()
+                                .map(d -> "<li>" + html(d) + "</li>")
+                                .collect(Collectors.joining()) + "</ul>")
                 .toList();
     }
 
+    private static String html(String text) {
+        return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+    }
+
     private void showPostUpgradeMessages(List<String> messages) {
-        JTextArea messageText = new JTextArea(String.join("\n\n", messages));
+        JEditorPane messageText = new JEditorPane(
+                "text/html",
+                "<html>" + MESSAGES_STYLE + "<body>" + String.join("", messages) + "</body></html>");
         messageText.setEditable(false);
-        messageText.setLineWrap(true);
-        messageText.setWrapStyleWord(true);
-        messageText.setRows(15);
-        messageText.setColumns(60);
+
+        // render HTML in the dialog font, not the default serif one
+        messageText.putClientProperty(JEditorPane.HONOR_DISPLAY_PROPERTIES, Boolean.TRUE);
+        messageText.setFont(UIManager.getFont("Label.font"));
+        messageText.setCaretPosition(0);
 
         JScrollPane messageScroll = new JScrollPane(
                 messageText,
                 ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED,
                 ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        messageScroll.setPreferredSize(new Dimension(600, 280));
 
         JPanel messagePanel = new JPanel(new BorderLayout(0, 10));
         messagePanel.add(new JLabel("The project was upgraded, but some manual steps are required:"), BorderLayout.NORTH);

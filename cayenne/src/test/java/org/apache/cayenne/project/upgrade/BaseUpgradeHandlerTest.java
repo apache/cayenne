@@ -19,6 +19,7 @@
 
 package org.apache.cayenne.project.upgrade;
 
+import org.apache.cayenne.project.xml.XMLReaderProvider;
 import org.apache.cayenne.resource.URLResource;
 import org.junit.jupiter.api.BeforeEach;
 import org.w3c.dom.Document;
@@ -40,10 +41,16 @@ abstract class BaseUpgradeHandlerTest {
     abstract UpgradeHandler newHandler();
 
     Document upgradeProjectDOM(String xmlResourceName) throws Exception {
-        UpgradeContext unit = new UpgradeContext(new URLResource(getClass().getResource(xmlResourceName)),
-                documentFromResource(xmlResourceName));
+        ProjectUpgradeContext unit = projectContext(xmlResourceName);
         handler.upgradeProjectDOM(unit);
         return unit.getDocument();
+    }
+
+    ProjectUpgradeContext projectContext(String xmlResourceName) throws Exception {
+        return new ProjectUpgradeContext(
+                new URLResource(getClass().getResource(xmlResourceName)),
+                documentFromResource(xmlResourceName),
+                new ProjectFileUpgrader(new XMLReaderProvider(false)));
     }
 
     Document upgradeDataMapDOM(String xmlResourceName) throws Exception {

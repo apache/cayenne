@@ -19,9 +19,7 @@
 
 package org.apache.cayenne.modeler;
 
-import org.apache.cayenne.project.ConfigurationNameMapper;
 import org.apache.cayenne.project.ProjectLoader;
-import org.apache.cayenne.project.DataMapLoader;
 import org.apache.cayenne.dbsync.reverse.configuration.DbAdapterFactory;
 import org.apache.cayenne.dbsync.reverse.configuration.ToolsModule;
 import org.apache.cayenne.dbsync.DbSyncModule;
@@ -107,7 +105,7 @@ public class Application {
 
         this.classLoader = new ModelerClassLoader();
         this.prefsLocator = new PrefsLocator();
-        this.prefsManager = new PrefsManager(injector.getInstance(ConfigurationNameMapper.class), prefsLocator);
+        this.prefsManager = new PrefsManager(prefsLocator);
         this.projectValidator = new ConfigurableProjectValidator(this);
     }
 
@@ -130,10 +128,6 @@ public class Application {
 
     public ProjectLoader getProjectLoader() {
         return injector.getInstance(ProjectLoader.class);
-    }
-
-    public DataMapLoader getDataMapLoader() {
-        return injector.getInstance(DataMapLoader.class);
     }
 
     public ProjectUpgrader getUpgradeService() {
@@ -176,7 +170,6 @@ public class Application {
 
         this.actionManager = new GlobalActions(
                 this,
-                injector.getInstance(ConfigurationNameMapper.class),
                 injector.getInstance(ProjectNodeParentGetter.class));
 
         this.logConsole = new LogConsole(this);

@@ -18,24 +18,29 @@
  ****************************************************************/
 package org.apache.cayenne.tools;
 
-import java.io.File;
+import org.apache.cayenne.CayenneRuntimeException;
 import java.net.MalformedURLException;
+import org.apache.cayenne.resource.URLResource;
+import org.apache.cayenne.project.ProjectLoader;
+import org.apache.cayenne.projecttools.DataMapSelector;
+import java.io.File;
 
-import org.apache.cayenne.project.DataMapLoader;
 import org.apache.cayenne.di.Injector;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.EntityResolver;
-import org.apache.cayenne.resource.URLResource;
+import org.apache.cayenne.project.Project;
 
 /**
- * Loads a DataMap and a shared entity namespace.
- * 
+ * Loads a DataMap from a Cayenne project, with an entity namespace shared by all the DataMaps of the project and of
+ * the additional projects.
+ *
  * @since 3.0
  */
 class CayenneGeneratorMapLoaderAction {
 
-    private File mainDataMapFile;
-    private File[] additionalDataMapFiles;
+    private File projectFile;
+    private String dataMapName;
+    private File[] additionalProjectFiles;
     private DataMap mainDataMap;
 
     private transient Injector injector;
@@ -44,23 +49,16 @@ class CayenneGeneratorMapLoaderAction {
         this.injector = injector;
     }
 
-    DataMap getMainDataMap() throws MalformedURLException {
+    DataMap getMainDataMap() {
         if (mainDataMap == null) {
-            DataMapLoader loader = createLoader();
+            Project project = loadProject(projectFile);
+            DataMap mainDataMap = DataMapSelector.select(project, dataMapName);
 
-            DataMap mainDataMap = loadDataMap(loader, mainDataMapFile);
-
-            if (additionalDataMapFiles != null) {
-
-                EntityResolver entityResolver = new EntityResolver();
-                entityResolver.addDataMap(mainDataMap);
-                mainDataMap.setNamespace(entityResolver);
-
-                for (File additionalDataMapFile : additionalDataMapFiles) {
-
-                    DataMap dataMap = loadDataMap(loader, additionalDataMapFile);
-                    entityResolver.addDataMap(dataMap);
-                    dataMap.setNamespace(entityResolver);
+            EntityResolver entityResolver = new EntityResolver();
+            addDataMaps(entityResolver, project);
+            if (additionalProjectFiles != null) {
+                for (File additionalProjectFile : additionalProjectFiles) {
+                    addDataMaps(entityResolver, loadProject(additionalProjectFile));
                 }
             }
 
@@ -70,19 +68,30 @@ class CayenneGeneratorMapLoaderAction {
         return mainDataMap;
     }
 
-    DataMapLoader createLoader() {
-        return injector.getInstance(DataMapLoader.class);
+    private Project loadProject(File file) {
+        try {
+            return injector.getInstance(ProjectLoader.class).load(new URLResource(file.toURI().toURL()));
+        } catch (MalformedURLException e) {
+            throw new CayenneRuntimeException("Invalid Cayenne project file: '%s'", e, file);
+        }
     }
 
-    protected DataMap loadDataMap(DataMapLoader mapLoader, File dataMapFile) throws MalformedURLException {
-        return mapLoader.load(new URLResource(dataMapFile.toURI().toURL()));
+    private static void addDataMaps(EntityResolver entityResolver, Project project) {
+        for (DataMap dataMap : project.getDataMaps()) {
+            entityResolver.addDataMap(dataMap);
+            dataMap.setNamespace(entityResolver);
+        }
     }
 
-    void setMainDataMapFile(File mainDataMapFile) {
-        this.mainDataMapFile = mainDataMapFile;
+    void setProjectFile(File projectFile) {
+        this.projectFile = projectFile;
     }
 
-    void setAdditionalDataMapFiles(File[] additionalDataMapFiles) {
-        this.additionalDataMapFiles = additionalDataMapFiles;
+    void setDataMapName(String dataMapName) {
+        this.dataMapName = dataMapName;
+    }
+
+    void setAdditionalProjectFiles(File[] additionalProjectFiles) {
+        this.additionalProjectFiles = additionalProjectFiles;
     }
 }

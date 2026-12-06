@@ -23,11 +23,9 @@ import org.apache.cayenne.project.ConfigurationNameMapper;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.project.ProjectLoader;
 import org.apache.cayenne.project.ProjectLoadingMode;
-import org.apache.cayenne.project.DataMapLoader;
 import org.apache.cayenne.project.DefaultConfigurationNameMapper;
 import org.apache.cayenne.project.upgrade.ProjectFileUpgrader;
 import org.apache.cayenne.project.xml.XMLProjectLoader;
-import org.apache.cayenne.project.xml.XMLDataMapLoader;
 import org.apache.cayenne.project.xml.XMLReaderProvider;
 import org.apache.cayenne.di.AdhocObjectFactory;
 import org.apache.cayenne.di.ClassLoaderManager;
@@ -47,18 +45,11 @@ import org.xml.sax.XMLReader;
 
 import java.io.File;
 import java.io.InputStream;
-import java.io.PrintWriter;
 import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -89,13 +80,11 @@ public class FileProjectSaverSaveAsTest {
         assertTrue(rootFile.exists());
         assertTrue(rootFile.length() > 0);
 
-        File map1File = new File(tempDir, "testProjectMap2_1.map.xml");
-        assertTrue(map1File.exists());
-        assertTrue(map1File.length() > 0);
-
-        File map2File = new File(tempDir, "testProjectMap2_2.map.xml");
-        assertTrue(map2File.exists());
-        assertTrue(map2File.length() > 0);
+        // the DataMaps are saved in the project file
+        assertEquals(List.of("cayenne-PROJECT2.xml"), List.of(tempDir.list()));
+        String xml = Files.readString(rootFile.toPath());
+        assertTrue(xml.contains("<dataMap name=\"testProjectMap2_1\""), xml);
+        assertTrue(xml.contains("<dataMap name=\"testProjectMap2_2\""), xml);
     }
 
     @Test
@@ -104,7 +93,7 @@ public class FileProjectSaverSaveAsTest {
         FileProjectSaver saver = new FileProjectSaver() {
 
             @Override
-            void saveToTempFile(SaveUnit unit, PrintWriter printWriter) {
+            File saveToTempFile(Project project, File targetFile) {
                 throw new CayenneRuntimeException("Test Exception");
             }
         };
@@ -132,7 +121,7 @@ public class FileProjectSaverSaveAsTest {
     public void saveAs_KeepsCgenOutputDir() throws Exception {
         File oldDir = new File(tempDir, "old");
         File newDir = Files.createDirectories(tempDir.toPath().resolve(Path.of("new", "project"))).toFile();
-        Resource source = copyProject("PROJECT2", oldDir, "testProjectMap2_1", "testProjectMap2_2");
+        Resource source = copyProject("PROJECT2", oldDir);
 
         FileProjectSaver saver = new FileProjectSaver();
         Injector injector = DIBootstrap.createInjector(testModule());
@@ -154,16 +143,16 @@ public class FileProjectSaverSaveAsTest {
 
         saver.saveAs(project, new URLResource(newDir.toURI().toURL()));
 
-        String map = Files.readString(new File(newDir, "testProjectMap2_1.map.xml").toPath());
-        assertTrue(map.contains("<destDir>../../java</destDir>"), map);
-        assertTrue(map.contains("<destDir>../../generated</destDir>"), map);
-        assertTrue(map.contains("<destDir>../../old</destDir>"), map);
+        String xml = Files.readString(new File(newDir, "cayenne-PROJECT2.xml").toPath());
+        assertTrue(xml.contains("<destDir>../../java</destDir>"), xml);
+        assertTrue(xml.contains("<destDir>../../generated</destDir>"), xml);
+        assertTrue(xml.contains("<destDir>../../old</destDir>"), xml);
 
-        Path dataMapDir = Path.of(dataMap.getConfigurationSource().getURL().toURI()).getParent();
-        assertEquals(newDir.toPath(), dataMapDir);
-        assertEquals(tempDir.toPath().resolve("java"), dataMapDir.resolve(relative.getDestDir()).normalize());
-        assertEquals(tempDir.toPath().resolve("generated"), dataMapDir.resolve(absolute.getDestDir()).normalize());
-        assertEquals(oldDir.toPath(), dataMapDir.resolve(notSet.getDestDir()).normalize());
+        Path projectDir = CgenPaths.projectDir(dataMap).orElseThrow();
+        assertEquals(newDir.toPath(), projectDir);
+        assertEquals(tempDir.toPath().resolve("java"), projectDir.resolve(relative.getDestDir()).normalize());
+        assertEquals(tempDir.toPath().resolve("generated"), projectDir.resolve(absolute.getDestDir()).normalize());
+        assertEquals(oldDir.toPath(), projectDir.resolve(notSet.getDestDir()).normalize());
     }
 
     /**
@@ -186,8 +175,8 @@ public class FileProjectSaverSaveAsTest {
 
         saver.saveAs(project, new URLResource(resourceDir.toURI().toURL()));
 
-        String map = Files.readString(new File(resourceDir, "newMap.map.xml").toPath());
-        assertTrue(map.contains("<destDir>../java</destDir>"), map);
+        String xml = Files.readString(new File(resourceDir, "cayenne-newProject.xml").toPath());
+        assertTrue(xml.contains("<destDir>../java</destDir>"), xml);
         assertEquals("../java", descriptor.getDestDir());
     }
 
@@ -206,8 +195,8 @@ public class FileProjectSaverSaveAsTest {
 
         saver.saveAs(project, new URLResource(dir.toURI().toURL()));
 
-        String map = Files.readString(new File(dir, "newMap.map.xml").toPath());
-        assertTrue(map.contains("<destDir>.</destDir>"), map);
+        String xml = Files.readString(new File(dir, "cayenne-newProject.xml").toPath());
+        assertTrue(xml.contains("<destDir>.</destDir>"), xml);
     }
 
     /**
@@ -217,7 +206,7 @@ public class FileProjectSaverSaveAsTest {
     public void saveAs_SharedCgenSettings() throws Exception {
         File oldDir = new File(tempDir, "old");
         File newDir = Files.createDirectories(tempDir.toPath().resolve(Path.of("new", "project"))).toFile();
-        Resource source = copyProject("PROJECT2", oldDir, "testProjectMap2_1", "testProjectMap2_2");
+        Resource source = copyProject("PROJECT2", oldDir);
 
         FileProjectSaver saver = new FileProjectSaver();
         Injector injector = DIBootstrap.createInjector(testModule());
@@ -232,22 +221,20 @@ public class FileProjectSaverSaveAsTest {
         saver.saveAs(project, new URLResource(newDir.toURI().toURL()));
 
         assertEquals("../../java", shared.getDestDir());
-        for (String map : new String[]{"testProjectMap2_1.map.xml", "testProjectMap2_2.map.xml"}) {
-            String xml = Files.readString(new File(newDir, map).toPath());
-            assertTrue(xml.contains("<destDir>../../java</destDir>"), xml);
-        }
+        String xml = Files.readString(new File(newDir, "cayenne-PROJECT2.xml").toPath());
+        assertEquals(2, xml.split("<destDir>../../java</destDir>", -1).length - 1, xml);
     }
 
     @Test
     public void saveAs_FailedSaveKeepsCgenOutputDirs() throws Exception {
         File oldDir = new File(tempDir, "old");
         File newDir = Files.createDirectories(tempDir.toPath().resolve(Path.of("new", "project"))).toFile();
-        Resource source = copyProject("PROJECT2", oldDir, "testProjectMap2_1", "testProjectMap2_2");
+        Resource source = copyProject("PROJECT2", oldDir);
 
         FileProjectSaver failingSaver = new FileProjectSaver() {
 
             @Override
-            void saveToTempFile(SaveUnit unit, PrintWriter printWriter) {
+            File saveToTempFile(Project project, File targetFile) {
                 throw new CayenneRuntimeException("Test Exception");
             }
         };
@@ -268,51 +255,12 @@ public class FileProjectSaverSaveAsTest {
 
         FileProjectSaver saver = new FileProjectSaver();
         injector.injectMembers(saver);
-        saver.save(project, null);
+        saver.save(project);
 
-        String map = Files.readString(new File(oldDir, "testProjectMap2_1.map.xml").toPath());
-        assertTrue(map.contains("<destDir>../java</destDir>"), map);
-        assertTrue(map.contains("<destDir>../generated</destDir>"), map);
-        assertTrue(map.contains("<destDir>.</destDir>"), map);
-    }
-
-    /**
-     * The committed DataMaps keep the rebased settings, and the others the original ones.
-     */
-    @Test
-    public void saveAs_PartlyCommittedSaveKeepsCgenOutputDirs() throws Exception {
-        File oldDir = new File(tempDir, "old");
-        File newDir = Files.createDirectories(tempDir.toPath().resolve(Path.of("new", "project"))).toFile();
-        Resource source = copyProject("PROJECT2", oldDir, "testProjectMap2_1", "testProjectMap2_2");
-
-        FileProjectSaver failingSaver = new FileProjectSaver() {
-
-            @Override
-            void saveCommit(Collection<SaveUnit> units) {
-                List<SaveUnit> allUnits = new ArrayList<>(units);
-                super.saveCommit(allUnits.subList(0, allUnits.size() - 1));
-                throw new CayenneRuntimeException("Test Exception");
-            }
-        };
-        Injector injector = DIBootstrap.createInjector(testModule());
-        injector.injectMembers(failingSaver);
-
-        Project project = injector.getInstance(ProjectLoader.class).load(source);
-        Map<DataMap, List<Path>> outputDirs = new HashMap<>();
-        for (DataMap dataMap : project.getDataMaps()) {
-            addCgenDescriptors(dataMap);
-            outputDirs.put(dataMap, outputDirs(dataMap));
-        }
-
-        assertThrows(CayenneRuntimeException.class,
-                () -> failingSaver.saveAs(project, new URLResource(newDir.toURI().toURL())));
-
-        Set<Path> dataMapDirs = new HashSet<>();
-        for (DataMap dataMap : project.getDataMaps()) {
-            dataMapDirs.add(CgenPaths.dataMapDir(dataMap).orElseThrow());
-            assertEquals(outputDirs.get(dataMap), outputDirs(dataMap), dataMap.getName());
-        }
-        assertEquals(Set.of(oldDir.toPath(), newDir.toPath()), dataMapDirs, "one DataMap is committed, one is not");
+        String xml = Files.readString(new File(oldDir, "cayenne-PROJECT2.xml").toPath());
+        assertTrue(xml.contains("<destDir>../java</destDir>"), xml);
+        assertTrue(xml.contains("<destDir>../generated</destDir>"), xml);
+        assertTrue(xml.contains("<destDir>.</destDir>"), xml);
     }
 
     // a relative, an absolute and an unset output directory
@@ -329,9 +277,9 @@ public class FileProjectSaverSaveAsTest {
     }
 
     private static List<Path> outputDirs(DataMap dataMap) {
-        Path dataMapDir = CgenPaths.dataMapDir(dataMap).orElseThrow();
+        Path projectDir = CgenPaths.projectDir(dataMap).orElseThrow();
         return dataMap.getCgenDescriptors().stream()
-                .map(descriptor -> dataMapDir.resolve(Objects.requireNonNullElse(descriptor.getDestDir(), ""))
+                .map(descriptor -> projectDir.resolve(Objects.requireNonNullElse(descriptor.getDestDir(), ""))
                         .normalize())
                 .toList();
     }
@@ -340,7 +288,6 @@ public class FileProjectSaverSaveAsTest {
         return binder -> {
             binder.bind(ClassLoaderManager.class).to(DefaultClassLoaderManager.class);
             binder.bind(AdhocObjectFactory.class).to(DefaultAdhocObjectFactory.class);
-            binder.bind(DataMapLoader.class).to(XMLDataMapLoader.class);
             binder.bind(ProjectFileUpgrader.class).to(ProjectFileUpgrader.class);
             binder.bind(ProjectLoader.class).to(XMLProjectLoader.class);
             binder.bind(ConfigurationNameMapper.class).to(DefaultConfigurationNameMapper.class);
@@ -349,19 +296,13 @@ public class FileProjectSaverSaveAsTest {
         };
     }
 
-    private Resource copyProject(String projectName, File dir, String... dataMapNames) throws Exception {
+    private Resource copyProject(String projectName, File dir) throws Exception {
         Files.createDirectories(dir.toPath());
+        String file = "cayenne-" + projectName + ".xml";
         String packagePath = getClass().getPackage().getName().replace('.', '/');
-        List<String> files = new ArrayList<>();
-        files.add("cayenne-" + projectName + ".xml");
-        for (String dataMapName : dataMapNames) {
-            files.add(dataMapName + ".map.xml");
+        try (InputStream in = getClass().getClassLoader().getResourceAsStream(packagePath + "/" + file)) {
+            Files.copy(in, new File(dir, file).toPath());
         }
-        for (String file : files) {
-            try (InputStream in = getClass().getClassLoader().getResourceAsStream(packagePath + "/" + file)) {
-                Files.copy(in, new File(dir, file).toPath());
-            }
-        }
-        return new URLResource(new File(dir, files.get(0)).toURI().toURL());
+        return new URLResource(new File(dir, file).toURI().toURL());
     }
 }

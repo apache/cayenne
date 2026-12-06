@@ -65,7 +65,7 @@ Both fields are required.
 
 ## `dbimport_run`
 
-Runs Cayenne reverse-engineering (dbimport) for a named DataMap. Reads JDBC connection info from the DBConnector that CayenneModeler stored in preferences for this DataMap. If the DataMap has a `<dbImport>` block its filters are applied; otherwise the full database schema is imported. Rewrites the DataMap XML on disk with the merged schema.
+Runs Cayenne reverse-engineering (dbimport) for a named DataMap. Reads JDBC connection info from the DBConnector that CayenneModeler stored in preferences for this DataMap. If the DataMap has a `<dbImport>` block its filters are applied; otherwise the full database schema is imported. Rewrites the project descriptor on disk with the merged schema.
 
 ### Input
 
@@ -92,7 +92,7 @@ Both fields are required. JDBC URL, driver, and credentials are not inputs — t
     "relationshipsAdded": 0
   },
   "resolved": {
-    "dataMapFile": "string (absolute path to the DataMap XML file)",
+    "projectFile": "string (absolute path to the project descriptor holding the DataMap)",
     "jdbcUrl":     "string",
     "jdbcDriver":  "string",
     "dbAdapter":   "string"
@@ -113,7 +113,7 @@ Both fields are required. JDBC URL, driver, and credentials are not inputs — t
 ```
 
 `status` semantics:
-- `imported` — dbimport ran and applied at least one merger token; DataMap XML was rewritten on disk
+- `imported` — dbimport ran and applied at least one merger token; the project descriptor was rewritten on disk
 - `up_to_date` — dbimport ran but the DataMap was already in sync with the database; no file change
 - `validation_failed` — a pre-flight check failed; the failing slot in `validation` is `false`, later slots are `null`
 - `error` — validation passed but dbimport threw mid-run; `summary` reflects counters captured before the failure
@@ -126,7 +126,7 @@ Both fields are required. JDBC URL, driver, and credentials are not inputs — t
 `summary` notes:
 - `tokensConsidered` — merger tokens computed from the DB/DataMap diff.
 - `tokensApplied` — tokens actually applied; equals `tokensConsidered` on success.
-- Entity/relationship counters are rolled up from the applied token stream; `Read` the DataMap XML before and after for the full diff.
+- Entity/relationship counters are rolled up from the applied token stream; `Read` the project descriptor before and after for the full diff.
 
 `validation` notes:
 - `dbConnectorPresent` — the DataMap's preferences node holds a stored DBConnector (set by CayenneModeler when the user last ran "Reengineer Database Schema" for this DataMap).
@@ -187,7 +187,7 @@ from Maven Central (Apache snapshots for a snapshot version) and cached in `~/.c
 
 ## `upgrade_project`
 
-Upgrades a project saved by an older Cayenne version to the current format, the same way CayenneModeler does when it opens such a project. Rewrites the project descriptor and every DataMap XML in place, and deletes the files the project no longer needs. Unlike the other tools, the result has no `validation` block: every failure is reported as `status: "error"` with an error code.
+Upgrades a project saved by an older Cayenne version to the current format, the same way CayenneModeler does when it opens such a project. Rewrites the project descriptor in place, merging the separate DataMap files of the older formats into it, and deletes the files the project no longer needs. Unlike the other tools, the result has no `validation` block: every failure is reported as `status: "error"` with an error code.
 
 ### Input
 
@@ -241,16 +241,15 @@ Creates a new empty project with a single empty DataMap, saved in the current pr
 }
 ```
 
-`projectPath` and `dataMap` are required. The DataMap is saved as `<dataMap>.map.xml` next to the project descriptor. Missing parent directories are created.
+`projectPath` and `dataMap` are required. The DataMap is saved in the project descriptor. Missing parent directories are created.
 
 ### Output
 
 ```json
 {
   "status": "created | error",
-  "version": "string (project version of the created files)",
+  "version": "string (project version of the created project)",
   "projectPath": "string (absolute path of the created project descriptor; null on error)",
-  "dataMapPath": "string (absolute path of the created DataMap file; null on error)",
   "error": {
     "code":    "invalid_project_path | invalid_data_map_name | invalid_default_package | project_exists | create_failed",
     "message": "string"
@@ -259,5 +258,5 @@ Creates a new empty project with a single empty DataMap, saved in the current pr
 ```
 
 `status` semantics:
-- `created` — both files were written
-- `error` — nothing was written. `invalid_project_path` means the path is not absolute or the file name is not `cayenne-<project name>.xml`. `project_exists` means the project descriptor or the DataMap file is already there
+- `created` — the project descriptor was written
+- `error` — nothing was written. `invalid_project_path` means the path is not absolute or the file name is not `cayenne-<project name>.xml`. `project_exists` means the project descriptor is already there

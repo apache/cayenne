@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<project xmlns="http://cayenne.apache.org/schema/15/project"
+	 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	 xsi:schemaLocation="http://cayenne.apache.org/schema/15/project https://cayenne.apache.org/schema/15/project.xsd">
+	<dataMap name="testPreserveCustomObjMappings"
+		 defaultSchema="SCHEMA_01">
+		<dbEntity name="PARENT" schema="SCHEMA_01">
+			<dbAttribute name="COL2" type="CHAR" length="25"/>
+			<dbAttribute name="COL3" type="DECIMAL" length="10" scale="2"/>
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true" length="10"/>
+		</dbEntity>
+		<objEntity name="Parent" className="Parent" dbEntityName="PARENT">
+			<comment>test</comment>
+			<objAttribute name="col2" type="java.lang.String" dbAttributePath="COL2"/>
+		</objEntity>
+	</dataMap>
+</project>

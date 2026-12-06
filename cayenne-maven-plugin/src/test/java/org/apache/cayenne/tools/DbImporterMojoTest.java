@@ -48,7 +48,6 @@ import java.util.Objects;
 import static org.apache.cayenne.util.Util.isBlank;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -78,7 +77,8 @@ public class DbImporterMojoTest {
 
         DbImportConfiguration parameters1 = mojo1.createConfig(NOPLogger.NOP_LOGGER);
         assertNull(parameters1.getMeaningfulPkTables());
-        assertPathEquals("target/test/org/apache/cayenne/tools/dbimporter-map1.map.xml", parameters1.getTargetDataMap().getPath());
+        assertPathEquals("target/test/org/apache/cayenne/tools/cayenne-dbimporter-map1.xml",
+                parameters1.getCayenneProject().getPath());
 
         assertEquals("x,b*", mojo2.createConfig(NOPLogger.NOP_LOGGER).getMeaningfulPkTables());
         assertEquals("*", mojo3.createConfig(NOPLogger.NOP_LOGGER).getMeaningfulPkTables());
@@ -90,10 +90,11 @@ public class DbImporterMojoTest {
             @InjectMojo(goal = "cdbimport", pom = "src/test/resources/org/apache/cayenne/tools/dbimporter-pom2.xml") DbImporterMojo mojo2) throws Exception {
 
         DbImportConfiguration parameters1 = mojo1.createConfig(NOPLogger.NOP_LOGGER);
-        assertNotNull(parameters1.getTargetDataMap());
-        assertPathEquals("target/test/org/apache/cayenne/tools/dbimporter-map1.map.xml", parameters1.getTargetDataMap().getPath());
+        assertEquals("dbimporter-map1", parameters1.getDataMapName());
+        assertPathEquals("target/test/org/apache/cayenne/tools/cayenne-dbimporter-map1.xml",
+                parameters1.getCayenneProject().getPath());
 
-        assertNull(mojo2.createConfig(NOPLogger.NOP_LOGGER).getTargetDataMap());
+        assertNull(mojo2.createConfig(NOPLogger.NOP_LOGGER).getDataMapName());
     }
 
     @Test
@@ -275,16 +276,15 @@ public class DbImporterMojoTest {
     }
 
     /**
-     * The tool-only settings are kept on save. The DataMap and the project are saved in place, unlike in the other
-     * tests, as the project references the DataMap by name.
+     * The tool-only settings are kept on save. The project is saved in place, unlike in the other tests, and the
+     * DataMap to import into is the only one of the project.
      */
     @Test
     public void keepsToolSettings(
             @InjectMojo(goal = "cdbimport",
                     pom = "src/test/resources/org/apache/cayenne/tools/dbimport/testKeepsToolSettings-pom.xml")
             DbImporterMojo mojo) throws Exception {
-        File mapFile = mojo.getMap();
-        File projectFile = new File(mapFile.getParentFile(), "cayenne-testKeepsToolSettings.xml");
+        File projectFile = mojo.getCayenneProject();
 
         DbImportDataSourceConfig dataSource = mojo.getDataSource();
         prepareDatabase("testKeepsToolSettings", dataSource);
@@ -294,20 +294,19 @@ public class DbImporterMojoTest {
             cleanDb(dataSource);
         }
 
-        String map = Files.readString(mapFile.toPath());
-        assertTrue(map.contains("<dbAttribute name=\"ARTIST_NAME\""), map);
-        assertTrue(map.contains("<comment>imported &amp; kept</comment>"), map);
-        assertTrue(map.contains("<comment>artists</comment>"), map);
-        assertTrue(map.contains("<cgen>"), map);
-        assertTrue(map.contains("<name>Custom</name>"), map);
-        assertTrue(map.contains("<destDir>../java</destDir>"), map);
-        assertTrue(map.contains("<mode>all</mode>"), map);
-        assertTrue(map.contains("<superPkg>org.example.auto</superPkg>"), map);
-
         String project = Files.readString(projectFile.toPath());
+        assertTrue(project.contains("<dbAttribute name=\"ARTIST_NAME\""), project);
+        assertTrue(project.contains("<comment>imported &amp; kept</comment>"), project);
+        assertTrue(project.contains("<comment>artists</comment>"), project);
+        assertTrue(project.contains("<cgen>"), project);
+        assertTrue(project.contains("<name>Custom</name>"), project);
+        assertTrue(project.contains("<destDir>../java</destDir>"), project);
+        assertTrue(project.contains("<mode>all</mode>"), project);
+        assertTrue(project.contains("<superPkg>org.example.auto</superPkg>"), project);
+
         // the project had no schema location before the save
         assertTrue(project.contains("xsi:schemaLocation"), project);
-        assertTrue(project.contains("<map name=\"testKeepsToolSettings\"/>"), project);
+        assertTrue(project.contains("<dataMap name=\"testKeepsToolSettings\""), project);
         assertTrue(project.contains("<validation>"), project);
         assertTrue(project.contains("<exclude>PROJECT_NO_NAME</exclude>"), project);
     }
@@ -474,13 +473,15 @@ public class DbImporterMojoTest {
     }
 
     private void test(DbImporterMojo cdbImport, String name) throws Exception {
-        File mapFile = cdbImport.getMap();
-        File mapFileCopy = new File(mapFile.getParentFile(), "copy-" + mapFile.getName());
-        if (mapFile.exists()) {
-            FileUtils.copyFile(mapFile, mapFileCopy);
-            cdbImport.setMap(mapFileCopy);
+        File projectFile = cdbImport.getCayenneProject();
+        // the copy is a "cayenne-*.xml" file too, as the file name of a saved project follows its name
+        File projectFileCopy = new File(projectFile.getParentFile(),
+                projectFile.getName().replaceFirst("^cayenne-", "cayenne-copy-"));
+        if (projectFile.exists()) {
+            FileUtils.copyFile(projectFile, projectFileCopy);
+            cdbImport.setCayenneProject(projectFileCopy);
         } else {
-            mapFileCopy = mapFile;
+            projectFileCopy = projectFile;
         }
 
         DbImportDataSourceConfig dataSource = cdbImport.getDataSource();
@@ -488,7 +489,7 @@ public class DbImporterMojoTest {
 
         try {
             cdbImport.execute();
-            verifyResult(mapFile, mapFileCopy);
+            verifyResult(projectFile, projectFileCopy);
         } finally {
             cleanDb(dataSource);
         }
@@ -557,13 +558,13 @@ public class DbImporterMojoTest {
         stmt.execute(sql);
     }
 
-    private void verifyResult(File map, File mapFileCopy) throws Exception {
+    private void verifyResult(File project, File projectFileCopy) throws Exception {
         // compare Files, not Readers: XMLUnit's Input.from() has no Reader branch and would silently fall back to
         // its JAXB builder, making the comparison a no-op. Comments are ignored, as the "-result" files carry an
-        // ASF license header that the DataMap writer does not emit.
-        File control = new File(map.getAbsolutePath() + "-result");
+        // ASF license header that the project writer does not emit.
+        File control = new File(project.getAbsolutePath() + "-result");
 
-        assertThat(mapFileCopy, CompareMatcher.isSimilarTo(control).ignoreWhitespace().ignoreComments());
+        assertThat(projectFileCopy, CompareMatcher.isSimilarTo(control).ignoreWhitespace().ignoreComments());
     }
 
     private void prepareDatabase(String sqlFile, DbImportDataSourceConfig dataSource) throws Exception {

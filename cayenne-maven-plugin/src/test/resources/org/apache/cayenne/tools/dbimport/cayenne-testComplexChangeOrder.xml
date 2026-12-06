@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<project xmlns="http://cayenne.apache.org/schema/15/project"
+	 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	 xsi:schemaLocation="http://cayenne.apache.org/schema/15/project https://cayenne.apache.org/schema/15/project.xsd">
+	<dataMap name="testComplexChangeOrder"
+		 defaultSchema="SCHEMA_01">
+		<dbEntity name="ADDRESS" schema="SCHEMA_01">
+			<dbAttribute name="addressString" type="VARCHAR" length="250"/>
+			<dbAttribute name="id" type="INTEGER" primaryKey="true" mandatory="true"/>
+		</dbEntity>
+		<dbEntity name="CHILD" schema="SCHEMA_01">
+			<dbAttribute name="date" type="TIME"/>
+			<dbAttribute name="id" type="INTEGER" length="10"/>
+			<dbAttribute name="name" type="VARCHAR" length="30"/>
+			<dbAttribute name="parent_id" type="INTEGER" length="10"/>
+		</dbEntity>
+		<dbEntity name="PARENT" schema="SCHEMA_01">
+			<dbAttribute name="id" type="INTEGER" primaryKey="true" mandatory="true" length="10"/>
+		</dbEntity>
+		<objEntity name="Address" className="Address" dbEntityName="ADDRESS">
+			<objAttribute name="addrStr" type="java.lang.String" dbAttributePath="addressString"/>
+		</objEntity>
+		<objEntity name="Child" className="Child" dbEntityName="CHILD">
+			<objAttribute name="id" type="java.lang.Integer" dbAttributePath="id"/>
+			<objAttribute name="name" type="java.lang.String"/>
+		</objEntity>
+		<objEntity name="Parent" className="Parent" dbEntityName="PARENT">
+		</objEntity>
+		<dbRelationship name="parent" source="CHILD" target="PARENT" foreignKey="true">
+			<dbAttributePair source="parent_id" target="id"/>
+		</dbRelationship>
+		<dbRelationship name="children" source="PARENT" target="CHILD" toMany="true">
+			<dbAttributePair source="id" target="parent_id"/>
+		</dbRelationship>
+		<objRelationship name="parent" source="Child" target="Parent" deleteRule="nullify" dbRelationshipPath="parent"/>
+		<objRelationship name="children" source="Parent" target="Child" deleteRule="deny" dbRelationshipPath="children"/>
+	</dataMap>
+</project>

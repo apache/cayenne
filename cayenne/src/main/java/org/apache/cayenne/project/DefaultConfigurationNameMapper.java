@@ -18,10 +18,11 @@
  ****************************************************************/
 package org.apache.cayenne.project;
 
-import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.resource.Resource;
 
 /**
+ * Maps the project names to the "cayenne-&lt;name&gt;.xml" resources.
+ *
  * @since 3.1
  */
 public class DefaultConfigurationNameMapper implements ConfigurationNameMapper {
@@ -30,35 +31,20 @@ public class DefaultConfigurationNameMapper implements ConfigurationNameMapper {
 	private static final String CAYENNE_PREFIX = "cayenne-";
 	private static final String CAYENNE_SUFFIX = ".xml";
 
-	private static final String DATA_MAP_SUFFIX = ".map.xml";
-
-	protected ProjectNodeVisitor<String> nameMapper;
-
-	public DefaultConfigurationNameMapper() {
-		nameMapper = new NameMapper();
-	}
-
 	@Override
-	public String configurationLocation(ProjectNode node) {
-		return node.acceptVisitor(nameMapper);
-	}
-
-	@Override
-	public String configurationLocation(Class<? extends ProjectNode> type, String name) {
-		if (Project.class.isAssignableFrom(type)) {
-			return getDataChannelName(name);
-		} else if (DataMap.class.isAssignableFrom(type)) {
-			return getDataMapName(name);
+	public String configurationLocation(String projectName) {
+		if (projectName == null) {
+			throw new NullPointerException("Null Project name");
 		}
 
-		throw new IllegalArgumentException("Unrecognized configuration type: " + type.getName());
+		return CAYENNE_PREFIX + projectName + CAYENNE_SUFFIX;
 	}
 
 	@Override
-	public String projectNodeName(Class<? extends ProjectNode> type, Resource resource) {
+	public String projectName(Resource resource) {
 
 		String path = resource.getURL().getPath();
-		if (path == null || path.length() == 0) {
+		if (path == null || path.isEmpty()) {
 			return null;
 		}
 
@@ -70,52 +56,13 @@ public class DefaultConfigurationNameMapper implements ConfigurationNameMapper {
 			}
 
 			path = path.substring(lastSlash + 1);
-
 		}
 
-		if (Project.class.isAssignableFrom(type)) {
-			if (!path.startsWith(CAYENNE_PREFIX) || !path.endsWith(CAYENNE_SUFFIX)) {
-				// Project should always have name
-				return DEFAULT_NAME;
-			}
-
-			return path.substring(CAYENNE_PREFIX.length(), path.length() - CAYENNE_SUFFIX.length());
-		} else if (DataMap.class.isAssignableFrom(type)) {
-			if (!path.endsWith(DATA_MAP_SUFFIX)) {
-				return null;
-			}
-			return path.substring(0, path.length() - DATA_MAP_SUFFIX.length());
+		// a project always has a name
+		if (!path.startsWith(CAYENNE_PREFIX) || !path.endsWith(CAYENNE_SUFFIX)) {
+			return DEFAULT_NAME;
 		}
 
-		throw new IllegalArgumentException("Unrecognized configuration type: " + type.getName());
-	}
-
-	protected String getDataChannelName(String name) {
-		if (name == null) {
-			throw new NullPointerException("Null Project name");
-		}
-
-		return CAYENNE_PREFIX + name + CAYENNE_SUFFIX;
-	}
-
-	protected String getDataMapName(String name) {
-		if (name == null) {
-			throw new NullPointerException("Null DataMap name");
-		}
-
-		return name + DATA_MAP_SUFFIX;
-	}
-
-	final class NameMapper extends BaseProjectNodeVisitor<String> {
-
-		@Override
-		public String visitProject(Project project) {
-			return getDataChannelName(project.getName());
-		}
-
-		@Override
-		public String visitDataMap(DataMap dataMap) {
-			return getDataMapName(dataMap.getName());
-		}
+		return path.substring(CAYENNE_PREFIX.length(), path.length() - CAYENNE_SUFFIX.length());
 	}
 }

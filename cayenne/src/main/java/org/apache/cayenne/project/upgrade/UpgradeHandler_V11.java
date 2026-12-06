@@ -67,7 +67,7 @@ public final class UpgradeHandler_V11 implements UpgradeHandler {
     }
 
     @Override
-    public void upgradeProjectDOM(UpgradeContext context) {
+    public void upgradeProjectDOM(ProjectUpgradeContext context) {
         upgradeProjectSchemaAndVersion(context);
         updateDataNodeConnectionPool(context);
     }

@@ -45,11 +45,9 @@ import java.util.regex.Pattern;
  */
 public class DbImportConfiguration {
 
-    private static final String DATA_MAP_LOCATION_SUFFIX = ".map.xml";
-
     private final DataSourceDescriptor dataSourceInfo;
     private final DbLoaderConfiguration dbLoaderConfiguration;
-    private File targetDataMap;
+    private String dataMapName;
     private String defaultPackage;
     private String meaningfulPkTables;
     private String adapter;
@@ -84,14 +82,20 @@ public class DbImportConfiguration {
     }
 
     /**
-     * Returns DataMap XML file representing the target of the DB import operation.
+     * Returns the name of the DataMap of the Cayenne project that is the target of the DB import operation. If not
+     * set, the import goes to the only DataMap of the project.
+     *
+     * @since 6.0
      */
-    public File getTargetDataMap() {
-        return targetDataMap;
+    public String getDataMapName() {
+        return dataMapName;
     }
 
-    public void setTargetDataMap(File map) {
-        this.targetDataMap = map;
+    /**
+     * @since 6.0
+     */
+    public void setDataMapName(String dataMapName) {
+        this.dataMapName = dataMapName;
     }
 
     /**
@@ -237,15 +241,6 @@ public class DbImportConfiguration {
                 .userName(dataSourceInfo.getUserName())
                 .password(dataSourceInfo.getPassword())
                 .build();
-    }
-
-    public String getDataMapName() {
-        String name = targetDataMap.getName();
-        if (!name.endsWith(DATA_MAP_LOCATION_SUFFIX)) {
-            throw new CayenneRuntimeException("DataMap file name must end with '%s': '%s'", DATA_MAP_LOCATION_SUFFIX,
-                    name);
-        }
-        return name.substring(0, name.length() - DATA_MAP_LOCATION_SUFFIX.length());
     }
 
     public ModelMergeDelegate createMergeDelegate() {

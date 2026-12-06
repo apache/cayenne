@@ -27,7 +27,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.w3c.dom.Element;
+import org.w3c.dom.Node;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -109,7 +111,24 @@ public class ProjectFileUpgraderTest {
         Element root = context.getDocument().getDocumentElement();
         assertFalse(root.hasAttribute("project-version"));
         assertEquals("http://cayenne.apache.org/schema/15/project", root.getAttribute("xmlns"));
-        assertEquals(2, root.getElementsByTagName("map").getLength());
+
+        // the DataMap files are upgraded and moved into the project
+        assertEquals(0, root.getElementsByTagName("map").getLength());
+        List<Element> dataMaps = childElements(root, "dataMap");
+        assertEquals(List.of("testProjectMap1_1", "testProjectMap1_2"),
+                dataMaps.stream().map(e -> e.getAttribute("name")).toList());
+        for (Element dataMap : dataMaps) {
+            assertFalse(dataMap.hasAttribute("xmlns"));
+            assertFalse(dataMap.hasAttribute("xsi:schemaLocation"));
+            assertEquals(1, dataMap.getElementsByTagName("dbEntity").getLength());
+        }
+        assertEquals(List.of("testProjectMap1_1.map.xml", "testProjectMap1_2.map.xml"), context.getObsoleteFiles());
+
+        UpgradeChange merge = context.getChanges().getLast();
+        assertFalse(merge.affectsRuntime());
+        assertEquals(List.of(
+                "DataMap: testProjectMap1_1 (testProjectMap1_1.map.xml)",
+                "DataMap: testProjectMap1_2 (testProjectMap1_2.map.xml)"), merge.details());
 
         // the version 9 fixture has a DataNode, which version 13 removes without a replacement
         assertEquals(0, root.getElementsByTagName("node").getLength());
@@ -129,5 +148,15 @@ public class ProjectFileUpgraderTest {
 
     private Resource getResourceForVersion(String version) {
         return new URLResource(getClass().getResource("cayenne-project-v" + version + ".xml"));
+    }
+
+    private static List<Element> childElements(Element parent, String name) {
+        List<Element> elements = new ArrayList<>();
+        for (Node child = parent.getFirstChild(); child != null; child = child.getNextSibling()) {
+            if (child instanceof Element element && name.equals(element.getNodeName())) {
+                elements.add(element);
+            }
+        }
+        return elements;
     }
 }

@@ -21,27 +21,22 @@ package org.apache.cayenne.project;
 import org.apache.cayenne.resource.Resource;
 
 /**
- * A service that maps the names of configuration objects to the resource names.
+ * A service that maps project names to the names of the project XML resources and back.
  */
 public interface ConfigurationNameMapper {
 
 	/**
-	 * Returns the name of a configuration resource based on a naming convention
-	 * for a given node type.
+	 * Returns the name of the XML resource of a project with the given name, based on a naming convention.
+	 *
+	 * @since 6.0
 	 */
-	String configurationLocation(ProjectNode node);
+	String configurationLocation(String projectName);
 
 	/**
-	 * Returns the name of a configuration resource based on a naming convention
-	 * for a given node type.
+	 * Returns the name of a project stored in the given XML resource. This operation is the opposite of
+	 * {@link #configurationLocation(String)}.
+	 *
+	 * @since 6.0
 	 */
-	String configurationLocation(Class<? extends ProjectNode> type, String nodeName);
-
-	/**
-	 * Returns a node name for a given configuration type and a configuration
-	 * resource. This operation is the opposite of the
-	 * {@link #configurationLocation(Class, String)} . May return null if the
-	 * resource name is not following the expected naming format.
-	 */
-	String projectNodeName(Class<? extends ProjectNode> type, Resource resource);
+	String projectName(Resource resource);
 }

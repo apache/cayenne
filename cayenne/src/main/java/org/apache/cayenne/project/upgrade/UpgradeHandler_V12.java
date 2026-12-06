@@ -44,7 +44,7 @@ public final class UpgradeHandler_V12 implements UpgradeHandler {
     }
 
     @Override
-    public void upgradeProjectDOM(UpgradeContext context) {
+    public void upgradeProjectDOM(ProjectUpgradeContext context) {
         upgradeProjectSchemaAndVersion(context);
         removeGraphIncludes(context);
         upgradeDomainExtensionSchema(context, "validation");

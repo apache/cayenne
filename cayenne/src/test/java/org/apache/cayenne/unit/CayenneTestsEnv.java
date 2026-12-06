@@ -75,17 +75,20 @@ public class CayenneTestsEnv implements BeforeEachCallback, AfterEachCallback {
                 .pool(dsDescriptor.getMinConnections(), dsDescriptor.getMaxConnections())
                 .build();
 
-        // "cayenne-ALL.xml" is a special synthetic project file that includes all test DataMaps
-        COMMON_SCHEMA = new DbSchemaManager("cayenne-ALL.xml", dsDescriptor, ds);
+        COMMON_SCHEMA = new DbSchemaManager(dsDescriptor, ds, CayenneProjects.ALL_PROJECTS);
         COMMON_SCHEMA.rebuildSchema();
     }
 
     public static CayenneTestsEnv forProject(String project) {
-        // Soft refs by default instead of weak — avoids GC-sensitive test flakiness.
-        return new CayenneTestsEnv(project, new Module[0], true, "soft");
+        return forProjects(project);
     }
 
-    private final String project;
+    public static CayenneTestsEnv forProjects(String... projects) {
+        // Soft refs by default instead of weak — avoids GC-sensitive test flakiness.
+        return new CayenneTestsEnv(projects, new Module[0], true, "soft");
+    }
+
+    private final String[] projects;
     private final Module[] extraModules;
     private final boolean autoClean;
     private final String retainStrategy;
@@ -93,23 +96,23 @@ public class CayenneTestsEnv implements BeforeEachCallback, AfterEachCallback {
     // created in beforeEach, discarded in afterEach
     private TestScope scope;
 
-    private CayenneTestsEnv(String project, Module[] extraModules, boolean autoClean, String retainStrategy) {
-        this.project = Objects.requireNonNull(project);
+    private CayenneTestsEnv(String[] projects, Module[] extraModules, boolean autoClean, String retainStrategy) {
+        this.projects = Objects.requireNonNull(projects);
         this.extraModules = extraModules;
         this.autoClean = autoClean;
         this.retainStrategy = retainStrategy;
     }
     
     public CayenneTestsEnv withExtraModules(Module... modules) {
-        return new CayenneTestsEnv(project, modules, autoClean, retainStrategy);
+        return new CayenneTestsEnv(projects, modules, autoClean, retainStrategy);
     }
 
     public CayenneTestsEnv withoutAutoClean() {
-        return new CayenneTestsEnv(project, extraModules, false, retainStrategy);
+        return new CayenneTestsEnv(projects, extraModules, false, retainStrategy);
     }
 
     public CayenneTestsEnv withWeakReferences() {
-        return new CayenneTestsEnv(project, extraModules, autoClean, "weak");
+        return new CayenneTestsEnv(projects, extraModules, autoClean, "weak");
     }
 
     /**
@@ -117,7 +120,7 @@ public class CayenneTestsEnv implements BeforeEachCallback, AfterEachCallback {
      * reference to, e.g. phantom prefetch results.
      */
     public CayenneTestsEnv withHardReferences() {
-        return new CayenneTestsEnv(project, extraModules, autoClean, "hard");
+        return new CayenneTestsEnv(projects, extraModules, autoClean, "hard");
     }
 
     @Override
@@ -164,7 +167,7 @@ public class CayenneTestsEnv implements BeforeEachCallback, AfterEachCallback {
         Collections.addAll(modules, extraModules);
 
         return CayenneRuntime.of()
-                .addConfig(project)
+                .addConfigs(projects)
                 .addModules(modules)
                 .defaultDataNode(COMMON_SCHEMA.dataSource())
                 .build();

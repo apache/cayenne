@@ -45,8 +45,6 @@ import java.util.regex.Pattern;
  *
  * @since 5.0
  */
-// TODO: unlike ProjectUpgrader, this one can only upgrade individual files, not the entire project file hierarchy.
-//   If the hierarchy changes (e.g. we merge map.xml in the main file), this upgrader will need to be redesigned
 public class ProjectFileUpgrader {
 
     private static final Pattern VERSIONED_NAMESPACE =
@@ -133,14 +131,16 @@ public class ProjectFileUpgrader {
     }
 
     /**
-     * Reads the project XML and upgrades its DOM from the given version. The project file is not modified. The
-     * referenced DataMaps are not touched, see {@link #upgradeDataMapDOM(Resource, String)}.
+     * Reads the project XML and upgrades its DOM from the given version. The DataMap files referenced by the projects
+     * of the older versions are upgraded and moved into the project DOM, and are reported as obsolete files of the
+     * returned context. No files are modified.
      *
      * @throws ConfigurationException if the version is newer than the current one, or is too old to be upgraded
      */
     public UpgradeContext upgradeProjectDOM(Resource resource, String fromVersion) {
         checkUpgradable(resource, fromVersion);
-        UpgradeContext context = new UpgradeContext(resource, readDocument(resource.getURL()));
+        ProjectUpgradeContext context = new ProjectUpgradeContext(resource, readDocument(resource.getURL()), this);
+
         for (UpgradeHandler handler : handlersForVersion(fromVersion)) {
             handler.upgradeProjectDOM(context);
         }

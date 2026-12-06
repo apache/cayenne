@@ -170,24 +170,17 @@ public class CgenRunMcpIT {
         Files.writeString(tempDir.resolve("cayenne-project.xml"), String.format("""
                 <?xml version="1.0" encoding="utf-8"?>
                 <project xmlns="http://cayenne.apache.org/schema/15/project">
-                    <map name="%s"/>
+                    <dataMap name="%s" defaultPackage="%s">
+                        <objEntity name="Person" className="%s.Person"/>
+                        <cgen>
+                            <destDir>%s</destDir>
+                            <mode>entity</mode>
+                            <makePairs>%s</makePairs>
+                            <usePkgPath>true</usePkgPath>
+                            <overwrite>false</overwrite>
+                        </cgen>
+                    </dataMap>
                 </project>
-                """, mapName));
-
-        Files.writeString(tempDir.resolve(mapName + ".map.xml"), String.format("""
-                <?xml version="1.0" encoding="utf-8"?>
-                <dataMap xmlns="http://cayenne.apache.org/schema/15/dataMap"
-                          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                          defaultPackage="%s">
-                    <objEntity name="Person" className="%s.Person"/>
-                    <cgen>
-                        <destDir>%s</destDir>
-                        <mode>entity</mode>
-                        <makePairs>%s</makePairs>
-                        <usePkgPath>true</usePkgPath>
-                        <overwrite>false</overwrite>
-                    </cgen>
-                </dataMap>
-                """, pkg, pkg, destDir.toAbsolutePath(), makePairs));
+                """, mapName, pkg, pkg, destDir.toAbsolutePath(), makePairs));
     }
 }

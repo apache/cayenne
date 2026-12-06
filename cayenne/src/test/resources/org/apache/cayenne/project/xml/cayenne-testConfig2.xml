@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <project xmlns="http://cayenne.apache.org/schema/15/project">
-	<map name="testConfigMap2"/>
+	<dataMap name="testConfigMap2">
+	</dataMap>
 </project>

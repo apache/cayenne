@@ -2,5 +2,41 @@
 <project xmlns="http://cayenne.apache.org/schema/15/project"
 	 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	 xsi:schemaLocation="http://cayenne.apache.org/schema/15/project https://cayenne.apache.org/schema/15/project.xsd">
-	<map name="quoted-identifiers"/>
+	<dataMap name="quoted-identifiers"
+		 defaultPackage="org.apache.cayenne.testdo.quotemap"
+		 quoteSqlIdentifiers="true">
+		<dbEntity name="QUOTED_ADDRESS">
+			<dbAttribute name="ADDRESS ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="City" type="VARCHAR" length="200"/>
+			<dbAttribute name="group" type="VARCHAR" length="100"/>
+		</dbEntity>
+		<dbEntity name="quote Person">
+			<dbAttribute name="DAte" type="DATE"/>
+			<dbAttribute name="FULL name" type="VARCHAR" length="300"/>
+			<dbAttribute name="GROUP" type="VARCHAR" length="100"/>
+			<dbAttribute name="NAME" type="VARCHAR" length="100"/>
+			<dbAttribute name="address_id" type="INTEGER" mandatory="true"/>
+			<dbAttribute name="id" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="salary" type="INTEGER"/>
+		</dbEntity>
+		<objEntity name="QuoteAdress" className="org.apache.cayenne.testdo.quotemap.QuoteAdress" dbEntityName="QUOTED_ADDRESS">
+			<objAttribute name="city" type="java.lang.String" dbAttributePath="City"/>
+			<objAttribute name="group" type="java.lang.String" dbAttributePath="group"/>
+		</objEntity>
+		<objEntity name="Quote_Person" className="org.apache.cayenne.testdo.quotemap.Quote_Person" dbEntityName="quote Person">
+			<objAttribute name="dAte" type="java.util.Date" dbAttributePath="DAte"/>
+			<objAttribute name="fULL_name" type="java.lang.String" dbAttributePath="FULL name"/>
+			<objAttribute name="group" type="java.lang.String" dbAttributePath="GROUP"/>
+			<objAttribute name="name" type="java.lang.String" dbAttributePath="NAME"/>
+			<objAttribute name="salary" type="java.lang.Integer" dbAttributePath="salary"/>
+		</objEntity>
+		<dbRelationship name="personRel" source="QUOTED_ADDRESS" target="quote Person">
+			<dbAttributePair source="ADDRESS ID" target="address_id"/>
+		</dbRelationship>
+		<dbRelationship name="addressRel" source="quote Person" target="QUOTED_ADDRESS" foreignKey="true">
+			<dbAttributePair source="address_id" target="ADDRESS ID"/>
+		</dbRelationship>
+		<objRelationship name="person_Rel" source="QuoteAdress" target="Quote_Person" deleteRule="nullify" dbRelationshipPath="personRel"/>
+		<objRelationship name="address_Rel" source="Quote_Person" target="QuoteAdress" deleteRule="nullify" dbRelationshipPath="addressRel"/>
+	</dataMap>
 </project>

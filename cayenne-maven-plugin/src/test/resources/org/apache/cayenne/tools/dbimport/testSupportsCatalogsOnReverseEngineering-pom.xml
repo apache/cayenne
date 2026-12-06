@@ -32,9 +32,8 @@
             <plugin>
                 <artifactId>cayenne-maven-plugin</artifactId>
                 <configuration>
-                    <map>
-                        target/test-classes/org/apache/cayenne/tools/dbimport/testSupportsCatalogsOnReverseEngineering.map.xml
-                    </map>
+                    <cayenneProject>target/test-classes/org/apache/cayenne/tools/dbimport/cayenne-testSupportsCatalogsOnReverseEngineering.xml</cayenneProject>
+                    <dataMap>testSupportsCatalogsOnReverseEngineering</dataMap>
 
                     <dataSource>
                         <driver>org.apache.derby.jdbc.EmbeddedDriver</driver>

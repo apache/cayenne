@@ -33,7 +33,8 @@
             <plugin>
                 <artifactId>cayenne-maven-plugin</artifactId>
                 <configuration>
-                    <map>target/test-classes/org/apache/cayenne/tools/dbimport/testAddedFlattenedRelationship.map.xml</map>
+                    <cayenneProject>target/test-classes/org/apache/cayenne/tools/dbimport/cayenne-testAddedFlattenedRelationship.xml</cayenneProject>
+                    <dataMap>testAddedFlattenedRelationship</dataMap>
 
                     <dataSource>
                         <driver>org.apache.derby.jdbc.EmbeddedDriver</driver>

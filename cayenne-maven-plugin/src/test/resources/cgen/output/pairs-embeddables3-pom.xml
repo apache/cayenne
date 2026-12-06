@@ -29,7 +29,8 @@
 			<plugin>
 				<artifactId>cayenne-maven-plugin</artifactId>
 				<configuration>
-					<map>src/test/resources/cgen/output/embeddable.map.xml</map>
+					<cayenneProject>src/test/resources/cgen/output/cayenne-embeddable.xml</cayenneProject>
+					<dataMap>embeddable</dataMap>
 					<destDir>target/generated-tests/pairs-embeddables3</destDir>
 					<makePairs>true</makePairs>
 					<usePkgPath>true</usePkgPath>

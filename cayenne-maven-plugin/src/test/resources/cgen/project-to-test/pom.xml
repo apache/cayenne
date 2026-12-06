@@ -29,9 +29,9 @@
 			<plugin>
 				<artifactId>cayenne-maven-plugin</artifactId>
 				<configuration>
-					<map>src/test/resources/cgen/testDomainMap.map.xml</map>
+					<cayenneProject>src/test/resources/cgen/cayenne-testDomain.xml</cayenneProject>
+					<dataMap>testDomainMap</dataMap>
 					<destDir>target/cayenneGeneratedClasses</destDir>
-                    <additionalMaps>src/test/resources/cgen/</additionalMaps>
 					<outputPattern>*.txt</outputPattern>
 					<makePairs>true</makePairs>
 					<usePkgPath>true</usePkgPath>

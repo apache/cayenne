@@ -22,7 +22,6 @@ import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.ConfigurationException;
 import org.apache.cayenne.project.ConfigurationNameMapper;
 import org.apache.cayenne.project.Project;
-import org.apache.cayenne.project.DataMapLoader;
 import org.apache.cayenne.project.DefaultConfigurationNameMapper;
 import org.apache.cayenne.project.ProjectLoadingMode;
 import org.apache.cayenne.project.upgrade.ProjectFileUpgrader;
@@ -72,7 +71,6 @@ public class XMLProjectLoaderTest {
         return binder -> {
             binder.bind(ClassLoaderManager.class).to(DefaultClassLoaderManager.class);
             binder.bind(AdhocObjectFactory.class).to(DefaultAdhocObjectFactory.class);
-            binder.bind(DataMapLoader.class).to(XMLDataMapLoader.class);
             binder.bind(ProjectFileUpgrader.class).to(ProjectFileUpgrader.class);
             binder.bind(ConfigurationNameMapper.class).to(DefaultConfigurationNameMapper.class);
             binder.bind(ProjectLoadingMode.class).toInstance(loadingMode);
@@ -165,6 +163,20 @@ public class XMLProjectLoaderTest {
         assertTrue(graphFile.exists(), "in-memory upgrade must not delete files");
         assertArrayEquals(projectBytes, Files.readAllBytes(projectFile.toPath()), "project file must not change");
         assertArrayEquals(mapBytes, Files.readAllBytes(mapFile.toPath()), "DataMap file must not change");
+    }
+
+    @Test
+    public void loadOldVersionInlinesDataMaps() throws Exception {
+        XMLProjectLoader loader = new XMLProjectLoader();
+        injector.injectMembers(loader);
+
+        // version 14 project and DataMap, the DataMap file is merged into the project in memory
+        Project project = loader.load(new URLResource(getClass().getResource("cayenne-testConfigMap17.xml")));
+        assertEquals(1, project.getDataMaps().size());
+        DataMap map = project.getDataMaps().iterator().next();
+        assertEquals("testConfigMap17", map.getName());
+        assertSame(project, map.getProject());
+        assertNotNull(map.getDbEntity("ARTIST"));
     }
 
     @Test
@@ -302,7 +314,7 @@ public class XMLProjectLoaderTest {
 
         Element root = parse(xml).getDocumentElement();
         List<Element> children = childElements(root);
-        assertEquals(List.of("map", "validation"), children.stream().map(Element::getLocalName).toList());
+        assertEquals(List.of("dataMap", "validation"), children.stream().map(Element::getLocalName).toList());
         Element validation = children.get(1);
         assertEquals(Project.SCHEMA_XSD, validation.getNamespaceURI());
         assertEquals(List.copyOf(project.getDisabledInspections()),
@@ -310,7 +322,6 @@ public class XMLProjectLoaderTest {
 
         File projectFile = new File(tempDir, "cayenne-saveAndLoadValidation.xml");
         Files.writeString(projectFile.toPath(), xml);
-        copyToTemp("testConfigMap2.map.xml");
         Project loaded = fullLoader.load(new URLResource(projectFile.toURI().toURL()));
         assertEquals(List.copyOf(project.getDisabledInspections()), List.copyOf(loaded.getDisabledInspections()));
     }

@@ -83,14 +83,12 @@ import org.apache.cayenne.log.Slf4jSQLLogger;
 import org.apache.cayenne.map.compiled.DefaultMappingCompiler;
 import org.apache.cayenne.map.compiled.MappingCompiler;
 import org.apache.cayenne.project.ConfigurationNameMapper;
-import org.apache.cayenne.project.DataMapLoader;
 import org.apache.cayenne.project.DefaultConfigurationNameMapper;
 import org.apache.cayenne.project.DefaultProjectMerger;
 import org.apache.cayenne.project.ProjectLoader;
 import org.apache.cayenne.project.ProjectLoadingMode;
 import org.apache.cayenne.project.ProjectMerger;
 import org.apache.cayenne.project.upgrade.ProjectFileUpgrader;
-import org.apache.cayenne.project.xml.XMLDataMapLoader;
 import org.apache.cayenne.project.xml.XMLProjectLoader;
 import org.apache.cayenne.project.xml.XMLReaderProvider;
 import org.apache.cayenne.reflect.generic.DefaultValueComparisonStrategyFactory;
@@ -267,8 +265,6 @@ public class CoreModule implements Module {
         binder.bind(ProjectLoader.class).to(XMLProjectLoader.class);
         binder.bind(ProjectMerger.class).to(DefaultProjectMerger.class);
 
-        // a service to load DataMap XML descriptors
-        binder.bind(DataMapLoader.class).to(XMLDataMapLoader.class);
         binder.bind(ProjectFileUpgrader.class).to(ProjectFileUpgrader.class);
 
         binder.bind(ProjectLoadingMode.class).toInstance(ProjectLoadingMode.RUNTIME);

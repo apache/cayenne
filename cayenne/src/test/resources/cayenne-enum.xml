@@ -2,5 +2,29 @@
 <project xmlns="http://cayenne.apache.org/schema/15/project"
 	 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	 xsi:schemaLocation="http://cayenne.apache.org/schema/15/project https://cayenne.apache.org/schema/15/project.xsd">
-	<map name="enum"/>
+	<dataMap name="enum"
+		 defaultPackage="org.apache.cayenne.testdo.enum_test">
+		<dbEntity name="ENUM_ENTITY">
+			<dbAttribute name="ENUM_ATTRIBUTE" type="VARCHAR" length="250"/>
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+		</dbEntity>
+		<dbEntity name="ENUM_ENTITY_2">
+			<dbAttribute name="ENUM_ATTRIBUTE" type="VARCHAR" length="250"/>
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+		</dbEntity>
+		<dbEntity name="ENUM_ENTITY_3">
+			<dbAttribute name="ENUM_ATTRIBUTE" type="CHAR" length="5"/>
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+		</dbEntity>
+		<objEntity name="EnumEntity" className="org.apache.cayenne.testdo.enum_test.EnumEntity" dbEntityName="ENUM_ENTITY">
+			<objAttribute name="enumAttribute" type="org.apache.cayenne.testdo.enum_test.Enum1" dbAttributePath="ENUM_ATTRIBUTE"/>
+		</objEntity>
+		<objEntity name="EnumEntity2" className="org.apache.cayenne.testdo.enum_test.EnumEntity2" dbEntityName="ENUM_ENTITY_2">
+			<qualifier><![CDATA[enumAttribute = enum:org.apache.cayenne.testdo.enum_test.Enum1.two]]></qualifier>
+			<objAttribute name="enumAttribute" type="org.apache.cayenne.testdo.enum_test.Enum1" dbAttributePath="ENUM_ATTRIBUTE"/>
+		</objEntity>
+		<objEntity name="EnumEntity3" className="org.apache.cayenne.testdo.enum_test.EnumEntity3" dbEntityName="ENUM_ENTITY_3">
+			<objAttribute name="enumAttribute" type="org.apache.cayenne.testdo.enum_test.Enum1" dbAttributePath="ENUM_ATTRIBUTE"/>
+		</objEntity>
+	</dataMap>
 </project>

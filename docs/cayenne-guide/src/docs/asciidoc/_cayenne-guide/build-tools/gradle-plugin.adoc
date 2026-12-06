@@ -34,8 +34,8 @@ buildscript {
 // apply plugin
 apply plugin: 'org.apache.cayenne'
 
-// set default DataMap
-cayenne.defaultDataMap 'datamap.map.xml'
+// set the default Cayenne project
+cayenne.defaultProject 'src/main/resources/cayenne-project.xml'
 
 // add Cayenne dependencies to your project
 dependencies {
@@ -47,7 +47,7 @@ NOTE: Cayenne Gradle plugin is experimental and it's API may still change.
 
 ==== cgen
 
-Cgen task generates Java classes based on your DataMap, it has same configuration parameters as in Maven Plugin version, described in xref:tablecgen[Table, “cgen required parameters”.]. If you provided default DataMap via `cayenne.defaultDataMap`, you can skip `cgen` configuration as default settings will suffice in common case.
+Cgen task generates Java classes based on your DataMap, it has same configuration parameters as in Maven Plugin version, described in xref:tablecgen[Table, “cgen required parameters”.]. If you provided the default project via `cayenne.defaultProject`, you can skip `cgen` configuration as default settings will suffice in common case. If the project has more than one DataMap, specify the one to generate the classes for with `dataMap`.
 
 Here is how you can change settings of the default `cgen` task:
 
@@ -69,10 +69,10 @@ example of configuration for cdbimport task:
 [source, Groovy]
 ----
 cdbimport {
-    // map can be skipped if it is defined in cayenne.defaultDataMap
-    map 'src/main/resources/datamap.map.xml'
-    // optional project file, will be created if missing
+    // project file, will be created if missing. Can be skipped if it is defined in cayenne.defaultProject
     cayenneProject 'src/main/resources/cayenne-project.xml'
+    // the DataMap to import into, will be created if missing. Can be skipped if the project has a single DataMap
+    dataMap 'datamap'
 
     dataSource {
         driver 'com.mysql.cj.jdbc.Driver'

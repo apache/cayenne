@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <project xmlns="http://cayenne.apache.org/schema/15/project">
-    <map name="TestMap"/>
+	<dataMap name="TestMap"
+		 defaultPackage="com.example">
+		<objEntity name="Person" className="com.example.Person"/>
+		<cgen>
+			<mode>entity</mode>
+			<makePairs>true</makePairs>
+		</cgen>
+	</dataMap>
 </project>

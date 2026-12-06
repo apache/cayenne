@@ -50,7 +50,8 @@ properties. Here is a usage example:
 
 [source, XML]
 ----
- <cdbimport map="${context.dir}/WEB-INF/my.map.xml"
+ <cdbimport cayenneProject="${context.dir}/WEB-INF/cayenne-project.xml"
+    dataMap="datamap"
     driver="com.mysql.jdbc.Driver"
     url="jdbc:mysql://127.0.0.1/mydb"
     username="sa"

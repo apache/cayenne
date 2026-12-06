@@ -19,13 +19,7 @@
 
 package org.apache.cayenne.project.xml;
 
-import org.apache.cayenne.project.ConfigurationNameMapper;
-import org.apache.cayenne.project.DataMapLoader;
 import org.apache.cayenne.project.Project;
-import org.apache.cayenne.map.DataMap;
-import org.apache.cayenne.resource.Resource;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.xml.sax.Attributes;
 import org.xml.sax.ContentHandler;
 
@@ -34,62 +28,33 @@ import org.xml.sax.ContentHandler;
  */
 final class ProjectChildrenHandler extends NamespaceAwareNestedTagHandler {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(XMLProjectLoader.class);
+    private final Project project;
 
-    private static final String MAP_TAG = "map";
-
-    private final ConfigurationNameMapper nameMapper;
-    private final DataMapLoader dataMapLoader;
-    private Project project;
-
-    ProjectChildrenHandler(ProjectHandler parentHandler, ConfigurationNameMapper nameMapper,
-                           DataMapLoader dataMapLoader) {
+    ProjectChildrenHandler(ProjectHandler parentHandler) {
         super(parentHandler);
-        this.nameMapper = nameMapper;
-        this.dataMapLoader = dataMapLoader;
         this.project = parentHandler.project;
     }
 
     @Override
     protected boolean processElement(String namespaceURI, String localName, Attributes attributes) {
-        return switch (localName) {
-            case MAP_TAG -> {
-                addMap(attributes);
-                yield true;
-            }
-            case ProjectHandler.PROJECT_TAG -> true;
-            default -> false;
-        };
+        return ProjectHandler.PROJECT_TAG.equals(localName);
     }
 
     @Override
     protected ContentHandler createChildTagHandler(String namespaceURI, String localName,
                                                    String qName, Attributes attributes) {
 
-        // tool-only settings
-        if (loaderContext.isFullModel() && namespaceURI.equals(targetNamespace)
-                && ValidationHandler.VALIDATION_TAG.equals(localName)) {
-            return new ValidationHandler(this, project);
+        if (namespaceURI.equals(targetNamespace)) {
+            if (DataMapHandler.DATA_MAP_TAG.equals(localName)) {
+                return new DataMapHandler(this, project);
+            }
+
+            // tool-only settings
+            if (loaderContext.isFullModel() && ValidationHandler.VALIDATION_TAG.equals(localName)) {
+                return new ValidationHandler(this, project);
+            }
         }
 
         return super.createChildTagHandler(namespaceURI, localName, qName, attributes);
-    }
-
-    private void addMap(Attributes attributes) {
-        String dataMapName = attributes.getValue("name");
-        Resource baseResource = project.getConfigurationSource();
-
-        String dataMapLocation = nameMapper.configurationLocation(DataMap.class, dataMapName);
-
-        Resource dataMapResource = baseResource.getRelativeResource(dataMapLocation);
-
-        LOGGER.info("Loading XML DataMap resource from {}", dataMapResource.getURL());
-
-        DataMap dataMap = dataMapLoader.load(dataMapResource);
-        dataMap.setName(dataMapName);
-        dataMap.setLocation(dataMapLocation);
-        dataMap.setProject(project);
-
-        project.getDataMaps().add(dataMap);
     }
 }

@@ -19,7 +19,6 @@
 
 package org.apache.cayenne.project.upgrade;
 
-import org.apache.cayenne.resource.URLResource;
 import org.junit.jupiter.api.Test;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -42,8 +41,7 @@ public class UpgradeHandler_V12Test extends BaseUpgradeHandlerTest {
     @Test
     public void projectDomUpgrade() throws Exception {
         String resource = "v12/cayenne-project1.xml";
-        UpgradeContext unit = new UpgradeContext(new URLResource(getClass().getResource(resource)),
-                documentFromResource(resource));
+        ProjectUpgradeContext unit = projectContext(resource);
         handler.upgradeProjectDOM(unit);
         Document document = unit.getDocument();
 

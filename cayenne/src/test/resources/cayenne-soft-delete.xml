@@ -2,5 +2,24 @@
 <project xmlns="http://cayenne.apache.org/schema/15/project"
 	 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	 xsi:schemaLocation="http://cayenne.apache.org/schema/15/project https://cayenne.apache.org/schema/15/project.xsd">
-	<map name="soft-delete"/>
+	<dataMap name="soft-delete"
+		 defaultPackage="org.apache.cayenne.testdo.soft_delete">
+		<dbEntity name="SOFT_DELETE">
+			<dbAttribute name="DELETED" type="BOOLEAN"/>
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="NAME" type="VARCHAR" length="100"/>
+			<qualifier><![CDATA[DELETED = false or DELETED = null]]></qualifier>
+		</dbEntity>
+		<dbEntity name="HARD_DELETE">
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="NAME" type="VARCHAR" length="100"/>
+		</dbEntity>
+		<objEntity name="SoftDelete" className="org.apache.cayenne.testdo.soft_delete.SoftDelete" dbEntityName="SOFT_DELETE">
+			<objAttribute name="deleted" type="java.lang.Boolean" dbAttributePath="DELETED"/>
+			<objAttribute name="name" type="java.lang.String" dbAttributePath="NAME"/>
+		</objEntity>
+		<objEntity name="HardDelete" className="org.apache.cayenne.testdo.soft_delete.HardDelete" dbEntityName="HARD_DELETE">
+			<objAttribute name="name" type="java.lang.String" dbAttributePath="NAME"/>
+		</objEntity>
+	</dataMap>
 </project>

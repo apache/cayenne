@@ -79,9 +79,9 @@ image::model-imported.png[align="center",width=800]
 
 ==== Save the Project
 
-Select `File > Save` and choose the `src/main/resources` directory of the tutorial project. The Modeler creates two
-files there: `cayenne-project.xml` (the project descriptor) and `datamap.map.xml` (the DataMap). Both should be
-committed to the version control system along with the rest of your code.
+Select `File > Save` and choose the `src/main/resources` directory of the tutorial project. The Modeler saves the
+project there as `cayenne-project.xml`, a single file containing the DataMap. It should be committed to the version
+control system along with the rest of your code.
 
 === With Claude
 

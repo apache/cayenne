@@ -22,7 +22,8 @@ package org.apache.cayenne.gen;
 import org.apache.cayenne.dbsync.reverse.configuration.ToolsModule;
 import org.apache.cayenne.di.Injector;
 import org.apache.cayenne.map.DataMap;
-import org.apache.cayenne.project.DataMapLoader;
+import org.apache.cayenne.project.Project;
+import org.apache.cayenne.project.ProjectLoader;
 import org.apache.cayenne.resource.URLResource;
 import org.apache.cayenne.tools.ToolsInjectorBuilder;
 import org.junit.jupiter.api.BeforeAll;
@@ -51,7 +52,7 @@ public class CgenConfigurationLoadingTest {
 
     @BeforeAll
     public static void loadConfiguration() throws Exception {
-        configuration = load("cgenRoundTrip.map.xml").getByName("Default");
+        configuration = load("cayenne-cgenRoundTrip.xml").getByName("Default");
         assertNotNull(configuration);
     }
 
@@ -78,7 +79,7 @@ public class CgenConfigurationLoadingTest {
      */
     @Test
     public void inlineTemplatesLoadWithTheTypeOfTheirTag() throws Exception {
-        CgenConfigList configurations = load("cgenRoundTripAll.map.xml");
+        CgenConfigList configurations = load("cayenne-cgenRoundTripAll.xml");
         assertEquals(List.of("Custom", "Default"), configurations.getNames());
         CgenConfiguration custom = configurations.getByName("Custom");
         assertNotNull(custom);
@@ -92,17 +93,18 @@ public class CgenConfigurationLoadingTest {
     }
 
     private static CgenConfigList load(String resource) throws Exception {
-        Path mapFile = tempDir.resolve(resource);
+        Path projectFile = tempDir.resolve(resource);
         try (InputStream in = CgenConfigurationLoadingTest.class.getResourceAsStream("/" + resource)) {
-            assertNotNull(in, "test DataMap is missing from the classpath");
-            Files.copy(in, mapFile);
+            assertNotNull(in, "test project is missing from the classpath");
+            Files.copy(in, projectFile);
         }
 
         Injector injector = new ToolsInjectorBuilder()
                 .addModule(new ToolsModule(NOPLogger.NOP_LOGGER))
                 .create();
 
-        DataMap dataMap = injector.getInstance(DataMapLoader.class).load(new URLResource(mapFile.toUri().toURL()));
+        Project project = injector.getInstance(ProjectLoader.class).load(new URLResource(projectFile.toUri().toURL()));
+        DataMap dataMap = project.getDataMaps().iterator().next();
 
         assertFalse(dataMap.getCgenDescriptors().isEmpty(), "no cgen configuration was loaded");
         return new CgenConfigList(dataMap);

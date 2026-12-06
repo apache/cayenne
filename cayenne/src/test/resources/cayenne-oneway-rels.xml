@@ -2,5 +2,35 @@
 <project xmlns="http://cayenne.apache.org/schema/15/project"
 	 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	 xsi:schemaLocation="http://cayenne.apache.org/schema/15/project https://cayenne.apache.org/schema/15/project.xsd">
-	<map name="oneway-rels"/>
+	<dataMap name="oneway-rels"
+		 defaultPackage="org.apache.cayenne.testdo.oneway">
+		<dbEntity name="oneway_table1">
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+		</dbEntity>
+		<dbEntity name="oneway_table2">
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="TABLE1_ID" type="INTEGER"/>
+		</dbEntity>
+		<dbEntity name="oneway_table3">
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+		</dbEntity>
+		<dbEntity name="oneway_table4">
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="TABLE3_ID" type="INTEGER"/>
+		</dbEntity>
+		<objEntity name="OnewayTable1" className="org.apache.cayenne.testdo.oneway.OnewayTable1" dbEntityName="oneway_table1"/>
+		<objEntity name="OnewayTable2" className="org.apache.cayenne.testdo.oneway.OnewayTable2" dbEntityName="oneway_table2">
+			<objAttribute name="id" type="java.lang.Integer" dbAttributePath="ID"/>
+		</objEntity>
+		<objEntity name="OnewayTable3" className="org.apache.cayenne.testdo.oneway.OnewayTable3" dbEntityName="oneway_table3"/>
+		<objEntity name="OnewayTable4" className="org.apache.cayenne.testdo.oneway.OnewayTable4" dbEntityName="oneway_table4"/>
+		<dbRelationship name="oneOneWayDb" source="oneway_table2" target="oneway_table1" foreignKey="true">
+			<dbAttributePair source="TABLE1_ID" target="ID"/>
+		</dbRelationship>
+		<dbRelationship name="manyOneWayDb" source="oneway_table3" target="oneway_table4" toMany="true">
+			<dbAttributePair source="ID" target="TABLE3_ID"/>
+		</dbRelationship>
+		<objRelationship name="oneOneWayDb" source="OnewayTable2" target="OnewayTable1" deleteRule="nullify" dbRelationshipPath="oneOneWayDb"/>
+		<objRelationship name="manyOneWayDb" source="OnewayTable3" target="OnewayTable4" deleteRule="nullify" dbRelationshipPath="manyOneWayDb"/>
+	</dataMap>
 </project>

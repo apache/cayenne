@@ -2,5 +2,29 @@
 <project xmlns="http://cayenne.apache.org/schema/15/project"
 	 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	 xsi:schemaLocation="http://cayenne.apache.org/schema/15/project https://cayenne.apache.org/schema/15/project.xsd">
-	<map name="legacy-date-time"/>
+	<dataMap name="legacy-date-time"
+		 defaultPackage="org.apache.cayenne.testdo.legacy_datetime"
+		 defaultSuperclass="org.apache.cayenne.GenericPersistentObject">
+		<dbEntity name="CALENDAR_TEST">
+			<dbAttribute name="CALENDAR_FIELD" type="TIMESTAMP"/>
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+		</dbEntity>
+		<dbEntity name="DATE_TEST">
+			<dbAttribute name="DATE_COLUMN" type="DATE"/>
+			<dbAttribute name="DATE_TEST_ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="TIMESTAMP_COLUMN" type="TIMESTAMP"/>
+			<dbAttribute name="TIME_COLUMN" type="TIME"/>
+		</dbEntity>
+		<objEntity name="CalendarEntity" className="org.apache.cayenne.testdo.legacy_datetime.CalendarEntity" dbEntityName="CALENDAR_TEST">
+			<objAttribute name="calendarField" type="java.util.Calendar" dbAttributePath="CALENDAR_FIELD"/>
+		</objEntity>
+		<objEntity name="DateTestEntity" className="org.apache.cayenne.testdo.legacy_datetime.DateTestEntity" dbEntityName="DATE_TEST">
+			<objAttribute name="dateColumn" type="java.util.Date" dbAttributePath="DATE_COLUMN"/>
+			<objAttribute name="timeColumn" type="java.util.Date" dbAttributePath="TIME_COLUMN"/>
+			<objAttribute name="timestampColumn" type="java.util.Date" dbAttributePath="TIMESTAMP_COLUMN"/>
+		</objEntity>
+		<sqlQuery name="SelectDateTest" root="dataMap" rootName="date-time" dataRows="true" columnNameCapitalization="UPPER">
+			<sql><![CDATA[SELECT * FROM DATE_TEST]]></sql>
+		</sqlQuery>
+	</dataMap>
 </project>

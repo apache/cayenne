@@ -19,6 +19,7 @@
 
 package org.apache.cayenne.dbsync.reverse.dbimport;
 
+import org.apache.cayenne.projecttools.DataMapSelector;
 import javax.sql.DataSource;
 import java.io.File;
 import java.io.IOException;
@@ -30,10 +31,9 @@ import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 
-import org.apache.cayenne.project.ProjectNode;
+import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.project.ProjectLoader;
-import org.apache.cayenne.project.DataMapLoader;
 import org.apache.cayenne.project.dbimport.ReverseEngineering;
 import org.apache.cayenne.dba.DbAdapter;
 import org.apache.cayenne.dbsync.merge.DataMapMerger;
@@ -77,7 +77,6 @@ public class DefaultDbImportAction implements DbImportAction {
     private final ProjectSaver projectSaver;
     protected final Logger logger;
     private final DbAdapterFactory adapterFactory;
-    private final DataMapLoader mapLoader;
     private final MergerTokenFactoryProvider mergerTokenFactoryProvider;
     private final ProjectLoader projectLoader;
     private boolean hasChanges;
@@ -87,13 +86,11 @@ public class DefaultDbImportAction implements DbImportAction {
     public DefaultDbImportAction(@Inject Logger logger,
                                  @Inject ProjectSaver projectSaver,
                                  @Inject DbAdapterFactory adapterFactory,
-                                 @Inject DataMapLoader mapLoader,
                                  @Inject MergerTokenFactoryProvider mergerTokenFactoryProvider,
                                  @Inject ProjectLoader projectLoader) {
         this.logger = logger;
         this.projectSaver = projectSaver;
         this.adapterFactory = adapterFactory;
-        this.mapLoader = mapLoader;
         this.mergerTokenFactoryProvider = mergerTokenFactoryProvider;
         this.projectLoader = projectLoader;
     }
@@ -170,10 +167,9 @@ public class DefaultDbImportAction implements DbImportAction {
 
         if (targetDataMap == null) {
 
-            String path = config.getTargetDataMap() == null ? "null" : config.getTargetDataMap().getAbsolutePath() + "'";
-
             logger.info("");
-            logger.info("Map file does not exist. Loaded db model will be saved into '{}", path);
+            logger.info("DataMap '{}' does not exist. Loaded db model will be saved into '{}'",
+                    config.getDataMapName(), config.getCayenneProject());
 
             hasChanges = true;
             targetDataMap = newTargetDataMap(config);
@@ -322,18 +318,37 @@ public class DefaultDbImportAction implements DbImportAction {
         return tokens;
     }
 
+    /**
+     * Returns the DataMap to import into from the Cayenne project, or null if the project or the DataMap does not
+     * exist yet. If the configuration has no DataMap name, it is set to the name of the only DataMap of the project.
+     */
     protected DataMap existingTargetMap(DbImportConfiguration configuration) throws IOException {
 
-        File file = configuration.getTargetDataMap();
-        if (file != null && file.exists() && file.canRead()) {
-            URLResource configurationResource = new URLResource(file.toURI().toURL());
-            DataMap dataMap = mapLoader.load(configurationResource);
-            dataMap.setNamespace(new EntityResolver(Collections.singleton(dataMap)));
-            dataMap.setConfigurationSource(configurationResource);
-            return dataMap;
+        File projectFile = configuration.getCayenneProject();
+        if (projectFile == null) {
+            throw new CayenneRuntimeException("Cayenne project file is not set");
         }
 
-        return null;
+        Project project = projectFile.exists() ? loadProject(projectFile) : null;
+        if (configuration.getDataMapName() == null) {
+            if (project == null) {
+                throw new CayenneRuntimeException(
+                        "The name of the DataMap to import into is not set, and project '%s' does not exist",
+                        projectFile);
+            }
+            configuration.setDataMapName(DataMapSelector.select(project, null).getName());
+        }
+
+        DataMap dataMap = project != null ? project.getDataMap(configuration.getDataMapName()) : null;
+        if (dataMap != null) {
+            dataMap.setNamespace(new EntityResolver(Collections.singleton(dataMap)));
+        }
+
+        return dataMap;
+    }
+
+    private Project loadProject(File projectFile) throws MalformedURLException {
+        return projectLoader.load(new URLResource(projectFile.toURI().toURL()));
     }
 
     protected DataMap newTargetDataMap(DbImportConfiguration config) throws IOException {
@@ -341,7 +356,6 @@ public class DefaultDbImportAction implements DbImportAction {
         DataMap dataMap = new DataMap();
 
         dataMap.setName(config.getDataMapName());
-        dataMap.setConfigurationSource(new URLResource(config.getTargetDataMap().toURI().toURL()));
         dataMap.setNamespace(new EntityResolver(Collections.singleton(dataMap)));
 
         // update map defaults
@@ -446,39 +460,34 @@ public class DefaultDbImportAction implements DbImportAction {
     }
 
     /**
-     * Save imported data.
-     * This can create DataMap and/or Project files.
+     * Saves the Cayenne project with the imported DataMap, creating the project file if it does not exist.
      */
     protected void saveLoaded(DataMap dataMap, DbImportConfiguration config) throws MalformedURLException {
-        ProjectNode projectRoot;
-        if(config.getCayenneProject() == null) {
-            // Old version of cdbimport, no Cayenne project, need to save only DataMap
-            projectRoot = dataMap;
-        } else {
-            // Cayenne project is present
-            Project project;
-            if(config.getCayenneProject().exists()) {
-                // Cayenne project file exists, need to read it and push DataMap inside
-                URLResource configurationResource = new URLResource(config.getCayenneProject().toURI().toURL());
-                project = projectLoader.load(configurationResource);
-                // remove old copy of DataMap if it's there
-                DataMap oldDataMap = project.getDataMap(dataMap.getName());
-                if(oldDataMap != null) {
-                    project.getDataMaps().remove(oldDataMap);
-                }
+        Project project = dataMap.getProject();
+
+        // a new DataMap
+        if (project == null) {
+            File projectFile = config.getCayenneProject();
+            if (projectFile.exists()) {
+                project = loadProject(projectFile);
             } else {
-                // No project file yet, can simply create empty project with resulting DataMap
                 project = new Project();
-                project.setName(getProjectNameFromFileName(config.getCayenneProject().getName()));
-                project.setConfigurationSource(new URLResource(config.getCayenneProject().toURI().toURL()));
-                logger.info("Project file does not exist. New project will be saved into '{}", config.getCayenneProject().getAbsolutePath());
+                project.setName(getProjectNameFromFileName(projectFile.getName()));
+                project.setConfigurationSource(new URLResource(projectFile.toURI().toURL()));
+                logger.info("Project file does not exist. New project will be saved into '{}'",
+                        projectFile.getAbsolutePath());
             }
 
+            DataMap oldDataMap = project.getDataMap(dataMap.getName());
+            if (oldDataMap != null) {
+                project.getDataMaps().remove(oldDataMap);
+            }
+
+            dataMap.setProject(project);
             project.getDataMaps().add(dataMap);
-            projectRoot = project;
         }
 
-        projectSaver.save(projectRoot);
+        projectSaver.save(project);
 
         logger.info("");
         logger.info("All changes saved.");

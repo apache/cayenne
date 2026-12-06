@@ -56,12 +56,13 @@ public class CayenneGeneratorTaskTest {
 	@BeforeAll
 	static void setUpClass() throws Exception {
 		baseDir = tempDir.toFile();
-		map = new File(baseDir, "antmap.xml");
-		mapEmbeddables = new File(baseDir, "antmap-embeddables.xml");
+		map = new File(baseDir, "cayenne-testmap.xml");
+		mapEmbeddables = new File(baseDir, "cayenne-embeddable.xml");
 		template = new File(baseDir, "velotemplate.vm");
 
-		Files.copy(CayenneGeneratorTaskTest.class.getResourceAsStream("/testmap.map.xml"), map.toPath());
-		Files.copy(CayenneGeneratorTaskTest.class.getResourceAsStream("/embeddable.map.xml"), mapEmbeddables.toPath());
+		Files.copy(CayenneGeneratorTaskTest.class.getResourceAsStream("/cayenne-testmap.xml"), map.toPath());
+		Files.copy(CayenneGeneratorTaskTest.class.getResourceAsStream("/cayenne-embeddable.xml"),
+				mapEmbeddables.toPath());
 		Files.copy(CayenneGeneratorTaskTest.class.getResourceAsStream("/org/apache/cayenne/tools/velotemplate.vm"), template.toPath());
 	}
 
@@ -90,7 +91,7 @@ public class CayenneGeneratorTaskTest {
 
 		// setup task
 		task.setDestDir(mapDir);
-		task.setMap(map);
+		task.setCayenneProject(map);
 		task.setMakepairs(false);
 		task.setUsepkgpath(true);
 		task.setTemplate(template.getPath());
@@ -114,7 +115,7 @@ public class CayenneGeneratorTaskTest {
 
 		// setup task
 		task.setDestDir(mapDir);
-		task.setMap(map);
+		task.setCayenneProject(map);
 		task.setEncoding("UTF-8");
 		task.setMode("all");
 		task.setOutputPattern("pattern");
@@ -178,7 +179,7 @@ public class CayenneGeneratorTaskTest {
 
 		// setup task
 		task.setDestDir(mapDir);
-		task.setMap(map);
+		task.setCayenneProject(map);
 		task.setMakepairs(false);
 		task.setUsepkgpath(true);
 
@@ -203,7 +204,7 @@ public class CayenneGeneratorTaskTest {
 
 		// setup task
 		task.setDestDir(mapDir);
-		task.setMap(map);
+		task.setCayenneProject(map);
 		task.setMakepairs(false);
 		task.setUsepkgpath(false);
 
@@ -234,7 +235,7 @@ public class CayenneGeneratorTaskTest {
 
 		// setup task
 		task.setDestDir(mapDir);
-		task.setMap(map);
+		task.setCayenneProject(map);
 		task.setMakepairs(true);
 		task.setUsepkgpath(true);
 
@@ -260,7 +261,7 @@ public class CayenneGeneratorTaskTest {
 
 		// setup task
 		task.setDestDir(mapDir);
-		task.setMap(map);
+		task.setCayenneProject(map);
 		task.setMakepairs(true);
 		task.setUsepkgpath(false);
 
@@ -292,7 +293,7 @@ public class CayenneGeneratorTaskTest {
 
 		// setup task
 		task.setDestDir(mapDir);
-		task.setMap(map);
+		task.setCayenneProject(map);
 		task.setMakepairs(true);
 		task.setUsepkgpath(true);
 		task.setSuperpkg("org.apache.cayenne.testdo.testmap.superart");
@@ -318,7 +319,7 @@ public class CayenneGeneratorTaskTest {
 
 		// setup task
 		task.setDestDir(mapDir);
-		task.setMap(mapEmbeddables);
+		task.setCayenneProject(mapEmbeddables);
 		task.setMakepairs(true);
 		task.setUsepkgpath(true);
 		task.setSuperpkg("org.apache.cayenne.testdo.embeddable.auto");

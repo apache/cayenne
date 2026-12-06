@@ -26,6 +26,5 @@ public record CreateProjectResult(
         String status,
         String version,
         String projectPath,
-        String dataMapPath,
         CreateProjectError error
 ) {}

@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <project xmlns="http://cayenne.apache.org/schema/15/project">
-	<map name="testConfigMap3_1"/>
-	<map name="testConfigMap3_2"/>
+	<dataMap name="testConfigMap3_1">
+	</dataMap>
+	<dataMap name="testConfigMap3_2">
+	</dataMap>
 
 	<node name="testConfigNode3" adapter="org.example.test.Adapter"
 		factory="org.example.test.DataSourceFactory" schema-update-strategy="org.example.test.SchemaUpdateStartegy">

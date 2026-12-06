@@ -22,7 +22,8 @@ plugins {
 }
 
 cdbimport {
-    map 'datamap.map.xml'
+    cayenneProject 'cayenne-datamap.xml'
+    dataMap 'datamap'
 
     adapter 'org.apache.cayenne.dba.derby.DerbyAdapter'
 

@@ -59,8 +59,7 @@ public class SaveAction extends SaveAsAction {
 
         getProjectSession().pauseFileChangeTracking();
         ProjectSaver saver = app.getProjectSaver();
-        saver.save(p, getProjectSession().unusedResources());
-        getProjectSession().unusedResources().clear();
+        saver.save(p);
 
         File newProjectFile = new File(p.getConfigurationSource().getURL().toURI());
         app.getFrame().changePathInLastProjListAction(oldProjectFile, newProjectFile);

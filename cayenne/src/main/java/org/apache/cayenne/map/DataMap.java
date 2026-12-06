@@ -26,7 +26,6 @@ import org.apache.cayenne.project.ProjectNodeVisitor;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.project.cgen.CgenDescriptor;
 import org.apache.cayenne.project.dbimport.ReverseEngineering;
-import org.apache.cayenne.resource.Resource;
 import org.apache.cayenne.util.ToStringBuilder;
 import org.apache.cayenne.util.Util;
 import org.apache.cayenne.util.XMLEncoder;
@@ -53,14 +52,7 @@ import static java.util.Collections.emptyList;
  */
 public class DataMap implements ProjectNode, XMLSerializable, MappingNamespace, Comparable<DataMap>, Commentable {
 
-    /**
-     * The namespace in which the data map XML file will be created.
-     */
-    public static final String SCHEMA_XSD = "http://cayenne.apache.org/schema/15/dataMap";
-    public static final String SCHEMA_XSD_LOCATION = "https://cayenne.apache.org/schema/15/dataMap.xsd";
-
     protected String name;
-    protected String location;
     protected MappingNamespace namespace;
     protected boolean quotingSQLIdentifiers;
     protected String defaultCatalog;
@@ -86,7 +78,6 @@ public class DataMap implements ProjectNode, XMLSerializable, MappingNamespace, 
     private final Map<String, NamedQuery> namedQueryMap;
     private final List<CgenDescriptor> cgenDescriptors;
 
-    protected Resource configurationSource;
     protected Project project;
 
     public DataMap() {
@@ -156,16 +147,14 @@ public class DataMap implements ProjectNode, XMLSerializable, MappingNamespace, 
     }
 
     /**
-     * Prints itself as XML to the provided PrintWriter.
+     * Prints itself as XML, as a "dataMap" element of the project XML.
      *
      * @since 1.1
      */
     @Override
     public void encodeAsXML(XMLEncoder encoder) {
         encoder.start("dataMap")
-                .attribute("xmlns", SCHEMA_XSD)
-                .attribute("xmlns:xsi", "http://www.w3.org/2001/XMLSchema-instance", true)
-                .attribute("xsi:schemaLocation", SCHEMA_XSD + " " + SCHEMA_XSD_LOCATION, true)
+                .attribute("name", name)
                 .attribute("defaultLockType", defaultLockType == ObjEntity.LOCK_TYPE_OPTIMISTIC ? "optimistic" : null, true)
                 .attribute("defaultPackage", defaultPackage, true)
                 .attribute("defaultCatalog", defaultCatalog, true)
@@ -308,22 +297,6 @@ public class DataMap implements ProjectNode, XMLSerializable, MappingNamespace, 
             this.removeNamedQuery(query.getName());
             this.addNamedQuery(query);
         }
-    }
-
-    /**
-     * Returns "location" property value. Location is abstract and can depend on
-     * how the DataMap was loaded. E.g. location can be a File on the filesystem
-     * or a location within a JAR.
-     */
-    public String getLocation() {
-        return location;
-    }
-
-    /**
-     * Sets "location" property.
-     */
-    public void setLocation(String location) {
-        this.location = location;
     }
 
     /**
@@ -950,20 +923,6 @@ public class DataMap implements ProjectNode, XMLSerializable, MappingNamespace, 
      */
     public void setDefaultSuperclass(String defaultSuperclass) {
         this.defaultSuperclass = defaultSuperclass;
-    }
-
-    /**
-     * @since 3.1
-     */
-    public Resource getConfigurationSource() {
-        return configurationSource;
-    }
-
-    /**
-     * @since 3.1
-     */
-    public void setConfigurationSource(Resource configurationSource) {
-        this.configurationSource = configurationSource;
     }
 
     /**

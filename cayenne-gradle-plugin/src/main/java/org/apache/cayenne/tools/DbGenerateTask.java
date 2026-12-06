@@ -19,11 +19,15 @@
 
 package org.apache.cayenne.tools;
 
+import java.net.MalformedURLException;
+import org.apache.cayenne.project.Project;
+import org.apache.cayenne.resource.URLResource;
+import org.apache.cayenne.project.ProjectLoader;
+import org.apache.cayenne.projecttools.DataMapSelector;
 import groovy.lang.Closure;
 import org.apache.cayenne.access.DbGenerator;
 import org.apache.cayenne.map.compiled.CompiledSchema;
 import org.apache.cayenne.map.compiled.SchemaCompiler;
-import org.apache.cayenne.project.DataMapLoader;
 import org.apache.cayenne.dbsync.reverse.configuration.DbAdapterFactory;
 import org.apache.cayenne.datasource.CayenneDataSource;
 import org.apache.cayenne.dba.DbAdapter;
@@ -34,7 +38,6 @@ import org.apache.cayenne.di.DIBootstrap;
 import org.apache.cayenne.di.Injector;
 import org.apache.cayenne.log.NoopSQLLogger;
 import org.apache.cayenne.map.DataMap;
-import org.apache.cayenne.resource.URLResource;
 import org.apache.cayenne.tools.model.DataSourceConfig;
 import org.apache.cayenne.util.Util;
 import org.gradle.api.GradleException;
@@ -106,8 +109,8 @@ public class DbGenerateTask extends BaseCayenneTask {
     private boolean createFK = true;
 
     @InputFile
-    public File getDataMapFile() {
-        return super.getDataMapFile();
+    public File getCayenneProjectFile() {
+        return super.getCayenneProjectFile();
     }
 
     @TaskAction
@@ -145,7 +148,9 @@ public class DbGenerateTask extends BaseCayenneTask {
     DbGenerator createGenerator(DataMap dataMap, Injector injector, DataSource realDataSource) throws Exception {
         DbAdapter dbAdapter = createDbAdapter(injector, realDataSource);
 
-        CompiledSchema schema = SchemaCompiler.compile(List.of(dataMap));
+        // the other DataMaps of the project resolve the relationships to their tables
+        CompiledSchema schema = SchemaCompiler.compile(
+                dataMap.getProject() != null ? dataMap.getProject().getDataMaps() : List.of(dataMap));
         DbGenerator generator = new DbGenerator(dbAdapter, schema, dataMap.getName(), NoopSQLLogger.getInstance());
         generator.setShouldCreateFKConstraints(createFK);
         generator.setShouldCreatePKSupport(createPK);
@@ -168,11 +173,12 @@ public class DbGenerateTask extends BaseCayenneTask {
     }
 
     /**
-     * Loads and returns DataMap based on <code>map</code> attribute.
+     * Loads and returns the DataMap based on the "cayenneProject" and "dataMap" properties.
      */
-    DataMap loadDataMap(Injector injector) throws Exception {
-        File dataMapFile = getDataMapFile();
-        return injector.getInstance(DataMapLoader.class).load(new URLResource(dataMapFile.toURI().toURL()));
+    DataMap loadDataMap(Injector injector) throws MalformedURLException {
+        Project project = injector.getInstance(ProjectLoader.class)
+                .load(new URLResource(getCayenneProjectFile().toURI().toURL()));
+        return DataMapSelector.select(project, getDataMap());
     }
 
     // setters and getters that will be used by .gradle scripts

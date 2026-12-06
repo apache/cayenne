@@ -84,8 +84,17 @@ final class XMLTestUtils {
         return XMLTestUtils.class.getResource("/org/apache/cayenne/schema/15/" + fileName);
     }
 
+    /**
+     * Returns a new project with the given DataMap, leaving the DataMap linked to its original project.
+     */
+    static Project projectOf(DataMap map) {
+        Project project = new Project();
+        project.getDataMaps().add(map);
+        return project;
+    }
+
     static void assertMatchesSchema(DataMap map) throws Exception {
-        assertMatchesSchema(encode(map), "dataMap.xsd");
+        assertMatchesSchema(projectOf(map));
     }
 
     static void assertMatchesSchema(Project project) throws Exception {

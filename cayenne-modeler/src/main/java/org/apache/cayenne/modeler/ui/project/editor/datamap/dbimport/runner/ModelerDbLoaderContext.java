@@ -36,7 +36,6 @@ import org.slf4j.LoggerFactory;
 
 import javax.sql.DataSource;
 import javax.swing.*;
-import java.io.File;
 import java.sql.Connection;
 import java.sql.SQLException;
 
@@ -175,9 +174,7 @@ public class ModelerDbLoaderContext {
     }
 
     private void prepareDataMap() {
-        if (this.dataMap.getConfigurationSource() != null) {
-            getConfig().setTargetDataMap(new File(dataMap.getConfigurationSource().getURL().getPath()));
-        }
+        getConfig().setDataMapName(dataMap.getName());
     }
 
     public void processException(final Throwable th, final String message) {

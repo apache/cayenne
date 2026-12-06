@@ -16,26 +16,29 @@
 	specific language governing permissions and limitations
 	under the License.   
 -->
-# DataMap XML schema (`*.map.xml`)
+# DataMap XML schema (`<dataMap>`)
 
-Reference for editing Cayenne DataMap files directly.
+Reference for editing Cayenne DataMaps directly. A DataMap is a `<dataMap>` element inside the project descriptor
+(`cayenne-*.xml`, see `project-descriptor-schema.md`); there are no separate DataMap files.
 
-- **Namespace**: `http://cayenne.apache.org/schema/15/dataMap`
-- **XSD**: `http://cayenne.apache.org/schema/15/dataMap.xsd`
-- **Cayenne version**: 6.0. The schema version is the number in the namespace; there is no `project-version`
-  attribute anymore. Files of older versions are upgraded automatically when loaded.
-- **Working example**: `cayenne-ant/src/test/resources/testmap.map.xml`
+- **Namespace**: none of its own. `<dataMap>` and everything inside it are in the project namespace
+  `http://cayenne.apache.org/schema/15/project`, defined by `http://cayenne.apache.org/schema/15/project.xsd`.
+- **Cayenne version**: 6.0. Projects of older versions, including those with separate `*.map.xml` files, are
+  upgraded with the `cayenne-upgrade` skill.
+- **Working example**: `cayenne-ant/src/test/resources/cayenne-testmap.xml`
 
-## Root element
+## The `<dataMap>` element
 
 ```xml
-<?xml version="1.0" encoding="utf-8"?>
-<dataMap xmlns="http://cayenne.apache.org/schema/15/dataMap"
-          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-          xsi:schemaLocation="http://cayenne.apache.org/schema/15/dataMap http://cayenne.apache.org/schema/15/dataMap.xsd">
-    ...
-</dataMap>
+<project xmlns="http://cayenne.apache.org/schema/15/project" ...>
+    <dataMap name="mydb">
+        ...
+    </dataMap>
+</project>
 ```
+
+The `name` attribute is required: it is the DataMap name, passed as the `dataMap` argument of the MCP tools. Don't
+put `xmlns` or `xsi` attributes on `<dataMap>`.
 
 ## DataMap settings
 
@@ -44,7 +47,7 @@ Optional attributes of `<dataMap>` configure DataMap-wide settings: `defaultPack
 practice:
 
 ```xml
-<dataMap xmlns="http://cayenne.apache.org/schema/15/dataMap" ...
+<dataMap name="mydb"
          defaultPackage="com.example.model"
          defaultSuperclass="org.apache.cayenne.GenericPersistentObject">
 ```
@@ -67,7 +70,7 @@ The schema requires this order inside `<dataMap>` (`?` — at most one, `*` — 
 9. `<dbImport>` ?
 10. `<cgen>` *
 
-All of them are in the DataMap namespace. Keep this order when inserting elements by
+All of them are in the project namespace. Keep this order when inserting elements by
 hand. Cayenne writes the elements in this order, schema-aware tools reject a misplaced element, and Cayenne's loader
 fails on or silently misreads some misplaced elements: a `<dbRelationship>` or `<objRelationship>` placed before the
 entity it starts from fails the loading, and a `<sqlQuery>` or `<procedureQuery>` placed before the entity or

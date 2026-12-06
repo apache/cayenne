@@ -57,9 +57,8 @@ public class CreateProjectMcpIT {
                   "status" : "created",
                   "version" : "15",
                   "projectPath" : "%s",
-                  "dataMapPath" : "%s",
                   "error" : null
-                }""".formatted(json(projectFile), json(tempDir.resolve("mymap.map.xml"))),
+                }""".formatted(json(projectFile)),
                 client.readLineAsJson(5_000));
 
         assertTrue(Files.exists(projectFile));
@@ -75,7 +74,7 @@ public class CreateProjectMcpIT {
                 json(projectFile)));
 
         assertTrue(client.readLineAsJson(5_000).contains("\"status\" : \"created\""));
-        assertTrue(Files.readString(tempDir.resolve("mymap.map.xml")).contains("defaultPackage=\"com.example.model\""));
+        assertTrue(Files.readString(projectFile).contains("defaultPackage=\"com.example.model\""));
     }
 
     @Test
@@ -88,7 +87,6 @@ public class CreateProjectMcpIT {
                   "status" : "error",
                   "version" : "15",
                   "projectPath" : null,
-                  "dataMapPath" : null,
                   "error" : {
                     "code" : "project_exists",
                     "message" : "File already exists: %s"

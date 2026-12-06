@@ -2,5 +2,30 @@
 <project xmlns="http://cayenne.apache.org/schema/15/project"
 	 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	 xsi:schemaLocation="http://cayenne.apache.org/schema/15/project https://cayenne.apache.org/schema/15/project.xsd">
-	<map name="generic"/>
+	<dataMap name="generic"
+		 defaultPackage="org.apache.cayenne.testdo.generic">
+		<dbEntity name="GENERIC1">
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="NAME" type="VARCHAR" length="200"/>
+		</dbEntity>
+		<dbEntity name="GENERIC2">
+			<dbAttribute name="GENERIC1_ID" type="INTEGER"/>
+			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true"/>
+			<dbAttribute name="NAME" type="VARCHAR" length="200"/>
+		</dbEntity>
+		<objEntity name="Generic1" dbEntityName="GENERIC1">
+			<objAttribute name="name" type="java.lang.String" dbAttributePath="NAME"/>
+		</objEntity>
+		<objEntity name="Generic2" dbEntityName="GENERIC2">
+			<objAttribute name="name" type="java.lang.String" dbAttributePath="NAME"/>
+		</objEntity>
+		<dbRelationship name="generic2s" source="GENERIC1" target="GENERIC2" toMany="true">
+			<dbAttributePair source="ID" target="GENERIC1_ID"/>
+		</dbRelationship>
+		<dbRelationship name="generic1" source="GENERIC2" target="GENERIC1" foreignKey="true">
+			<dbAttributePair source="GENERIC1_ID" target="ID"/>
+		</dbRelationship>
+		<objRelationship name="generic2s" source="Generic1" target="Generic2" deleteRule="cascade" dbRelationshipPath="generic2s"/>
+		<objRelationship name="generic1" source="Generic2" target="Generic1" deleteRule="nullify" dbRelationshipPath="generic1"/>
+	</dataMap>
 </project>

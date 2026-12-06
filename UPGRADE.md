@@ -8,7 +8,7 @@
    with a "Foreign Key" flag on the opposite side: the flag now marks the relationship whose source columns hold the
    FK, instead of the master side of a PK-to-PK pair. In the DataMap XML `toDependentPK="true"` becomes
    `foreignKey="true"` on the reverse relationship, and every other to-one gets `foreignKey="true"`. This is a part
-   of project version 15 (schema namespace `http://cayenne.apache.org/schema/15/dataMap`); projects are upgraded
+   of project version 15; projects are upgraded
    automatically, creating the reverse of a "To Dep PK" relationship when it is missing. In the API
    `isToDependentPK()`, `setToDependentPK(..)` and `isValidForDepPk()` are replaced with `isForeignKey()`,
    `setForeignKey(..)` and `isIdentifying()`.
@@ -238,6 +238,31 @@
    `JdbcPkGenerator.binaryPk(..)` for a different key layout. A temporary `ObjectId` key is now a counter local to
    the JVM: its `getKey()` returns a new 8-byte array, and `toString()` shows the key. `IDUtil` is deprecated, as
    Cayenne no longer uses it: use `java.util.UUID` for unique ids and `java.util.HexFormat` for hex formatting.
+
+*  Per [CAY-3088](https://issues.apache.org/jira/browse/CAY-3088) a project is a single file: the DataMaps are stored
+   in the project descriptor (`cayenne-*.xml`) as `<dataMap name="...">` elements, and there are no more `*.map.xml`
+   files. Projects of the older versions with DataMap files are still loaded by the runtime. CayenneModeler and the
+   `upgrade_project` MCP tool merge the DataMap files into the project descriptor and delete them.
+
+   * The Maven, Gradle and Ant tasks (`cgen`, `cdbimport`, `cdbgen`) take the project file and a DataMap name instead
+     of a DataMap file. Replace `map` with `cayenneProject`, and add `dataMap` with the DataMap name, unless the
+     project has a single DataMap. `cgen` `additionalMaps` is replaced by `additionalProjects` (a list of project
+     files). In Gradle `cayenne.defaultDataMap` is replaced by `cayenne.defaultProject`. The old parameters fail the
+     build with an error.
+
+     ```xml
+     <configuration>
+         <cayenneProject>${project.basedir}/src/main/resources/cayenne-project.xml</cayenneProject>
+         <dataMap>datamap</dataMap>
+     </configuration>
+     ```
+
+   * In the API `DataMapLoader`, `XMLDataMapLoader`, `DataMap.getConfigurationSource()` / `getLocation()` (and their
+     setters), and `DataMap.SCHEMA_XSD` are removed. `ProjectSaver` methods take a `Project` instead of a
+     `ProjectNode` (and `save(.., Collection<URL>)` is removed), `ConfigurationNameMapper` only maps project names,
+     and `DbImportConfiguration.setTargetDataMap(File)` is replaced with `setDataMapName(String)` (the project is set
+     with `setCayenneProject(File)`). In `cayenne-crypto` `CryptoDataMapLoader` is replaced with
+     `CryptoProjectLoader`.
 
 ## Upgrading from 4.2 to 5.0
 

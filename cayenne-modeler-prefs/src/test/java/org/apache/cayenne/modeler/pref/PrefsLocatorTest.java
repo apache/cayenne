@@ -26,7 +26,9 @@ import java.util.UUID;
 import java.util.prefs.BackingStoreException;
 import java.util.prefs.Preferences;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class PrefsLocatorTest {
@@ -66,8 +68,53 @@ public class PrefsLocatorTest {
     }
 
     @Test
-    public void dataMapNodeIncludesId() {
-        assertTrue(locator.dataMapNode("map42").absolutePath().endsWith("/v5/datamap/map42"));
+    public void dataMapNodeUnderProject() {
+        assertTrue(locator.dataMapNode("abc123", "map").absolutePath()
+                .endsWith("/v5/project/abc123/dataMaps/" + PreferenceNodeIds.idForName("map")));
+    }
+
+    @Test
+    public void dataMapNodeInvalidName() {
+        String name = locator.dataMapNode("abc123", "a/b").name();
+        assertFalse(name.contains("/"));
+        assertNotEquals(name, locator.dataMapNode("abc123", "a_b").name());
+    }
+
+    @Test
+    public void copyV5DataMapNode() throws BackingStoreException {
+        String v5Path = "org/apache/cayenne/modeler/v5/datamap/" + PreferenceNodeIds.idForPath("/work/map.map.xml");
+        root.node(v5Path).node("dbConnector").put("url", "jdbc:x");
+
+        String projectId = PreferenceNodeIds.idForPath("/work/cayenne-project.xml");
+        locator.copyV5DataMapNodeIfNeeded(projectId, "/work/cayenne-project.xml", "map");
+        Preferences node = locator.dataMapNode(projectId, "map");
+
+        assertEquals("jdbc:x", node.node("dbConnector").get("url", null));
+
+        // the Modeler 5.0 keeps its preferences
+        assertTrue(root.nodeExists(v5Path));
+        node.node("dbConnector").put("url", "jdbc:y");
+        assertEquals("jdbc:x", root.node(v5Path).node("dbConnector").get("url", null));
+    }
+
+    @Test
+    public void copyV5DataMapNodeKeepsExistingNode() {
+        String projectId = PreferenceNodeIds.idForPath("/work/cayenne-project.xml");
+        locator.dataMapNode(projectId, "map").put("k", "new");
+        root.node("org/apache/cayenne/modeler/v5/datamap/" + PreferenceNodeIds.idForPath("/work/map.map.xml"))
+                .put("k", "v5");
+
+        locator.copyV5DataMapNodeIfNeeded(projectId, "/work/cayenne-project.xml", "map");
+
+        assertEquals("new", locator.dataMapNode(projectId, "map").get("k", null));
+    }
+
+    @Test
+    public void copyV5DataMapNodeNoV5Node() throws BackingStoreException {
+        String projectId = PreferenceNodeIds.idForPath("/work/cayenne-project.xml");
+        locator.copyV5DataMapNodeIfNeeded(projectId, "/work/cayenne-project.xml", "map");
+
+        assertFalse(root.nodeExists("org/apache/cayenne/modeler/v5/project/" + projectId));
     }
 
     @Test

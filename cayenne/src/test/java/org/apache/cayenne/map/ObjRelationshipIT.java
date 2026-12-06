@@ -22,11 +22,11 @@ package org.apache.cayenne.map;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.net.URL;
-import java.util.Collections;
 import java.util.List;
 
 import org.apache.cayenne.CayenneRuntimeException;
-import org.apache.cayenne.project.DataMapLoader;
+import org.apache.cayenne.project.Project;
+import org.apache.cayenne.project.ProjectLoader;
 import org.apache.cayenne.exp.ExpressionException;
 import org.apache.cayenne.exp.path.CayennePath;
 import org.apache.cayenne.resource.URLResource;
@@ -393,10 +393,10 @@ public class ObjRelationshipIT {
 
         // check common vertical inheritance relationships
 
-        DataMapLoader loader = runtime.getInjector().getInstance(DataMapLoader.class);
-        URL url = getClass().getClassLoader().getResource("inheritance-vertical.map.xml");
-        DataMap dataMap = loader.load(new URLResource(url));
-        EntityResolver resolver = new EntityResolver(Collections.singleton(dataMap));
+        ProjectLoader loader = runtime.getInjector().getInstance(ProjectLoader.class);
+        URL url = getClass().getClassLoader().getResource(CayenneProjects.INHERITANCE_VERTICAL_PROJECT);
+        Project project = loader.load(new URLResource(url));
+        EntityResolver resolver = new EntityResolver(project.getDataMaps());
 
         ObjEntity iv2Sub1 = resolver.getObjEntity(Iv2Sub1.class);
         ObjRelationship x = iv2Sub1.getRelationship(Iv2Sub1.X.getName());

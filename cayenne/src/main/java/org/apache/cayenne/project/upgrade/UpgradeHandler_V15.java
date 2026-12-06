@@ -18,6 +18,7 @@
  ****************************************************************/
 package org.apache.cayenne.project.upgrade;
 
+import org.apache.cayenne.resource.Resource;
 import org.w3c.dom.Attr;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -54,10 +55,11 @@ public final class UpgradeHandler_V15 implements UpgradeHandler {
     }
 
     @Override
-    public void upgradeProjectDOM(UpgradeContext context) {
+    public void upgradeProjectDOM(ProjectUpgradeContext context) {
         updateProjectSchema(context);
         convertValidationExtension(context);
         renameInspection(context);
+        inlineDataMaps(context);
     }
 
     @Override
@@ -76,6 +78,53 @@ public final class UpgradeHandler_V15 implements UpgradeHandler {
         project.setAttribute("xmlns", "http://cayenne.apache.org/schema/15/project");
         project.setAttribute("xsi:schemaLocation", "http://cayenne.apache.org/schema/15/project "
                 + "https://cayenne.apache.org/schema/15/project.xsd");
+    }
+
+    // replaces the links to the DataMap files with the upgraded DataMaps
+    private void inlineDataMaps(ProjectUpgradeContext context) {
+        Document document = context.getDocument();
+        Element root = document.getDocumentElement();
+
+        List<Element> links = childElements(root).stream().filter(e -> "map".equals(localName(e))).toList();
+        if (links.isEmpty()) {
+            return;
+        }
+
+        ProjectFileUpgrader upgrader = context.getUpgrader();
+        List<String> details = new ArrayList<>();
+        for (Element link : links) {
+            String name = link.getAttribute("name");
+            String location = name + ".map.xml";
+
+            // the DataMap file may be older than the project, and needs all the handlers from its own version
+            Resource dataMapResource = context.getSource().getRelativeResource(location);
+            UpgradeContext dataMapContext =
+                    upgrader.upgradeDataMapDOM(dataMapResource, upgrader.readVersion(dataMapResource));
+
+            Element dataMap = (Element) document.importNode(dataMapContext.getDocument().getDocumentElement(), true);
+
+            // the DataMap elements take the namespace of the project
+            dataMap.removeAttribute("xmlns");
+            dataMap.removeAttribute("xmlns:xsi");
+            dataMap.removeAttribute("xsi:schemaLocation");
+            dataMap.setAttribute("name", name);
+            root.replaceChild(dataMap, link);
+
+            dataMapContext.getChanges()
+                    .forEach(c -> context.recordChange(c.message(), c.details(), c.affectsRuntime()));
+
+            // the obsolete files of a DataMap are relative to its own location
+            String dataMapDir = location.substring(0, location.lastIndexOf('/') + 1);
+            dataMapContext.getObsoleteFiles().forEach(f -> context.addObsoleteFile(dataMapDir + f));
+            context.addObsoleteFile(location);
+            details.add("DataMap: " + name + " (" + location + ")");
+        }
+
+        context.recordChange("""
+                The DataMap files were merged into the project file and deleted. Build configurations referring \
+                to the DataMap files (the "map", "additionalMaps" and "defaultDataMap" parameters of the Maven, \
+                Gradle and Ant tasks) must refer to the project file ("cayenneProject") and the DataMap name \
+                ("dataMap") instead""", details, false);
     }
 
     private void updateDataMapSchema(UpgradeContext upgradeUnit) {

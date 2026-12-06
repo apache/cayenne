@@ -18,6 +18,7 @@
  ****************************************************************/
 package org.apache.cayenne.map.compiled;
 
+import org.apache.cayenne.unit.CayenneProjects;
 import org.apache.cayenne.unit.CayenneTestsEnv;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -37,7 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class CompiledTable_DependencyIndexIT {
 
     @RegisterExtension
-    static final CayenneTestsEnv env = CayenneTestsEnv.forProject("cayenne-ALL.xml").withoutAutoClean();
+    static final CayenneTestsEnv env = CayenneTestsEnv.forProjects(CayenneProjects.ALL_PROJECTS).withoutAutoClean();
 
     private static void assertBefore(String first, String second) {
         CompiledTable t1 = env.mapping().schema().table(first);

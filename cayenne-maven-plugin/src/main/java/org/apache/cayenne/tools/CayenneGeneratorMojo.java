@@ -53,13 +53,21 @@ import java.util.List;
 @Mojo(name = "cgen", defaultPhase = LifecyclePhase.GENERATE_SOURCES)
 public class CayenneGeneratorMojo extends AbstractMojo {
 
-    public static final File[] NO_FILES = new File[0];
-
     /**
-     * Path to additional DataMap XML files to use for class generation.
+     * Not supported since 6.0, as the DataMaps are stored in the project files. Use "additionalProjects". Kept to
+     * fail with a clear message.
      */
     @Parameter
+    @Deprecated(since = "6.0")
     private File additionalMaps;
+
+    /**
+     * Additional Cayenne project files, with the DataMaps the generated DataMap refers to.
+     *
+     * @since 6.0
+     */
+    @Parameter
+    private File[] additionalProjects;
 
     /**
      * Default destination directory for Java classes (ignoring their package names).
@@ -114,9 +122,27 @@ public class CayenneGeneratorMojo extends AbstractMojo {
     private Boolean makePairs;
 
     /**
-     * DataMap XML file to use as a base for class generation.
+     * Cayenne project file ({@code cayenne-*.xml}) with the DataMap to use.
+     *
+     * @since 6.0
      */
     @Parameter(required = true)
+    private File cayenneProject;
+
+    /**
+     * The name of the DataMap of the project to use. Optional, if the project has a single DataMap.
+     *
+     * @since 6.0
+     */
+    @Parameter
+    private String dataMap;
+
+    /**
+     * Not supported since 6.0, as the DataMaps are stored in the project file. Use "cayenneProject" and "dataMap".
+     * Kept to fail with a clear message.
+     */
+    @Parameter
+    @Deprecated(since = "6.0")
     private File map;
 
     /**
@@ -253,12 +279,16 @@ public class CayenneGeneratorMojo extends AbstractMojo {
                 .addModule(new ToolsModule(LoggerFactory.getLogger(CayenneGeneratorMojo.class)))
                 .create();
 
+        DbImporterMojo.checkRemovedParameter(map, "map", "'cayenneProject' and 'dataMap'");
+        DbImporterMojo.checkRemovedParameter(additionalMaps, "additionalMaps", "'additionalProjects'");
+
         Logger logger = new MavenLogger(this);
         CayenneGeneratorMapLoaderAction loaderAction = new CayenneGeneratorMapLoaderAction(injector);
-        loaderAction.setMainDataMapFile(map);
+        loaderAction.setProjectFile(cayenneProject);
+        loaderAction.setDataMapName(dataMap);
+        loaderAction.setAdditionalProjectFiles(additionalProjects);
 
         try {
-            loaderAction.setAdditionalDataMapFiles(convertAdditionalDataMaps());
             DataMap dataMap = loaderAction.getMainDataMap();
             for (ClassGenerationAction action : createActions(dataMap, logger)) {
                 CayenneGeneratorEntityFilterAction filterEntityAction = new CayenneGeneratorEntityFilterAction();
@@ -279,24 +309,6 @@ public class CayenneGeneratorMojo extends AbstractMojo {
         } catch (Exception e) {
             throw new MojoExecutionException("Error generating classes: ", e);
         }
-    }
-
-    /**
-     * Loads and returns DataMap based on <code>cgenConfiguration</code> attribute.
-     */
-    protected File[] convertAdditionalDataMaps() throws Exception {
-
-        if (additionalMaps == null) {
-            return NO_FILES;
-        }
-
-        if (!additionalMaps.isDirectory()) {
-            throw new MojoFailureException("'additionalMaps' must be a directory.");
-        }
-
-        return additionalMaps.listFiles(
-                (dir, name) -> name != null && name.toLowerCase().endsWith(".map.xml")
-        );
     }
 
     private boolean hasConfig() {

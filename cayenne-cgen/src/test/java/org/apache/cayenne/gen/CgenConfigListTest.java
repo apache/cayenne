@@ -22,7 +22,6 @@ package org.apache.cayenne.gen;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.ObjEntity;
 import org.apache.cayenne.project.cgen.CgenDescriptor;
-import org.apache.cayenne.resource.URLResource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -63,7 +62,7 @@ public class CgenConfigListTest {
         ObjEntity artist = new ObjEntity("Artist");
         artist.setClassName("org.example.Artist");
         dataMap.addObjEntity(artist);
-        dataMap.setConfigurationSource(new URLResource(tmp.resolve("test.map.xml").toUri().toURL()));
+        CgenConfigurationTest.inProject(dataMap, tmp.resolve("cayenne-test.xml"));
 
         CgenConfiguration configuration = configuration("Custom");
         configurations.add(configuration);

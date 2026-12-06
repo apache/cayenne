@@ -98,8 +98,10 @@ public class UpgradeProjectToolTest {
         assertEquals("upgraded", result.status());
         assertChanges(result);
 
-        assertTrue(Files.readString(projectFile).contains("http://cayenne.apache.org/schema/15/project"));
-        assertTrue(Files.readString(mapFile).contains("http://cayenne.apache.org/schema/15/dataMap"));
+        String xml = Files.readString(projectFile);
+        assertTrue(xml.contains("http://cayenne.apache.org/schema/15/project"));
+        assertTrue(xml.contains("<dataMap name=\"map1\""));
+        assertFalse(Files.exists(mapFile), "map file must be deleted");
         assertFalse(Files.exists(graphFile), "graph file must be deleted");
 
         UpgradeProjectResult secondRun = tool.run(projectFile.toString());
@@ -122,6 +124,11 @@ public class UpgradeProjectToolTest {
         UpgradeChange nodeRemoval = destructive.getFirst();
         assertTrue(nodeRemoval.message().contains("DataNode 'node1'"), nodeRemoval.message());
         assertFalse(nodeRemoval.details().isEmpty());
+
+        UpgradeChange mapsMerge = result.changes().getLast();
+        assertFalse(mapsMerge.affectsRuntime());
+        assertTrue(mapsMerge.message().contains("merged into the project file"), mapsMerge.message());
+        assertEquals(List.of("DataMap: map1 (map1.map.xml)"), mapsMerge.details());
     }
 
     private Path copy(String name) throws IOException {

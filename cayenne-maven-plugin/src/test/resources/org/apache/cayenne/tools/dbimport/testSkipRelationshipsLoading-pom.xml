@@ -32,7 +32,8 @@
 			<plugin>
 				<artifactId>cayenne-maven-plugin</artifactId>
 				<configuration>
-					<map>target/test-classes/org/apache/cayenne/tools/dbimport/testSkipRelationshipsLoading.map.xml</map>
+					<cayenneProject>target/test-classes/org/apache/cayenne/tools/dbimport/cayenne-testSkipRelationshipsLoading.xml</cayenneProject>
+					<dataMap>testSkipRelationshipsLoading</dataMap>
 					<dataSource>
 						<driver>org.apache.derby.jdbc.EmbeddedDriver</driver>
 						<url>jdbc:derby:memory:DbImporterMojoTest;create=true</url>

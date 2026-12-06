@@ -20,7 +20,6 @@
 package org.apache.cayenne.modeler.pref;
 
 import org.apache.cayenne.map.DataMap;
-import org.apache.cayenne.project.DefaultConfigurationNameMapper;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.resource.URLResource;
 import org.junit.jupiter.api.BeforeEach;
@@ -39,7 +38,7 @@ public class PrefsManagerTest {
 
     @BeforeEach
     public void createPrefsManager() {
-        prefsManager = new PrefsManager(new DefaultConfigurationNameMapper(), new PrefsLocator(new InMemoryPreferences()));
+        prefsManager = new PrefsManager(new PrefsLocator(new InMemoryPreferences()));
     }
 
     @Test
@@ -56,12 +55,10 @@ public class PrefsManagerTest {
     @Test
     public void resetTransientState_DoesNotAffectOtherUnsavedProjects() {
         Project p1 = new Project();
-        DataMap m1 = new DataMap("m1");
-        p1.getDataMaps().add(m1);
+        DataMap m1 = dataMap(p1, "m1");
 
         Project p2 = new Project();
-        DataMap m2 = new DataMap("m2");
-        p2.getDataMaps().add(m2);
+        DataMap m2 = dataMap(p2, "m2");
 
         prefsManager.projectPref(p1, null).put("k", "p1");
         prefsManager.dataMapPref(m1, null).put("k", "m1");
@@ -97,6 +94,107 @@ public class PrefsManagerTest {
 
         assertNotEquals(oldId, prefsManager.projectPref(p2, null).absolutePath());
         assertEquals("p2", prefsManager.projectPref(p2, null).get("k", null));
+    }
+
+    @Test
+    public void dataMapPrefsFollowProjectMove() throws MalformedURLException {
+        Project p = savedProject(new File("/tmp/prefs-manager-test/p"));
+        DataMap m = dataMap(p, "m");
+        prefsManager.dataMapPref(m, null).put("k", "m");
+
+        prefsManager.stageProjectMove(p, new File("/tmp/prefs-manager-test/p-moved"));
+        p.setConfigurationSource(projectFile(new File("/tmp/prefs-manager-test/p-moved")));
+        prefsManager.commitProject(p);
+
+        assertEquals("m", prefsManager.dataMapPref(m, null).get("k", null));
+    }
+
+    @Test
+    public void dataMapPrefsFollowRename() throws MalformedURLException {
+        Project p = savedProject(new File("/tmp/prefs-manager-test/p"));
+        DataMap m = dataMap(p, "m");
+        prefsManager.dataMapPref(m, null).put("k", "m");
+
+        // renamed twice before the save
+        prefsManager.stageDataMapRename(p, m, "m1");
+        m.setName("m1");
+        prefsManager.stageDataMapRename(p, m, "m2");
+        m.setName("m2");
+        prefsManager.commitProject(p);
+
+        assertEquals("m", prefsManager.dataMapPref(m, null).get("k", null));
+    }
+
+    @Test
+    public void dataMapPrefsOfRenamedDataMapBeforeSave() throws MalformedURLException {
+        Project p = savedProject(new File("/tmp/prefs-manager-test/p"));
+        DataMap m = dataMap(p, "m");
+        prefsManager.dataMapPref(m, null).put("k", "m");
+
+        prefsManager.stageDataMapRename(p, m, "m1");
+        m.setName("m1");
+
+        assertEquals("m", prefsManager.dataMapPref(m, null).get("k", null));
+    }
+
+    @Test
+    public void dataMapPrefsOfRenamedDataMapOfUnsavedProject() throws MalformedURLException {
+        Project p = new Project();
+        DataMap m = dataMap(p, "m");
+        prefsManager.dataMapPref(m, null).put("k", "m");
+
+        prefsManager.stageDataMapRename(p, m, "m1");
+        m.setName("m1");
+        p.setConfigurationSource(projectFile(new File("/tmp/prefs-manager-test/new")));
+        prefsManager.commitProject(p);
+
+        assertEquals("m", prefsManager.dataMapPref(m, null).get("k", null));
+    }
+
+    @Test
+    public void dataMapPrefsUnderProjectPrefs() throws MalformedURLException {
+        Project p = savedProject(new File("/tmp/prefs-manager-test/p"));
+        DataMap m = dataMap(p, "m");
+
+        assertEquals(prefsManager.projectPref(p, "dataMaps/" + PreferenceNodeIds.idForName("m")).absolutePath(),
+                prefsManager.dataMapPref(m, null).absolutePath());
+    }
+
+    @Test
+    public void dataMapPrefsOfUnsavedProjectKeptOnSave() throws MalformedURLException {
+        Project p = new Project();
+        DataMap m = dataMap(p, "m");
+        prefsManager.dataMapPref(m, null).put("k", "m");
+
+        p.setConfigurationSource(projectFile(new File("/tmp/prefs-manager-test/new")));
+        prefsManager.commitProject(p);
+
+        assertEquals("m", prefsManager.dataMapPref(m, null).get("k", null));
+    }
+
+    @Test
+    public void dataMapPrefsOfProjectsInOneDirectory() throws MalformedURLException {
+        File dir = new File("/tmp/prefs-manager-test/shared");
+        Project p1 = savedProject(dir);
+        Project p2 = new Project();
+        p2.setConfigurationSource(new URLResource(new File(dir, "cayenne-other.xml").toURI().toURL()));
+
+        prefsManager.dataMapPref(dataMap(p1, "m"), null).put("k", "p1");
+        prefsManager.dataMapPref(dataMap(p2, "m"), null).put("k", "p2");
+
+        assertEquals("p1", prefsManager.dataMapPref(p1.getDataMap("m"), null).get("k", null));
+        assertEquals("p2", prefsManager.dataMapPref(p2.getDataMap("m"), null).get("k", null));
+    }
+
+    private static DataMap dataMap(Project project, String name) {
+        DataMap map = new DataMap(name);
+        map.setProject(project);
+        project.getDataMaps().add(map);
+        return map;
+    }
+
+    private static URLResource projectFile(File dir) throws MalformedURLException {
+        return new URLResource(new File(dir, "cayenne-project.xml").toURI().toURL());
     }
 
     private static Project savedProject(File dir) throws MalformedURLException {

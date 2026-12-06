@@ -22,6 +22,8 @@ package org.apache.cayenne.modeler.pref;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class PreferenceNodeIdsTest {
@@ -66,6 +68,25 @@ public class PreferenceNodeIdsTest {
     public void idForPathNullReturnsHashOnly() {
         String id = PreferenceNodeIds.idForPath(null);
         assertEquals(PreferenceNodeIds.HASH_LEN, id.length());
+    }
+
+    @Test
+    public void idForName() {
+        String id = PreferenceNodeIds.idForName("map");
+        assertTrue(id.matches("[0-9a-f]{16}-map"), id);
+        assertEquals(id, PreferenceNodeIds.idForName("map"));
+    }
+
+    @Test
+    public void idForNameDoesNotTreatNameAsPath() {
+        assertNotEquals(PreferenceNodeIds.idForName("map"), PreferenceNodeIds.idForName("map.xml"));
+        assertNotEquals(PreferenceNodeIds.idForName("a/b"), PreferenceNodeIds.idForName("a\\b"));
+        assertFalse(PreferenceNodeIds.idForName("a/b").contains("/"));
+    }
+
+    @Test
+    public void idForNameEmptyReturnsHashOnly() {
+        assertTrue(PreferenceNodeIds.idForName("").matches("[0-9a-f]{16}"));
     }
 
     @Test

@@ -20,7 +20,6 @@ package org.apache.cayenne.modeler.project;
 
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.project.Project;
-import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.modeler.ui.action.OpenProjectAction;
 import org.apache.cayenne.modeler.ui.action.SaveAction;
 import org.apache.cayenne.modeler.ui.filedeleted.FileDeletedDialog;
@@ -72,13 +71,6 @@ class ProjectFileChangeTracker extends Thread {
         if (project != null && project.getConfigurationSource() != null) {
             try {
                 addFile(project.getConfigurationSource().getURL().toURI());
-
-                for (DataMap dm : project.getDataMaps()) {
-                    if (dm.getConfigurationSource() != null) {
-                        // if DataMap is in separate file, monitor it
-                        addFile(dm.getConfigurationSource().getURL().toURI());
-                    }
-                }
             } catch (URISyntaxException ex) {
                 throw new CayenneRuntimeException("Unable to start change tracker", ex);
             }

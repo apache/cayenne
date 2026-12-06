@@ -34,8 +34,12 @@ public final class PrefsLocator {
     private static final String MODELER_ROOT = ALL_ROOT + "/v5";
     private static final String APP_ROOT = MODELER_ROOT + "/app";
     private static final String PROJECT_ROOT = MODELER_ROOT + "/project";
-    private static final String DATAMAP_ROOT = MODELER_ROOT + "/datamap";
 
+    // the DataMaps of a project, keyed by name, under the project node
+    private static final String DATAMAPS_NODE = "dataMaps";
+
+    // the DataMap preferences of the Modeler 5.0, keyed by the DataMap file. Only read, to copy them to 6.0
+    private static final String V5_DATAMAP_ROOT = MODELER_ROOT + "/datamap";
 
     private final Preferences root;
 
@@ -76,11 +80,49 @@ public final class PrefsLocator {
     }
 
     /**
-     * Returns the preferences node for the DataMap with the given id. The id is preferences node name derived from
-     * the DataMap absolute XML path — a truncated SHA-256 hash with a sanitized basename suffix.
+     * Returns the preferences node of the DataMap with the given name, under the node of the project with the given
+     * id (see {@link #projectNode(String)}).
+     *
+     * @since 6.0
      */
-    public Preferences dataMapNode(String dataMapId) {
-        return root.node(DATAMAP_ROOT).node(dataMapId);
+    public Preferences dataMapNode(String projectId, String dataMapName) {
+        return projectNode(projectId).node(DATAMAPS_NODE).node(PreferenceNodeIds.idForName(dataMapName));
+    }
+
+    /**
+     * Copies the preferences of the DataMap of the project with the given absolute path that the Modeler 5.0 stored
+     * under the id of the DataMap file, unless the DataMap already has the preferences under its project. Call it
+     * before looking up the DataMap preferences with {@link #dataMapNode(String, String)}.
+     *
+     * @param projectId the id of the project, i.e. {@link PreferenceNodeIds#idForPath(String)} of the project path,
+     *                  passed in, as the caller needs it for the lookup anyway
+     * @since 6.0
+     */
+    public void copyV5DataMapNodeIfNeeded(String projectId, String projectPath, String dataMapName) {
+
+        // Ugly, but there's no better way: the Modeler 5.0 keyed the DataMap preferences by the path of the DataMap
+        // file ("<dir>/<name>.map.xml"), so we can only migrate it in the context of a project
+        String dataMapPath = PROJECT_ROOT + "/" + projectId + "/" + DATAMAPS_NODE + "/"
+                + PreferenceNodeIds.idForName(dataMapName);
+        if (nodeExists(dataMapPath)) {
+            return;
+        }
+
+        // the id of the "<name>.map.xml" file next to the project file
+        String canonicalProjectPath = PreferenceNodeIds.canonicalize(projectPath);
+        String projectDir = canonicalProjectPath.substring(0, canonicalProjectPath.lastIndexOf('/') + 1);
+        String v5Id = PreferenceNodeIds.idForPath(projectDir + dataMapName + ".map.xml");
+        if (nodeExists(V5_DATAMAP_ROOT + "/" + v5Id)) {
+            PrefsCopier.copy(root.node(V5_DATAMAP_ROOT + "/" + v5Id), root.node(dataMapPath));
+        }
+    }
+
+    private boolean nodeExists(String path) {
+        try {
+            return root.nodeExists(path);
+        } catch (BackingStoreException e) {
+            return false;
+        }
     }
 
     public Preferences handshakeNode(String nonce) {

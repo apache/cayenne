@@ -22,7 +22,7 @@ plugins {
 }
 
 cgen {
-    map dataMap
+    cayenneProject projectFile
     destDir = './customDirectory'
     makePairs false
     outputPattern = '*.groovy'

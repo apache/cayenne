@@ -104,10 +104,12 @@ public class DbImportRunTool {
                                 "properties", Map.of(
                                         "projectPath", Map.of(
                                                 "type", "string",
-                                                "description", "Absolute path to the top-level Cayenne project descriptor (cayenne-*.xml), not a DataMap file"),
+                                                "description", "Absolute path to the Cayenne project descriptor (cayenne-*.xml)"),
                                         "dataMap", Map.of(
                                                 "type", "string",
-                                                "description", "Name of the target DataMap as it appears in the <map name='...'> element of the project descriptor")
+                                                "description", """
+                                                        Name of the target DataMap as it appears in the \
+                                                        <dataMap name='...'> element of the project descriptor""")
                                 ),
                                 "required", List.of("projectPath", "dataMap")
                         ))
@@ -117,7 +119,7 @@ public class DbImportRunTool {
                         DataMap has a <dbImport> block its filters are applied; otherwise \
                         the full database schema is imported. Returns token-count summary and \
                         resolved connection metadata; actual schema changes are written to the \
-                        DataMap XML on disk.""")
+                        project descriptor on disk.""")
                 .build();
 
         return new McpServerFeatures.SyncToolSpecification(descriptor, (exchange, request) -> {
@@ -180,12 +182,13 @@ public class DbImportRunTool {
         }
 
         // Step 4 — DBConnector stored in preferences?
-        // Keep this in sync with PrefsManager.dataMapPath(...), which keys Modeler preferences
-        // from URL.getPath(). On Windows file:/D:/... has a leading slash here, and hashing a
-        // java.nio Path string would point to a different preference node.
-        URL dataMapSourceUrl = dataMap.getConfigurationSource().getURL();
-        String dataMapId = PreferenceNodeIds.idForPath(dataMapSourceUrl.getPath());
-        DBConnector connector = new DataMapPrefs(prefsLocator.dataMapNode(dataMapId)).getConnector();
+        // Keep this in sync with PrefsManager.dataMapPref(...), which keys Modeler preferences by the project
+        // URL.getPath(). On Windows file:/D:/... has a leading slash here, and a java.nio Path string would point
+        // to a different preference node.
+        String projectUrlPath = project.getConfigurationSource().getURL().getPath();
+        String projectId = PreferenceNodeIds.idForPath(projectUrlPath);
+        prefsLocator.copyV5DataMapNodeIfNeeded(projectId, projectUrlPath, dataMapName);
+        DBConnector connector = new DataMapPrefs(prefsLocator.dataMapNode(projectId, dataMapName)).getConnector();
         if (connector == null) {
             return validationFailed(DbImportErrorCode.dbconnector_not_configured,
                     """
@@ -197,9 +200,8 @@ public class DbImportRunTool {
                     new DbImportValidation(true, true, false, null, null));
         }
 
-        Path dataMapFile = resolveDataMapFile(dataMap);
         DbImportResolved resolved = new DbImportResolved(
-                dataMapFile.toAbsolutePath().toString(),
+                projectFile.toAbsolutePath().toString(),
                 connector.getUrl(),
                 connector.getJdbcDriver(),
                 connector.getDbAdapter()
@@ -215,7 +217,7 @@ public class DbImportRunTool {
         List<String> warnings;
         try {
             InstrumentedDbImportAction action = injector.getInstance(InstrumentedDbImportAction.class);
-            DbImportConfiguration config = buildConfig(connector, dataMapFile, projectFile);
+            DbImportConfiguration config = buildConfig(connector, dataMapName, projectFile);
             action.execute(config);
 
             int considered = action.getCapturedTokens().size();
@@ -251,26 +253,17 @@ public class DbImportRunTool {
         }
     }
 
-    private DbImportConfiguration buildConfig(DBConnector connector, Path dataMapFile, Path projectFile) {
+    private DbImportConfiguration buildConfig(DBConnector connector, String dataMapName, Path projectFile) {
         DbImportConfiguration config = new DbImportConfiguration();
         config.setDriver(connector.getJdbcDriver());
         config.setUrl(connector.getUrl());
         config.setUsername(connector.getUserName());
         config.setPassword(connector.getPassword());
         config.setAdapter(connector.getDbAdapter());
-        config.setTargetDataMap(dataMapFile.toFile());
+        config.setDataMapName(dataMapName);
         config.setCayenneProject(projectFile.toFile());
         config.setUseDataMapReverseEngineering(true);
         return config;
-    }
-
-    private Path resolveDataMapFile(DataMap dataMap) {
-        try {
-            URL sourceUrl = dataMap.getConfigurationSource().getURL();
-            return Path.of(sourceUrl.toURI());
-        } catch (Exception e) {
-            throw new IllegalStateException("Cannot resolve DataMap file path for '%s'".formatted(dataMap.getName()), e);
-        }
     }
 
     private ClassLoader buildDriverClassLoader() {

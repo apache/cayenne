@@ -199,15 +199,6 @@ public class DataMapTest {
     }
 
     @Test
-    public void location() {
-        DataMap map = new DataMap();
-        String tstName = "tst_name";
-        assertNull(map.getLocation());
-        map.setLocation(tstName);
-        assertEquals(tstName, map.getLocation());
-    }
-
-    @Test
     public void addObjEntity() {
         DataMap map = new DataMap();
         ObjEntity e = new ObjEntity("b");

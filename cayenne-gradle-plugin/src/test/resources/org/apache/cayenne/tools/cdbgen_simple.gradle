@@ -22,7 +22,7 @@ plugins {
 }
 
 cdbgen {
-    map dataMap
+    cayenneProject projectFile
 
     adapter "org.apache.cayenne.dba.derby.DerbyAdapter"
 

@@ -23,7 +23,7 @@
              classpath="${basedir}"  />
 
     <target name="dist">
-        <cdbimport map="dbimport/build-include-table.map.xml"
+        <cdbimport cayenneProject="dbimport/cayenne-build-include-table.xml" dataMap="build-include-table"
                    driver="org.apache.derby.jdbc.EmbeddedDriver"
                    url="jdbc:derby:memory:DbImporterMojoTest;create=true"
                    reverseEngineeringFile="dbimport/config/reverseEngineering-catalog-and-schema.xml" />

@@ -33,7 +33,8 @@
             <plugin>
                 <artifactId>cayenne-maven-plugin</artifactId>
                 <configuration>
-                    <map>target/test-classes/org/apache/cayenne/tools/dbimport/testFkAttributeRename.map.xml</map>
+                    <cayenneProject>target/test-classes/org/apache/cayenne/tools/dbimport/cayenne-testFkAttributeRename.xml</cayenneProject>
+                    <dataMap>testFkAttributeRename</dataMap>
 
                     <dataSource>
                         <driver>org.apache.derby.jdbc.EmbeddedDriver</driver>

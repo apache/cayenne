@@ -18,12 +18,9 @@
  ****************************************************************/
 package org.apache.cayenne.tools;
 
-import javax.sql.DataSource;
-import java.io.File;
-
-import org.apache.cayenne.dbsync.reverse.configuration.DbAdapterFactory;
 import org.apache.cayenne.dba.DbAdapter;
 import org.apache.cayenne.dbsync.DbSyncModule;
+import org.apache.cayenne.dbsync.reverse.configuration.DbAdapterFactory;
 import org.apache.cayenne.dbsync.reverse.configuration.ToolsModule;
 import org.apache.cayenne.dbsync.reverse.dbimport.DbImportAction;
 import org.apache.cayenne.dbsync.reverse.dbimport.DbImportConfiguration;
@@ -44,6 +41,9 @@ import org.apache.maven.plugins.annotations.Parameter;
 import org.apache.maven.plugins.annotations.ResolutionScope;
 import org.apache.maven.project.MavenProject;
 import org.slf4j.Logger;
+
+import javax.sql.DataSource;
+import java.io.File;
 
 /**
  * Maven mojo to reverse engineer datamap from DB.
@@ -71,18 +71,29 @@ public class DbImporterMojo extends AbstractMojo {
     private DbImportDataSourceConfig dataSource = new DbImportDataSourceConfig();
 
     /**
-     * DataMap XML file to use as a base for DB importing.
-     */
-    @Parameter(required = true)
-    private File map;
-
-    /**
-     * Project XML file to use. If set cayenneProject will be created or updated after DB importing.
-     * This is optional parameter.
+     * Cayenne project file ({@code cayenne-*.xml}) to import into. Created if it does not exist.
+     *
      * @since 4.1
      */
-    @Parameter
+    @Parameter(required = true)
     private File cayenneProject;
+
+    /**
+     * The name of the DataMap of the project to import into. Created if it does not exist. Optional, if the project
+     * has a single DataMap.
+     *
+     * @since 6.0
+     */
+    @Parameter
+    private String dataMap;
+
+    /**
+     * Not supported since 6.0, as the DataMaps are stored in the project file. Use "cayenneProject" and "dataMap".
+     * Kept to fail with a clear message.
+     */
+    @Parameter
+    @Deprecated(since = "6.0")
+    private File map;
 
     /**
      * An object that contains reverse engineering rules.
@@ -95,6 +106,7 @@ public class DbImporterMojo extends AbstractMojo {
 
     public void execute() throws MojoExecutionException, MojoFailureException {
 
+        checkRemovedParameter(map, "map", "'cayenneProject' and 'dataMap'");
         final Logger logger = new MavenLogger(this);
 
         if (project == null) {
@@ -149,7 +161,7 @@ public class DbImporterMojo extends AbstractMojo {
         }
     }
 
-    DbImportConfiguration createConfig(final Logger logger) {
+    DbImportConfiguration createConfig(Logger logger) {
 
         DbImportConfiguration config = new DbImportConfiguration();
         if (dbImportConfig.getCatalogs().size() == 0 && dbImportConfig.isEmptyContainer()) {
@@ -168,8 +180,8 @@ public class DbImporterMojo extends AbstractMojo {
         config.setSkipPrimaryKeyLoading(dbImportConfig.getSkipPrimaryKeyLoading());
         config.setStripFromTableNames(dbImportConfig.getStripFromTableNames());
         config.setTableTypes(dbImportConfig.getTableTypes());
-        config.setTargetDataMap(map);
         config.setCayenneProject(cayenneProject);
+        config.setDataMapName(dataMap);
         config.setUrl(dataSource.getUrl());
         config.setUsername(dataSource.getUsername());
         config.setUseJava7Types(dbImportConfig.isUseJava7Types());
@@ -177,28 +189,28 @@ public class DbImporterMojo extends AbstractMojo {
         return config;
     }
 
-    public File getMap() {
-        return map;
+
+    public File getCayenneProject() {
+        return cayenneProject;
     }
 
-    /**
-     * Used only in tests, Maven will inject value directly into the "map" field
-     */
-    public void setMap(final File map) {
-        this.map = map;
+    public void setCayenneProject(File cayenneProject) {
+        this.cayenneProject = cayenneProject;
     }
 
-    /**
-     * This setter is used by Maven when defined {@code <dbimport>} tag
-     */
-    public void setDbimport(final ReverseEngineering dbImportConfig) {
+    // fails on the parameters of the build files written for the projects with separate DataMap files
+    static void checkRemovedParameter(Object value, String name, String replacement) throws MojoFailureException {
+        if (value != null) {
+            throw new MojoFailureException("'" + name + "' parameter is no longer supported, as the DataMaps are "
+                    + "stored in the Cayenne project file since 6.0. Use " + replacement + " instead.");
+        }
+    }
+
+    public void setDbimport(ReverseEngineering dbImportConfig) {
         this.dbImportConfig = dbImportConfig;
     }
 
-    /**
-     * This setter is used by Maven {@code <dbImport>} tag
-     */
-    public void setDbImport(final ReverseEngineering dbImportConfig) {
+    public void setDbImport(ReverseEngineering dbImportConfig) {
         this.dbImportConfig = dbImportConfig;
     }
 

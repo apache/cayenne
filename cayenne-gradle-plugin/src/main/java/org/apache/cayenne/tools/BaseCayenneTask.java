@@ -22,62 +22,132 @@ package org.apache.cayenne.tools;
 import java.io.File;
 
 import org.gradle.api.DefaultTask;
+import org.gradle.api.GradleException;
 import org.gradle.api.InvalidUserDataException;
+import org.gradle.api.tasks.Input;
 import org.gradle.api.tasks.Internal;
+import org.gradle.api.tasks.Optional;
 
 /**
  * @since 4.0
  */
 public class BaseCayenneTask extends DefaultTask {
 
+    /**
+     * Cayenne project file ({@code cayenne-*.xml}) with the DataMap to use.
+     */
+    private File cayenneProject;
+
+    private String cayenneProjectFileName;
 
     /**
-     * DataMap XML file to use as a base for DB importing.
+     * The name of the DataMap of the project to use. Optional, if the project has a single DataMap.
+     */
+    private String dataMap;
+
+    /**
+     * @since 6.0
      */
     @Internal
-    private File map;
+    public File getCayenneProject() {
+        return cayenneProject;
+    }
 
+    /**
+     * @since 6.0
+     */
+    public void setCayenneProject(File cayenneProject) {
+        this.cayenneProject = cayenneProject;
+    }
+
+    /**
+     * @since 6.0
+     */
+    public void setCayenneProject(String cayenneProjectFileName) {
+        this.cayenneProjectFileName = cayenneProjectFileName;
+    }
+
+    /**
+     * @since 6.0
+     */
+    public void cayenneProject(File cayenneProject) {
+        setCayenneProject(cayenneProject);
+    }
+
+    /**
+     * @since 6.0
+     */
+    public void cayenneProject(String cayenneProjectFileName) {
+        setCayenneProject(cayenneProjectFileName);
+    }
+
+    /**
+     * @since 6.0
+     */
+    @Input
+    @Optional
+    public String getDataMap() {
+        return dataMap;
+    }
+
+    /**
+     * @since 6.0
+     */
+    public void setDataMap(String dataMap) {
+        this.dataMap = dataMap;
+    }
+
+    /**
+     * @since 6.0
+     */
+    public void dataMap(String dataMap) {
+        setDataMap(dataMap);
+    }
+
+    /**
+     * Not supported since 6.0, as the DataMaps are stored in the project file. Use "cayenneProject" and "dataMap".
+     *
+     * @deprecated since 6.0
+     */
+    @Deprecated(since = "6.0")
+    public void setMap(Object map) {
+        throw removedProperty("map", "'cayenneProject' and 'dataMap'");
+    }
+
+    /**
+     * @deprecated since 6.0
+     */
+    @Deprecated(since = "6.0")
+    public void map(Object map) {
+        setMap(map);
+    }
+
+    /**
+     * Returns the Cayenne project file of the task, or the default one of the "cayenne" extension.
+     *
+     * @since 6.0
+     */
     @Internal
-    private String mapFileName;
-
-    public File getMap() {
-        return map;
-    }
-
-    public void setMap(File mapFile) {
-        map = mapFile;
-    }
-
-    public void setMap(String mapFileName) {
-        this.mapFileName = mapFileName;
-    }
-
-    public void map(String mapFileName) {
-        setMap(mapFileName);
-    }
-
-    public void map(File mapFile) {
-        setMap(mapFile);
-    }
-
-    public String getMapFileName() {
-        return mapFileName;
-    }
-
-    @Internal
-    public File getDataMapFile() {
-        if (map != null) {
-            return map;
+    public File getCayenneProjectFile() {
+        if (cayenneProject != null) {
+            return cayenneProject;
         }
 
-        if (mapFileName == null) {
-            mapFileName = getProject().getExtensions().getByType(GradleCayenneExtension.class).getDefaultDataMap();
+        if (cayenneProjectFileName == null) {
+            cayenneProjectFileName = getProject().getExtensions().getByType(GradleCayenneExtension.class)
+                    .getDefaultProject();
         }
 
-        if (mapFileName != null) {
-            return getProject().file(mapFileName);
+        if (cayenneProjectFileName != null) {
+            return getProject().file(cayenneProjectFileName);
         }
 
-        throw new InvalidUserDataException("No datamap configured in task or in cayenne.defaultDataMap.");
+        throw new InvalidUserDataException("No Cayenne project configured in task or in cayenne.defaultProject.");
+    }
+
+    // fails on the properties of the build files written for the projects with separate DataMap files
+    static GradleException removedProperty(String name, String replacement) {
+        return new GradleException("'" + name + "' property is no longer supported, as the DataMaps are stored in "
+                + "the Cayenne project file since 6.0. Use " + replacement + " instead.");
     }
 }

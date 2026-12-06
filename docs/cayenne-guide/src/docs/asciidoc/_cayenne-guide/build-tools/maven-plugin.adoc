@@ -35,12 +35,12 @@ templates) based on DataMap information.
 |===
 |Name |Type|Description
 
-.^|map
+.^|cayenneProject
 .^|File
-a|DataMap XML file which serves as a source of metadata for class generation. E.g.
+a|Cayenne project file which serves as a source of metadata for class generation. E.g.
 [source]
 ----
-${project.basedir}/src/main/resources/my.map.xml
+${project.basedir}/src/main/resources/cayenne-project.xml
 ----
 |===
 
@@ -51,9 +51,13 @@ ${project.basedir}/src/main/resources/my.map.xml
 |===
 |Name |Type|Description
 
-.^|additionalMaps
-.^|File
-.^|A directory that contains additional DataMap XML files that may be needed to resolve cross-DataMap relationships for the the main DataMap, for which class generation occurs.
+.^|additionalProjects
+.^|File[]
+.^|Additional Cayenne project files with the DataMaps that may be needed to resolve cross-DataMap relationships for the main DataMap, for which class generation occurs. The other DataMaps of the main project are always available.
+
+.^|dataMap
+.^|String
+.^|The name of the project DataMap to generate the classes for. Can be omitted if the project has a single DataMap.
 
 .^|destDir
 .^|File
@@ -126,7 +130,7 @@ Example - a typical class generation scenario, where pairs of classes are genera
     <version>{project-version}</version>
 
     <configuration>
-        <map>${project.basedir}/src/main/resources/my.map.xml</map>
+        <cayenneProject>${project.basedir}/src/main/resources/cayenne-project.xml</cayenneProject>
     </configuration>
 
     <executions>
@@ -149,15 +153,15 @@ Example - a typical class generation scenario, where pairs of classes are genera
 |===
 |Name |Type |Required |Description
 
-.^|map
-.^|File
-.^|Yes
-.^|DataMap XML file which is the destination of the schema import. Can be an existing file. If this file does not exist, it is created when cdbimport is executed. E.g. `${project.basedir}/src/main/resources/my.map.xml`. If "overwrite" is true (the default), an existing DataMap will be used as a template for the new imported DataMap, i.e. all its entities will be cleared and recreated, but its common settings, such as default Java package, will be preserved (unless changed explicitly in the plugin configuration).
-
 .^|cayenneProject
 .^|File
+.^|Yes
+.^|Cayenne project file which is the destination of the schema import. Can be an existing file. If this file does not exist, it is created when cdbimport is executed. E.g. `${project.basedir}/src/main/resources/cayenne-project.xml`.
+
+.^|dataMap
+.^|String
 .^|No
-.^|Project XML file which will be used. Can be an existing file, in this case data map will be added to project if it's not already there. If this file does not exist, it is created when cdbimport is executed. E.g. `${project.basedir}/src/main/resources/cayenne-project.xml`.
+.^|The name of the project DataMap which is the destination of the schema import. Can be omitted if the project has a single DataMap. If the project has no DataMap with this name, it is created when cdbimport is executed.
 
 .^|adapter
 .^|String
@@ -210,7 +214,7 @@ Example - a typical class generation scenario, where pairs of classes are genera
 
 .^|defaultPackage
 .^|String
-.^|A Java package that will be set as the imported DataMap default and a package of all the persistent Java classes. This is a required attribute if the "map" itself does not already contain a default package, as otherwise all the persistent classes will be mapped with no package, and will not compile.
+.^|A Java package that will be set as the imported DataMap default and a package of all the persistent Java classes. This is a required attribute if the DataMap itself does not already contain a default package, as otherwise all the persistent classes will be mapped with no package, and will not compile.
 
 .^|forceDataMapCatalog
 .^|boolean
@@ -300,7 +304,7 @@ Example - loading a DB schema from a local HSQLDB database (essentially a revers
     <executions>
         <execution>
             <configuration>
-                <map>${project.basedir}/src/main/resources/my.map.xml</map>
+                <cayenneProject>${project.basedir}/src/main/resources/cayenne-project.xml</cayenneProject>
                 <dataSource>
                     <url>jdbc:mysql://127.0.0.1/mydb</url>
                     <driver>com.mysql.jdbc.Driver</driver>
@@ -329,12 +333,12 @@ Example - loading a DB schema from a local HSQLDB database (essentially a revers
 |===
 |Name |Type|Description
 
-.^|map
+.^|cayenneProject
 .^|File
-a|DataMap XML file which serves as a source of metadata for class generation. E.g.
+a|Cayenne project file which serves as a source of metadata for the schema generation. E.g.
 [source]
 ----
-${project.basedir}/src/main/resources/my.map.xml
+${project.basedir}/src/main/resources/cayenne-project.xml
 ----
 
 .^|dataSource
@@ -376,6 +380,10 @@ ${project.basedir}/src/main/resources/my.map.xml
 |===
 |Name |Type|Description
 
+.^|dataMap
+.^|String
+.^|The name of the project DataMap to generate the schema for. Can be omitted if the project has a single DataMap.
+
 .^|adapter
 .^|String
 .^|Java class name implementing org.apache.cayenne.dba.DbAdapter. While this attribute is optional (a generic JdbcAdapter is used if not set), it is highly recommended to specify correct target adapter.
@@ -413,7 +421,7 @@ Example - creating a DB schema on a local HSQLDB database:
     <executions>
         <execution>
             <configuration>
-                <map>${project.basedir}/src/main/resources/my.map.xml</map>
+                <cayenneProject>${project.basedir}/src/main/resources/cayenne-project.xml</cayenneProject>
                 <adapter>org.apache.cayenne.dba.hsqldb.HSQLDBAdapter</adapter>
                 <dataSource>
                     <url>jdbc:hsqldb:hsql://localhost/testdb</url>
