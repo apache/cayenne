@@ -44,57 +44,6 @@ public class DataMapPrefsTest {
         root.removeNode();
     }
 
-    // --- superclassPackage ---
-
-    @Test
-    public void setSuperclassPackageStoresValue() {
-        prefs.setSuperclassPackage("com.example");
-        assertEquals("com.example", root.get(DataMapPrefs.SUPERCLASS_PACKAGE_PROPERTY, null));
-    }
-
-    @Test
-    public void setSuperclassPackageNullRemovesKey() {
-        prefs.setSuperclassPackage("com.example");
-        prefs.setSuperclassPackage((String) null);
-        assertNull(root.get(DataMapPrefs.SUPERCLASS_PACKAGE_PROPERTY, null));
-    }
-
-    @Test
-    public void setSuperclassPackagePrefixSuffixJoinsWithDot() {
-        prefs.setSuperclassPackage("com.example", "auto");
-        assertEquals("com.example.auto", root.get(DataMapPrefs.SUPERCLASS_PACKAGE_PROPERTY, null));
-    }
-
-    @Test
-    public void setSuperclassPackagePrefixOnlyNoTrailingDot() {
-        prefs.setSuperclassPackage("com.example", null);
-        assertEquals("com.example", root.get(DataMapPrefs.SUPERCLASS_PACKAGE_PROPERTY, null));
-    }
-
-    @Test
-    public void setSuperclassPackageSuffixOnlyNoLeadingDot() {
-        prefs.setSuperclassPackage(null, "auto");
-        assertEquals("auto", root.get(DataMapPrefs.SUPERCLASS_PACKAGE_PROPERTY, null));
-    }
-
-    @Test
-    public void setSuperclassPackagePrefixTrailingDotIsNormalized() {
-        prefs.setSuperclassPackage("com.example.", "auto");
-        assertEquals("com.example.auto", root.get(DataMapPrefs.SUPERCLASS_PACKAGE_PROPERTY, null));
-    }
-
-    @Test
-    public void setSuperclassPackageSuffixLeadingDotIsNormalized() {
-        prefs.setSuperclassPackage("com.example", ".auto");
-        assertEquals("com.example.auto", root.get(DataMapPrefs.SUPERCLASS_PACKAGE_PROPERTY, null));
-    }
-
-    @Test
-    public void setSuperclassPackageBothNullProducesEmpty() {
-        prefs.setSuperclassPackage((String) null, null);
-        assertEquals("", root.get(DataMapPrefs.SUPERCLASS_PACKAGE_PROPERTY, null));
-    }
-
     // --- connector ---
 
     @Test

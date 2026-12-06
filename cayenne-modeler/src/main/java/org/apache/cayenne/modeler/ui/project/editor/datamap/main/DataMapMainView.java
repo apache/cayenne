@@ -25,7 +25,6 @@ import org.apache.cayenne.project.Project;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.ObjEntity;
 import org.apache.cayenne.modeler.event.model.DataMapEvent;
-import org.apache.cayenne.modeler.pref.adapters.DataMapPrefs;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.toolkit.ProjectPanel;
 import org.apache.cayenne.modeler.toolkit.checkbox.CMCheckBox;
@@ -189,10 +188,6 @@ public class DataMapMainView extends ProjectPanel {
         }
 
         dataMap.setDefaultPackage(newDefaultPackage);
-
-        // update class generation preferences
-        new DataMapPrefs(app.getPrefsManager().dataMapPref(dataMap, null))
-                .setSuperclassPackage(newDefaultPackage, DataMapPrefs.DEFAULT_SUPERCLASS_PACKAGE_SUFFIX);
 
         session.fireDataMapEvent(DataMapEvent.ofChange(this, dataMap));
     }
