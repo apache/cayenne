@@ -102,7 +102,6 @@ public class CayenneRuntimeAssemblyIT {
     public void dataMaps() {
         CayenneRuntime domain = env.runtime();
 
-        assertEquals("domain-provider", domain.getName());
         assertEquals(2, domain.getMapping().schema().maps().size());
         assertNotNull(domain.getMapping().schema().map("map-db1"));
         assertNotNull(domain.getMapping().schema().map("map-db2"));

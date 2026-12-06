@@ -63,7 +63,6 @@ public class DefaultProjectMerger implements ProjectMerger {
 
         // merge into a new project; do not alter source descriptors
         Project merged = new Project();
-        merged.setName(projects[len - 1].getName());
         merged.setSharedCacheEnabled(projects[len - 1].isSharedCacheEnabled());
         merged.setValidatingObjectsOnCommit(projects[len - 1].isValidatingObjectsOnCommit());
         merged.setDisabledInspections(projects[len - 1].getDisabledInspections());
@@ -82,17 +81,16 @@ public class DefaultProjectMerger implements ProjectMerger {
 
                     LOGGER.info("Discarding overridden DataMap '"
                             + map.getName()
-                            + "' from descriptor '"
-                            + project.getName()
-                            + "'");
+                            + "' from project "
+                            + project.getLocation());
                 }
                 else {
 
                     LOGGER.info("Using DataMap '"
                             + map.getName()
-                            + "' from descriptor '"
-                            + project.getName()
-                            + "' in merged descriptor");
+                            + "' from project "
+                            + project.getLocation()
+                            + " in the merged project");
                     merged.getDataMaps().add(map);
                 }
             }

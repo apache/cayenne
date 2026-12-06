@@ -29,20 +29,16 @@ import org.apache.cayenne.modeler.event.model.ProjectEvent;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.toolkit.ProjectPanel;
 import org.apache.cayenne.modeler.toolkit.checkbox.CMCheckBox;
-import org.apache.cayenne.modeler.toolkit.text.CMUndoableTextField;
 import org.apache.cayenne.modeler.ui.project.editor.EditorForm;
-import org.apache.cayenne.validation.ValidationException;
 
 import javax.swing.*;
 import java.awt.*;
-import java.util.Objects;
 
 /**
- * Panel for editing DataDomain.
+ * Panel for editing the project settings.
  */
 public class ProjectMainView extends ProjectPanel implements ProjectDisplayListener {
 
-    protected CMUndoableTextField name;
     protected JCheckBox objectValidation;
     protected JCheckBox sharedCache;
 
@@ -59,9 +55,6 @@ public class ProjectMainView extends ProjectPanel implements ProjectDisplayListe
     protected void initView() {
 
         // create widgets
-        this.name = new CMUndoableTextField(app.getUndoManager());
-        this.name.addCommitListener(this::setProjectName);
-
         this.objectValidation = new CMCheckBox(app.getUndoManager());
         this.sharedCache = new CMCheckBox(app.getUndoManager());
 
@@ -69,19 +62,16 @@ public class ProjectMainView extends ProjectPanel implements ProjectDisplayListe
         CellConstraints cc = new CellConstraints();
         FormLayout layout = new FormLayout(
                 EditorForm.LABEL_COLUMN + ", $lcgap, fill:50dlu, $lcgap, fill:47dlu, $lcgap, fill:100",
-                "p, $rgap, p, $rgap, p, $rgap, p, $rgap, p, $rgap, p, $rgap, p");
+                "p, $rgap, p");
 
         PanelBuilder builder = new PanelBuilder(layout);
         builder.setDefaultDialogBorder();
 
-        builder.addLabel("Name:", cc.xy(1, 1));
-        builder.add(name, cc.xywh(3, 1, 5, 1));
+        builder.addLabel("Object Validation:", cc.xy(1, 1));
+        builder.add(objectValidation, cc.xy(3, 1));
 
-        builder.addLabel("Object Validation:", cc.xy(1, 3));
-        builder.add(objectValidation, cc.xy(3, 3));
-
-        builder.addLabel("Shared Cache:", cc.xy(1, 5));
-        builder.add(sharedCache, cc.xy(3, 5));
+        builder.addLabel("Shared Cache:", cc.xy(1, 3));
+        builder.add(sharedCache, cc.xy(3, 3));
 
         this.setLayout(new BorderLayout());
         this.add(EditorForm.toolBarSpacer(), BorderLayout.NORTH);
@@ -121,32 +111,7 @@ public class ProjectMainView extends ProjectPanel implements ProjectDisplayListe
         }
 
         // extract values from the new project object
-        name.setText(project.getName());
-
         objectValidation.setSelected(project.isValidatingObjectsOnCommit());
         sharedCache.setSelected(project.isSharedCacheEnabled());
-    }
-
-    void setProjectName(String newName) {
-
-        Project project = app
-                .getFrame().getProjectSession().project();
-
-        if (Objects.equals(project.getName(), newName)) {
-            return;
-        }
-
-        if (newName == null || newName.trim().isEmpty()) {
-            throw new ValidationException("Enter project name");
-        }
-
-        ProjectEvent e = ProjectEvent.ofChange(
-                this,
-                project,
-                project.getName());
-        app.getPrefsManager().stageProjectRename(session.project(), newName);
-        project.setName(newName);
-
-        session.fireProjectEvent(e);
     }
 }

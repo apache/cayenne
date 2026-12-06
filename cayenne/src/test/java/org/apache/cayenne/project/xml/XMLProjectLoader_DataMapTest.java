@@ -19,9 +19,7 @@
 package org.apache.cayenne.project.xml;
 
 import org.apache.cayenne.CayenneRuntimeException;
-import org.apache.cayenne.project.ProjectNameMapper;
 import org.apache.cayenne.project.Project;
-import org.apache.cayenne.project.DefaultProjectNameMapper;
 import org.apache.cayenne.project.ProjectLoadingMode;
 import org.apache.cayenne.project.upgrade.ProjectFileUpgrader;
 import org.apache.cayenne.di.AdhocObjectFactory;
@@ -92,7 +90,6 @@ public class XMLProjectLoader_DataMapTest {
             binder.bind(ClassLoaderManager.class).to(DefaultClassLoaderManager.class);
             binder.bind(AdhocObjectFactory.class).to(DefaultAdhocObjectFactory.class);
             binder.bind(ProjectFileUpgrader.class).to(ProjectFileUpgrader.class);
-            binder.bind(ProjectNameMapper.class).to(DefaultProjectNameMapper.class);
             binder.bind(ProjectLoadingMode.class).toInstance(loadingMode);
             binder.bind(XMLReader.class).toProviderInstance(new XMLReaderProvider(false)).withoutScope();
         };

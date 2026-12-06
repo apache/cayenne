@@ -20,7 +20,6 @@
 package org.apache.cayenne.project.xml;
 
 import org.apache.cayenne.ConfigurationException;
-import org.apache.cayenne.project.ProjectNameMapper;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.project.ProjectLoader;
 import org.apache.cayenne.project.ProjectLoadingMode;
@@ -45,9 +44,6 @@ public class XMLProjectLoader implements ProjectLoader {
 
     @Inject
     protected Provider<XMLReader> xmlReaderProvider;
-
-    @Inject
-    protected ProjectNameMapper nameMapper;
 
     @Inject
     protected ProjectFileUpgrader upgrader;
@@ -82,7 +78,6 @@ public class XMLProjectLoader implements ProjectLoader {
 
         Project project = new Project();
         project.setLocation(url);
-        project.setName(nameMapper.projectName(url));
 
         XMLReader parser = xmlReaderProvider.get();
         LoaderContext loaderContext = new LoaderContext(parser, loadingMode);

@@ -151,8 +151,8 @@ public class DefaultProjectUpgraderTest {
         assertEquals(tempDir.toPath().resolve("../../../../../../../java").normalize(),
                 tempDir.toPath().resolve(cgen.getDestDir()).normalize());
 
-        // the removed inspection is dropped, and the renamed one has its new name
-        assertEquals(List.of("PROJECT_NO_NAME", "DB_ENTITY_NO_PK"),
+        // the removed inspections are dropped, and the renamed one has its new name
+        assertEquals(List.of("DB_ENTITY_NO_PK"),
                 List.copyOf(loadedProject.getDisabledInspections()));
     }
 

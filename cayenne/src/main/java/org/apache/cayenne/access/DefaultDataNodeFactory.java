@@ -40,16 +40,21 @@ import org.apache.cayenne.log.SQLLogger;
 import org.apache.cayenne.query.resolved.DeleteBatch;
 import org.apache.cayenne.query.resolved.InsertBatch;
 import org.apache.cayenne.query.resolved.UpdateBatch;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.sql.DataSource;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
+import java.util.Map;
 
 /**
  * @since 4.0
  */
 public class DefaultDataNodeFactory implements DataNodeFactory {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(DefaultDataNodeFactory.class);
 
     @Inject
     protected SQLLogger sqlLogger;
@@ -85,14 +90,9 @@ public class DefaultDataNodeFactory implements DataNodeFactory {
     protected RuntimeProperties properties;
 
     @Override
-    public DataNode createDataNode(
-            String channelName,
-            DataNodeDescriptor descriptor,
-            CompiledSchema schema,
-            String... dataMaps) {
+    public DataNode createDataNode(DataNodeDescriptor descriptor, CompiledSchema schema, String... dataMaps) {
 
-
-        DataSource dataSource = createDataSource(channelName, descriptor);
+        DataSource dataSource = createDataSource(descriptor);
 
         // an explicit adapter still goes through the initializer, so that the schema update runs on first use
         DbAdapter adapter = descriptor.adapterType() != null
@@ -167,10 +167,44 @@ public class DefaultDataNodeFactory implements DataNodeFactory {
         }
     }
 
-    protected DataSource createDataSource(String channelName, DataNodeDescriptor descriptor) {
-        return descriptor.dataSource() != null
-                ? descriptor.dataSource()
-                : CayenneDataSource.fromProperties(properties.toMap(), channelName + "." + descriptor.name()).build();
+    protected DataSource createDataSource(DataNodeDescriptor descriptor) {
+        if (descriptor.dataSource() != null) {
+            return descriptor.dataSource();
+        }
+
+        Map<String, String> props = properties.toMap();
+        warnOnLegacyProperties(props, descriptor.name());
+        return CayenneDataSource.fromProperties(props, descriptor.name()).build();
+    }
+
+    // Before 6.0 the node properties were keyed by the runtime and the node names ("cayenne.jdbc.url.myruntime.mynode").
+    // Such keys are no longer supported
+    @Deprecated
+    private static void warnOnLegacyProperties(Map<String, String> props, String nodeName) {
+        List<String> jdbcProperties = List.of(
+                RuntimeProperties.JDBC_DRIVER_PROPERTY,
+                RuntimeProperties.JDBC_URL_PROPERTY,
+                RuntimeProperties.JDBC_USERNAME_PROPERTY,
+                RuntimeProperties.JDBC_PASSWORD_PROPERTY,
+                RuntimeProperties.JDBC_MIN_CONNECTIONS_PROPERTY,
+                RuntimeProperties.JDBC_MAX_CONNECTIONS_PROPERTY);
+
+        String end = "." + nodeName;
+        for (String key : props.keySet()) {
+
+            // the map includes all the system properties, so skip the unrelated ones early
+            if (!key.startsWith("cayenne.jdbc.")) {
+                continue;
+            }
+
+            for (String property : jdbcProperties) {
+                String prefix = property + ".";
+                if (key.startsWith(prefix) && key.endsWith(end) && key.length() > prefix.length() + end.length()) {
+                    LOGGER.warn("Ignoring property '{}' with an unsupported '<runtime name>.<node name>' suffix. "
+                            + "Use '{}{}' instead", key, prefix, nodeName);
+                }
+            }
+        }
     }
 
     protected SchemaUpdateStrategy createSchemaUpdateStrategy(Class<? extends SchemaUpdateStrategy> type) {

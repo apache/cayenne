@@ -80,8 +80,6 @@ import org.apache.cayenne.log.SQLLogger;
 import org.apache.cayenne.log.Slf4jSQLLogger;
 import org.apache.cayenne.map.compiled.DefaultMappingCompiler;
 import org.apache.cayenne.map.compiled.MappingCompiler;
-import org.apache.cayenne.project.ProjectNameMapper;
-import org.apache.cayenne.project.DefaultProjectNameMapper;
 import org.apache.cayenne.project.DefaultProjectMerger;
 import org.apache.cayenne.project.ProjectLoader;
 import org.apache.cayenne.project.ProjectLoadingMode;
@@ -241,7 +239,6 @@ public class CoreModule implements Module {
         binder.bind(SQLLogger.class).to(Slf4jSQLLogger.class);
         binder.bind(ClassLoaderManager.class).to(DefaultClassLoaderManager.class);
         binder.bind(AdhocObjectFactory.class).to(DefaultAdhocObjectFactory.class);
-        binder.bind(ProjectNameMapper.class).to(DefaultProjectNameMapper.class);
         binder.bind(EventManager.class).toProvider(EventManagerProvider.class);
         binder.bind(QueryCache.class).toProvider(MapQueryCacheProvider.class);
         binder.bind(EventBridge.class).toProvider(NoopEventBridgeProvider.class);

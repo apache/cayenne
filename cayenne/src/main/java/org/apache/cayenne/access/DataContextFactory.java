@@ -54,10 +54,9 @@ public class DataContextFactory implements ObjectContextFactory {
             throw new IllegalArgumentException("Parent DataChannel is not attached to a CayenneRuntime: " + parent);
         }
 
-        // for new dataRowStores use the same name for all stores it makes it easier to track the event subject
         DataRowStore snapshotCache = runtime.isSharedCacheEnabled()
                 ? runtime.getSharedSnapshotCache()
-                : dataRowStoreFactory.createDataRowStore(runtime.getName());
+                : dataRowStoreFactory.createDataRowStore();
 
         return newBuilder(parent)
                 .snapshotCache(snapshotCache)

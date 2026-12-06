@@ -25,8 +25,6 @@ import org.apache.cayenne.modeler.event.model.ProjectEvent;
 import org.apache.cayenne.modeler.platform.UIInitializer;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.ui.action.UpdateValidationConfigAction;
-import org.apache.cayenne.project.ProjectNameMapper;
-import org.apache.cayenne.project.DefaultProjectNameMapper;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.projecttools.validation.Inspection;
 import org.apache.cayenne.projecttools.validation.ValidationConfig;
@@ -50,7 +48,7 @@ public class UpdateValidationConfigUndoableEditTest {
     @BeforeEach
     public void setUp() {
         project = new Project();
-        project.setDisabledInspections(List.of("NO_SUCH_INSPECTION", "PROJECT_NO_NAME"));
+        project.setDisabledInspections(List.of("NO_SUCH_INSPECTION", "DATA_MAP_NO_NAME"));
 
         TestApplication application = new TestApplication();
         undoManager = application.undoManager;
@@ -69,7 +67,7 @@ public class UpdateValidationConfigUndoableEditTest {
 
         // including the names unknown to the config
         edit.undo();
-        assertEquals(List.of("NO_SUCH_INSPECTION", "PROJECT_NO_NAME"), List.copyOf(project.getDisabledInspections()));
+        assertEquals(List.of("NO_SUCH_INSPECTION", "DATA_MAP_NO_NAME"), List.copyOf(project.getDisabledInspections()));
         assertEquals(2, session.events);
     }
 
@@ -104,8 +102,8 @@ public class UpdateValidationConfigUndoableEditTest {
         final RecordingUndoManager undoManager;
 
         TestApplication() {
-            super(DIBootstrap.createInjector(
-                            binder -> binder.bind(ProjectNameMapper.class).to(DefaultProjectNameMapper.class)),
+            super(DIBootstrap.createInjector(binder -> {
+                    }),
                     new UIInitializer() {
                     },
                     CliArgs.parse(new String[0]));

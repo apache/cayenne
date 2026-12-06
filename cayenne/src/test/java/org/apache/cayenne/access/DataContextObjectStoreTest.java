@@ -42,7 +42,7 @@ public class DataContextObjectStoreTest {
     @BeforeEach
     public void before() {
         this.context = DataContext.builder(new MockDataChannel())
-                .snapshotCache(new DataRowStore("test", 100, new NoopEventManager()))
+                .snapshotCache(new DataRowStore(100, new NoopEventManager()))
                 .objectMap(new HashMap<>())
                 .build();
         this.objectStore = context.getObjectStore();

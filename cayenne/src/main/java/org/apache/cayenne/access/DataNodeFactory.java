@@ -35,6 +35,5 @@ public interface DataNodeFactory {
      *
      * @since 6.0
      */
-    DataNode createDataNode(String dataChannelName, DataNodeDescriptor nodeDescriptor, CompiledSchema schema,
-                            String... dataMaps);
+    DataNode createDataNode(DataNodeDescriptor nodeDescriptor, CompiledSchema schema, String... dataMaps);
 }

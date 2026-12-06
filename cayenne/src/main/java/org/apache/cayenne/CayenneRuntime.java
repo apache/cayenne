@@ -52,7 +52,6 @@ import org.apache.cayenne.tx.TransactionFactory;
 import org.apache.cayenne.tx.TransactionListener;
 import org.apache.cayenne.tx.TransactionManager;
 import org.apache.cayenne.tx.TransactionalOperation;
-import org.apache.cayenne.util.ToStringBuilder;
 
 import javax.sql.DataSource;
 import java.util.Collection;
@@ -82,7 +81,6 @@ import java.util.concurrent.CopyOnWriteArrayList;
 public class CayenneRuntime implements DataChannel {
 
     private final Injector injector;
-    private final String name;
 
     private final TransactionManager transactionManager;
     private final TransactionFactory transactionFactory;
@@ -117,14 +115,9 @@ public class CayenneRuntime implements DataChannel {
      * @param validatingObjectsOnCommit whether the contexts of the runtime validate objects before commit
      * @since 6.0
      */
-    protected CayenneRuntime(
-            Injector injector,
-            String name,
-            boolean sharedCacheEnabled,
-            boolean validatingObjectsOnCommit) {
+    protected CayenneRuntime(Injector injector, boolean sharedCacheEnabled, boolean validatingObjectsOnCommit) {
 
         this.injector = Objects.requireNonNull(injector);
-        this.name = Objects.requireNonNull(name);
 
         this.transactionManager = injector.getInstance(TransactionManager.class);
         this.transactionFactory = injector.getInstance(TransactionFactory.class);
@@ -133,7 +126,7 @@ public class CayenneRuntime implements DataChannel {
         this.queryCache = new NestedQueryCache(injector.getInstance(QueryCache.class));
         this.valueObjectTypeRegistry = injector.getInstance(ValueObjectTypeRegistry.class);
         this.sharedSnapshotCache = sharedCacheEnabled
-                ? injector.getInstance(DataRowStoreFactory.class).createDataRowStore(name)
+                ? injector.getInstance(DataRowStoreFactory.class).createDataRowStore()
                 : null;
         this.lifecycleEventsManager = new LifecycleEventsManager();
 
@@ -156,18 +149,7 @@ public class CayenneRuntime implements DataChannel {
      * @since 5.0
      */
     public static CayenneRuntimeBuilder of() {
-        return new CayenneRuntimeBuilder(null);
-    }
-
-    /**
-     * Creates a builder of CayenneRuntime.
-     *
-     * @param name optional symbolic name of the created runtime.
-     * @return a named builder of CayenneRuntime.
-     * @since 5.0
-     */
-    public static CayenneRuntimeBuilder of(String name) {
-        return new CayenneRuntimeBuilder(name);
+        return new CayenneRuntimeBuilder();
     }
 
     /**
@@ -349,18 +331,8 @@ public class CayenneRuntime implements DataChannel {
      */
     protected void checkStopped() throws DomainStoppedException {
         if (stopped) {
-            throw new DomainStoppedException("Runtime " + name
-                    + " was shutdown and can no longer be used to access the database");
+            throw new DomainStoppedException("Runtime was shutdown and can no longer be used to access the database");
         }
-    }
-
-    /**
-     * Returns the name of this runtime.
-     *
-     * @since 6.0
-     */
-    public String getName() {
-        return name;
     }
 
     /**
@@ -774,11 +746,6 @@ public class CayenneRuntime implements DataChannel {
 
         RuntimeFlushAction action = flushActionFactory.createFlushAction(this);
         return action.flush(context, childChanges);
-    }
-
-    @Override
-    public String toString() {
-        return new ToStringBuilder(this).append("name", name).toString();
     }
 
     private final class QueryFilterChain implements DataChannelQueryFilterChain {

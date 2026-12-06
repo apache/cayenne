@@ -66,7 +66,6 @@ public class DefaultProjectValidator implements ProjectValidator {
     private static Map<Class<? extends ProjectNode>, ProjectNodeValidator<?>> prepareValidators(
             Supplier<ValidationConfig> configSupplier) {
         Map<Class<? extends ProjectNode>, ProjectNodeValidator<?>> validators = new HashMap<>();
-        validators.put(Project.class, new DataChannelValidator(configSupplier));
         validators.put(DataMap.class, new DataMapValidator(configSupplier));
         validators.put(ObjEntity.class, new ObjEntityValidator(configSupplier));
         validators.put(ObjAttribute.class, new ObjAttributeValidator(configSupplier));
@@ -98,8 +97,6 @@ public class DefaultProjectValidator implements ProjectValidator {
         }
 
         public ValidationResult visitProject(Project project) {
-            getValidator(Project.class).validate(project, validationResult);
-
             for (DataMap map : project.getDataMaps()) {
                 visitDataMap(map);
             }

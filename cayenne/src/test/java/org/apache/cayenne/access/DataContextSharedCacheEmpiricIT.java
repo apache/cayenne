@@ -62,9 +62,7 @@ public class DataContextSharedCacheEmpiricIT {
         runtime = env.runtime();
 
         eventManager = new DefaultEventManager();
-        DataRowStore cache = new DataRowStore(
-                "cacheTest",
-                DefaultDataRowStoreFactory.SNAPSHOT_CACHE_SIZE_DEFAULT,
+        DataRowStore cache = new DataRowStore(DefaultDataRowStoreFactory.SNAPSHOT_CACHE_SIZE_DEFAULT,
                 eventManager);
 
         c1 = DataContext.builder(runtime)

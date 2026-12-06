@@ -19,9 +19,7 @@
 package org.apache.cayenne.projecttools;
 
 import org.apache.cayenne.CayenneRuntimeException;
-import org.apache.cayenne.di.Inject;
 import org.apache.cayenne.map.DataMap;
-import org.apache.cayenne.project.ProjectNameMapper;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.project.cgen.Cgen;
 import org.apache.cayenne.project.cgen.CgenPaths;
@@ -48,9 +46,6 @@ import java.util.Map;
  */
 public class FileProjectSaver implements ProjectSaver {
 
-    @Inject
-    protected ProjectNameMapper nameMapper;
-
     protected String fileEncoding;
 
     public FileProjectSaver() {
@@ -62,24 +57,21 @@ public class FileProjectSaver implements ProjectSaver {
     public void save(Project project) {
         URL sourceURL = project.getLocation();
         if (sourceURL == null) {
-            throw new CayenneRuntimeException("Project '%s' has no location to save it to", project.getName());
+            throw new CayenneRuntimeException("Project has no location to save it to");
         }
 
-        save(project, sourceFile(sourceURL).getParentFile(), true);
+        save(project, sourceFile(sourceURL));
     }
 
     @Override
-    public void saveAs(Project project, File directory) {
-        if (directory == null) {
-            throw new NullPointerException("Null 'directory'");
+    public void saveAs(Project project, File file) {
+        if (file == null) {
+            throw new NullPointerException("Null 'file'");
         }
-        save(project, directory, false);
+        save(project, file);
     }
 
-    // "deleteRenamed" - whether to delete the file at the old location, if the project was renamed
-    void save(Project project, File directory, boolean deleteRenamed) {
-        URL sourceURL = project.getLocation();
-        File targetFile = new File(directory, nameMapper.fileName(project.getName()));
+    void save(Project project, File targetFile) {
         checkAccess(targetFile);
 
         Map<Cgen, String> originalCgenOutputDirs = new IdentityHashMap<>();
@@ -97,14 +89,6 @@ public class FileProjectSaver implements ProjectSaver {
 
             if (tempFile != null && tempFile.exists()) {
                 tempFile.delete();
-            }
-        }
-
-        if (deleteRenamed) {
-            try {
-                clearRenamedFile(sourceURL, targetFile);
-            } catch (IOException ex) {
-                throw new CayenneRuntimeException(ex);
             }
         }
     }
@@ -210,27 +194,4 @@ public class FileProjectSaver implements ProjectSaver {
     }
 
     // deletes the old file of a renamed project
-    private void clearRenamedFile(URL sourceURL, File targetFile) throws IOException {
-        if (sourceURL == null) {
-            return;
-        }
-
-        File sourceFile;
-        try {
-            sourceFile = Util.toFile(sourceURL);
-        } catch (IllegalArgumentException e) {
-            // ignore non-file project locations...
-            return;
-        }
-
-        if (sourceFile.exists() && !isSameFile(sourceFile, targetFile)) {
-            if (!sourceFile.delete()) {
-                throw new CayenneRuntimeException("Could not delete file '%s'", sourceFile.getCanonicalPath());
-            }
-        }
-    }
-
-    private static boolean isSameFile(File file1, File file2) throws IOException {
-        return file1.exists() && file2.exists() && file1.getCanonicalPath().equals(file2.getCanonicalPath());
-    }
 }

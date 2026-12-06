@@ -48,7 +48,7 @@ public class DbImportProjectSaver implements ProjectSaver {
     }
 
     @Override
-    public void saveAs(Project project, File directory) {
+    public void saveAs(Project project, File file) {
         save(project);
     }
 }

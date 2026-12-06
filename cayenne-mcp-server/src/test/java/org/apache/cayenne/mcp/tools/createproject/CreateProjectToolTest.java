@@ -78,7 +78,6 @@ public class CreateProjectToolTest {
 
         Project project = loaderInjector.getInstance(ProjectLoader.class)
                 .load(projectFile.toUri().toURL());
-        assertEquals("myproject", project.getName());
         assertEquals(List.of("mymap"), project.getDataMaps().stream().map(DataMap::getName).toList());
         assertTrue(project.getDataMap("mymap").getObjEntities().isEmpty());
         assertNull(project.getDataMap("mymap").getDefaultPackage());

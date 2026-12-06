@@ -142,6 +142,9 @@ public class ProjectTree extends JTree
 
         session.addProjectListener(this);
         session.addProjectDisplayListener(this);
+
+        // the label of the root node is the project file name, that may change on save
+        session.addProjectSavedListener(e -> updateNode(session.project()));
         session.addDataMapListener(this);
         session.addDataMapDisplayListener(this);
         session.addObjEntityListener(this);
@@ -189,6 +192,10 @@ public class ProjectTree extends JTree
         // String - just return it
         if (value instanceof String) {
             return value.toString();
+        }
+
+        if (value instanceof Project project) {
+            return Renderers.projectLabel(project);
         }
 
         // read name property

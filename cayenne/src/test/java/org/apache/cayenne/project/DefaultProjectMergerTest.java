@@ -31,29 +31,11 @@ public class DefaultProjectMergerTest {
     @Test
     public void singleDescriptor() {
         Project project = new Project();
-        project.setName("Zx");
 
         DefaultProjectMerger merger = new DefaultProjectMerger();
 
         Project merged = merger.merge(project);
         assertSame(project, merged);
-        assertEquals("Zx", merged.getName());
-    }
-
-    @Test
-    public void merged_Name() {
-        Project d1 = new Project();
-        d1.setName("Zx");
-
-        Project d2 = new Project();
-        d2.setName("Ym");
-
-        DefaultProjectMerger merger = new DefaultProjectMerger();
-
-        Project merged = merger.merge(d1, d2);
-        assertNotSame(d1, merged);
-        assertNotSame(d2, merged);
-        assertEquals("Ym", merged.getName());
     }
 
     @Test
@@ -78,14 +60,12 @@ public class DefaultProjectMergerTest {
     @Test
     public void merged_DataMaps() {
         Project d1 = new Project();
-        d1.setName("Zx");
         DataMap m11 = new DataMap("A");
         DataMap m12 = new DataMap("B");
         d1.getDataMaps().add(m11);
         d1.getDataMaps().add(m12);
 
         Project d2 = new Project();
-        d2.setName("Ym");
         DataMap m21 = new DataMap("C");
         DataMap m22 = new DataMap("A");
         d2.getDataMaps().add(m21);

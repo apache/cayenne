@@ -28,6 +28,7 @@ import org.apache.cayenne.map.Relationship;
 import org.apache.cayenne.map.MappingNamespace;
 import org.apache.cayenne.modeler.toolkit.icon.IconFactory;
 import org.apache.cayenne.modeler.project.ProjectSession;
+import org.apache.cayenne.project.Project;
 import org.apache.cayenne.reflect.PropertyUtils;
 
 import javax.swing.*;
@@ -37,6 +38,7 @@ import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeCellRenderer;
 import javax.swing.tree.TreeCellRenderer;
 import java.awt.*;
+import java.net.URL;
 
 /**
  * Utility class that serves as a factory for various project renderers.
@@ -122,8 +124,21 @@ public final class Renderers {
     }
 
     /**
-     * Returns the name of a mapping node: an entity, attribute, relationship, procedure or procedure parameter.
-     * Returns null for anything else.
+     * Returns the label of a project: the name of its file, or "project" if the project was never saved.
+     */
+    public static String projectLabel(Project project) {
+        URL location = project.getLocation();
+        if (location == null) {
+            return "project";
+        }
+
+        String path = location.getPath();
+        return path.substring(path.lastIndexOf('/') + 1);
+    }
+
+    /**
+     * Returns the name of a mapping node: an entity, attribute, relationship, procedure or procedure parameter, or the
+     * label of a project. Returns null for anything else.
      */
     private static String mapNodeName(Object object) {
         return switch (object) {
@@ -132,6 +147,7 @@ public final class Renderers {
             case Relationship<?, ?, ?> r -> r.getName();
             case Procedure p -> p.getName();
             case ProcedureParameter p -> p.getName();
+            case Project p -> projectLabel(p);
             case null, default -> null;
         };
     }

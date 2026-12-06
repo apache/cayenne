@@ -66,7 +66,6 @@ public final class ProjectPrefs extends PrefsAdapter {
 
     private static final String EVENT_KEY = "event";
 
-    private static final String PROJECT_KEY = "domain";
     private static final String DATA_MAP_KEY = "dataMap";
     private static final String OBJ_ENTITY_KEY = "objEntity";
     private static final String DB_ENTITY_KEY = "dbEntity";
@@ -103,9 +102,6 @@ public final class ProjectPrefs extends PrefsAdapter {
         }
 
         Project project = session.project();
-        if (!project.getName().equals(prefs.get(PROJECT_KEY, ""))) {
-            return;
-        }
 
         switch (kind) {
             case domain:
@@ -165,7 +161,6 @@ public final class ProjectPrefs extends PrefsAdapter {
 
         switch (kind) {
             case domain:
-                saveProjectPath(session);
                 break;
             case dataMap:
                 saveDataMapPath(session);
@@ -272,16 +267,11 @@ public final class ProjectPrefs extends PrefsAdapter {
 
     // -------------------- save helpers --------------------
 
-    private void saveProjectPath(ProjectSession session) {
-        prefs.put(PROJECT_KEY, session.getSelectedProject().getName());
-    }
-
     private void saveDataMapPath(ProjectSession session) {
         Project project = session.getSelectedProject();
         if (project == null) {
             return;
         }
-        prefs.put(PROJECT_KEY, project.getName());
         DataMap dataMap = session.getSelectedDataMap();
         if (dataMap != null) {
             prefs.put(DATA_MAP_KEY, dataMap.getName());
@@ -289,7 +279,6 @@ public final class ProjectPrefs extends PrefsAdapter {
     }
 
     private void saveEntityPath(ProjectSession session) {
-        prefs.put(PROJECT_KEY, session.getSelectedProject().getName());
         prefs.put(DATA_MAP_KEY, session.getSelectedDataMap().getName());
 
         ObjEntity objEntity = session.getSelectedObjEntity();
@@ -302,19 +291,16 @@ public final class ProjectPrefs extends PrefsAdapter {
     }
 
     private void saveEmbeddablePath(ProjectSession session) {
-        prefs.put(PROJECT_KEY, session.getSelectedProject().getName());
         prefs.put(DATA_MAP_KEY, session.getSelectedDataMap().getName());
         prefs.put(EMBEDDABLE_KEY, session.getSelectedEmbeddable().getClassName());
     }
 
     private void saveProcedurePath(ProjectSession session) {
-        prefs.put(PROJECT_KEY, session.getSelectedProject().getName());
         prefs.put(DATA_MAP_KEY, session.getSelectedDataMap().getName());
         prefs.put(PROCEDURE_KEY, session.getSelectedProcedure().getName());
     }
 
     private void saveQueryPath(ProjectSession session) {
-        prefs.put(PROJECT_KEY, session.getSelectedProject().getName());
         prefs.put(DATA_MAP_KEY, session.getSelectedDataMap().getName());
         prefs.put(QUERY_KEY, session.getSelectedQuery().getName());
     }
@@ -618,9 +604,6 @@ public final class ProjectPrefs extends PrefsAdapter {
     }
 
     private static ProjectNode findInProject(Project project, String name) {
-        if (project.getName().equals(name)) {
-            return project;
-        }
         for (DataMap m : project.getDataMaps()) {
             if (m.getName().equals(name)) {
                 return m;
@@ -652,7 +635,6 @@ public final class ProjectPrefs extends PrefsAdapter {
             case Relationship<?, ?, ?> r -> r.getName();
             case Procedure p -> p.getName();
             case ProcedureParameter p -> p.getName();
-            case Project project -> project.getName();
             case DataMap dm -> dm.getName();
             case Embeddable e -> e.getClassName();
             case EmbeddableAttribute ea -> ea.getName();

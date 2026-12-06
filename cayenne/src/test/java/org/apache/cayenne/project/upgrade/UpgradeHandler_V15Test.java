@@ -68,9 +68,9 @@ public class UpgradeHandler_V15Test extends BaseUpgradeHandlerTest {
         assertFalse(xml.contains("/validation\""), xml);
         assertFalse(xml.contains("xmlns=\"\""), xml);
 
-        // the dependent PK inspection is renamed, the rest is kept
+        // the dependent PK inspection is renamed, the project name inspection is removed, the rest is kept
         List<Element> excludes = elements(validation.get(0), "exclude");
-        assertEquals(List.of("PROJECT_NO_NAME", "DB_RELATIONSHIP_FOREIGN_KEY_IN_GENERATED_PK", "SQL_TEMPLATE_NO_ROOT"),
+        assertEquals(List.of("DB_RELATIONSHIP_FOREIGN_KEY_IN_GENERATED_PK", "SQL_TEMPLATE_NO_ROOT"),
                 excludes.stream().map(Element::getTextContent).toList());
 
         // the DataMap file is upgraded and moved into the project, in the project namespace

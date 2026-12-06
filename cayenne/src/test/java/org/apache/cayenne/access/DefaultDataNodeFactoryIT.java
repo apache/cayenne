@@ -90,15 +90,14 @@ public class DefaultDataNodeFactoryIT {
                 .dataSource(CayenneTestsEnv.COMMON_SCHEMA.dataSource())
                 .build();
 
-        DataNode node = factory().createDataNode("channel", descriptor, schema());
+        DataNode node = factory().createDataNode(descriptor, schema());
         assertEquals("n1", node.getName());
     }
 
     @Test
     public void dataSourceFromDescriptor() throws Exception {
         DataSource dataSource = CayenneTestsEnv.COMMON_SCHEMA.dataSource();
-        DataNode node = factory().createDataNode("channel",
-                DataNodeDescriptor.of("n1").dataSource(dataSource).build(), schema());
+        DataNode node = factory().createDataNode(DataNodeDescriptor.of("n1").dataSource(dataSource).build(), schema());
 
         assertNotNull(node.getDataSource());
         assertSame(dataSource, node.getDataSource().unwrap(DataSource.class));
@@ -109,15 +108,15 @@ public class DefaultDataNodeFactoryIT {
 
         // a dedicated DB, so that the assertions below can't be satisfied by the shared test DataSource
         DataNodeFactory factory = factory(b -> CoreModule.extend(b)
-                .setProperty(RuntimeProperties.JDBC_URL_PROPERTY + ".channel.n1", PROPS_URL)
-                .setProperty(RuntimeProperties.JDBC_DRIVER_PROPERTY + ".channel.n1", PROPS_DRIVER)
-                .setProperty(RuntimeProperties.JDBC_USERNAME_PROPERTY + ".channel.n1", "sa")
-                .setProperty(RuntimeProperties.JDBC_PASSWORD_PROPERTY + ".channel.n1", "")
-                .setProperty(RuntimeProperties.JDBC_MIN_CONNECTIONS_PROPERTY + ".channel.n1", "1")
-                .setProperty(RuntimeProperties.JDBC_MAX_CONNECTIONS_PROPERTY + ".channel.n1", "2"));
+                .setProperty(RuntimeProperties.JDBC_URL_PROPERTY + ".n1", PROPS_URL)
+                .setProperty(RuntimeProperties.JDBC_DRIVER_PROPERTY + ".n1", PROPS_DRIVER)
+                .setProperty(RuntimeProperties.JDBC_USERNAME_PROPERTY + ".n1", "sa")
+                .setProperty(RuntimeProperties.JDBC_PASSWORD_PROPERTY + ".n1", "")
+                .setProperty(RuntimeProperties.JDBC_MIN_CONNECTIONS_PROPERTY + ".n1", "1")
+                .setProperty(RuntimeProperties.JDBC_MAX_CONNECTIONS_PROPERTY + ".n1", "2"));
 
         // a descriptor with no DataSource of its own
-        DataNode node = factory.createDataNode("channel", DataNodeDescriptor.of("n1").build(), schema());
+        DataNode node = factory.createDataNode(DataNodeDescriptor.of("n1").build(), schema());
 
         DataSource dataSource = node.getDataSource().unwrap(DataSource.class);
         assertNotSame(CayenneTestsEnv.COMMON_SCHEMA.dataSource(), dataSource);
@@ -131,9 +130,9 @@ public class DefaultDataNodeFactoryIT {
     }
 
     @Test
-    public void dataSourceFromProperties_NodeSpecificWins() throws Exception {
+    public void dataSourceFromProperties_LegacyRuntimeNameSuffixIgnored() throws Exception {
 
-        // node properties are keyed by "channelName.nodeName", falling back to the unsuffixed shared ones
+        // the "<runtime name>.<node name>" keys used before 6.0 are not supported, so the shared ones are used instead
         DataNodeFactory factory = factory(b -> CoreModule.extend(b)
                 .setProperty(RuntimeProperties.JDBC_URL_PROPERTY, SHARED_PROPS_URL)
                 .setProperty(RuntimeProperties.JDBC_URL_PROPERTY + ".channel.n1", PROPS_URL)
@@ -141,13 +140,30 @@ public class DefaultDataNodeFactoryIT {
                 .setProperty(RuntimeProperties.JDBC_USERNAME_PROPERTY, "sa")
                 .setProperty(RuntimeProperties.JDBC_PASSWORD_PROPERTY, ""));
 
-        DataNode n1 = factory.createDataNode("channel", DataNodeDescriptor.of("n1").build(), schema());
+        DataNode node = factory.createDataNode(DataNodeDescriptor.of("n1").build(), schema());
+        try (Connection c = node.getDataSource().getConnection()) {
+            assertEquals(SHARED_PROPS_URL, c.getMetaData().getURL());
+        }
+    }
+
+    @Test
+    public void dataSourceFromProperties_NodeSpecificWins() throws Exception {
+
+        // node properties are keyed by the node name, falling back to the unsuffixed shared ones
+        DataNodeFactory factory = factory(b -> CoreModule.extend(b)
+                .setProperty(RuntimeProperties.JDBC_URL_PROPERTY, SHARED_PROPS_URL)
+                .setProperty(RuntimeProperties.JDBC_URL_PROPERTY + ".n1", PROPS_URL)
+                .setProperty(RuntimeProperties.JDBC_DRIVER_PROPERTY, PROPS_DRIVER)
+                .setProperty(RuntimeProperties.JDBC_USERNAME_PROPERTY, "sa")
+                .setProperty(RuntimeProperties.JDBC_PASSWORD_PROPERTY, ""));
+
+        DataNode n1 = factory.createDataNode(DataNodeDescriptor.of("n1").build(), schema());
         try (Connection c = n1.getDataSource().getConnection()) {
             assertEquals(PROPS_URL, c.getMetaData().getURL());
         }
 
         // a node with no properties of its own falls back to the shared URL
-        DataNode n2 = factory.createDataNode("channel", DataNodeDescriptor.of("n2").build(), schema());
+        DataNode n2 = factory.createDataNode(DataNodeDescriptor.of("n2").build(), schema());
         try (Connection c = n2.getDataSource().getConnection()) {
             assertEquals(SHARED_PROPS_URL, c.getMetaData().getURL());
         }
@@ -155,7 +171,7 @@ public class DefaultDataNodeFactoryIT {
 
     @Test
     public void adapterFromDescriptor() {
-        DataNode node = factory().createDataNode("channel", DataNodeDescriptor.of("n1")
+        DataNode node = factory().createDataNode(DataNodeDescriptor.of("n1")
                 .dataSource(CayenneTestsEnv.COMMON_SCHEMA.dataSource())
                 .adapter(JdbcAdapter.class)
                 .build(), schema());
@@ -165,7 +181,7 @@ public class DefaultDataNodeFactoryIT {
 
     @Test
     public void detectedAdapterWhenNoAdapterInDescriptor() {
-        DataNode node = factory().createDataNode("channel", DataNodeDescriptor.of("n1")
+        DataNode node = factory().createDataNode(DataNodeDescriptor.of("n1")
                 .dataSource(CayenneTestsEnv.COMMON_SCHEMA.dataSource())
                 .build(), schema());
 
@@ -183,7 +199,7 @@ public class DefaultDataNodeFactoryIT {
         TestDataSource brokenDataSource = new TestDataSource().failGetConnection(new SQLException("DB is down"));
 
         // the stack must start when the DB is not available...
-        DataNode node = factory().createDataNode("channel", DataNodeDescriptor.of("n1")
+        DataNode node = factory().createDataNode(DataNodeDescriptor.of("n1")
                 .dataSource(brokenDataSource)
                 .build(), schema());
 
@@ -198,7 +214,7 @@ public class DefaultDataNodeFactoryIT {
         // a dedicated empty DB, to see the strategy creating the schema in it
         DataSource dataSource = CayenneDataSource.of(SCHEMA_URL).driverClass(PROPS_DRIVER).userName("sa").build();
         DataNodeFactory factory = factory();
-        DataNode node = factory.createDataNode("channel", DataNodeDescriptor.of("n1")
+        DataNode node = factory.createDataNode(DataNodeDescriptor.of("n1")
                 .dataSource(dataSource)
                 .createSchemaIfNeeded()
                 .build(), schema(), "testmap");
@@ -214,7 +230,7 @@ public class DefaultDataNodeFactoryIT {
 
         DataSource dataSource = CayenneDataSource.of(NO_SCHEMA_URL).driverClass(PROPS_DRIVER).userName("sa").build();
         DataNodeFactory factory = factory();
-        DataNode node = factory.createDataNode("channel", DataNodeDescriptor.of("n1")
+        DataNode node = factory.createDataNode(DataNodeDescriptor.of("n1")
                 .dataSource(dataSource)
                 .build(), schema(), "testmap");
 
@@ -226,7 +242,7 @@ public class DefaultDataNodeFactoryIT {
     @Test
     public void pkGeneratorFromDescriptor() {
         PkGenerator generator = new JdbcPkGenerator();
-        DataNode node = factory().createDataNode("channel", DataNodeDescriptor.of("n1")
+        DataNode node = factory().createDataNode(DataNodeDescriptor.of("n1")
                 .dataSource(CayenneTestsEnv.COMMON_SCHEMA.dataSource())
                 .pkGenerator(generator)
                 .build(), schema());

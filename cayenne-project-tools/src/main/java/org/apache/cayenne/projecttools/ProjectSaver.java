@@ -30,17 +30,14 @@ import java.io.File;
 public interface ProjectSaver {
 
     /**
-     * Saves the project XML to the file of its current configuration URL. Since the file name is determined using a
-     * naming convention based on the project name, if the project was renamed, the old file is deleted. After saving,
-     * resets the configuration URL of the project to the saved file.
+     * Saves the project XML to the file of its current location.
      */
     void save(Project project);
 
     /**
-     * Saves the project XML to the given directory. Does not delete the old file. After saving, resets the
-     * configuration URL of the project to the saved file.
+     * Saves the project XML to the given file. After saving, resets the location of the project to the saved file.
      *
-     * @since 6.0 takes a File instead of a Resource
+     * @since 6.0 takes the target file instead of a Resource
      */
-    void saveAs(Project project, File directory);
+    void saveAs(Project project, File file);
 }

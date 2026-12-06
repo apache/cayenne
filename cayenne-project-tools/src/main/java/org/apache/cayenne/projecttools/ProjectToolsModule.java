@@ -18,8 +18,6 @@
  ****************************************************************/
 package org.apache.cayenne.projecttools;
 
-import org.apache.cayenne.project.ProjectNameMapper;
-import org.apache.cayenne.project.DefaultProjectNameMapper;
 import org.apache.cayenne.di.Binder;
 import org.apache.cayenne.di.Module;
 import org.apache.cayenne.projecttools.upgrade.DefaultProjectUpgrader;
@@ -39,7 +37,6 @@ public class ProjectToolsModule implements Module {
         binder.bind(ProjectSaver.class).to(FileProjectSaver.class);
         binder.bind(ProjectValidator.class).to(DefaultProjectValidator.class);
         binder.bind(ProjectNodeParentGetter.class).to(DefaultProjectNodeParentGetter.class);
-        binder.bind(ProjectNameMapper.class).to(DefaultProjectNameMapper.class);
 
         binder.bind(ProjectUpgrader.class).to(DefaultProjectUpgrader.class);
     }

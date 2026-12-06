@@ -36,10 +36,6 @@ public class ProjectEvent extends ModelEvent {
         return new ProjectEvent(src, project, Type.CHANGE, null);
     }
 
-    public static ProjectEvent ofChange(Object src, Project project, String oldName) {
-        return new ProjectEvent(src, project, Type.CHANGE, oldName);
-    }
-
     public static ProjectEvent ofRemove(Object src, Project project) {
         return new ProjectEvent(src, project, Type.REMOVE, null);
     }
@@ -53,8 +49,9 @@ public class ProjectEvent extends ModelEvent {
         return project;
     }
 
+    // a project has no name
     @Override
     public String getNewName() {
-        return (project != null) ? project.getName() : null;
+        return null;
     }
 }

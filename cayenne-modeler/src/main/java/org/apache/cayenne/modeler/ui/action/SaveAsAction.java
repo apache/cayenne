@@ -29,9 +29,9 @@ import org.apache.cayenne.modeler.pref.PrefsManager;
 import org.apache.cayenne.modeler.pref.adapters.RecentProjectsPrefs;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.toolkit.AppAction;
-import org.apache.cayenne.modeler.ui.project.overwrite.OverwriteDialog;
 import org.apache.cayenne.projecttools.ProjectSaver;
 import org.apache.cayenne.projecttools.validation.ProjectValidator;
+import org.apache.cayenne.util.Util;
 import org.apache.cayenne.validation.ValidationResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -49,6 +49,8 @@ import java.io.File;
 public class SaveAsAction extends AppAction {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SaveAsAction.class);
+
+    private static final String DEFAULT_FILE_NAME = "cayenne-project.xml";
 
     public SaveAsAction(Application application) {
         this("Save As...", application);
@@ -71,24 +73,24 @@ public class SaveAsAction extends AppAction {
     protected boolean saveAll() throws Exception {
         Project p = getCurrentProject();
 
-        File projectDir = newProjectDir(p);
-        if (projectDir == null) {
+        File projectFile = newProjectFile(p);
+        if (projectFile == null) {
             return false;
         }
 
-        if (projectDir.exists() && !projectDir.canWrite()) {
+        if (projectFile.exists() && !projectFile.canWrite()) {
             JOptionPane.showMessageDialog(app.getFrame(), "Can't save project - unable to write to file \""
-                    + projectDir.getPath() + "\"", "Can't Save Project", JOptionPane.ERROR_MESSAGE);
+                    + projectFile.getPath() + "\"", "Can't Save Project", JOptionPane.ERROR_MESSAGE);
             return false;
         }
 
         getProjectSession().pauseFileChangeTracking();
 
         PrefsManager repo = app.getPrefsManager();
-        repo.stageProjectMove(p, projectDir);
+        repo.stageProjectMove(p, projectFile);
 
         ProjectSaver saver = app.getProjectSaver();
-        saver.saveAs(p, projectDir);
+        saver.saveAs(p, projectFile);
 
         File file = new File(p.getLocation().toURI());
         app.getFrame().addToLastProjListAction(file);
@@ -146,40 +148,38 @@ public class SaveAsAction extends AppAction {
         return session.project() != null && session.isDirty();
     }
 
-    private File newProjectDir(Project p) {
+    private File newProjectFile(Project p) {
         if (p == null) {
             throw new CayenneRuntimeException("Null project.");
         }
 
-        StringBuilder nameProject = new StringBuilder("cayenne");
-        if (p.getName() != null) {
-            nameProject.append("-").append(p.getName());
+        // start with the current file of the project, if any
+        File currentFile = currentFile(p);
+        File startDir = currentFile != null
+                ? currentFile.getParentFile()
+                : new RecentProjectsPrefs(app.getPrefsLocator().appNode(RecentProjectsPrefs.NODE)).getStartDir();
+        String defaultName = currentFile != null ? currentFile.getName() : DEFAULT_FILE_NAME;
+
+        File projectFile = app.getFileChooser(app.getFrame(), "Save Project As").saveFile(startDir, defaultName);
+        if (projectFile == null) {
+            LOGGER.info("Save canceled.");
+            return null;
         }
-        nameProject.append(".xml");
 
-        File startDir = new RecentProjectsPrefs(app.getPrefsLocator().appNode(RecentProjectsPrefs.NODE)).getStartDir();
+        LOGGER.info("Selected: {}", projectFile);
+        return projectFile;
+    }
 
-        while (true) {
-            File selectedDir = app.getFileChooser(app.getFrame(), "Select Project Directory").saveDir(startDir);
-            if (selectedDir == null) {
-                LOGGER.info("Save canceled.");
-                return null;
-            }
+    private static File currentFile(Project p) {
+        if (p.getLocation() == null) {
+            return null;
+        }
 
-            LOGGER.info("Selected: {}", selectedDir);
-            File projectFile = new File(selectedDir, nameProject.toString());
-            if (projectFile.exists()) {
-                OverwriteDialog dialog = new OverwriteDialog(projectFile, app.getFrame());
-                dialog.show();
-                if (dialog.shouldOverwrite()) {
-                    return selectedDir;
-                } else if (!dialog.shouldSelectAnother()) {
-                    return null;
-                }
-                // else loop again
-            } else {
-                return selectedDir;
-            }
+        try {
+            return Util.toFile(p.getLocation());
+        } catch (IllegalArgumentException e) {
+            // not a file URL
+            return null;
         }
     }
 }

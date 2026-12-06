@@ -20,7 +20,6 @@
 package org.apache.cayenne.modeler.ui.action;
 
 import org.apache.cayenne.project.Project;
-import org.apache.cayenne.dbsync.naming.NameBuilder;
 import org.apache.cayenne.modeler.Application;
 import org.apache.cayenne.modeler.event.display.ProjectDisplayEvent;
 import org.apache.cayenne.modeler.toolkit.AppAction;
@@ -58,11 +57,10 @@ public class NewProjectAction extends AppAction {
 
         Project project = new Project();
 
-        project.setName(NameBuilder
-                .of(project, null)
-                .build());
-
         controller.onProjectOpened(project, null);
+
+        // a new project is not saved yet
+        getProjectSession().setDirty(true);
 
         // select the new project
         getProjectSession().displayProject(new ProjectDisplayEvent(this, project));

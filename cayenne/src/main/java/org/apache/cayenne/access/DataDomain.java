@@ -35,7 +35,7 @@ public class DataDomain extends CayenneRuntime {
     /**
      * @since 6.0
      */
-    public DataDomain(Injector injector, String name, boolean sharedCacheEnabled, boolean validatingObjectsOnCommit) {
-        super(injector, name, sharedCacheEnabled, validatingObjectsOnCommit);
+    public DataDomain(Injector injector, boolean sharedCacheEnabled, boolean validatingObjectsOnCommit) {
+        super(injector, sharedCacheEnabled, validatingObjectsOnCommit);
     }
 }

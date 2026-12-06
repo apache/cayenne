@@ -32,10 +32,10 @@ public class ValidationConfigTest {
     @Test
     public void fromProject() {
         Project project = new Project();
-        project.setDisabledInspections(List.of("SQL_TEMPLATE_NO_ROOT", "PROJECT_NO_NAME"));
+        project.setDisabledInspections(List.of("SQL_TEMPLATE_NO_ROOT", "DATA_MAP_NO_NAME"));
 
         ValidationConfig config = ValidationConfig.fromProject(project);
-        assertEquals(EnumSet.complementOf(EnumSet.of(Inspection.SQL_TEMPLATE_NO_ROOT, Inspection.PROJECT_NO_NAME)),
+        assertEquals(EnumSet.complementOf(EnumSet.of(Inspection.SQL_TEMPLATE_NO_ROOT, Inspection.DATA_MAP_NO_NAME)),
                 config.getEnabledInspections());
     }
 
@@ -60,16 +60,17 @@ public class ValidationConfigTest {
         project.setDisabledInspections(List.of("NO_SUCH_INSPECTION"));
 
         ValidationConfig config = new ValidationConfig(
-                EnumSet.complementOf(EnumSet.of(Inspection.SQL_TEMPLATE_NO_ROOT, Inspection.PROJECT_NO_NAME)));
+                EnumSet.complementOf(EnumSet.of(Inspection.SQL_TEMPLATE_NO_ROOT, Inspection.DATA_MAP_NO_NAME)));
         config.applyTo(project);
 
-        assertEquals(List.of("PROJECT_NO_NAME", "SQL_TEMPLATE_NO_ROOT"), List.copyOf(project.getDisabledInspections()));
+        assertEquals(List.of("DATA_MAP_NO_NAME", "SQL_TEMPLATE_NO_ROOT"),
+                List.copyOf(project.getDisabledInspections()));
     }
 
     @Test
     public void applyTo_AllEnabled() {
         Project project = new Project();
-        project.setDisabledInspections(List.of("PROJECT_NO_NAME"));
+        project.setDisabledInspections(List.of("DATA_MAP_NO_NAME"));
 
         new ValidationConfig().applyTo(project);
         assertTrue(project.getDisabledInspections().isEmpty());
@@ -78,13 +79,13 @@ public class ValidationConfigTest {
     @Test
     public void roundTrip() {
         Project project = new Project();
-        project.setDisabledInspections(List.of("DB_ENTITY_NO_PK", "PROJECT_NO_NAME"));
+        project.setDisabledInspections(List.of("DB_ENTITY_NO_PK", "DATA_MAP_NO_NAME"));
 
         ValidationConfig config = ValidationConfig.fromProject(project);
         Project copy = new Project();
         config.applyTo(copy);
 
         assertEquals(config.getEnabledInspections(), ValidationConfig.fromProject(copy).getEnabledInspections());
-        assertEquals(List.of("PROJECT_NO_NAME", "DB_ENTITY_NO_PK"), List.copyOf(copy.getDisabledInspections()));
+        assertEquals(List.of("DATA_MAP_NO_NAME", "DB_ENTITY_NO_PK"), List.copyOf(copy.getDisabledInspections()));
     }
 }

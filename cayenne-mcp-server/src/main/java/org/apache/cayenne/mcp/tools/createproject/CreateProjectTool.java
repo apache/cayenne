@@ -160,7 +160,6 @@ public class CreateProjectTool {
         }
 
         Project project = new Project();
-        project.setName(fileName.substring(PROJECT_PREFIX.length(), fileName.length() - PROJECT_SUFFIX.length()));
 
         DataMap dataMap = new DataMap(dataMapName);
         dataMap.setDefaultPackage(defaultPackage);
@@ -171,11 +170,9 @@ public class CreateProjectTool {
             return error(CreateProjectErrorCode.project_exists, "File already exists: " + projectFile);
         }
 
-        Path dir = projectFile.getParent();
-
         try {
-            Files.createDirectories(dir);
-            injector.getInstance(ProjectSaver.class).saveAs(project, dir.toFile());
+            Files.createDirectories(projectFile.getParent());
+            injector.getInstance(ProjectSaver.class).saveAs(project, projectFile.toFile());
         } catch (Exception e) {
             return error(CreateProjectErrorCode.create_failed, message(e));
         }

@@ -61,7 +61,7 @@ public class SwingFileChooser implements CMFileChooser {
     }
 
     @Override
-    public File saveDir(File initialDir) {
-        return SwingDirChooserDialog.getInstance().open(parent, title, initialDir, null);
+    public File saveFile(File initialDir, String defaultName) {
+        return SwingFileSaverDialog.getInstance().open(parent, title, initialDir, defaultName, null);
     }
 }

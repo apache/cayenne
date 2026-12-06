@@ -62,6 +62,6 @@ public final class DataMapSelector {
     }
 
     private static Object location(Project project) {
-        return project.getLocation() != null ? project.getLocation() : project.getName();
+        return project.getLocation() != null ? project.getLocation() : "<unsaved>";
     }
 }

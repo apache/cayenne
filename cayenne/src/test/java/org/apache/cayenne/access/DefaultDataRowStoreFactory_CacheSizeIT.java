@@ -39,7 +39,7 @@ public class DefaultDataRowStoreFactory_CacheSizeIT {
     public void createDataRowStore() {
         DataRowStore dataStore = env.runtime().getInjector()
                 .getInstance(DataRowStoreFactory.class)
-                .createDataRowStore("test");
+                .createDataRowStore();
 
         assertNotNull(dataStore);
         assertEquals(dataStore.maximumSize(), CACHE_SIZE);

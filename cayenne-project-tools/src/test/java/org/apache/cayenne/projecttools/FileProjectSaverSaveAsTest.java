@@ -19,11 +19,9 @@
 package org.apache.cayenne.projecttools;
 
 import org.apache.cayenne.CayenneRuntimeException;
-import org.apache.cayenne.project.ProjectNameMapper;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.project.ProjectLoader;
 import org.apache.cayenne.project.ProjectLoadingMode;
-import org.apache.cayenne.project.DefaultProjectNameMapper;
 import org.apache.cayenne.project.upgrade.ProjectFileUpgrader;
 import org.apache.cayenne.project.xml.XMLProjectLoader;
 import org.apache.cayenne.project.xml.XMLReaderProvider;
@@ -71,7 +69,7 @@ public class FileProjectSaverSaveAsTest {
 
         Project project = injector.getInstance(ProjectLoader.class).load(url);
 
-        saver.saveAs(project, tempDir);
+        saver.saveAs(project, new File(tempDir, "cayenne-PROJECT2.xml"));
 
         File rootFile = new File(tempDir, "cayenne-PROJECT2.xml");
         assertTrue(rootFile.exists());
@@ -108,7 +106,7 @@ public class FileProjectSaverSaveAsTest {
         assertEquals(0, tempDir.list().length);
 
         assertThrows(CayenneRuntimeException.class,
-                () -> saver.saveAs(project, tempDir));
+                () -> saver.saveAs(project, new File(tempDir, "cayenne-PROJECT2.xml")));
 
         assertEquals(0, tempDir.list().length);
     }
@@ -137,7 +135,7 @@ public class FileProjectSaverSaveAsTest {
         notSet.setName("NotSet");
         dataMap.addCgen(notSet);
 
-        saver.saveAs(project, newDir);
+        saver.saveAs(project, new File(newDir, "cayenne-PROJECT2.xml"));
 
         String xml = Files.readString(new File(newDir, "cayenne-PROJECT2.xml").toPath());
         assertTrue(xml.contains("<destDir>../../java</destDir>"), xml);
@@ -166,10 +164,9 @@ public class FileProjectSaverSaveAsTest {
         Cgen descriptor = new Cgen();
         dataMap.addCgen(descriptor);
         Project project = new Project();
-        project.setName("newProject");
         project.getDataMaps().add(dataMap);
 
-        saver.saveAs(project, resourceDir);
+        saver.saveAs(project, new File(resourceDir, "cayenne-newProject.xml"));
 
         String xml = Files.readString(new File(resourceDir, "cayenne-newProject.xml").toPath());
         assertTrue(xml.contains("<destDir>../java</destDir>"), xml);
@@ -186,10 +183,9 @@ public class FileProjectSaverSaveAsTest {
         DataMap dataMap = new DataMap("newMap");
         dataMap.addCgen(new Cgen());
         Project project = new Project();
-        project.setName("newProject");
         project.getDataMaps().add(dataMap);
 
-        saver.saveAs(project, dir);
+        saver.saveAs(project, new File(dir, "cayenne-newProject.xml"));
 
         String xml = Files.readString(new File(dir, "cayenne-newProject.xml").toPath());
         assertTrue(xml.contains("<destDir>.</destDir>"), xml);
@@ -214,7 +210,7 @@ public class FileProjectSaverSaveAsTest {
         project.getDataMap("testProjectMap2_1").addCgen(shared);
         project.getDataMap("testProjectMap2_2").addCgen(shared);
 
-        saver.saveAs(project, newDir);
+        saver.saveAs(project, new File(newDir, "cayenne-PROJECT2.xml"));
 
         assertEquals("../../java", shared.getDestDir());
         String xml = Files.readString(new File(newDir, "cayenne-PROJECT2.xml").toPath());
@@ -244,7 +240,7 @@ public class FileProjectSaverSaveAsTest {
         List<Path> outputDirs = outputDirs(dataMap);
 
         assertThrows(CayenneRuntimeException.class,
-                () -> failingSaver.saveAs(project, newDir));
+                () -> failingSaver.saveAs(project, new File(newDir, "cayenne-PROJECT2.xml")));
 
         assertEquals(destDirs, descriptors.stream().map(Cgen::getDestDir).toList());
         assertEquals(outputDirs, outputDirs(dataMap));
@@ -286,7 +282,6 @@ public class FileProjectSaverSaveAsTest {
             binder.bind(AdhocObjectFactory.class).to(DefaultAdhocObjectFactory.class);
             binder.bind(ProjectFileUpgrader.class).to(ProjectFileUpgrader.class);
             binder.bind(ProjectLoader.class).to(XMLProjectLoader.class);
-            binder.bind(ProjectNameMapper.class).to(DefaultProjectNameMapper.class);
             binder.bind(ProjectLoadingMode.class).toInstance(ProjectLoadingMode.FULL);
             binder.bind(XMLReader.class).toProviderInstance(new XMLReaderProvider(false)).withoutScope();
         };

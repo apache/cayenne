@@ -38,7 +38,7 @@ public class DefaultDataRowStoreFactoryIT {
         DataRowStore dataStore = runtime
                 .getInjector()
                 .getInstance(DataRowStoreFactory.class)
-                .createDataRowStore("test");
+                .createDataRowStore();
 
         assertNotNull(dataStore);
     }

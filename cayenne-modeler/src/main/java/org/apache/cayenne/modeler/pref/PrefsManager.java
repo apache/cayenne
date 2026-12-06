@@ -162,18 +162,10 @@ public class PrefsManager {
     }
 
     /**
-     * Records a pending project rename (project name change) so that {@link #commitProject(Project)} can migrate project
-     * preferences from the old node to the new one.
-     */
-    public void stageProjectRename(Project project, String newProjectName) {
-        stageProjectMove(project);
-    }
-
-    /**
      * Records a pending project move (Save As) so that the preferences of the project (including its DataMaps) are
      * carried to the new location. Must be called before the save writes updated paths.
      */
-    public void stageProjectMove(Project project, File newProjectDir) {
+    public void stageProjectMove(Project project, File newProjectFile) {
         stageProjectMove(project);
     }
 

@@ -131,7 +131,6 @@ public class DefaultDbImportActionTest {
                 haveWeTriedToSave[0] = true;
 
                 // Validation phase
-                assertEquals("xyz", project.getName());
                 DataMap dataMap = project.getDataMap("xyz");
                 assertNotNull(dataMap);
                 assertSame(project, dataMap.getProject());

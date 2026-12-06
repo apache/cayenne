@@ -72,9 +72,8 @@ public class MacFileChooser implements CMFileChooser {
     }
 
     @Override
-    public File saveDir(File initialDir) {
-        // must use custom JFileChooser, as macOS native dialog doesn't allow to block file name selection
-        return SwingDirChooserDialog.getInstance().open(parent, title, initialDir, null);
+    public File saveFile(File initialDir, String defaultName) {
+        return showSave(initialDir, fd -> {}, defaultName);
     }
 
     private File showOpen(FilenameFilter fnFilter, File startDir, Consumer<FileDialog> init) {

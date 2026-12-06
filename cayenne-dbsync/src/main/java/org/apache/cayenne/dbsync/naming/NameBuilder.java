@@ -85,7 +85,6 @@ public class NameBuilder {
 
     private static String defaultBaseName(ProjectNode node) {
         return switch (node) {
-            case Project ignored -> "project";
             case DataMap ignored -> "datamap";
             case ObjEntity ignored -> "ObjEntity";
             case DbEntity ignored -> "db_entity";
@@ -116,7 +115,7 @@ public class NameBuilder {
 
     private String deduplicate(ProjectNode node, String baseName) {
 
-        // a top-level node (e.g. a Project or a project-level DataMap) has no siblings to clash with
+        // a top-level node (e.g. a DataMap with no project) has no siblings to clash with
         if (parent == null) {
             return baseName;
         }

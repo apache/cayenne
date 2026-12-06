@@ -61,6 +61,7 @@ public final class UpgradeHandler_V15 implements UpgradeHandler {
         updateProjectSchema(context);
         convertValidationExtension(context);
         renameInspection(context);
+        removeProjectNameInspection(context);
         inlineDataMaps(context);
     }
 
@@ -254,6 +255,17 @@ public final class UpgradeHandler_V15 implements UpgradeHandler {
                 + "[normalize-space(text())='DB_RELATIONSHIP_GENERATED_WITH_DEPENDENT_PK']";
         for (Element exclude : elements(upgradeUnit, path)) {
             exclude.setTextContent("DB_RELATIONSHIP_FOREIGN_KEY_IN_GENERATED_PK");
+        }
+    }
+
+    /**
+     * Removes the exclusion of the "PROJECT_NO_NAME" inspection, as projects no longer have names.
+     */
+    private void removeProjectNameInspection(UpgradeContext upgradeUnit) {
+        String path = "/project/*[local-name()='validation']/*[local-name()='exclude']"
+                + "[normalize-space(text())='PROJECT_NO_NAME']";
+        for (Element exclude : elements(upgradeUnit, path)) {
+            exclude.getParentNode().removeChild(exclude);
         }
     }
 

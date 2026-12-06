@@ -44,7 +44,6 @@ public class Project implements ProjectNode, XMLSerializable {
 	public static final String SCHEMA_XSD = "http://cayenne.apache.org/schema/15/project";
 	public static final String SCHEMA_XSD_LOCATION = "https://cayenne.apache.org/schema/15/project.xsd";
 
-	protected String name;
 	protected boolean sharedCacheEnabled;
 	protected boolean validatingObjectsOnCommit;
 	protected Collection<DataMap> dataMaps;
@@ -96,14 +95,6 @@ public class Project implements ProjectNode, XMLSerializable {
 	@Override
 	public <T> T acceptVisitor(ProjectNodeVisitor<T> visitor) {
 		return visitor.visitProject(this);
-	}
-
-	public String getName() {
-		return name;
-	}
-
-	public void setName(String name) {
-		this.name = name;
 	}
 
 	/**

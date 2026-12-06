@@ -64,14 +64,6 @@ public interface RuntimeProperties {
     String QUERY_CACHE_SIZE_PROPERTY = "cayenne.querycache.size";
 
     /**
-     * An optional name of the CayenneRuntime, overriding the name set in the builder. If neither is specified, the name
-     * is inferred from the project name.
-     *
-     * @since 4.0
-     */
-    String DOMAIN_NAME_PROPERTY = "cayenne.domain.name";
-
-    /**
      * A boolean property defining whether cross-contexts synchronization is
      * enabled. Possible values are "true" or "false".
      */

@@ -50,7 +50,6 @@ public class DataRowStore {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(DataRowStore.class);
 
-    protected String name;
     private final int maxSize;
     protected final ConcurrentMap<ObjectId, DataRow> snapshots;
 
@@ -62,27 +61,19 @@ public class DataRowStore {
     protected EventSubject eventSubject;
 
     /**
-     * @param name         DataRowStore name. Used to identify this DataRowStore in events, etc. Can't be null.
      * @param maxSize      max number of cached snapshots. Past this size the cache evicts the snapshots least
      *                     recently read.
      * @param eventManager EventManager that should be used for posting and receiving events.
-     * @since 5.0
+     * @since 6.0
      */
-    public DataRowStore(String name, int maxSize, EventManager eventManager) {
-        if (name == null) {
-            throw new IllegalArgumentException("DataRowStore name can't be null.");
-        }
-
-        this.name = name;
-        this.eventSubject = createSubject();
+    public DataRowStore(int maxSize, EventManager eventManager) {
+        // all the stores share the subject. The events of different runtimes don't mix, as each runtime has its own
+        // EventManager
+        this.eventSubject = EventSubject.getSubject(DataRowStore.class, "snapshots");
         this.eventManager = eventManager;
         this.maxSize = maxSize;
 
         this.snapshots = new ClockMap<>(maxSize);
-    }
-
-    private EventSubject createSubject() {
-        return EventSubject.getSubject(this.getClass(), name);
     }
 
     protected void setEventBridge(EventBridge eventBridge) {
@@ -192,22 +183,6 @@ public class DataRowStore {
     public void shutdown() {
         stopListeners();
         clear();
-    }
-
-    /**
-     * Returns the name of this DataRowStore. Name allows to create EventSubjects for
-     * event notifications addressed to or sent from this DataRowStore.
-     */
-    public String getName() {
-        return name;
-    }
-
-    /**
-     * Sets the name of this DataRowStore. Name allows to create EventSubjects for event
-     * notifications addressed to or sent from this DataRowStore.
-     */
-    public void setName(String name) {
-        this.name = name;
     }
 
     /**

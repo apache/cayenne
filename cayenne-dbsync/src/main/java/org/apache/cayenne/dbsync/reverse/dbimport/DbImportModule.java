@@ -20,8 +20,6 @@
 package org.apache.cayenne.dbsync.reverse.dbimport;
 
 import org.apache.cayenne.CoreModule;
-import org.apache.cayenne.project.ProjectNameMapper;
-import org.apache.cayenne.project.DefaultProjectNameMapper;
 import org.apache.cayenne.project.upgrade.ProjectFileUpgrader;
 import org.apache.cayenne.di.Binder;
 import org.apache.cayenne.di.Module;
@@ -43,7 +41,6 @@ public class DbImportModule implements Module {
 
         binder.bind(DbImportAction.class).to(DefaultDbImportAction.class);
         binder.bind(ProjectSaver.class).to(FileProjectSaver.class);
-        binder.bind(ProjectNameMapper.class).to(DefaultProjectNameMapper.class);
         binder.bind(ProjectFileUpgrader.class).to(ProjectFileUpgrader.class);
     }
 

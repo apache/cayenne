@@ -40,5 +40,5 @@ public interface CMFileChooser {
 
     File saveFile(FileChooserPrefs prefs, String defaultName);
 
-    File saveDir(File initialDir);
+    File saveFile(File initialDir, String defaultName);
 }

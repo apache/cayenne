@@ -61,12 +61,12 @@ public class DefaultDataRowStoreFactory implements DataRowStoreFactory {
     }
 
     @Override
-    public DataRowStore createDataRowStore(String name) throws DIRuntimeException {
+    public DataRowStore createDataRowStore() throws DIRuntimeException {
 
         int maxSize = properties.getInt(RuntimeProperties.SNAPSHOT_CACHE_SIZE_PROPERTY, SNAPSHOT_CACHE_SIZE_DEFAULT);
         LOGGER.debug("DataRowStore property {} = {}", RuntimeProperties.SNAPSHOT_CACHE_SIZE_PROPERTY, maxSize);
 
-        DataRowStore store = new DataRowStore(name, maxSize, eventManager);
+        DataRowStore store = new DataRowStore(maxSize, eventManager);
         setUpEventBridge(store);
         return store;
     }

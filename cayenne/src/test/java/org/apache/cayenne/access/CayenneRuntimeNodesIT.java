@@ -193,8 +193,8 @@ public class CayenneRuntimeNodesIT {
         }
 
         @Override
-        public DataRowStore createDataRowStore(String name) {
-            return new ShutdownTrackingRowStore(name, eventManager);
+        public DataRowStore createDataRowStore() {
+            return new ShutdownTrackingRowStore(eventManager);
         }
     }
 
@@ -202,8 +202,8 @@ public class CayenneRuntimeNodesIT {
 
         boolean shutdown;
 
-        public ShutdownTrackingRowStore(String name, EventManager eventManager) {
-            super(name, DefaultDataRowStoreFactory.SNAPSHOT_CACHE_SIZE_DEFAULT, eventManager);
+        public ShutdownTrackingRowStore(EventManager eventManager) {
+            super(DefaultDataRowStoreFactory.SNAPSHOT_CACHE_SIZE_DEFAULT, eventManager);
         }
 
         @Override

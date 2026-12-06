@@ -29,8 +29,8 @@ public interface DataRowStoreFactory {
     /**
      * Create new {@link DataRowStore} object.
      *
-     * @param name DataRowStore name. Used to identify this DataRowStore in events, etc. Can't be null.
+     * @since 6.0
      */
-    DataRowStore createDataRowStore(String name);
+    DataRowStore createDataRowStore();
 
 }

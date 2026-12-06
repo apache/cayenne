@@ -63,10 +63,8 @@ public class DataRowStoreIT {
 
     @Test
     public void defaultConstructor() {
-        cache = new DataRowStore("cacheXYZ", DefaultDataRowStoreFactory.SNAPSHOT_CACHE_SIZE_DEFAULT, null);
-        assertEquals("cacheXYZ", cache.getName());
+        cache = new DataRowStore(DefaultDataRowStoreFactory.SNAPSHOT_CACHE_SIZE_DEFAULT, null);
         assertNotNull(cache.getSnapshotEventSubject());
-        assertTrue(cache.getSnapshotEventSubject().getSubjectName().contains("cacheXYZ"));
     }
 
     /**
@@ -75,7 +73,7 @@ public class DataRowStoreIT {
      */
     @Test
     public void maxSize() throws Exception {
-        cache = new DataRowStore("cacheXYZ", 2, null);
+        cache = new DataRowStore(2, null);
         assertEquals(2, cache.maximumSize());
         assertEquals(0, cache.size());
 
@@ -133,7 +131,7 @@ public class DataRowStoreIT {
     public void updatedSnapshotDiff() {
         DefaultEventManager eventManager = new DefaultEventManager();
         try {
-            cache = new DataRowStore("cacheXYZ", 10, eventManager);
+            cache = new DataRowStore(10, eventManager);
             List<SnapshotEvent> events = new ArrayList<>();
             eventManager.addListener(events, SnapshotEvent.class, List::add, cache.getSnapshotEventSubject());
 

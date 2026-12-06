@@ -18,12 +18,7 @@
  ****************************************************************/
 package org.apache.cayenne.projecttools;
 
-import org.apache.cayenne.project.ProjectNameMapper;
 import org.apache.cayenne.project.Project;
-import org.apache.cayenne.project.DefaultProjectNameMapper;
-import org.apache.cayenne.di.DIBootstrap;
-import org.apache.cayenne.di.Injector;
-import org.apache.cayenne.di.Module;
 import org.apache.cayenne.map.DataMap;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -50,29 +45,22 @@ public class FileProjectSaverTest {
 
     @BeforeEach
     public void setUp() throws Exception {
-        Module testModule = binder -> binder
-                .bind(ProjectNameMapper.class)
-                .to(DefaultProjectNameMapper.class);
-
         saver = new FileProjectSaver();
-        Injector injector = DIBootstrap.createInjector(testModule);
-        injector.injectMembers(saver);
     }
 
     @Test
     public void saveAs_Sorted() throws Exception {
 
         Project rootNode = new Project();
-        rootNode.setName("test");
 
         // add maps in reverse alpha order. Check that they are saved in alpha order
         rootNode.getDataMaps().add(new DataMap("C"));
         rootNode.getDataMaps().add(new DataMap("B"));
         rootNode.getDataMaps().add(new DataMap("A"));
 
-        saver.saveAs(rootNode, tempDir);
-
         File target = new File(tempDir, "cayenne-test.xml");
+        saver.saveAs(rootNode, target);
+
         assertTrue(target.isFile());
         assertSaveAs_Sorted(target);
     }
@@ -106,7 +94,6 @@ public class FileProjectSaverTest {
         subDir.mkdirs();
 
         Project project = new Project();
-        project.setName("test");
         project.setLocation(new URL(subDir.toURI() + "../cayenne-test.xml"));
         project.getDataMaps().add(new DataMap("map"));
         saver.save(project);

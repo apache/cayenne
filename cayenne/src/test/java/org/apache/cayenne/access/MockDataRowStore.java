@@ -31,11 +31,10 @@ import java.util.Map;
  */
 public class MockDataRowStore extends DataRowStore {
 
-    private static final String NAME = "mock DataRowStore";
     private static final int MAX_SIZE = 10;
 
     public MockDataRowStore() {
-        super(NAME, MAX_SIZE, new MockEventManager());
+        super(MAX_SIZE, new MockEventManager());
     }
 
     /**

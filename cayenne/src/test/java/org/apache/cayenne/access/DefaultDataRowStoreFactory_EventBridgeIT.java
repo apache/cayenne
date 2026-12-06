@@ -39,7 +39,7 @@ public class DefaultDataRowStoreFactory_EventBridgeIT {
     public void createDataRowStore() {
         DataRowStore dataStore = env.runtime().getInjector()
                 .getInstance(DataRowStoreFactory.class)
-                .createDataRowStore("test");
+                .createDataRowStore();
 
         assertEquals(MockEventBridge.class, dataStore.getEventBridge().getClass());
     }

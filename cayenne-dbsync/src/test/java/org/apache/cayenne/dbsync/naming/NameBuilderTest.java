@@ -40,11 +40,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class NameBuilderTest {
 
     @Test
-    public void build_Root() {
-        assertEquals("project", NameBuilder.of(new Project(), null).build());
-    }
-
-    @Test
     public void build_ProjectContext() {
         Project project = new Project();
 

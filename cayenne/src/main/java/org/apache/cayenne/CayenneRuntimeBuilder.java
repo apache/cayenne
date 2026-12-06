@@ -69,11 +69,11 @@ import java.util.function.Consumer;
  */
 public class CayenneRuntimeBuilder {
 
-    static final String DEFAULT_NAME = "cayenne";
+    // the prefix of the names of the nodes created from a bare DataSource
+    static final String AUTO_NODE_NAME_PREFIX = "cayenne-";
 
     private static final Logger LOGGER = LoggerFactory.getLogger(CayenneRuntimeBuilder.class);
 
-    private final String name;
     private final Collection<String> projectLocations;
     private final List<Module> modules;
     private boolean autoLoadModules;
@@ -83,13 +83,11 @@ public class CayenneRuntimeBuilder {
     private final Map<DataNodeDescriptor, Set<String>> mapsByNode;
 
     /**
-     * Creates a builder with a fixed name of the resulting CayenneRuntime. Specifying explicit name is often needed for
-     * consistency in runtimes merged from multiple projects, each having its own name.
+     * @since 6.0
      */
-    protected CayenneRuntimeBuilder(String name) {
+    protected CayenneRuntimeBuilder() {
         this.projectLocations = new LinkedHashSet<>();
         this.modules = new ArrayList<>();
-        this.name = name;
         this.autoLoadModules = true;
         this.mapsByNode = new HashMap<>();
     }
@@ -128,8 +126,7 @@ public class CayenneRuntimeBuilder {
     }
 
     private String nextAutoNodeName() {
-        String base = this.name != null ? this.name : CayenneRuntimeBuilder.DEFAULT_NAME;
-        return base + "-" + autoNodeSuffix++;
+        return AUTO_NODE_NAME_PREFIX + autoNodeSuffix++;
     }
 
     /**
@@ -225,7 +222,6 @@ public class CayenneRuntimeBuilder {
         // TODO: create CayenneRuntime instead when DataDomain is removed
         DataDomain runtime = new DataDomain(
                 injector,
-                runtimeName(injector, project),
                 project.isSharedCacheEnabled(),
                 project.isValidatingObjectsOnCommit());
 
@@ -297,22 +293,6 @@ public class CayenneRuntimeBuilder {
         return url;
     }
 
-    private String runtimeName(Injector injector, Project project) {
-
-        // the property (either a DI or a system property) overrides the name set in the code
-        String nameProperty = injector.getInstance(RuntimeProperties.class).get(RuntimeProperties.DOMAIN_NAME_PROPERTY);
-        if (nameProperty != null) {
-            return nameProperty;
-        }
-
-        if (name != null) {
-            return name;
-        }
-
-        // a project name is only meaningful when there's a single project
-        return projectLocations.size() == 1 && project.getName() != null ? project.getName() : DEFAULT_NAME;
-    }
-
     private void addDataNodes(Injector injector, CayenneRuntime runtime) {
 
         DataNodeFactory nodeFactory = injector.getInstance(DataNodeFactory.class);
@@ -330,11 +310,7 @@ public class CayenneRuntimeBuilder {
                 }
             }
 
-            DataNode node = nodeFactory.createDataNode(
-                    runtime.getName(),
-                    descriptor,
-                    schema,
-                    maps.toArray(String[]::new));
+            DataNode node = nodeFactory.createDataNode(descriptor, schema, maps.toArray(String[]::new));
             runtime.addNode(node, maps);
         });
 
@@ -350,11 +326,7 @@ public class CayenneRuntimeBuilder {
                     .filter(name -> !linkedMapNames.contains(name))
                     .toList();
 
-            DataNode node = nodeFactory.createDataNode(
-                    runtime.getName(),
-                    defaultNode,
-                    schema,
-                    maps.toArray(String[]::new));
+            DataNode node = nodeFactory.createDataNode(defaultNode, schema, maps.toArray(String[]::new));
             runtime.addNode(node, maps);
             runtime.setDefaultNode(node);
         }

@@ -23,8 +23,6 @@ package org.apache.cayenne.projecttools.validation;
  */
 // TODO: Some of these probably need a better description.
 public enum Inspection {
-    PROJECT_NO_NAME(Group.PROJECT, "Empty project name"),
-
     DATA_MAP_NO_NAME(Group.DATA_MAP, "Empty data map name"),
     DATA_MAP_NAME_DUPLICATE(Group.DATA_MAP, "Duplicate of a data map name"),
     DATA_MAP_JAVA_PACKAGE(Group.DATA_MAP, "Invalid java package of a data map"),
@@ -168,7 +166,6 @@ public enum Inspection {
      * @since 5.0
      */
     public enum Group {
-        PROJECT("Project"),
         DATA_MAP("Data map"),
         OBJ_ENTITY("Obj entity"),
         OBJ_ATTRIBUTE("Obj attribute"),

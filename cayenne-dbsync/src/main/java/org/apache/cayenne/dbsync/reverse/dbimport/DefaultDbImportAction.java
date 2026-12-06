@@ -471,7 +471,6 @@ public class DefaultDbImportAction implements DbImportAction {
                 project = loadProject(projectFile);
             } else {
                 project = new Project();
-                project.setName(getProjectNameFromFileName(projectFile.getName()));
                 project.setLocation(projectFile.toURI().toURL());
                 logger.info("Project file does not exist. New project will be saved into '{}'",
                         projectFile.getAbsolutePath());
@@ -490,15 +489,6 @@ public class DefaultDbImportAction implements DbImportAction {
 
         logger.info("");
         logger.info("All changes saved.");
-    }
-
-    protected String getProjectNameFromFileName(String fileName) {
-        int xmlExtPosition = fileName.lastIndexOf(".xml");
-        String name = fileName.substring(0, xmlExtPosition == -1 ? fileName.length() : xmlExtPosition);
-        if(fileName.startsWith("cayenne-")) {
-            name = name.substring("cayenne-".length());
-        }
-        return name;
     }
 
     protected DataMap load(DbImportConfiguration config, DbAdapter adapter, Connection connection) throws Exception {

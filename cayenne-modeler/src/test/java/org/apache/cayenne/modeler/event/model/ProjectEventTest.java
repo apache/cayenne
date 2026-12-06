@@ -22,7 +22,6 @@ package org.apache.cayenne.modeler.event.model;
 import org.apache.cayenne.project.Project;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 
@@ -36,17 +35,6 @@ public class ProjectEventTest {
     	
     	assertSame(src, e.getSource());
     	assertSame(d, e.getProject());
-    }
-
-    @Test
-    public void testConstructor2() throws Exception  {
-    	Object src = new Object();
-    	Project d = new Project();
-    	ProjectEvent e = ProjectEvent.ofChange(src, d, "oldname");
-    	
-    	assertSame(src, e.getSource());
-    	assertSame(d, e.getProject());
-    	assertEquals("oldname", e.getOldName());
     }
 
 }

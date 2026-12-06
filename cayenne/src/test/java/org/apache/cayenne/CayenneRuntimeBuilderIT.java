@@ -78,7 +78,7 @@ public class CayenneRuntimeBuilderIT {
     @Test
     public void configFree_WithDBParams() {
 
-        localRuntime = new CayenneRuntimeBuilder(null)
+        localRuntime = new CayenneRuntimeBuilder()
                 .defaultDataNode(dataSourceFromDescriptor())
                 .build();
 
@@ -89,7 +89,7 @@ public class CayenneRuntimeBuilderIT {
     @Test
     public void configFree_WithDBParams_WithProject() {
 
-        localRuntime = new CayenneRuntimeBuilder(null)
+        localRuntime = new CayenneRuntimeBuilder()
                 .addProject(CayenneProjects.TESTMAP_PROJECT)
                 .defaultDataNode(dataSourceFromDescriptor())
                 .build();
@@ -105,7 +105,7 @@ public class CayenneRuntimeBuilderIT {
     @Test
     public void configFree_WithDefaultDataNode() {
 
-        localRuntime = new CayenneRuntimeBuilder(null).defaultDataNode(dataSource).build();
+        localRuntime = new CayenneRuntimeBuilder().defaultDataNode(dataSource).build();
 
         List<DataRow> result = SQLQuery.of("SELECT * FROM ARTIST").select(localRuntime.newContext());
         assertEquals(2, result.size());
@@ -114,7 +114,9 @@ public class CayenneRuntimeBuilderIT {
     @Test
     public void noNodeConfig_WithDefaultDataNode() {
 
-        localRuntime = new CayenneRuntimeBuilder(null).addProject(CayenneProjects.TESTMAP_PROJECT).defaultDataNode(dataSource)
+        localRuntime = new CayenneRuntimeBuilder()
+                .addProject(CayenneProjects.TESTMAP_PROJECT)
+                .defaultDataNode(dataSource)
                 .build();
 
         CompiledDataMap map = localRuntime.getMapping().schema().map("testmap");
@@ -126,8 +128,8 @@ public class CayenneRuntimeBuilderIT {
     }
 
     @Test
-    public void autoNodeName_UnnamedDomain() {
-        localRuntime = new CayenneRuntimeBuilder(null)
+    public void autoNodeName() {
+        localRuntime = new CayenneRuntimeBuilder()
                 .addProject(CayenneProjects.TESTMAP_PROJECT)
                 .defaultDataNode(dataSource)
                 .build();
@@ -136,18 +138,8 @@ public class CayenneRuntimeBuilderIT {
     }
 
     @Test
-    public void autoNodeName_NamedDomain() {
-        localRuntime = new CayenneRuntimeBuilder("myd")
-                .addProject(CayenneProjects.TESTMAP_PROJECT)
-                .defaultDataNode(dataSource)
-                .build();
-
-        assertEquals("myd-0", localRuntime.getDefaultNode().getName());
-    }
-
-    @Test
     public void autoNodeName_MultipleNodes() {
-        localRuntime = new CayenneRuntimeBuilder(null)
+        localRuntime = new CayenneRuntimeBuilder()
                 .addProject(CayenneProjects.TESTMAP_PROJECT)
                 .addDataNode(dataSource, "testmap")
                 .defaultDataNode(dataSource)
@@ -160,28 +152,12 @@ public class CayenneRuntimeBuilderIT {
         assertEquals("cayenne-1", domain.getDefaultNode().getName());
     }
 
-    @Test
-    public void unnamedDomain_MultiLocation() {
-        localRuntime = new CayenneRuntimeBuilder(null).addProjects(CayenneProjects.TESTMAP_PROJECT,
-                CayenneProjects.EMBEDDABLE_PROJECT).build();
-
-        assertEquals("cayenne", localRuntime.getName());
-    }
-
-    @Test
-    public void namedDomain_MultiLocation() {
-        localRuntime = new CayenneRuntimeBuilder("myd").addProjects(CayenneProjects.TESTMAP_PROJECT,
-                CayenneProjects.EMBEDDABLE_PROJECT).build();
-        assertEquals("myd", localRuntime.getName());
-    }
-
     /**
      * Test case for CAY-2265
      */
     @Test
-    public void unnamedDomain_CustomNameProjectFile() {
-        localRuntime = new CayenneRuntimeBuilder(null).addProjects(CayenneProjects.CUSTOM_NAME_PROJECT).build();
-        assertEquals("cayenne", localRuntime.getName());
+    public void customNameProjectFile() {
+        localRuntime = new CayenneRuntimeBuilder().addProjects(CayenneProjects.CUSTOM_NAME_PROJECT).build();
 
         ObjectContext context = localRuntime.newContext();
         assertNotNull(context);

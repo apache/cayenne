@@ -258,11 +258,10 @@
      ```
 
    * In the API `DataMapLoader`, `XMLDataMapLoader`, `DataMap.getConfigurationSource()` / `getLocation()` (and their
-     setters), and `DataMap.SCHEMA_XSD` are removed. `ProjectSaver` methods take a `Project` instead of a
-     `ProjectNode` (and `save(.., Collection<URL>)` is removed), `ConfigurationNameMapper` only maps project names,
-     and `DbImportConfiguration.setTargetDataMap(File)` is replaced with `setDataMapName(String)` (the project is set
-     with `setCayenneProject(File)`). In `cayenne-crypto` `CryptoDataMapLoader` is replaced with
-     `CryptoProjectLoader`.
+     setters), and `DataMap.SCHEMA_XSD` are removed. `ProjectSaver` methods take a `Project` instead of a `ProjectNode`
+     (and `save(.., Collection<URL>)` is removed), and `DbImportConfiguration.setTargetDataMap(File)` is replaced with
+     `setDataMapName(String)` (the project is set with `setCayenneProject(File)`). In `cayenne-crypto`
+     `CryptoDataMapLoader` is replaced with `CryptoProjectLoader`.
 
 *  Per [CAY-3090](https://issues.apache.org/jira/browse/CAY-3090) `CayenneRuntimeBuilder.addConfig(..)` /
    `addConfigs(..)` are deprecated in favor of `addProject(..)` / `addProjects(..)`:
@@ -282,11 +281,8 @@
    * `ProjectLoader.load(Resource)` is replaced with `load(URL)`.
    * `Project.getConfigurationSource()` / `setConfigurationSource(..)` are replaced with `getLocation()` /
      `setLocation(..)`.
-   * `ConfigurationNameMapper` is renamed to `ProjectNameMapper` (and `DefaultConfigurationNameMapper` to
-     `DefaultProjectNameMapper`), with `configurationLocation(String)` renamed to `fileName(String)` and
-     `projectName(Resource)` replaced with `projectName(URL)`.
-   * `ProjectSaver.saveAs(Project, Resource)` is replaced with `saveAs(Project, File)`, taking the target directory,
-     and `ProjectSaver.getSupportedVersion()` is removed. `ProjectUpgrader` methods take the project `File`, and
+   * `ProjectSaver.saveAs(Project, Resource)` is replaced with `saveAs(Project, File)`, taking the target file, and
+     `ProjectSaver.getSupportedVersion()` is removed. `ProjectUpgrader` methods take the project `File`, and
      `PostUpgradeState` no longer has the `resource()`.
 
 *  Per [CAY-3091](https://issues.apache.org/jira/browse/CAY-3091) `DataDomain` is merged into `CayenneRuntime`. The
@@ -316,6 +312,24 @@
      `DbRowOpPlanner.plan(CompiledMapping, List<DbRowOp>)` and
      `CommitLogEntityFactory.getEntity(CompiledMapping, ObjectId)` (the old `getEntity(ObjectId)` is deprecated).
      `DefaultDbRowOpPlanner` and `AnnotationCommitLogEntityFactory` have no-arg constructors.
+
+*  Per [CAY-3092](https://issues.apache.org/jira/browse/CAY-3092) the runtime (formerly `DataDomain`) and the project no longer have names:
+
+   * Node-specific DataSource properties are keyed by the node name alone: `cayenne.jdbc.url.mynode` instead of
+     `cayenne.jdbc.url.myruntime.mynode` (same for `driver`, `username`, `password`, `min_connections` and
+     `max_connections`). The old keys are ignored, with a warning in the log. Rename them in your config.
+   * The `cayenne.domain.name` property (`RuntimeProperties.DOMAIN_NAME_PROPERTY`) is removed. Remove it from your
+     config.
+   * `CayenneRuntime.of(String name)` is removed, use `CayenneRuntime.of()`. `CayenneRuntime.getName()` is removed.
+     The DataNodes created from a bare `DataSource` are named `cayenne-0`, `cayenne-1`, etc., regardless of the
+     former builder name.
+   * `Project.getName()` / `setName(..)`, `ProjectNameMapper` and `DefaultProjectNameMapper` are removed. The project
+     file name is no longer derived from a project name: `ProjectSaver.save(..)` writes to the project location, and
+     `saveAs(..)` takes the target file. The `PROJECT_NO_NAME` inspection is removed, and its exclusion is dropped
+     from the project XML on upgrade.
+   * The SPIs lose the name parameter: `DataNodeFactory.createDataNode(DataNodeDescriptor, CompiledSchema,
+     String...)`, `DataRowStoreFactory.createDataRowStore()` and `new DataRowStore(maxSize, eventManager)`.
+     `DataRowStore.getName()` / `setName(..)` are removed.
 
 ## Upgrading from 4.2 to 5.0
 

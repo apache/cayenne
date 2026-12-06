@@ -22,6 +22,7 @@ package org.apache.cayenne.modeler.toolkit.filechooser;
 import org.apache.cayenne.modeler.pref.adapters.FileChooserPrefs;
 
 import javax.swing.JFileChooser;
+import javax.swing.JOptionPane;
 import java.awt.Component;
 import java.awt.event.ActionListener;
 import java.io.File;
@@ -66,6 +67,26 @@ public final class SwingFileSaverDialog extends JFileChooser {
             prefs.bind(this);
         }
         return showSaveDialog(parent) == APPROVE_OPTION ? getSelectedFile() : null;
+    }
+
+    // unlike the native save dialogs, JFileChooser does not ask before replacing an existing file
+    @Override
+    public void approveSelection() {
+        File file = getSelectedFile();
+        if (file != null && file.exists()) {
+            int answer = JOptionPane.showConfirmDialog(
+                    this,
+                    "\"" + file.getName() + "\" already exists. Do you want to replace it?",
+                    "Replace File",
+                    JOptionPane.YES_NO_OPTION,
+                    JOptionPane.WARNING_MESSAGE);
+
+            if (answer != JOptionPane.YES_OPTION) {
+                return;
+            }
+        }
+
+        super.approveSelection();
     }
 
     private void reset() {
