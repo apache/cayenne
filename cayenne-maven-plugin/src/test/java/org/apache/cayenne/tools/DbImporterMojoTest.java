@@ -23,6 +23,7 @@ import org.apache.cayenne.project.dbimport.Catalog;
 import org.apache.cayenne.project.dbimport.IncludeTable;
 import org.apache.cayenne.project.dbimport.Schema;
 import org.apache.cayenne.test.jdbc.SQLReader;
+import org.apache.cayenne.tools.dbimport.MavenSchemaContainer;
 import org.apache.maven.api.plugin.testing.InjectMojo;
 import org.apache.maven.api.plugin.testing.MojoTest;
 import org.apache.maven.plugin.MojoExecutionException;
@@ -459,7 +460,9 @@ public class DbImporterMojoTest {
     public void supportsCatalogsOnReverseEngineering(
             @InjectMojo(goal = "cdbimport", pom = "src/test/resources/org/apache/cayenne/tools/dbimport/testSupportsCatalogsOnReverseEngineering-pom.xml")
             DbImporterMojo cdbImport) throws Exception {
-        cdbImport.getReverseEngineering().addCatalog(new Catalog("DbImporterMojoTest2"));
+        MavenSchemaContainer catalog = new MavenSchemaContainer();
+        catalog.setName("DbImporterMojoTest2");
+        cdbImport.getDbImport().addCatalog(catalog);
 
         String expectedMessage = "Your database does not support catalogs on reverse engineering. " +
                 "It allows to connect to only one at the moment. Please don't note catalogs in <dbimport> configuration.";

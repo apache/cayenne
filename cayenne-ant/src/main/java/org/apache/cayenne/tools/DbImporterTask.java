@@ -20,6 +20,8 @@ package org.apache.cayenne.tools;
 
 import javax.sql.DataSource;
 import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.apache.cayenne.project.DataSourceDescriptor;
 import org.apache.cayenne.dbsync.reverse.configuration.DbAdapterFactory;
@@ -35,15 +37,12 @@ import org.apache.cayenne.dbsync.reverse.filters.FiltersConfigBuilder;
 import org.apache.cayenne.di.DIBootstrap;
 import org.apache.cayenne.di.Injector;
 import org.apache.cayenne.project.dbimport.Catalog;
-import org.apache.cayenne.project.dbimport.ExcludeColumn;
-import org.apache.cayenne.project.dbimport.ExcludeProcedure;
-import org.apache.cayenne.project.dbimport.ExcludeRelationship;
-import org.apache.cayenne.project.dbimport.ExcludeTable;
-import org.apache.cayenne.project.dbimport.IncludeColumn;
-import org.apache.cayenne.project.dbimport.IncludeProcedure;
-import org.apache.cayenne.project.dbimport.IncludeTable;
 import org.apache.cayenne.project.dbimport.ReverseEngineering;
-import org.apache.cayenne.project.dbimport.Schema;
+import org.apache.cayenne.tools.dbimport.AntFilterContainer;
+import org.apache.cayenne.tools.dbimport.AntIncludeTable;
+import org.apache.cayenne.tools.dbimport.AntPatternParam;
+import org.apache.cayenne.tools.dbimport.AntSchemaContainer;
+import org.apache.cayenne.tools.dbimport.AntTextElement;
 import org.apache.cayenne.util.Util;
 import org.apache.tools.ant.BuildException;
 import org.apache.tools.ant.Project;
@@ -53,71 +52,79 @@ import org.slf4j.Logger;
 public class DbImporterTask extends Task {
 
     private final DbImportConfiguration config;
-    private ReverseEngineering reverseEngineering;
+
+    // reverse engineering config is flattened into the task
+    private final AntSchemaContainer filters;
+    private final List<AntSchemaContainer> catalogs;
+    private final List<String> tableTypes;
+    private boolean skipRelationshipsLoading;
+    private boolean skipPrimaryKeyLoading;
 
     public DbImporterTask() {
         this.config = new DbImportConfiguration();
         this.config.setUseJava7Types(false);
         this.config.setNamingStrategy(DefaultObjectNameGenerator.class.getName());
 
-        // reverse engineering config is flattened into task...
-        this.reverseEngineering = new ReverseEngineering();
+        this.filters = new AntSchemaContainer();
+        this.catalogs = new ArrayList<>();
+        this.tableTypes = new ArrayList<>();
     }
 
-    public void addIncludeColumn(IncludeColumn includeColumn) {
-        reverseEngineering.addIncludeColumn(includeColumn);
+    public void addConfiguredIncludeColumn(AntPatternParam includeColumn) {
+        filters.addConfiguredIncludeColumn(includeColumn);
     }
 
-    public void addExcludeColumn(ExcludeColumn excludeColumn) {
-        reverseEngineering.addExcludeColumn(excludeColumn);
+    public void addConfiguredExcludeColumn(AntPatternParam excludeColumn) {
+        filters.addConfiguredExcludeColumn(excludeColumn);
     }
 
-    public void addIncludeTable(IncludeTable includeTable) {
-        reverseEngineering.addIncludeTable(includeTable);
+    public void addConfiguredIncludeTable(AntIncludeTable includeTable) {
+        filters.addConfiguredIncludeTable(includeTable);
     }
 
-    public void addExcludeTable(ExcludeTable excludeTable) {
-        reverseEngineering.addExcludeTable(excludeTable);
+    public void addConfiguredExcludeTable(AntPatternParam excludeTable) {
+        filters.addConfiguredExcludeTable(excludeTable);
     }
 
     /**
      * @since 4.1
      */
-    public void addExcludeRelationship(ExcludeRelationship excludeRelationship){
-        reverseEngineering.addExcludeRelationship(excludeRelationship);
+    public void addConfiguredExcludeRelationship(AntPatternParam excludeRelationship) {
+        filters.addConfiguredExcludeRelationship(excludeRelationship);
     }
 
-    public void addIncludeProcedure(IncludeProcedure includeProcedure) {
-        reverseEngineering.addIncludeProcedure(includeProcedure);
+    public void addConfiguredIncludeProcedure(AntPatternParam includeProcedure) {
+        filters.addConfiguredIncludeProcedure(includeProcedure);
     }
 
-    public void addExcludeProcedure(ExcludeProcedure excludeProcedure) {
-        reverseEngineering.addExcludeProcedure(excludeProcedure);
+    public void addConfiguredExcludeProcedure(AntPatternParam excludeProcedure) {
+        filters.addConfiguredExcludeProcedure(excludeProcedure);
     }
 
     public void setSkipRelationshipsLoading(boolean skipRelationshipsLoading) {
-        reverseEngineering.setSkipRelationshipsLoading(skipRelationshipsLoading);
+        this.skipRelationshipsLoading = skipRelationshipsLoading;
     }
 
     public void setSkipPrimaryKeyLoading(boolean skipPrimaryKeyLoading) {
-        reverseEngineering.setSkipPrimaryKeyLoading(skipPrimaryKeyLoading);
+        this.skipPrimaryKeyLoading = skipPrimaryKeyLoading;
     }
 
-    public void addConfiguredTableType(AntTableType type) {
-        reverseEngineering.addTableType(type.getName());
+    public void addConfiguredTableType(AntTextElement type) {
+        tableTypes.add(type.getName());
     }
 
-    public void addConfiguredSchema(Schema schema) {
-        reverseEngineering.addSchema(schema);
+    public void addConfiguredSchema(AntFilterContainer schema) {
+        filters.addConfiguredSchema(schema);
     }
 
-    public void addCatalog(Catalog catalog) {
-        reverseEngineering.addCatalog(catalog);
+    public void addConfiguredCatalog(AntSchemaContainer catalog) {
+        catalogs.add(catalog);
     }
 
     @Override
     public void execute() {
         Logger logger = new AntLogger(this);
+        ReverseEngineering reverseEngineering = getReverseEngineering();
         final Injector injector = DIBootstrap.createInjector(new DbSyncModule(), new ToolsModule(logger), new DbImportModule());
 
         if (reverseEngineering.getCatalogs().size() == 0 && reverseEngineering.isEmptyContainer()) {
@@ -253,7 +260,15 @@ public class DbImporterTask extends Task {
         config.setForceDataMapSchema(flag);
     }
 
+    /**
+     * Returns reverse engineering settings built from the task configuration.
+     */
     public ReverseEngineering getReverseEngineering() {
+        ReverseEngineering reverseEngineering = filters.fill(new ReverseEngineering());
+        catalogs.forEach(c -> reverseEngineering.addCatalog(c.fill(new Catalog())));
+        tableTypes.forEach(reverseEngineering::addTableType);
+        reverseEngineering.setSkipRelationshipsLoading(skipRelationshipsLoading);
+        reverseEngineering.setSkipPrimaryKeyLoading(skipPrimaryKeyLoading);
         return reverseEngineering;
     }
 

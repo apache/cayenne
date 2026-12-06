@@ -19,8 +19,6 @@
 
 package org.apache.cayenne.project.dbimport;
 
-import org.apache.cayenne.util.Util;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -169,21 +167,6 @@ public abstract class FilterContainer {
 
     public void setName(String name) {
         this.name = name;
-    }
-
-    public void set(String name) {
-        setName(name);
-    }
-
-    public void addConfiguredName(AntNestedElement name) {
-        setName(name.getName());
-    }
-
-    public void addText(String name) {
-        if (Util.isBlank(name)) {
-            return;
-        }
-        setName(name);
     }
 
     public boolean isEmptyContainer() {

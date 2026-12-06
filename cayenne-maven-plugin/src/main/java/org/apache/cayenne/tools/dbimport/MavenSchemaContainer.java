@@ -16,20 +16,30 @@
  *    specific language governing permissions and limitations
  *    under the License.
  */
-package org.apache.cayenne.tools;
+package org.apache.cayenne.tools.dbimport;
 
-public class AntTableType {
-    private String name;
+import java.util.ArrayList;
+import java.util.List;
 
-    public void addText(String string) {
-        setName(string);
+import org.apache.cayenne.project.dbimport.Schema;
+import org.apache.cayenne.project.dbimport.SchemaContainer;
+
+/**
+ * Maven configuration of a set of reverse engineering filters that may contain nested schemas.
+ *
+ * @since 6.0
+ */
+public class MavenSchemaContainer extends MavenFilterContainer {
+
+    private final List<MavenFilterContainer> schemas = new ArrayList<>();
+
+    public void addSchema(MavenFilterContainer schema) {
+        schemas.add(schema);
     }
 
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
+    <C extends SchemaContainer> C fill(C container) {
+        super.fill(container);
+        schemas.forEach(s -> container.addSchema(s.fill(new Schema())));
+        return container;
     }
 }

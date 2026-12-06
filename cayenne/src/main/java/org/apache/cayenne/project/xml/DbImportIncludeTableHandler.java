@@ -77,6 +77,6 @@ final class DbImportIncludeTableHandler extends NamespaceAwareNestedTagHandler {
             includeTable = new IncludeTable();
             container.addIncludeTable(includeTable);
         }
-        includeTable.setName(name);
+        includeTable.setPattern(name);
     }
 }

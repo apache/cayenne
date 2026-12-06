@@ -21,8 +21,6 @@ package org.apache.cayenne.project.dbimport;
 
 import java.util.Objects;
 
-import static org.apache.cayenne.util.Util.isBlank;
-
 /**
  * @since 4.0.
  */
@@ -47,36 +45,6 @@ public class PatternParam {
 
     public void setPattern(String pattern) {
         this.pattern = pattern;
-    }
-
-    public void setName(String name) {
-        setPattern(name);
-    }
-
-    /**
-     * Used by Maven plugin
-     */
-    public void set(String pattern) {
-        setPattern(pattern);
-    }
-
-
-    /**
-     * Used by Ant task
-     */
-    public void addText(String pattern) {
-        if (isBlank(pattern)) {
-            return;
-        }
-
-        setPattern(pattern);
-    }
-
-    /**
-     * used by Ant?
-     */
-    public void addConfiguredPattern(AntNestedElement pattern) {
-        set(pattern.getName());
     }
 
     @Override

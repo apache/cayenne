@@ -28,8 +28,7 @@ import org.apache.cayenne.util.XMLEncoder;
 import org.apache.cayenne.util.XMLSerializable;
 
 /**
- * Reverse engineering settings of a DataMap. The {@code set(String)}, {@code addText(String)} and
- * {@code addConfigured*(..)} methods here and in the nested settings are used by the Maven and Ant configuration.
+ * Reverse engineering settings of a DataMap.
  *
  * @since 4.0
  */
