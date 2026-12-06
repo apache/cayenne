@@ -59,7 +59,7 @@ This skill delegates, so read each sub-skill and let it pull its own references:
 All three stages operate on the same project. Resolve these before starting so you can pass them
 through:
 
-- **`projectPath`** — absolute path to the top-level project descriptor (`cayenne-*.xml`), via
+- **`projectPath`** — absolute path to the top-level project descriptor, via
   `project-layout.md`.
 - **`dataMap`** — the DataMap name from `<dataMap name="...">` in the descriptor (grep it, per
   `project-layout.md`). If the project has

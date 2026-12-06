@@ -105,6 +105,6 @@ If they hit `CayenneRuntimeException: No DataNode...`, a DataMap of the descript
 
 - **Creating `CayenneRuntime` per request.** It's a heavyweight singleton. Cache it for the application lifetime.
 - **Sharing `ObjectContext` across threads.** Not safe. Create one per thread.
-- **Putting DB credentials in `cayenne-*.xml`** for production. Use the application's secret management; pass a `DataSource` to the builder.
+- **Putting DB credentials in the project descriptor** for production. Use the application's secret management; pass a `DataSource` to the builder.
 - **Forgetting `commitChanges()`.** Mutations stay in memory until commit.
 - **Forgetting `shutdown()`** on app exit. Hangs the JVM on some pool implementations.

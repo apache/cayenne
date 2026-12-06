@@ -23,9 +23,10 @@ How a Cayenne project lays out on disk and how to locate the relevant files in a
 ## One file per project
 
 A Cayenne project is a single XML file, the **project descriptor**. Root element `<project>` in namespace
-`http://cayenne.apache.org/schema/15/project`. It is usually named `cayenne-*.xml` (e.g. `cayenne-mydb.xml`), as
-CayenneModeler and `create_project` name it this way, but the runtime loads a descriptor of any name passed to
-`addProject(..)`. So recognize a project by its content, not by its file name.
+`http://cayenne.apache.org/schema/15/project`. The file name is up to the user: CayenneModeler and `create_project` save
+a project under any `.xml` name, and the runtime loads a descriptor of any name passed to `addProject(..)`. Many projects
+follow the old `cayenne-*.xml` naming (e.g. `cayenne-mydb.xml`), but don't rely on it: recognize a project by its
+content (the namespace), not by its file name.
 
 The project's **DataMaps** are stored inline, as `<dataMap name="...">` children of `<project>`. A project has one or
 more of them. Each contains entities, relationships, queries and the embedded `<dbImport>` / `<cgen>` configs. The
@@ -64,7 +65,8 @@ Cayenne writes `name` as the first attribute of `<dataMap>`. If a hand-edited fi
 Filter out `target/`, `build/`, and any test-resource paths unless the user is explicitly editing test fixtures.
 
 If there is no project yet, create it with the `create_project` MCP tool (see `mcp-tools.md`), usually in
-`src/main/resources/`. Don't write a new descriptor by hand.
+`src/main/resources/`. Don't write a new descriptor by hand. Use the file name the user asks for; if they don't care,
+`cayenne-project.xml` is a good default.
 
 ## Identifying the active project
 
@@ -78,7 +80,7 @@ When ambiguous, ask the user which project they mean. Cache the answer for the r
 
 ## What goes where
 
-Everything is in the project descriptor (`cayenne-*.xml`):
+Everything is in the project descriptor:
 
 | Change | Where in the descriptor |
 |---|---|

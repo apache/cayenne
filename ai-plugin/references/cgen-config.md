@@ -51,7 +51,7 @@ Every child element is optional; a missing one takes its default. The children t
 | Field | Default | Meaning |
 |---|---|---|
 | `<name>` | `Default` | Name of the config, shown in CayenneModeler. Keep it unique within the DataMap. |
-| `<destDir>` | `.` | Output directory, **relative to the directory containing the project descriptor (`cayenne-*.xml`)**, or absolute (avoid it, see "Anti-patterns" below). The default is the project's own directory, which is rarely right — set it, see "Determining `destDir`" below. Typical values: `../java`, `../../main/java`. |
+| `<destDir>` | `.` | Output directory, **relative to the directory containing the project descriptor**, or absolute (avoid it, see "Anti-patterns" below). The default is the project's own directory, which is rarely right — set it, see "Determining `destDir`" below. Typical values: `../java`, `../../main/java`. |
 | `<mode>` | `entity` | What to generate. `entity` = per-entity classes. `all` = per-entity classes + a single DataMap class with named-query helpers. |
 
 ### Pairs vs single class
@@ -121,7 +121,7 @@ The synthesized config is **not** written back to the DataMap — it is used for
 
 ## Determining `destDir`
 
-`destDir` is relative to the directory that contains the project descriptor (`cayenne-*.xml`).
+`destDir` is relative to the directory that contains the project descriptor.
 
 **Before writing the default config, inspect the project tree** to find the Java source root and express it as a relative path from the descriptor's directory. Do not blindly paste `../java`.
 

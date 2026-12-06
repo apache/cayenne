@@ -35,7 +35,7 @@ Run Cayenne's class generator on a DataMap via the `cgen_run` MCP tool. The tool
 
 The MCP tool needs two arguments:
 
-- `projectPath` — **absolute path** to the top-level project descriptor (`cayenne-*.xml`).
+- `projectPath` — **absolute path** to the top-level project descriptor.
 - `dataMap` — the **name** as it appears in `<dataMap name="...">` in the descriptor. **Not** a file path.
 
 Locate the descriptor via `project-layout.md`. If multiple descriptors exist, ask which one. Get the DataMap names with the `<dataMap name=` grep from `project-layout.md`, without reading the whole descriptor.
@@ -46,7 +46,7 @@ If the user named the DataMap directly (e.g. "regenerate classes for the custome
 
 ```
 cgen_run({
-  "projectPath": "<absolute path to cayenne-*.xml>",
+  "projectPath": "<absolute path to the project descriptor>",
   "dataMap": "<dataMap name from the descriptor>"
 })
 ```
@@ -76,4 +76,4 @@ cgen always runs in full, but rewrites a file only when the generated contents d
 - **Do not** pre-check the DataMap for a `<cgen>` block before calling `cgen_run`, and **do not** add a block before running. A missing block is not an error — the tool generates with defaults. Only add a `<cgen>` block afterward if the user wants to persist or customize the config.
 - **Do not** suggest Maven (`mvn cayenne:cgen`) or Gradle (`cayenneCgen`) goals when MCP is unavailable. Those build plugins are out of scope.
 - **Do not** edit `_<Entity>.java` files. Generated superclasses. Edit `<Entity>.java` subclasses.
-- **Do not** confuse `projectPath` and `dataMap` arguments. `projectPath` is a file system path to `cayenne-*.xml`. `dataMap` is a logical name (e.g. `mydb`), the `name` of a `<dataMap>` element in the descriptor, not a path.
+- **Do not** confuse `projectPath` and `dataMap` arguments. `projectPath` is a file system path to the project descriptor. `dataMap` is a logical name (e.g. `mydb`), the `name` of a `<dataMap>` element in the descriptor, not a path.

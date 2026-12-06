@@ -54,10 +54,10 @@ Ask the user (one question, only if not obvious from the request):
 
 ## Step 2 — Locate or create the project
 
-Follow `project-layout.md` to find the existing `cayenne-*.xml`. If none exists, the user is starting from scratch:
+Follow `project-layout.md` to find the existing project descriptor. If none exists, the user is starting from scratch:
 
 - Create it with the `create_project` MCP tool (see `mcp-tools.md`): a project descriptor holding one empty DataMap, in the current format. Don't write the XML by hand.
-- Ask for the project and DataMap names if they aren't obvious; place the project per `project-layout.md`.
+- Ask for the DataMap name if it isn't obvious; place and name the project file per `project-layout.md`.
 
 The descriptor path needs to be **absolute** when passed to the MCP tools.
 
@@ -66,7 +66,7 @@ The descriptor path needs to be **absolute** when passed to the MCP tools.
 Call the MCP tool:
 
 ```
-dbimport_run({ "projectPath": "<absolute path to cayenne-*.xml>", "dataMap": "<DataMap name>" })
+dbimport_run({ "projectPath": "<absolute path to the project descriptor>", "dataMap": "<DataMap name>" })
 ```
 
 If the tool is not available, follow "When the MCP server is unavailable" in `mcp-tools.md` and stop. **Do not** suggest `mvn cayenne:cdbimport` or any Gradle equivalent — those build plugins are out of scope.
@@ -83,7 +83,7 @@ If the tool is not available, follow "When the MCP server is unavailable" in `mc
 | Code | What failed | What to do |
 |---|---|---|
 | `project_not_found` | Project path not readable | Verify path. |
-| `project_parse_failed` | File is not a valid Cayenne descriptor | Confirm the file is a `cayenne-*.xml`. |
+| `project_parse_failed` | File is not a valid Cayenne descriptor | Confirm the file is a Cayenne project descriptor (has the project namespace, see `project-layout.md`). |
 | `datamap_not_found` | DataMap name not in project | The error message lists available names; use one. |
 | `dbconnector_not_configured` | No connection saved for this DataMap | → Go to **Step 4** to configure via the Modeler dialog. |
 | `jdbc_driver_not_loadable` | Driver jar not on the Modeler classpath | Open CayenneModeler → Preferences → Classpath, add the driver jar, save, then re-run. |
@@ -96,7 +96,7 @@ This step is only needed when `dbimport_run` returns `dbconnector_not_configured
 ### 4a — Launch the Modeler
 
 ```
-open_project({ "projectPath": "<absolute path to cayenne-*.xml>" })
+open_project({ "projectPath": "<absolute path to the project descriptor>" })
 ```
 
 If `open_project` returns a non-`launched` status, surface the error code and message (e.g. `modeler_download_failed`, `project_not_found`, `launch_not_confirmed`; see `open_project` in `mcp-tools.md`). Don't retry blindly — diagnose first.

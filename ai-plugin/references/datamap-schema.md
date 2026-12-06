@@ -19,7 +19,7 @@
 # DataMap XML schema (`<dataMap>`)
 
 Reference for editing Cayenne DataMaps directly. A DataMap is a `<dataMap>` element inside the project descriptor
-(`cayenne-*.xml`, see `project-descriptor-schema.md`); there are no separate DataMap files.
+(see `project-descriptor-schema.md`); there are no separate DataMap files.
 
 - **Namespace**: none of its own. `<dataMap>` and everything inside it are in the project namespace
   `http://cayenne.apache.org/schema/15/project`, defined by `http://cayenne.apache.org/schema/15/project.xsd`.

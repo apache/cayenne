@@ -52,7 +52,6 @@ public class CreateProjectTool {
 
     public static final String NAME = "create_project";
 
-    private static final String PROJECT_PREFIX = "cayenne-";
     private static final String PROJECT_SUFFIX = ".xml";
 
     private final Injector injector;
@@ -75,8 +74,8 @@ public class CreateProjectTool {
                                         "projectPath", Map.of(
                                                 "type", "string",
                                                 "description", """
-                                                        Absolute path of the project descriptor to create. The file \
-                                                        name must be "cayenne-<project name>.xml". Missing parent \
+                                                        Absolute path of the project descriptor to create, an \
+                                                        ".xml" file, e.g. ".../cayenne-project.xml". Missing parent \
                                                         directories are created"""),
                                         "dataMap", Map.of(
                                                 "type", "string",
@@ -139,11 +138,9 @@ public class CreateProjectTool {
         }
 
         String fileName = projectFile.getFileName().toString();
-        if (!fileName.startsWith(PROJECT_PREFIX)
-                || !fileName.endsWith(PROJECT_SUFFIX)
-                || fileName.length() <= PROJECT_PREFIX.length() + PROJECT_SUFFIX.length()) {
+        if (!fileName.endsWith(PROJECT_SUFFIX) || fileName.length() <= PROJECT_SUFFIX.length()) {
             return error(CreateProjectErrorCode.invalid_project_path, """
-                    The project file name must be "cayenne-<project name>.xml", got "%s\"""".formatted(fileName));
+                    The project file name must end with ".xml", got "%s\"""".formatted(fileName));
         }
 
         if (dataMapName == null || dataMapName.isBlank()) {

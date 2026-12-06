@@ -32,7 +32,7 @@ Runs Cayenne's class generator for one DataMap. Uses the first `<cgen>` config b
 
 | Name | Type | Required | Description |
 |---|---|---|---|
-| `projectPath` | string | yes | Absolute path to the Cayenne project descriptor (`cayenne-*.xml`). |
+| `projectPath` | string | yes | Absolute path to the Cayenne project descriptor. |
 | `dataMap` | string | yes | Name of the target DataMap as it appears in the `<dataMap name="...">` element of the project descriptor. Not a file path. |
 
 **Returns:** JSON object with fields:
@@ -70,7 +70,7 @@ Runs Cayenne reverse-engineering (dbimport) for one DataMap. Reads the JDBC conn
 
 | Name | Type | Required | Description |
 |---|---|---|---|
-| `projectPath` | string | yes | Absolute path to the Cayenne project descriptor (`cayenne-*.xml`). |
+| `projectPath` | string | yes | Absolute path to the Cayenne project descriptor. |
 | `dataMap` | string | yes | Name of the target DataMap as it appears in the `<dataMap name="...">` element of the project descriptor. Not a file path. |
 
 JDBC URL, driver, and credentials are **not** arguments — they come from CayenneModeler preferences. Schema filters come from the DataMap's `<dbImport>` block if present.
@@ -113,7 +113,7 @@ Surface the `summary` to the user. If `status` is `imported`, report entity/rela
 | Error code | Meaning | Remediation |
 |---|---|---|
 | `project_not_found` | `projectPath` not readable | Verify path. |
-| `project_parse_failed` | Not a valid Cayenne project descriptor | Confirm the file is a `cayenne-*.xml`. |
+| `project_parse_failed` | Not a valid Cayenne project descriptor | Confirm the file is a Cayenne project descriptor (has the project namespace, see `project-layout.md`). |
 | `datamap_not_found` | No matching DataMap name; error message lists available names | Correct the `dataMap` argument. |
 | `dbconnector_not_configured` | No DBConnector stored in preferences for this DataMap | Open the Modeler via `open_project`, run the Modeler's reverse-engineering dialog once to save the connection, then re-run `dbimport_run`. |
 | `jdbc_driver_not_loadable` | Driver class not on CayenneModeler's classpath | Open CayenneModeler → Preferences → Classpath, add the JDBC driver jar, save, then re-run. |
@@ -130,7 +130,7 @@ Launches CayenneModeler with a project file pre-loaded.
 
 | Name | Type | Required | Description |
 |---|---|---|---|
-| `projectPath` | string | yes | Absolute path to the top-level Cayenne project descriptor (`cayenne-*.xml`). |
+| `projectPath` | string | yes | Absolute path to the top-level Cayenne project descriptor. |
 **Behavior:**
 
 1. Picks the CayenneModeler of the server's own version: the Modeler the MCP jar is bundled with (when the server was set up from a Modeler download), or else the runnable `org.apache.cayenne:cayenne-modeler` jar from the local Maven repository or downloaded from Maven Central (Apache snapshots for a snapshot version) and cached. The first download takes a few seconds. So a project is never opened, and possibly saved, by a Modeler of another version.
@@ -164,7 +164,7 @@ Upgrades a project saved by an older Cayenne version to the current format: rewr
 
 | Name | Type | Required | Description |
 |---|---|---|---|
-| `projectPath` | string | yes | Absolute path to the Cayenne project descriptor (`cayenne-*.xml`). |
+| `projectPath` | string | yes | Absolute path to the Cayenne project descriptor. |
 
 **Returns:** JSON object with fields:
 
@@ -190,7 +190,7 @@ Upgrades a project saved by an older Cayenne version to the current format: rewr
 | Error code | Meaning | Remediation |
 |---|---|---|
 | `project_not_found` | `projectPath` not readable | Verify path. |
-| `project_parse_failed` | The project version can't be read | Confirm the file is a `cayenne-*.xml`. |
+| `project_parse_failed` | The project version can't be read | Confirm the file is a Cayenne project descriptor (has the project namespace, see `project-layout.md`). |
 | `intermediate_upgrade_needed` | The project is too old to upgrade directly | The message names the older Cayenne release whose Modeler must upgrade it first. |
 | `downgrade_needed` | The project was saved by a newer Cayenne | Use a newer CayenneModeler / MCP server. |
 | `upgrade_failed` | The upgrade threw | Relay the message. |
@@ -201,19 +201,19 @@ Upgrades a project saved by an older Cayenne version to the current format: rewr
 
 Creates a new empty project: a project descriptor with a single empty DataMap, saved in the current project format, the
 same way CayenneModeler saves a new project. Use it whenever the user has no Cayenne project yet — never write a new
-`cayenne-*.xml` by hand; hand-written files often get the format version wrong. Never overwrites
+project descriptor by hand; hand-written files often get the format version wrong. Never overwrites
 existing files.
 
 **Arguments:**
 
 | Name | Type | Required | Description |
 |---|---|---|---|
-| `projectPath` | string | yes | Absolute path of the project descriptor to create. The file name must be `cayenne-<project name>.xml`. Missing parent directories are created. |
+| `projectPath` | string | yes | Absolute path of the project descriptor to create. Any `.xml` file name; use the one the user asks for, or `cayenne-project.xml` by default. Missing parent directories are created. |
 | `dataMap` | string | yes | Name of the DataMap to create. Saved as `<dataMap name="...">` inside the descriptor. |
 | `defaultPackage` | string | no | Java package of the classes generated for the DataMap entities, e.g. `com.example.model`. Pass it when the user's code base makes the package obvious (or ask); omit or `null` for none. |
 
 Pick the location per `project-layout.md` — usually `src/main/resources/` of the module that bootstraps `CayenneRuntime`.
-Ask the user for the project and DataMap names if the request doesn't make them obvious.
+Ask the user for the DataMap name if the request doesn't make it obvious.
 
 **Returns:** JSON object with fields:
 
@@ -221,20 +221,21 @@ Ask the user for the project and DataMap names if the request doesn't make them 
 {
   "status": "created | error",
   "version": "15",
-  "projectPath": "/abs/path/src/main/resources/cayenne-myproject.xml",
+  "projectPath": "/abs/path/src/main/resources/cayenne-project.xml",
   "error": null
 }
 ```
 
 After it's created, fill the DataMap via `dbimport_run` (DB layer from an existing database) or direct XML edits
 (`cayenne-modeling`). The application loads the project with
-`CayenneRuntime.of().addProject("cayenne-<project name>.xml")`.
+`CayenneRuntime.of().addProject("<file name>.xml")` (a classpath location when the project is in
+`src/main/resources/`).
 
 **Failure modes** (`status: "error"`, nothing written):
 
 | Error code | Meaning | Remediation |
 |---|---|---|
-| `invalid_project_path` | The path is not absolute, or the file name is not `cayenne-<project name>.xml` | Fix the path. |
+| `invalid_project_path` | The path is not absolute, or the file name does not end with `.xml` | Fix the path. |
 | `invalid_data_map_name` | The DataMap name is empty or contains a path separator | Fix the name. |
 | `invalid_default_package` | `defaultPackage` is not a valid Java package name | Fix the package. |
 | `project_exists` | The descriptor already exists | Use the existing project, or ask the user for another name or location. |

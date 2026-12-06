@@ -95,7 +95,8 @@ public class OpenProjectTool {
                                 "properties", Map.of(
                                         "projectPath", Map.of(
                                                 "type", "string",
-                                                "description", "Absolute path to the top-level Cayenne project descriptor (cayenne-*.xml)")
+                                                "description",
+                                                "Absolute path to the top-level Cayenne project descriptor")
                                 ),
                                 "required", List.of("projectPath")
                         ))

@@ -80,7 +80,7 @@ public class CgenRunTool {
                                 "properties", Map.of(
                                         "projectPath", Map.of(
                                                 "type", "string",
-                                                "description", "Absolute path to the Cayenne project descriptor (cayenne-*.xml)"),
+                                                "description", "Absolute path to the Cayenne project descriptor"),
                                         "dataMap", Map.of(
                                                 "type", "string",
                                                 "description", """

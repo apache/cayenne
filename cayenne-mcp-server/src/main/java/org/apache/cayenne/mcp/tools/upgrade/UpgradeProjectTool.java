@@ -70,7 +70,9 @@ public class UpgradeProjectTool {
                                 "properties", Map.of(
                                         "projectPath", Map.of(
                                                 "type", "string",
-                                                "description", "Absolute path to the top-level Cayenne project descriptor (cayenne-*.xml), not a DataMap file")
+                                                "description",
+                                                "Absolute path to the top-level Cayenne project descriptor, not "
+                                                        + "one of the *.map.xml files of an older project")
                                 ),
                                 "required", List.of("projectPath")
                         ))

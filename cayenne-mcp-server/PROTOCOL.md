@@ -15,7 +15,7 @@ Runs Cayenne class generation for a named DataMap. If the DataMap has an embedde
 
 ```json
 {
-  "projectPath": "string (absolute path to cayenne-*.xml)",
+  "projectPath": "string (absolute path to the project descriptor)",
   "dataMap":     "string (DataMap name as it appears in the project descriptor)"
 }
 ```
@@ -71,7 +71,7 @@ Runs Cayenne reverse-engineering (dbimport) for a named DataMap. Reads JDBC conn
 
 ```json
 {
-  "projectPath": "string (absolute path to cayenne-*.xml)",
+  "projectPath": "string (absolute path to the project descriptor)",
   "dataMap":     "string (DataMap name as it appears in the project descriptor)"
 }
 ```
@@ -140,7 +140,7 @@ Launches CayenneModeler with a project file pre-loaded and blocks until the Mode
 
 ```json
 {
-  "projectPath": "string (absolute path to cayenne-*.xml)"
+  "projectPath": "string (absolute path to the project descriptor)"
 }
 ```
 
@@ -193,7 +193,7 @@ Upgrades a project saved by an older Cayenne version to the current format, the 
 
 ```json
 {
-  "projectPath": "string (absolute path to cayenne-*.xml)"
+  "projectPath": "string (absolute path to the project descriptor)"
 }
 ```
 
@@ -235,7 +235,7 @@ Creates a new empty project with a single empty DataMap, saved in the current pr
 
 ```json
 {
-  "projectPath": "string (absolute path of the cayenne-<project name>.xml to create)",
+  "projectPath": "string (absolute path of the project descriptor to create, an .xml file)",
   "dataMap":     "string (name of the DataMap to create)",
   "defaultPackage": "string (Java package of the classes generated for the DataMap entities; optional, nullable)"
 }
@@ -259,4 +259,4 @@ Creates a new empty project with a single empty DataMap, saved in the current pr
 
 `status` semantics:
 - `created` — the project descriptor was written
-- `error` — nothing was written. `invalid_project_path` means the path is not absolute or the file name is not `cayenne-<project name>.xml`. `project_exists` means the project descriptor is already there
+- `error` — nothing was written. `invalid_project_path` means the path is not absolute or the file name does not end with `.xml`. `project_exists` means the project descriptor is already there

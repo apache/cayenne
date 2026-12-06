@@ -119,10 +119,17 @@ public class CreateProjectToolTest {
     @Test
     public void badFileName() {
         assertError(CreateProjectErrorCode.invalid_project_path,
-                tool.run(tempDir.resolve("project.xml").toString(), "m", null));
+                tool.run(tempDir.resolve("project.txt").toString(), "m", null));
         assertError(CreateProjectErrorCode.invalid_project_path,
-                tool.run(tempDir.resolve("cayenne-.xml").toString(), "m", null));
+                tool.run(tempDir.resolve(".xml").toString(), "m", null));
         assertEquals(0, tempDir.toFile().list().length);
+    }
+
+    @Test
+    public void anyXmlFileName() {
+        CreateProjectResult result = tool.run(tempDir.resolve("model.xml").toString(), "m", null);
+        assertEquals("created", result.status());
+        assertTrue(Files.exists(tempDir.resolve("model.xml")));
     }
 
     @Test

@@ -16,7 +16,7 @@
 	specific language governing permissions and limitations
 	under the License.   
 -->
-# Project descriptor XML schema (`cayenne-*.xml`)
+# Project descriptor XML schema
 
 Reference for editing the top-level Cayenne project descriptor. A project is this single file: its DataMaps are
 stored inline as `<dataMap>` elements. There are no separate DataMap files.

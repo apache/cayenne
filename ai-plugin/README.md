@@ -22,7 +22,7 @@ Apache Cayenne ORM workflows for Claude Code.
 
 This plugin teaches Claude how to:
 
-- Edit Cayenne project files (`cayenne-*.xml`, with the DataMaps inline) a-la-carte (add entities, relationships, queries, embeddables). The DB layer (DbEntity / DbAttribute / DbRelationship) is left to DB import, and is only edited by hand if you explicitly say you don't use DB import.
+- Edit Cayenne project descriptors (XML files with the DataMaps inline) a-la-carte (add entities, relationships, queries, embeddables). The DB layer (DbEntity / DbAttribute / DbRelationship) is left to DB import, and is only edited by hand if you explicitly say you don't use DB import.
 - Reverse-engineer a database schema into a DataMap by driving CayenneModeler.
 - Polish the reverse-engineered Object-layer names (entities, attributes, relationships) into idiomatic Java, fixing the few cases the deterministic name generator can't.
 - Regenerate Java entity classes from a DataMap.
@@ -65,7 +65,7 @@ ai-plugin/
 ├── mcp/CayenneMcpLauncher.java  # downloads, caches and starts the Cayenne MCP server
 ├── README.md                    # this file
 ├── skills/                      # auto-triggering workflows
-│   ├── cayenne-modeling/        # edit cayenne-*.xml project files
+│   ├── cayenne-modeling/        # edit the project descriptor XML
 │   ├── cayenne-db-import/       # import a DB schema into the DataMap (model only)
 │   ├── cayenne-model-naming/    # polish Obj-layer names after import / on request
 │   ├── cayenne-cgen/            # regenerate Java classes via MCP

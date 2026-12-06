@@ -40,7 +40,7 @@ Recreating those parts in code is this skill's job — an upgrade isn't done unt
 
 ## Step 1 — Resolve the project path
 
-The tool needs an **absolute path** to the top-level project descriptor (`cayenne-*.xml`). Use `project-layout.md`
+The tool needs an **absolute path** to the top-level project descriptor. Use `project-layout.md`
 to find it. If there are several descriptors, upgrade each, one at a time.
 
 If the `upgrade_project` tool is not available, follow "When the MCP server is unavailable" in `mcp-tools.md` and

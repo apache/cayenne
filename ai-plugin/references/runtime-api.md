@@ -93,7 +93,7 @@ From `cayenne/src/main/java/org/apache/cayenne/CayenneRuntimeBuilder.java`:
 
 | Method | Purpose |
 |---|---|
-| `addProject(String)` | Add a Cayenne project descriptor (`cayenne-*.xml`) location. Resolved via classpath. Replaces the deprecated `addConfig(String)`. |
+| `addProject(String)` | Add a Cayenne project descriptor location. Resolved via classpath. Replaces the deprecated `addConfig(String)`. |
 | `addProjects(String...)` / `addProjects(Collection)` | Add multiple descriptors. Replaces the deprecated `addConfigs(..)`. |
 | `defaultDataNode(DataSource)` | The node for every DataMap not linked to another node. Named automatically. |
 | `defaultDataNode(DataNodeDescriptor)` | The same, with a named and customized node. |

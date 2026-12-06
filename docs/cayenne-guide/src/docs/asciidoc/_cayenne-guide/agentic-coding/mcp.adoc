@@ -208,7 +208,7 @@ often get the format version wrong.
 [cols="1,1,3", options="header"]
 |===
 | Name | Required | Description
-| `projectPath` | yes | Absolute path of the project descriptor to create. The file name must be `cayenne-<project name>.xml`.
+| `projectPath` | yes | Absolute path of the project descriptor to create, an `.xml` file of any name.
 | `dataMap` | yes | Name of the DataMap to create.
 | `defaultPackage` | no | Java package of the classes generated for the DataMap entities.
 |===

@@ -32,7 +32,7 @@ Launch CayenneModeler with a Cayenne project file pre-loaded, via the `open_proj
 
 ## Step 1 — Resolve the project path
 
-The MCP tool needs an **absolute path** to a top-level project descriptor (`cayenne-*.xml`). Use `project-layout.md` to find it. If multiple descriptors exist, ask which one. Cache for the rest of the session.
+The MCP tool needs an **absolute path** to a top-level project descriptor. Use `project-layout.md` to find it. If multiple descriptors exist, ask which one. Cache for the rest of the session.
 
 If no descriptor exists yet, the user is starting from scratch: create the project with the `create_project` MCP tool
 (see `mcp-tools.md`), then open it. Don't write the XML by hand.
@@ -40,7 +40,7 @@ If no descriptor exists yet, the user is starting from scratch: create the proje
 ## Step 2 — Call `open_project`
 
 ```
-open_project({ "projectPath": "<absolute path to cayenne-*.xml>" })
+open_project({ "projectPath": "<absolute path to the project descriptor>" })
 ```
 
 If the tool is not available, follow "When the MCP server is unavailable" in `mcp-tools.md` and stop. Do not attempt to launch CayenneModeler by any other means — the MCP server picks the Modeler of its own Cayenne version and confirms the project load.

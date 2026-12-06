@@ -125,7 +125,7 @@ If there are many domain abbreviations to expand, ask the user for a glossary ra
 
 ## Step 4 — Apply the renames safely
 
-Edit the DataMap in the project descriptor (`cayenne-*.xml`). For **every** rename, walk the matching checklist in
+Edit the DataMap in the project descriptor. For **every** rename, walk the matching checklist in
 `model-naming-rename-safety.md` and update all references in the same edit:
 
 - ObjEntity → `className`, every `objRelationship` `source`/`target`, query `rootName`,
