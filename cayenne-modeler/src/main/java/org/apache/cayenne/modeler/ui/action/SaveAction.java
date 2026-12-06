@@ -51,17 +51,17 @@ public class SaveAction extends SaveAsAction {
     @Override
     protected boolean saveAll() throws Exception {
         Project p = getCurrentProject();
-        if (p == null || p.getURL() == null) {
+        if (p == null || p.getLocation() == null) {
             return super.saveAll();
         }
 
-        File oldProjectFile = new File(p.getURL().toURI());
+        File oldProjectFile = new File(p.getLocation().toURI());
 
         getProjectSession().pauseFileChangeTracking();
         ProjectSaver saver = app.getProjectSaver();
         saver.save(p);
 
-        File newProjectFile = new File(p.getURL().toURI());
+        File newProjectFile = new File(p.getLocation().toURI());
         app.getFrame().changePathInLastProjListAction(oldProjectFile, newProjectFile);
         app.getFrame().fireRecentFileListChanged();
 

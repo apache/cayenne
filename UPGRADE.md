@@ -264,6 +264,16 @@
      with `setCayenneProject(File)`). In `cayenne-crypto` `CryptoDataMapLoader` is replaced with
      `CryptoProjectLoader`.
 
+*  Per [CAY-3090](https://issues.apache.org/jira/browse/CAY-3090) `CayenneRuntimeBuilder.addConfig(..)` /
+   `addConfigs(..)` are deprecated in favor of `addProject(..)` / `addProjects(..)`, and
+   `CoreModuleExtender.addProjectLocation(..)` in favor of `addProject(..)`:
+
+   ```java
+   CayenneRuntime runtime = CayenneRuntime.of()
+           .addProject("cayenne-project.xml")
+           .build();
+   ```
+
 *  Per [CAY-3090](https://issues.apache.org/jira/browse/CAY-3090) `org.apache.cayenne.resource.Resource` and
    `URLResource` are removed. If your code uses the APIs below, pass a `URL` (e.g. `file.toURI().toURL()`) instead of
    a `Resource`:
@@ -271,7 +281,8 @@
    * `ResourceLocator.findResources(String)` returns `Collection<URL>`. Custom `ResourceLocator`s must return the URLs
      of the resources they find.
    * `ProjectLoader.load(Resource)` is replaced with `load(URL)`.
-   * `Project.getConfigurationSource()` / `setConfigurationSource(..)` are replaced with `getURL()` / `setURL(..)`.
+   * `Project.getConfigurationSource()` / `setConfigurationSource(..)` are replaced with `getLocation()` /
+     `setLocation(..)`.
    * `ConfigurationNameMapper` is renamed to `ProjectNameMapper` (and `DefaultConfigurationNameMapper` to
      `DefaultProjectNameMapper`), with `configurationLocation(String)` renamed to `fileName(String)` and
      `projectName(Resource)` replaced with `projectName(URL)`.
@@ -419,7 +430,7 @@ first.
            .build();
 
    CayenneRuntime runtime = CayenneRuntime.of()
-           .addConfig("cayenne-project.xml")
+           .addProject("cayenne-project.xml")
            .defaultDataNode(dataSource)
            .build();
    ```
@@ -432,7 +443,7 @@ first.
                    .createSchemaIfNeeded()
                    .build();
    CayenneRuntime runtime = CayenneRuntime.of()
-           .addConfig("cayenne-project.xml")
+           .addProject("cayenne-project.xml")
            .defaultDataNode(node)
            .build();
    ```
@@ -442,7 +453,7 @@ first.
    linked to a node explicitly:
    ```java
    CayenneRuntime runtime = CayenneRuntime.of()
-           .addConfig("cayenne-project.xml")
+           .addProject("cayenne-project.xml")
            .addDataNode(ds1, "map1", "map2")
            .addDataNode(DataNodeDescriptor.of("node2").dataSource(ds2).createSchemaIfNeeded().build(), "map3")
            .defaultDataNode(ds3)
@@ -467,7 +478,7 @@ first.
    package. The new builder pattern combining both changes:
    ```java
    CayenneRuntime runtime = CayenneRuntime.of()
-           .addConfig("cayenne-project.xml")
+           .addProject("cayenne-project.xml")
            .addModule(b -> CoreModule.extend(b).setProperty("some_property", "some_value"))
            .build();
    ```
@@ -888,7 +899,7 @@ application can skip it.
    | `ServerModule.contributeDomainSyncFilters(binder)`                 | `addSyncFilter(..)`                                                   |
    | `ServerModule.contributeDomainFilters(binder)` (`DataChannelFilter`) | removed; implement `DataChannelQueryFilter` and / or `DataChannelSyncFilter` instead |
    | `ServerModule.contributeDomainListeners(binder)`                   | `addListener(..)` / `addListenerType(..)`                             |
-   | `ServerModule.contributeProjectLocations(binder)`                  | `addProjectLocation(..)`                                              |
+   | `ServerModule.contributeProjectLocations(binder)`                  | `addProject(..)`                                              |
    | `ServerModule.contributeProperties(binder)`                        | `setProperty(..)`                                                     |
    | `ServerModule.useExternalTransactions(binder, true)`               | `externalTransactions()`                                              |
    | `ServerModule.setSnapshotCacheSize(binder, n)`                     | `snapshotCacheSize(n)`                                                |
@@ -964,7 +975,7 @@ application can skip it.
    override `newBuilder(DataChannel)` to produce your subclass, then bind the factory:
    ```java
    CayenneRuntime.of()
-           .addConfig("cayenne-project.xml")
+           .addProject("cayenne-project.xml")
            .addModule(b -> b.bind(ObjectContextFactory.class).to(MyDataContextFactory.class))
            .build();
    ```

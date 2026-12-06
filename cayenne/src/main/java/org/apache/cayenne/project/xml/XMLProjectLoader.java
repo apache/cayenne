@@ -65,7 +65,7 @@ public class XMLProjectLoader implements ProjectLoader {
             throw new NullPointerException("Null url");
         }
 
-        LOGGER.info("Loading XML configuration resource from {}", url);
+        LOGGER.info("Loading project XML from {}", url);
 
         try (InputStream in = url.openStream()) {
             InputSource input = new InputSource(in);
@@ -74,14 +74,14 @@ public class XMLProjectLoader implements ProjectLoader {
         } catch (UnsupportedVersionException e) {
             return upgradeAndLoad(url, e.getVersion());
         } catch (Exception e) {
-            throw new ConfigurationException("Error loading configuration from %s", e, url);
+            throw new ConfigurationException("Error loading project XML from %s", e, url);
         }
     }
 
     protected Project parse(URL url, InputSource input) throws Exception {
 
         Project project = new Project();
-        project.setURL(url);
+        project.setLocation(url);
         project.setName(nameMapper.projectName(url));
 
         XMLReader parser = xmlReaderProvider.get();
@@ -106,7 +106,7 @@ public class XMLProjectLoader implements ProjectLoader {
         try {
             return parse(url, DocumentInputSource.of(upgraded, url.toString()));
         } catch (Exception e) {
-            throw new ConfigurationException("Error loading configuration from %s", e, url);
+            throw new ConfigurationException("Error loading project XML from %s", e, url);
         }
     }
 }

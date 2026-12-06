@@ -76,7 +76,7 @@ public class Runtime_AES128_Base {
                 .build();
 
         return CayenneRuntime.of()
-                .addConfig("cayenne-crypto.xml")
+                .addProject("cayenne-crypto.xml")
                 .addModule(crypto)
                 .defaultDataNode(dataNode)
                 .build();

@@ -22,6 +22,7 @@ import org.apache.cayenne.project.DataNodeDescriptor;
 import org.apache.cayenne.project.DataNodeDescriptors;
 import org.apache.cayenne.di.Module;
 import org.apache.cayenne.di.spi.ModuleLoader;
+import org.apache.cayenne.resource.ResourceLocator;
 
 import javax.sql.DataSource;
 import java.util.ArrayList;
@@ -34,7 +35,7 @@ import java.util.Set;
 
 /**
  * A convenience class to assemble custom {@link CayenneRuntime}. It allows to easily
- * configure custom modules, multiple config locations, or quickly create a
+ * configure custom modules, multiple project locations, or quickly create a
  * global {@link DataSource}.
  *
  * @since 5.0 renamed from ServerRuntimeBuilder and moved to {@code org.apache.cayenne} package
@@ -44,7 +45,7 @@ public class CayenneRuntimeBuilder {
     static final String DEFAULT_NAME = "cayenne";
 
     private final String name;
-    private final Collection<String> configs;
+    private final Collection<String> projectLocations;
     private final List<Module> modules;
     private boolean autoLoadModules;
 
@@ -55,10 +56,10 @@ public class CayenneRuntimeBuilder {
     /**
      * Creates a builder with a fixed name of the DataDomain of the resulting
      * CayenneRuntime. Specifying explicit name is often needed for consistency
-     * in runtimes merged from multiple configs, each having its own name.
+     * in runtimes merged from multiple projects, each having its own name.
      */
     protected CayenneRuntimeBuilder(String name) {
-        this.configs = new LinkedHashSet<>();
+        this.projectLocations = new LinkedHashSet<>();
         this.modules = new ArrayList<>();
         this.name = name;
         this.autoLoadModules = true;
@@ -103,21 +104,63 @@ public class CayenneRuntimeBuilder {
         return base + "-" + autoNodeSuffix++;
     }
 
-    public CayenneRuntimeBuilder addConfig(String configurationLocation) {
-        configs.add(configurationLocation);
+    /**
+     * Adds a location of a project XML file, resolved via the {@link ResourceLocator}
+     * (by default, against the classpath).
+     *
+     * @since 6.0
+     */
+    public CayenneRuntimeBuilder addProject(String location) {
+        projectLocations.add(location);
         return this;
     }
 
-    public CayenneRuntimeBuilder addConfigs(String... configurationLocations) {
-        if (configurationLocations != null) {
-            configs.addAll(List.of(configurationLocations));
+    /**
+     * Adds locations of project XML files, resolved via the {@link ResourceLocator}
+     * (by default, against the classpath).
+     *
+     * @since 6.0
+     */
+    public CayenneRuntimeBuilder addProjects(String... locations) {
+        if (locations != null) {
+            projectLocations.addAll(List.of(locations));
         }
         return this;
     }
 
-    public CayenneRuntimeBuilder addConfigs(Collection<String> configurationLocations) {
-        configs.addAll(configurationLocations);
+    /**
+     * Adds locations of project XML files, resolved via the {@link ResourceLocator}
+     * (by default, against the classpath).
+     *
+     * @since 6.0
+     */
+    public CayenneRuntimeBuilder addProjects(Collection<String> locations) {
+        projectLocations.addAll(locations);
         return this;
+    }
+
+    /**
+     * @deprecated in favor of {@link #addProject(String)}
+     */
+    @Deprecated(since = "6.0", forRemoval = true)
+    public CayenneRuntimeBuilder addConfig(String configurationLocation) {
+        return addProject(configurationLocation);
+    }
+
+    /**
+     * @deprecated in favor of {@link #addProjects(String...)}
+     */
+    @Deprecated(since = "6.0", forRemoval = true)
+    public CayenneRuntimeBuilder addConfigs(String... configurationLocations) {
+        return addProjects(configurationLocations);
+    }
+
+    /**
+     * @deprecated in favor of {@link #addProjects(Collection)}
+     */
+    @Deprecated(since = "6.0", forRemoval = true)
+    public CayenneRuntimeBuilder addConfigs(Collection<String> configurationLocations) {
+        return addProjects(configurationLocations);
     }
 
     public CayenneRuntimeBuilder addModule(Module module) {
@@ -155,17 +198,17 @@ public class CayenneRuntimeBuilder {
 
         Collection<Module> modules = new ArrayList<>();
 
-        if (!configs.isEmpty()) {
+        if (!projectLocations.isEmpty()) {
             modules.add(b -> {
                 CoreModuleExtender extender = CoreModule.extend(b);
-                configs.forEach(extender::addProjectLocation);
+                projectLocations.forEach(extender::addProject);
             });
         }
 
         String nameOverride = name;
         if (nameOverride == null) {
-            // check if we need to force the default name ... we do when no configs or multiple configs are supplied.
-            if (configs.size() != 1) {
+            // check if we need to force the default name ... we do when no projects or multiple projects are supplied
+            if (projectLocations.size() != 1) {
                 nameOverride = DEFAULT_NAME;
             }
         }

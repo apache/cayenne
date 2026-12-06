@@ -103,7 +103,7 @@ public abstract class AuditableRuntimeCase {
 				.build();
 
 		return CayenneRuntime.of()
-				.addConfig("cayenne-lifecycle.xml")
+				.addProject("cayenne-lifecycle.xml")
 				.defaultDataNode(dataNode);
 	}
 

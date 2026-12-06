@@ -42,7 +42,7 @@ import java.util.Objects;
  * <pre>
  * {@code
  * CayenneRuntime cayenneRuntime = CayenneRuntime.of()
- *         .addConfig("cayenne-project.xml")
+ *         .addProject("cayenne-project.xml")
  *         .build();
  * }
  * </pre>
@@ -77,9 +77,8 @@ public class CayenneRuntime {
 
     /**
      * Creates a runtime configuring it with a standard set of services
-     * contained in {@link org.apache.cayenne.CoreModule}. CoreModule is created with
-     * one or more 'configurationLocations'. An optional array of extra modules
-     * may contain service overrides and/or user services.
+     * contained in {@link org.apache.cayenne.CoreModule}, and the given modules that may contain the project
+     * locations, service overrides and/or user services.
      */
     protected CayenneRuntime(Collection<Module> modules) {
         this.modules = Objects.requireNonNull(modules);

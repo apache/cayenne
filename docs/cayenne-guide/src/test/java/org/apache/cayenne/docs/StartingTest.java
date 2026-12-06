@@ -39,7 +39,7 @@ public class StartingTest {
     public void startAndStop() {
         // tag::start[]
         CayenneRuntime runtime = CayenneRuntime.of()
-                .addConfig("com/example/cayenne-project.xml")
+                .addProject("com/example/cayenne-project.xml")
                 .build();
         // end::start[]
 
@@ -57,7 +57,7 @@ public class StartingTest {
                 CoreModule.extend(binder).setProperty(RuntimeProperties.EXTERNAL_TX_PROPERTY, "true");
 
         CayenneRuntime runtime = CayenneRuntime.of()
-                .addConfig("com/example/cayenne-project.xml")
+                .addProject("com/example/cayenne-project.xml")
                 .addModule(extensions)
                 .build();
         // end::externalTransactions[]
@@ -70,9 +70,9 @@ public class StartingTest {
     public void multipleProjects() {
         // tag::multipleProjects[]
         CayenneRuntime runtime = CayenneRuntime.of()
-                .addConfig("com/example/cayenne-project.xml")
-                .addConfig("org/foo/cayenne-library1.xml")
-                .addConfig("org/foo/cayenne-library2.xml")
+                .addProject("com/example/cayenne-project.xml")
+                .addProject("org/foo/cayenne-library1.xml")
+                .addProject("org/foo/cayenne-library2.xml")
                 .build();
         // end::multipleProjects[]
 
@@ -90,7 +90,7 @@ public class StartingTest {
                 .build();
 
         CayenneRuntime runtime = CayenneRuntime.of()
-                .addConfig("cayenne-project.xml")
+                .addProject("cayenne-project.xml")
                 .defaultDataNode(dataSource)
                 .build();
         // end::dataSource[]
@@ -110,7 +110,7 @@ public class StartingTest {
                 .build();
 
         CayenneRuntime runtime = CayenneRuntime.of()
-                .addConfig("cayenne-project.xml")
+                .addProject("cayenne-project.xml")
                 .defaultDataNode(node)
                 .build();
         // end::dataNodeDescriptor[]
@@ -127,7 +127,7 @@ public class StartingTest {
 
         // tag::multipleDataNodes[]
         CayenneRuntime runtime = CayenneRuntime.of()
-                .addConfig("cayenne-project.xml")
+                .addProject("cayenne-project.xml")
                 .addDataNode(ds1, "docs")
                 .defaultDataNode(ds2)
                 .build();

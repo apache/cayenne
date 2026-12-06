@@ -332,17 +332,17 @@ public class DataDomainProvider implements Provider<DataDomain> {
 
             String location = locations.get(i);
 
-            Collection<URL> configurations = resourceLocator.findResources(location);
-            if (configurations.isEmpty()) {
-                throw new DIRuntimeException("Configuration resource \"%s\" is not found.", location);
+            Collection<URL> urls = resourceLocator.findResources(location);
+            if (urls.isEmpty()) {
+                throw new DIRuntimeException("Project XML \"%s\" is not found.", location);
             }
 
-            URL url = configurations.iterator().next();
+            URL url = urls.iterator().next();
 
-            // no support for multiple configs yet, but this is not a hard error
-            if (configurations.size() > 1) {
-                LOGGER.info("found {} configurations for {}, will use the first one: {}",
-                        configurations.size(),
+            // no support for multiple projects in one location yet, but this is not a hard error
+            if (urls.size() > 1) {
+                LOGGER.info("found {} project XML files for {}, will use the first one: {}",
+                        urls.size(),
                         location,
                         url);
             }

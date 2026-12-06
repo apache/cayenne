@@ -48,7 +48,7 @@ import java.util.function.Function;
  * custom invalidation handlers, use CacheInvalidationModule "extender" API:
  * <pre>
  *  CayenneRuntime.of()
- *     .addConfig("cayenne-project.xml")
+ *     .addProject("cayenne-project.xml")
  *     .addModule(b -> CacheInvalidationModule.extend(b).addHandler(MyHandler.class))
  *     .build();
  * </pre>

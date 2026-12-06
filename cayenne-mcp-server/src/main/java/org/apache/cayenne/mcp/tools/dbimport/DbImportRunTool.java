@@ -184,7 +184,7 @@ public class DbImportRunTool {
         // Keep this in sync with PrefsManager.dataMapPref(...), which keys Modeler preferences by the project
         // URL.getPath(). On Windows file:/D:/... has a leading slash here, and a java.nio Path string would point
         // to a different preference node.
-        String projectUrlPath = project.getURL().getPath();
+        String projectUrlPath = project.getLocation().getPath();
         String projectId = PreferenceNodeIds.idForPath(projectUrlPath);
         prefsLocator.copyV5DataMapNodeIfNeeded(projectId, projectUrlPath, dataMapName);
         DBConnector connector = new DataMapPrefs(prefsLocator.dataMapNode(projectId, dataMapName)).getConnector();

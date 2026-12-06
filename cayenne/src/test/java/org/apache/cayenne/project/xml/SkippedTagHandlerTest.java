@@ -230,7 +230,7 @@ public class SkippedTagHandlerTest extends BaseHandlerTest {
 
     private static Project parseProject(String xml) throws Exception {
         Project project = new Project();
-        project.setURL(new URL("file:/project/cayenne-project.xml"));
+        project.setLocation(new URL("file:/project/cayenne-project.xml"));
 
         XMLReader parser = new XMLReaderProvider(false).get();
         ProjectHandler handler = new ProjectHandler(project, new LoaderContext(parser, ProjectLoadingMode.FULL));

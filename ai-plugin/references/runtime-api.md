@@ -43,7 +43,7 @@ DataSource dataSource = CayenneDataSource.of("jdbc:postgresql://localhost:5432/m
         .build();
 
 CayenneRuntime runtime = CayenneRuntime.of()
-        .addConfig("cayenne-mydb.xml")
+        .addProject("cayenne-mydb.xml")
         .defaultDataNode(dataSource)
         .build();
 ```
@@ -58,7 +58,7 @@ CayenneRuntime runtime = CayenneRuntime.of()
 DataSource ds = ...; // created elsewhere in your app
 
 CayenneRuntime runtime = CayenneRuntime.of()
-        .addConfig("cayenne-mydb.xml")
+        .addProject("cayenne-mydb.xml")
         .defaultDataNode(ds)
         .build();
 ```
@@ -80,7 +80,7 @@ DataNodeDescriptor node = DataNodeDescriptor.of("main")
         .build();
 
 CayenneRuntime runtime = CayenneRuntime.of()
-        .addConfig("cayenne-project.xml")
+        .addProject("cayenne-project.xml")
         .addDataNode(ds1, "map1", "map2")
         .addDataNode(node, "map3")
         .defaultDataNode(ds3)
@@ -93,8 +93,8 @@ From `cayenne/src/main/java/org/apache/cayenne/CayenneRuntimeBuilder.java`:
 
 | Method | Purpose |
 |---|---|
-| `addConfig(String)` | Add a Cayenne project descriptor (`cayenne-*.xml`) location. Resolved via classpath. |
-| `addConfigs(String...)` / `addConfigs(Collection)` | Add multiple descriptors. |
+| `addProject(String)` | Add a Cayenne project descriptor (`cayenne-*.xml`) location. Resolved via classpath. Replaces the deprecated `addConfig(String)`. |
+| `addProjects(String...)` / `addProjects(Collection)` | Add multiple descriptors. Replaces the deprecated `addConfigs(..)`. |
 | `defaultDataNode(DataSource)` | The node for every DataMap not linked to another node. Named automatically. |
 | `defaultDataNode(DataNodeDescriptor)` | The same, with a named and customized node. |
 | `addDataNode(DataSource, String... maps)` | A node serving the named DataMaps. |

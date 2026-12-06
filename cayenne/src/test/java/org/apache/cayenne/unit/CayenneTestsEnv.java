@@ -167,7 +167,7 @@ public class CayenneTestsEnv implements BeforeEachCallback, AfterEachCallback {
         Collections.addAll(modules, extraModules);
 
         return CayenneRuntime.of()
-                .addConfigs(projects)
+                .addProjects(projects)
                 .addModules(modules)
                 .defaultDataNode(COMMON_SCHEMA.dataSource())
                 .build();

@@ -228,7 +228,7 @@ Ask the user for the project and DataMap names if the request doesn't make them 
 
 After it's created, fill the DataMap via `dbimport_run` (DB layer from an existing database) or direct XML edits
 (`cayenne-modeling`). The application loads the project with
-`CayenneRuntime.of().addConfig("cayenne-<project name>.xml")`.
+`CayenneRuntime.of().addProject("cayenne-<project name>.xml")`.
 
 **Failure modes** (`status: "error"`, nothing written):
 

@@ -86,7 +86,7 @@ public class DataDomainProviderIT {
         DataSource dataSource = CayenneTestsEnv.COMMON_SCHEMA.dataSource();
 
         twoNodeRuntime = CayenneRuntime.of()
-                .addConfig(CayenneProjects.DOMAIN_PROVIDER_PROJECT)
+                .addProject(CayenneProjects.DOMAIN_PROVIDER_PROJECT)
                 .addDataNode(DataNodeDescriptor.of("node1")
                         .dataSource(dataSource)
                         .schemaUpdateStrategy(ThrowOnPartialOrCreateSchemaStrategy.class)
@@ -148,7 +148,7 @@ public class DataDomainProviderIT {
         DataSource dataSource = CayenneTestsEnv.COMMON_SCHEMA.dataSource();
 
         twoNodeRuntime = CayenneRuntime.of()
-                .addConfig(CayenneProjects.DOMAIN_PROVIDER_PROJECT)
+                .addProject(CayenneProjects.DOMAIN_PROVIDER_PROJECT)
                 .addDataNode(DataNodeDescriptor.of("node1").dataSource(dataSource).build(), "map-db1")
                 .defaultDataNode(DataNodeDescriptor.of("default").dataSource(dataSource).build())
                 .build();
@@ -171,7 +171,7 @@ public class DataDomainProviderIT {
         DataSource dataSource = CayenneTestsEnv.COMMON_SCHEMA.dataSource();
 
         twoNodeRuntime = CayenneRuntime.of()
-                .addConfig(CayenneProjects.DOMAIN_PROVIDER_PROJECT)
+                .addProject(CayenneProjects.DOMAIN_PROVIDER_PROJECT)
                 .addDataNode(DataNodeDescriptor.of("node1").dataSource(dataSource).build(), "no-such-map")
                 .build();
 

@@ -60,7 +60,7 @@ public class FileProjectSaver implements ProjectSaver {
 
     @Override
     public void save(Project project) {
-        URL sourceURL = project.getURL();
+        URL sourceURL = project.getLocation();
         if (sourceURL == null) {
             throw new CayenneRuntimeException("Project '%s' has no location to save it to", project.getName());
         }
@@ -78,7 +78,7 @@ public class FileProjectSaver implements ProjectSaver {
 
     // "deleteRenamed" - whether to delete the file at the old location, if the project was renamed
     void save(Project project, File directory, boolean deleteRenamed) {
-        URL sourceURL = project.getURL();
+        URL sourceURL = project.getLocation();
         File targetFile = new File(directory, nameMapper.fileName(project.getName()));
         checkAccess(targetFile);
 
@@ -114,7 +114,7 @@ public class FileProjectSaver implements ProjectSaver {
         try {
             return Util.toFile(sourceURL);
         } catch (IllegalArgumentException e) {
-            throw new CayenneRuntimeException("Can't save configuration to the following location: '%s'. "
+            throw new CayenneRuntimeException("Can't save project XML to the following location: '%s'. "
                     + "Is this a valid file location?. (%s)", e, sourceURL, e.getMessage());
         }
     }
@@ -143,7 +143,7 @@ public class FileProjectSaver implements ProjectSaver {
      * @param originalOutputDirs collects the original directories to restore them if the save fails
      */
     void rebaseCgenOutputDirs(Project project, File targetFile, Map<CgenDescriptor, String> originalOutputDirs) {
-        Path oldRoot = CgenPaths.resourceDir(project.getURL()).orElse(null);
+        Path oldRoot = CgenPaths.resourceDir(project.getLocation()).orElse(null);
         Path newRoot = targetFile.getParentFile().toPath();
         for (DataMap dataMap : project.getDataMaps()) {
             for (CgenDescriptor descriptor : dataMap.getCgenDescriptors()) {
@@ -203,7 +203,7 @@ public class FileProjectSaver implements ProjectSaver {
         }
 
         try {
-            project.setURL(targetFile.toURI().toURL());
+            project.setLocation(targetFile.toURI().toURL());
         } catch (MalformedURLException e) {
             throw new CayenneRuntimeException("Malformed URL for file '%s'", e, targetFile.getAbsolutePath());
         }
@@ -219,7 +219,7 @@ public class FileProjectSaver implements ProjectSaver {
         try {
             sourceFile = Util.toFile(sourceURL);
         } catch (IllegalArgumentException e) {
-            // ignore non-file configurations...
+            // ignore non-file project locations...
             return;
         }
 

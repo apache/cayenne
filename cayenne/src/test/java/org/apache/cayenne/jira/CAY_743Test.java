@@ -33,7 +33,7 @@ public class CAY_743Test {
     public void load2MapsWithCrossMapInheritance() throws Exception {
 
         CayenneRuntime runtime = CayenneRuntime.of()
-                .addConfig("cay743/cayenne-domain.xml")
+                .addProject("cay743/cayenne-domain.xml")
                 .addModule(TestProject.module())
                 .build();
 

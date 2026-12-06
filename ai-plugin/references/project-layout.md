@@ -25,7 +25,7 @@ How a Cayenne project lays out on disk and how to locate the relevant files in a
 A Cayenne project is a single XML file, the **project descriptor**. Root element `<project>` in namespace
 `http://cayenne.apache.org/schema/15/project`. It is usually named `cayenne-*.xml` (e.g. `cayenne-mydb.xml`), as
 CayenneModeler and `create_project` name it this way, but the runtime loads a descriptor of any name passed to
-`addConfig(..)`. So recognize a project by its content, not by its file name.
+`addProject(..)`. So recognize a project by its content, not by its file name.
 
 The project's **DataMaps** are stored inline, as `<dataMap name="...">` children of `<project>`. A project has one or
 more of them. Each contains entities, relationships, queries and the embedded `<dbImport>` / `<cgen>` configs. The
@@ -70,8 +70,8 @@ If there is no project yet, create it with the `create_project` MCP tool (see `m
 
 If multiple project descriptors exist, identify the one the application actually uses:
 
-- Search the Java code for `CayenneRuntime.of().addConfig("...")` — the string argument is the descriptor file name (e.g. `"cayenne-mydb.xml"`).
-- Or look for `addConfigs("...")` for multi-config setups.
+- Search the Java code for `CayenneRuntime.of().addProject("...")` (or the deprecated `addConfig("...")`) — the string argument is the descriptor file name (e.g. `"cayenne-mydb.xml"`).
+- Or look for `addProjects("...")` (or the deprecated `addConfigs("...")`) for multi-project setups.
 - If none is found, the runtime may rely on auto-loading (`cayenne-project.xml` is *not* a Cayenne convention — Cayenne does not auto-load by a default name).
 
 When ambiguous, ask the user which project they mean. Cache the answer for the rest of the session.

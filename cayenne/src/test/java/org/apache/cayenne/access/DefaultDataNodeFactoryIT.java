@@ -73,7 +73,7 @@ public class DefaultDataNodeFactoryIT {
 
     private DataNodeFactory factory(Module... extraModules) {
         CayenneRuntimeBuilder builder = CayenneRuntime.of()
-                .addConfig(CayenneProjects.TESTMAP_PROJECT)
+                .addProject(CayenneProjects.TESTMAP_PROJECT)
                 .addModule(TestProject.module())
                 .defaultDataNode(CayenneTestsEnv.COMMON_SCHEMA.dataSource());
 

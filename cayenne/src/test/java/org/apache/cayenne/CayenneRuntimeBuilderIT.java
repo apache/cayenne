@@ -91,7 +91,7 @@ public class CayenneRuntimeBuilderIT {
     public void configFree_WithDBParams_WithProject() {
 
         localRuntime = new CayenneRuntimeBuilder(null)
-                .addConfig(CayenneProjects.TESTMAP_PROJECT)
+                .addProject(CayenneProjects.TESTMAP_PROJECT)
                 .defaultDataNode(dataSourceFromDescriptor())
                 .build();
 
@@ -115,7 +115,7 @@ public class CayenneRuntimeBuilderIT {
     @Test
     public void noNodeConfig_WithDefaultDataNode() {
 
-        localRuntime = new CayenneRuntimeBuilder(null).addConfig(CayenneProjects.TESTMAP_PROJECT).defaultDataNode(dataSource)
+        localRuntime = new CayenneRuntimeBuilder(null).addProject(CayenneProjects.TESTMAP_PROJECT).defaultDataNode(dataSource)
                 .build();
 
         CompiledDataMap map = localRuntime.getDataDomain().getMapping().schema().map("testmap");
@@ -129,7 +129,7 @@ public class CayenneRuntimeBuilderIT {
     @Test
     public void autoNodeName_UnnamedDomain() {
         localRuntime = new CayenneRuntimeBuilder(null)
-                .addConfig(CayenneProjects.TESTMAP_PROJECT)
+                .addProject(CayenneProjects.TESTMAP_PROJECT)
                 .defaultDataNode(dataSource)
                 .build();
 
@@ -139,7 +139,7 @@ public class CayenneRuntimeBuilderIT {
     @Test
     public void autoNodeName_NamedDomain() {
         localRuntime = new CayenneRuntimeBuilder("myd")
-                .addConfig(CayenneProjects.TESTMAP_PROJECT)
+                .addProject(CayenneProjects.TESTMAP_PROJECT)
                 .defaultDataNode(dataSource)
                 .build();
 
@@ -149,7 +149,7 @@ public class CayenneRuntimeBuilderIT {
     @Test
     public void autoNodeName_MultipleNodes() {
         localRuntime = new CayenneRuntimeBuilder(null)
-                .addConfig(CayenneProjects.TESTMAP_PROJECT)
+                .addProject(CayenneProjects.TESTMAP_PROJECT)
                 .addDataNode(dataSource, "testmap")
                 .defaultDataNode(dataSource)
                 .build();
@@ -163,7 +163,7 @@ public class CayenneRuntimeBuilderIT {
 
     @Test
     public void unnamedDomain_MultiLocation() {
-        localRuntime = new CayenneRuntimeBuilder(null).addConfigs(CayenneProjects.TESTMAP_PROJECT,
+        localRuntime = new CayenneRuntimeBuilder(null).addProjects(CayenneProjects.TESTMAP_PROJECT,
                 CayenneProjects.EMBEDDABLE_PROJECT).build();
 
         assertEquals("cayenne", localRuntime.getDataDomain().getName());
@@ -171,7 +171,7 @@ public class CayenneRuntimeBuilderIT {
 
     @Test
     public void namedDomain_MultiLocation() {
-        localRuntime = new CayenneRuntimeBuilder("myd").addConfigs(CayenneProjects.TESTMAP_PROJECT,
+        localRuntime = new CayenneRuntimeBuilder("myd").addProjects(CayenneProjects.TESTMAP_PROJECT,
                 CayenneProjects.EMBEDDABLE_PROJECT).build();
         assertEquals("myd", localRuntime.getDataDomain().getName());
     }
@@ -181,7 +181,7 @@ public class CayenneRuntimeBuilderIT {
      */
     @Test
     public void unnamedDomain_CustomNameProjectFile() {
-        localRuntime = new CayenneRuntimeBuilder(null).addConfigs(CayenneProjects.CUSTOM_NAME_PROJECT).build();
+        localRuntime = new CayenneRuntimeBuilder(null).addProjects(CayenneProjects.CUSTOM_NAME_PROJECT).build();
         assertEquals("cayenne", localRuntime.getDataDomain().getName());
 
         ObjectContext context = localRuntime.newContext();

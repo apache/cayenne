@@ -60,15 +60,7 @@ public class DataMap implements ProjectNode, XMLSerializable, MappingNamespace, 
     protected String defaultPackage;
     protected String defaultSuperclass;
     protected int defaultLockType;
-
-    /**
-     * @since 6.0
-     */
     protected String comment;
-
-    /**
-     * @since 6.0
-     */
     protected ReverseEngineering reverseEngineering;
 
     private final Map<String, Embeddable> embeddablesMap;

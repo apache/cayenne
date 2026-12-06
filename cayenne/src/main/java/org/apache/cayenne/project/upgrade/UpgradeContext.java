@@ -72,7 +72,7 @@ public class UpgradeContext {
 
         if (!changesText.isEmpty()) {
             throw new ConfigurationException("""
-                    Unable to upgrade configuration from %s in memory, as the upgrade requires manual changes. \
+                    Unable to upgrade project XML from %s in memory, as the upgrade requires manual changes. \
                     Upgrade the project files with CayenneModeler or the Cayenne MCP server.%s""",
                     source, changesText);
         }

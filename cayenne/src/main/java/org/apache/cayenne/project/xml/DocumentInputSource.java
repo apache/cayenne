@@ -44,7 +44,7 @@ final class DocumentInputSource {
         try {
             TransformerFactory.newInstance().newTransformer().transform(new DOMSource(document), new StreamResult(out));
         } catch (TransformerException e) {
-            throw new ConfigurationException("Error serializing upgraded configuration %s", e, systemId);
+            throw new ConfigurationException("Error serializing upgraded project XML %s", e, systemId);
         }
 
         InputSource source = new InputSource(new ByteArrayInputStream(out.toByteArray()));

@@ -90,7 +90,7 @@ public class SaveAsAction extends AppAction {
         ProjectSaver saver = app.getProjectSaver();
         saver.saveAs(p, projectDir);
 
-        File file = new File(p.getURL().toURI());
+        File file = new File(p.getLocation().toURI());
         app.getFrame().addToLastProjListAction(file);
         app.getFrame().fireRecentFileListChanged();
 

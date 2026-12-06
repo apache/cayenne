@@ -49,7 +49,7 @@ public final class CgenPaths {
      */
     public static Optional<Path> projectDir(DataMap dataMap) {
         Project project = dataMap.getProject();
-        return project != null ? resourceDir(project.getURL()) : Optional.empty();
+        return project != null ? resourceDir(project.getLocation()) : Optional.empty();
     }
 
     /**

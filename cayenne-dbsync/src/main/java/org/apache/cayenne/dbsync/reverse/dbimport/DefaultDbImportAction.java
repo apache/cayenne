@@ -472,7 +472,7 @@ public class DefaultDbImportAction implements DbImportAction {
             } else {
                 project = new Project();
                 project.setName(getProjectNameFromFileName(projectFile.getName()));
-                project.setURL(projectFile.toURI().toURL());
+                project.setLocation(projectFile.toURI().toURL());
                 logger.info("Project file does not exist. New project will be saved into '{}'",
                         projectFile.getAbsolutePath());
             }

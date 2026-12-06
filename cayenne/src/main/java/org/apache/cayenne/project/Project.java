@@ -31,7 +31,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * A Cayenne mapping project, normally loaded from XML configuration. It is the root of the project nodes tree,
+ * A Cayenne mapping project, normally loaded from the project XML. It is the root of the project nodes tree,
  * and contains DataMaps and the settings of a runtime DataChannel.
  *
  * @since 5.0
@@ -48,7 +48,7 @@ public class Project implements ProjectNode, XMLSerializable {
 	protected boolean sharedCacheEnabled;
 	protected boolean validatingObjectsOnCommit;
 	protected Collection<DataMap> dataMaps;
-	protected URL url;
+	protected URL location;
 
 	/**
 	 * @since 6.0
@@ -169,18 +169,18 @@ public class Project implements ProjectNode, XMLSerializable {
 	}
 
 	/**
-	 * Returns the URL of the project XML file, or null if the project was never saved.
+	 * Returns the resolved location of the project XML file, or null if the project was never saved.
 	 *
 	 * @since 6.0
 	 */
-	public URL getURL() {
-		return url;
+	public URL getLocation() {
+		return location;
 	}
 
 	/**
 	 * @since 6.0
 	 */
-	public void setURL(URL url) {
-		this.url = url;
+	public void setLocation(URL location) {
+		this.location = location;
 	}
 }

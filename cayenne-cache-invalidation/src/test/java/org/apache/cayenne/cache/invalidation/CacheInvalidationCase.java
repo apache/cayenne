@@ -75,7 +75,7 @@ public abstract class CacheInvalidationCase {
         return CayenneRuntime.of()
                 .addModule(b -> extend(CacheInvalidationModule.extend(b)))
                 .addModule(buildCustomModule())
-                .addConfig("cayenne-lifecycle.xml")
+                .addProject("cayenne-lifecycle.xml")
                 .defaultDataNode(dataNode);
     }
 

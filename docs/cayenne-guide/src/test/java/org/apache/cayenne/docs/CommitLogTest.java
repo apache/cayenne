@@ -55,7 +55,7 @@ public class CommitLogTest {
                 .build();
 
         CayenneRuntime runtime = CayenneRuntime.of()
-                .addConfig("cayenne-project.xml")
+                .addProject("cayenne-project.xml")
                 .defaultDataNode(dataNode)
                 .addModule(commitLogModule)
                 .addModule(b -> CoreModule.extend(b).addCommitLogListener(collector))
@@ -78,7 +78,7 @@ public class CommitLogTest {
     public void register() {
         // tag::register[]
         CayenneRuntime runtime = CayenneRuntime.of()
-                .addConfig("cayenne-project.xml")
+                .addProject("cayenne-project.xml")
                 .addModule(binder -> CoreModule.extend(binder)
                         .addCommitLogListener(AuditListener.class))
                 .build();

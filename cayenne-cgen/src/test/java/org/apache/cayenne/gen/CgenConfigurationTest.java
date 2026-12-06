@@ -152,7 +152,7 @@ public class CgenConfigurationTest {
     // puts the DataMap in a project saved to the file
     static void inProject(DataMap map, Path projectFile) throws MalformedURLException {
         Project project = new Project();
-        project.setURL(projectFile.toUri().toURL());
+        project.setLocation(projectFile.toUri().toURL());
         project.getDataMaps().add(map);
         map.setProject(project);
     }

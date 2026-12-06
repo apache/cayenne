@@ -64,7 +64,7 @@ public abstract class BaseTest {
         // not be a part of this runtime
         runtime = CayenneRuntime.of()
                 .disableModulesAutoLoading()
-                .addConfig("cayenne-project.xml")
+                .addProject("cayenne-project.xml")
                 .defaultDataNode(dataNode)
                 .build();
     }

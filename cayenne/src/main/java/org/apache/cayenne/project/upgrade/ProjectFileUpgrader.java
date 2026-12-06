@@ -103,7 +103,7 @@ public class ProjectFileUpgrader {
         } catch (SAXException e) {
             // expected... handler will terminate as soon as it finds a root tag.
         } catch (Exception e) {
-            throw new ConfigurationException("Error reading configuration from %s", e, url);
+            throw new ConfigurationException("Error reading project XML from %s", e, url);
         }
 
         return rootHandler.projectVersion != null ? rootHandler.projectVersion : UpgradeHandler.UNKNOWN_VERSION;
@@ -164,14 +164,14 @@ public class ProjectFileUpgrader {
 
         if (upgradeType == UpgradeType.DOWNGRADE_NEEDED) {
             throw new ConfigurationException("""
-                    Unable to load configuration from %s: project version %s is newer than the supported version %s. \
+                    Unable to load project XML from %s: project version %s is newer than the supported version %s. \
                     It was created with a newer version of Cayenne""",
                     url, fromVersion, UpgradeHandler.CURRENT_VERSION);
         }
 
         if (upgradeType == UpgradeType.INTERMEDIATE_UPGRADE_NEEDED) {
             throw new ConfigurationException("""
-                    Unable to load configuration from %s: project version %s is too old to be upgraded. \
+                    Unable to load project XML from %s: project version %s is too old to be upgraded. \
                     Open the project in an older CayenneModeler to upgrade it to version %s first""",
                     url, fromVersion, UpgradeHandler.MIN_SUPPORTED_VERSION);
         }
@@ -196,7 +196,7 @@ public class ProjectFileUpgrader {
             try (InputStream inputStream = url.openStream()) {
                 return domBuilder.parse(inputStream);
             } catch (IOException | SAXException e) {
-                throw new ConfigurationException("Error loading configuration from %s", e, url);
+                throw new ConfigurationException("Error loading project XML from %s", e, url);
             }
         } catch (ParserConfigurationException e) {
             throw new ConfigurationException(e);

@@ -47,7 +47,7 @@ If none exists yet, create one. Apply `runtime-api.md` patterns:
 
 ```java
 CayenneRuntime runtime = CayenneRuntime.of()
-        .addConfig("cayenne-mydb.xml")
+        .addProject("cayenne-mydb.xml")
         .defaultDataNode(dataSource)   // any javax.sql.DataSource, or a DataNodeDescriptor
         .build();
 ```

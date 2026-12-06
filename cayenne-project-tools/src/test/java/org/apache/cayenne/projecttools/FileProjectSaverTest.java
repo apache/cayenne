@@ -107,7 +107,7 @@ public class FileProjectSaverTest {
 
         Project project = new Project();
         project.setName("test");
-        project.setURL(new URL(subDir.toURI() + "../cayenne-test.xml"));
+        project.setLocation(new URL(subDir.toURI() + "../cayenne-test.xml"));
         project.getDataMaps().add(new DataMap("map"));
         saver.save(project);
 

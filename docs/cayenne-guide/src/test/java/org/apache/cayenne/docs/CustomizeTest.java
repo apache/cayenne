@@ -116,7 +116,7 @@ public class CustomizeTest {
         // tag::extensionsModule[]
         Module extensions = new MyExtensionsModule();
         CayenneRuntime runtime = CayenneRuntime.of()
-                .addConfig("com/example/cayenne-mydomain.xml")
+                .addProject("com/example/cayenne-mydomain.xml")
                 .addModule(extensions)
                 .build();
         // end::extensionsModule[]
@@ -128,7 +128,7 @@ public class CustomizeTest {
     @Test
     public void adapterDetector() {
         CayenneRuntime runtime = CayenneRuntime.of()
-                .addConfig("cayenne-project.xml")
+                .addProject("cayenne-project.xml")
                 .addModule(this::adapterDetector)
                 .build();
         assertNotNull(runtime.getDataDomain());
@@ -146,7 +146,7 @@ public class CustomizeTest {
     public void valueObjectType() {
         // tag::valueObjectType[]
         CayenneRuntime runtime = CayenneRuntime.of()
-                .addConfig("cayenne-project.xml")
+                .addProject("cayenne-project.xml")
                 .addModule(binder ->
                         CoreModule.extend(binder)
                                 .addValueObjectType(MoneyValueObjectType.class))
@@ -162,7 +162,7 @@ public class CustomizeTest {
         // tag::extendedType[]
         // add DoubleArrayType to list of user types
         CayenneRuntime runtime = CayenneRuntime.of()
-                .addConfig("cayenne-project.xml")
+                .addProject("cayenne-project.xml")
                 .addModule(binder ->
                         CoreModule.extend(binder)
                                 .addUserExtendedType(new DoubleArrayType()))

@@ -62,7 +62,7 @@ public class CayenneRuntimeBuilderTest {
 	@Test
 	public void singleLocation() {
 
-		runtime = new CayenneRuntimeBuilder(null).addConfig("xxxx").build();
+		runtime = new CayenneRuntimeBuilder(null).addProject("xxxx").build();
 
 		List<String> locations = runtime.getInjector().getInstance(
 				Key.getListOf(String.class, CoreModule.PROJECT_LOCATIONS_LIST));
@@ -78,7 +78,7 @@ public class CayenneRuntimeBuilderTest {
 	@Test
 	public void multipleLocations() {
 
-		runtime = new CayenneRuntimeBuilder(null).addConfigs("xxxx", "yyyy").build();
+		runtime = new CayenneRuntimeBuilder(null).addProjects("xxxx", "yyyy").build();
 
 		List<String> locations = runtime.getInjector().getInstance(
 				Key.getListOf(String.class, CoreModule.PROJECT_LOCATIONS_LIST));

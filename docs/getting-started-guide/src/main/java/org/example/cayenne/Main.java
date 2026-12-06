@@ -53,7 +53,7 @@ public class Main {
                 .build();
 
         CayenneRuntime cayenneRuntime = CayenneRuntime.of()
-                .addConfig("cayenne-project.xml")
+                .addProject("cayenne-project.xml")
                 .defaultDataNode(dataSource)
                 .build();
 

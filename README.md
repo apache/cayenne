@@ -64,7 +64,7 @@ implementation 'org.apache.cayenne:cayenne:5.0-RC1'
 
 ```java
 CayenneRuntime cayenneRuntime = CayenneRuntime.of()
-    .addConfig("cayenne-demo.xml")
+    .addProject("cayenne-demo.xml")
     .defaultDataNode(CayenneDataSource
              .of("jdbc:mysql://localhost:3306/cayenne_demo")
              .userName("username")

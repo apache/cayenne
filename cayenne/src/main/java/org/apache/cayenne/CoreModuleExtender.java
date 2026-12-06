@@ -35,6 +35,7 @@ import org.apache.cayenne.di.ListBuilder;
 import org.apache.cayenne.di.MapBuilder;
 import org.apache.cayenne.graph.GraphChangeHandler;
 import org.apache.cayenne.project.ProjectLoadingMode;
+import org.apache.cayenne.resource.ResourceLocator;
 import org.apache.cayenne.tx.TransactionFilter;
 
 import java.util.function.Consumer;
@@ -146,11 +147,22 @@ public class CoreModuleExtender {
     }
 
     /**
-     * Adds a custom project location.
+     * Adds a location of a project XML file, resolved via the {@link ResourceLocator} (by default, against the
+     * classpath).
+     *
+     * @since 6.0
      */
-    public CoreModuleExtender addProjectLocation(String location) {
+    public CoreModuleExtender addProject(String location) {
         contributeProjectLocations().add(location);
         return this;
+    }
+
+    /**
+     * @deprecated in favor of {@link #addProject(String)}
+     */
+    @Deprecated(since = "6.0", forRemoval = true)
+    public CoreModuleExtender addProjectLocation(String location) {
+        return addProject(location);
     }
 
     /**

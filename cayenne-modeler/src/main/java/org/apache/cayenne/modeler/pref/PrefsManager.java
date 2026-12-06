@@ -316,7 +316,7 @@ public class PrefsManager {
             return null;
         }
 
-        URL url = project.getURL();
+        URL url = project.getLocation();
         return url == null ? null : url.getPath();
     }
 

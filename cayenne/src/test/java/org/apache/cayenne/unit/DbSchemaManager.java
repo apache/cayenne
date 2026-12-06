@@ -80,7 +80,7 @@ public class DbSchemaManager {
         this.dataSourceDescriptor = dataSourceDescriptor;
         this.dataSource = dataSource;
         CayenneRuntime runtime = CayenneRuntime.of()
-                .addConfigs(projects)
+                .addProjects(projects)
                 .addModule(TestProject.module())
                 .defaultDataNode(dataSource)
                 .build();

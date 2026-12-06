@@ -67,7 +67,7 @@ public class CayenneRuntimeLazyStartupTest {
     public void startup_NoDataSourceAccess() {
 
         DownDataSource dataSource = new DownDataSource();
-        runtime = CayenneRuntime.of().addConfig("cayenne-testmap.xml").defaultDataNode(dataSource).build();
+        runtime = CayenneRuntime.of().addProject("cayenne-testmap.xml").defaultDataNode(dataSource).build();
 
         DataDomain domain = runtime.getDataDomain();
         assertEquals(1, domain.getDataNodes().size());
@@ -89,7 +89,7 @@ public class CayenneRuntimeLazyStartupTest {
 
         DownDataSource dataSource = new DownDataSource();
         DataNodeDescriptor node = DataNodeDescriptor.of("n1").dataSource(dataSource).createSchemaIfNeeded().build();
-        runtime = CayenneRuntime.of().addConfig("cayenne-testmap.xml").defaultDataNode(node).build();
+        runtime = CayenneRuntime.of().addProject("cayenne-testmap.xml").defaultDataNode(node).build();
 
         runtime.getDataDomain();
         runtime.newContext();
@@ -105,7 +105,7 @@ public class CayenneRuntimeLazyStartupTest {
 
         DownDataSource dataSource = new DownDataSource();
         DataNodeDescriptor node = DataNodeDescriptor.of("n1").dataSource(dataSource).adapter(H2Adapter.class).build();
-        runtime = CayenneRuntime.of().addConfig("cayenne-testmap.xml").defaultDataNode(node).build();
+        runtime = CayenneRuntime.of().addProject("cayenne-testmap.xml").defaultDataNode(node).build();
 
         DataNode dataNode = runtime.getDataDomain().getDataNodes().iterator().next();
         assertNotNull(dataNode.getPkGenerator());
@@ -125,7 +125,7 @@ public class CayenneRuntimeLazyStartupTest {
         assertEquals(1, accessStacks.size());
 
         // ... and the rest of the stack must not go to the pool on startup
-        runtime = CayenneRuntime.of().addConfig("cayenne-testmap.xml").defaultDataNode(dataSource).build();
+        runtime = CayenneRuntime.of().addProject("cayenne-testmap.xml").defaultDataNode(dataSource).build();
         runtime.getDataDomain();
         ObjectContext context = runtime.newContext();
 
@@ -144,7 +144,7 @@ public class CayenneRuntimeLazyStartupTest {
         DownDriver driver = new DownDriver();
         DataSource dataSource = CayenneDataSource.of("jdbc:down:db").driver(driver).pool(0, 2).build();
 
-        runtime = CayenneRuntime.of().addConfig("cayenne-testmap.xml").defaultDataNode(dataSource).build();
+        runtime = CayenneRuntime.of().addProject("cayenne-testmap.xml").defaultDataNode(dataSource).build();
         runtime.getDataDomain();
         runtime.newContext();
 
@@ -155,7 +155,7 @@ public class CayenneRuntimeLazyStartupTest {
     public void context_NoDataSourceAccess() {
 
         DownDataSource dataSource = new DownDataSource();
-        runtime = CayenneRuntime.of().addConfig("cayenne-testmap.xml").defaultDataNode(dataSource).build();
+        runtime = CayenneRuntime.of().addProject("cayenne-testmap.xml").defaultDataNode(dataSource).build();
 
         ObjectContext context = runtime.newContext();
         Artist artist = context.newObject(Artist.class);
@@ -171,7 +171,7 @@ public class CayenneRuntimeLazyStartupTest {
     public void firstQuery_Throws() {
 
         DownDataSource dataSource = new DownDataSource();
-        runtime = CayenneRuntime.of().addConfig("cayenne-testmap.xml").defaultDataNode(dataSource).build();
+        runtime = CayenneRuntime.of().addProject("cayenne-testmap.xml").defaultDataNode(dataSource).build();
 
         ObjectContext context = runtime.newContext();
         dataSource.assertNotAccessed();
@@ -184,7 +184,7 @@ public class CayenneRuntimeLazyStartupTest {
     public void firstCommit_Throws() {
 
         DownDataSource dataSource = new DownDataSource();
-        runtime = CayenneRuntime.of().addConfig("cayenne-testmap.xml").defaultDataNode(dataSource).build();
+        runtime = CayenneRuntime.of().addProject("cayenne-testmap.xml").defaultDataNode(dataSource).build();
 
         ObjectContext context = runtime.newContext();
         context.newObject(Artist.class).setArtistName("a1");
@@ -198,7 +198,7 @@ public class CayenneRuntimeLazyStartupTest {
     public void repeatedQuery_RetriesDataSource() {
 
         DownDataSource dataSource = new DownDataSource();
-        runtime = CayenneRuntime.of().addConfig("cayenne-testmap.xml").defaultDataNode(dataSource).build();
+        runtime = CayenneRuntime.of().addProject("cayenne-testmap.xml").defaultDataNode(dataSource).build();
 
         ObjectContext context = runtime.newContext();
         assertThrows(CayenneRuntimeException.class, () -> ObjectSelect.of(Artist.class).select(context));

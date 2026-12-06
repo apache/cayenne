@@ -268,7 +268,7 @@ public class CgenPathsTest {
 
     private static DataMap dataMapInProject(URL projectUrl) {
         Project project = new Project();
-        project.setURL(projectUrl);
+        project.setLocation(projectUrl);
         DataMap dataMap = new DataMap("test");
         dataMap.setProject(project);
         project.getDataMaps().add(dataMap);
