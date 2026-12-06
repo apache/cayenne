@@ -58,7 +58,7 @@ public class DbImportActions {
     private final MoveImportNodeAction moveImportNode;
     private final MoveInvertNodeAction moveInvertNode;
     private final DragAndDropNodeAction dragAndDropNode;
-    private final ModelerDbImportAction reverseEngineering;
+    private final ModelerDbImportAction dbImport;
 
     private final Map<Class<?>, TreeManipulationAction> actionsByNodeType;
 
@@ -82,7 +82,7 @@ public class DbImportActions {
         this.moveImportNode = enabled(new MoveImportNodeAction(application, view, sourceTree, targetTree));
         this.moveInvertNode = enabled(new MoveInvertNodeAction(application, view, sourceTree, targetTree));
         this.dragAndDropNode = enabled(new DragAndDropNodeAction(application, targetTree));
-        this.reverseEngineering = enabled(new ModelerDbImportAction(application));
+        this.dbImport = enabled(new ModelerDbImportAction(application));
 
         this.actionsByNodeType = new HashMap<>();
         actionsByNodeType.put(Catalog.class, addCatalog);
@@ -169,6 +169,6 @@ public class DbImportActions {
     }
 
     public ModelerDbImportAction getReverseEngineeringAction() {
-        return reverseEngineering;
+        return dbImport;
     }
 }

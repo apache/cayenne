@@ -20,7 +20,7 @@
 package org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.tree;
 
 import org.apache.cayenne.project.dbimport.Catalog;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.project.dbimport.Schema;
 import org.apache.cayenne.project.dbimport.SchemaContainer;
 
@@ -31,7 +31,7 @@ class SchemaNode extends Node<CatalogNode> {
     }
 
     @Override
-    public Status getStatus(ReverseEngineering config) {
+    public Status getStatus(DbImport config) {
         // check via parent path
         if(getParent() != null) {
             Status parentStatus = getParent().getStatus(config);

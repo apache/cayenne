@@ -24,7 +24,7 @@ import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.tree.DbImpo
 import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.DbImportTreeModel;
 import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.DbImportSorter;
 import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.DbImportTree;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 
 import javax.swing.JOptionPane;
 import javax.swing.JTree;
@@ -52,7 +52,7 @@ public class DragAndDropNodeAction extends TreeManipulationAction {
             return;
         }
         DbImportTreeModel model = (DbImportTreeModel) tree.getModel();
-        ReverseEngineering reverseEngineeringOldCopy = new ReverseEngineering(tree.getReverseEngineering());
+        DbImport dbImportOldCopy = new DbImport(tree.getDbImport());
         List<DbImportTreeNode> nodesToExpand = Arrays.stream(nodes)
                 .filter(node -> tree.isExpanded(new TreePath(node.getPath())))
                 .collect(Collectors.toList());
@@ -67,7 +67,7 @@ public class DragAndDropNodeAction extends TreeManipulationAction {
         getProjectSession().setDirty(true);
         DbImportSorter.syncUserObjectItems(dropLocationParentNode);
         DbImportSorter.syncUserObjectItems(sourceParentNode);
-        putReverseEngineeringToUndoManager(reverseEngineeringOldCopy);
+        putDbImportToUndoManager(dbImportOldCopy);
         tree.reloadModelKeepingExpanded(dropLocationParentNode);
         tree.expandTree(nodesToExpand);
     }

@@ -26,7 +26,7 @@ import org.apache.cayenne.project.dbimport.ExcludeTable;
 import org.apache.cayenne.project.dbimport.IncludeColumn;
 import org.apache.cayenne.project.dbimport.IncludeProcedure;
 import org.apache.cayenne.project.dbimport.IncludeTable;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.project.dbimport.Schema;
 import org.junit.jupiter.api.Test;
 
@@ -36,7 +36,7 @@ public class FiltersConfigBuilderTest {
 
     @Test
     public void compact_01() {
-        ReverseEngineering engineering = new ReverseEngineering();
+        DbImport engineering = new DbImport();
         engineering.addIncludeTable(new IncludeTable("table1"));
         engineering.addIncludeTable(new IncludeTable("table2"));
         engineering.addIncludeTable(new IncludeTable("table3"));
@@ -46,7 +46,7 @@ public class FiltersConfigBuilderTest {
         FiltersConfigBuilder builder = new FiltersConfigBuilder(engineering);
         builder.compact();
         assertEquals(
-                "ReverseEngineering: \n" +
+                "DbImport: \n" +
                 "  Catalog: null\n" +
                 "    Schema: null\n" +
                 "      IncludeTable: table1\n" +
@@ -59,7 +59,7 @@ public class FiltersConfigBuilderTest {
 
     @Test
     public void compact_02() {
-        ReverseEngineering engineering = new ReverseEngineering();
+        DbImport engineering = new DbImport();
         engineering.addCatalog(new Catalog("catalogName"));
         engineering.addSchema(new Schema("schemaName01"));
         engineering.addSchema(new Schema("schemaName02"));
@@ -72,7 +72,7 @@ public class FiltersConfigBuilderTest {
         FiltersConfigBuilder builder = new FiltersConfigBuilder(engineering);
         builder.compact();
         assertEquals(
-                "ReverseEngineering: \n" +
+                "DbImport: \n" +
                 "  Catalog: catalogName\n" +
                 "    Schema: schemaName01\n" +
                 "      IncludeTable: table1\n" +
@@ -86,7 +86,7 @@ public class FiltersConfigBuilderTest {
 
     @Test
     public void compact_03() {
-        ReverseEngineering engineering = new ReverseEngineering();
+        DbImport engineering = new DbImport();
         engineering.addCatalog(new Catalog("APP1"));
         engineering.addCatalog(new Catalog("APP2"));
 
@@ -96,7 +96,7 @@ public class FiltersConfigBuilderTest {
         FiltersConfigBuilder builder = new FiltersConfigBuilder(engineering);
         builder.compact();
         assertEquals(
-                "ReverseEngineering: \n" +
+                "DbImport: \n" +
                 "  Catalog: APP1\n" +
                 "    Schema: null\n" +
                 "      IncludeTable: null\n" +
@@ -111,13 +111,13 @@ public class FiltersConfigBuilderTest {
 
     @Test
     public void compact_04() {
-        ReverseEngineering engineering = new ReverseEngineering();
+        DbImport engineering = new DbImport();
         engineering.addSchema(new Schema("s"));
 
         FiltersConfigBuilder builder = new FiltersConfigBuilder(engineering);
         builder.compact();
         assertEquals(
-                "ReverseEngineering: \n" +
+                "DbImport: \n" +
                 "  Catalog: null\n" +
                 "    Schema: s\n" +
                 "      IncludeTable: null\n", engineering.toString());
@@ -125,7 +125,7 @@ public class FiltersConfigBuilderTest {
 
     @Test
     public void compact_full() {
-        ReverseEngineering engineering = new ReverseEngineering();
+        DbImport engineering = new DbImport();
         Catalog cat01 = new Catalog("cat_01");
 
         Schema sch01 = new Schema("sch_01");
@@ -168,7 +168,7 @@ public class FiltersConfigBuilderTest {
 
         FiltersConfigBuilder builder = new FiltersConfigBuilder(engineering);
         assertEquals(
-                "ReverseEngineering: \n" +
+                "DbImport: \n" +
                 "  Catalog: cat_01\n" +
                 "    Schema: sch_01\n" +
                 "      IncludeTable: t1\n" +
@@ -203,12 +203,12 @@ public class FiltersConfigBuilderTest {
                 "    IncludeColumn: c_xxx1\n" +
                 "    ExcludeColumn: c_xxx2\n" +
                 "    IncludeProcedure: p7\n" +
-                "    ExcludeProcedure: p8\n", engineering.toString(), "Original ReverseEngineering should be");
+                "    ExcludeProcedure: p8\n", engineering.toString(), "Original DbImport should be");
 
 
         builder.compact();
         assertEquals(
-                "ReverseEngineering: \n" +
+                "DbImport: \n" +
                         "  Catalog: cat_01\n" +
                         "    Schema: sch_01\n" +
                         "      IncludeTable: t1\n" +

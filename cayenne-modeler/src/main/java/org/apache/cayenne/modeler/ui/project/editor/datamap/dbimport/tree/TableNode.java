@@ -26,7 +26,7 @@ import java.util.List;
 import org.apache.cayenne.project.dbimport.ExcludeTable;
 import org.apache.cayenne.project.dbimport.FilterContainer;
 import org.apache.cayenne.project.dbimport.IncludeTable;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 
 abstract class TableNode<T extends Node> extends Node<T> {
 
@@ -35,7 +35,7 @@ abstract class TableNode<T extends Node> extends Node<T> {
     }
     
     @Override
-    public Status getStatus(ReverseEngineering config) {
+    public Status getStatus(DbImport config) {
         T parent = getParent();
         if(parent != null) {
             Status parentStatus = parent.getStatus(config);
@@ -57,7 +57,7 @@ abstract class TableNode<T extends Node> extends Node<T> {
         return includesTable(includeTables, excludeTables);
     }
     
-    abstract List<FilterContainer> getContainers(ReverseEngineering config);
+    abstract List<FilterContainer> getContainers(DbImport config);
 
     Status includesTable(Collection<IncludeTable> includeTables, Collection<ExcludeTable> excludeTables) {
         if(includeTables.isEmpty() && excludeTables.isEmpty()) {

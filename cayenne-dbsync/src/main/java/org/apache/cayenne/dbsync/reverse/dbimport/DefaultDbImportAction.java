@@ -34,7 +34,7 @@ import java.util.List;
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.project.ProjectLoader;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.dba.DbAdapter;
 import org.apache.cayenne.dbsync.merge.DataMapMerger;
 import org.apache.cayenne.dbsync.reverse.configuration.DbAdapterFactory;
@@ -158,7 +158,7 @@ public class DefaultDbImportAction implements DbImportAction {
         DataMap sourceDataMap;
         DataMap targetDataMap = existingTargetMap(config);
 
-        applyDataMapReverseEngineering(targetDataMap, config, dataSource, adapter);
+        applyDataMapDbImport(targetDataMap, config, dataSource, adapter);
 
         try (Connection connection = dataSource.getConnection()) {
             sourceDataMap = load(config, adapter, connection);
@@ -197,49 +197,49 @@ public class DefaultDbImportAction implements DbImportAction {
 
     /**
      * Copies the reverse engineering settings of the target DataMap to the import configuration, if
-     * {@link DbImportConfiguration#isUseDataMapReverseEngineering()} is true.
+     * {@link DbImportConfiguration#isUseDataMapDbImport()} is true.
      *
      * @param targetDataMap the existing DataMap to import into, or null
      * @since 6.0
      */
-    protected void applyDataMapReverseEngineering(DataMap targetDataMap,
+    protected void applyDataMapDbImport(DataMap targetDataMap,
                                                   DbImportConfiguration config,
                                                   DataSource dataSource,
                                                   DbAdapter adapter) throws SQLException {
-        ReverseEngineering dataMapReverseEngineering = targetDataMap != null
-                ? targetDataMap.getReverseEngineering()
+        DbImport dataMapDbImport = targetDataMap != null
+                ? targetDataMap.getDbImport()
                 : null;
-        if (config.isUseDataMapReverseEngineering() && dataMapReverseEngineering != null) {
-            putReverseEngineeringToConfig(dataMapReverseEngineering, config, dataSource, adapter);
+        if (config.isUseDataMapDbImport() && dataMapDbImport != null) {
+            putDbImportToConfig(dataMapDbImport, config, dataSource, adapter);
         }
-        if (dataMapReverseEngineering != null && !config.isUseDataMapReverseEngineering()) {
+        if (dataMapDbImport != null && !config.isUseDataMapDbImport()) {
             logger.warn("Found several dbimport configs. DataMap dbimport config was skipped. " +
                     "Configuration selected from build file");
         }
-        if (dataMapReverseEngineering == null && config.isUseDataMapReverseEngineering()) {
+        if (dataMapDbImport == null && config.isUseDataMapDbImport()) {
             logger.warn("Missing dbimport config. Database is imported completely.");
         }
     }
 
-    private void putReverseEngineeringToConfig(ReverseEngineering reverseEngineering,
+    private void putDbImportToConfig(DbImport dbImport,
                                                DbImportConfiguration config,
                                                DataSource dataSource,
                                                DbAdapter dbAdapter) throws SQLException {
-        config.setSkipRelationshipsLoading(reverseEngineering.getSkipRelationshipsLoading());
-        config.setSkipPrimaryKeyLoading(reverseEngineering.getSkipPrimaryKeyLoading());
-        config.setStripFromTableNames(reverseEngineering.getStripFromTableNames());
-        config.setTableTypes(reverseEngineering.getTableTypes());
-        config.setMeaningfulPkTables(reverseEngineering.getMeaningfulPkTables());
-        config.setNamingStrategy(reverseEngineering.getNamingStrategy());
+        config.setSkipRelationshipsLoading(dbImport.getSkipRelationshipsLoading());
+        config.setSkipPrimaryKeyLoading(dbImport.getSkipPrimaryKeyLoading());
+        config.setStripFromTableNames(dbImport.getStripFromTableNames());
+        config.setTableTypes(dbImport.getTableTypes());
+        config.setMeaningfulPkTables(dbImport.getMeaningfulPkTables());
+        config.setNamingStrategy(dbImport.getNamingStrategy());
         config.setFiltersConfig(new FiltersConfigBuilder(
-                new ReverseEngineering(reverseEngineering))
+                new DbImport(dbImport))
                 .dataSource(dataSource)
                 .dbAdapter(dbAdapter)
                 .build());
-        config.setForceDataMapCatalog(reverseEngineering.isForceDataMapCatalog());
-        config.setForceDataMapSchema(reverseEngineering.isForceDataMapSchema());
-        config.setDefaultPackage(reverseEngineering.getDefaultPackage());
-        config.setUseJava7Types(reverseEngineering.isUseJava7Types());
+        config.setForceDataMapCatalog(dbImport.isForceDataMapCatalog());
+        config.setForceDataMapSchema(dbImport.isForceDataMapSchema());
+        config.setDefaultPackage(dbImport.getDefaultPackage());
+        config.setUseJava7Types(dbImport.isUseJava7Types());
     }
 
     protected void transformSourceBeforeMerge(DataMap sourceDataMap, DataMap targetDataMap, DbImportConfiguration configuration) {

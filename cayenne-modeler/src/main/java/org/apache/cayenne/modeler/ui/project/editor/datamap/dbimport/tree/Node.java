@@ -19,7 +19,7 @@
 
 package org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.tree;
 
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 
 abstract class Node<P extends Node> {
     private final String name;
@@ -38,5 +38,5 @@ abstract class Node<P extends Node> {
         return name;
     }
 
-    public abstract Status getStatus(ReverseEngineering config);
+    public abstract Status getStatus(DbImport config);
 }

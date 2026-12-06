@@ -38,12 +38,12 @@ import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.Statement;
 
-import static org.apache.cayenne.dbsync.reverse.dbimport.ReverseEngineeringUtils.assertCatalog;
-import static org.apache.cayenne.dbsync.reverse.dbimport.ReverseEngineeringUtils.assertCatalogAndSchema;
-import static org.apache.cayenne.dbsync.reverse.dbimport.ReverseEngineeringUtils.assertFlat;
-import static org.apache.cayenne.dbsync.reverse.dbimport.ReverseEngineeringUtils.assertSchema;
-import static org.apache.cayenne.dbsync.reverse.dbimport.ReverseEngineeringUtils.assertSkipRelationshipsLoading;
-import static org.apache.cayenne.dbsync.reverse.dbimport.ReverseEngineeringUtils.assertTableTypes;
+import static org.apache.cayenne.dbsync.reverse.dbimport.DbImportUtils.assertCatalog;
+import static org.apache.cayenne.dbsync.reverse.dbimport.DbImportUtils.assertCatalogAndSchema;
+import static org.apache.cayenne.dbsync.reverse.dbimport.DbImportUtils.assertFlat;
+import static org.apache.cayenne.dbsync.reverse.dbimport.DbImportUtils.assertSchema;
+import static org.apache.cayenne.dbsync.reverse.dbimport.DbImportUtils.assertSkipRelationshipsLoading;
+import static org.apache.cayenne.dbsync.reverse.dbimport.DbImportUtils.assertTableTypes;
 import static org.apache.cayenne.util.Util.isBlank;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -69,32 +69,32 @@ public class DbImporterTaskTest {
 
     @Test
     public void loadCatalog() throws Exception {
-        assertCatalog(getCdbImport("build-catalog.xml").getReverseEngineering());
+        assertCatalog(getCdbImport("build-catalog.xml").getDbImport());
     }
 
     @Test
     public void loadSchema() throws Exception {
-        assertSchema(getCdbImport("build-schema.xml").getReverseEngineering());
+        assertSchema(getCdbImport("build-schema.xml").getDbImport());
     }
 
     @Test
     public void loadCatalogAndSchema() throws Exception {
-        assertCatalogAndSchema(getCdbImport("build-catalog-and-schema.xml").getReverseEngineering());
+        assertCatalogAndSchema(getCdbImport("build-catalog-and-schema.xml").getDbImport());
     }
 
     @Test
     public void loadFlat() throws Exception {
-        assertFlat(getCdbImport("build-flat.xml").getReverseEngineering());
+        assertFlat(getCdbImport("build-flat.xml").getDbImport());
     }
 
     @Test
     public void skipRelationshipsLoading() throws Exception {
-        assertSkipRelationshipsLoading(getCdbImport("build-skip-relationships-loading.xml").getReverseEngineering());
+        assertSkipRelationshipsLoading(getCdbImport("build-skip-relationships-loading.xml").getDbImport());
     }
 
     @Test
     public void tableTypes() throws Exception {
-        assertTableTypes(getCdbImport("build-table-types.xml").getReverseEngineering());
+        assertTableTypes(getCdbImport("build-table-types.xml").getDbImport());
     }
 
     @Test

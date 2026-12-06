@@ -31,7 +31,7 @@ import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.PrintTables
 import org.apache.cayenne.modeler.pref.dbconnector.DBConnector;
 import org.apache.cayenne.project.dbimport.Catalog;
 import org.apache.cayenne.project.dbimport.IncludeTable;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.project.dbimport.Schema;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -116,35 +116,35 @@ public class LoadDbSchemaAction extends DBConnectionAwareAction {
 
     private void loadDataBase(DBConnector connectionInfo) throws Exception {
         DBSchemaPanel sourceTargetPanel = view.getDraggableTreePanel();
-        ReverseEngineering databaseReverseEngineering = new DatabaseSchemaLoader(app.getDbAdapterFactory())
+        DbImport dbImportFromDatabase = new DatabaseSchemaLoader(app.getDbAdapterFactory())
                 .load(connectionInfo, app.getClassLoader());
         sourceTargetPanel.getSourceTree()
                 .setEnabled(true);
         sourceTargetPanel.getSourceTree()
-                .translateReverseEngineeringToTree(databaseReverseEngineering, true);
+                .translateDbImportToTree(dbImportFromDatabase, true);
         sourceTargetPanel
-                .bindReverseEngineeringToDatamap(getProjectSession().getSelectedDataMap(), databaseReverseEngineering);
+                .bindDbImportToDatamap(getProjectSession().getSelectedDataMap(), dbImportFromDatabase);
         ((DbImportTreeModel) sourceTargetPanel.getSourceTree().getModel()).reload();
     }
 
     private void loadTables(DBConnector connectionInfo, TreePath tablePath) throws Exception {
         DBSchemaPanel sourceTargetPanel = view.getDraggableTreePanel();
-        ReverseEngineering databaseReverseEngineering = new DatabaseSchemaLoader(app.getDbAdapterFactory())
+        DbImport dbImportFromDatabase = new DatabaseSchemaLoader(app.getDbAdapterFactory())
                 .loadTables(connectionInfo,
                         app.getClassLoader(),
                         tablePath,
                         view.getTableTypes());
         sourceTargetPanel.getSourceTree()
-                .update(databaseReverseEngineering,
+                .update(dbImportFromDatabase,
                         new PrintTablesBiFunction(sourceTargetPanel.getSourceTree()));
     }
 
     private void loadColumns(DBConnector connectionInfo, TreePath tablePath) throws SQLException {
         DBSchemaPanel sourceTargetPanel = view.getDraggableTreePanel();
-        ReverseEngineering databaseReverseEngineering = new DatabaseSchemaLoader(app.getDbAdapterFactory())
+        DbImport dbImportFromDatabase = new DatabaseSchemaLoader(app.getDbAdapterFactory())
                 .loadColumns(connectionInfo, app.getClassLoader(), tablePath);
         sourceTargetPanel.getSourceTree()
-                .update(databaseReverseEngineering,
+                .update(dbImportFromDatabase,
                         new PrintColumnsBiFunction(sourceTargetPanel.getSourceTree()));
     }
 }

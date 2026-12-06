@@ -35,7 +35,7 @@ import org.apache.cayenne.dbsync.reverse.filters.FiltersConfigBuilder;
 import org.apache.cayenne.di.ClassLoaderManager;
 import org.apache.cayenne.di.DIBootstrap;
 import org.apache.cayenne.di.Injector;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.tools.model.DataSourceConfig;
 import org.apache.cayenne.tools.model.DbImportConfig;
 import org.apache.cayenne.util.Util;
@@ -76,7 +76,7 @@ public class DbImportTask extends BaseCayenneTask {
      * An object that contains reverse engineering rules.
      */
     @Internal
-    private ReverseEngineering reverseEngineering;
+    private DbImport dbImport;
 
     public DbImportTask() {
         // this task should be executed every invocation, so it is never up to date.
@@ -97,7 +97,7 @@ public class DbImportTask extends BaseCayenneTask {
         try {
             DataSource dataSource = config.createDataSource();
             DbAdapter dbAdapter = dbAdapterFactory.createAdapter(config.getAdapter(), dataSource);
-            config.setFiltersConfig(new FiltersConfigBuilder(reverseEngineering)
+            config.setFiltersConfig(new FiltersConfigBuilder(dbImport)
                     .dataSource(dataSource)
                     .dbAdapter(dbAdapter)
                     .build());
@@ -105,7 +105,7 @@ public class DbImportTask extends BaseCayenneTask {
             throw new TaskExecutionException(this, e);
         }
 
-        final DbImportConfigurationValidator validator = new DbImportConfigurationValidator(reverseEngineering, config, injector);
+        final DbImportConfigurationValidator validator = new DbImportConfigurationValidator(dbImport, config, injector);
         try {
             validator.validate();
         } catch (Exception ex) {
@@ -130,11 +130,11 @@ public class DbImportTask extends BaseCayenneTask {
 
     DbImportConfiguration createConfig() {
 
-        reverseEngineering = config.toReverseEngineering();
+        dbImport = config.toDbImport();
 
         DbImportConfiguration config = new DbImportConfiguration();
-        if (reverseEngineering.getCatalogs().size() == 0 && reverseEngineering.isEmptyContainer()) {
-            config.setUseDataMapReverseEngineering(true);
+        if (dbImport.getCatalogs().size() == 0 && dbImport.isEmptyContainer()) {
+            config.setUseDataMapDbImport(true);
         }
         config.setAdapter(adapter);
         config.setDriver(dataSource.getDriver());
@@ -142,16 +142,16 @@ public class DbImportTask extends BaseCayenneTask {
         config.setPassword(dataSource.getPassword());
         config.setUrl(dataSource.getUrl());
         config.setUsername(dataSource.getUsername());
-        config.setSkipRelationshipsLoading(reverseEngineering.getSkipRelationshipsLoading());
-        config.setSkipPrimaryKeyLoading(reverseEngineering.getSkipPrimaryKeyLoading());
-        config.setStripFromTableNames(reverseEngineering.getStripFromTableNames());
-        config.setTableTypes(reverseEngineering.getTableTypes());
-        config.setMeaningfulPkTables(reverseEngineering.getMeaningfulPkTables());
-        config.setNamingStrategy(reverseEngineering.getNamingStrategy());
-        config.setForceDataMapCatalog(reverseEngineering.isForceDataMapCatalog());
-        config.setForceDataMapSchema(reverseEngineering.isForceDataMapSchema());
-        config.setDefaultPackage(reverseEngineering.getDefaultPackage());
-        config.setUseJava7Types(reverseEngineering.isUseJava7Types());
+        config.setSkipRelationshipsLoading(dbImport.getSkipRelationshipsLoading());
+        config.setSkipPrimaryKeyLoading(dbImport.getSkipPrimaryKeyLoading());
+        config.setStripFromTableNames(dbImport.getStripFromTableNames());
+        config.setTableTypes(dbImport.getTableTypes());
+        config.setMeaningfulPkTables(dbImport.getMeaningfulPkTables());
+        config.setNamingStrategy(dbImport.getNamingStrategy());
+        config.setForceDataMapCatalog(dbImport.isForceDataMapCatalog());
+        config.setForceDataMapSchema(dbImport.isForceDataMapSchema());
+        config.setDefaultPackage(dbImport.getDefaultPackage());
+        config.setUseJava7Types(dbImport.isUseJava7Types());
         config.setCayenneProject(getCayenneProjectFile());
         config.setDataMapName(getDataMap());
 
@@ -195,7 +195,7 @@ public class DbImportTask extends BaseCayenneTask {
         setAdapter(adapter);
     }
 
-    public ReverseEngineering getReverseEngineering() {
-        return reverseEngineering;
+    public DbImport getDbImport() {
+        return dbImport;
     }
 }

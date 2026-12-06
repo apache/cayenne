@@ -406,8 +406,8 @@ public class DbImporterMojoTest {
             @InjectMojo(goal = "cdbimport", pom = "src/test/resources/org/apache/cayenne/tools/config/pom-01.xml")
             DbImporterMojo cdbImport) throws Exception {
 
-        assertEquals(2, cdbImport.getReverseEngineering().getCatalogs().size());
-        Iterator<Catalog> iterator = cdbImport.getReverseEngineering().getCatalogs().iterator();
+        assertEquals(2, cdbImport.getDbImport().getCatalogs().size());
+        Iterator<Catalog> iterator = cdbImport.getDbImport().getCatalogs().iterator();
         assertEquals("catalog-name-01", iterator.next().getName());
 
         Catalog catalog = iterator.next();
@@ -433,7 +433,7 @@ public class DbImporterMojoTest {
         assertEquals("includeColumn-03", catalog.getIncludeColumns().iterator().next().getPattern());
         assertEquals("excludeColumn-03", catalog.getExcludeColumns().iterator().next().getPattern());
 
-        schemaIterator = cdbImport.getReverseEngineering().getSchemas().iterator();
+        schemaIterator = cdbImport.getDbImport().getSchemas().iterator();
         schema = schemaIterator.next();
         assertEquals("schema-name-03", schema.getName());
 
@@ -462,7 +462,7 @@ public class DbImporterMojoTest {
             DbImporterMojo cdbImport) throws Exception {
         MavenSchemaContainer catalog = new MavenSchemaContainer();
         catalog.setName("DbImporterMojoTest2");
-        cdbImport.getDbImport().addCatalog(catalog);
+        cdbImport.getDbImportConfig().addCatalog(catalog);
 
         String expectedMessage = "Your database does not support catalogs on reverse engineering. " +
                 "It allows to connect to only one at the moment. Please don't note catalogs in <dbimport> configuration.";

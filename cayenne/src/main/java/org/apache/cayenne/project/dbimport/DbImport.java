@@ -32,7 +32,7 @@ import org.apache.cayenne.util.XMLSerializable;
  *
  * @since 4.0
  */
-public class ReverseEngineering extends SchemaContainer implements XMLSerializable {
+public class DbImport extends SchemaContainer implements XMLSerializable {
 
     private boolean skipRelationshipsLoading;
 
@@ -116,10 +116,10 @@ public class ReverseEngineering extends SchemaContainer implements XMLSerializab
 
     private final List<Catalog> catalogCollection = new ArrayList<>();
 
-    public ReverseEngineering() {
+    public DbImport() {
     }
 
-    public ReverseEngineering(ReverseEngineering original) {
+    public DbImport(DbImport original) {
         super(original);
         this.setDefaultPackage(original.getDefaultPackage());
         this.setStripFromTableNames(original.getStripFromTableNames());
@@ -190,7 +190,7 @@ public class ReverseEngineering extends SchemaContainer implements XMLSerializab
     @Override
     public String toString() {
         StringBuilder res = new StringBuilder();
-        res.append("ReverseEngineering: ").append("\n");
+        res.append("DbImport: ").append("\n");
 
         if (!isBlank(catalogCollection)) {
             for (Catalog catalog : catalogCollection) {

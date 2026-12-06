@@ -37,7 +37,7 @@ import org.apache.cayenne.project.dbimport.IncludeColumn;
 import org.apache.cayenne.project.dbimport.IncludeProcedure;
 import org.apache.cayenne.project.dbimport.IncludeTable;
 import org.apache.cayenne.project.dbimport.PatternParam;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.project.dbimport.Schema;
 import org.apache.cayenne.project.dbimport.SchemaContainer;
 
@@ -64,8 +64,8 @@ public class ColorTreeRenderer extends DbImportTreeCellRenderer {
             return this;
         }
 
-        Status status = logicalTreeNode.getStatus(reverseEngineeringTree.getReverseEngineering());
-        ReverseEngineering mask = getMask();
+        Status status = logicalTreeNode.getStatus(reverseEngineeringTree.getDbImport());
+        DbImport mask = getMask();
         if (mask != null) {
             status = logicalTreeNode.getStatus(mask);
         }
@@ -74,7 +74,7 @@ public class ColorTreeRenderer extends DbImportTreeCellRenderer {
         return this;
     }
 
-    private ReverseEngineering merge(ReverseEngineering config, Object object) {
+    private DbImport merge(DbImport config, Object object) {
         if(mergeAsFilterContainer(config, object)) {
             return config;
         } else if(mergeAsSchemaContainer(config, object)) {
@@ -169,19 +169,19 @@ public class ColorTreeRenderer extends DbImportTreeCellRenderer {
         return object;
     }
 
-    private ReverseEngineering getMask() {
+    private DbImport getMask() {
         DbImportTreeNode selectedNode = reverseEngineeringTree.getSelectedNode();
         if(selectedNode == null) {
             return null;
         }
 
-        if(selectedNode.isReverseEngineering()) {
-            return reverseEngineeringTree.getReverseEngineering();
+        if(selectedNode.isDbImport()) {
+            return reverseEngineeringTree.getDbImport();
         }
 
-        ReverseEngineering config = new ReverseEngineering();
+        DbImport config = new DbImport();
         Object configNode = null;
-        while( selectedNode!= null && !selectedNode.isReverseEngineering()) {
+        while( selectedNode!= null && !selectedNode.isDbImport()) {
             configNode = addToMask(configNode, selectedNode);
             selectedNode = selectedNode.getParent();
         }

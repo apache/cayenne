@@ -57,7 +57,7 @@ public class DbImportConfiguration {
     private String stripFromTableNames;
     private boolean forceDataMapCatalog;
     private boolean forceDataMapSchema;
-    private boolean useDataMapReverseEngineering;
+    private boolean useDataMapDbImport;
     private File cayenneProject;
 
     public DbImportConfiguration() {
@@ -308,11 +308,11 @@ public class DbImportConfiguration {
         return forceDataMapSchema;
     }
 
-    public boolean isUseDataMapReverseEngineering() {
-        return useDataMapReverseEngineering;
+    public boolean isUseDataMapDbImport() {
+        return useDataMapDbImport;
     }
 
-    public void setUseDataMapReverseEngineering(boolean useDataMapReverseEngineering) {
-        this.useDataMapReverseEngineering = useDataMapReverseEngineering;
+    public void setUseDataMapDbImport(boolean useDataMapDbImport) {
+        this.useDataMapDbImport = useDataMapDbImport;
     }
 }

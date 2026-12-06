@@ -26,7 +26,7 @@ import org.apache.cayenne.project.dbimport.ExcludeTable;
 import org.apache.cayenne.project.dbimport.FilterContainer;
 import org.apache.cayenne.project.dbimport.IncludeColumn;
 import org.apache.cayenne.project.dbimport.IncludeProcedure;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 import org.xml.sax.Attributes;
 import org.xml.sax.ContentHandler;
 
@@ -53,7 +53,7 @@ final class DbImportHandler extends NamespaceAwareNestedTagHandler {
     private static final String USE_JAVA7_TYPES_TAG = "useJava7Types";
 
     private final DataMap dataMap;
-    private ReverseEngineering reverseEngineering;
+    private DbImport dbImport;
 
     DbImportHandler(NamespaceAwareNestedTagHandler parentHandler, DataMap dataMap) {
         super(parentHandler);
@@ -85,8 +85,8 @@ final class DbImportHandler extends NamespaceAwareNestedTagHandler {
     protected boolean processElement(String namespaceURI, String localName, Attributes attributes) {
         return switch (localName) {
             case DB_IMPORT_TAG -> {
-                reverseEngineering = new ReverseEngineering();
-                dataMap.setReverseEngineering(reverseEngineering);
+                dbImport = new DbImport();
+                dataMap.setDbImport(dbImport);
                 yield true;
             }
             case DEFAULT_PACKAGE_TAG, FORCE_DATA_MAP_CATALOG_TAG, FORCE_DATA_MAP_SCHEMA_TAG, MEANINGFUL_PK_TABLES_TAG,
@@ -104,16 +104,16 @@ final class DbImportHandler extends NamespaceAwareNestedTagHandler {
         }
 
         switch (localName) {
-            case DEFAULT_PACKAGE_TAG -> reverseEngineering.setDefaultPackage(data);
-            case FORCE_DATA_MAP_CATALOG_TAG -> reverseEngineering.setForceDataMapCatalog("true".equals(data));
-            case FORCE_DATA_MAP_SCHEMA_TAG -> reverseEngineering.setForceDataMapSchema("true".equals(data));
-            case MEANINGFUL_PK_TABLES_TAG -> reverseEngineering.setMeaningfulPkTables(data);
-            case NAMING_STRATEGY_TAG -> reverseEngineering.setNamingStrategy(data);
-            case SKIP_PRIMARY_KEY_LOADING_TAG -> reverseEngineering.setSkipPrimaryKeyLoading("true".equals(data));
-            case SKIP_RELATIONSHIPS_LOADING_TAG -> reverseEngineering.setSkipRelationshipsLoading("true".equals(data));
-            case STRIP_FROM_TABLE_NAMES_TAG -> reverseEngineering.setStripFromTableNames(data);
-            case USE_JAVA7_TYPES_TAG -> reverseEngineering.setUseJava7Types("true".equals(data));
-            default -> loadFilter(reverseEngineering, localName, data);
+            case DEFAULT_PACKAGE_TAG -> dbImport.setDefaultPackage(data);
+            case FORCE_DATA_MAP_CATALOG_TAG -> dbImport.setForceDataMapCatalog("true".equals(data));
+            case FORCE_DATA_MAP_SCHEMA_TAG -> dbImport.setForceDataMapSchema("true".equals(data));
+            case MEANINGFUL_PK_TABLES_TAG -> dbImport.setMeaningfulPkTables(data);
+            case NAMING_STRATEGY_TAG -> dbImport.setNamingStrategy(data);
+            case SKIP_PRIMARY_KEY_LOADING_TAG -> dbImport.setSkipPrimaryKeyLoading("true".equals(data));
+            case SKIP_RELATIONSHIPS_LOADING_TAG -> dbImport.setSkipRelationshipsLoading("true".equals(data));
+            case STRIP_FROM_TABLE_NAMES_TAG -> dbImport.setStripFromTableNames(data);
+            case USE_JAVA7_TYPES_TAG -> dbImport.setUseJava7Types("true".equals(data));
+            default -> loadFilter(dbImport, localName, data);
         }
         return true;
     }
@@ -124,12 +124,12 @@ final class DbImportHandler extends NamespaceAwareNestedTagHandler {
 
         if (namespaceURI.equals(targetNamespace)) {
             return switch (localName) {
-                case DbImportCatalogHandler.CATALOG_TAG -> new DbImportCatalogHandler(this, reverseEngineering);
-                case DbImportSchemaHandler.SCHEMA_TAG -> new DbImportSchemaHandler(this, reverseEngineering);
+                case DbImportCatalogHandler.CATALOG_TAG -> new DbImportCatalogHandler(this, dbImport);
+                case DbImportSchemaHandler.SCHEMA_TAG -> new DbImportSchemaHandler(this, dbImport);
                 case DbImportIncludeTableHandler.INCLUDE_TABLE_TAG ->
-                        new DbImportIncludeTableHandler(this, reverseEngineering);
+                        new DbImportIncludeTableHandler(this, dbImport);
                 case DbImportTableTypesHandler.TABLE_TYPES_TAG ->
-                        new DbImportTableTypesHandler(this, reverseEngineering);
+                        new DbImportTableTypesHandler(this, dbImport);
                 default -> super.createChildTagHandler(namespaceURI, localName, qName, attributes);
             };
         }

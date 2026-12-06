@@ -23,7 +23,7 @@ import org.apache.cayenne.dba.DbAdapter;
 import org.apache.cayenne.dbsync.reverse.configuration.DbAdapterFactory;
 import org.apache.cayenne.di.Injector;
 import org.apache.cayenne.project.dbimport.Catalog;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 
 import java.util.Collection;
 import javax.sql.DataSource;
@@ -32,12 +32,12 @@ import javax.sql.DataSource;
  * @since 4.0
  */
 public class DbImportConfigurationValidator implements Cloneable {
-    private final ReverseEngineering reverseEngineering;
+    private final DbImport dbImport;
     private final DbImportConfiguration config;
     private final Injector injector;
 
-    public DbImportConfigurationValidator(ReverseEngineering reverseEngineering, DbImportConfiguration config, Injector injector) {
-        this.reverseEngineering = reverseEngineering;
+    public DbImportConfigurationValidator(DbImport dbImport, DbImportConfiguration config, Injector injector) {
+        this.dbImport = dbImport;
         this.config = config;
         this.injector = injector;
     }
@@ -52,7 +52,7 @@ public class DbImportConfigurationValidator implements Cloneable {
             throw new Exception("Error creating DataSource or DbAdapter for URL (" + config.getUrl() + ")", ex);
         }
 
-        if (adapter != null && !adapter.supportsCatalogsOnReverseEngineering() && !isReverseEngineeringCatalogsEmpty()) {
+        if (adapter != null && !adapter.supportsCatalogsOnReverseEngineering() && !isDbImportCatalogsEmpty()) {
             String message = "Your database does not support catalogs on reverse engineering. " +
                     "It allows to connect to only one at the moment. " +
                     "Please don't note catalogs in <dbimport> configuration.";
@@ -60,8 +60,8 @@ public class DbImportConfigurationValidator implements Cloneable {
         }
     }
 
-    private boolean isReverseEngineeringCatalogsEmpty() {
-        Collection<Catalog> catalogs = reverseEngineering.getCatalogs();
+    private boolean isDbImportCatalogsEmpty() {
+        Collection<Catalog> catalogs = dbImport.getCatalogs();
         if (catalogs == null || catalogs.isEmpty()) {
             return true;
         }

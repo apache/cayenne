@@ -28,7 +28,7 @@ import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.action.DbIm
 import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.tree.ColorTreeRenderer;
 import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.tree.DbImportTreeNode;
 import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.tree.TransferableNode;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 import javax.swing.*;
 import javax.swing.event.TreeModelEvent;
 import javax.swing.event.TreeModelListener;
@@ -56,7 +56,7 @@ public class DbImportView extends ProjectPanel {
     public DbImportView(ProjectSession session) {
         super(session);
 
-        DbImportTreeNode configRoot = new DbImportTreeNode(new ReverseEngineering());
+        DbImportTreeNode configRoot = new DbImportTreeNode(new DbImport());
         DbImportTree configTree = new DbImportTree(configRoot);
         DbImportTreeModel configModel = new DbImportTreeModel(configRoot, true);
         configTree.setEmptyText("Create DB Import rules");
@@ -64,7 +64,7 @@ public class DbImportView extends ProjectPanel {
         configTree.setModel(configModel);
         configTree.setShowsRootHandles(true);
 
-        DbImportTreeNode dbSchemaRootNode = new DbImportTreeNode(new ReverseEngineering());
+        DbImportTreeNode dbSchemaRootNode = new DbImportTreeNode(new DbImport());
         DbImportTree dbSchemaTree = new DbImportTree(new TransferableNode(dbSchemaRootNode));
         DbImportTreeModel dbSchemaModel = new DbImportTreeModel(dbSchemaRootNode, false);
         dbSchemaTree.setEmptyText("Click 'Refresh DB Schema' to load the schema");
@@ -174,16 +174,16 @@ public class DbImportView extends ProjectPanel {
         if (map != null) {
             initFromModel = true;
             configToolbar.unlockButtons();
-            ReverseEngineering reverseEngineering = map.getReverseEngineering();
-            if (reverseEngineering == null) {
+            DbImport dbImport = map.getDbImport();
+            if (dbImport == null) {
                 // create config with default values
-                reverseEngineering = new ReverseEngineering();
-                map.setReverseEngineering(reverseEngineering);
+                dbImport = new DbImport();
+                map.setDbImport(dbImport);
             }
-            configPanel.fillCheckboxes(reverseEngineering);
-            configPanel.initializeTextFields(reverseEngineering);
-            configPanel.initStrategy(reverseEngineering);
-            String[] tableTypes = reverseEngineering.getTableTypes();
+            configPanel.fillCheckboxes(dbImport);
+            configPanel.initializeTextFields(dbImport);
+            configPanel.initStrategy(dbImport);
+            String[] tableTypes = dbImport.getTableTypes();
             if (tableTypes.length != 0) {
                 configPanel.getTableTypes().setText(String.join(",", tableTypes));
             } else {
@@ -238,7 +238,7 @@ public class DbImportView extends ProjectPanel {
 
     public String[] getTableTypes() {
         return configPanel
-                .getReverseEngineeringBySelectedMap()
+                .getDbImportBySelectedMap()
                 .getTableTypes();
     }
 }

@@ -23,7 +23,7 @@ import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.project.ProjectLoadingMode;
 import org.apache.cayenne.project.dbimport.Catalog;
 import org.apache.cayenne.project.dbimport.IncludeTable;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.project.dbimport.Schema;
 import org.junit.jupiter.api.Test;
 
@@ -106,26 +106,26 @@ public class DbImportHandlerTest extends BaseHandlerTest {
             """;
 
     @Test
-    public void loadReverseEngineering() throws Exception {
+    public void loadDbImport() throws Exception {
         DataMap map = parseDataMap(DB_IMPORT, ProjectLoadingMode.FULL);
-        ReverseEngineering reverseEngineering = map.getReverseEngineering();
-        assertNotNull(reverseEngineering);
+        DbImport dbImport = map.getDbImport();
+        assertNotNull(dbImport);
 
-        assertEquals(List.of("ARTIST", "PAINTING"), patterns(reverseEngineering.getIncludeTables()));
-        IncludeTable artist = reverseEngineering.getIncludeTables().get(0);
+        assertEquals(List.of("ARTIST", "PAINTING"), patterns(dbImport.getIncludeTables()));
+        IncludeTable artist = dbImport.getIncludeTables().get(0);
         assertEquals(List.of("ARTIST_ID", "ARTIST_NAME"), patterns(artist.getIncludeColumns()));
         assertEquals(List.of("ARTIST_TMP"), patterns(artist.getExcludeColumns()));
-        IncludeTable painting = reverseEngineering.getIncludeTables().get(1);
+        IncludeTable painting = dbImport.getIncludeTables().get(1);
         assertTrue(painting.getIncludeColumns().isEmpty());
         assertTrue(painting.getExcludeColumns().isEmpty());
-        assertEquals(List.of("OLD_.*", "TMP_.*"), patterns(reverseEngineering.getExcludeTables()));
-        assertEquals(List.of(".*_ID"), patterns(reverseEngineering.getIncludeColumns()));
-        assertEquals(List.of("SECRET"), patterns(reverseEngineering.getExcludeColumns()));
-        assertEquals(List.of("PROC_.*"), patterns(reverseEngineering.getIncludeProcedures()));
-        assertEquals(List.of("PROC_OLD"), patterns(reverseEngineering.getExcludeProcedures()));
+        assertEquals(List.of("OLD_.*", "TMP_.*"), patterns(dbImport.getExcludeTables()));
+        assertEquals(List.of(".*_ID"), patterns(dbImport.getIncludeColumns()));
+        assertEquals(List.of("SECRET"), patterns(dbImport.getExcludeColumns()));
+        assertEquals(List.of("PROC_.*"), patterns(dbImport.getIncludeProcedures()));
+        assertEquals(List.of("PROC_OLD"), patterns(dbImport.getExcludeProcedures()));
 
-        assertEquals(2, reverseEngineering.getCatalogs().size());
-        Catalog catalog = reverseEngineering.getCatalogs().get(0);
+        assertEquals(2, dbImport.getCatalogs().size());
+        Catalog catalog = dbImport.getCatalogs().get(0);
         assertEquals("CATALOG_01", catalog.getName());
         assertEquals(List.of("GALLERY"), patterns(catalog.getIncludeTables()));
         assertEquals(List.of("CATALOG_TMP"), patterns(catalog.getExcludeTables()));
@@ -143,42 +143,42 @@ public class DbImportHandlerTest extends BaseHandlerTest {
         assertEquals("SCHEMA_02", catalog.getSchemas().get(1).getName());
         assertTrue(catalog.getSchemas().get(1).isEmptyContainer());
 
-        Catalog emptyCatalog = reverseEngineering.getCatalogs().get(1);
+        Catalog emptyCatalog = dbImport.getCatalogs().get(1);
         assertEquals("CATALOG_02", emptyCatalog.getName());
         assertTrue(emptyCatalog.isEmptyContainer());
 
-        assertEquals(1, reverseEngineering.getSchemas().size());
-        Schema schema = reverseEngineering.getSchemas().get(0);
+        assertEquals(1, dbImport.getSchemas().size());
+        Schema schema = dbImport.getSchemas().get(0);
         assertEquals("SCHEMA_03", schema.getName());
         assertEquals(List.of("SCHEMA_ID"), patterns(schema.getIncludeColumns()));
         assertEquals(List.of("SCHEMA_SECRET"), patterns(schema.getExcludeColumns()));
         assertEquals(List.of("SCHEMA_PROC"), patterns(schema.getIncludeProcedures()));
         assertEquals(List.of("SCHEMA_PROC_OLD"), patterns(schema.getExcludeProcedures()));
 
-        assertArrayEquals(new String[]{"TABLE", "VIEW"}, reverseEngineering.getTableTypes());
-        assertEquals("org.example", reverseEngineering.getDefaultPackage());
-        assertTrue(reverseEngineering.isForceDataMapCatalog());
-        assertTrue(reverseEngineering.isForceDataMapSchema());
-        assertEquals("ARTIST", reverseEngineering.getMeaningfulPkTables());
-        assertEquals("org.example.NameGenerator", reverseEngineering.getNamingStrategy());
-        assertTrue(reverseEngineering.getSkipPrimaryKeyLoading());
-        assertTrue(reverseEngineering.getSkipRelationshipsLoading());
-        assertEquals("^T_", reverseEngineering.getStripFromTableNames());
-        assertTrue(reverseEngineering.isUseJava7Types());
+        assertArrayEquals(new String[]{"TABLE", "VIEW"}, dbImport.getTableTypes());
+        assertEquals("org.example", dbImport.getDefaultPackage());
+        assertTrue(dbImport.isForceDataMapCatalog());
+        assertTrue(dbImport.isForceDataMapSchema());
+        assertEquals("ARTIST", dbImport.getMeaningfulPkTables());
+        assertEquals("org.example.NameGenerator", dbImport.getNamingStrategy());
+        assertTrue(dbImport.getSkipPrimaryKeyLoading());
+        assertTrue(dbImport.getSkipRelationshipsLoading());
+        assertEquals("^T_", dbImport.getStripFromTableNames());
+        assertTrue(dbImport.isUseJava7Types());
 
         assertNotNull(map.getDbEntity("ARTIST"));
     }
 
     @Test
-    public void skipReverseEngineering() throws Exception {
+    public void skipDbImport() throws Exception {
         DataMap map = parseDataMap(DB_IMPORT, ProjectLoadingMode.RUNTIME);
 
-        assertNull(map.getReverseEngineering());
+        assertNull(map.getDbImport());
         assertNotNull(map.getDbEntity("ARTIST"));
     }
 
     @Test
-    public void skipReverseEngineeringOfOtherNamespace() throws Exception {
+    public void skipDbImportOfOtherNamespace() throws Exception {
         // the pre-v15 "dbimport" extension namespace, not converted in a current version DataMap
         DataMap map = parseDataMap("""
                 <dataMap>
@@ -188,11 +188,11 @@ public class DbImportHandlerTest extends BaseHandlerTest {
                 </dataMap>
                 """, ProjectLoadingMode.FULL);
 
-        assertNull(map.getReverseEngineering());
+        assertNull(map.getDbImport());
     }
 
     @Test
-    public void loadReverseEngineeringBlankValues() throws Exception {
+    public void loadDbImportBlankValues() throws Exception {
         DataMap map = parseDataMap("""
                 <dataMap>
                     <dbImport>
@@ -214,15 +214,15 @@ public class DbImportHandlerTest extends BaseHandlerTest {
                 </dataMap>
                 """, ProjectLoadingMode.FULL);
 
-        ReverseEngineering reverseEngineering = map.getReverseEngineering();
-        ReverseEngineering defaults = new ReverseEngineering();
-        assertTrue(reverseEngineering.getIncludeTables().isEmpty());
-        assertTrue(reverseEngineering.getExcludeTables().isEmpty());
-        assertEquals(1, reverseEngineering.getCatalogs().size());
-        assertNull(reverseEngineering.getCatalogs().get(0).getName());
-        assertTrue(reverseEngineering.getCatalogs().get(0).isEmptyContainer());
-        assertEquals(0, reverseEngineering.getTableTypes().length);
-        assertEquals(defaults.getNamingStrategy(), reverseEngineering.getNamingStrategy());
-        assertFalse(reverseEngineering.getSkipRelationshipsLoading());
+        DbImport dbImport = map.getDbImport();
+        DbImport defaults = new DbImport();
+        assertTrue(dbImport.getIncludeTables().isEmpty());
+        assertTrue(dbImport.getExcludeTables().isEmpty());
+        assertEquals(1, dbImport.getCatalogs().size());
+        assertNull(dbImport.getCatalogs().get(0).getName());
+        assertTrue(dbImport.getCatalogs().get(0).isEmptyContainer());
+        assertEquals(0, dbImport.getTableTypes().length);
+        assertEquals(defaults.getNamingStrategy(), dbImport.getNamingStrategy());
+        assertFalse(dbImport.getSkipRelationshipsLoading());
     }
 }

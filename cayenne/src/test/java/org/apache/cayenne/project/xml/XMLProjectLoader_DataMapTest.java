@@ -43,7 +43,7 @@ import org.apache.cayenne.map.Procedure;
 import org.apache.cayenne.project.cgen.CgenDescriptor;
 import org.apache.cayenne.project.dbimport.Catalog;
 import org.apache.cayenne.project.dbimport.IncludeTable;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.project.dbimport.Schema;
 import org.apache.cayenne.query.CapsStrategy;
 import org.junit.jupiter.api.BeforeEach;
@@ -404,59 +404,59 @@ public class XMLProjectLoader_DataMapTest {
     }
 
     @Test
-    public void loadReverseEngineering() {
-        DataMap map = createLoader(ProjectLoadingMode.FULL).load(reverseEngineeringMap());
-        ReverseEngineering reverseEngineering = map.getReverseEngineering();
-        assertNotNull(reverseEngineering);
+    public void loadDbImport() {
+        DataMap map = createLoader(ProjectLoadingMode.FULL).load(dbImportMap());
+        DbImport dbImport = map.getDbImport();
+        assertNotNull(dbImport);
 
-        assertEquals(List.of("ARTIST"), patterns(reverseEngineering.getIncludeTables()));
-        IncludeTable includeTable = reverseEngineering.getIncludeTables().get(0);
+        assertEquals(List.of("ARTIST"), patterns(dbImport.getIncludeTables()));
+        IncludeTable includeTable = dbImport.getIncludeTables().get(0);
         assertEquals(List.of("ARTIST_ID"), patterns(includeTable.getIncludeColumns()));
         assertEquals(List.of("ARTIST_TMP"), patterns(includeTable.getExcludeColumns()));
-        assertEquals(List.of("OLD_(?<name>.*) & more"), patterns(reverseEngineering.getExcludeTables()));
-        assertEquals(List.of(".*_ID"), patterns(reverseEngineering.getIncludeColumns()));
-        assertEquals(List.of("SECRET"), patterns(reverseEngineering.getExcludeColumns()));
-        assertEquals(List.of("PROC_.*"), patterns(reverseEngineering.getIncludeProcedures()));
-        assertEquals(List.of("PROC_OLD"), patterns(reverseEngineering.getExcludeProcedures()));
+        assertEquals(List.of("OLD_(?<name>.*) & more"), patterns(dbImport.getExcludeTables()));
+        assertEquals(List.of(".*_ID"), patterns(dbImport.getIncludeColumns()));
+        assertEquals(List.of("SECRET"), patterns(dbImport.getExcludeColumns()));
+        assertEquals(List.of("PROC_.*"), patterns(dbImport.getIncludeProcedures()));
+        assertEquals(List.of("PROC_OLD"), patterns(dbImport.getExcludeProcedures()));
 
-        assertEquals(1, reverseEngineering.getCatalogs().size());
-        Catalog catalog = reverseEngineering.getCatalogs().get(0);
+        assertEquals(1, dbImport.getCatalogs().size());
+        Catalog catalog = dbImport.getCatalogs().get(0);
         assertEquals("CATALOG_01", catalog.getName());
         assertEquals(List.of("CATALOG_TMP"), patterns(catalog.getExcludeTables()));
         assertEquals(1, catalog.getSchemas().size());
         assertEquals("SCHEMA_01", catalog.getSchemas().get(0).getName());
         assertEquals(List.of("PAINTING"), patterns(catalog.getSchemas().get(0).getIncludeTables()));
-        assertEquals(1, reverseEngineering.getSchemas().size());
-        Schema schema = reverseEngineering.getSchemas().get(0);
+        assertEquals(1, dbImport.getSchemas().size());
+        Schema schema = dbImport.getSchemas().get(0);
         assertEquals("SCHEMA_02", schema.getName());
         assertEquals(List.of("SCHEMA_PROC"), patterns(schema.getExcludeProcedures()));
 
-        assertArrayEquals(new String[]{"TABLE", "VIEW"}, reverseEngineering.getTableTypes());
-        assertEquals("org.example.imported", reverseEngineering.getDefaultPackage());
-        assertTrue(reverseEngineering.isForceDataMapCatalog());
-        assertTrue(reverseEngineering.isForceDataMapSchema());
-        assertEquals("ARTIST", reverseEngineering.getMeaningfulPkTables());
-        assertEquals("org.example.NameGenerator", reverseEngineering.getNamingStrategy());
-        assertTrue(reverseEngineering.getSkipPrimaryKeyLoading());
-        assertTrue(reverseEngineering.getSkipRelationshipsLoading());
-        assertEquals("^T_", reverseEngineering.getStripFromTableNames());
-        assertTrue(reverseEngineering.isUseJava7Types());
+        assertArrayEquals(new String[]{"TABLE", "VIEW"}, dbImport.getTableTypes());
+        assertEquals("org.example.imported", dbImport.getDefaultPackage());
+        assertTrue(dbImport.isForceDataMapCatalog());
+        assertTrue(dbImport.isForceDataMapSchema());
+        assertEquals("ARTIST", dbImport.getMeaningfulPkTables());
+        assertEquals("org.example.NameGenerator", dbImport.getNamingStrategy());
+        assertTrue(dbImport.getSkipPrimaryKeyLoading());
+        assertTrue(dbImport.getSkipRelationshipsLoading());
+        assertEquals("^T_", dbImport.getStripFromTableNames());
+        assertTrue(dbImport.isUseJava7Types());
     }
 
     @Test
-    public void skipReverseEngineering() {
-        DataMap map = loader.load(reverseEngineeringMap());
-        assertNull(map.getReverseEngineering());
+    public void skipDbImport() {
+        DataMap map = loader.load(dbImportMap());
+        assertNull(map.getDbImport());
 
-        DataMap fullMap = createLoader(ProjectLoadingMode.FULL).load(reverseEngineeringMap());
-        fullMap.setReverseEngineering(null);
+        DataMap fullMap = createLoader(ProjectLoadingMode.FULL).load(dbImportMap());
+        fullMap.setDbImport(null);
         assertEquals(encode(fullMap), encode(map));
     }
 
     @Test
-    public void saveAndLoadReverseEngineering(@TempDir Path tempDir) throws Exception {
+    public void saveAndLoadDbImport(@TempDir Path tempDir) throws Exception {
         DataMapLoader fullLoader = createLoader(ProjectLoadingMode.FULL);
-        DataMap map = fullLoader.load(reverseEngineeringMap());
+        DataMap map = fullLoader.load(dbImportMap());
 
         Element root = parse(encode(projectOf(map))).getDocumentElement();
         List<Element> children = childElements(childElements(root).get(0));
@@ -468,7 +468,7 @@ public class XMLProjectLoader_DataMapTest {
 
         Path file = save(map, tempDir);
         DataMap loaded = fullLoader.load(file.toUri().toURL());
-        assertEquals(encode(map.getReverseEngineering()), encode(loaded.getReverseEngineering()));
+        assertEquals(encode(map.getDbImport()), encode(loaded.getDbImport()));
     }
 
     @Test
@@ -476,13 +476,13 @@ public class XMLProjectLoader_DataMapTest {
         // version 14, upgraded in memory
         URL url = getClass().getResource("cayenne-testConfigMap17.xml");
         DataMap map = createLoader(ProjectLoadingMode.FULL).load(url);
-        ReverseEngineering reverseEngineering = map.getReverseEngineering();
-        assertNotNull(reverseEngineering);
-        assertEquals(1, reverseEngineering.getCatalogs().size());
-        assertEquals("CATALOG_01", reverseEngineering.getCatalogs().get(0).getName());
-        assertEquals("SCHEMA_01", reverseEngineering.getCatalogs().get(0).getSchemas().get(0).getName());
-        assertArrayEquals(new String[]{"TABLE"}, reverseEngineering.getTableTypes());
-        assertTrue(reverseEngineering.getSkipRelationshipsLoading());
+        DbImport dbImport = map.getDbImport();
+        assertNotNull(dbImport);
+        assertEquals(1, dbImport.getCatalogs().size());
+        assertEquals("CATALOG_01", dbImport.getCatalogs().get(0).getName());
+        assertEquals("SCHEMA_01", dbImport.getCatalogs().get(0).getSchemas().get(0).getName());
+        assertArrayEquals(new String[]{"TABLE"}, dbImport.getTableTypes());
+        assertTrue(dbImport.getSkipRelationshipsLoading());
     }
 
     @Test
@@ -491,19 +491,19 @@ public class XMLProjectLoader_DataMapTest {
         URL url = getClass().getResource("cayenne-testConfigMap18.xml");
         DataMap map = createLoader(ProjectLoadingMode.FULL).load(url);
 
-        ReverseEngineering reverseEngineering = map.getReverseEngineering();
-        assertNotNull(reverseEngineering);
-        assertEquals(1, reverseEngineering.getSchemas().size());
-        assertEquals("SCHEMA_01", reverseEngineering.getSchemas().get(0).getName());
-        assertEquals(List.of("TMP_.*"), patterns(reverseEngineering.getSchemas().get(0).getExcludeTables()));
-        assertEquals("org.example.imported", reverseEngineering.getDefaultPackage());
+        DbImport dbImport = map.getDbImport();
+        assertNotNull(dbImport);
+        assertEquals(1, dbImport.getSchemas().size());
+        assertEquals("SCHEMA_01", dbImport.getSchemas().get(0).getName());
+        assertEquals(List.of("TMP_.*"), patterns(dbImport.getSchemas().get(0).getExcludeTables()));
+        assertEquals("org.example.imported", dbImport.getDefaultPackage());
     }
 
     @Test
     public void skipOldVersionReverseEngineering() {
         // version 14, upgraded in memory
         DataMap map = loader.load(getClass().getResource("cayenne-testConfigMap17.xml"));
-        assertNull(map.getReverseEngineering());
+        assertNull(map.getDbImport());
         assertNotNull(map.getDbEntity("ARTIST"));
     }
 
@@ -546,7 +546,7 @@ public class XMLProjectLoader_DataMapTest {
         assertTrue(map.getCgenDescriptors().isEmpty());
 
         DataMap fullMap = createLoader(ProjectLoadingMode.FULL).load(cgenMap());
-        fullMap.setReverseEngineering(null);
+        fullMap.setDbImport(null);
         List.copyOf(fullMap.getCgenDescriptors()).forEach(fullMap::removeCgenDescriptor);
         assertEquals(encode(fullMap), encode(map));
     }
@@ -601,7 +601,7 @@ public class XMLProjectLoader_DataMapTest {
         return getClass().getResource("cayenne-testConfigMap14.xml");
     }
 
-    private URL reverseEngineeringMap() {
+    private URL dbImportMap() {
         return getClass().getResource("cayenne-testConfigMap16.xml");
     }
 

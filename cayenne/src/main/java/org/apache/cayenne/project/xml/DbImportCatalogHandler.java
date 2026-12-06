@@ -20,7 +20,7 @@
 package org.apache.cayenne.project.xml;
 
 import org.apache.cayenne.project.dbimport.Catalog;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 import org.xml.sax.Attributes;
 import org.xml.sax.ContentHandler;
 
@@ -31,12 +31,12 @@ final class DbImportCatalogHandler extends NamespaceAwareNestedTagHandler {
 
     static final String CATALOG_TAG = "catalog";
 
-    private final ReverseEngineering reverseEngineering;
+    private final DbImport dbImport;
     private Catalog catalog;
 
-    DbImportCatalogHandler(NamespaceAwareNestedTagHandler parentHandler, ReverseEngineering reverseEngineering) {
+    DbImportCatalogHandler(NamespaceAwareNestedTagHandler parentHandler, DbImport dbImport) {
         super(parentHandler);
-        this.reverseEngineering = reverseEngineering;
+        this.dbImport = dbImport;
     }
 
     @Override
@@ -44,7 +44,7 @@ final class DbImportCatalogHandler extends NamespaceAwareNestedTagHandler {
         return switch (localName) {
             case CATALOG_TAG -> {
                 catalog = new Catalog();
-                reverseEngineering.addCatalog(catalog);
+                dbImport.addCatalog(catalog);
                 yield true;
             }
             case DbImportHandler.NAME_TAG -> true;

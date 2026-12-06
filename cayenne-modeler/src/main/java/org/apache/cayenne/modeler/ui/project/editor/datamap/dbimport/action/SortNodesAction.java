@@ -23,7 +23,7 @@ import org.apache.cayenne.modeler.Application;
 import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.tree.DbImportTreeNode;
 import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.DbImportSorter;
 import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.DbImportTree;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 
 import java.awt.event.ActionEvent;
 import java.util.List;
@@ -45,10 +45,10 @@ public class SortNodesAction extends TreeManipulationAction {
     @Override
     public void performAction(ActionEvent e) {
         tree.stopEditing();
-        ReverseEngineering reverseEngineeringOldCopy = new ReverseEngineering(tree.getReverseEngineering());
+        DbImport dbImportOldCopy = new DbImport(tree.getDbImport());
         List<DbImportTreeNode> treeExpandList = tree.getTreeExpandList();
         DbImportSorter.sortSubtree(tree.getRootNode(), DbImportSorter.NODE_COMPARATOR_BY_TYPE_BY_NAME);
-        putReverseEngineeringToUndoManager(reverseEngineeringOldCopy);
+        putDbImportToUndoManager(dbImportOldCopy);
         getProjectSession().setDirty(true);
         tree.reloadModelKeepingExpanded();
         tree.expandTree(treeExpandList);

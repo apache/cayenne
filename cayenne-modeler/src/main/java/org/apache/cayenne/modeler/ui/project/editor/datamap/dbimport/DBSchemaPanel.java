@@ -34,7 +34,7 @@ import org.apache.cayenne.project.dbimport.ExcludeTable;
 import org.apache.cayenne.project.dbimport.IncludeColumn;
 import org.apache.cayenne.project.dbimport.IncludeProcedure;
 import org.apache.cayenne.project.dbimport.IncludeTable;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.project.dbimport.Schema;
 
 import javax.swing.*;
@@ -69,7 +69,7 @@ public class DBSchemaPanel extends JPanel {
     private final DbImportTree sourceTree;
     private final DbImportTree targetTree;
     private final DbImportActions actions;
-    private final Map<DataMap, ReverseEngineering> databaseStructures;
+    private final Map<DataMap, DbImport> databaseStructures;
     private final Map<Class<?>, Integer> levels;
     private final Map<Class<?>, List<Class<?>>> insertableLevels;
 
@@ -95,7 +95,7 @@ public class DBSchemaPanel extends JPanel {
     }
 
     private void initLayout() {
-        levels.put(ReverseEngineering.class, ROOT_LEVEL);
+        levels.put(DbImport.class, ROOT_LEVEL);
         levels.put(Catalog.class, FIRST_LEVEL);
         levels.put(Schema.class, SECOND_LEVEL);
         levels.put(IncludeTable.class, THIRD_LEVEL);
@@ -105,7 +105,7 @@ public class DBSchemaPanel extends JPanel {
         levels.put(IncludeProcedure.class, FIFTH_LEVEL);
         levels.put(ExcludeProcedure.class, FIFTH_LEVEL);
 
-        insertableLevels.put(ReverseEngineering.class, Arrays.asList(
+        insertableLevels.put(DbImport.class, Arrays.asList(
                 Catalog.class, Schema.class,
                 IncludeTable.class, ExcludeTable.class,
                 IncludeColumn.class, ExcludeColumn.class,
@@ -158,8 +158,8 @@ public class DBSchemaPanel extends JPanel {
         DbImportTreeModel model = (DbImportTreeModel) sourceTree.getModel();
         model.reload();
         if (databaseStructures.get(dataMap) != null) {
-            sourceTree.setReverseEngineering(databaseStructures.get(dataMap));
-            sourceTree.translateReverseEngineeringToTree(databaseStructures.get(dataMap), true);
+            sourceTree.setDbImport(databaseStructures.get(dataMap));
+            sourceTree.translateDbImportToTree(databaseStructures.get(dataMap), true);
             sourceTree.setEnabled(true);
         } else {
             sourceTree.setEnabled(false);
@@ -192,20 +192,20 @@ public class DBSchemaPanel extends JPanel {
         }
 
         Class<?> draggableElementClass = selectedElement.getUserObject().getClass();
-        Class<?> reverseEngineeringElementClass;
+        Class<?> dbImportElementClass;
         if (targetTree.getSelectionPath() != null) {
             selectedElement = targetTree.getSelectedNode();
             DbImportTreeNode parent = selectedElement.getParent();
             if (parent != null) {
-                reverseEngineeringElementClass = parent.getUserObject().getClass();
+                dbImportElementClass = parent.getUserObject().getClass();
             } else {
-                reverseEngineeringElementClass = selectedElement.getUserObject().getClass();
+                dbImportElementClass = selectedElement.getUserObject().getClass();
             }
         } else {
-            reverseEngineeringElementClass = ReverseEngineering.class;
+            dbImportElementClass = DbImport.class;
         }
 
-        List<Class<?>> containsList = insertableLevels.get(reverseEngineeringElementClass);
+        List<Class<?>> containsList = insertableLevels.get(dbImportElementClass);
         return containsList.contains(draggableElementClass);
     }
 
@@ -221,8 +221,8 @@ public class DBSchemaPanel extends JPanel {
         return actions.getAction(nodeType);
     }
 
-    public void bindReverseEngineeringToDatamap(DataMap dataMap, ReverseEngineering reverseEngineering) {
-        databaseStructures.put(dataMap, reverseEngineering);
+    public void bindDbImportToDatamap(DataMap dataMap, DbImport dbImport) {
+        databaseStructures.put(dataMap, dbImport);
     }
 
     public DbImportTree getSourceTree() {

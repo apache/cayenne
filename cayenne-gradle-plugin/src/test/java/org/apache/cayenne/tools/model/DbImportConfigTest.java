@@ -19,7 +19,7 @@
 
 package org.apache.cayenne.tools.model;
 
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -27,9 +27,9 @@ import static org.junit.jupiter.api.Assertions.*;
 public class DbImportConfigTest {
 
     @Test
-    public void toEmptyReverseEngineering() throws Exception {
+    public void toEmptyDbImport() throws Exception {
         DbImportConfig config = new DbImportConfig();
-        ReverseEngineering rr = config.toReverseEngineering();
+        DbImport rr = config.toDbImport();
 
         assertNotNull(rr);
 
@@ -58,7 +58,7 @@ public class DbImportConfigTest {
     }
 
     @Test
-    public void toReverseEngineering() throws Exception {
+    public void toDbImport() throws Exception {
         DbImportConfig config = new DbImportConfig();
 
         config.catalog("catalog1");
@@ -77,7 +77,7 @@ public class DbImportConfigTest {
         config.setForceDataMapSchema(true);
         config.setUseJava7Types(true);
 
-        ReverseEngineering rr = config.toReverseEngineering();
+        DbImport rr = config.toDbImport();
 
         assertNotNull(rr);
 

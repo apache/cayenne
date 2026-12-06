@@ -23,7 +23,7 @@ import org.apache.cayenne.modeler.Application;
 import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.DbImportTree;
 import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.tree.DbImportTreeNode;
 import org.apache.cayenne.project.dbimport.Catalog;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 
 import java.awt.event.ActionEvent;
 
@@ -43,17 +43,17 @@ public class AddCatalogAction extends TreeManipulationAction {
 
     @Override
     public void performAction(ActionEvent e) {
-        ReverseEngineering reverseEngineeringOld = prepareElements();
+        DbImport dbImportOld = prepareElements();
         Catalog newCatalog = new Catalog(name);
         if (canBeInserted(selectedElement)) {
-            ((ReverseEngineering) selectedElement.getUserObject()).addCatalog(newCatalog);
+            ((DbImport) selectedElement.getUserObject()).addCatalog(newCatalog);
             selectedElement.add(new DbImportTreeNode(newCatalog));
             updateSelected = true;
         } else if (canInsert()) {
-            ((ReverseEngineering) parentElement.getUserObject()).addCatalog(newCatalog);
+            ((DbImport) parentElement.getUserObject()).addCatalog(newCatalog);
             parentElement.add(new DbImportTreeNode(newCatalog));
             updateSelected = false;
         }
-        completeInserting(reverseEngineeringOld);
+        completeInserting(dbImportOld);
     }
 }

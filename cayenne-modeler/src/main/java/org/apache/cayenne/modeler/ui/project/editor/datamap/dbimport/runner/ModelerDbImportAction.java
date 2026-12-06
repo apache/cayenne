@@ -140,7 +140,7 @@ public class ModelerDbImportAction extends DefaultDbImportAction {
     }
 
     @Override
-    protected void applyDataMapReverseEngineering(DataMap targetDataMap, DbImportConfiguration configuration,
+    protected void applyDataMapDbImport(DataMap targetDataMap, DbImportConfiguration configuration,
                                                   DataSource dataSource, DbAdapter adapter) {
         // the configuration is built from these settings already (see ModelerDbLoaderContext)
     }

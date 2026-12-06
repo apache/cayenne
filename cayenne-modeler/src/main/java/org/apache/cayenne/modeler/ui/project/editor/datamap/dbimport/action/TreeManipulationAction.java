@@ -31,7 +31,7 @@ import org.apache.cayenne.project.dbimport.ExcludeTable;
 import org.apache.cayenne.project.dbimport.IncludeColumn;
 import org.apache.cayenne.project.dbimport.IncludeProcedure;
 import org.apache.cayenne.project.dbimport.IncludeTable;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.project.dbimport.Schema;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -67,12 +67,12 @@ public abstract class TreeManipulationAction extends AppAction {
         this.levels = initLevels();
     }
 
-    void completeInserting(ReverseEngineering reverseEngineeringOldCopy) {
+    void completeInserting(DbImport dbImportOldCopy) {
         if (!isMultipleAction) {
             updateAfterInsert();
         }
         if ((!isMultipleAction) && (!insertableNodeName.isEmpty())) {
-            putReverseEngineeringToUndoManager(reverseEngineeringOldCopy);
+            putDbImportToUndoManager(dbImportOldCopy);
         }
     }
 
@@ -80,7 +80,7 @@ public abstract class TreeManipulationAction extends AppAction {
         return insertableNodeName != null ? insertableNodeName : "";
     }
 
-    protected ReverseEngineering prepareElements() {
+    protected DbImport prepareElements() {
         name = getNodeName();
         tree.stopEditing();
         if (tree.getSelectionPath() == null) {
@@ -96,27 +96,27 @@ public abstract class TreeManipulationAction extends AppAction {
         if (parentElement == null) {
             parentElement = selectedElement;
         }
-        if (reverseEngineeringIsEmpty()) {
+        if (dbImportIsEmpty()) {
             tree.getRootNode().removeAllChildren();
         }
-        return new ReverseEngineering(tree.getReverseEngineering());
+        return new DbImport(tree.getDbImport());
     }
 
-    protected void putReverseEngineeringToUndoManager(ReverseEngineering reverseEngineeringOldCopy) {
-        ReverseEngineering reverseEngineeringNewCopy = new ReverseEngineering(tree.getReverseEngineering());
+    protected void putDbImportToUndoManager(DbImport dbImportOldCopy) {
+        DbImport dbImportNewCopy = new DbImport(tree.getDbImport());
         DbImportTreeUndoableEdit undoableEdit = new DbImportTreeUndoableEdit(
-                reverseEngineeringOldCopy, reverseEngineeringNewCopy, tree, getProjectSession(),
+                dbImportOldCopy, dbImportNewCopy, tree, getProjectSession(),
                 getProjectSession().getSelectedDataMap()
         );
         getProjectSession().app().getUndoManager().addEdit(undoableEdit);
     }
 
-    boolean reverseEngineeringIsEmpty() {
-        ReverseEngineering reverseEngineering = tree.getReverseEngineering();
-        return ((reverseEngineering.getCatalogs().isEmpty()) && (reverseEngineering.getSchemas().isEmpty())
-                && (reverseEngineering.getIncludeTables().isEmpty()) && (reverseEngineering.getExcludeTables().isEmpty())
-                && (reverseEngineering.getIncludeColumns().isEmpty()) && (reverseEngineering.getExcludeColumns().isEmpty())
-                && (reverseEngineering.getIncludeProcedures().isEmpty()) && (reverseEngineering.getExcludeProcedures().isEmpty()));
+    boolean dbImportIsEmpty() {
+        DbImport dbImport = tree.getDbImport();
+        return ((dbImport.getCatalogs().isEmpty()) && (dbImport.getSchemas().isEmpty())
+                && (dbImport.getIncludeTables().isEmpty()) && (dbImport.getExcludeTables().isEmpty())
+                && (dbImport.getIncludeColumns().isEmpty()) && (dbImport.getExcludeColumns().isEmpty())
+                && (dbImport.getIncludeProcedures().isEmpty()) && (dbImport.getExcludeProcedures().isEmpty()));
     }
 
     private static Map<Class<?>, List<Class<?>>> initLevels() {
@@ -130,7 +130,7 @@ public abstract class TreeManipulationAction extends AppAction {
         List<Class<?>> rootChildren = new ArrayList<>(schemaChildren);
         rootChildren.add(Schema.class);
 
-        levels.put(ReverseEngineering.class, rootChildren);
+        levels.put(DbImport.class, rootChildren);
         levels.put(Catalog.class, rootChildren);
         levels.put(Schema.class, schemaChildren);
         levels.put(IncludeTable.class, Arrays.asList(IncludeColumn.class, ExcludeColumn.class));
@@ -183,7 +183,7 @@ public abstract class TreeManipulationAction extends AppAction {
             savedPath = new TreePath(parentElement.getPath());
         }
         tree.reloadModelKeepingExpanded(updateSelected ? selectedElement : parentElement);
-        if ((savedPath != null) && (parentElement.getUserObject().getClass() != ReverseEngineering.class)) {
+        if ((savedPath != null) && (parentElement.getUserObject().getClass() != DbImport.class)) {
             tree.setSelectionPath(savedPath);
         }
     }

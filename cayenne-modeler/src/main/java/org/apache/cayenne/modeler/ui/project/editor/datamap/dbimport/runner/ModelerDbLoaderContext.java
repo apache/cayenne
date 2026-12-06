@@ -29,7 +29,7 @@ import org.apache.cayenne.modeler.pref.dbconnector.DBConnector;
 import org.apache.cayenne.modeler.dbconnector.DBConnectorFactory;
 import org.apache.cayenne.modeler.service.classloader.ModelerClassLoader;
 import org.apache.cayenne.modeler.project.ProjectSession;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.util.Util;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -107,12 +107,12 @@ public class ModelerDbLoaderContext {
         if (connectionInfo == null) {
             return false;
         }
-        ReverseEngineering dataMapReverseEngineering = dataMap.getReverseEngineering();
-        if(dataMapReverseEngineering == null) {
+        DbImport dataMapDbImport = dataMap.getDbImport();
+        if(dataMapDbImport == null) {
             return false;
         }
         // a copy, as building the filters changes the settings
-        ReverseEngineering reverseEngineering = new ReverseEngineering(dataMapReverseEngineering);
+        DbImport dbImport = new DbImport(dataMapDbImport);
 
         DbImportConfiguration config = new DbImportConfiguration() {
             @Override
@@ -131,7 +131,7 @@ public class ModelerDbLoaderContext {
                 }
             }
         };
-        fillConfig(config, connectionInfo, reverseEngineering);
+        fillConfig(config, connectionInfo, dbImport);
         setConfig(config);
 
         prepareDataMap();
@@ -140,7 +140,7 @@ public class ModelerDbLoaderContext {
     }
 
     private void fillConfig(DbImportConfiguration config, DBConnector connectionInfo,
-                            ReverseEngineering reverseEngineering) {
+                            DbImport dbImport) {
         config.setAdapter(connectionInfo.getDbAdapter());
         config.setUsername(connectionInfo.getUserName());
         config.setPassword(connectionInfo.getPassword());
@@ -149,23 +149,23 @@ public class ModelerDbLoaderContext {
 
         try {
             ModelerClassLoader classLoader = application.getClassLoader();
-            config.getDbLoaderConfig().setFiltersConfig(new FiltersConfigBuilder(reverseEngineering)
+            config.getDbLoaderConfig().setFiltersConfig(new FiltersConfigBuilder(dbImport)
                     .dataSource(new DBConnectorFactory(classLoader).makeDataSource(connectionInfo))
                     .dbAdapter(new DBConnectorFactory(classLoader).makeAdapter(connectionInfo, application.getDbAdapterFactory()))
                     .build());
         } catch (Exception e) {
             processException(e, "Fail while building configs.");
         }
-        config.setMeaningfulPkTables(reverseEngineering.getMeaningfulPkTables());
-        config.setNamingStrategy(reverseEngineering.getNamingStrategy());
-        config.setDefaultPackage(reverseEngineering.getDefaultPackage());
-        config.setStripFromTableNames(reverseEngineering.getStripFromTableNames());
-        config.setUseJava7Types(reverseEngineering.isUseJava7Types());
-        config.setForceDataMapCatalog(reverseEngineering.isForceDataMapCatalog());
-        config.setForceDataMapSchema(reverseEngineering.isForceDataMapSchema());
-        config.setSkipRelationshipsLoading(reverseEngineering.getSkipRelationshipsLoading());
-        config.setSkipPrimaryKeyLoading(reverseEngineering.getSkipPrimaryKeyLoading());
-        String[] tableTypes = reverseEngineering.getTableTypes();
+        config.setMeaningfulPkTables(dbImport.getMeaningfulPkTables());
+        config.setNamingStrategy(dbImport.getNamingStrategy());
+        config.setDefaultPackage(dbImport.getDefaultPackage());
+        config.setStripFromTableNames(dbImport.getStripFromTableNames());
+        config.setUseJava7Types(dbImport.isUseJava7Types());
+        config.setForceDataMapCatalog(dbImport.isForceDataMapCatalog());
+        config.setForceDataMapSchema(dbImport.isForceDataMapSchema());
+        config.setSkipRelationshipsLoading(dbImport.getSkipRelationshipsLoading());
+        config.setSkipPrimaryKeyLoading(dbImport.getSkipPrimaryKeyLoading());
+        String[] tableTypes = dbImport.getTableTypes();
         if(tableTypes.length != 0) {
             config.setTableTypes(tableTypes);
         } else {

@@ -23,7 +23,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.apache.cayenne.project.dbimport.FilterContainer;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 
 class CatalogTableNode extends TableNode<CatalogNode> {
 
@@ -32,7 +32,7 @@ class CatalogTableNode extends TableNode<CatalogNode> {
     }
 
     @Override
-    List<FilterContainer> getContainers(ReverseEngineering config) {
+    List<FilterContainer> getContainers(DbImport config) {
         List<FilterContainer> containers = new ArrayList<>();
         if(getParent() != null) {
             containers.add(getParent().getCatalog(config));

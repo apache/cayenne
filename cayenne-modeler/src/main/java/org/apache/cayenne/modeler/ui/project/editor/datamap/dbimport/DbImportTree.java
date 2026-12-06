@@ -28,7 +28,7 @@ import org.apache.cayenne.project.dbimport.FilterContainer;
 import org.apache.cayenne.project.dbimport.IncludeColumn;
 import org.apache.cayenne.project.dbimport.IncludeTable;
 import org.apache.cayenne.project.dbimport.PatternParam;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.project.dbimport.Schema;
 
 import javax.swing.JTree;
@@ -55,7 +55,7 @@ import java.util.function.BiFunction;
 public class DbImportTree extends JTree {
 
     private boolean isTransferable;
-    private ReverseEngineering reverseEngineering;
+    private DbImport dbImport;
     private LoadDbSchemaAction loadDbSchemaAction;
     private String emptyText;
 
@@ -92,30 +92,30 @@ public class DbImportTree extends JTree {
         return size;
     }
 
-    public void translateReverseEngineeringToTree(ReverseEngineering reverseEngineering, boolean isTransferable) {
+    public void translateDbImportToTree(DbImport dbImport, boolean isTransferable) {
         this.isTransferable = isTransferable;
-        this.reverseEngineering = reverseEngineering;
+        this.dbImport = dbImport;
         DbImportTreeModel model = (DbImportTreeModel) this.getModel();
         DbImportTreeNode root = (DbImportTreeNode) model.getRoot();
         root.removeAllChildren();
-        root.setUserObject(reverseEngineering);
-        printCatalogs(reverseEngineering.getCatalogs(), root);
-        printSchemas(reverseEngineering.getSchemas(), root);
-        printIncludeTables(reverseEngineering.getIncludeTables(), root);
-        printParams(reverseEngineering.getExcludeTables(), root);
-        printParams(reverseEngineering.getIncludeColumns(), root);
-        printParams(reverseEngineering.getExcludeColumns(), root);
-        printParams(reverseEngineering.getIncludeProcedures(), root);
-        printParams(reverseEngineering.getExcludeProcedures(), root);
+        root.setUserObject(dbImport);
+        printCatalogs(dbImport.getCatalogs(), root);
+        printSchemas(dbImport.getSchemas(), root);
+        printIncludeTables(dbImport.getIncludeTables(), root);
+        printParams(dbImport.getExcludeTables(), root);
+        printParams(dbImport.getIncludeColumns(), root);
+        printParams(dbImport.getExcludeColumns(), root);
+        printParams(dbImport.getIncludeProcedures(), root);
+        printParams(dbImport.getExcludeProcedures(), root);
         DbImportSorter.sortSubtree(root, DbImportSorter.NODE_COMPARATOR_BY_TYPE);
         model.reload();
     }
 
-    public void update(ReverseEngineering reverseEngineering,
+    public void update(DbImport dbImport,
                        BiFunction<FilterContainer, DbImportTreeNode, Void> processor) {
         DbImportTreeModel model = (DbImportTreeModel) this.getModel();
         DbImportTreeNode root = (DbImportTreeNode) model.getRoot();
-        Collection<Catalog> catalogs = reverseEngineering.getCatalogs();
+        Collection<Catalog> catalogs = dbImport.getCatalogs();
         if (!catalogs.isEmpty()) {
             catalogs.forEach(catalog -> {
                 Collection<Schema> schemas = catalog.getSchemas();
@@ -126,11 +126,11 @@ public class DbImportTree extends JTree {
                     packNextFilter(catalog, root, processor);
                 }
             });
-        } else if (!reverseEngineering.getSchemas().isEmpty()) {
-            reverseEngineering.getSchemas().forEach(schema -> packNextFilter(schema, root, processor));
-        } else if (!reverseEngineering.getIncludeTables().isEmpty()) {
+        } else if (!dbImport.getSchemas().isEmpty()) {
+            dbImport.getSchemas().forEach(schema -> packNextFilter(schema, root, processor));
+        } else if (!dbImport.getIncludeTables().isEmpty()) {
             Schema schema = new Schema();
-            schema.getIncludeTables().addAll(reverseEngineering.getIncludeTables());
+            schema.getIncludeTables().addAll(dbImport.getIncludeTables());
             packNextFilter(schema, root, processor);
         }
     }
@@ -397,12 +397,12 @@ public class DbImportTree extends JTree {
         return (DbImportTreeNode) this.getModel().getRoot();
     }
 
-    public ReverseEngineering getReverseEngineering() {
-        return reverseEngineering;
+    public DbImport getDbImport() {
+        return dbImport;
     }
 
-    public void setReverseEngineering(ReverseEngineering reverseEngineering) {
-        this.reverseEngineering = reverseEngineering;
+    public void setDbImport(DbImport dbImport) {
+        this.dbImport = dbImport;
     }
 
     public boolean isTransferable() {

@@ -33,7 +33,7 @@ import org.apache.cayenne.project.dbimport.IncludeColumn;
 import org.apache.cayenne.project.dbimport.IncludeProcedure;
 import org.apache.cayenne.project.dbimport.IncludeTable;
 import org.apache.cayenne.project.dbimport.PatternParam;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.project.dbimport.Schema;
 
 import javax.swing.tree.TreePath;
@@ -90,24 +90,24 @@ public class DeleteNodeAction extends TreeManipulationAction {
         includeTable.getExcludeColumns().remove(selectedObject);
     }
 
-    private void deleteChilds(ReverseEngineering reverseEngineering) {
+    private void deleteChilds(DbImport dbImport) {
         Object selectedObject = this.selectedElement.getUserObject();
         if (selectedObject instanceof Catalog) {
-            reverseEngineering.getCatalogs().remove(selectedObject);
+            dbImport.getCatalogs().remove(selectedObject);
         } else if (selectedObject instanceof Schema) {
-            reverseEngineering.getSchemas().remove(selectedObject);
+            dbImport.getSchemas().remove(selectedObject);
         } else if (selectedObject instanceof IncludeTable) {
-            reverseEngineering.getIncludeTables().remove(selectedObject);
+            dbImport.getIncludeTables().remove(selectedObject);
         } else if (selectedObject instanceof ExcludeTable) {
-            reverseEngineering.getExcludeTables().remove(selectedObject);
+            dbImport.getExcludeTables().remove(selectedObject);
         } else if (selectedObject instanceof IncludeColumn) {
-            reverseEngineering.getIncludeColumns().remove(selectedObject);
+            dbImport.getIncludeColumns().remove(selectedObject);
         } else if (selectedObject instanceof ExcludeColumn) {
-            reverseEngineering.getExcludeColumns().remove(selectedObject);
+            dbImport.getExcludeColumns().remove(selectedObject);
         } else if (selectedObject instanceof IncludeProcedure) {
-            reverseEngineering.getIncludeProcedures().remove(selectedObject);
+            dbImport.getIncludeProcedures().remove(selectedObject);
         } else if (selectedObject instanceof ExcludeProcedure) {
-            reverseEngineering.getExcludeProcedures().remove(selectedObject);
+            dbImport.getExcludeProcedures().remove(selectedObject);
         }
     }
 
@@ -127,15 +127,15 @@ public class DeleteNodeAction extends TreeManipulationAction {
         view.getReverseEngineeringProgress().setVisible(true);
 
         if (paths != null) {
-            ReverseEngineering reverseEngineeringOldCopy = new ReverseEngineering(tree.getReverseEngineering());
+            DbImport dbImportOldCopy = new DbImport(tree.getDbImport());
             view.lockToolbarButtons();
             for (TreePath path : paths) {
                 selectedElement = (DbImportTreeNode) path.getLastPathComponent();
                 parentElement = selectedElement.getParent();
                 if (parentElement != null) {
                     Object parentUserObject = parentElement.getUserObject();
-                    if (parentUserObject instanceof ReverseEngineering reverseEngineering) {
-                        deleteChilds(reverseEngineering);
+                    if (parentUserObject instanceof DbImport dbImport) {
+                        deleteChilds(dbImport);
                     } else if (parentUserObject instanceof Catalog catalog) {
                         deleteChilds(catalog);
                     } else if (parentUserObject instanceof Schema schema) {
@@ -148,12 +148,12 @@ public class DeleteNodeAction extends TreeManipulationAction {
             if (paths.length > 1) {
                 getProjectSession().setDirty(true);
                 List<DbImportTreeNode> expandList = tree.getTreeExpandList();
-                tree.translateReverseEngineeringToTree(tree.getReverseEngineering(), false);
+                tree.translateDbImportToTree(tree.getDbImport(), false);
                 tree.expandTree(expandList);
             } else {
                 updateParentChilds();
             }
-            putReverseEngineeringToUndoManager(reverseEngineeringOldCopy);
+            putDbImportToUndoManager(dbImportOldCopy);
             view.getLoadDbSchemaButton().setEnabled(true);
             view.getReverseEngineeringProgress().setVisible(false);
         }

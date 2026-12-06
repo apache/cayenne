@@ -23,7 +23,7 @@ import org.apache.cayenne.modeler.Application;
 import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.DbImportTree;
 import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.tree.DbImportTreeNode;
 import org.apache.cayenne.project.dbimport.Catalog;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.project.dbimport.Schema;
 import org.apache.cayenne.project.dbimport.SchemaContainer;
 
@@ -45,21 +45,21 @@ public class AddSchemaAction extends TreeManipulationAction {
 
     @Override
     public void performAction(ActionEvent e) {
-        ReverseEngineering reverseEngineeringOldCopy = prepareElements();
+        DbImport dbImportOldCopy = prepareElements();
         Schema newSchema = new Schema(name);
         if (canBeInserted(selectedElement)) {
             ((SchemaContainer) selectedElement.getUserObject()).addSchema(newSchema);
             selectedElement.add(new DbImportTreeNode(newSchema));
             updateSelected = true;
         } else if (canInsert()) {
-            if (parentElement.isReverseEngineering()) {
-                ((ReverseEngineering) parentElement.getUserObject()).addSchema(newSchema);
+            if (parentElement.isDbImport()) {
+                ((DbImport) parentElement.getUserObject()).addSchema(newSchema);
             } else {
                 ((Catalog) parentElement.getUserObject()).addSchema(newSchema);
             }
             parentElement.add(new DbImportTreeNode(newSchema));
             updateSelected = false;
         }
-        completeInserting(reverseEngineeringOldCopy);
+        completeInserting(dbImportOldCopy);
     }
 }

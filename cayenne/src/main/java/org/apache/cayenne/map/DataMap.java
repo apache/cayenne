@@ -25,7 +25,7 @@ import org.apache.cayenne.project.ProjectNode;
 import org.apache.cayenne.project.ProjectNodeVisitor;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.project.cgen.CgenDescriptor;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.util.ToStringBuilder;
 import org.apache.cayenne.util.Util;
 import org.apache.cayenne.util.XMLEncoder;
@@ -61,7 +61,7 @@ public class DataMap implements ProjectNode, XMLSerializable, MappingNamespace, 
     protected String defaultSuperclass;
     protected int defaultLockType;
     protected String comment;
-    protected ReverseEngineering reverseEngineering;
+    protected DbImport dbImport;
 
     private final Map<String, Embeddable> embeddablesMap;
     private final Map<String, ObjEntity> objEntityMap;
@@ -167,7 +167,7 @@ public class DataMap implements ProjectNode, XMLSerializable, MappingNamespace, 
         encoder.nested(new TreeMap<>(getNamedQueryMap()));
 
         // tool-only settings after everything the runtime uses
-        encoder.nested(reverseEngineering);
+        encoder.nested(dbImport);
         for (CgenDescriptor descriptor : cgenDescriptors) {
             descriptor.encodeAsXML(encoder, this);
         }
@@ -229,15 +229,15 @@ public class DataMap implements ProjectNode, XMLSerializable, MappingNamespace, 
      *
      * @since 6.0
      */
-    public ReverseEngineering getReverseEngineering() {
-        return reverseEngineering;
+    public DbImport getDbImport() {
+        return dbImport;
     }
 
     /**
      * @since 6.0
      */
-    public void setReverseEngineering(ReverseEngineering reverseEngineering) {
-        this.reverseEngineering = reverseEngineering;
+    public void setDbImport(DbImport dbImport) {
+        this.dbImport = dbImport;
     }
 
     /**

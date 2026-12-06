@@ -20,7 +20,7 @@
 package org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport;
 
 import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.tree.DbImportTreeNode;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 
 import javax.swing.tree.DefaultTreeModel;
 import javax.swing.tree.TreeNode;
@@ -34,21 +34,21 @@ public class DbImportTreeModel extends DefaultTreeModel {
         this.canBeCleaned = canBeCleaned;
     }
 
-    private void clearReverseEngineering(ReverseEngineering reverseEngineering) {
-        reverseEngineering.getSchemas().clear();
-        reverseEngineering.getCatalogs().clear();
-        reverseEngineering.getIncludeTables().clear();
-        reverseEngineering.getExcludeTables().clear();
-        reverseEngineering.getIncludeColumns().clear();
-        reverseEngineering.getExcludeColumns().clear();
-        reverseEngineering.getIncludeProcedures().clear();
-        reverseEngineering.getExcludeProcedures().clear();
+    private void clearDbImport(DbImport dbImport) {
+        dbImport.getSchemas().clear();
+        dbImport.getCatalogs().clear();
+        dbImport.getIncludeTables().clear();
+        dbImport.getExcludeTables().clear();
+        dbImport.getIncludeColumns().clear();
+        dbImport.getExcludeColumns().clear();
+        dbImport.getIncludeProcedures().clear();
+        dbImport.getExcludeProcedures().clear();
     }
 
     private void preprocessTree() {
         DbImportTreeNode rootNode = (DbImportTreeNode) getRoot();
         if (rootNode.getChildCount() == 0 && canBeCleaned) {
-            clearReverseEngineering((ReverseEngineering) rootNode.getUserObject());
+            clearDbImport((DbImport) rootNode.getUserObject());
         }
     }
 

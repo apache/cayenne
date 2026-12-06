@@ -39,7 +39,7 @@ import org.apache.cayenne.project.dbimport.IncludeColumn;
 import org.apache.cayenne.project.dbimport.IncludeProcedure;
 import org.apache.cayenne.project.dbimport.IncludeTable;
 import org.apache.cayenne.project.dbimport.PatternParam;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.project.dbimport.Schema;
 
 /**
@@ -47,11 +47,11 @@ import org.apache.cayenne.project.dbimport.Schema;
  */
 public final class FiltersConfigBuilder {
 
-    private final ReverseEngineering engineering;
+    private final DbImport engineering;
     private DataSource dataSource;
     private DbAdapter dbAdapter;
 
-    public FiltersConfigBuilder(ReverseEngineering engineering) {
+    public FiltersConfigBuilder(DbImport engineering) {
         this.engineering = engineering;
     }
 
@@ -189,10 +189,10 @@ public final class FiltersConfigBuilder {
     }
 
     /**
-     * Goal of this method transform ReverseEngineering config into more regular form
+     * Goal of this method transform DbImport config into more regular form
      * From
      * <pre>
-     *      ReverseEngineering
+     *      DbImport
      *          Catalog
      *              Schema
      *                  IncludeTable
@@ -231,7 +231,7 @@ public final class FiltersConfigBuilder {
      * </pre>
      * Into
      * <pre>
-     *  ReverseEngineering
+     *  DbImport
      *          Catalog
      *              Schema
      *                  IncludeTable

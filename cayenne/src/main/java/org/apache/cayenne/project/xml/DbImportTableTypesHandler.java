@@ -19,7 +19,7 @@
 
 package org.apache.cayenne.project.xml;
 
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 import org.xml.sax.Attributes;
 
 /**
@@ -30,11 +30,11 @@ final class DbImportTableTypesHandler extends NamespaceAwareNestedTagHandler {
     static final String TABLE_TYPES_TAG = "tableTypes";
     private static final String TABLE_TYPE_TAG = "tableType";
 
-    private final ReverseEngineering reverseEngineering;
+    private final DbImport dbImport;
 
-    DbImportTableTypesHandler(NamespaceAwareNestedTagHandler parentHandler, ReverseEngineering reverseEngineering) {
+    DbImportTableTypesHandler(NamespaceAwareNestedTagHandler parentHandler, DbImport dbImport) {
         super(parentHandler);
-        this.reverseEngineering = reverseEngineering;
+        this.dbImport = dbImport;
     }
 
     @Override
@@ -52,7 +52,7 @@ final class DbImportTableTypesHandler extends NamespaceAwareNestedTagHandler {
         }
 
         if (TABLE_TYPE_TAG.equals(localName)) {
-            reverseEngineering.addTableType(data);
+            dbImport.addTableType(data);
         }
         return true;
     }

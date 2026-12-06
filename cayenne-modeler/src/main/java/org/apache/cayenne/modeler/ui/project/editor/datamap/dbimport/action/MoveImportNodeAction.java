@@ -34,7 +34,7 @@ import org.apache.cayenne.project.dbimport.ExcludeTable;
 import org.apache.cayenne.project.dbimport.IncludeColumn;
 import org.apache.cayenne.project.dbimport.IncludeProcedure;
 import org.apache.cayenne.project.dbimport.IncludeTable;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.project.dbimport.Schema;
 
 import javax.swing.tree.TreePath;
@@ -91,7 +91,7 @@ public class MoveImportNodeAction extends AppAction {
                 DbImportTreeNode node = targetTree.getSelectedNode();
                 if ((node.getUserObject().getClass() == Catalog.class)
                         || (node.getUserObject().getClass() == Schema.class)
-                        || (node.getUserObject().getClass() == ReverseEngineering.class)) {
+                        || (node.getUserObject().getClass() == DbImport.class)) {
                     selectedElement = targetTree.getSelectedNode();
                 } else {
                     selectedElement = (DbImportTreeNode) targetTree.getSelectionPath().
@@ -128,7 +128,7 @@ public class MoveImportNodeAction extends AppAction {
         view.getReverseEngineeringProgress().setVisible(true);
         if (paths != null) {
             boolean isChanged = false;
-            ReverseEngineering reverseEngineeringOldCopy = new ReverseEngineering(targetTree.getReverseEngineering());
+            DbImport dbImportOldCopy = new DbImport(targetTree.getDbImport());
             try {
                 for (TreePath path : paths) {
                     DbImportTreeNode selectedElement = (DbImportTreeNode) path.getLastPathComponent();
@@ -188,13 +188,13 @@ public class MoveImportNodeAction extends AppAction {
                 if ((paths.length > 1) && (targetTree.getSelectionPath() != null)) {
                     getProjectSession().setDirty(true);
                     List<DbImportTreeNode> expandList = targetTree.getTreeExpandList();
-                    targetTree.translateReverseEngineeringToTree(targetTree.getReverseEngineering(), false);
+                    targetTree.translateDbImportToTree(targetTree.getDbImport(), false);
                     targetTree.expandTree(expandList);
                 }
                 if ((isChanged) && (!insertableName.equals(EMPTY_NAME))) {
-                    ReverseEngineering reverseEngineeringNewCopy = new ReverseEngineering(targetTree.getReverseEngineering());
+                    DbImport dbImportNewCopy = new DbImport(targetTree.getDbImport());
                     DbImportTreeUndoableEdit undoableEdit = new DbImportTreeUndoableEdit(
-                            reverseEngineeringOldCopy, reverseEngineeringNewCopy, targetTree, getProjectSession(),
+                            dbImportOldCopy, dbImportNewCopy, targetTree, getProjectSession(),
                             getProjectSession().getSelectedDataMap()
                     );
                     getProjectSession().app().getUndoManager().addEdit(undoableEdit);

@@ -28,7 +28,7 @@ import org.apache.cayenne.modeler.toolkit.combobox.CMComboBox;
 import org.apache.cayenne.modeler.toolkit.text.CMUndoableTextField;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.NameGeneratorPreferences;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 
 import javax.swing.*;
 import java.awt.*;
@@ -109,44 +109,44 @@ public class ReverseEngineeringConfigPanel extends ProjectPanel {
     private void initBindings() {
         meaningfulPk.addCommitListener(text -> {
             if (!dbImportView.isInitFromModel()) {
-                getReverseEngineeringBySelectedMap().setMeaningfulPkTables(text);
+                getDbImportBySelectedMap().setMeaningfulPkTables(text);
                 session.setDirty(true);
             }
         });
         stripFromTableNames.addCommitListener(text -> {
             if (!dbImportView.isInitFromModel()) {
-                getReverseEngineeringBySelectedMap().setStripFromTableNames(text);
+                getDbImportBySelectedMap().setStripFromTableNames(text);
                 session.setDirty(true);
             }
         });
         tableTypes.addCommitListener(this::applyTableTypes);
         skipRelationshipsLoading.addActionListener(e -> {
             if (!dbImportView.isInitFromModel()) {
-                getReverseEngineeringBySelectedMap().setSkipRelationshipsLoading(skipRelationshipsLoading.isSelected());
+                getDbImportBySelectedMap().setSkipRelationshipsLoading(skipRelationshipsLoading.isSelected());
                 session.setDirty(true);
             }
         });
         skipPrimaryKeyLoading.addActionListener(e -> {
             if (!dbImportView.isInitFromModel()) {
-                getReverseEngineeringBySelectedMap().setSkipPrimaryKeyLoading(skipPrimaryKeyLoading.isSelected());
+                getDbImportBySelectedMap().setSkipPrimaryKeyLoading(skipPrimaryKeyLoading.isSelected());
                 session.setDirty(true);
             }
         });
         forceDataMapCatalog.addActionListener(e -> {
             if (!dbImportView.isInitFromModel()) {
-                getReverseEngineeringBySelectedMap().setForceDataMapCatalog(forceDataMapCatalog.isSelected());
+                getDbImportBySelectedMap().setForceDataMapCatalog(forceDataMapCatalog.isSelected());
                 session.setDirty(true);
             }
         });
         forceDataMapSchema.addActionListener(e -> {
             if (!dbImportView.isInitFromModel()) {
-                getReverseEngineeringBySelectedMap().setForceDataMapSchema(forceDataMapSchema.isSelected());
+                getDbImportBySelectedMap().setForceDataMapSchema(forceDataMapSchema.isSelected());
                 session.setDirty(true);
             }
         });
         useJava7Types.addActionListener(e -> {
             if (!dbImportView.isInitFromModel()) {
-                getReverseEngineeringBySelectedMap().setUseJava7Types(useJava7Types.isSelected());
+                getDbImportBySelectedMap().setUseJava7Types(useJava7Types.isSelected());
                 session.setDirty(true);
             }
         });
@@ -154,37 +154,37 @@ public class ReverseEngineeringConfigPanel extends ProjectPanel {
             String strategy = (String) strategyCombo.getSelectedItem();
             checkStrategy(strategy);
             if (!dbImportView.isInitFromModel()) {
-                getReverseEngineeringBySelectedMap().setNamingStrategy(strategy);
+                getDbImportBySelectedMap().setNamingStrategy(strategy);
                 NameGeneratorPreferences.getInstance().addToLastUsedStrategies(app, strategy);
                 session.setDirty(true);
             }
         });
     }
 
-    void fillCheckboxes(ReverseEngineering reverseEngineering) {
-        skipRelationshipsLoading.setSelected(reverseEngineering.getSkipRelationshipsLoading());
-        skipPrimaryKeyLoading.setSelected(reverseEngineering.getSkipPrimaryKeyLoading());
-        forceDataMapCatalog.setSelected(reverseEngineering.isForceDataMapCatalog());
-        forceDataMapSchema.setSelected(reverseEngineering.isForceDataMapSchema());
-        useJava7Types.setSelected(reverseEngineering.isUseJava7Types());
+    void fillCheckboxes(DbImport dbImport) {
+        skipRelationshipsLoading.setSelected(dbImport.getSkipRelationshipsLoading());
+        skipPrimaryKeyLoading.setSelected(dbImport.getSkipPrimaryKeyLoading());
+        forceDataMapCatalog.setSelected(dbImport.isForceDataMapCatalog());
+        forceDataMapSchema.setSelected(dbImport.isForceDataMapSchema());
+        useJava7Types.setSelected(dbImport.isUseJava7Types());
     }
 
-    void initializeTextFields(ReverseEngineering reverseEngineering) {
-        meaningfulPk.setText(reverseEngineering.getMeaningfulPkTables());
-        stripFromTableNames.setText(reverseEngineering.getStripFromTableNames());
+    void initializeTextFields(DbImport dbImport) {
+        meaningfulPk.setText(dbImport.getMeaningfulPkTables());
+        stripFromTableNames.setText(dbImport.getStripFromTableNames());
     }
 
-    ReverseEngineering getReverseEngineeringBySelectedMap() {
+    DbImport getDbImportBySelectedMap() {
         DataMap dataMap = session.getSelectedDataMap();
-        return dataMap.getReverseEngineering();
+        return dataMap.getDbImport();
     }
 
-    void initStrategy(ReverseEngineering reverseEngineering) {
+    void initStrategy(DbImport dbImport) {
         Vector<String> arr = NameGeneratorPreferences
                 .getInstance()
                 .getLastUsedStrategies(app);
         strategyCombo.setModel(new DefaultComboBoxModel<>(arr));
-        strategyCombo.setSelectedItem(reverseEngineering.getNamingStrategy());
+        strategyCombo.setSelectedItem(dbImport.getNamingStrategy());
     }
 
 
@@ -202,21 +202,21 @@ public class ReverseEngineeringConfigPanel extends ProjectPanel {
     }
 
     void applyTableTypes(String text) {
-        ReverseEngineering reverseEngineering = getReverseEngineeringBySelectedMap();
+        DbImport dbImport = getDbImportBySelectedMap();
         if (text == null || text.isEmpty()) {
-            String[] tableTypesFromReverseEngineering = reverseEngineering.getTableTypes();
-            tableTypes.setText(String.join(",", tableTypesFromReverseEngineering));
+            String[] tableTypesFromDbImport = dbImport.getTableTypes();
+            tableTypes.setText(String.join(",", tableTypesFromDbImport));
             JOptionPane.showMessageDialog(
                     app.getFrame(),
                     "Table types field can't be empty.",
                     "Error setting table types",
                     JOptionPane.ERROR_MESSAGE);
         } else {
-            reverseEngineering.getTableTypesCollection().clear();
+            dbImport.getTableTypesCollection().clear();
             String[] types = text.split("\\s*,\\s*");
             for (String type : types) {
                 if (!type.isEmpty()) {
-                    reverseEngineering.addTableType(type.trim());
+                    dbImport.addTableType(type.trim());
                 }
             }
             if (!dbImportView.isInitFromModel()) {

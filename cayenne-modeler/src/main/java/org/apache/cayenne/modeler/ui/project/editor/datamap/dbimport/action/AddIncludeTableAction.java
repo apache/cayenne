@@ -24,7 +24,7 @@ import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.DbImportTre
 import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.tree.DbImportTreeNode;
 import org.apache.cayenne.project.dbimport.FilterContainer;
 import org.apache.cayenne.project.dbimport.IncludeTable;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 
 import java.awt.event.ActionEvent;
 
@@ -44,8 +44,8 @@ public class AddIncludeTableAction extends TreeManipulationAction {
 
     @Override
     public void performAction(ActionEvent e) {
-        ReverseEngineering reverseEngineeringOldCopy = prepareElements();
-        if (reverseEngineeringIsEmpty()) {
+        DbImport dbImportOldCopy = prepareElements();
+        if (dbImportIsEmpty()) {
             tree.getRootNode().removeAllChildren();
         }
         IncludeTable newTable = new IncludeTable(name);
@@ -61,6 +61,6 @@ public class AddIncludeTableAction extends TreeManipulationAction {
             parentElement.add(new DbImportTreeNode(newTable));
             updateSelected = false;
         }
-        completeInserting(reverseEngineeringOldCopy);
+        completeInserting(dbImportOldCopy);
     }
 }

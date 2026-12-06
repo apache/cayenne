@@ -37,7 +37,7 @@ import org.apache.maven.api.plugin.testing.MojoTest;
 import org.junit.jupiter.api.Test;
 import org.slf4j.helpers.NOPLogger;
 
-import static org.apache.cayenne.dbsync.reverse.dbimport.ReverseEngineeringUtils.*;
+import static org.apache.cayenne.dbsync.reverse.dbimport.DbImportUtils.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
@@ -49,7 +49,7 @@ public class DbImporterMojoConfigurationTest {
             @InjectMojo(goal = "cdbimport", pom = "src/test/resources/org/apache/cayenne/tools/config/pom-catalog.xml")
             DbImporterMojo mojo) throws Exception {
         Map<String, Catalog> catalogs = new HashMap<>();
-        for (Catalog c : mojo.getReverseEngineering().getCatalogs()) {
+        for (Catalog c : mojo.getDbImport().getCatalogs()) {
             catalogs.put(c.getName(), c);
         }
 
@@ -64,7 +64,7 @@ public class DbImporterMojoConfigurationTest {
             @InjectMojo(goal = "cdbimport", pom = "src/test/resources/org/apache/cayenne/tools/config/pom-schema.xml")
             DbImporterMojo mojo) throws Exception {
         Map<String, Schema> schemas = new HashMap<>();
-        for (Schema s : mojo.getReverseEngineering().getSchemas()) {
+        for (Schema s : mojo.getDbImport().getSchemas()) {
             schemas.put(s.getName(), s);
         }
 
@@ -79,7 +79,7 @@ public class DbImporterMojoConfigurationTest {
             @InjectMojo(goal = "cdbimport", pom = "src/test/resources/org/apache/cayenne/tools/config/pom-schema-2.xml")
             DbImporterMojo mojo) throws Exception {
         DbImportConfiguration dbImportConfiguration = mojo.createConfig(NOPLogger.NOP_LOGGER);
-        dbImportConfiguration.setFiltersConfig(new FiltersConfigBuilder(mojo.getReverseEngineering()).build());
+        dbImportConfiguration.setFiltersConfig(new FiltersConfigBuilder(mojo.getDbImport()).build());
 
         FiltersConfig filters = dbImportConfiguration.getDbLoaderConfig().getFiltersConfig();
 
@@ -97,7 +97,7 @@ public class DbImporterMojoConfigurationTest {
     public void loadCatalogAndSchema(
             @InjectMojo(goal = "cdbimport", pom = "src/test/resources/org/apache/cayenne/tools/config/pom-catalog-and-schema.xml")
             DbImporterMojo mojo) throws Exception {
-        assertCatalogAndSchema(mojo.getReverseEngineering());
+        assertCatalogAndSchema(mojo.getDbImport());
     }
 
     @Test
@@ -112,27 +112,27 @@ public class DbImporterMojoConfigurationTest {
     public void loadFlat(
             @InjectMojo(goal = "cdbimport", pom = "src/test/resources/org/apache/cayenne/tools/config/pom-flat.xml")
             DbImporterMojo mojo) throws Exception {
-        assertFlat(mojo.getReverseEngineering());
+        assertFlat(mojo.getDbImport());
     }
 
     @Test
     public void skipRelationshipsLoading(
             @InjectMojo(goal = "cdbimport", pom = "src/test/resources/org/apache/cayenne/tools/config/pom-skip-relationships-loading.xml")
             DbImporterMojo mojo) throws Exception {
-        assertSkipRelationshipsLoading(mojo.getReverseEngineering());
+        assertSkipRelationshipsLoading(mojo.getDbImport());
     }
 
     @Test
     public void skipPrimaryKeyLoading(
             @InjectMojo(goal = "cdbimport", pom = "src/test/resources/org/apache/cayenne/tools/config/pom-skip-primary-key-loading.xml")
             DbImporterMojo mojo) throws Exception {
-        assertSkipPrimaryKeyLoading(mojo.getReverseEngineering());
+        assertSkipPrimaryKeyLoading(mojo.getDbImport());
     }
 
     @Test
     public void tableTypes(
             @InjectMojo(goal = "cdbimport", pom = "src/test/resources/org/apache/cayenne/tools/config/pom-table-types.xml")
             DbImporterMojo mojo) throws Exception {
-        assertTableTypes(mojo.getReverseEngineering());
+        assertTableTypes(mojo.getDbImport());
     }
 }

@@ -27,7 +27,7 @@ import org.apache.cayenne.project.dbimport.ExcludeColumn;
 import org.apache.cayenne.project.dbimport.FilterContainer;
 import org.apache.cayenne.project.dbimport.IncludeColumn;
 import org.apache.cayenne.project.dbimport.IncludeTable;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 
 class ColumnNode extends Node<TableNode<?>> {
 
@@ -36,7 +36,7 @@ class ColumnNode extends Node<TableNode<?>> {
     }
 
     @Override
-    public Status getStatus(ReverseEngineering config) {
+    public Status getStatus(DbImport config) {
         Status parentStatus = getParent().getStatus(config);
         if (parentStatus != Status.INCLUDE) {
             return parentStatus;

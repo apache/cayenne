@@ -24,7 +24,7 @@ import org.apache.cayenne.project.Project;
 import org.apache.cayenne.project.ProjectLoader;
 import org.apache.cayenne.project.ProjectLoadingMode;
 import org.apache.cayenne.project.cgen.CgenDescriptor;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.project.upgrade.UpgradeChange;
 import org.apache.cayenne.project.upgrade.UpgradeType;
 import org.apache.cayenne.project.upgrade.ProjectFileUpgrader;
@@ -136,11 +136,11 @@ public class DefaultProjectUpgraderTest {
         assertEquals(2, dataMap.getDbEntities().size());
         assertEquals("mixed case column names", dataMap.getDbEntity("db_entity").getComment());
 
-        ReverseEngineering reverseEngineering = dataMap.getReverseEngineering();
-        assertNotNull(reverseEngineering);
-        assertArrayEquals(new String[]{"TABLE", "VIEW"}, reverseEngineering.getTableTypes());
+        DbImport dbImport = dataMap.getDbImport();
+        assertNotNull(dbImport);
+        assertArrayEquals(new String[]{"TABLE", "VIEW"}, dbImport.getTableTypes());
         assertEquals("org.apache.cayenne.dbsync.naming.DefaultObjectNameGenerator",
-                reverseEngineering.getNamingStrategy());
+                dbImport.getNamingStrategy());
 
         assertEquals(1, dataMap.getCgenDescriptors().size());
         CgenDescriptor cgen = dataMap.getCgenDescriptors().get(0);

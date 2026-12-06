@@ -23,7 +23,7 @@ import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.action.DbIm
 import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.tree.DbImportTreeNode;
 import org.apache.cayenne.project.dbimport.Catalog;
 import org.apache.cayenne.project.dbimport.IncludeTable;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.project.dbimport.Schema;
 
 import javax.swing.*;
@@ -134,7 +134,7 @@ class ConfigToolbar extends JToolBar {
         includeTableLevelButtons.add(includeColumnButton);
         includeTableLevelButtons.add(excludeColumnButton);
 
-        levels.put(ReverseEngineering.class, rootLevelButtons);
+        levels.put(DbImport.class, rootLevelButtons);
         levels.put(Catalog.class, catalogLevelButtons);
         levels.put(Schema.class, schemaLevelButtons);
         levels.put(IncludeTable.class, includeTableLevelButtons);

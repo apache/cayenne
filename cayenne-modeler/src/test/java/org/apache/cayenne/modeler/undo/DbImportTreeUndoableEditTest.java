@@ -23,7 +23,7 @@ import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.DbImportTree;
 import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.tree.DbImportTreeNode;
 import org.apache.cayenne.project.dbimport.Catalog;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -39,8 +39,8 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 public class DbImportTreeUndoableEditTest {
 
     private DataMap dataMap;
-    private ReverseEngineering previous;
-    private ReverseEngineering next;
+    private DbImport previous;
+    private DbImport next;
     private RecordingTree tree;
     private TestSession session;
     private DbImportTreeUndoableEdit edit;
@@ -48,11 +48,11 @@ public class DbImportTreeUndoableEditTest {
     @BeforeEach
     public void setUp() {
         dataMap = new DataMap("map");
-        previous = new ReverseEngineering();
+        previous = new DbImport();
         previous.setName("previous");
-        next = new ReverseEngineering();
+        next = new DbImport();
         next.setName("next");
-        dataMap.setReverseEngineering(new ReverseEngineering(next));
+        dataMap.setDbImport(new DbImport(next));
 
         tree = new RecordingTree();
         session = new TestSession();
@@ -64,16 +64,16 @@ public class DbImportTreeUndoableEditTest {
         session.selectedDataMap = dataMap;
 
         edit.undo();
-        ReverseEngineering undone = dataMap.getReverseEngineering();
+        DbImport undone = dataMap.getDbImport();
         assertApplied(previous, undone);
-        assertSame(undone, tree.getReverseEngineering());
+        assertSame(undone, tree.getDbImport());
         assertEquals(1, tree.translated.size());
         assertSame(undone, tree.translated.get(0));
 
         edit.redo();
-        ReverseEngineering redone = dataMap.getReverseEngineering();
+        DbImport redone = dataMap.getDbImport();
         assertApplied(next, redone);
-        assertSame(redone, tree.getReverseEngineering());
+        assertSame(redone, tree.getDbImport());
         assertEquals(2, tree.translated.size());
         assertSame(redone, tree.translated.get(1));
         assertFalse(tree.transferable);
@@ -84,21 +84,21 @@ public class DbImportTreeUndoableEditTest {
     @Test
     public void laterEditsDoNotChangeSnapshots() {
         edit.undo();
-        dataMap.getReverseEngineering().addCatalog(new Catalog("c1"));
+        dataMap.getDbImport().addCatalog(new Catalog("c1"));
 
         edit.redo();
-        dataMap.getReverseEngineering().addCatalog(new Catalog("c2"));
+        dataMap.getDbImport().addCatalog(new Catalog("c2"));
 
         edit.undo();
-        assertApplied(previous, dataMap.getReverseEngineering());
-        assertEquals(0, dataMap.getReverseEngineering().getCatalogs().size());
+        assertApplied(previous, dataMap.getDbImport());
+        assertEquals(0, dataMap.getDbImport().getCatalogs().size());
 
         edit.redo();
-        assertApplied(next, dataMap.getReverseEngineering());
-        assertEquals(0, dataMap.getReverseEngineering().getCatalogs().size());
+        assertApplied(next, dataMap.getDbImport());
+        assertEquals(0, dataMap.getDbImport().getCatalogs().size());
     }
 
-    private static void assertApplied(ReverseEngineering snapshot, ReverseEngineering applied) {
+    private static void assertApplied(DbImport snapshot, DbImport applied) {
         assertNotSame(snapshot, applied);
         assertEquals(snapshot.getName(), applied.getName());
     }
@@ -110,8 +110,8 @@ public class DbImportTreeUndoableEditTest {
 
         // the tree keeps showing the selected DataMap
         edit.undo();
-        assertApplied(previous, dataMap.getReverseEngineering());
-        assertNull(otherMap.getReverseEngineering());
+        assertApplied(previous, dataMap.getDbImport());
+        assertNull(otherMap.getDbImport());
         assertEquals(List.of(), tree.calls);
         assertEquals(1, session.dirtyCalls);
     }
@@ -119,11 +119,11 @@ public class DbImportTreeUndoableEditTest {
     @Test
     public void undoWithNoDataMapSelected() {
         edit.undo();
-        assertApplied(previous, dataMap.getReverseEngineering());
+        assertApplied(previous, dataMap.getDbImport());
         assertEquals(List.of(), tree.calls);
 
         edit.redo();
-        assertApplied(next, dataMap.getReverseEngineering());
+        assertApplied(next, dataMap.getDbImport());
         assertEquals(List.of(), tree.calls);
     }
 
@@ -133,7 +133,7 @@ public class DbImportTreeUndoableEditTest {
     static class RecordingTree extends DbImportTree {
 
         final List<String> calls = new ArrayList<>();
-        final List<ReverseEngineering> translated = new ArrayList<>();
+        final List<DbImport> translated = new ArrayList<>();
         boolean transferable;
 
         RecordingTree() {
@@ -147,9 +147,9 @@ public class DbImportTreeUndoableEditTest {
         }
 
         @Override
-        public void setReverseEngineering(ReverseEngineering reverseEngineering) {
-            calls.add("setReverseEngineering");
-            super.setReverseEngineering(reverseEngineering);
+        public void setDbImport(DbImport dbImport) {
+            calls.add("setDbImport");
+            super.setDbImport(dbImport);
         }
 
         @Override
@@ -159,9 +159,9 @@ public class DbImportTreeUndoableEditTest {
         }
 
         @Override
-        public void translateReverseEngineeringToTree(ReverseEngineering reverseEngineering, boolean isTransferable) {
-            calls.add("translateReverseEngineeringToTree");
-            translated.add(reverseEngineering);
+        public void translateDbImportToTree(DbImport dbImport, boolean isTransferable) {
+            calls.add("translateDbImportToTree");
+            translated.add(dbImport);
             transferable |= isTransferable;
         }
 

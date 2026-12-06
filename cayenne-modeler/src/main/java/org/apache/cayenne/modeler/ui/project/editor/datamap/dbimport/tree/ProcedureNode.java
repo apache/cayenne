@@ -26,7 +26,7 @@ import java.util.List;
 import org.apache.cayenne.project.dbimport.ExcludeProcedure;
 import org.apache.cayenne.project.dbimport.FilterContainer;
 import org.apache.cayenne.project.dbimport.IncludeProcedure;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 
 abstract class ProcedureNode<T extends Node> extends Node<T> {
 
@@ -35,7 +35,7 @@ abstract class ProcedureNode<T extends Node> extends Node<T> {
     }
 
     @Override
-    public Status getStatus(ReverseEngineering config) {
+    public Status getStatus(DbImport config) {
         Status parentStatus = getParent().getStatus(config);
         if(parentStatus != Status.INCLUDE) {
             return parentStatus;
@@ -54,7 +54,7 @@ abstract class ProcedureNode<T extends Node> extends Node<T> {
         return includesProcedure(includeProcedures, excludeProcedures);
     }
 
-    abstract List<FilterContainer> getContainers(ReverseEngineering config);
+    abstract List<FilterContainer> getContainers(DbImport config);
 
     private Status includesProcedure(Collection<IncludeProcedure> includeProcedures, Collection<ExcludeProcedure> excludeProcedures) {
         if(includeProcedures.isEmpty() && excludeProcedures.isEmpty()) {

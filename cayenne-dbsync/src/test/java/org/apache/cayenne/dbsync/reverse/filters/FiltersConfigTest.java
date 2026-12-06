@@ -26,7 +26,7 @@ import org.apache.cayenne.project.dbimport.ExcludeTable;
 import org.apache.cayenne.project.dbimport.IncludeColumn;
 import org.apache.cayenne.project.dbimport.IncludeProcedure;
 import org.apache.cayenne.project.dbimport.IncludeTable;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.project.dbimport.Schema;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -47,7 +47,7 @@ public class FiltersConfigTest {
 
     @BeforeEach
     public void setUp() throws Exception {
-        ReverseEngineering engineering = new ReverseEngineering();
+        DbImport engineering = new DbImport();
         Catalog catalog = new Catalog("catalog");
         Schema schema = new Schema("schema");
 

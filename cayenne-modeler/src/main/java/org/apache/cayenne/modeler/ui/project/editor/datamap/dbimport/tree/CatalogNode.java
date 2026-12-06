@@ -20,7 +20,7 @@
 package org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.tree;
 
 import org.apache.cayenne.project.dbimport.Catalog;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 
 class CatalogNode extends Node<Node> {
 
@@ -29,7 +29,7 @@ class CatalogNode extends Node<Node> {
     }
 
     @Override
-    public Status getStatus(ReverseEngineering config) {
+    public Status getStatus(DbImport config) {
         if(config.getCatalogs().isEmpty()) {
             return Status.INCLUDE;
         }
@@ -41,7 +41,7 @@ class CatalogNode extends Node<Node> {
         return Status.EXCLUDE_IMPLICIT;
     }
 
-    Catalog getCatalog(ReverseEngineering config) {
+    Catalog getCatalog(DbImport config) {
         for(Catalog catalog : config.getCatalogs()) {
             if(catalog.getName().equals(getName())) {
                 return catalog;

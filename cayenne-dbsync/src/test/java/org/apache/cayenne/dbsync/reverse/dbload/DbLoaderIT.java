@@ -29,7 +29,7 @@ import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.map.DbRelationship;
 import org.apache.cayenne.project.dbimport.ExcludeColumn;
 import org.apache.cayenne.project.dbimport.IncludeTable;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.unit.CayenneProjects;
 import org.apache.cayenne.unit.CayenneTestsEnv;
 import org.junit.jupiter.api.AfterEach;
@@ -56,7 +56,7 @@ public class DbLoaderIT {
 
     @Test
     public void loadingOrder() throws Exception {
-        ReverseEngineering engineering = new ReverseEngineering();
+        DbImport engineering = new DbImport();
         IncludeTable artistTableWithExclusion = new IncludeTable("ARTIST");
         artistTableWithExclusion.addExcludeColumn(new ExcludeColumn("DATE_OF_BIRTH"));
         engineering.addIncludeTable(artistTableWithExclusion);

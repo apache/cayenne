@@ -26,14 +26,14 @@ import org.apache.cayenne.project.dbimport.ExcludeTable;
 import org.apache.cayenne.project.dbimport.IncludeColumn;
 import org.apache.cayenne.project.dbimport.IncludeProcedure;
 import org.apache.cayenne.project.dbimport.IncludeTable;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.project.dbimport.Schema;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class BaseNodeTest {
 
-    ReverseEngineering config;
+    DbImport config;
 
     void assertIncluded(Node<?> node) {
         assertEquals(Status.INCLUDE, node.getStatus(config));
@@ -185,10 +185,10 @@ class BaseNodeTest {
     }
 
     static class ConfigBuilder {
-        ReverseEngineering config;
+        DbImport config;
 
         protected ConfigBuilder() {
-            config = new ReverseEngineering();
+            config = new DbImport();
         }
 
         ConfigBuilder schema(SchemaBuilder schemaBuilder) {
@@ -236,7 +236,7 @@ class BaseNodeTest {
             return this;
         }
 
-        ReverseEngineering build() {
+        DbImport build() {
             return config;
         }
     }

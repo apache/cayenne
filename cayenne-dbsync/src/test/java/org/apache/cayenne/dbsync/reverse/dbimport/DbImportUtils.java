@@ -28,16 +28,16 @@ import org.apache.cayenne.project.dbimport.ExcludeTable;
 import org.apache.cayenne.project.dbimport.IncludeColumn;
 import org.apache.cayenne.project.dbimport.IncludeProcedure;
 import org.apache.cayenne.project.dbimport.IncludeTable;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.project.dbimport.Schema;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class ReverseEngineeringUtils {
+public class DbImportUtils {
 
-    public static void assertCatalog(ReverseEngineering engineering) {
+    public static void assertCatalog(DbImport engineering) {
         Iterator<Catalog> catalogs = engineering.getCatalogs().iterator();
         assertEquals("catalog-name-01", catalogs.next().getName());
         assertEquals("catalog-name-02", catalogs.next().getName());
@@ -81,7 +81,7 @@ public class ReverseEngineeringUtils {
         assertEquals("includeProcedure-03", includeProcedures.next().getPattern());
     }
 
-    public static void assertSchema(ReverseEngineering engineering) {
+    public static void assertSchema(DbImport engineering) {
         Iterator<Schema> schemas = engineering.getSchemas().iterator();
         assertEquals("schema-name-01", schemas.next().getName());
         assertEquals("schema-name-02", schemas.next().getName());
@@ -126,7 +126,7 @@ public class ReverseEngineeringUtils {
         assertEquals("includeProcedure-03", includeProcedures.next().getPattern());
     }
 
-    public static void assertCatalogAndSchema(ReverseEngineering engineering) {
+    public static void assertCatalogAndSchema(DbImport engineering) {
         Catalog catalog = engineering.getCatalogs().iterator().next();
         assertEquals("catalog-name", catalog.getName());
 
@@ -136,7 +136,7 @@ public class ReverseEngineeringUtils {
         assertSchemaContent(schema);
     }
 
-    public static void assertFlat(ReverseEngineering engineering) {
+    public static void assertFlat(DbImport engineering) {
         Iterator<IncludeTable> includeTables = engineering.getIncludeTables().iterator();
         assertEquals("includeTable-01", includeTables.next().getPattern());
         assertEquals("includeTable-02", includeTables.next().getPattern());
@@ -170,15 +170,15 @@ public class ReverseEngineeringUtils {
         assertEquals("includeProcedure-03", includeProcedures.next().getPattern());
     }
 
-    public static void assertSkipRelationshipsLoading(ReverseEngineering engineering) {
+    public static void assertSkipRelationshipsLoading(DbImport engineering) {
         assertTrue(engineering.getSkipRelationshipsLoading());
     }
 
-    public static void assertSkipPrimaryKeyLoading(ReverseEngineering engineering) {
+    public static void assertSkipPrimaryKeyLoading(DbImport engineering) {
         assertTrue(engineering.getSkipPrimaryKeyLoading());
     }
 
-    public static void assertTableTypes(ReverseEngineering engineering) {
+    public static void assertTableTypes(DbImport engineering) {
         assertArrayEquals(new String[]{"type1", "type2", "type3"}, engineering.getTableTypes());
     }
 }

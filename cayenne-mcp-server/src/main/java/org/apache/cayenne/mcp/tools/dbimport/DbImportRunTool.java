@@ -261,7 +261,7 @@ public class DbImportRunTool {
         config.setAdapter(connector.getDbAdapter());
         config.setDataMapName(dataMapName);
         config.setCayenneProject(projectFile.toFile());
-        config.setUseDataMapReverseEngineering(true);
+        config.setUseDataMapDbImport(true);
         return config;
     }
 

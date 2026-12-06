@@ -30,7 +30,7 @@ import org.apache.cayenne.project.dbimport.IncludeColumn;
 import org.apache.cayenne.project.dbimport.IncludeProcedure;
 import org.apache.cayenne.project.dbimport.IncludeTable;
 import org.apache.cayenne.project.dbimport.PatternParam;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 
 import java.awt.event.ActionEvent;
 
@@ -81,9 +81,9 @@ public abstract class AddPatternParamAction extends TreeManipulationAction {
 
     @Override
     public void performAction(ActionEvent e) {
-        ReverseEngineering reverseEngineeringOldCopy = prepareElements();
+        DbImport dbImportOldCopy = prepareElements();
         Object selectedObject;
-        if (reverseEngineeringIsEmpty()) {
+        if (dbImportIsEmpty()) {
             tree.getRootNode().removeAllChildren();
         }
         if (canBeInserted(selectedElement)) {
@@ -106,6 +106,6 @@ public abstract class AddPatternParamAction extends TreeManipulationAction {
             }
             updateSelected = false;
         }
-        completeInserting(reverseEngineeringOldCopy);
+        completeInserting(dbImportOldCopy);
     }
 }

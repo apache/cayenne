@@ -24,7 +24,7 @@ import java.util.List;
 
 import org.apache.cayenne.project.dbimport.Catalog;
 import org.apache.cayenne.project.dbimport.FilterContainer;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 
 class SchemaProcedureNode extends ProcedureNode<SchemaNode> {
 
@@ -33,7 +33,7 @@ class SchemaProcedureNode extends ProcedureNode<SchemaNode> {
     }
 
     @Override
-    List<FilterContainer> getContainers(ReverseEngineering config) {
+    List<FilterContainer> getContainers(DbImport config) {
         List<FilterContainer> containers = new ArrayList<>();
         if(getParent() != null && getParent().getParent() != null) {
             Catalog catalog = getParent().getParent().getCatalog(config);

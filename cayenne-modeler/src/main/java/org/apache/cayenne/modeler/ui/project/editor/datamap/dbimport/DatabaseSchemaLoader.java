@@ -40,7 +40,7 @@ import org.apache.cayenne.project.dbimport.IncludeColumn;
 import org.apache.cayenne.project.dbimport.IncludeProcedure;
 import org.apache.cayenne.project.dbimport.IncludeTable;
 import org.apache.cayenne.project.dbimport.PatternParam;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.project.dbimport.Schema;
 import org.apache.cayenne.project.dbimport.SchemaContainer;
 
@@ -48,35 +48,35 @@ public class DatabaseSchemaLoader {
 
     private static final String INCLUDE_ALL_PATTERN = "%";
 
-    private final ReverseEngineering databaseReverseEngineering;
+    private final DbImport dbImportFromDatabase;
     private final DbAdapterFactory adapterFactory;
 
     public DatabaseSchemaLoader(DbAdapterFactory adapterFactory) {
         this.adapterFactory = adapterFactory;
-        this.databaseReverseEngineering = new ReverseEngineering();
+        this.dbImportFromDatabase = new DbImport();
     }
 
-    public ReverseEngineering load(DBConnector connectionInfo,
+    public DbImport load(DBConnector connectionInfo,
                                    ModelerClassLoader loadingService) throws Exception {
         DbAdapter dbAdapter = new DBConnectorFactory(loadingService).makeAdapter(connectionInfo, adapterFactory);
         try (Connection connection = new DBConnectorFactory(loadingService).makeDataSource(connectionInfo).getConnection()) {
             processCatalogs(connection, dbAdapter);
         }
 
-        if (databaseReverseEngineering.getSchemas().isEmpty() && databaseReverseEngineering.getCatalogs().isEmpty()) {
+        if (dbImportFromDatabase.getSchemas().isEmpty() && dbImportFromDatabase.getCatalogs().isEmpty()) {
             loadTables(connectionInfo, loadingService, null, null);
         }
 
         sort();
-        return databaseReverseEngineering;
+        return dbImportFromDatabase;
     }
 
     private void sort() {
-        databaseReverseEngineering.getCatalogs().forEach(catalog -> {
+        dbImportFromDatabase.getCatalogs().forEach(catalog -> {
             catalog.getSchemas().forEach(this::sort);
             sort(catalog);
         });
-        sort(databaseReverseEngineering);
+        sort(dbImportFromDatabase);
     }
 
     private void sort(FilterContainer filterContainer) {
@@ -126,7 +126,7 @@ public class DatabaseSchemaLoader {
         }
     }
 
-    public ReverseEngineering loadTables(DBConnector connectionInfo,
+    public DbImport loadTables(DBConnector connectionInfo,
                                          ModelerClassLoader loadingService,
                                          TreePath path,
                                          String[] tableTypesFromConfig) throws Exception {
@@ -174,10 +174,10 @@ public class DatabaseSchemaLoader {
                 packProcedures(connection);
             }
         }
-        return databaseReverseEngineering;
+        return dbImportFromDatabase;
     }
 
-    public ReverseEngineering loadColumns(DBConnector connectionInfo,
+    public DbImport loadColumns(DBConnector connectionInfo,
                                           ModelerClassLoader loadingService,
                                           TreePath path) throws SQLException {
         int pathIndex = 1;
@@ -203,19 +203,19 @@ public class DatabaseSchemaLoader {
             }
         }
         sort();
-        return databaseReverseEngineering;
+        return dbImportFromDatabase;
     }
 
     private FilterContainer packFilterContainer(String catalogName, String schemaName) {
         SchemaContainer parentCatalog;
         if (catalogName == null) {
-            parentCatalog = databaseReverseEngineering;
+            parentCatalog = dbImportFromDatabase;
         } else {
-            parentCatalog = getCatalogByName(databaseReverseEngineering.getCatalogs(), catalogName);
+            parentCatalog = getCatalogByName(dbImportFromDatabase.getCatalogs(), catalogName);
             if (parentCatalog == null) {
                 parentCatalog = new Catalog();
                 parentCatalog.setName(catalogName);
-                databaseReverseEngineering.addCatalog((Catalog) parentCatalog);
+                dbImportFromDatabase.addCatalog((Catalog) parentCatalog);
             }
         }
 
@@ -247,7 +247,7 @@ public class DatabaseSchemaLoader {
     }
 
     private void packProcedures(Connection connection) throws SQLException {
-        Collection<Catalog> catalogs = databaseReverseEngineering.getCatalogs();
+        Collection<Catalog> catalogs = dbImportFromDatabase.getCatalogs();
         for (Catalog catalog : catalogs) {
             Collection<Schema> schemas = catalog.getSchemas();
             if (!schemas.isEmpty()) {
@@ -261,7 +261,7 @@ public class DatabaseSchemaLoader {
             }
         }
 
-        Collection<Schema> schemas = databaseReverseEngineering.getSchemas();
+        Collection<Schema> schemas = dbImportFromDatabase.getSchemas();
         for (Schema schema : schemas) {
             ResultSet procResultSet = getProcedures(connection, null, schema.getName());
             packProcedures(procResultSet, schema);
@@ -287,8 +287,8 @@ public class DatabaseSchemaLoader {
         table.setPattern(tableName);
 
         if (catalogName == null && schemaName == null) {
-            if (!databaseReverseEngineering.getIncludeTables().contains(table)) {
-                databaseReverseEngineering.addIncludeTable(table);
+            if (!dbImportFromDatabase.getIncludeTables().contains(table)) {
+                dbImportFromDatabase.addIncludeTable(table);
             }
             addColumn(null, table, columnName);
             return;
@@ -310,7 +310,7 @@ public class DatabaseSchemaLoader {
             return;
         }
 
-        filterContainer = filterContainer == null ? databaseReverseEngineering : filterContainer;
+        filterContainer = filterContainer == null ? dbImportFromDatabase : filterContainer;
         IncludeTable foundTable = getTableByName(filterContainer.getIncludeTables(), table.getPattern());
         table = foundTable != null ? foundTable : table;
         IncludeColumn includeColumn = new IncludeColumn(columnName);

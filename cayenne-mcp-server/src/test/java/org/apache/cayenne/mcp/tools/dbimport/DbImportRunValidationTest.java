@@ -113,7 +113,7 @@ public class DbImportRunValidationTest {
     }
 
     @Test
-    public void noReverseEngineeringProceedsThroughToConnectorCheck(@TempDir Path tmp) throws IOException {
+    public void noDbImportProceedsThroughToConnectorCheck(@TempDir Path tmp) throws IOException {
         Path projectFile = copyFixture("no-dbimport", tmp);
         Preferences isolatedRoot = isolatedPrefsRoot();
 

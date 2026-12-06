@@ -49,7 +49,7 @@ import org.apache.cayenne.project.dbimport.FilterContainer;
 import org.apache.cayenne.project.dbimport.IncludeColumn;
 import org.apache.cayenne.project.dbimport.IncludeProcedure;
 import org.apache.cayenne.project.dbimport.IncludeTable;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.project.dbimport.Schema;
 import org.apache.cayenne.query.CapsStrategy;
 import org.apache.cayenne.query.PrefetchTreeNode;
@@ -99,27 +99,27 @@ public class SchemaConformanceTest {
     }
 
     @Test
-    public void freeTextReverseEngineeringMatchesSchema() throws Exception {
+    public void freeTextDbImportMatchesSchema() throws Exception {
         Catalog catalog = new Catalog();
         catalog.addSchema(new Schema("schéma-01 %"));
-        ReverseEngineering freeText = new ReverseEngineering();
+        DbImport freeText = new DbImport();
         freeText.addIncludeTable(new IncludeTable());
         freeText.addCatalog(catalog);
         freeText.addSchema(new Schema());
         freeText.setTableTypes(List.of("SYSTEM TABLE", "GLOBAL TEMPORARY"));
 
         DataMap map = createDataMap();
-        map.setReverseEngineering(freeText);
+        map.setDbImport(freeText);
         assertMatchesSchema(map);
     }
 
     @Test
     public void blankTableTypesMatchSchema() throws Exception {
-        ReverseEngineering blankTableTypes = new ReverseEngineering();
+        DbImport blankTableTypes = new DbImport();
         blankTableTypes.addTableType(" ");
 
         DataMap map = createDataMap();
-        map.setReverseEngineering(blankTableTypes);
+        map.setDbImport(blankTableTypes);
         assertTrue(encode(map).contains("<tableTypes/>"));
         assertMatchesSchema(map);
     }
@@ -158,7 +158,7 @@ public class SchemaConformanceTest {
         addDbEntities(map);
         addObjEntities(map);
         addQueries(map, procedure);
-        map.setReverseEngineering(createReverseEngineering());
+        map.setDbImport(createDbImport());
         addCgenDescriptors(map);
         return map;
     }
@@ -349,32 +349,32 @@ public class SchemaConformanceTest {
         query.setStatementFetchSize(20);
     }
 
-    private static ReverseEngineering createReverseEngineering() {
-        ReverseEngineering reverseEngineering = new ReverseEngineering();
-        addFilters(reverseEngineering);
+    private static DbImport createDbImport() {
+        DbImport dbImport = new DbImport();
+        addFilters(dbImport);
 
         Catalog catalog = new Catalog("CATALOG");
         addFilters(catalog);
         Schema catalogSchema = new Schema("SCHEMA_01");
         addFilters(catalogSchema);
         catalog.addSchema(catalogSchema);
-        reverseEngineering.addCatalog(catalog);
+        dbImport.addCatalog(catalog);
 
         Schema schema = new Schema("SCHEMA_02");
         addFilters(schema);
-        reverseEngineering.addSchema(schema);
+        dbImport.addSchema(schema);
 
-        reverseEngineering.setTableTypes(List.of("TABLE", "VIEW"));
-        reverseEngineering.setDefaultPackage("org.example.imported");
-        reverseEngineering.setForceDataMapCatalog(true);
-        reverseEngineering.setForceDataMapSchema(true);
-        reverseEngineering.setMeaningfulPkTables("ARTIST");
-        reverseEngineering.setNamingStrategy("org.example.NameGenerator");
-        reverseEngineering.setSkipPrimaryKeyLoading(true);
-        reverseEngineering.setSkipRelationshipsLoading(true);
-        reverseEngineering.setStripFromTableNames("^T_");
-        reverseEngineering.setUseJava7Types(true);
-        return reverseEngineering;
+        dbImport.setTableTypes(List.of("TABLE", "VIEW"));
+        dbImport.setDefaultPackage("org.example.imported");
+        dbImport.setForceDataMapCatalog(true);
+        dbImport.setForceDataMapSchema(true);
+        dbImport.setMeaningfulPkTables("ARTIST");
+        dbImport.setNamingStrategy("org.example.NameGenerator");
+        dbImport.setSkipPrimaryKeyLoading(true);
+        dbImport.setSkipRelationshipsLoading(true);
+        dbImport.setStripFromTableNames("^T_");
+        dbImport.setUseJava7Types(true);
+        return dbImport;
     }
 
     private static void addFilters(FilterContainer container) {

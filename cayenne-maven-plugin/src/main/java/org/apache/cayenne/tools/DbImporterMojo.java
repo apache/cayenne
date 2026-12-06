@@ -30,8 +30,8 @@ import org.apache.cayenne.dbsync.reverse.filters.FiltersConfigBuilder;
 import org.apache.cayenne.di.ClassLoaderManager;
 import org.apache.cayenne.di.DIBootstrap;
 import org.apache.cayenne.di.Injector;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
-import org.apache.cayenne.tools.dbimport.MavenReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
+import org.apache.cayenne.tools.dbimport.MavenDbImport;
 import org.apache.cayenne.util.Util;
 import org.apache.maven.plugin.AbstractMojo;
 import org.apache.maven.plugin.MojoExecutionException;
@@ -100,7 +100,7 @@ public class DbImporterMojo extends AbstractMojo {
      * An object that contains reverse engineering rules.
      */
     @Parameter(name = "dbimport", property = "dbimport", alias = "dbImport")
-    private MavenReverseEngineering dbImportConfig = new MavenReverseEngineering();
+    private MavenDbImport dbImportConfig = new MavenDbImport();
 
     @Parameter(defaultValue = "${project}" )
     private MavenProject project;
@@ -120,14 +120,14 @@ public class DbImporterMojo extends AbstractMojo {
                 new DbSyncModule(), new ToolsModule(logger), new DbImportModule(),
                 binder -> binder.bind(ClassLoaderManager.class).toInstance(new MavenPluginClassLoaderManager(project)));
 
-        ReverseEngineering reverseEngineering = getReverseEngineering();
-        final DbImportConfiguration config = createConfig(reverseEngineering, logger);
+        DbImport dbImport = getDbImport();
+        final DbImportConfiguration config = createConfig(dbImport, logger);
 
         DbAdapterFactory dbAdapterFactory = injector.getInstance(DbAdapterFactory.class);
         try {
             DataSource dataSource = config.createDataSource();
             DbAdapter dbAdapter = dbAdapterFactory.createAdapter(config.getAdapter(), dataSource);
-            config.setFiltersConfig(new FiltersConfigBuilder(reverseEngineering)
+            config.setFiltersConfig(new FiltersConfigBuilder(dbImport)
                     .dataSource(dataSource)
                     .dbAdapter(dbAdapter)
                     .build());
@@ -136,7 +136,7 @@ public class DbImporterMojo extends AbstractMojo {
         }
 
         final DbImportConfigurationValidator validator = new DbImportConfigurationValidator(
-                reverseEngineering, config, injector);
+                dbImport, config, injector);
 
         // TODO: "validator.validate()" creates an adapter (detecting the DB type), then "DbImportAction.execute()"
         //   does it again. The adapter should be created once and shared to avoid this extra operation
@@ -164,33 +164,33 @@ public class DbImporterMojo extends AbstractMojo {
     }
 
     DbImportConfiguration createConfig(Logger logger) {
-        return createConfig(getReverseEngineering(), logger);
+        return createConfig(getDbImport(), logger);
     }
 
-    DbImportConfiguration createConfig(ReverseEngineering reverseEngineering, Logger logger) {
+    DbImportConfiguration createConfig(DbImport dbImport, Logger logger) {
 
         DbImportConfiguration config = new DbImportConfiguration();
-        if (reverseEngineering.getCatalogs().size() == 0 && reverseEngineering.isEmptyContainer()) {
-            config.setUseDataMapReverseEngineering(true);
+        if (dbImport.getCatalogs().size() == 0 && dbImport.isEmptyContainer()) {
+            config.setUseDataMapDbImport(true);
         }
         config.setAdapter(adapter);
-        config.setDefaultPackage(reverseEngineering.getDefaultPackage());
+        config.setDefaultPackage(dbImport.getDefaultPackage());
         config.setDriver(dataSource.getDriver());
-        config.setForceDataMapCatalog(reverseEngineering.isForceDataMapCatalog());
-        config.setForceDataMapSchema(reverseEngineering.isForceDataMapSchema());
+        config.setForceDataMapCatalog(dbImport.isForceDataMapCatalog());
+        config.setForceDataMapSchema(dbImport.isForceDataMapSchema());
         config.setLogger(logger);
-        config.setMeaningfulPkTables(reverseEngineering.getMeaningfulPkTables());
-        config.setNamingStrategy(reverseEngineering.getNamingStrategy());
+        config.setMeaningfulPkTables(dbImport.getMeaningfulPkTables());
+        config.setNamingStrategy(dbImport.getNamingStrategy());
         config.setPassword(dataSource.getPassword());
-        config.setSkipRelationshipsLoading(reverseEngineering.getSkipRelationshipsLoading());
-        config.setSkipPrimaryKeyLoading(reverseEngineering.getSkipPrimaryKeyLoading());
-        config.setStripFromTableNames(reverseEngineering.getStripFromTableNames());
-        config.setTableTypes(reverseEngineering.getTableTypes());
+        config.setSkipRelationshipsLoading(dbImport.getSkipRelationshipsLoading());
+        config.setSkipPrimaryKeyLoading(dbImport.getSkipPrimaryKeyLoading());
+        config.setStripFromTableNames(dbImport.getStripFromTableNames());
+        config.setTableTypes(dbImport.getTableTypes());
         config.setCayenneProject(cayenneProject);
         config.setDataMapName(dataMap);
         config.setUrl(dataSource.getUrl());
         config.setUsername(dataSource.getUsername());
-        config.setUseJava7Types(reverseEngineering.isUseJava7Types());
+        config.setUseJava7Types(dbImport.isUseJava7Types());
 
         return config;
     }
@@ -212,26 +212,26 @@ public class DbImporterMojo extends AbstractMojo {
         }
     }
 
-    public void setDbimport(MavenReverseEngineering dbImportConfig) {
+    public void setDbimport(MavenDbImport dbImportConfig) {
         this.dbImportConfig = dbImportConfig;
     }
 
-    public void setDbImport(MavenReverseEngineering dbImportConfig) {
+    public void setDbImport(MavenDbImport dbImportConfig) {
         this.dbImportConfig = dbImportConfig;
     }
 
     /**
      * @since 6.0
      */
-    public MavenReverseEngineering getDbImport() {
+    public MavenDbImport getDbImportConfig() {
         return dbImportConfig;
     }
 
     /**
      * Returns reverse engineering settings built from the "dbimport" configuration.
      */
-    public ReverseEngineering getReverseEngineering() {
-        return dbImportConfig.toReverseEngineering();
+    public DbImport getDbImport() {
+        return dbImportConfig.toDbImport();
     }
 
     public DbImportDataSourceConfig getDataSource() {

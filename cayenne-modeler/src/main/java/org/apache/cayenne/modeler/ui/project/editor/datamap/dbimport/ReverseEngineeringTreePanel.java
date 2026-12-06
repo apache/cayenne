@@ -31,7 +31,7 @@ import org.apache.cayenne.project.dbimport.ExcludeTable;
 import org.apache.cayenne.project.dbimport.IncludeColumn;
 import org.apache.cayenne.project.dbimport.IncludeProcedure;
 import org.apache.cayenne.project.dbimport.IncludeTable;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.project.dbimport.Schema;
 
 import javax.swing.*;
@@ -71,7 +71,7 @@ class ReverseEngineeringTreePanel extends ProjectPanel {
     }
 
     void updateTree() {
-        reverseEngineeringTree.translateReverseEngineeringToTree(getReverseEngineeringBySelectedMap(), false);
+        reverseEngineeringTree.translateDbImportToTree(getDbImportBySelectedMap(), false);
     }
 
     private void initLayout() {
@@ -82,7 +82,7 @@ class ReverseEngineeringTreePanel extends ProjectPanel {
         reverseEngineeringTree.setCellEditor(editor);
         popups.put(Catalog.class, new CatalogPopUpMenu(actions));
         popups.put(Schema.class, new SchemaPopUpMenu(actions));
-        popups.put(ReverseEngineering.class, new RootPopUpMenu(actions));
+        popups.put(DbImport.class, new RootPopUpMenu(actions));
         popups.put(String.class, new RootPopUpMenu(actions));
         popups.put(IncludeTable.class, new IncludeTablePopUpMenu(actions));
         popups.put(ExcludeTable.class, new DefaultPopUpMenu(actions));
@@ -117,7 +117,7 @@ class ReverseEngineeringTreePanel extends ProjectPanel {
                         popupMenu = popups.get(selectedElement.getUserObject().getClass());
                     } else {
                         selectedElement = reverseEngineeringTree.getRootNode();
-                        popupMenu = popups.get(ReverseEngineering.class);
+                        popupMenu = popups.get(DbImport.class);
                     }
                     if (popupMenu != null) {
                         popupMenu.setSelectedElement(selectedElement);
@@ -127,7 +127,7 @@ class ReverseEngineeringTreePanel extends ProjectPanel {
                 } else if (reverseEngineeringTree.getSelectionPath() != null) {
                     DbImportTreeNode selectedNode = reverseEngineeringTree.getSelectedNode();
 
-                    if (selectedNode.isLabel() || selectedNode.isReverseEngineering()) {
+                    if (selectedNode.isLabel() || selectedNode.isDbImport()) {
                         return;
                     }
 
@@ -166,9 +166,9 @@ class ReverseEngineeringTreePanel extends ProjectPanel {
         dbSchemaPanel.resetHorizontalScroll();
     }
 
-    private ReverseEngineering getReverseEngineeringBySelectedMap() {
+    private DbImport getDbImportBySelectedMap() {
         DataMap dataMap = session.getSelectedDataMap();
-        return dataMap.getReverseEngineering();
+        return dataMap.getDbImport();
     }
 
     private void changeIcons() {

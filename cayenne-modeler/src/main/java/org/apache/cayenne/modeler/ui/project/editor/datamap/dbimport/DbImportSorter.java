@@ -24,7 +24,7 @@ import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.tree.NodeTy
 import org.apache.cayenne.project.dbimport.Catalog;
 import org.apache.cayenne.project.dbimport.FilterContainer;
 import org.apache.cayenne.project.dbimport.IncludeTable;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.project.dbimport.Schema;
 import org.apache.cayenne.project.dbimport.SchemaContainer;
 
@@ -62,10 +62,10 @@ public class DbImportSorter {
 
         Object userObject = parentNode.getUserObject();
 
-        if (parentNode.isReverseEngineering()) {
-            syncCatalogs(parentNode, (ReverseEngineering) userObject);
-            syncSchemas(parentNode, (ReverseEngineering) userObject);
-            syncPatternParamsInContainer(parentNode, (ReverseEngineering) userObject);
+        if (parentNode.isDbImport()) {
+            syncCatalogs(parentNode, (DbImport) userObject);
+            syncSchemas(parentNode, (DbImport) userObject);
+            syncPatternParamsInContainer(parentNode, (DbImport) userObject);
         }
         if (parentNode.isCatalog()) {
             syncSchemas(parentNode, (Catalog) userObject);
@@ -79,8 +79,8 @@ public class DbImportSorter {
         }
     }
 
-    private static void syncCatalogs(DbImportTreeNode node, ReverseEngineering reverseEngineering) {
-        syncPatternParams(reverseEngineering.getCatalogs(), node, NodeType.CATALOG);
+    private static void syncCatalogs(DbImportTreeNode node, DbImport dbImport) {
+        syncPatternParams(dbImport.getCatalogs(), node, NodeType.CATALOG);
     }
 
     private static void syncSchemas(DbImportTreeNode node, SchemaContainer schemaContainer) {

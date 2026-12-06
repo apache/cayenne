@@ -43,7 +43,7 @@ import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.projecttools.FileProjectSaver;
 import org.apache.cayenne.project.dbimport.ExcludeTable;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.project.dbimport.Schema;
 import org.apache.cayenne.util.Util;
 import org.apache.cayenne.unit.TestAdapters;
@@ -271,14 +271,14 @@ public class DefaultDbImportActionTest {
     }
 
     @Test
-    public void dataMapReverseEngineering() throws Exception {
+    public void dataMapDbImport() throws Exception {
         DataMap map = new DataMap("map");
-        map.setReverseEngineering(reverseEngineering());
+        map.setDbImport(dbImport());
         DbImportConfiguration config = new DbImportConfiguration();
-        config.setUseDataMapReverseEngineering(true);
+        config.setUseDataMapDbImport(true);
 
         DefaultDbImportAction action = buildDbImportAction(null, null, null);
-        action.applyDataMapReverseEngineering(map, config, null, null);
+        action.applyDataMapDbImport(map, config, null, null);
 
         assertEquals("org.example", config.getDefaultPackage());
         assertEquals("ARTIST", config.getMeaningfulPkTables());
@@ -288,17 +288,17 @@ public class DefaultDbImportActionTest {
         assertEquals(List.of(), logger.warnings);
 
         // building the filters doesn't change the settings of the DataMap
-        assertEquals(1, map.getReverseEngineering().getExcludeTables().size());
+        assertEquals(1, map.getDbImport().getExcludeTables().size());
     }
 
     @Test
-    public void dataMapReverseEngineeringSkipped() throws Exception {
+    public void dataMapDbImportSkipped() throws Exception {
         DataMap map = new DataMap("map");
-        map.setReverseEngineering(reverseEngineering());
+        map.setDbImport(dbImport());
         DbImportConfiguration config = new DbImportConfiguration();
 
         DefaultDbImportAction action = buildDbImportAction(null, null, null);
-        action.applyDataMapReverseEngineering(map, config, null, null);
+        action.applyDataMapDbImport(map, config, null, null);
 
         assertNull(config.getDefaultPackage());
         assertFalse(config.getDbLoaderConfig().isSkipPrimaryKeyLoading());
@@ -307,15 +307,15 @@ public class DefaultDbImportActionTest {
     }
 
     @Test
-    public void dataMapReverseEngineeringMissing() throws Exception {
+    public void dataMapDbImportMissing() throws Exception {
         DbImportConfiguration config = new DbImportConfiguration();
-        config.setUseDataMapReverseEngineering(true);
+        config.setUseDataMapDbImport(true);
 
         DefaultDbImportAction action = buildDbImportAction(null, null, null);
-        action.applyDataMapReverseEngineering(new DataMap("map"), config, null, null);
+        action.applyDataMapDbImport(new DataMap("map"), config, null, null);
 
         // no target DataMap yet
-        action.applyDataMapReverseEngineering(null, config, null, null);
+        action.applyDataMapDbImport(null, config, null, null);
 
         assertNull(config.getDefaultPackage());
         String missing = "Missing dbimport config. Database is imported completely.";
@@ -388,15 +388,15 @@ public class DefaultDbImportActionTest {
         return project;
     }
 
-    private static ReverseEngineering reverseEngineering() {
-        ReverseEngineering reverseEngineering = new ReverseEngineering();
-        reverseEngineering.setDefaultPackage("org.example");
-        reverseEngineering.setMeaningfulPkTables("ARTIST");
-        reverseEngineering.setSkipPrimaryKeyLoading(true);
-        reverseEngineering.addTableType("TABLE");
-        reverseEngineering.addSchema(new Schema("SCHEMA_01"));
-        reverseEngineering.addExcludeTable(new ExcludeTable("TMP_.*"));
-        return reverseEngineering;
+    private static DbImport dbImport() {
+        DbImport dbImport = new DbImport();
+        dbImport.setDefaultPackage("org.example");
+        dbImport.setMeaningfulPkTables("ARTIST");
+        dbImport.setSkipPrimaryKeyLoading(true);
+        dbImport.addTableType("TABLE");
+        dbImport.addSchema(new Schema("SCHEMA_01"));
+        dbImport.addExcludeTable(new ExcludeTable("TMP_.*"));
+        return dbImport;
     }
 
     private DefaultDbImportAction buildDbImportAction(FileProjectSaver projectSaver, ProjectLoader projectLoader,

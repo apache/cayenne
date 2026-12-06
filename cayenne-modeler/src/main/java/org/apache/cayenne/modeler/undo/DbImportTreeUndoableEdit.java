@@ -23,7 +23,7 @@ import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.tree.DbImportTreeNode;
 import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.DbImportTree;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 
 import javax.swing.undo.AbstractUndoableEdit;
 import javax.swing.undo.CannotRedoException;
@@ -32,17 +32,17 @@ import java.util.List;
 
 public class DbImportTreeUndoableEdit extends AbstractUndoableEdit {
 
-    private ReverseEngineering previousReverseEngineering;
-    private ReverseEngineering nextReverseEngineering;
+    private DbImport previousDbImport;
+    private DbImport nextDbImport;
     private DbImportTree tree;
     private ProjectSession session;
     private DataMap dataMap;
 
-    public DbImportTreeUndoableEdit(ReverseEngineering previousReverseEngineering, ReverseEngineering nextReverseEngineering,
+    public DbImportTreeUndoableEdit(DbImport previousDbImport, DbImport nextDbImport,
                                     DbImportTree tree, ProjectSession session, DataMap dataMap) {
         this.tree = tree;
-        this.previousReverseEngineering = previousReverseEngineering;
-        this.nextReverseEngineering = nextReverseEngineering;
+        this.previousDbImport = previousDbImport;
+        this.nextDbImport = nextDbImport;
         this.session = session;
         this.dataMap = dataMap;
     }
@@ -54,17 +54,17 @@ public class DbImportTreeUndoableEdit extends AbstractUndoableEdit {
 
     @Override
     public void redo() throws CannotRedoException {
-        apply(nextReverseEngineering);
+        apply(nextDbImport);
     }
 
     @Override
     public void undo() throws CannotUndoException {
-        apply(previousReverseEngineering);
+        apply(previousDbImport);
     }
 
-    private void apply(ReverseEngineering snapshot) {
+    private void apply(DbImport snapshot) {
         // the snapshot must stay intact for the next undo or redo, while the live settings are edited in place
-        ReverseEngineering reverseEngineering = new ReverseEngineering(snapshot);
+        DbImport dbImport = new DbImport(snapshot);
 
         // the tree shows the settings of the selected DataMap, that may be another one by now, or none
         boolean shown = session.getSelectedDataMap() == dataMap;
@@ -72,13 +72,13 @@ public class DbImportTreeUndoableEdit extends AbstractUndoableEdit {
             tree.stopEditing();
         }
 
-        dataMap.setReverseEngineering(reverseEngineering);
+        dataMap.setDbImport(dbImport);
         session.setDirty(true);
 
         if (shown) {
-            tree.setReverseEngineering(reverseEngineering);
+            tree.setDbImport(dbImport);
             List<DbImportTreeNode> list = tree.getTreeExpandList();
-            tree.translateReverseEngineeringToTree(reverseEngineering, false);
+            tree.translateDbImportToTree(dbImport, false);
             tree.expandTree(list);
         }
     }

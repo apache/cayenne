@@ -29,7 +29,7 @@ import org.apache.cayenne.project.dbimport.IncludeColumn;
 import org.apache.cayenne.project.dbimport.IncludeProcedure;
 import org.apache.cayenne.project.dbimport.IncludeTable;
 import org.apache.cayenne.project.dbimport.PatternParam;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.project.dbimport.Schema;
 
 import javax.swing.tree.DefaultMutableTreeNode;
@@ -99,8 +99,8 @@ public class DbImportTreeNode extends DefaultMutableTreeNode {
         return (getUserObjectClass() == Catalog.class);
     }
 
-    public boolean isReverseEngineering() {
-        return (getUserObjectClass() == ReverseEngineering.class);
+    public boolean isDbImport() {
+        return (getUserObjectClass() == DbImport.class);
     }
 
     public Class<?> getUserObjectClass() {
@@ -108,15 +108,15 @@ public class DbImportTreeNode extends DefaultMutableTreeNode {
     }
 
     // Compare parents chain
-    public boolean parentsIsEqual(DbImportTreeNode reverseEngineeringNode) {
-        ArrayList<DbImportTreeNode> reverseEngineeringNodeParents;
-        if (reverseEngineeringNode == null) {
-            reverseEngineeringNodeParents = new ArrayList<>();
+    public boolean parentsIsEqual(DbImportTreeNode dbImportNode) {
+        ArrayList<DbImportTreeNode> dbImportNodeParents;
+        if (dbImportNode == null) {
+            dbImportNodeParents = new ArrayList<>();
         } else {
-            reverseEngineeringNodeParents = reverseEngineeringNode.getParents();
+            dbImportNodeParents = dbImportNode.getParents();
         }
         ArrayList<DbImportTreeNode> dbNodeParents = getParents();
-        for (DbImportTreeNode node : reverseEngineeringNodeParents) {
+        for (DbImportTreeNode node : dbImportNodeParents) {
             int deleteIndex = -1;
             for (int i = 0; i < dbNodeParents.size(); i++) {
                 if (node.getSimpleNodeName().equals(dbNodeParents.get(i).getSimpleNodeName())) {
@@ -169,7 +169,7 @@ public class DbImportTreeNode extends DefaultMutableTreeNode {
     }
 
     public String getSimpleNodeName() {
-        if (userObject instanceof ReverseEngineering) {
+        if (userObject instanceof DbImport) {
             return "";
         } else if (userObject instanceof FilterContainer) {
             return ((FilterContainer) userObject).getName();
@@ -182,7 +182,7 @@ public class DbImportTreeNode extends DefaultMutableTreeNode {
     public String toString() {
         if (userObject == null) {
             return "";
-        } else if (userObject instanceof ReverseEngineering) {
+        } else if (userObject instanceof DbImport) {
             return "Reverse Engineering Configuration:";
         } else {
             return getNodeName();

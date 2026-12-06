@@ -24,7 +24,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 import groovy.lang.Closure;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.project.dbimport.Schema;
 
 /**
@@ -117,30 +117,30 @@ public class DbImportConfig extends SchemaContainer {
         catalogs.add(configure(closure, new SchemaContainer(name)));
     }
 
-    public ReverseEngineering toReverseEngineering() {
-        final ReverseEngineering reverseEngineering = new ReverseEngineering();
-        reverseEngineering.setSkipRelationshipsLoading(skipRelationshipsLoading);
-        reverseEngineering.setSkipPrimaryKeyLoading(skipPrimaryKeyLoading);
-        reverseEngineering.setForceDataMapCatalog(forceDataMapCatalog);
-        reverseEngineering.setForceDataMapSchema(forceDataMapSchema);
-        reverseEngineering.setDefaultPackage(defaultPackage);
-        reverseEngineering.setMeaningfulPkTables(meaningfulPkTables);
-        reverseEngineering.setNamingStrategy(namingStrategy);
-        reverseEngineering.setStripFromTableNames(stripFromTableNames);
-        reverseEngineering.setUseJava7Types(useJava7Types);
-        reverseEngineering.setTableTypes(tableTypes);
+    public DbImport toDbImport() {
+        final DbImport dbImport = new DbImport();
+        dbImport.setSkipRelationshipsLoading(skipRelationshipsLoading);
+        dbImport.setSkipPrimaryKeyLoading(skipPrimaryKeyLoading);
+        dbImport.setForceDataMapCatalog(forceDataMapCatalog);
+        dbImport.setForceDataMapSchema(forceDataMapSchema);
+        dbImport.setDefaultPackage(defaultPackage);
+        dbImport.setMeaningfulPkTables(meaningfulPkTables);
+        dbImport.setNamingStrategy(namingStrategy);
+        dbImport.setStripFromTableNames(stripFromTableNames);
+        dbImport.setUseJava7Types(useJava7Types);
+        dbImport.setTableTypes(tableTypes);
 
         for(SchemaContainer catalog : catalogs) {
-            reverseEngineering.addCatalog(catalog.toCatalog());
+            dbImport.addCatalog(catalog.toCatalog());
         }
 
         for(FilterContainer schema : schemas) {
-            reverseEngineering.addSchema(schema.fillContainer(new Schema()));
+            dbImport.addSchema(schema.fillContainer(new Schema()));
         }
 
-        fillContainer(reverseEngineering);
+        fillContainer(dbImport);
 
-        return reverseEngineering;
+        return dbImport;
     }
 
     public boolean isSkipRelationshipsLoading() {

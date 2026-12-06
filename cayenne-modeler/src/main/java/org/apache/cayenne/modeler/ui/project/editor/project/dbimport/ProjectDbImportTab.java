@@ -31,7 +31,7 @@ public class ProjectDbImportTab extends ProjectGeneratorsTab {
     private final ModelerDbImportAction dbImportAction;
 
     public ProjectDbImportTab(ProjectSession session) {
-        super(session, dataMap -> dataMap.getReverseEngineering() != null, false,
+        super(session, dataMap -> dataMap.getDbImport() != null, false,
                 "icon-dbi-runImport.png", "Run reverse engineering on selected datamaps.");
         this.dbImportAction = new ModelerDbImportAction(app);
     }

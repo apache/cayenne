@@ -124,7 +124,7 @@ public class DbImportTreeCellEditor extends DefaultTreeCellEditor {
         return true;
     }
 
-    private boolean isValidReverseEngineering() {
+    private boolean isValidDbImport() {
         try {
             Pattern.compile(super.getCellEditorValue().toString());
         } catch (Exception exception) {
@@ -138,7 +138,7 @@ public class DbImportTreeCellEditor extends DefaultTreeCellEditor {
         if (tree.getSelectionPath() == null) {
             return;
         }
-        if (!Util.isEmptyString(super.getCellEditorValue().toString()) && !insertableNodeExist() && (isValidReverseEngineering())) {
+        if (!Util.isEmptyString(super.getCellEditorValue().toString()) && !insertableNodeExist() && (isValidDbImport())) {
             EditNodeAction action = actions.getEditNodeAction();
             action.setActionName(super.getCellEditorValue().toString());
             action.actionPerformed(null);

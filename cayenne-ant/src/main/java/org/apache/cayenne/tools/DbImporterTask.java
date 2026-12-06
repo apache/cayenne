@@ -37,7 +37,7 @@ import org.apache.cayenne.dbsync.reverse.filters.FiltersConfigBuilder;
 import org.apache.cayenne.di.DIBootstrap;
 import org.apache.cayenne.di.Injector;
 import org.apache.cayenne.project.dbimport.Catalog;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.tools.dbimport.AntFilterContainer;
 import org.apache.cayenne.tools.dbimport.AntIncludeTable;
 import org.apache.cayenne.tools.dbimport.AntPatternParam;
@@ -124,18 +124,18 @@ public class DbImporterTask extends Task {
     @Override
     public void execute() {
         Logger logger = new AntLogger(this);
-        ReverseEngineering reverseEngineering = getReverseEngineering();
+        DbImport dbImport = getDbImport();
         final Injector injector = DIBootstrap.createInjector(new DbSyncModule(), new ToolsModule(logger), new DbImportModule());
 
-        if (reverseEngineering.getCatalogs().size() == 0 && reverseEngineering.isEmptyContainer()) {
-            config.setUseDataMapReverseEngineering(true);
+        if (dbImport.getCatalogs().size() == 0 && dbImport.isEmptyContainer()) {
+            config.setUseDataMapDbImport(true);
         }
 
         try {
             DataSource dataSource = config.createDataSource();
             DbAdapter dbAdapter = injector.getInstance(DbAdapterFactory.class)
                     .createAdapter(config.getAdapter(), dataSource);
-            config.setFiltersConfig(new FiltersConfigBuilder(reverseEngineering)
+            config.setFiltersConfig(new FiltersConfigBuilder(dbImport)
                     .dataSource(dataSource)
                     .dbAdapter(dbAdapter)
                     .build());
@@ -146,11 +146,11 @@ public class DbImporterTask extends Task {
         validateAttributes();
 
         config.setLogger(logger);
-        config.setSkipRelationshipsLoading(reverseEngineering.getSkipRelationshipsLoading());
-        config.setSkipPrimaryKeyLoading(reverseEngineering.getSkipPrimaryKeyLoading());
-        config.setTableTypes(reverseEngineering.getTableTypes());
+        config.setSkipRelationshipsLoading(dbImport.getSkipRelationshipsLoading());
+        config.setSkipPrimaryKeyLoading(dbImport.getSkipPrimaryKeyLoading());
+        config.setTableTypes(dbImport.getTableTypes());
 
-        DbImportConfigurationValidator validator = new DbImportConfigurationValidator(reverseEngineering, config, injector);
+        DbImportConfigurationValidator validator = new DbImportConfigurationValidator(dbImport, config, injector);
         try {
             validator.validate();
         } catch (Exception ex) {
@@ -263,13 +263,13 @@ public class DbImporterTask extends Task {
     /**
      * Returns reverse engineering settings built from the task configuration.
      */
-    public ReverseEngineering getReverseEngineering() {
-        ReverseEngineering reverseEngineering = filters.fill(new ReverseEngineering());
-        catalogs.forEach(c -> reverseEngineering.addCatalog(c.fill(new Catalog())));
-        tableTypes.forEach(reverseEngineering::addTableType);
-        reverseEngineering.setSkipRelationshipsLoading(skipRelationshipsLoading);
-        reverseEngineering.setSkipPrimaryKeyLoading(skipPrimaryKeyLoading);
-        return reverseEngineering;
+    public DbImport getDbImport() {
+        DbImport dbImport = filters.fill(new DbImport());
+        catalogs.forEach(c -> dbImport.addCatalog(c.fill(new Catalog())));
+        tableTypes.forEach(dbImport::addTableType);
+        dbImport.setSkipRelationshipsLoading(skipRelationshipsLoading);
+        dbImport.setSkipPrimaryKeyLoading(skipPrimaryKeyLoading);
+        return dbImport;
     }
 
     /**

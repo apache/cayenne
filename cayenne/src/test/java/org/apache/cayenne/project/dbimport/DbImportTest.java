@@ -28,7 +28,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class ReverseEngineeringTest {
+public class DbImportTest {
 
     @Test
     public void encodeAsXML() {
@@ -42,22 +42,22 @@ public class ReverseEngineeringTest {
         Schema schema = new Schema("SCHEMA_02");
         schema.addIncludeTable(new IncludeTable("GALLERY"));
 
-        ReverseEngineering reverseEngineering = new ReverseEngineering();
-        reverseEngineering.addIncludeTable(includeTable);
-        reverseEngineering.addExcludeTable(new ExcludeTable("A&B"));
-        reverseEngineering.addIncludeColumn(new IncludeColumn(".*_ID"));
-        reverseEngineering.addExcludeColumn(new ExcludeColumn("SECRET"));
-        reverseEngineering.addIncludeProcedure(new IncludeProcedure("PROC_.*"));
-        reverseEngineering.addExcludeProcedure(new ExcludeProcedure("PROC_OLD"));
-        reverseEngineering.addCatalog(catalog);
-        reverseEngineering.addSchema(schema);
-        reverseEngineering.setTableTypes(List.of("TABLE", "VIEW"));
-        reverseEngineering.setDefaultPackage("org.example");
-        reverseEngineering.setForceDataMapCatalog(true);
-        reverseEngineering.setMeaningfulPkTables("ARTIST");
-        reverseEngineering.setNamingStrategy("org.example.NameGenerator");
-        reverseEngineering.setSkipRelationshipsLoading(true);
-        reverseEngineering.setStripFromTableNames("^T_");
+        DbImport dbImport = new DbImport();
+        dbImport.addIncludeTable(includeTable);
+        dbImport.addExcludeTable(new ExcludeTable("A&B"));
+        dbImport.addIncludeColumn(new IncludeColumn(".*_ID"));
+        dbImport.addExcludeColumn(new ExcludeColumn("SECRET"));
+        dbImport.addIncludeProcedure(new IncludeProcedure("PROC_.*"));
+        dbImport.addExcludeProcedure(new ExcludeProcedure("PROC_OLD"));
+        dbImport.addCatalog(catalog);
+        dbImport.addSchema(schema);
+        dbImport.setTableTypes(List.of("TABLE", "VIEW"));
+        dbImport.setDefaultPackage("org.example");
+        dbImport.setForceDataMapCatalog(true);
+        dbImport.setMeaningfulPkTables("ARTIST");
+        dbImport.setNamingStrategy("org.example.NameGenerator");
+        dbImport.setSkipRelationshipsLoading(true);
+        dbImport.setStripFromTableNames("^T_");
 
         // the patterns are escaped
         assertEquals("""
@@ -99,7 +99,7 @@ public class ReverseEngineeringTest {
                 \t<stripFromTableNames>^T_</stripFromTableNames>
                 \t<useJava7Types>false</useJava7Types>
                 </dbImport>
-                """, encode(reverseEngineering));
+                """, encode(dbImport));
     }
 
     @Test
@@ -114,13 +114,13 @@ public class ReverseEngineeringTest {
                 \t<skipRelationshipsLoading>false</skipRelationshipsLoading>
                 \t<useJava7Types>false</useJava7Types>
                 </dbImport>
-                """, encode(new ReverseEngineering()));
+                """, encode(new DbImport()));
     }
 
-    private static String encode(ReverseEngineering reverseEngineering) {
+    private static String encode(DbImport dbImport) {
         StringWriter out = new StringWriter();
         try (PrintWriter writer = new PrintWriter(out)) {
-            reverseEngineering.encodeAsXML(new XMLEncoder(writer, "\t"));
+            dbImport.encodeAsXML(new XMLEncoder(writer, "\t"));
         }
         return out.toString().replace(System.lineSeparator(), "\n");
     }

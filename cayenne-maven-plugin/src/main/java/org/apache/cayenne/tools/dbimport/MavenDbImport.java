@@ -23,15 +23,15 @@ import java.util.List;
 
 import org.apache.cayenne.dbsync.naming.DefaultObjectNameGenerator;
 import org.apache.cayenne.project.dbimport.Catalog;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 
 /**
  * Maven configuration of the {@code <dbimport>} section of the "cdbimport" goal. Converted to
- * {@link ReverseEngineering} for the import.
+ * {@link DbImport} for the import.
  *
  * @since 6.0
  */
-public class MavenReverseEngineering extends MavenSchemaContainer {
+public class MavenDbImport extends MavenSchemaContainer {
 
     private final List<MavenSchemaContainer> catalogs = new ArrayList<>();
     private final List<String> tableTypes = new ArrayList<>();
@@ -94,19 +94,19 @@ public class MavenReverseEngineering extends MavenSchemaContainer {
         this.useJava7Types = useJava7Types;
     }
 
-    public ReverseEngineering toReverseEngineering() {
-        ReverseEngineering reverseEngineering = fill(new ReverseEngineering());
-        catalogs.forEach(c -> reverseEngineering.addCatalog(c.fill(new Catalog())));
-        reverseEngineering.setTableTypes(tableTypes);
-        reverseEngineering.setSkipRelationshipsLoading(skipRelationshipsLoading);
-        reverseEngineering.setSkipPrimaryKeyLoading(skipPrimaryKeyLoading);
-        reverseEngineering.setDefaultPackage(defaultPackage);
-        reverseEngineering.setForceDataMapCatalog(forceDataMapCatalog);
-        reverseEngineering.setForceDataMapSchema(forceDataMapSchema);
-        reverseEngineering.setMeaningfulPkTables(meaningfulPkTables);
-        reverseEngineering.setNamingStrategy(namingStrategy);
-        reverseEngineering.setStripFromTableNames(stripFromTableNames);
-        reverseEngineering.setUseJava7Types(useJava7Types);
-        return reverseEngineering;
+    public DbImport toDbImport() {
+        DbImport dbImport = fill(new DbImport());
+        catalogs.forEach(c -> dbImport.addCatalog(c.fill(new Catalog())));
+        dbImport.setTableTypes(tableTypes);
+        dbImport.setSkipRelationshipsLoading(skipRelationshipsLoading);
+        dbImport.setSkipPrimaryKeyLoading(skipPrimaryKeyLoading);
+        dbImport.setDefaultPackage(defaultPackage);
+        dbImport.setForceDataMapCatalog(forceDataMapCatalog);
+        dbImport.setForceDataMapSchema(forceDataMapSchema);
+        dbImport.setMeaningfulPkTables(meaningfulPkTables);
+        dbImport.setNamingStrategy(namingStrategy);
+        dbImport.setStripFromTableNames(stripFromTableNames);
+        dbImport.setUseJava7Types(useJava7Types);
+        return dbImport;
     }
 }

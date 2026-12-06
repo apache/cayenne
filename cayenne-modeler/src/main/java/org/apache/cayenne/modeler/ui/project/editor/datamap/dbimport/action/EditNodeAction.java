@@ -24,7 +24,7 @@ import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.DbImportSor
 import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.DbImportTree;
 import org.apache.cayenne.project.dbimport.FilterContainer;
 import org.apache.cayenne.project.dbimport.PatternParam;
-import org.apache.cayenne.project.dbimport.ReverseEngineering;
+import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.util.Util;
 
 import javax.swing.tree.TreePath;
@@ -58,7 +58,7 @@ public class EditNodeAction extends TreeManipulationAction {
             parentElement = selectedElement.getParent();
             if (parentElement != null) {
                 Object selectedObject = selectedElement.getUserObject();
-                ReverseEngineering reverseEngineeringOldCopy = new ReverseEngineering(tree.getReverseEngineering());
+                DbImport dbImportOldCopy = new DbImport(tree.getDbImport());
                 if (!Util.isEmptyString(actionName)) {
                     if (selectedObject instanceof FilterContainer) {
                         ((FilterContainer) selectedObject).setName(actionName);
@@ -68,7 +68,7 @@ public class EditNodeAction extends TreeManipulationAction {
                     updateModel(true);
                 }
                 if (!actionName.equals("")) {
-                    putReverseEngineeringToUndoManager(reverseEngineeringOldCopy);
+                    putDbImportToUndoManager(dbImportOldCopy);
                 }
             }
             DbImportSorter.sortSingleNode(selectedElement.getParent(),DbImportSorter.NODE_COMPARATOR_BY_TYPE);
