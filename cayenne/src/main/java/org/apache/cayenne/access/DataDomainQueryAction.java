@@ -163,7 +163,7 @@ class DataDomainQueryAction {
             } catch (Throwable th) {
                 // No iterator will be returned to the caller, so nothing will ever commit this transaction. Mark it
                 // for rollback below, so that its connections are not leaked. Note that a DataNode marks the
-                // transaction on its own, but a failure may as well originate outside of the node.
+                // transaction on its own, but a failure may as well originate outside the node.
                 tx.setRollbackOnly();
                 throw th;
             } finally {
@@ -316,10 +316,10 @@ class DataDomainQueryAction {
     private void collectResults(StatementContext statementContext, List<QueryResult> results) {
         for (QueryResult result : statementContext.getResults()) {
             if (prefetchResultsByPath != null
-                    && result instanceof SelectResult<?> select
+                    && result instanceof SelectResult<?>(List<?> objects)
                     && statementContext.getResolvedQuery() instanceof ResolvedSelect prefetch
                     && prefetch.prefetchPath() != null) {
-                prefetchResultsByPath.put(prefetch.prefetchPath(), select.objects());
+                prefetchResultsByPath.put(prefetch.prefetchPath(), objects);
             } else {
                 results.add(result);
             }

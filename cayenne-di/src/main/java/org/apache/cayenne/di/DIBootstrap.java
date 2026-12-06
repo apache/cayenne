@@ -18,10 +18,9 @@
  ****************************************************************/
 package org.apache.cayenne.di;
 
-import java.util.Collection;
-
-import org.apache.cayenne.di.DIRuntimeException;
 import org.apache.cayenne.di.spi.DefaultInjector;
+
+import java.util.Collection;
 
 /**
  * A class that bootstraps the Cayenne DI container.
@@ -42,7 +41,7 @@ public class DIBootstrap {
      * Creates and returns an injector instance working with the set of provided modules.
      */
     public static Injector createInjector(Collection<Module> modules) {
-        Module[] moduleArray = modules.toArray(new Module[modules.size()]);
+        Module[] moduleArray = modules.toArray(new Module[0]);
         return createInjector(moduleArray);
     }
 }
