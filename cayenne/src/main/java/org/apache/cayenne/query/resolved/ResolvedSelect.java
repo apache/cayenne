@@ -453,7 +453,7 @@ public record ResolvedSelect(
             for (Property<?> column : columns) {
                 segments.add(column.getType() != null
                         ? typedSegment(column, root.entity, mapping)
-                        : untypedSegment(column, root.entity, mapping));
+                        : untypedSegment(column, root.entity));
             }
             return new ResultSegments(segments, !singleColumn);
         }
@@ -495,8 +495,7 @@ public record ResolvedSelect(
         /**
          * Resolves a segment of a column without a declared type, inferring the type from the model or the expression.
          */
-        private static ResultSegment untypedSegment(Property<?> column, CompiledEntity entity,
-                                                    CompiledMapping mapping) {
+        private static ResultSegment untypedSegment(Property<?> column, CompiledEntity entity) {
             Expression exp = column.getExpression();
 
             // "self"
