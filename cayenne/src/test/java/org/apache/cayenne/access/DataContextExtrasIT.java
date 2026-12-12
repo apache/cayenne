@@ -275,7 +275,6 @@ public class DataContextExtrasIT {
                 node::getAdapter,
                 newGenerator,
                 node.getSqlLogger(),
-                node.getRowReaderFactory(),
                 injector.getInstance(SelectTranslator.class),
                 injector.getInstance(ProcedureTranslator.class),
                 injector.getInstance(SQLTemplateTranslator.class),

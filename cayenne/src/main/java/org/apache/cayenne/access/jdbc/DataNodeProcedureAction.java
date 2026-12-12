@@ -24,9 +24,9 @@ import org.apache.cayenne.OutParametersResult;
 import org.apache.cayenne.ResultIterator;
 import org.apache.cayenne.SelectResult;
 import org.apache.cayenne.UpdateResult;
-import org.apache.cayenne.access.DataNode;
 import org.apache.cayenne.access.StatementContext;
 import org.apache.cayenne.access.jdbc.reader.RowReader;
+import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.TranslatedProcedure;
 import org.apache.cayenne.access.types.ExtendedType;
 import org.apache.cayenne.access.types.ExtendedTypeMap;
@@ -53,7 +53,8 @@ import java.util.Map;
  */
 public class DataNodeProcedureAction {
 
-	protected final DataNode dataNode;
+	protected final DbAdapter adapter;
+	protected final RowReaderFactory rowReaderFactory;
 	protected final TranslatedProcedure translated;
 	protected final ResolvedProcedure query;
 
@@ -63,8 +64,9 @@ public class DataNodeProcedureAction {
 	 */
 	protected int processedResultSets;
 
-	public DataNodeProcedureAction(TranslatedProcedure translated, DataNode dataNode) {
-		this.dataNode = dataNode;
+	public DataNodeProcedureAction(TranslatedProcedure translated, DbAdapter adapter, RowReaderFactory rowReaderFactory) {
+		this.adapter = adapter;
+		this.rowReaderFactory = rowReaderFactory;
 		this.translated = translated;
 		this.query = translated.query();
 	}
@@ -117,7 +119,6 @@ public class DataNodeProcedureAction {
 	 * Binds the IN parameters and registers the OUT parameters of the call.
 	 */
 	protected void bindParameters(CallableStatement statement) throws Exception {
-		DbAdapter adapter = dataNode.getAdapter();
 		CSParameter<?>[] params = translated.params();
 		for (int i = 0; i < params.length; i++) {
 			CSParameter<?> binding = params[i];
@@ -161,7 +162,7 @@ public class DataNodeProcedureAction {
 			}
 			builder.columns(toColumnDescriptors(
 					descriptors.get(setIndex),
-					dataNode.getAdapter().getExtendedTypes()));
+					adapter.getExtendedTypes()));
 		}
 
 		switch (query.columnNameCaps()) {
@@ -173,7 +174,7 @@ public class DataNodeProcedureAction {
 			break;
 		}
 
-		return builder.build(dataNode.getAdapter().getExtendedTypes());
+		return builder.build(adapter.getExtendedTypes());
 	}
 
 	private static RSColumn[] toColumnDescriptors(ProcedureColumn[] columns, ExtendedTypeMap typeMap) {
@@ -204,7 +205,7 @@ public class DataNodeProcedureAction {
 				result = new LinkedHashMap<>();
 			}
 
-			ExtendedType<?> type = dataNode.getAdapter()
+			ExtendedType<?> type = adapter
 					.getExtendedTypes()
 					.getRegisteredType(TypesMapping.getJavaBySqlType(parameter.jdbcType()));
 			Object val = type.materializeObject(statement, i + 1, parameter.jdbcType());
@@ -250,8 +251,8 @@ public class DataNodeProcedureAction {
 	 */
 	@SuppressWarnings({"rawtypes", "unchecked"})
 	protected ResultIterator<?> resultIterator(ResultSet resultSet, RSColumn[] columns, StatementContext context) {
-		RowReader<?> rowReader = dataNode.getRowReaderFactory()
-				.rowReader(columns, query.resultSegments(), query, dataNode.getAdapter());
+		RowReader<?> rowReader = rowReaderFactory
+				.rowReader(columns, query.resultSegments(), query, adapter);
 		RSIterator resultReader = new RSIterator(null, resultSet, rowReader);
 		return new LimitResultIterator(resultReader, query.fetchOffset(), query.fetchLimit());
 	}

@@ -24,10 +24,10 @@ import org.apache.cayenne.DataRow;
 import org.apache.cayenne.ObjectId;
 import org.apache.cayenne.ResultIterator;
 import org.apache.cayenne.UpdateResult;
-import org.apache.cayenne.access.DataNode;
 import org.apache.cayenne.access.OptimisticLockException;
 import org.apache.cayenne.access.StatementContext;
 import org.apache.cayenne.access.jdbc.reader.RowReader;
+import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.TranslatedBatch;
 import org.apache.cayenne.access.types.ExtendedType;
 import org.apache.cayenne.access.types.ExtendedTypeMap;
@@ -58,14 +58,20 @@ import java.util.List;
  */
 public class DataNodeBatchAction {
 
-    protected final DataNode dataNode;
+    protected final DbAdapter adapter;
+    protected final RowReaderFactory rowReaderFactory;
     protected final TranslatedBatch translated;
     protected final ResolvedBatch query;
     protected final boolean runningAsBatch;
     protected RSColumn[] keyColumns;
 
-    public DataNodeBatchAction(TranslatedBatch translated, DataNode dataNode, boolean runningAsBatch) {
-        this.dataNode = dataNode;
+    public DataNodeBatchAction(
+            TranslatedBatch translated,
+            DbAdapter adapter,
+            RowReaderFactory rowReaderFactory,
+            boolean runningAsBatch) {
+        this.adapter = adapter;
+        this.rowReaderFactory = rowReaderFactory;
         this.translated = translated;
         this.query = translated.query();
         this.runningAsBatch = runningAsBatch;
@@ -102,7 +108,6 @@ public class DataNodeBatchAction {
 
     protected void runAsBatch(Connection con, StatementContext context, boolean generatesKeys) throws Exception {
 
-        DbAdapter adapter = dataNode.getAdapter();
 
         try (PreparedStatement statement = prepareStatement(con, generatesKeys)) {
             for (int row = 0; row < query.rows().size(); row++) {
@@ -134,7 +139,6 @@ public class DataNodeBatchAction {
         }
 
         boolean useOptimisticLock = query.usingOptimisticLocking();
-        DbAdapter adapter = dataNode.getAdapter();
 
         try (PreparedStatement statement = prepareStatement(connection, generatesKeys)) {
             List<BatchRow> rows = query.rows();
@@ -199,8 +203,8 @@ public class DataNodeBatchAction {
     protected boolean supportsGeneratedKeys(boolean isBatch) {
         // see if we are configured to support generated keys
         return isBatch
-                ? dataNode.getAdapter().supportsGeneratedKeysForBatchInserts()
-                : dataNode.getAdapter().supportsGeneratedKeys();
+                ? adapter.supportsGeneratedKeysForBatchInserts()
+                : adapter.supportsGeneratedKeys();
     }
 
     /**
@@ -262,18 +266,18 @@ public class DataNodeBatchAction {
                     }
                 }
 
-                ExtendedType type = dataNode.getAdapter().getExtendedTypes()
+                ExtendedType type = adapter.getExtendedTypes()
                         .getRegisteredType(typeForGeneratedPK(context, key));
                 rowBuilder.columns(new RSColumn(columnName, key.jdbcType(), columnName, type, null));
             } else {
                 rowBuilder.resultSet(keysRS);
             }
 
-            this.keyColumns = rowBuilder.build(dataNode.getAdapter().getExtendedTypes());
+            this.keyColumns = rowBuilder.build(adapter.getExtendedTypes());
         }
 
-        RowReader<?> rowReader = dataNode.getRowReaderFactory()
-                .rowReader(keyColumns, null, query, dataNode.getAdapter());
+        RowReader<?> rowReader = rowReaderFactory
+                .rowReader(keyColumns, null, query, adapter);
 
         // generated keys are small (one row per inserted row), so materialize them here rather than keeping a live,
         // single-use iterator

@@ -42,13 +42,9 @@ public class DataNodeQueryExceptionsIT {
 
     @Test
     public void queryException() {
-        DataNode failingNode = new MockDataNode(env.dataNode()) {
-            @Override
-            protected TranslatedStatement translate(ResolvedQuery query, DbAdapter adapter, CompiledMapping mapping) {
-                assertEquals(1, activeConnections());
-                throw new CayenneRuntimeException("Emulated exception");
-            }
-        };
+        DataNode failingNode = failingNode(() -> {
+            throw new CayenneRuntimeException("Emulated exception");
+        });
 
         assertEquals(0, activeConnections());
         assertThrows(CayenneRuntimeException.class,
@@ -59,19 +55,29 @@ public class DataNodeQueryExceptionsIT {
 
     @Test
     public void queryError() {
-        DataNode failingNode = new MockDataNode(env.dataNode()) {
-            @Override
-            protected TranslatedStatement translate(ResolvedQuery query, DbAdapter adapter, CompiledMapping mapping) {
-                assertEquals(1, activeConnections());
-                throw new Error("Emulated error");
-            }
-        };
+        DataNode failingNode = failingNode(() -> {
+            throw new Error("Emulated error");
+        });
 
         assertEquals(0, activeConnections());
         assertThrows(Error.class,
                 () -> StatementContexts.run(failingNode, env.mapping(), SQLQuery.of("SELECT 1")));
 
         assertEquals(0, activeConnections());
+    }
+
+    // a node over the test DataSource that fails translating a query, i.e. after it has opened a connection
+    private DataNode failingNode(Runnable failure) {
+        DataNode node = env.dataNode();
+        return new DataNode("failing", node.getDataSource(), node::getAdapter, null, null, null, null, null,
+                null, null, null) {
+            @Override
+            protected TranslatedStatement translate(ResolvedQuery query, DbAdapter adapter, CompiledMapping mapping) {
+                assertEquals(1, activeConnections());
+                failure.run();
+                return null;
+            }
+        };
     }
 
     int activeConnections() {

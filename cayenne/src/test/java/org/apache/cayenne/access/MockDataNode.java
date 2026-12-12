@@ -21,15 +21,11 @@ package org.apache.cayenne.access;
 
 import org.apache.cayenne.CayenneRuntime;
 import org.apache.cayenne.SelectResult;
-import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
-import org.apache.cayenne.access.translator.TranslatedStatement;
 import org.apache.cayenne.dba.DbAdapter;
 import org.apache.cayenne.dba.PkGenerator;
 import org.apache.cayenne.log.SQLLogger;
 import org.apache.cayenne.map.compiled.CompiledDataMap;
-import org.apache.cayenne.map.compiled.CompiledMapping;
 import org.apache.cayenne.query.Query;
-import org.apache.cayenne.query.resolved.ResolvedQuery;
 
 import javax.sql.DataSource;
 import java.util.HashMap;
@@ -69,8 +65,8 @@ public class MockDataNode extends DataNode {
     }
 
     public MockDataNode(DataNode node) {
-        // every accessor delegates to the wrapped node, so nothing is wired here
-        super(node.getName(), null, null, null, null, null, null, null, null, null, null, null);
+        // every accessor and the execution delegate to the wrapped node, so nothing is wired here
+        super(node.getName(), null, null, null, null, null, null, null, null, null, null);
         this.node = node;
     }
 
@@ -102,17 +98,16 @@ public class MockDataNode extends DataNode {
     }
 
     @Override
-    public void execute(List<StatementContext> statementContexts) {
-        runCount += statementContexts.size();
+    public void execute(List<StatementContext> contexts) {
+        runCount += contexts.size();
 
         if (replaceResults) {
             // stick preset results to the statements
-            for (StatementContext statementContext : statementContexts) {
+            for (StatementContext statementContext : contexts) {
                 statementContext.addResult(new SelectResult<>((List) results.get(statementContext.getResolvedQuery().source())));
             }
         } else {
-            // execute here, with the delegate supplying all the parts
-            super.execute(statementContexts);
+            node.execute(contexts);
         }
     }
 
@@ -139,16 +134,6 @@ public class MockDataNode extends DataNode {
     @Override
     public SQLLogger getSqlLogger() {
         return node.getSqlLogger();
-    }
-
-    @Override
-    public RowReaderFactory getRowReaderFactory() {
-        return node.getRowReaderFactory();
-    }
-
-    @Override
-    protected TranslatedStatement translate(ResolvedQuery query, DbAdapter adapter, CompiledMapping mapping) {
-        return node.translate(query, adapter, mapping);
     }
 
 

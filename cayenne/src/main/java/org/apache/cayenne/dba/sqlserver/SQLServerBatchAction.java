@@ -19,9 +19,10 @@
 
 package org.apache.cayenne.dba.sqlserver;
 
-import org.apache.cayenne.access.DataNode;
 import org.apache.cayenne.access.StatementContext;
 import org.apache.cayenne.access.jdbc.DataNodeBatchAction;
+import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
+import org.apache.cayenne.dba.DbAdapter;
 import org.apache.cayenne.map.compiled.CompiledColumn;
 import org.apache.cayenne.query.resolved.InsertBatch;
 import org.apache.cayenne.access.translator.TranslatedBatch;
@@ -35,8 +36,12 @@ import java.sql.Statement;
  */
 public class SQLServerBatchAction extends DataNodeBatchAction {
 
-	public SQLServerBatchAction(TranslatedBatch translated, DataNode dataNode, boolean runningAsBatch) {
-		super(translated, dataNode, runningAsBatch);
+	public SQLServerBatchAction(
+			TranslatedBatch translated,
+			DbAdapter adapter,
+			RowReaderFactory rowReaderFactory,
+			boolean runningAsBatch) {
+		super(translated, adapter, rowReaderFactory, runningAsBatch);
 	}
 
 	@Override
@@ -47,7 +52,7 @@ public class SQLServerBatchAction extends DataNodeBatchAction {
 		// is not ready to process them... e.g. if we are using a MS driver...
 		boolean identityOverride = expectsToOverrideIdentityColumns();
 		if (identityOverride) {
-			setIdentityInsert(connection, true);
+			setIdentityInsert(connection, context, true);
 		}
 
 		try {
@@ -60,17 +65,17 @@ public class SQLServerBatchAction extends DataNodeBatchAction {
 
 			// TODO: if an error happens here this would mask the parent error
 			if (identityOverride) {
-				setIdentityInsert(connection, false);
+				setIdentityInsert(connection, context, false);
 			}
 		}
 	}
 
-	protected void setIdentityInsert(Connection connection, boolean on) throws SQLException {
+	protected void setIdentityInsert(Connection connection, StatementContext context, boolean on) throws SQLException {
 
 		String flag = on ? " ON" : " OFF";
 		String configSQL = "SET IDENTITY_INSERT " + query.table().fullyQualifiedName() + flag;
 
-		dataNode.getSqlLogger().logMessage(configSQL);
+		context.logMessage(configSQL);
 
 		try (Statement statement = connection.createStatement()) {
 			statement.execute(configSQL);
@@ -82,7 +87,7 @@ public class SQLServerBatchAction extends DataNodeBatchAction {
 	 */
 	protected boolean expectsToOverrideIdentityColumns() {
 		// jTDS driver supports identity columns, no need for tricks...
-		if (dataNode.getAdapter().supportsGeneratedKeys()) {
+		if (adapter.supportsGeneratedKeys()) {
 			return false;
 		}
 

@@ -166,7 +166,7 @@ public class MergerContext {
         public Builder syntheticDataNode(DataSource dataSource, DbAdapter adapter) {
             // a bare node, just a holder of the DataSource and the adapter for the tokens; no queries run through it
             return dataNode(new DataNode(null, dataSource, () -> adapter, null,
-                    null, null, null, null, null, null, null, null));
+                    null, null, null, null, null, null, null));
         }
     }
 }

@@ -37,7 +37,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 public class DataNodeTest {
 
     private static DataNode node(DataNodeInitializer initializer, PkGenerator pkGenerator) {
-        return new DataNode(null, null, initializer, pkGenerator, null, null, null, null, null, null, null, null);
+        return new DataNode(null, null, initializer, pkGenerator, null, null, null, null, null, null, null);
     }
 
     @Test

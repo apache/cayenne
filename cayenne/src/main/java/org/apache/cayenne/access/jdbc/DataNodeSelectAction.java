@@ -21,9 +21,9 @@ package org.apache.cayenne.access.jdbc;
 
 import org.apache.cayenne.ResultIterator;
 import org.apache.cayenne.SelectResult;
-import org.apache.cayenne.access.DataNode;
 import org.apache.cayenne.access.StatementContext;
 import org.apache.cayenne.access.jdbc.reader.RowReader;
+import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.TranslatedSelect;
 import org.apache.cayenne.dba.DbAdapter;
 import org.apache.cayenne.query.PrefetchProcessor;
@@ -44,18 +44,19 @@ import java.util.List;
  */
 public class DataNodeSelectAction {
 
-    protected final DataNode dataNode;
+    protected final DbAdapter adapter;
+    protected final RowReaderFactory rowReaderFactory;
     protected final TranslatedSelect translated;
     protected final ResolvedSelect query;
 
-    public DataNodeSelectAction(TranslatedSelect translated, DataNode dataNode) {
-        this.dataNode = dataNode;
+    public DataNodeSelectAction(TranslatedSelect translated, DbAdapter adapter, RowReaderFactory rowReaderFactory) {
+        this.adapter = adapter;
+        this.rowReaderFactory = rowReaderFactory;
         this.translated = translated;
         this.query = translated.query();
     }
 
     public void execute(Connection connection, StatementContext context) throws Exception {
-        DbAdapter adapter = dataNode.getAdapter();
         PreparedStatement statement = connection.prepareStatement(translated.sql());
         for (PSParameter<?> p : translated.bindings()) {
             adapter.bindParameter(statement, p);
@@ -83,7 +84,7 @@ public class DataNodeSelectAction {
         }
 
         RSColumn[] columns = resultColumns(rs);
-        RowReader<?> rowReader = dataNode.getRowReaderFactory()
+        RowReader<?> rowReader = rowReaderFactory
                 .rowReader(columns, translated.resultSetMapping(), query, adapter);
 
         ResultIterator<?> it = new RSIterator<>(statement, rs, rowReader);

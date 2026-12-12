@@ -33,6 +33,7 @@ import org.apache.cayenne.testdo.testmap.Artist;
 import org.apache.cayenne.unit.CayenneTestsEnv;
 import org.apache.cayenne.unit.dba.TestDbAdapter;
 import org.apache.cayenne.unit.CayenneProjects;
+import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.SQLTemplateTranslator;
 import org.apache.cayenne.access.translator.TranslatedSQL;
 import org.junit.jupiter.api.BeforeEach;
@@ -55,10 +56,15 @@ public class DataNodeSQLActionIT {
         return translator.translate(query.resolve(env.mapping()), node.getAdapter());
     }
 
+    private DataNodeSQLAction action(SQLQuery<?> query) {
+        return new DataNodeSQLAction(translated(node, query), node.getAdapter(), rowReaderFactory);
+    }
+
     @RegisterExtension
     static final CayenneTestsEnv env = CayenneTestsEnv.forProject(CayenneProjects.TESTMAP_PROJECT);
 
     private DataNode node;
+    private RowReaderFactory rowReaderFactory;
     private TestDbAdapter testDbAdapter;
     private ObjectContext context;
     private TableHelper tArtist;
@@ -66,6 +72,7 @@ public class DataNodeSQLActionIT {
     @BeforeEach
     public void setUp() throws Exception {
         node = env.dataNode();
+        rowReaderFactory = env.runtime().getInjector().getInstance(RowReaderFactory.class);
         testDbAdapter = env.testDbAdapter();
         context = env.context();
         tArtist = env.table("ARTIST", "ARTIST_ID", "ARTIST_NAME", "DATE_OF_BIRTH");
@@ -85,8 +92,9 @@ public class DataNodeSQLActionIT {
     public void properties() {
         SQLQuery<DataRow> template = SQLQuery.of("AAAAA");
 
-        DataNodeSQLAction action = new DataNodeSQLAction(translated(node, template), node);
-        assertSame(node, action.dataNode);
+        DataNodeSQLAction action = action(template);
+        assertSame(node.getAdapter(), action.adapter);
+        assertSame(rowReaderFactory, action.rowReaderFactory);
     }
 
     @Test
@@ -102,7 +110,7 @@ public class DataNodeSQLActionIT {
         template.params(bindings);
 
 
-        DataNodeSQLAction plan = new DataNodeSQLAction(translated(node, template), node);
+        DataNodeSQLAction plan = action(template);
 
         StatementContext statementContext = StatementContexts.newRun(node, env.mapping(), template);
 
@@ -160,7 +168,7 @@ public class DataNodeSQLActionIT {
         bindings.put("id", 101);
         template.params(bindings);
 
-        DataNodeSQLAction plan = new DataNodeSQLAction(translated(node, template), node);
+        DataNodeSQLAction plan = action(template);
 
         StatementContext statementContext = StatementContexts.newRun(node, env.mapping(), template);
 
@@ -191,7 +199,7 @@ public class DataNodeSQLActionIT {
         bindings.put("id", 101);
         template.params(bindings);
 
-        DataNodeSQLAction plan = new DataNodeSQLAction(translated(node, template), node);
+        DataNodeSQLAction plan = action(template);
 
         StatementContext statementContext = StatementContexts.newRun(node, env.mapping(), template);
 
@@ -222,7 +230,7 @@ public class DataNodeSQLActionIT {
         bindings.put("id", 201);
         template.params(bindings);
 
-        DataNodeSQLAction plan = new DataNodeSQLAction(translated(node, template), node);
+        DataNodeSQLAction plan = action(template);
 
         StatementContext statementContext = StatementContexts.newRun(node, env.mapping(), template);
 
@@ -253,7 +261,7 @@ public class DataNodeSQLActionIT {
         bindings.put("dob", new Date(System.currentTimeMillis()));
         template.params(bindings);
 
-        DataNodeSQLAction action = new DataNodeSQLAction(translated(node, template), node);
+        DataNodeSQLAction action = action(template);
 
         try (Connection c = CayenneTestsEnv.COMMON_SCHEMA.dataSource().getConnection();) {
             StatementContext statementContext = StatementContexts.newRun(node, env.mapping(), template);
@@ -275,7 +283,7 @@ public class DataNodeSQLActionIT {
 
         SQLQuery<DataRow> template = SQLQuery.of("delete from ARTIST where ARTIST_NAME like 'a%'");
 
-        DataNodeSQLAction action = new DataNodeSQLAction(translated(node, template), node);
+        DataNodeSQLAction action = action(template);
 
         try (Connection c = CayenneTestsEnv.COMMON_SCHEMA.dataSource().getConnection();) {
             StatementContext statementContext = StatementContexts.newRun(node, env.mapping(), template);
@@ -301,9 +309,10 @@ public class DataNodeSQLActionIT {
         bindings.put("dob", new Date(System.currentTimeMillis()));
         template.params(bindings);
 
-        DataNodeSQLAction action = new DataNodeSQLAction(translated(node, template), node);
+        DataNodeSQLAction action = action(template);
 
-        assertSame(node, action.dataNode);
+        assertSame(node.getAdapter(), action.adapter);
+        assertSame(rowReaderFactory, action.rowReaderFactory);
 
         try (Connection c = CayenneTestsEnv.COMMON_SCHEMA.dataSource().getConnection();) {
             StatementContext statementContext = StatementContexts.newRun(node, env.mapping(), template);

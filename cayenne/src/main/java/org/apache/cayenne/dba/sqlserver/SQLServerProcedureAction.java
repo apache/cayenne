@@ -21,11 +21,12 @@ package org.apache.cayenne.dba.sqlserver;
 
 import org.apache.cayenne.SelectResult;
 import org.apache.cayenne.UpdateResult;
-import org.apache.cayenne.access.DataNode;
 import org.apache.cayenne.access.StatementContext;
 import org.apache.cayenne.access.jdbc.DataNodeProcedureAction;
 import org.apache.cayenne.access.jdbc.RSColumn;
+import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.TranslatedProcedure;
+import org.apache.cayenne.dba.DbAdapter;
 
 import java.sql.CallableStatement;
 import java.sql.Connection;
@@ -47,8 +48,8 @@ public class SQLServerProcedureAction extends DataNodeProcedureAction {
 	/**
 	 * @since 4.0
 	 */
-	public SQLServerProcedureAction(TranslatedProcedure translated, DataNode dataNode) {
-		super(translated, dataNode);
+	public SQLServerProcedureAction(TranslatedProcedure translated, DbAdapter adapter, RowReaderFactory rowReaderFactory) {
+		super(translated, adapter, rowReaderFactory);
 	}
 
 	@Override

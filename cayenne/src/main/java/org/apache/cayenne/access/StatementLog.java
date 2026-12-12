@@ -58,6 +58,10 @@ final class StatementLog {
         this.logger = logger;
     }
 
+    void message(String message) {
+        logger.logMessage(message);
+    }
+
     void statement(TranslatedStatement statement) {
         this.statement = statement;
         this.headerEmitted = false;

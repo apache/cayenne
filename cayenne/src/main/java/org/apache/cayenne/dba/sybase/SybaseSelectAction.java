@@ -19,10 +19,11 @@
 package org.apache.cayenne.dba.sybase;
 
 import org.apache.cayenne.ResultIterator;
-import org.apache.cayenne.access.DataNode;
 import org.apache.cayenne.access.jdbc.DataNodeSelectAction;
 import org.apache.cayenne.access.jdbc.LimitResultIterator;
+import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.TranslatedSelect;
+import org.apache.cayenne.dba.DbAdapter;
 
 /**
  * A select action for Sybase ASE, which has no OFFSET clause. The SQL is generated with "TOP (offset + limit)", so
@@ -32,8 +33,8 @@ import org.apache.cayenne.access.translator.TranslatedSelect;
  */
 public class SybaseSelectAction extends DataNodeSelectAction {
 
-    public SybaseSelectAction(TranslatedSelect translated, DataNode dataNode) {
-        super(translated, dataNode);
+    public SybaseSelectAction(TranslatedSelect translated, DbAdapter adapter, RowReaderFactory rowReaderFactory) {
+        super(translated, adapter, rowReaderFactory);
     }
 
     @Override

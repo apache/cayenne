@@ -20,10 +20,11 @@
 package org.apache.cayenne.dba.sqlserver;
 
 import org.apache.cayenne.ResultIterator;
-import org.apache.cayenne.access.DataNode;
 import org.apache.cayenne.access.jdbc.DataNodeSelectAction;
 import org.apache.cayenne.access.jdbc.LimitResultIterator;
+import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.TranslatedSelect;
+import org.apache.cayenne.dba.DbAdapter;
 
 /**
  * @since 4.2
@@ -35,8 +36,12 @@ public class SQLServerSelectAction extends DataNodeSelectAction {
      */
     private final boolean needsInMemoryOffset;
 
-    public SQLServerSelectAction(TranslatedSelect translated, DataNode dataNode, boolean needsInMemoryOffset) {
-        super(translated, dataNode);
+    public SQLServerSelectAction(
+            TranslatedSelect translated,
+            DbAdapter adapter,
+            RowReaderFactory rowReaderFactory,
+            boolean needsInMemoryOffset) {
+        super(translated, adapter, rowReaderFactory);
         this.needsInMemoryOffset = needsInMemoryOffset;
     }
 

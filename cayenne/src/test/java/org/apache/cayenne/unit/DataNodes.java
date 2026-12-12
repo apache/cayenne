@@ -20,7 +20,6 @@
 package org.apache.cayenne.unit;
 
 import org.apache.cayenne.access.DataNode;
-import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.dba.DbAdapter;
 
 /**
@@ -33,20 +32,13 @@ public final class DataNodes {
     }
 
     public static DataNode named(String name) {
-        return new DataNode(name, null, null, null, null, null, null, null, null, null, null, null);
+        return new DataNode(name, null, null, null, null, null, null, null, null, null, null);
     }
 
     /**
-     * Returns a node with the given adapter, for the code that does not read any rows.
+     * Returns a node with the given adapter.
      */
     public static DataNode withAdapter(DbAdapter adapter) {
-        return withAdapter(adapter, (columns, segments, query, a) -> {
-            throw new UnsupportedOperationException("This node does not read rows");
-        });
-    }
-
-    public static DataNode withAdapter(DbAdapter adapter, RowReaderFactory rowReaderFactory) {
-        return new DataNode(null, null, () -> adapter, null, null, rowReaderFactory, null, null, null, null, null,
-                null);
+        return new DataNode(null, null, () -> adapter, null, null, null, null, null, null, null, null);
     }
 }

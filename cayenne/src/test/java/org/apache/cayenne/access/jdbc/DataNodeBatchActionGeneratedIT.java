@@ -27,6 +27,7 @@ import org.apache.cayenne.UpdateResult;
 import org.apache.cayenne.access.DataNode;
 import org.apache.cayenne.access.StatementContext;
 import org.apache.cayenne.access.StatementContexts;
+import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.TranslatedBatch;
 import org.apache.cayenne.access.translator.batch.InsertBatchTranslator;
 import org.apache.cayenne.dba.JdbcAdapter;
@@ -37,7 +38,6 @@ import org.apache.cayenne.query.resolved.InsertBatch;
 import org.apache.cayenne.testdo.generated.GeneratedColumnTestEntity;
 import org.apache.cayenne.unit.CayenneProjects;
 import org.apache.cayenne.unit.CayenneTestsEnv;
-import org.apache.cayenne.unit.DataNodes;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -62,8 +62,7 @@ public class DataNodeBatchActionGeneratedIT {
         InsertBatch batch = new InsertBatch(mapping.entity(GeneratedColumnTestEntity.class).table(),
                 List.of());
         TranslatedBatch translated = new InsertBatchTranslator().translate(batch, adapter);
-        DataNode node = DataNodes.withAdapter(adapter);
-        return new DataNodeBatchAction(translated, node, false);
+        return new DataNodeBatchAction(translated, adapter, rowReaderFactory(), false);
     }
 
     @Test
@@ -78,6 +77,10 @@ public class DataNodeBatchActionGeneratedIT {
         DataNodeBatchAction action = emptyInsertAction(buildAdapter(false));
         assertTrue(action.hasGeneratedKeys());
         assertFalse(action.supportsGeneratedKeys(true));
+    }
+
+    private RowReaderFactory rowReaderFactory() {
+        return env.runtime().getInjector().getInstance(RowReaderFactory.class);
     }
 
     JdbcAdapter buildAdapter(boolean supportGeneratedKeys) {

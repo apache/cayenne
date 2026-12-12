@@ -21,9 +21,9 @@ package org.apache.cayenne.dba.oracle;
 
 import org.apache.cayenne.CoreModule;
 import org.apache.cayenne.access.StatementContext;
+import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.dba.NativeColumnType;
 import org.apache.cayenne.CayenneRuntimeException;
-import org.apache.cayenne.access.DataNode;
 import org.apache.cayenne.access.sqlbuilder.sqltree.SQLTreeProcessor;
 import org.apache.cayenne.access.types.ByteType;
 import org.apache.cayenne.access.types.ExtendedType;
@@ -130,8 +130,10 @@ public class OracleAdapter extends JdbcAdapter {
                          @Inject(CoreModule.DEFAULT_TYPES_LIST) List<ExtendedType> defaultExtendedTypes,
                          @Inject(CoreModule.USER_TYPES_LIST) List<ExtendedType> userExtendedTypes,
                          @Inject(CoreModule.TYPE_FACTORIES_LIST) List<ExtendedTypeFactory> extendedTypeFactories,
-                         @Inject ValueObjectTypeRegistry valueObjectTypeRegistry) {
-        super(runtimeProperties, defaultExtendedTypes, userExtendedTypes, extendedTypeFactories, valueObjectTypeRegistry);
+                         @Inject ValueObjectTypeRegistry valueObjectTypeRegistry,
+                         @Inject RowReaderFactory rowReaderFactory) {
+        super(runtimeProperties, defaultExtendedTypes, userExtendedTypes, extendedTypeFactories,
+                valueObjectTypeRegistry, rowReaderFactory);
 
         // enable batch updates by default
         setSupportsBatchUpdates(true);
@@ -288,15 +290,14 @@ public class OracleAdapter extends JdbcAdapter {
 
 
     @Override
-    public void executeSQL(TranslatedSQL sql, Connection connection, StatementContext context,
-            DataNode node) throws Exception {
-        new OracleSQLAction(sql, node).execute(connection, context);
+    public void executeSQL(TranslatedSQL sql, Connection connection, StatementContext context) throws Exception {
+        new OracleSQLAction(sql, this, rowReaderFactory).execute(connection, context);
     }
 
     @Override
-    public void executeProcedure(TranslatedProcedure procedure, Connection connection, StatementContext context,
-            DataNode node) throws Exception {
-        new OracleProcedureAction(procedure, node).execute(connection, context);
+    public void executeProcedure(TranslatedProcedure procedure, Connection connection, StatementContext context)
+            throws Exception {
+        new OracleProcedureAction(procedure, this, rowReaderFactory).execute(connection, context);
     }
 
     @Override

@@ -22,7 +22,6 @@ import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.CoreModule;
 import org.apache.cayenne.access.dbsync.SchemaUpdateStrategy;
 import org.apache.cayenne.access.dbsync.SkipSchemaUpdateStrategy;
-import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.BatchTranslator;
 import org.apache.cayenne.access.translator.ProcedureTranslator;
 import org.apache.cayenne.access.translator.SQLTemplateTranslator;
@@ -58,9 +57,6 @@ public class DefaultDataNodeFactory implements DataNodeFactory {
 
     @Inject
     protected SQLLogger sqlLogger;
-
-    @Inject
-    protected RowReaderFactory rowReaderFactory;
 
     @Inject(BatchTranslator.INSERT)
     protected BatchTranslator<InsertBatch> insertBatchTranslator;
@@ -121,7 +117,6 @@ public class DefaultDataNodeFactory implements DataNodeFactory {
                 initializer,
                 pkGenerator,
                 sqlLogger,
-                rowReaderFactory,
                 selectTranslator,
                 procedureTranslator,
                 sqlTemplateTranslator,

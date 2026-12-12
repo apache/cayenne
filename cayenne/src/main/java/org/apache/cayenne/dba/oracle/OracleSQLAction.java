@@ -18,10 +18,11 @@
  ****************************************************************/
 package org.apache.cayenne.dba.oracle;
 
-import org.apache.cayenne.access.DataNode;
 import org.apache.cayenne.access.StatementContext;
 import org.apache.cayenne.access.jdbc.DataNodeSQLAction;
+import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.TranslatedSQL;
+import org.apache.cayenne.dba.DbAdapter;
 
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -32,8 +33,8 @@ import java.sql.Statement;
  */
 class OracleSQLAction extends DataNodeSQLAction {
 
-	OracleSQLAction(TranslatedSQL translated, DataNode dataNode) {
-		super(translated, dataNode);
+	OracleSQLAction(TranslatedSQL translated, DbAdapter adapter, RowReaderFactory rowReaderFactory) {
+		super(translated, adapter, rowReaderFactory);
 	}
 
 	@Override

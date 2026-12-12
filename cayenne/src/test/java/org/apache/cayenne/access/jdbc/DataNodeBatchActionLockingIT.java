@@ -24,6 +24,7 @@ import org.apache.cayenne.unit.DataNodes;
 import org.apache.cayenne.access.OptimisticLockException;
 import org.apache.cayenne.access.StatementContext;
 import org.apache.cayenne.access.StatementContexts;
+import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.TranslatedBatch;
 import org.apache.cayenne.access.translator.batch.DeleteBatchTranslator;
 import org.apache.cayenne.dba.JdbcAdapter;
@@ -82,7 +83,7 @@ public class DataNodeBatchActionLockingIT {
 		boolean generatesKeys = false;
 
 		DataNode node = DataNodes.withAdapter(adapter);
-		DataNodeBatchAction action = new DataNodeBatchAction(translated, node, false);
+		DataNodeBatchAction action = new DataNodeBatchAction(translated, adapter, rowReaderFactory(), false);
 		StatementContext statementContext = StatementContexts.newRun(node, mapping, batchQuery);
 		statementContext.setTranslatedStatement(translated);
 		action.runAsIndividualQueries(mockConnection, statementContext, generatesKeys);
@@ -106,7 +107,7 @@ public class DataNodeBatchActionLockingIT {
 		boolean generatesKeys = false;
 
 		DataNode node = DataNodes.withAdapter(adapter);
-		DataNodeBatchAction action = new DataNodeBatchAction(translated, node, false);
+		DataNodeBatchAction action = new DataNodeBatchAction(translated, adapter, rowReaderFactory(), false);
 		StatementContext statementContext = StatementContexts.newRun(node, mapping, batchQuery);
 		statementContext.setTranslatedStatement(translated);
 
@@ -115,6 +116,10 @@ public class DataNodeBatchActionLockingIT {
 
 		assertEquals(0, mockConnection.getNumberCommits());
 		assertEquals(0, mockConnection.getNumberRollbacks());
+	}
+
+	private RowReaderFactory rowReaderFactory() {
+	    return env.runtime().getInjector().getInstance(RowReaderFactory.class);
 	}
 
 	JdbcAdapter buildAdapter(boolean supportGeneratedKeys) {

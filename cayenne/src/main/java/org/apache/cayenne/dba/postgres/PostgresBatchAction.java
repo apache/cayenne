@@ -19,8 +19,9 @@
 
 package org.apache.cayenne.dba.postgres;
 
-import org.apache.cayenne.access.DataNode;
 import org.apache.cayenne.access.jdbc.DataNodeBatchAction;
+import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
+import org.apache.cayenne.dba.DbAdapter;
 import org.apache.cayenne.map.compiled.CompiledColumn;
 import org.apache.cayenne.access.translator.TranslatedBatch;
 
@@ -35,8 +36,12 @@ public class PostgresBatchAction extends DataNodeBatchAction {
     /**
      * @since 4.0
      */
-    public PostgresBatchAction(TranslatedBatch translated, DataNode dataNode, boolean runningAsBatch) {
-        super(translated, dataNode, runningAsBatch);
+    public PostgresBatchAction(
+            TranslatedBatch translated,
+            DbAdapter adapter,
+            RowReaderFactory rowReaderFactory,
+            boolean runningAsBatch) {
+        super(translated, adapter, rowReaderFactory, runningAsBatch);
     }
 
     @Override

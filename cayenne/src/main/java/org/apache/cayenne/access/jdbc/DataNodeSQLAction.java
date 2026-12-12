@@ -23,12 +23,13 @@ import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.ResultIterator;
 import org.apache.cayenne.SelectResult;
 import org.apache.cayenne.UpdateResult;
-import org.apache.cayenne.access.DataNode;
 import org.apache.cayenne.access.StatementContext;
 import org.apache.cayenne.access.jdbc.reader.RowReader;
+import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.TranslatedSQL;
 import org.apache.cayenne.access.types.ExtendedType;
 import org.apache.cayenne.access.types.ExtendedTypeMap;
+import org.apache.cayenne.dba.DbAdapter;
 import org.apache.cayenne.dba.TypesMapping;
 import org.apache.cayenne.exp.path.CayennePath;
 import org.apache.cayenne.map.compiled.CompiledColumn;
@@ -59,12 +60,14 @@ public class DataNodeSQLAction {
 
     protected final TranslatedSQL translated;
     protected final ResolvedSQL query;
-    protected final DataNode dataNode;
+    protected final DbAdapter adapter;
+    protected final RowReaderFactory rowReaderFactory;
 
-    public DataNodeSQLAction(TranslatedSQL translated, DataNode dataNode) {
+    public DataNodeSQLAction(TranslatedSQL translated, DbAdapter adapter, RowReaderFactory rowReaderFactory) {
         this.translated = translated;
         this.query = translated.query();
-        this.dataNode = dataNode;
+        this.adapter = adapter;
+        this.rowReaderFactory = rowReaderFactory;
     }
 
     public void execute(Connection connection, StatementContext context) throws Exception {
@@ -152,9 +155,9 @@ public class DataNodeSQLAction {
 
         boolean iteratedResult = context.isIteratedResult();
 
-        RSColumn[] columns = rowBuilder(resultSet).build(dataNode.getAdapter().getExtendedTypes());
-        RowReader<?> rowReader = dataNode.getRowReaderFactory()
-                .rowReader(columns, resultSegments(resultSet), query, dataNode.getAdapter());
+        RSColumn[] columns = rowBuilder(resultSet).build(adapter.getExtendedTypes());
+        RowReader<?> rowReader = rowReaderFactory
+                .rowReader(columns, resultSegments(resultSet), query, adapter);
 
         ResultIterator<?> it = new RSIterator<>(statement, resultSet, rowReader);
 
@@ -218,7 +221,7 @@ public class DataNodeSQLAction {
             return null;
         }
 
-        ExtendedTypeMap extendedTypes = dataNode.getAdapter().getExtendedTypes();
+        ExtendedTypeMap extendedTypes = adapter.getExtendedTypes();
         int size = query.resultColumnsTypes().size();
         RSColumn[] columns = new RSColumn[size];
         for (int i = 0; i < size; i++) {
@@ -292,7 +295,7 @@ public class DataNodeSQLAction {
     protected void bind(PreparedStatement preparedStatement, PSParameter[] bindings) throws Exception {
         // bind parameters
         for (PSParameter binding : bindings) {
-            dataNode.getAdapter().bindParameter(preparedStatement, binding);
+            adapter.bindParameter(preparedStatement, binding);
         }
 
         if (query.statementFetchSize() != 0) {

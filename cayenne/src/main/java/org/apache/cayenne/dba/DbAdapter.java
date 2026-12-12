@@ -19,7 +19,6 @@
 package org.apache.cayenne.dba;
 
 import org.apache.cayenne.CayenneRuntimeException;
-import org.apache.cayenne.access.DataNode;
 import org.apache.cayenne.access.StatementContext;
 import org.apache.cayenne.access.sqlbuilder.sqltree.SQLTreeProcessor;
 import org.apache.cayenne.access.jdbc.CSParameter;
@@ -90,8 +89,7 @@ public interface DbAdapter {
      *
      * @since 6.0
      */
-    void executeSelect(TranslatedSelect select, Connection connection, StatementContext context, DataNode node)
-            throws Exception;
+    void executeSelect(TranslatedSelect select, Connection connection, StatementContext context) throws Exception;
 
     /**
      * Runs a translated raw SQL statement on the connection, reporting its result sets and update counts to the
@@ -99,8 +97,7 @@ public interface DbAdapter {
      *
      * @since 6.0
      */
-    void executeSQL(TranslatedSQL sql, Connection connection, StatementContext context, DataNode node)
-            throws Exception;
+    void executeSQL(TranslatedSQL sql, Connection connection, StatementContext context) throws Exception;
 
     /**
      * Runs a translated stored procedure call on the connection, reporting its OUT parameters, result sets and
@@ -108,8 +105,8 @@ public interface DbAdapter {
      *
      * @since 6.0
      */
-    void executeProcedure(TranslatedProcedure procedure, Connection connection, StatementContext context,
-            DataNode node) throws Exception;
+    void executeProcedure(TranslatedProcedure procedure, Connection connection, StatementContext context)
+            throws Exception;
 
     /**
      * Runs a translated batch on the connection, reporting the update counts and generated keys to the statement
@@ -117,8 +114,7 @@ public interface DbAdapter {
      *
      * @since 6.0
      */
-    void executeBatch(TranslatedBatch batch, Connection connection, StatementContext context, DataNode node)
-            throws Exception;
+    void executeBatch(TranslatedBatch batch, Connection connection, StatementContext context) throws Exception;
 
     /**
      * Returns true if a target database supports UNIQUE constraints.

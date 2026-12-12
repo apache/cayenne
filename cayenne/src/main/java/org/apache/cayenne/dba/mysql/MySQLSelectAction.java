@@ -18,18 +18,19 @@
  ****************************************************************/
 package org.apache.cayenne.dba.mysql;
 
-import org.apache.cayenne.access.DataNode;
 import org.apache.cayenne.access.StatementContext;
 import org.apache.cayenne.access.jdbc.DataNodeSelectAction;
+import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.TranslatedSelect;
+import org.apache.cayenne.dba.DbAdapter;
 
 /**
  * @since 3.0
  */
 class MySQLSelectAction extends DataNodeSelectAction {
 
-    MySQLSelectAction(TranslatedSelect translated, DataNode dataNode) {
-        super(translated, dataNode);
+    MySQLSelectAction(TranslatedSelect translated, DbAdapter adapter, RowReaderFactory rowReaderFactory) {
+        super(translated, adapter, rowReaderFactory);
     }
 
 

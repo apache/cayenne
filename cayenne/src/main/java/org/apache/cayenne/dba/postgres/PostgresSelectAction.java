@@ -18,12 +18,13 @@
  ****************************************************************/
 package org.apache.cayenne.dba.postgres;
 
-import org.apache.cayenne.access.DataNode;
 import org.apache.cayenne.access.StatementContext;
 import org.apache.cayenne.access.jdbc.RSColumn;
 import org.apache.cayenne.access.jdbc.DataNodeSelectAction;
 import org.apache.cayenne.access.jdbc.PSParameter;
+import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.TranslatedSelect;
+import org.apache.cayenne.dba.DbAdapter;
 
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -35,8 +36,8 @@ import java.sql.Types;
  */
 class PostgresSelectAction extends DataNodeSelectAction {
 
-	PostgresSelectAction(TranslatedSelect translated, DataNode dataNode) {
-		super(translated, dataNode);
+	PostgresSelectAction(TranslatedSelect translated, DbAdapter adapter, RowReaderFactory rowReaderFactory) {
+		super(translated, adapter, rowReaderFactory);
 	}
 
 

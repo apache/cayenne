@@ -21,8 +21,8 @@ package org.apache.cayenne.dba;
 
 import org.apache.cayenne.CoreModule;
 import org.apache.cayenne.CayenneRuntimeException;
-import org.apache.cayenne.access.DataNode;
 import org.apache.cayenne.access.StatementContext;
+import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.sqlbuilder.sqltree.SQLTreeProcessor;
 import org.apache.cayenne.access.jdbc.CSParameter;
 import org.apache.cayenne.access.jdbc.PSParameter;
@@ -86,6 +86,8 @@ public class JdbcAdapter implements DbAdapter {
 
     protected boolean caseInsensitiveCollations;
 
+    protected final RowReaderFactory rowReaderFactory;
+
     /**
      * Creates new JdbcAdapter with a set of default parameters.
      */
@@ -93,7 +95,10 @@ public class JdbcAdapter implements DbAdapter {
                        @Inject(CoreModule.DEFAULT_TYPES_LIST) List<ExtendedType> defaultExtendedTypes,
                        @Inject(CoreModule.USER_TYPES_LIST) List<ExtendedType> userExtendedTypes,
                        @Inject(CoreModule.TYPE_FACTORIES_LIST) List<ExtendedTypeFactory> extendedTypeFactories,
-                       @Inject ValueObjectTypeRegistry valueObjectTypeRegistry) {
+                       @Inject ValueObjectTypeRegistry valueObjectTypeRegistry,
+                       @Inject RowReaderFactory rowReaderFactory) {
+
+        this.rowReaderFactory = rowReaderFactory;
 
         // init defaults
         this.defaultCharColumnLength = 255;
@@ -546,27 +551,25 @@ public class JdbcAdapter implements DbAdapter {
     }
 
     @Override
-    public void executeSelect(TranslatedSelect select, Connection connection, StatementContext context,
-            DataNode node) throws Exception {
-        new DataNodeSelectAction(select, node).execute(connection, context);
+    public void executeSelect(TranslatedSelect select, Connection connection, StatementContext context)
+            throws Exception {
+        new DataNodeSelectAction(select, this, rowReaderFactory).execute(connection, context);
     }
 
     @Override
-    public void executeSQL(TranslatedSQL sql, Connection connection, StatementContext context,
-            DataNode node) throws Exception {
-        new DataNodeSQLAction(sql, node).execute(connection, context);
+    public void executeSQL(TranslatedSQL sql, Connection connection, StatementContext context) throws Exception {
+        new DataNodeSQLAction(sql, this, rowReaderFactory).execute(connection, context);
     }
 
     @Override
-    public void executeProcedure(TranslatedProcedure procedure, Connection connection, StatementContext context,
-            DataNode node) throws Exception {
-        new DataNodeProcedureAction(procedure, node).execute(connection, context);
+    public void executeProcedure(TranslatedProcedure procedure, Connection connection, StatementContext context)
+            throws Exception {
+        new DataNodeProcedureAction(procedure, this, rowReaderFactory).execute(connection, context);
     }
 
     @Override
-    public void executeBatch(TranslatedBatch batch, Connection connection, StatementContext context,
-            DataNode node) throws Exception {
-        new DataNodeBatchAction(batch, node, runsAsBatch(batch)).execute(connection, context);
+    public void executeBatch(TranslatedBatch batch, Connection connection, StatementContext context) throws Exception {
+        new DataNodeBatchAction(batch, this, rowReaderFactory, runsAsBatch(batch)).execute(connection, context);
     }
 
     /**

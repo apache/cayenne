@@ -19,10 +19,11 @@
 
 package org.apache.cayenne.dba.frontbase;
 
-import org.apache.cayenne.access.DataNode;
 import org.apache.cayenne.access.StatementContext;
+import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.TranslatedSQL;
 import org.apache.cayenne.access.jdbc.DataNodeSQLAction;
+import org.apache.cayenne.dba.DbAdapter;
 
 import java.sql.*;
 import java.util.Collection;
@@ -31,8 +32,8 @@ import java.util.Collection;
  * @since 4.2
  */
 public class FrontBaseSQLAction extends DataNodeSQLAction {
-    public FrontBaseSQLAction(TranslatedSQL translated, DataNode dataNode) {
-        super(translated, dataNode);
+    public FrontBaseSQLAction(TranslatedSQL translated, DbAdapter adapter, RowReaderFactory rowReaderFactory) {
+        super(translated, adapter, rowReaderFactory);
     }
 
     @Override

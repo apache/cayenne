@@ -18,10 +18,11 @@
  ****************************************************************/
 package org.apache.cayenne.dba.sqlite;
 
-import org.apache.cayenne.access.DataNode;
 import org.apache.cayenne.access.StatementContext;
+import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.TranslatedSQL;
 import org.apache.cayenne.access.jdbc.DataNodeSQLAction;
+import org.apache.cayenne.dba.DbAdapter;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -33,8 +34,8 @@ import java.util.Collection;
  */
 class SQLiteSQLAction extends DataNodeSQLAction {
 
-    public SQLiteSQLAction(TranslatedSQL translated, DataNode dataNode) {
-        super(translated, dataNode);
+    public SQLiteSQLAction(TranslatedSQL translated, DbAdapter adapter, RowReaderFactory rowReaderFactory) {
+        super(translated, adapter, rowReaderFactory);
     }
 
     /**

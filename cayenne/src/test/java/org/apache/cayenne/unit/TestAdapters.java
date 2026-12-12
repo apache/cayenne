@@ -19,6 +19,7 @@
 package org.apache.cayenne.unit;
 
 import org.apache.cayenne.DefaultRuntimeProperties;
+import org.apache.cayenne.access.jdbc.reader.DefaultRowReaderFactory;
 import org.apache.cayenne.access.types.DefaultValueObjectTypeRegistry;
 import org.apache.cayenne.dba.JdbcAdapter;
 import org.apache.cayenne.dba.PkGenerator;
@@ -43,7 +44,8 @@ public final class TestAdapters {
                 List.of(),
                 List.of(),
                 List.of(),
-                new DefaultValueObjectTypeRegistry(List.of()));
+                new DefaultValueObjectTypeRegistry(List.of()),
+                new DefaultRowReaderFactory());
     }
 
     /**
@@ -55,7 +57,8 @@ public final class TestAdapters {
                 List.of(),
                 List.of(),
                 List.of(),
-                new DefaultValueObjectTypeRegistry(List.of())) {
+                new DefaultValueObjectTypeRegistry(List.of()),
+                new DefaultRowReaderFactory()) {
 
             @Override
             public PkGenerator createPkGenerator() {

@@ -18,12 +18,13 @@
  ****************************************************************/
 package org.apache.cayenne.dba.db2;
 
-import org.apache.cayenne.access.DataNode;
 import org.apache.cayenne.UpdateResult;
 import org.apache.cayenne.access.StatementContext;
 import org.apache.cayenne.access.jdbc.DataNodeProcedureAction;
 import org.apache.cayenne.access.jdbc.RSColumn;
+import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.TranslatedProcedure;
+import org.apache.cayenne.dba.DbAdapter;
 
 import java.sql.CallableStatement;
 import java.sql.Connection;
@@ -34,8 +35,8 @@ import java.sql.ResultSet;
  */
 class DB2ProcedureAction extends DataNodeProcedureAction {
 
-	DB2ProcedureAction(TranslatedProcedure translated, DataNode dataNode) {
-		super(translated, dataNode);
+	DB2ProcedureAction(TranslatedProcedure translated, DbAdapter adapter, RowReaderFactory rowReaderFactory) {
+		super(translated, adapter, rowReaderFactory);
 	}
 
 	@Override

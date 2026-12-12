@@ -966,7 +966,8 @@ application can skip it.
    the old names are gone. Reference `CoreModule` to pick the right key constant.
 
 *  A custom `DbAdapter` needs a few changes:
-   - The constructor: the DI collection keys moved to `CoreModule`, and the `ResourceLocator` parameter is gone.
+   - The constructor: the DI collection keys moved to `CoreModule`, the `ResourceLocator` parameter is gone, and a
+     `RowReaderFactory` parameter is added.
      ```java
      // before
      public MyAdapter(@Inject RuntimeProperties runtimeProperties,
@@ -984,9 +985,10 @@ application can skip it.
                       @Inject(CoreModule.DEFAULT_TYPES_LIST) List<ExtendedType> defaultExtendedTypes,
                       @Inject(CoreModule.USER_TYPES_LIST) List<ExtendedType> userExtendedTypes,
                       @Inject(CoreModule.TYPE_FACTORIES_LIST) List<ExtendedTypeFactory> extendedTypeFactories,
-                      @Inject ValueObjectTypeRegistry valueObjectTypeRegistry) {
+                      @Inject ValueObjectTypeRegistry valueObjectTypeRegistry,
+                      @Inject RowReaderFactory rowReaderFactory) {
          super(runtimeProperties, defaultExtendedTypes, userExtendedTypes, extendedTypeFactories,
-                 valueObjectTypeRegistry);
+                 valueObjectTypeRegistry, rowReaderFactory);
      }
      ```
    - Per [CAY-2963](https://issues.apache.org/jira/browse/CAY-2963) the `types.xml` resource and `TypesHandler` are

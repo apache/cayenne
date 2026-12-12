@@ -20,8 +20,8 @@ package org.apache.cayenne.dba.sqlite;
 
 import org.apache.cayenne.CoreModule;
 import org.apache.cayenne.access.StatementContext;
+import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.dba.NativeColumnType;
-import org.apache.cayenne.access.DataNode;
 import org.apache.cayenne.access.sqlbuilder.sqltree.SQLTreeProcessor;
 import org.apache.cayenne.access.types.ExtendedType;
 import org.apache.cayenne.access.types.ExtendedTypeFactory;
@@ -54,13 +54,15 @@ public class SQLiteAdapter extends JdbcAdapter {
             @Inject(CoreModule.DEFAULT_TYPES_LIST) List<ExtendedType> defaultExtendedTypes,
             @Inject(CoreModule.USER_TYPES_LIST) List<ExtendedType> userExtendedTypes,
             @Inject(CoreModule.TYPE_FACTORIES_LIST) List<ExtendedTypeFactory> extendedTypeFactories,
-            @Inject ValueObjectTypeRegistry valueObjectTypeRegistry) {
+            @Inject ValueObjectTypeRegistry valueObjectTypeRegistry,
+            @Inject RowReaderFactory rowReaderFactory) {
         super(
                 runtimeProperties,
                 defaultExtendedTypes,
                 userExtendedTypes,
                 extendedTypeFactories,
-                valueObjectTypeRegistry);
+                valueObjectTypeRegistry,
+                rowReaderFactory);
         this.setSupportsUniqueConstraints(false);
         this.setSupportsGeneratedKeys(true);
     }
@@ -141,9 +143,8 @@ public class SQLiteAdapter extends JdbcAdapter {
 
 
     @Override
-    public void executeSQL(TranslatedSQL sql, Connection connection, StatementContext context,
-            DataNode node) throws Exception {
-        new SQLiteSQLAction(sql, node).execute(connection, context);
+    public void executeSQL(TranslatedSQL sql, Connection connection, StatementContext context) throws Exception {
+        new SQLiteSQLAction(sql, this, rowReaderFactory).execute(connection, context);
     }
 
     /**

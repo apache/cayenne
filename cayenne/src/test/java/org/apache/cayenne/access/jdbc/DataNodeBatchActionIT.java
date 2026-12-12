@@ -19,14 +19,13 @@
 
 package org.apache.cayenne.access.jdbc;
 
-import org.apache.cayenne.access.DataNode;
 import org.apache.cayenne.dba.JdbcAdapter;
 import org.apache.cayenne.map.compiled.CompiledMapping;
 import org.apache.cayenne.query.resolved.InsertBatch;
 import org.apache.cayenne.testdo.testmap.Artist;
 import org.apache.cayenne.unit.CayenneProjects;
 import org.apache.cayenne.unit.CayenneTestsEnv;
-import org.apache.cayenne.unit.DataNodes;
+import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.TranslatedBatch;
 import org.apache.cayenne.access.translator.batch.InsertBatchTranslator;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -47,11 +46,11 @@ public class DataNodeBatchActionIT {
         // test with adapter that supports keys
         JdbcAdapter adapter = buildAdapter(true);
 
-        DataNode node = DataNodes.withAdapter(adapter);
-
         InsertBatch batch2 = new InsertBatch(mapping.entity(Artist.class).table(), List.of());
         TranslatedBatch translated = new InsertBatchTranslator().translate(batch2, adapter);
-        assertFalse(new DataNodeBatchAction(translated, node, false).hasGeneratedKeys());
+        DataNodeBatchAction action = new DataNodeBatchAction(translated, adapter, rowReaderFactory(),
+                false);
+        assertFalse(action.hasGeneratedKeys());
     }
 
     @Test
@@ -61,11 +60,15 @@ public class DataNodeBatchActionIT {
         // test with adapter that does not support keys...
         JdbcAdapter adapter = buildAdapter(false);
 
-        DataNode node = DataNodes.withAdapter(adapter);
-
         InsertBatch batch2 = new InsertBatch(mapping.entity(Artist.class).table(), List.of());
         TranslatedBatch translated = new InsertBatchTranslator().translate(batch2, adapter);
-        assertFalse(new DataNodeBatchAction(translated, node, false).hasGeneratedKeys());
+        DataNodeBatchAction action = new DataNodeBatchAction(translated, adapter, rowReaderFactory(),
+                false);
+        assertFalse(action.hasGeneratedKeys());
+    }
+
+    private RowReaderFactory rowReaderFactory() {
+        return env.runtime().getInjector().getInstance(RowReaderFactory.class);
     }
 
     JdbcAdapter buildAdapter(boolean supportGeneratedKeys) {

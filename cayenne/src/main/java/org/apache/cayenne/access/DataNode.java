@@ -21,7 +21,6 @@ package org.apache.cayenne.access;
 
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.CayenneSqlException;
-import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.BatchTranslator;
 import org.apache.cayenne.access.translator.ProcedureTranslator;
 import org.apache.cayenne.access.translator.SQLTemplateTranslator;
@@ -75,7 +74,6 @@ public class DataNode {
     private volatile PkGenerator pkGenerator;
 
     private final SQLLogger sqlLogger;
-    private final RowReaderFactory rowReaderFactory;
     private final SelectTranslator selectTranslator;
     private final ProcedureTranslator procedureTranslator;
     private final SQLTemplateTranslator sqlTemplateTranslator;
@@ -96,7 +94,6 @@ public class DataNode {
             DataNodeInitializer initializer,
             PkGenerator pkGenerator,
             SQLLogger sqlLogger,
-            RowReaderFactory rowReaderFactory,
             SelectTranslator selectTranslator,
             ProcedureTranslator procedureTranslator,
             SQLTemplateTranslator sqlTemplateTranslator,
@@ -110,7 +107,6 @@ public class DataNode {
         this.pkGenerator = pkGenerator;
 
         this.sqlLogger = sqlLogger != null ? sqlLogger : NoopSQLLogger.getInstance();
-        this.rowReaderFactory = rowReaderFactory;
         this.selectTranslator = selectTranslator;
         this.procedureTranslator = procedureTranslator;
         this.sqlTemplateTranslator = sqlTemplateTranslator;
@@ -196,14 +192,13 @@ public class DataNode {
      *
      * @since 6.0
      */
-    public void execute(List<StatementContext> statementContexts) {
-        if (statementContexts.isEmpty()) {
+    public void execute(List<StatementContext> contexts) {
+        if (contexts.isEmpty()) {
             return;
         }
 
-        if (statementContexts.size() > 1 && statementContexts.getFirst().isIteratedResult()) {
-            throw new CayenneRuntimeException("Iterated queries are not allowed in a batch. Batch size: %d",
-                    statementContexts.size());
+        if (contexts.size() > 1 && contexts.getFirst().isIteratedResult()) {
+            throw new CayenneRuntimeException("Iterated queries are not allowed in a batch. Batch size: %d", contexts.size());
         }
 
         // initialize the node before opening a connection, as the lazy initialization (adapter detection, schema
@@ -225,16 +220,15 @@ public class DataNode {
 
         SQLLogger logger = getSqlLogger();
         try {
-            for (StatementContext statementContext : statementContexts) {
-                statementContext.setLogger(logger);
+            for (StatementContext context : contexts) {
+                context.setLogger(logger);
                 try {
-                    TranslatedStatement translated = translate(statementContext.getResolvedQuery(), adapter,
-                            statementContext.getMapping());
-                    statementContext.setTranslatedStatement(translated);
-                    execute(adapter, translated, connection, statementContext);
-                    statementContext.logComplete();
+                    TranslatedStatement translated = translate(context.getResolvedQuery(), adapter, context.getMapping());
+                    context.setTranslatedStatement(translated);
+                    execute(adapter, connection, context);
+                    context.logComplete();
                 } catch (Exception e) {
-                    statementContext.logError(e);
+                    context.logError(e);
 
                     // preserve meaningful Cayenne exceptions, even when they wrap a lower-level cause; only wrap raw
                     // lower-level failures in a CayenneSqlException so they can be correlated with the failing
@@ -243,7 +237,7 @@ public class DataNode {
                     if (unwound instanceof CayenneRuntimeException cayenneException) {
                         throw cayenneException;
                     }
-                    throw new CayenneSqlException("Query exception.", statementContext, unwound);
+                    throw new CayenneSqlException("Query exception.", context, unwound);
                 }
             }
         } finally {
@@ -255,28 +249,15 @@ public class DataNode {
         }
     }
 
-    /**
-     * Runs the translated statement with the adapter, dispatching on its kind.
-     */
-    private void execute(
-            DbAdapter adapter,
-            TranslatedStatement translated,
-            Connection connection,
-            StatementContext context) throws Exception {
-
-        switch (translated) {
-            case TranslatedSelect select -> adapter.executeSelect(select, connection, context, this);
-            case TranslatedSQL sql -> adapter.executeSQL(sql, connection, context, this);
-            case TranslatedProcedure procedure -> adapter.executeProcedure(procedure, connection, context, this);
-            case TranslatedBatch batch -> adapter.executeBatch(batch, connection, context, this);
+    private void execute(DbAdapter adapter, Connection connection, StatementContext context) throws Exception {
+        switch (context.getTranslatedStatement()) {
+            case TranslatedSelect select -> adapter.executeSelect(select, connection, context);
+            case TranslatedSQL sql -> adapter.executeSQL(sql, connection, context);
+            case TranslatedProcedure procedure -> adapter.executeProcedure(procedure, connection, context);
+            case TranslatedBatch batch -> adapter.executeBatch(batch, connection, context);
         }
     }
 
-    /**
-     * Translates a resolved query into SQL with the translator of its kind.
-     *
-     * @since 6.0
-     */
     protected TranslatedStatement translate(ResolvedQuery query, DbAdapter adapter, CompiledMapping mapping) {
         return switch (query) {
             case ResolvedSelect select -> selectTranslator.translate(select, adapter, mapping);
@@ -291,13 +272,6 @@ public class DataNode {
     @Override
     public String toString() {
         return new ToStringBuilder(this).append("name", getName()).toString();
-    }
-
-    /**
-     * @since 4.0
-     */
-    public RowReaderFactory getRowReaderFactory() {
-        return rowReaderFactory;
     }
 
     // a read-through DataSource that ensures returning the same connection

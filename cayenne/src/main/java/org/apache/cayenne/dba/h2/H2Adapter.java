@@ -20,6 +20,7 @@
 package org.apache.cayenne.dba.h2;
 
 import org.apache.cayenne.CoreModule;
+import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.dba.NativeColumnType;
 import org.apache.cayenne.access.sqlbuilder.sqltree.SQLTreeProcessor;
 import org.apache.cayenne.access.types.ExtendedType;
@@ -47,8 +48,10 @@ public class H2Adapter extends JdbcAdapter {
             @Inject(CoreModule.DEFAULT_TYPES_LIST) List<ExtendedType> defaultExtendedTypes,
             @Inject(CoreModule.USER_TYPES_LIST) List<ExtendedType> userExtendedTypes,
             @Inject(CoreModule.TYPE_FACTORIES_LIST) List<ExtendedTypeFactory> extendedTypeFactories,
-            @Inject ValueObjectTypeRegistry valueObjectTypeRegistry) {
-        super(runtimeProperties, defaultExtendedTypes, userExtendedTypes, extendedTypeFactories, valueObjectTypeRegistry);
+            @Inject ValueObjectTypeRegistry valueObjectTypeRegistry,
+            @Inject RowReaderFactory rowReaderFactory) {
+        super(runtimeProperties, defaultExtendedTypes, userExtendedTypes, extendedTypeFactories,
+                valueObjectTypeRegistry, rowReaderFactory);
         setSupportsGeneratedKeys(true);
     }
 

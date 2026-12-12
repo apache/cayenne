@@ -18,15 +18,14 @@
  ****************************************************************/
 package org.apache.cayenne.dba.mysql;
 
-import org.apache.cayenne.access.DataNode;
 import org.apache.cayenne.access.StatementContext;
 import org.apache.cayenne.access.jdbc.PSParameter;
 import org.apache.cayenne.access.jdbc.RSColumn;
+import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.TranslatedSelect;
 import org.apache.cayenne.map.compiled.TestMappings;
 import org.apache.cayenne.query.resolved.ResolvedQueries;
 import org.apache.cayenne.query.resolved.ResolvedSelect;
-import org.apache.cayenne.unit.DataNodes;
 import org.apache.cayenne.unit.TestAdapters;
 import org.apache.cayenne.unit.jdbc.TestConnection;
 import org.junit.jupiter.api.BeforeEach;
@@ -39,11 +38,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class MySQLSelectActionTest {
 
     private TestConnection connection;
-    private DataNode dataNode;
 
     @BeforeEach
     public void setUp() {
-        dataNode = DataNodes.withAdapter(TestAdapters.jdbc(), (columns, segments, query, adapter) -> rs -> null);
         connection = new TestConnection();
     }
 
@@ -62,7 +59,8 @@ public class MySQLSelectActionTest {
         context.setIteratedResult(iterated);
         context.setExclusiveConnection(exclusiveConnection);
 
-        new MySQLSelectAction(select, dataNode).execute(connection, context);
+        RowReaderFactory rowReaderFactory = (columns, segments, q, adapter) -> rs -> null;
+        new MySQLSelectAction(select, TestAdapters.jdbc(), rowReaderFactory).execute(connection, context);
     }
 
     @Test

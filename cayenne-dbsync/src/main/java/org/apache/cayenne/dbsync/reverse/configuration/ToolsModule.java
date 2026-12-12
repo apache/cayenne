@@ -25,6 +25,8 @@ import org.apache.cayenne.access.flush.operation.DbRowOpPlanner;
 import org.apache.cayenne.access.flush.operation.DefaultDbRowOpPlanner;
 import org.apache.cayenne.access.flush.operation.DeleteDbRowOpFactory;
 import org.apache.cayenne.access.flush.operation.HardDeleteDbRowOpFactory;
+import org.apache.cayenne.access.jdbc.reader.DefaultRowReaderFactory;
+import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.BatchTranslator;
 import org.apache.cayenne.access.translator.batch.DeleteBatchTranslator;
 import org.apache.cayenne.access.translator.batch.InsertBatchTranslator;
@@ -122,6 +124,7 @@ public class ToolsModule implements Module {
         binder.bind(Key.get(BatchTranslator.class, BatchTranslator.UPDATE)).to(UpdateBatchTranslator.class);
         binder.bind(Key.get(BatchTranslator.class, BatchTranslator.DELETE)).to(DeleteBatchTranslator.class);
         binder.bind(SQLLogger.class).to(Slf4jSQLLogger.class);
+        binder.bind(RowReaderFactory.class).to(DefaultRowReaderFactory.class);
 
         binder.bind(DbAdapterFactory.class).to(DefaultDbAdapterFactory.class);
 

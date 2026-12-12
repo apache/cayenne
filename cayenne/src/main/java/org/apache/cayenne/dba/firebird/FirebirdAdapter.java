@@ -20,6 +20,7 @@
 package org.apache.cayenne.dba.firebird;
 
 import org.apache.cayenne.CoreModule;
+import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.dba.NativeColumnType;
 import org.apache.cayenne.access.sqlbuilder.sqltree.SQLTreeProcessor;
 import org.apache.cayenne.access.types.ByteArrayType;
@@ -48,13 +49,15 @@ public class FirebirdAdapter extends JdbcAdapter {
             @Inject(CoreModule.DEFAULT_TYPES_LIST) List<ExtendedType> defaultExtendedTypes,
             @Inject(CoreModule.USER_TYPES_LIST) List<ExtendedType> userExtendedTypes,
             @Inject(CoreModule.TYPE_FACTORIES_LIST) List<ExtendedTypeFactory> extendedTypeFactories,
-            @Inject ValueObjectTypeRegistry valueObjectTypeRegistry) {
+            @Inject ValueObjectTypeRegistry valueObjectTypeRegistry,
+            @Inject RowReaderFactory rowReaderFactory) {
         super(
                 runtimeProperties,
                 defaultExtendedTypes,
                 userExtendedTypes,
                 extendedTypeFactories,
-                valueObjectTypeRegistry);
+                valueObjectTypeRegistry,
+                rowReaderFactory);
 	    setSupportsBatchUpdates(true);
     }
 

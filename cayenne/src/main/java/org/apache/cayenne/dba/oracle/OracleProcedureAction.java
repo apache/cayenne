@@ -26,11 +26,12 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.apache.cayenne.access.DataNode;
 import org.apache.cayenne.OutParametersResult;
 import org.apache.cayenne.access.StatementContext;
 import org.apache.cayenne.access.jdbc.RSColumn;
 import org.apache.cayenne.access.jdbc.DataNodeProcedureAction;
+import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
+import org.apache.cayenne.dba.DbAdapter;
 import org.apache.cayenne.dba.TypesMapping;
 import org.apache.cayenne.access.types.ExtendedType;
 import org.apache.cayenne.map.compiled.CompiledProcedureParameter;
@@ -43,8 +44,8 @@ import org.apache.cayenne.access.translator.TranslatedProcedure;
  */
 class OracleProcedureAction extends DataNodeProcedureAction {
 
-	OracleProcedureAction(TranslatedProcedure translated, DataNode dataNode) {
-		super(translated, dataNode);
+	OracleProcedureAction(TranslatedProcedure translated, DbAdapter adapter, RowReaderFactory rowReaderFactory) {
+		super(translated, adapter, rowReaderFactory);
 	}
 
 	/**
@@ -77,7 +78,7 @@ class OracleProcedureAction extends DataNodeProcedureAction {
 					result = new LinkedHashMap<>();
 				}
 
-				ExtendedType type = dataNode.getAdapter().getExtendedTypes()
+				ExtendedType type = adapter.getExtendedTypes()
 						.getRegisteredType(TypesMapping.getJavaBySqlType(parameter.jdbcType()));
 				Object val = type.materializeObject(statement, i + 1, parameter.jdbcType());
 

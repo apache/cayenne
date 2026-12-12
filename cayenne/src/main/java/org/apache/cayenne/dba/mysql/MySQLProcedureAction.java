@@ -18,12 +18,13 @@
  ****************************************************************/
 package org.apache.cayenne.dba.mysql;
 
-import org.apache.cayenne.access.DataNode;
 import org.apache.cayenne.UpdateResult;
 import org.apache.cayenne.access.StatementContext;
 import org.apache.cayenne.access.jdbc.DataNodeProcedureAction;
 import org.apache.cayenne.access.jdbc.RSColumn;
+import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.TranslatedProcedure;
+import org.apache.cayenne.dba.DbAdapter;
 
 import java.sql.CallableStatement;
 import java.sql.Connection;
@@ -36,8 +37,8 @@ import java.util.Objects;
  */
 class MySQLProcedureAction extends DataNodeProcedureAction {
 
-	public MySQLProcedureAction(TranslatedProcedure translated, DataNode dataNode) {
-		super(translated, dataNode);
+	public MySQLProcedureAction(TranslatedProcedure translated, DbAdapter adapter, RowReaderFactory rowReaderFactory) {
+		super(translated, adapter, rowReaderFactory);
 	}
 
 	@Override

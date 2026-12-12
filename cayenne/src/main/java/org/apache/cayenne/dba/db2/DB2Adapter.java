@@ -21,8 +21,8 @@ package org.apache.cayenne.dba.db2;
 
 import org.apache.cayenne.CoreModule;
 import org.apache.cayenne.access.StatementContext;
+import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.dba.NativeColumnType;
-import org.apache.cayenne.access.DataNode;
 import org.apache.cayenne.access.sqlbuilder.sqltree.SQLTreeProcessor;
 import org.apache.cayenne.access.types.BooleanType;
 import org.apache.cayenne.access.types.ByteArrayType;
@@ -56,8 +56,10 @@ public class DB2Adapter extends JdbcAdapter {
             @Inject(CoreModule.DEFAULT_TYPES_LIST) List<ExtendedType> defaultExtendedTypes,
             @Inject(CoreModule.USER_TYPES_LIST) List<ExtendedType> userExtendedTypes,
             @Inject(CoreModule.TYPE_FACTORIES_LIST) List<ExtendedTypeFactory> extendedTypeFactories,
-            @Inject ValueObjectTypeRegistry valueObjectTypeRegistry) {
-        super(runtimeProperties, defaultExtendedTypes, userExtendedTypes, extendedTypeFactories, valueObjectTypeRegistry);
+            @Inject ValueObjectTypeRegistry valueObjectTypeRegistry,
+            @Inject RowReaderFactory rowReaderFactory) {
+        super(runtimeProperties, defaultExtendedTypes, userExtendedTypes, extendedTypeFactories,
+                valueObjectTypeRegistry, rowReaderFactory);
         setSupportsGeneratedKeys(true);
     }
 
@@ -200,9 +202,9 @@ public class DB2Adapter extends JdbcAdapter {
      */
 
     @Override
-    public void executeProcedure(TranslatedProcedure procedure, Connection connection, StatementContext context,
-            DataNode node) throws Exception {
-        new DB2ProcedureAction(procedure, node).execute(connection, context);
+    public void executeProcedure(TranslatedProcedure procedure, Connection connection, StatementContext context)
+            throws Exception {
+        new DB2ProcedureAction(procedure, this, rowReaderFactory).execute(connection, context);
     }
 
     /**

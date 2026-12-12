@@ -123,6 +123,15 @@ public final class StatementContext {
         results.add(new SelectResult<>(keys));
     }
 
+    /**
+     * Logs an auxiliary message related to the statement, such as an extra SQL command an adapter runs around it.
+     */
+    public void logMessage(String message) {
+        if (log != null) {
+            log.message(message);
+        }
+    }
+
     public void logComplete() {
         if (log != null) {
             log.complete();

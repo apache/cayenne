@@ -22,7 +22,6 @@ import org.apache.cayenne.access.DataNode;
 import org.apache.cayenne.access.DataNodeInitializer;
 import org.apache.cayenne.access.DefaultDataNodeFactory;
 import org.apache.cayenne.access.StatementContext;
-import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.BatchTranslator;
 import org.apache.cayenne.access.translator.ProcedureTranslator;
 import org.apache.cayenne.access.translator.SQLTemplateTranslator;
@@ -47,9 +46,9 @@ public class TelemetricDataNodeFactory extends DefaultDataNodeFactory {
             DataSource dataSource,
             DataNodeInitializer initializer,
             PkGenerator pkGenerator) {
-        return new TelemetricDataNode(name, dataSource, initializer, pkGenerator, sqlLogger,
-                rowReaderFactory, selectTranslator, procedureTranslator, sqlTemplateTranslator,
-                insertBatchTranslator, updateBatchTranslator, deleteBatchTranslator);
+        return new TelemetricDataNode(name, dataSource, initializer, pkGenerator, sqlLogger, selectTranslator,
+                procedureTranslator, sqlTemplateTranslator, insertBatchTranslator, updateBatchTranslator,
+                deleteBatchTranslator);
     }
 
     static class TelemetricDataNode extends DataNode {
@@ -66,38 +65,37 @@ public class TelemetricDataNodeFactory extends DefaultDataNodeFactory {
                 DataNodeInitializer initializer,
                 PkGenerator pkGenerator,
                 SQLLogger sqlLogger,
-                RowReaderFactory rowReaderFactory,
                 SelectTranslator selectTranslator,
                 ProcedureTranslator procedureTranslator,
                 SQLTemplateTranslator sqlTemplateTranslator,
                 BatchTranslator<InsertBatch> insertBatchTranslator,
                 BatchTranslator<UpdateBatch> updateBatchTranslator,
                 BatchTranslator<DeleteBatch> deleteBatchTranslator) {
-            super(name, dataSource, initializer, pkGenerator, sqlLogger, rowReaderFactory, selectTranslator,
+            super(name, dataSource, initializer, pkGenerator, sqlLogger, selectTranslator,
                     procedureTranslator, sqlTemplateTranslator, insertBatchTranslator, updateBatchTranslator,
                     deleteBatchTranslator);
         }
 
         @Override
-        public void execute(List<StatementContext> statementContexts) {
+        public void execute(List<StatementContext> contexts) {
             if (blockingQueries) {
                 Assertions.fail("Query is unexpected: "
-                        + statementContexts.stream().map(c -> c.getResolvedQuery().source()).toList());
+                        + contexts.stream().map(c -> c.getResolvedQuery().source()).toList());
             }
 
             // recorded before running, so that the batches the DB rejects are recorded too, along with the following
             // ones that don't run
             List<ResolvedBatch> recorder = batchRecorder;
             if (recorder != null) {
-                for (StatementContext context : statementContexts) {
+                for (StatementContext context : contexts) {
                     if (context.getResolvedQuery() instanceof ResolvedBatch batch) {
                         recorder.add(batch);
                     }
                 }
             }
 
-            super.execute(statementContexts);
-            queryCounter.addAndGet(statementContexts.size());
+            super.execute(contexts);
+            queryCounter.addAndGet(contexts.size());
         }
 
         public int getQueriesCount() {
