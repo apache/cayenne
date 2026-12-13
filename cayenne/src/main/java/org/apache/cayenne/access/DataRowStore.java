@@ -19,13 +19,11 @@
 
 package org.apache.cayenne.access;
 
-import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.DataRow;
 import org.apache.cayenne.ObjectId;
 import org.apache.cayenne.PersistenceState;
 import org.apache.cayenne.Persistent;
 import org.apache.cayenne.access.event.SnapshotEvent;
-import org.apache.cayenne.event.EventBridge;
 import org.apache.cayenne.event.EventManager;
 import org.apache.cayenne.event.EventSubject;
 import org.apache.cayenne.util.ClockMap;
@@ -54,7 +52,6 @@ public class DataRowStore {
     protected final ConcurrentMap<ObjectId, DataRow> snapshots;
 
     protected EventManager eventManager;
-    protected EventBridge remoteNotificationsHandler;
 
     // IMPORTANT: EventSubject must be an ivar to avoid its deallocation
     // too early, and thus disabling events.
@@ -74,14 +71,6 @@ public class DataRowStore {
         this.maxSize = maxSize;
 
         this.snapshots = new ClockMap<>(maxSize);
-    }
-
-    protected void setEventBridge(EventBridge eventBridge) {
-        remoteNotificationsHandler = eventBridge;
-    }
-
-    protected EventBridge getEventBridge() {
-        return remoteNotificationsHandler;
     }
 
     /**
@@ -178,10 +167,9 @@ public class DataRowStore {
     }
 
     /**
-     * Shuts down any remote notification connections, and clears internal cache.
+     * Clears the internal cache.
      */
     public void shutdown() {
-        stopListeners();
         clear();
     }
 
@@ -200,11 +188,7 @@ public class DataRowStore {
      * @since 1.2
      */
     public void setEventManager(EventManager eventManager) {
-        if (eventManager != this.eventManager) {
-            stopListeners();
-            this.eventManager = eventManager;
-            startListeners();
-        }
+        this.eventManager = eventManager;
     }
 
     /**
@@ -234,42 +218,6 @@ public class DataRowStore {
      */
     public void forgetSnapshot(ObjectId id) {
         snapshots.remove(id);
-    }
-
-    /**
-     * Handles remote events received via EventBridge. Performs needed snapshot updates,
-     * and then resends the event to local listeners.
-     */
-    public void processRemoteEvent(SnapshotEvent event) {
-        if (event.getSource() != remoteNotificationsHandler) {
-            return;
-        }
-
-        LOGGER.debug("remote event: {}", event);
-
-        Collection<ObjectId> deletedSnapshotIds = event.getDeletedIds();
-        Collection<ObjectId> invalidatedSnapshotIds = event.getInvalidatedIds();
-        Map<ObjectId, Map<String, Object>> diffs = event.getModifiedDiffs();
-        Collection<ObjectId> indirectlyModifiedIds = event.getIndirectlyModifiedIds();
-
-        if (deletedSnapshotIds.isEmpty()
-                && invalidatedSnapshotIds.isEmpty()
-                && diffs.isEmpty()
-                && indirectlyModifiedIds.isEmpty()) {
-            LOGGER.warn("processRemoteEvent.. bogus call... no changes.");
-            return;
-        }
-
-        processDeletedIDs(deletedSnapshotIds);
-        processInvalidatedIDs(invalidatedSnapshotIds);
-        long version = processUpdateDiffs(diffs);
-        sendUpdateNotification(
-                event.getPostedBy(),
-                version,
-                diffs,
-                deletedSnapshotIds,
-                invalidatedSnapshotIds,
-                indirectlyModifiedIds);
     }
 
     /**
@@ -414,31 +362,6 @@ public class DataRowStore {
         }
     }
 
-    /**
-     * Applies the diffs of a remote event to the cached snapshots and returns the version the merged snapshots got,
-     * or {@link SnapshotVersion#NONE} if there were no diffs.
-     */
-    private long processUpdateDiffs(Map<ObjectId, Map<String, Object>> diffs) {
-        if (diffs.isEmpty()) {
-            return SnapshotVersion.NONE;
-        }
-
-        // the diffs come from another JVM, so their version is not comparable with the local ones: the merged
-        // snapshots take a version of this JVM
-        long version = SnapshotVersion.next();
-        for (Map.Entry<ObjectId, Map<String, Object>> entry : diffs.entrySet()) {
-            ObjectId key = entry.getKey();
-            DataRow oldSnapshot = snapshots.remove(key);
-
-            if (oldSnapshot == null) {
-                continue;
-            }
-
-            snapshots.put(key, oldSnapshot.merged(entry.getValue(), version));
-        }
-        return version;
-    }
-
     private void sendUpdateNotification(
             Object postedBy,
             long version,
@@ -467,55 +390,6 @@ public class DataRowStore {
             // synchronously notify listeners; leaving it up to the listeners to
             // register as "non-blocking" if needed.
             eventManager.postEvent(event, getSnapshotEventSubject());
-        }
-    }
-
-    void stopListeners() {
-        if (eventManager != null) {
-            eventManager.removeListener(this);
-        }
-
-        if (remoteNotificationsHandler != null) {
-            try {
-                remoteNotificationsHandler.shutdown();
-            } catch (Exception ex) {
-                LOGGER.info("Exception shutting down EventBridge.", ex);
-            }
-            remoteNotificationsHandler = null;
-        }
-    }
-
-    void startListeners() {
-        if (eventManager != null) {
-            if (remoteNotificationsHandler != null) {
-                try {
-                    // listen to EventBridge ... must add itself as non-blocking listener
-                    // otherwise a deadlock can occur as "processRemoteEvent" will attempt
-                    // to
-                    // obtain a lock on this object when the dispatch queue is locked...
-                    // And
-                    // another commit thread may have this object locked and attempt to
-                    // lock
-                    // dispatch queue
-
-                    eventManager.addNonBlockingListener(
-                            this,
-                            SnapshotEvent.class,
-                            DataRowStore::processRemoteEvent,
-                            getSnapshotEventSubject(),
-                            remoteNotificationsHandler);
-
-                    // start EventBridge - it will listen to all event sources for this
-                    // subject
-                    remoteNotificationsHandler.startup(
-                            eventManager,
-                            EventBridge.RECEIVE_LOCAL_EXTERNAL);
-                } catch (Exception ex) {
-                    throw new CayenneRuntimeException(
-                            "Error initializing DataRowStore.",
-                            ex);
-                }
-            }
         }
     }
 }

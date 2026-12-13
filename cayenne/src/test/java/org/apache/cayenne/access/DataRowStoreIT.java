@@ -40,11 +40,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * We pass null as EventManager parameter, as having it not null will start
- * really heavy EventBridge (JavaGroupsBridge implementation) inside DataRowStore
- * and this behaviour is not anyhow tested here nor it affects existing tests.
- */
 public class DataRowStoreIT {
 
     @RegisterExtension

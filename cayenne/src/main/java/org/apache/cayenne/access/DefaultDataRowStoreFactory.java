@@ -19,14 +19,10 @@
 
 package org.apache.cayenne.access;
 
-import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.RuntimeProperties;
 import org.apache.cayenne.di.DIRuntimeException;
 import org.apache.cayenne.di.Inject;
-import org.apache.cayenne.di.Provider;
-import org.apache.cayenne.event.EventBridge;
 import org.apache.cayenne.event.EventManager;
-import org.apache.cayenne.event.NoopEventBridge;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -46,16 +42,13 @@ public class DefaultDataRowStoreFactory implements DataRowStoreFactory {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(DefaultDataRowStoreFactory.class);
 
-    private final Provider<EventBridge> eventBridgeProvider;
     private final EventManager eventManager;
     private final RuntimeProperties properties;
 
     public DefaultDataRowStoreFactory(
-            @Inject Provider<EventBridge> eventBridgeProvider,
             @Inject EventManager eventManager,
             @Inject RuntimeProperties properties) {
 
-        this.eventBridgeProvider = eventBridgeProvider;
         this.eventManager = eventManager;
         this.properties = properties;
     }
@@ -66,21 +59,6 @@ public class DefaultDataRowStoreFactory implements DataRowStoreFactory {
         int maxSize = properties.getInt(RuntimeProperties.SNAPSHOT_CACHE_SIZE_PROPERTY, SNAPSHOT_CACHE_SIZE_DEFAULT);
         LOGGER.debug("DataRowStore property {} = {}", RuntimeProperties.SNAPSHOT_CACHE_SIZE_PROPERTY, maxSize);
 
-        DataRowStore store = new DataRowStore(maxSize, eventManager);
-        setUpEventBridge(store);
-        return store;
-    }
-
-    private void setUpEventBridge(DataRowStore store) {
-        try {
-            EventBridge eventBridge = eventBridgeProvider.get();
-            if (eventBridge instanceof NoopEventBridge) {
-                return;
-            }
-            store.setEventBridge(eventBridge);
-            store.startListeners();
-        } catch (Exception ex) {
-            throw new CayenneRuntimeException("Error initializing DataRowStore.", ex);
-        }
+        return new DataRowStore(maxSize, eventManager);
     }
 }

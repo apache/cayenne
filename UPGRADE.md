@@ -432,6 +432,32 @@
    as `BigDecimal`, which keeps working. ObjAttributes created by the import (for new tables and columns) are
    `Integer` / `Long`.
 
+*  `EventBridge`, `EventBridgeFactory` and `NoopEventBridge` are removed, along with the `EventBridge` DI binding and
+   `DataRowStore.processRemoteEvent(..)`. They had no implementations since the JMS / JGroups / XMPP bridge modules
+   were removed in 5.0. To propagate the commits of one JVM to the shared snapshot cache and the live contexts of
+   another, send the changed IDs over a transport of your choice:
+   * Sender: a `CommitLogListener` (`CoreModule.extend(b).addCommitLogListener(..)`) collects from the `ChangeMap`
+     the IDs of the deleted objects, the IDs of the updated objects, and the "indirectly modified" IDs: the objects
+     at both ends of each relationship change (`getToOneRelationshipChanges()` / `getToManyRelationshipChanges()`),
+     whose relationships the receiver must refetch. Inserts need no other handling.
+   * Receiver: passes the IDs to the shared cache, which updates itself and notifies its contexts, just as it does
+     for a local commit. Updates are sent as invalidations: the receiving contexts turn the committed objects HOLLOW
+     to be refetched on access, and merge the fresh data into the modified ones.
+     ```java
+     // the shared cache, from any context of the runtime
+     DataRowStore cache = ((DataContextObjectStore) context.getObjectStore()).getDataRowCache();
+
+     cache.processSnapshotChanges(
+             this, // the sender of the event: any object other than a context or its ObjectStore
+             Map.of(),
+             deletedIds,
+             updatedIds,
+             indirectlyModifiedIds);
+     ```
+   * The receiving runtime must have the shared cache enabled (the default) and the contexts synchronization on
+     (`CoreModule.extend(b).syncContexts()`). Otherwise, only the cache is updated, and the live contexts keep the
+     objects they have.
+
 ## Upgrading from 4.2 to 5.0
 
 Cayenne 5.0 removes a lot of legacy API and changes the project structure. Read (or, more likely, feed the notes below 

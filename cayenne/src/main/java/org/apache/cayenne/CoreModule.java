@@ -56,10 +56,8 @@ import org.apache.cayenne.di.Key;
 import org.apache.cayenne.di.Module;
 import org.apache.cayenne.di.spi.DefaultAdhocObjectFactory;
 import org.apache.cayenne.di.spi.DefaultClassLoaderManager;
-import org.apache.cayenne.event.EventBridge;
 import org.apache.cayenne.event.EventManager;
 import org.apache.cayenne.event.EventManagerProvider;
-import org.apache.cayenne.event.NoopEventBridgeProvider;
 import org.apache.cayenne.log.SQLLogger;
 import org.apache.cayenne.log.Slf4jSQLLogger;
 import org.apache.cayenne.map.compiled.DefaultMappingCompiler;
@@ -223,7 +221,6 @@ public class CoreModule implements Module {
         // TODO: the query cache is a stateful object owned by the runtime, not a service. Move it out of DI, and have
         //  CayenneRuntimeBuilder create it and pass it to CayenneRuntime, like the shared snapshot cache
         binder.bind(QueryCache.class).toProvider(MapQueryCacheProvider.class);
-        binder.bind(EventBridge.class).toProvider(NoopEventBridgeProvider.class);
         binder.bind(DataRowStoreFactory.class).to(DefaultDataRowStoreFactory.class);
 
         binder.bind(DatabaseFactory.class).to(DatabaseFactory.class);

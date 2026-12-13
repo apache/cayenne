@@ -43,6 +43,5 @@ public class DefaultDataRowStoreFactory_CacheSizeIT {
 
         assertNotNull(dataStore);
         assertEquals(dataStore.maximumSize(), CACHE_SIZE);
-        assertNull(dataStore.getEventBridge());
     }
 }
