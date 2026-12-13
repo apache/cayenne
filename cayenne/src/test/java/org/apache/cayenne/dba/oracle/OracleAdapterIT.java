@@ -41,6 +41,30 @@ public class OracleAdapterIT {
     static final CayenneTestsEnv env = CayenneTestsEnv.forProject(CayenneProjects.LOB_PROJECT);
 
     @Test
+    public void integerNumberImport() {
+        OracleAdapter adapter = env.adhocObjectFactory().newInstance(
+                OracleAdapter.class,
+                OracleAdapter.class.getName());
+
+        // the metadata the Oracle driver reports for NUMBER(9), NUMBER(10), NUMBER(18)
+        assertImported(Types.INTEGER, -1, -1, adapter.buildAttribute("c", "NUMBER", Types.NUMERIC, 9, 0, true));
+        assertImported(Types.BIGINT, -1, -1, adapter.buildAttribute("c", "NUMBER", Types.NUMERIC, 10, 0, true));
+        assertImported(Types.BIGINT, -1, -1, adapter.buildAttribute("c", "NUMBER", Types.NUMERIC, 18, 0, true));
+
+        // NUMBER(19) may overflow a long, NUMBER(5, 2) and NUMBER(9, -2) are not ints, NUMBER holds decimals
+        assertImported(Types.NUMERIC, 19, 0, adapter.buildAttribute("c", "NUMBER", Types.NUMERIC, 19, 0, true));
+        assertImported(Types.NUMERIC, 5, 2, adapter.buildAttribute("c", "NUMBER", Types.NUMERIC, 5, 2, true));
+        assertImported(Types.NUMERIC, 9, -1, adapter.buildAttribute("c", "NUMBER", Types.NUMERIC, 9, -2, true));
+        assertImported(Types.NUMERIC, 0, -1, adapter.buildAttribute("c", "NUMBER", Types.NUMERIC, 0, -127, true));
+    }
+
+    private static void assertImported(int type, int maxLength, int scale, DbAttribute attribute) {
+        assertEquals(type, attribute.getType());
+        assertEquals(maxLength, attribute.getMaxLength());
+        assertEquals(scale, attribute.getScale());
+    }
+
+    @Test
     public void timestampMapping() throws Exception {
         
         OracleAdapter adapter = env.adhocObjectFactory().newInstance(

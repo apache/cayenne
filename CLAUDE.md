@@ -46,7 +46,8 @@ Tests split into two suites driven by different plugins, and **selecting a singl
 
 Passing `-Dtest=SomeIT` to `mvn test` will fail with "No tests matching pattern" because Surefire's default include patterns exclude `*IT.java`. Always pair `-Dit.test=` with `mvn verify`.
 
-The `cayenneTestConnection` property selects the database backend for tests. Default is HSQL.
+The `cayenneTestConnection` property selects the database backend for tests. Default is HSQL. HSQL, H2, Derby and
+SQLite run in-process, the rest in Docker via TestContainers.
 
 ```bash
 # Run all tests, unit + integration (HSQL)
@@ -55,9 +56,13 @@ mvn verify
 # Run against a specific database
 mvn verify -DcayenneTestConnection=h2
 mvn verify -DcayenneTestConnection=derby
-mvn verify -DcayenneTestConnection=mysql        # via TestContainers
-mvn verify -DcayenneTestConnection=postgres     # via TestContainers
-mvn verify -DcayenneTestConnection=sqlserver    # via TestContainers
+mvn verify -DcayenneTestConnection=sqlite       # not in CI
+mvn verify -DcayenneTestConnection=mysql
+mvn verify -DcayenneTestConnection=mariadb      # not in CI
+mvn verify -DcayenneTestConnection=postgres
+mvn verify -DcayenneTestConnection=sqlserver
+mvn verify -DcayenneTestConnection=oracle       # not in CI
+mvn verify -DcayenneTestConnection=db2          # x86 image; not in CI
 
 # Skip tests
 mvn verify -DskipITs        # skip integration tests, still run unit tests

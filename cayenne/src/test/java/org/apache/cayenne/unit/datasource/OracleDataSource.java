@@ -20,7 +20,7 @@ package org.apache.cayenne.unit.datasource;
 
 import org.apache.cayenne.project.DataSourceDescriptor;
 import org.testcontainers.containers.JdbcDatabaseContainer;
-import org.testcontainers.containers.OracleContainer;
+import org.testcontainers.oracle.OracleContainer;
 import org.testcontainers.utility.DockerImageName;
 
 import java.time.Duration;
@@ -39,6 +39,6 @@ public class OracleDataSource extends TestContainersDataSource {
 
     @Override
     protected String dockerImage() {
-        return "gvenzl/oracle-xe:18-slim-faststart";
+        return "gvenzl/oracle-free:23-slim-faststart";
     }
 }

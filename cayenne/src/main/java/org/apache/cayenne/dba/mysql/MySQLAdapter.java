@@ -219,18 +219,6 @@ public class MySQLAdapter extends JdbcAdapter {
 
         String normalTypeName = typeName != null ? typeName.toLowerCase() : null;
         switch (type) {
-            // all LOB types are returned by the driver as OTHER... must remap them manually (at least on MySQL 3.23)
-            case Types.OTHER -> {
-                if (normalTypeName != null) {
-                    type = switch (normalTypeName) {
-                        case "longblob", "mediumblob", "blob" -> Types.BLOB;
-                        case "tinyblob" -> Types.VARBINARY;
-                        case "longtext", "mediumtext", "text" -> Types.CLOB;
-                        case "tinytext" -> Types.VARCHAR;
-                        default -> type;
-                    };
-                }
-            }
             // A special case for the JSON type and older MySQL drivers (5.x)
             case Types.CHAR -> {
                 if ("json".equals(normalTypeName)) {

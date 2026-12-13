@@ -177,7 +177,6 @@ public class PostgresAdapter extends JdbcAdapter {
 
         String lower = typeName != null ? typeName.toLowerCase() : "";
         int amendedType = switch (lower) {
-            case "json" -> Types.OTHER;
             // "bytea" maps to pretty much any binary type, so it is up to us to select the most sensible default.
             // And the winner is LONGVARBINARY
             case BYTEA -> Types.LONGVARBINARY;

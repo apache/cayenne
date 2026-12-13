@@ -19,12 +19,14 @@
 
 package org.apache.cayenne.dba.oracle;
 
+import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.CoreModule;
+import org.apache.cayenne.RuntimeProperties;
 import org.apache.cayenne.access.StatementContext;
 import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
-import org.apache.cayenne.dba.NativeColumnType;
-import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.access.sqlbuilder.sqltree.SQLTreeProcessor;
+import org.apache.cayenne.access.translator.TranslatedProcedure;
+import org.apache.cayenne.access.translator.TranslatedSQL;
 import org.apache.cayenne.access.types.ByteType;
 import org.apache.cayenne.access.types.ExtendedType;
 import org.apache.cayenne.access.types.ExtendedTypeFactory;
@@ -32,16 +34,14 @@ import org.apache.cayenne.access.types.ExtendedTypeMap;
 import org.apache.cayenne.access.types.JsonType;
 import org.apache.cayenne.access.types.ShortType;
 import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
-import org.apache.cayenne.RuntimeProperties;
-import org.apache.cayenne.dba.QuotingStrategy;
 import org.apache.cayenne.dba.JdbcAdapter;
+import org.apache.cayenne.dba.NativeColumnType;
 import org.apache.cayenne.dba.PkGenerator;
+import org.apache.cayenne.dba.QuotingStrategy;
 import org.apache.cayenne.di.Inject;
 import org.apache.cayenne.map.DbAttribute;
 import org.apache.cayenne.map.compiled.CompiledColumn;
 import org.apache.cayenne.map.compiled.CompiledTable;
-import org.apache.cayenne.access.translator.TranslatedSQL;
-import org.apache.cayenne.access.translator.TranslatedProcedure;
 
 import java.lang.reflect.Field;
 import java.sql.CallableStatement;
@@ -57,11 +57,6 @@ import java.util.List;
  * DbAdapter implementation for Oracle RDBMS
  */
 public class OracleAdapter extends JdbcAdapter {
-
-    public static final String ORACLE_FLOAT = "FLOAT";
-    public static final String ORACLE_BLOB = "BLOB";
-    public static final String ORACLE_CLOB = "CLOB";
-    public static final String ORACLE_NCLOB = "NCLOB";
 
     public static final String TRIM_FUNCTION = "RTRIM";
     public static final String NEW_CLOB_FUNCTION = "EMPTY_CLOB()";
@@ -252,42 +247,21 @@ public class OracleAdapter extends JdbcAdapter {
     }
 
     /**
-     * Fixes some reverse engineering problems. Namely if a columns is created
-     * as DECIMAL and has non-positive precision it is converted to INTEGER.
+     * Imports the integer NUMBER columns that fit into a Java int or long as INTEGER or BIGINT. The driver reports all
+     * NUMBER columns as NUMERIC, that would otherwise be imported as BigDecimal.
      */
     @Override
     public DbAttribute buildAttribute(String name, String typeName, int type, int maxLength, int scale, boolean allowNulls) {
-        DbAttribute attr = super.buildAttribute(name, typeName, type, maxLength, scale, allowNulls);
 
-        if (type == Types.DECIMAL && scale <= 0) {
-            if (maxLength <= 9) {
-                attr.setType(Types.INTEGER);
-            } else if (maxLength <= 19) {
-                attr.setType(Types.BIGINT);
-            }
-            attr.setScale(-1);
-        } else if (type == Types.OTHER) {
-            // in this case we need to guess the attribute type
-            // based on its string value
-            if (ORACLE_FLOAT.equals(typeName)) {
-                attr.setType(Types.FLOAT);
-            } else if (ORACLE_BLOB.equals(typeName)) {
-                attr.setType(Types.BLOB);
-            } else if (ORACLE_CLOB.equals(typeName)) {
-                attr.setType(Types.CLOB);
-            } else if (ORACLE_NCLOB.equals(typeName)) {
-                attr.setType(Types.NCLOB);
-            }
-        } else if (type == Types.DATE) {
-            // Oracle DATE can store JDBC TIMESTAMP
-            if ("DATE".equals(typeName)) {
-                attr.setType(Types.TIMESTAMP);
-            }
+        // "maxLength" is the precision. A NUMBER without one is reported with a precision of 0 and holds decimals.
+        // A negative scale rounds to the left of the decimal point, so it allows more digits than the precision.
+        if (type == Types.NUMERIC && scale == 0 && maxLength > 0 && maxLength <= 18) {
+            int intType = maxLength <= 9 ? Types.INTEGER : Types.BIGINT;
+            return super.buildAttribute(name, typeName, intType, -1, -1, allowNulls);
         }
 
-        return attr;
+        return super.buildAttribute(name, typeName, type, maxLength, scale, allowNulls);
     }
-
 
     @Override
     public void executeSQL(TranslatedSQL sql, Connection connection, StatementContext context) throws Exception {

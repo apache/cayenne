@@ -32,7 +32,6 @@ import org.apache.cayenne.RuntimeProperties;
 import org.apache.cayenne.dba.JdbcAdapter;
 import org.apache.cayenne.dba.PkGenerator;
 import org.apache.cayenne.di.Inject;
-import org.apache.cayenne.map.DbAttribute;
 import org.apache.cayenne.map.compiled.CompiledColumn;
 
 import java.sql.Types;
@@ -119,7 +118,6 @@ public class H2Adapter extends JdbcAdapter {
         return new H2SQLTreeProcessor();
     }
 
-
     /**
      * Installs appropriate ExtendedTypes as converters for passing values
      * between JDBC and Java layers.
@@ -135,14 +133,4 @@ public class H2Adapter extends JdbcAdapter {
 
         map.registerType(new JsonType(charType, false));
     }
-
-    @Override
-    public DbAttribute buildAttribute(String name, String typeName, int type, int maxLength, int scale, boolean allowNulls) {
-        if ("json".equalsIgnoreCase(typeName)) {
-            type = Types.OTHER;
-        }
-        return super.buildAttribute(name, typeName, type, maxLength, scale, allowNulls);
-    }
-
-
 }

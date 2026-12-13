@@ -331,6 +331,13 @@
      String...)`, `DataRowStoreFactory.createDataRowStore()` and `new DataRowStore(maxSize, eventManager)`.
      `DataRowStore.getName()` / `setName(..)` are removed.
 
+*  Per [CAY-3096](https://issues.apache.org/jira/browse/CAY-3096) the DB import from Oracle maps integer `NUMBER`
+   columns to integer types, as it was meant to: `NUMBER(p)` with a precision of up to 9 becomes `INTEGER`, and up to
+   18 `BIGINT`. Before, these columns were imported as `NUMERIC` and mapped to `BigDecimal`. Re-importing an existing
+   Oracle schema changes the type of such DbAttributes to `INTEGER` / `BIGINT`, but leaves the existing ObjAttributes
+   as `BigDecimal`, which keeps working. ObjAttributes created by the import (for new tables and columns) are
+   `Integer` / `Long`.
+
 ## Upgrading from 4.2 to 5.0
 
 Cayenne 5.0 removes a lot of legacy API and changes the project structure. Read (or, more likely, feed the notes below 
