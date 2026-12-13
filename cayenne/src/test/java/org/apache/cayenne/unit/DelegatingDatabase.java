@@ -24,7 +24,7 @@ import org.apache.cayenne.access.jdbc.PSParameter;
 import org.apache.cayenne.access.sqlbuilder.sqltree.SQLTreeProcessor;
 import org.apache.cayenne.access.translator.ProcedureTranslator;
 import org.apache.cayenne.access.translator.SelectTranslator;
-import org.apache.cayenne.access.types.ExtendedTypeMap;
+import org.apache.cayenne.access.types.ExtendedTypes;
 import org.apache.cayenne.db.DDLGenerator;
 import org.apache.cayenne.db.Database;
 import org.apache.cayenne.db.IntrospectionHints;
@@ -113,7 +113,7 @@ public class DelegatingDatabase implements Database {
     }
 
     @Override
-    public ExtendedTypeMap getExtendedTypes() {
+    public ExtendedTypes getExtendedTypes() {
         return delegate.getExtendedTypes();
     }
 

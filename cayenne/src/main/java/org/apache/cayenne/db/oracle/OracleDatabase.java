@@ -29,7 +29,7 @@ import org.apache.cayenne.access.translator.SelectTranslator;
 import org.apache.cayenne.access.translator.TranslatedProcedure;
 import org.apache.cayenne.access.translator.TranslatedSQL;
 import org.apache.cayenne.access.types.ExtendedType;
-import org.apache.cayenne.access.types.ExtendedTypeMap;
+import org.apache.cayenne.access.types.ExtendedTypes;
 import org.apache.cayenne.db.Database;
 import org.apache.cayenne.db.Dialects;
 import org.apache.cayenne.db.IdentifierQuotes;
@@ -67,7 +67,7 @@ public class OracleDatabase extends GenericDatabase {
             BatchTranslator<InsertBatch> insertBatchTranslator,
             BatchTranslator<UpdateBatch> updateBatchTranslator,
             BatchTranslator<DeleteBatch> deleteBatchTranslator,
-            ExtendedTypeMap extendedTypes,
+            ExtendedTypes extendedTypes,
             RowReaderFactory rowReaderFactory) {
         super(
                 name,
@@ -124,7 +124,7 @@ public class OracleDatabase extends GenericDatabase {
         // Oracle doesn't support BOOLEAN even when binding NULL, so have to intercept NULL Boolean here, as super
         // doesn't pass it through ExtendedType...
         if (value == null && psType == Types.BOOLEAN) {
-            ExtendedType typeProcessor = getExtendedTypes().getRegisteredType(Boolean.class);
+            ExtendedType typeProcessor = getExtendedTypes().getType(Boolean.class);
             typeProcessor.setJdbcObject(statement, value, psPosition, psType, psScale);
         } else {
             super.bind(statement, value, psPosition, psType, psScale, binder);

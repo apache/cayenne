@@ -20,41 +20,41 @@ package org.apache.cayenne.access.types;
 
 import org.apache.cayenne.util.ArrayUtil;
 
+import java.util.Objects;
+
 /**
  * A factory that dynamically creates ExtendedTypes for Character, Character[], Byte[] and
  * char[] based on Database configured types for String and byte[].
  * 
  * @since 3.0
  */
-class ByteOrCharArrayFactory implements ExtendedTypeFactory {
+public class ByteOrCharArrayFactory implements ExtendedTypeFactory {
 
-    private ExtendedTypeMap map;
+    private final ExtendedType<String> stringType;
+    private final ExtendedType<byte[]> bytesType;
 
-    ByteOrCharArrayFactory(ExtendedTypeMap map) {
-        this.map = map;
+    /**
+     * @param stringType the type of String, that the created types of characters delegate to
+     * @param bytesType  the type of byte[], that the created types of Byte[] delegate to
+     * @since 6.0
+     */
+    public ByteOrCharArrayFactory(ExtendedType<String> stringType, ExtendedType<byte[]> bytesType) {
+        this.stringType = Objects.requireNonNull(stringType, "No ExtendedType of String");
+        this.bytesType = Objects.requireNonNull(bytesType, "No ExtendedType of byte[]");
     }
 
-    @SuppressWarnings("unchecked")
-    public ExtendedType getType(Class<?> objectClass) {
+    public ExtendedType<?> getType(Class<?> objectClass) {
 
         if (objectClass.isArray()) {
             Class<?> elementType = objectClass.getComponentType();
             if (Character.class.isAssignableFrom(elementType)) {
-                // can't use "getRegisteredType" as it causes infinite recursion
-                ExtendedType<String> stringType = map.getExplictlyRegisteredType("java.lang.String");
                 return new CharacterArrayType(stringType);
             } else if (Character.TYPE.isAssignableFrom(elementType)) {
-                // can't use "getRegisteredType" as it causes infinite recursion
-                ExtendedType<String> stringType = map.getExplictlyRegisteredType("java.lang.String");
                 return new CharArrayType(stringType);
             } else if (Byte.class.isAssignableFrom(elementType)) {
-                // can't use "getRegisteredType" as it causes infinite recursion
-                ExtendedType<byte[]> bytesType = map.getExplictlyRegisteredType("byte[]");
                 return new ByteWrapperArrayType(bytesType);
             }
         } else if (Character.class.isAssignableFrom(objectClass)) {
-            // can't use "getRegisteredType" as it causes infinite recursion
-            ExtendedType<String> stringType = map.getExplictlyRegisteredType("java.lang.String");
             return new CharacterType(stringType);
         }
 

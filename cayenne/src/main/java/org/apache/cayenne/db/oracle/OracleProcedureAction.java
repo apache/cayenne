@@ -79,7 +79,7 @@ class OracleProcedureAction extends GenericProcedureAction {
 				}
 
 				ExtendedType type = database.getExtendedTypes()
-						.getRegisteredType(TypesMapping.getJavaBySqlType(parameter.jdbcType()));
+						.getType(TypesMapping.getJavaBySqlType(parameter.jdbcType()));
 				Object val = type.materializeObject(statement, i + 1, parameter.jdbcType());
 
 				result.put(parameter.name(), val);

@@ -33,7 +33,7 @@ import org.apache.cayenne.access.jdbc.reader.RowReader;
 import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.TranslatedProcedure;
 import org.apache.cayenne.access.types.ExtendedType;
-import org.apache.cayenne.access.types.ExtendedTypeMap;
+import org.apache.cayenne.access.types.ExtendedTypes;
 import org.apache.cayenne.db.Database;
 import org.apache.cayenne.db.TypesMapping;
 import org.apache.cayenne.map.compiled.CompiledProcedureParameter;
@@ -181,11 +181,11 @@ public class GenericProcedureAction {
 		return builder.build(database.getExtendedTypes());
 	}
 
-	private static RSColumn[] toColumnDescriptors(ProcedureColumn[] columns, ExtendedTypeMap typeMap) {
+	private static RSColumn[] toColumnDescriptors(ProcedureColumn[] columns, ExtendedTypes extendedTypes) {
 		RSColumn[] result = new RSColumn[columns.length];
 		for (int i = 0; i < columns.length; i++) {
 			ProcedureColumn c = columns[i];
-			ExtendedType<?> type = typeMap.getRegisteredType(c.javaClass());
+			ExtendedType<?> type = extendedTypes.getType(c.javaClass());
 			result[i] = new RSColumn(c.name(), c.jdbcType(), c.dataRowKey(), type, null);
 		}
 		return result;
@@ -211,7 +211,7 @@ public class GenericProcedureAction {
 
 			ExtendedType<?> type = database
 					.getExtendedTypes()
-					.getRegisteredType(TypesMapping.getJavaBySqlType(parameter.jdbcType()));
+					.getType(TypesMapping.getJavaBySqlType(parameter.jdbcType()));
 			Object val = type.materializeObject(statement, i + 1, parameter.jdbcType());
 			result.put(parameter.name(), val);
 		}

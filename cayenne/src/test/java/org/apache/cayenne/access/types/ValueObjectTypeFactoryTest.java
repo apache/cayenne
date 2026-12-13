@@ -23,7 +23,9 @@ import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -45,24 +47,13 @@ public class ValueObjectTypeFactoryTest {
 
         DefaultValueObjectTypeRegistry registry = new DefaultValueObjectTypeRegistry(list);
 
-        ExtendedTypeMap extendedTypeMap = new ExtendedTypeMap();
-
         tstType1 = new MockExtendedType("byte[]");
-        extendedTypeMap.registerType(tstType1);
-
         tstType2 = new MockExtendedType(String.class);
-        extendedTypeMap.registerType(tstType2);
-
         tstType3 = new MockExtendedType(int.class);
-        extendedTypeMap.registerType(tstType3);
-
         tstType4 = new MockExtendedType(String[].class.getCanonicalName());
-        extendedTypeMap.registerType(tstType4);
-
         tstType5 = new MockExtendedType(BigDecimal.class);
-        extendedTypeMap.registerType(tstType5);
 
-        factory = new ValueObjectTypeFactory(extendedTypeMap,registry);
+        factory = new ValueObjectTypeFactory(byClassName(tstType1, tstType2, tstType3, tstType4, tstType5), registry);
     }
 
 
@@ -107,28 +98,27 @@ public class ValueObjectTypeFactoryTest {
     @Test
     public void inheritantValueTypeOverExtendedType() {
         // setup
-        ExtendedTypeMap map;
         BigDecimalType bigDecimalType = new BigDecimalType();
-        ValueObjectType valueObjectType;
-        {
-            map = new ExtendedTypeMap();
-            map.registerType(bigDecimalType);
-
-            List<ValueObjectType<?, ?>> list = new ArrayList<>();
-            valueObjectType = new StubValueObjectType<>(TestClass.class, BigDecimal.class);
-            list.add(valueObjectType);
-
-            DefaultValueObjectTypeRegistry registry = new DefaultValueObjectTypeRegistry(list);
-            map.addFactory(new ValueObjectTypeFactory(map, registry));
-        }
+        ValueObjectType valueObjectType = new StubValueObjectType<>(TestClass.class, BigDecimal.class);
+        ExtendedTypes types = TestExtendedTypes.of(
+                new DefaultValueObjectTypeRegistry(List.of(valueObjectType)),
+                bigDecimalType);
 
         // test
-        ExtendedType type1 = map.getRegisteredType(BigDecimal.class);
+        ExtendedType type1 = types.getType(BigDecimal.class);
         assertSame(bigDecimalType, type1);
 
-        ExtendedType type2 = map.getRegisteredType(TestClass.class);
+        ExtendedType type2 = types.getType(TestClass.class);
         assertInstanceOf(ValueObjectTypeFactory.ExtendedTypeConverter.class, type2);
         assertSame(valueObjectType, ((ValueObjectTypeFactory.ExtendedTypeConverter)type2).valueObjectType);
+    }
+
+    static Map<String, ExtendedType<?>> byClassName(ExtendedType... types) {
+        Map<String, ExtendedType<?>> map = new HashMap<>();
+        for (ExtendedType type : types) {
+            map.put(type.getClassName(), type);
+        }
+        return map;
     }
 
     private class TestClass extends BigDecimal {

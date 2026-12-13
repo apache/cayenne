@@ -20,7 +20,7 @@
 package org.apache.cayenne.access.types;
 
 /**
- * ExtendedType factory interface.
+ * A factory that covers a whole group of ExtendedTypes at once. E.g. "all enums".
  * 
  * @since 1.2
  */
@@ -30,5 +30,5 @@ public interface ExtendedTypeFactory {
      * Returns ExtendedType instance that can handle a given object class. May return null
      * indicating that the class can not be handled.
      */
-    ExtendedType getType(Class<?> objectClass);
+    ExtendedType<?> getType(Class<?> objectClass);
 }

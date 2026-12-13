@@ -115,7 +115,7 @@ public class SybaseDatabaseFactory extends BaseDatabaseFactory {
     }
 
     @Override
-    protected void appendExtendedTypes(List<ExtendedType> types) {
+    protected void appendExtendedTypes(List<ExtendedType<?>> types) {
         super.appendExtendedTypes(types);
 
         types.add(new CharType(true, false));

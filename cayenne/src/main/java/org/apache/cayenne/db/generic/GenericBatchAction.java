@@ -34,7 +34,7 @@ import org.apache.cayenne.access.jdbc.reader.RowReader;
 import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.TranslatedBatch;
 import org.apache.cayenne.access.types.ExtendedType;
-import org.apache.cayenne.access.types.ExtendedTypeMap;
+import org.apache.cayenne.access.types.ExtendedTypes;
 import org.apache.cayenne.db.Database;
 import org.apache.cayenne.map.compiled.CompiledAttribute;
 import org.apache.cayenne.map.compiled.CompiledColumn;
@@ -171,7 +171,7 @@ public class GenericBatchAction {
      * Resolves the bindings of a single row from the batch bindings, as an array of statement parameters with the
      * actual values and extended types.
      */
-    protected PSParameter<?>[] rowBindings(int row, ExtendedTypeMap extendedTypes) {
+    protected PSParameter<?>[] rowBindings(int row, ExtendedTypes extendedTypes) {
         PSBatchParameter[] template = translated.bindings();
         PSParameter<?>[] bindings = new PSParameter[template.length];
         for (int j = 0; j < template.length; j++) {
@@ -181,7 +181,7 @@ public class GenericBatchAction {
     }
 
     @SuppressWarnings("unchecked")
-    private static <T> PSParameter<T> bind(PSBatchParameter parameter, int row, ExtendedTypeMap extendedTypes) {
+    private static <T> PSParameter<T> bind(PSBatchParameter parameter, int row, ExtendedTypes extendedTypes) {
         Object value = parameter.getValue(row);
         CompiledColumn column = parameter.attribute();
 
@@ -190,9 +190,7 @@ public class GenericBatchAction {
             throw new CayenneRuntimeException("Failed to generate PK: %s.%s", entity, column.name());
         }
 
-        ExtendedType<T> extendedType = value != null
-                ? extendedTypes.getRegisteredType(value.getClass())
-                : extendedTypes.getDefaultType();
+        ExtendedType<T> extendedType = (ExtendedType<T>) extendedTypes.getTypeForValue(value);
 
         return new PSParameter<>((T) value, parameter.psPosition(), parameter.psType(), parameter.psScale(),
                 extendedType, parameter.attribute());
@@ -271,7 +269,7 @@ public class GenericBatchAction {
                 }
 
                 ExtendedType type = database.getExtendedTypes()
-                        .getRegisteredType(typeForGeneratedPK(context, key));
+                        .getType(typeForGeneratedPK(context, key));
                 rowBuilder.columns(new RSColumn(columnName, key.jdbcType(), columnName, type, null));
             } else {
                 rowBuilder.resultSet(keysRS);

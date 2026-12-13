@@ -29,7 +29,7 @@ import org.apache.cayenne.ExtendedEnumeration;
 public class EnumTypeFactory implements ExtendedTypeFactory {
 
     @SuppressWarnings("unchecked")
-    public ExtendedType getType(Class<?> objectClass) {
+    public ExtendedType<?> getType(Class<?> objectClass) {
         if (ExtendedEnumeration.class.isAssignableFrom(objectClass)) {
             return new ExtendedEnumType(objectClass);
         } else if (objectClass.isEnum()) {

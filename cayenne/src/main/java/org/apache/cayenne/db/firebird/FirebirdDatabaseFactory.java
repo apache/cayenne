@@ -101,7 +101,7 @@ public class FirebirdDatabaseFactory extends BaseDatabaseFactory {
     }
 
     @Override
-    protected void appendExtendedTypes(List<ExtendedType> types) {
+    protected void appendExtendedTypes(List<ExtendedType<?>> types) {
         super.appendExtendedTypes(types);
 
         // handling binary types as blobs or clobs generates exceptions: Blob.length() and

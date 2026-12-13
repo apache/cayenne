@@ -23,12 +23,13 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 public class ValueObjectTypeFactoryOrderTest {
-    ExtendedTypeMap extendedTypeMap;
+    Map<String, ExtendedType<?>> types;
     ValueObjectType valueObjectType1, valueObjectType2;
     ExtendedType tstType1, tstType2;
 
@@ -37,13 +38,9 @@ public class ValueObjectTypeFactoryOrderTest {
         valueObjectType1 = new StubValueObjectType<>(UUID.class, byte[].class);
         valueObjectType2 = new StubValueObjectType<>(UUID.class, String.class);
 
-        extendedTypeMap = new ExtendedTypeMap();
-
         tstType1 = new MockExtendedType("byte[]");
-        extendedTypeMap.registerType(tstType1);
-
         tstType2 = new MockExtendedType(String.class);
-        extendedTypeMap.registerType(tstType2);
+        types = ValueObjectTypeFactoryTest.byClassName(tstType1, tstType2);
     }
 
 
@@ -54,7 +51,7 @@ public class ValueObjectTypeFactoryOrderTest {
         list.add(valueObjectType2);
 
         DefaultValueObjectTypeRegistry registry = new DefaultValueObjectTypeRegistry(list);
-        ValueObjectTypeFactory factory = new ValueObjectTypeFactory(extendedTypeMap,registry);
+        ValueObjectTypeFactory factory = new ValueObjectTypeFactory(types, registry);
 
         ValueObjectTypeFactory.ExtendedTypeConverter converter = (ValueObjectTypeFactory.ExtendedTypeConverter) factory.getType(UUID.class);
         assertNotNull(converter);
@@ -69,7 +66,7 @@ public class ValueObjectTypeFactoryOrderTest {
         list.add(valueObjectType1);
 
         DefaultValueObjectTypeRegistry registry = new DefaultValueObjectTypeRegistry(list);
-        ValueObjectTypeFactory factory = new ValueObjectTypeFactory(extendedTypeMap,registry);
+        ValueObjectTypeFactory factory = new ValueObjectTypeFactory(types, registry);
 
         ValueObjectTypeFactory.ExtendedTypeConverter converter = (ValueObjectTypeFactory.ExtendedTypeConverter) factory.getType(UUID.class);
         assertNotNull(converter);

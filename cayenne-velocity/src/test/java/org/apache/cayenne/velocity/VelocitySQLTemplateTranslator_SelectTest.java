@@ -69,7 +69,7 @@ public class VelocitySQLTemplateTranslator_SelectTest {
 		assertEquals(0, compiled.bindings().length);
 		assertEquals(1, compiled.resultColumns().length);
 		assertEquals("A", compiled.resultColumns()[0].rsName());
-		assertSame(database.getExtendedTypes().getDefaultType(), compiled.resultColumns()[0].reader());
+		assertSame(database.getExtendedTypes().getTypeForValue(null), compiled.resultColumns()[0].reader());
 	}
 
 	@Test
@@ -83,7 +83,7 @@ public class VelocitySQLTemplateTranslator_SelectTest {
 
 		assertEquals(1, compiled.resultColumns().length);
 		assertEquals("A", compiled.resultColumns()[0].rsName());
-		assertSame(database.getExtendedTypes().getRegisteredType(String.class), compiled.resultColumns()[0].reader());
+		assertSame(database.getExtendedTypes().getType(String.class), compiled.resultColumns()[0].reader());
 	}
 
 	@Test
@@ -99,7 +99,7 @@ public class VelocitySQLTemplateTranslator_SelectTest {
 		RSColumn column = compiled.resultColumns()[0];
 		assertEquals("A", column.rsName());
 		assertEquals("B", column.dataRowName());
-		assertSame(database.getExtendedTypes().getRegisteredType(String.class), column.reader());
+		assertSame(database.getExtendedTypes().getType(String.class), column.reader());
 	}
 
 	@Test

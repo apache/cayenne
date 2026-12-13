@@ -22,6 +22,7 @@ package org.apache.cayenne.access.types;
 import java.sql.CallableStatement;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -31,10 +32,16 @@ public class ValueObjectTypeFactory implements ExtendedTypeFactory {
 
     ValueObjectTypeRegistry valueObjectTypeRegistry;
 
-    private ExtendedTypeMap map;
+    // the explicitly registered types, keyed by the Java class name
+    private final Map<String, ExtendedType<?>> types;
 
-    public ValueObjectTypeFactory(ExtendedTypeMap map, ValueObjectTypeRegistry valueObjectTypeRegistry) {
-        this.map = map;
+    /**
+     * @param types the ExtendedTypes registered explicitly, keyed by the Java class name. The value objects are
+     *              converted to and from the values of these types.
+     * @since 6.0
+     */
+    public ValueObjectTypeFactory(Map<String, ExtendedType<?>> types, ValueObjectTypeRegistry valueObjectTypeRegistry) {
+        this.types = types;
         this.valueObjectTypeRegistry = valueObjectTypeRegistry;
     }
 
@@ -46,7 +53,7 @@ public class ValueObjectTypeFactory implements ExtendedTypeFactory {
         if(valueObjectType == null) {
             return null;
         }
-        ExtendedType<?> decorator = map.getExplictlyRegisteredType(valueObjectType.getTargetType().getCanonicalName());
+        ExtendedType<?> decorator = types.get(valueObjectType.getTargetType().getCanonicalName());
 
         return new ExtendedTypeConverter(decorator, valueObjectType);
     }

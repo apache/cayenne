@@ -21,8 +21,7 @@ package org.apache.cayenne.unit.db;
 
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.access.jdbc.reader.DefaultRowReaderFactory;
-import org.apache.cayenne.access.types.DefaultValueObjectTypeRegistry;
-import org.apache.cayenne.access.types.ExtendedTypeMap;
+import org.apache.cayenne.access.types.TestExtendedTypes;
 import org.apache.cayenne.db.Database;
 import org.apache.cayenne.db.Dialects;
 import org.apache.cayenne.db.IdentifierQuotes;
@@ -52,7 +51,6 @@ import java.sql.Statement;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -120,8 +118,7 @@ public abstract class TestDatabase {
                 null,
                 null,
                 null,
-                ExtendedTypeMap.of(List.of(), List.of(),
-                        new DefaultValueObjectTypeRegistry(List.of())),
+                TestExtendedTypes.of(),
                 new DefaultRowReaderFactory(),
                 new IdentifierQuotes("\"", "\""));
     }

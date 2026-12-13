@@ -134,7 +134,7 @@ public class ValueNode extends Node {
     protected void addValueBinding(SQLGenerationContext context, Object value) {
         // value can't be null here
         // allow translation in out-of-context scope, to be able to use as a standalone SQL generator
-        ExtendedType<?> extendedType = context.getDatabase().getExtendedTypes().getRegisteredType(value.getClass());
+        ExtendedType<?> extendedType = context.getDatabase().getExtendedTypes().getType(value.getClass());
 
         // 'attribute' is only a type hint and may be absent (e.g. function arguments and other
         // literals not bound to a column); fall back to deriving the JDBC type from the value

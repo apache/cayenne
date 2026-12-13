@@ -124,7 +124,7 @@ public class MySQLDatabaseFactory extends BaseDatabaseFactory {
     }
 
     @Override
-    protected void appendExtendedTypes(List<ExtendedType> types) {
+    protected void appendExtendedTypes(List<ExtendedType<?>> types) {
         super.appendExtendedTypes(types);
 
         // must handle CLOBs as strings, otherwise there are problems with NULL clobs that are treated as empty

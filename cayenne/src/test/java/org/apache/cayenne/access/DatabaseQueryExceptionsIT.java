@@ -21,8 +21,7 @@ package org.apache.cayenne.access;
 
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.access.translator.SQLTranslator;
-import org.apache.cayenne.access.types.DefaultValueObjectTypeRegistry;
-import org.apache.cayenne.access.types.ExtendedTypeMap;
+import org.apache.cayenne.access.types.TestExtendedTypes;
 import org.apache.cayenne.datasource.UnmanagedPoolingDataSource;
 import org.apache.cayenne.db.Database;
 import org.apache.cayenne.db.IdentifierQuotes;
@@ -34,7 +33,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.lang.reflect.Method;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -89,8 +87,7 @@ public class DatabaseQueryExceptionsIT {
                 null,
                 null,
                 null,
-                ExtendedTypeMap.of(List.of(), List.of(),
-                        new DefaultValueObjectTypeRegistry(List.of())),
+                TestExtendedTypes.of(),
                 null,
                 new IdentifierQuotes("\"", "\""));
     }

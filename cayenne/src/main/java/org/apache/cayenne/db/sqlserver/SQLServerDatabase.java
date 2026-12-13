@@ -30,7 +30,7 @@ import org.apache.cayenne.access.translator.TranslatedBatch;
 import org.apache.cayenne.access.translator.TranslatedProcedure;
 import org.apache.cayenne.access.translator.TranslatedSelect;
 import org.apache.cayenne.access.types.ExtendedType;
-import org.apache.cayenne.access.types.ExtendedTypeMap;
+import org.apache.cayenne.access.types.ExtendedTypes;
 import org.apache.cayenne.db.Database;
 import org.apache.cayenne.db.Dialects;
 import org.apache.cayenne.db.IdentifierQuotes;
@@ -68,7 +68,7 @@ public class SQLServerDatabase extends GenericDatabase {
             BatchTranslator<InsertBatch> insertBatchTranslator,
             BatchTranslator<UpdateBatch> updateBatchTranslator,
             BatchTranslator<DeleteBatch> deleteBatchTranslator,
-            ExtendedTypeMap extendedTypes,
+            ExtendedTypes extendedTypes,
             RowReaderFactory rowReaderFactory,
             Integer version) {
         super(

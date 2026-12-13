@@ -22,7 +22,7 @@ package org.apache.cayenne.access.jdbc;
 import org.apache.cayenne.DataRow;
 import org.apache.cayenne.access.jdbc.reader.DefaultRowReaderFactory;
 import org.apache.cayenne.access.jdbc.reader.RowReader;
-import org.apache.cayenne.access.types.ExtendedTypeMap;
+import org.apache.cayenne.access.types.TestExtendedTypes;
 import org.apache.cayenne.query.resolved.ResolvedQueries;
 import org.apache.cayenne.unit.db.TestDatabase;
 import org.apache.cayenne.unit.jdbc.TestConnection;
@@ -47,7 +47,7 @@ public class RSIteratorTest {
 		TestResultSet rs = new TestResultSet("rs");
 		rs.addColumn("a", new Object[] { "1", "2", "3" });
 
-		RSColumn[] columns = RSColumn.rowBuilder().resultSet(rs).build(new ExtendedTypeMap());
+		RSColumn[] columns = RSColumn.rowBuilder().resultSet(rs).build(TestExtendedTypes.of());
 		RowReader<?> rowReader = new DefaultRowReaderFactory().rowReader(columns, null, ResolvedQueries.select(),
 				TestDatabase.genericDatabase());
 

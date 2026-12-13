@@ -26,7 +26,6 @@ import java.util.Iterator;
 
 import org.apache.cayenne.access.jdbc.PSParameter;
 import org.apache.cayenne.access.types.ExtendedType;
-import org.apache.cayenne.access.types.ExtendedTypeMap;
 import org.apache.cayenne.db.Database;
 import org.apache.cayenne.db.TypesMapping;
 import org.apache.cayenne.util.ConversionUtil;
@@ -178,9 +177,6 @@ public class BindDirective extends Directive {
 	}
 
 	private ExtendedType<?> extendedType(InternalContextAdapter context, Object value) {
-		ExtendedTypeMap extendedTypes = database(context).getExtendedTypes();
-		return value != null
-				? extendedTypes.getRegisteredType(value.getClass())
-				: extendedTypes.getDefaultType();
+		return database(context).getExtendedTypes().getTypeForValue(value);
 	}
 }

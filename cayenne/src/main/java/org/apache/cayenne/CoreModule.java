@@ -168,9 +168,6 @@ public class CoreModule implements Module {
 
                 .addSyncFilter(TransactionFilter.class)
 
-                // ExtendedTypeFactories
-                .addExtendedTypeFactory(new InternalUnsupportedTypeFactory())
-
                 // ValueObjectTypes
                 .addValueObjectType(BigIntegerValueType.class)
                 .addValueObjectType(BigDecimalValueType.class)

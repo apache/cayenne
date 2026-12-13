@@ -133,7 +133,7 @@ public class ResultDirective extends Directive {
 
 		Database database = (Database) context.getInternalUserContext()
 				.get(VelocitySQLTemplateTranslator.ADAPTER_KEY);
-		ExtendedType extendedType = database.getExtendedTypes().getRegisteredType(javaClass);
+		ExtendedType extendedType = database.getExtendedTypes().getType(javaClass);
 
 		// TODO: andrus 6/27/2007 - this is an unofficial jdbcType parameter, added temporarily pending CAY-813
 		// implementation (originally for the sake of the now removed EJBQL queries)

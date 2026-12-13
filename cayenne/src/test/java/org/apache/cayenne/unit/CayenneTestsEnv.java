@@ -269,7 +269,7 @@ public class CayenneTestsEnv implements BeforeEachCallback, AfterEachCallback {
 
     /**
      * Creates a Database of the given type with no DataSource, wired with the services of the test runtime. Its
-     * ExtendedTypeMap is that of the default Database of the test runtime.
+     * ExtendedTypes is that of the default Database of the test runtime.
      *
      * @param dialectArgs the trailing database-specific arguments of the full constructor of the type, e.g. the
      *                    IdentifierQuotes of a GenericDatabase

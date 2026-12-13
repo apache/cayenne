@@ -23,7 +23,7 @@ import org.apache.cayenne.access.jdbc.RSColumn;
 import org.apache.cayenne.access.jdbc.reader.DefaultRowReaderFactory;
 import org.apache.cayenne.access.jdbc.reader.RowReader;
 import org.apache.cayenne.access.types.ExtendedType;
-import org.apache.cayenne.access.types.ExtendedTypeMap;
+import org.apache.cayenne.access.types.ExtendedTypes;
 import org.apache.cayenne.crypto.map.ColumnMapper;
 import org.apache.cayenne.crypto.transformer.MapTransformer;
 import org.apache.cayenne.crypto.transformer.TransformerFactory;
@@ -84,7 +84,7 @@ public class CryptoRowReaderFactoryDecorator extends DefaultRowReaderFactory {
         return new DecoratedFullRowReader(columns, reader);
     }
 
-    protected RSColumn[] encryptedColumns(RSColumn[] columns, ExtendedTypeMap typeMap) {
+    protected RSColumn[] encryptedColumns(RSColumn[] columns, ExtendedTypes extendedTypes) {
 
         // need to tweak the columns to ensure encrypted columns are read as binary or char, even if the plain Java
         // type is not a byte[] / String
@@ -101,9 +101,9 @@ public class CryptoRowReaderFactoryDecorator extends DefaultRowReaderFactory {
 
                 // only char or binary columns can store encrypted data
                 if (TypesMapping.isBinary(attribute.jdbcType())) {
-                    type = typeMap.getRegisteredType(byte[].class);
+                    type = extendedTypes.getType(byte[].class);
                 } else if (TypesMapping.isCharacter(attribute.jdbcType())) {
-                    type = typeMap.getRegisteredType(String.class);
+                    type = extendedTypes.getType(String.class);
                 }
                 // else - warning?
             }

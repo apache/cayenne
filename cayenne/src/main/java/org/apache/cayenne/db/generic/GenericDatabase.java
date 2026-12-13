@@ -38,7 +38,7 @@ import org.apache.cayenne.access.translator.TranslatedStatement;
 import org.apache.cayenne.access.translator.procedure.DefaultProcedureTranslator;
 import org.apache.cayenne.access.translator.select.DefaultSelectTranslator;
 import org.apache.cayenne.access.types.ExtendedType;
-import org.apache.cayenne.access.types.ExtendedTypeMap;
+import org.apache.cayenne.access.types.ExtendedTypes;
 import org.apache.cayenne.db.DDLGenerator;
 import org.apache.cayenne.db.Database;
 import org.apache.cayenne.db.Dialects;
@@ -94,7 +94,7 @@ public class GenericDatabase implements Database {
     private final BatchTranslator<DeleteBatch> deleteBatchTranslator;
     protected final RowReaderFactory rowReaderFactory;
 
-    protected final ExtendedTypeMap extendedTypes;
+    protected final ExtendedTypes extendedTypes;
     protected boolean supportsBatchUpdates;
     protected boolean supportsGeneratedKeys;
 
@@ -115,7 +115,7 @@ public class GenericDatabase implements Database {
             BatchTranslator<InsertBatch> insertBatchTranslator,
             BatchTranslator<UpdateBatch> updateBatchTranslator,
             BatchTranslator<DeleteBatch> deleteBatchTranslator,
-            ExtendedTypeMap extendedTypes,
+            ExtendedTypes extendedTypes,
             RowReaderFactory rowReaderFactory,
             IdentifierQuotes identifierQuotes) {
 
@@ -312,7 +312,7 @@ public class GenericDatabase implements Database {
     }
 
     @Override
-    public ExtendedTypeMap getExtendedTypes() {
+    public ExtendedTypes getExtendedTypes() {
         return extendedTypes;
     }
 

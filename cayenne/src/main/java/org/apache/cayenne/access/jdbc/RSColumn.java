@@ -21,7 +21,7 @@ package org.apache.cayenne.access.jdbc;
 
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.access.types.ExtendedType;
-import org.apache.cayenne.access.types.ExtendedTypeMap;
+import org.apache.cayenne.access.types.ExtendedTypes;
 import org.apache.cayenne.db.TypesMapping;
 import org.apache.cayenne.map.compiled.CompiledColumn;
 import org.apache.cayenne.map.compiled.CompiledTable;
@@ -111,14 +111,14 @@ public record RSColumn(
          * Returns the array of {@link RSColumn}s describing the result row, with an {@link ExtendedType}
          * resolved for each column.
          */
-        public RSColumn[] build(ExtendedTypeMap typeMap) throws SQLException, IllegalStateException {
+        public RSColumn[] build(ExtendedTypes extendedTypes) throws SQLException, IllegalStateException {
 
             RSColumn[] columns1;
 
             if (this.resultSetMetadata != null) {
                 // do merge between explicitly-set columns and ResultSetMetadata
                 // explicitly-set columns take precedence
-                columns1 = mergeResultSetAndPresetColumns(typeMap);
+                columns1 = mergeResultSetAndPresetColumns(extendedTypes);
             } else if (this.columns != null) {
                 // use explicitly-set columns
                 columns1 = this.columns;
@@ -127,7 +127,7 @@ public record RSColumn(
                         "Can't build row descriptor, both 'columns' and 'resultSetMetadata' are null");
             }
 
-            RSColumn[] columns2 = performTransformAndTypeOverride(columns1, typeMap);
+            RSColumn[] columns2 = performTransformAndTypeOverride(columns1, extendedTypes);
 
             // match with DbAttributes after the final names are resolved
             return resolveDbAttributes(columns2);
@@ -137,7 +137,7 @@ public record RSColumn(
          * @return array of columns for ResultSet with overriding ColumnDescriptors from
          * 'columns' Note: column will be overlooked, if column name is empty
          */
-        protected RSColumn[] mergeResultSetAndPresetColumns(ExtendedTypeMap typeMap) throws SQLException {
+        protected RSColumn[] mergeResultSetAndPresetColumns(ExtendedTypes extendedTypes) throws SQLException {
 
             int rsLen = resultSetMetadata.getColumnCount();
             if (rsLen == 0) {
@@ -170,7 +170,7 @@ public record RSColumn(
                 String rowkey = resolveDataRowKeyFromResultSet(i + 1);
 
                 // resolve column descriptor from 'columns' or create new
-                RSColumn column = getOrCreateColumn(rowkey, columns, i + 1, typeMap);
+                RSColumn column = getOrCreateColumn(rowkey, columns, i + 1, extendedTypes);
 
                 // validate uniqueness of names
                 if (validateDuplicateColumnNames) {
@@ -202,7 +202,7 @@ public record RSColumn(
                 String rowKey,
                 RSColumn[] columnArray,
                 int position,
-                ExtendedTypeMap typeMap) throws SQLException {
+                ExtendedTypes extendedTypes) throws SQLException {
             int len = (columnArray != null) ? columnArray.length : 0;
             // go through columnArray to find ColumnDescriptor for specified column
             for (int i = 0; i < len; i++) {
@@ -223,7 +223,7 @@ public record RSColumn(
             }
             // columnArray doesn't contain ColumnDescriptor for specified column
             int jdbcType = resultSetMetadata.getColumnType(position);
-            ExtendedType<?> type = typeMap.getRegisteredType(TypesMapping.getJavaBySqlType(jdbcType));
+            ExtendedType<?> type = extendedTypes.getType(TypesMapping.getJavaBySqlType(jdbcType));
             return new RSColumn(rowKey, jdbcType, rowKey, type, null);
         }
 
@@ -240,7 +240,7 @@ public record RSColumn(
             return name;
         }
 
-        private RSColumn[] performTransformAndTypeOverride(RSColumn[] columnArray, ExtendedTypeMap typeMap) {
+        private RSColumn[] performTransformAndTypeOverride(RSColumn[] columnArray, ExtendedTypes extendedTypes) {
             if (caseTransformer == null && typeOverrides == null) {
                 return columnArray;
             }
@@ -262,7 +262,7 @@ public record RSColumn(
                 if (typeOverrides != null) {
                     String javaClass = typeOverrides.get(name);
                     if (javaClass != null) {
-                        type = typeMap.getRegisteredType(javaClass);
+                        type = extendedTypes.getType(javaClass);
                     }
                 }
 

@@ -75,7 +75,7 @@ public class Context {
      * @since 5.0
      */
     public ExtendedType<?> getExtendedType(String javaClassName) {
-        return database.getExtendedTypes().getRegisteredType(javaClassName);
+        return database.getExtendedTypes().getType(javaClassName);
     }
 
     public Directive getDirective(String name) {
@@ -133,9 +133,7 @@ public class Context {
     }
 
     private ExtendedType<?> extendedType(Object value) {
-        return value != null
-                ? database.getExtendedTypes().getRegisteredType(value.getClass())
-                : database.getExtendedTypes().getDefaultType();
+        return database.getExtendedTypes().getTypeForValue(value);
     }
 
     public void addColumnDescriptor(RSColumn descriptor) {

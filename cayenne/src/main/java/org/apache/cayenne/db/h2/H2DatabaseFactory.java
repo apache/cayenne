@@ -103,7 +103,7 @@ public class H2DatabaseFactory extends BaseDatabaseFactory {
     }
 
     @Override
-    protected void appendExtendedTypes(List<ExtendedType> types) {
+    protected void appendExtendedTypes(List<ExtendedType<?>> types) {
         super.appendExtendedTypes(types);
 
         // specially configured CharType handler

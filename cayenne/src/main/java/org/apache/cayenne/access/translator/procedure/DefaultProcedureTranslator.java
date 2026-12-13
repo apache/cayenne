@@ -86,9 +86,7 @@ public class DefaultProcedureTranslator implements ProcedureTranslator {
         }
 
         Object value = queryValues.get(param.name());
-        ExtendedType extendedType = value != null
-                ? database.getExtendedTypes().getRegisteredType(value.getClass())
-                : database.getExtendedTypes().getDefaultType();
+        ExtendedType extendedType = database.getExtendedTypes().getTypeForValue(value);
 
         return new CSParameter<>(
                 value, position, database.preferredBindingType(param.jdbcType()), param.precision(), extendedType,

@@ -469,8 +469,17 @@
    * `CoreModule.DEFAULT_TYPES_LIST` is removed. A custom database factory drops the `List<ExtendedType>` injected with
      it from its constructor and from the `super(..)` call. A database factory that overrode `extendedTypeOverrides()`
      overrides `appendExtendedTypes(List)` instead, appending its types after calling the super method.
-   * `ExtendedTypeMap.of(..)` takes a single list of types, registered in the list order, so a later type replaces
-     an earlier one for the same Java class. Pass the Database types followed by the user types.
+   * `ExtendedTypeMap` is renamed to `ExtendedTypes`, and its `getRegisteredType(..)` to `getType(..)`. Instead of
+     `getDefaultType()`, call `getTypeForValue(value)`, which returns the default type for a null value. It is
+     immutable, created with `new ExtendedTypes(types, factories)` from the types keyed by their Java class name and
+     the full list of the type factories. Its no-argument constructor and `getRegisteredTypeNames()`,
+     `registerType(..)`, `unregisterType(..)`, `addFactory(..)` and `removeFactory(..)` are removed. Instead of
+     changing the types of a Database at runtime, add them with `CoreModuleExtender.addExtendedType(..)` and
+     `addExtendedTypeFactory(..)`, or override `appendExtendedTypes(List)` in a custom database factory.
+   * The built-in type factories (of value objects, enums, byte and char arrays, Serializable objects) are no longer
+     created by `ExtendedTypes`. The database factory appends them after the user factories, in
+     `BaseDatabaseFactory.appendExtendedTypeFactories(List, Map)`. `BaseDatabaseFactory.createExtendedTypes()`
+     assembles the types and the factories: a custom database factory that doesn't extend it does the same.
 
 ## Upgrading from 4.2 to 5.0
 

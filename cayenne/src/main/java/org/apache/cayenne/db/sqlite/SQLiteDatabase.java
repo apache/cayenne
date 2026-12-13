@@ -26,7 +26,7 @@ import org.apache.cayenne.access.translator.ProcedureTranslator;
 import org.apache.cayenne.access.translator.SQLTranslator;
 import org.apache.cayenne.access.translator.SelectTranslator;
 import org.apache.cayenne.access.translator.TranslatedSQL;
-import org.apache.cayenne.access.types.ExtendedTypeMap;
+import org.apache.cayenne.access.types.ExtendedTypes;
 import org.apache.cayenne.db.Database;
 import org.apache.cayenne.db.Dialects;
 import org.apache.cayenne.db.IdentifierQuotes;
@@ -58,7 +58,7 @@ public class SQLiteDatabase extends GenericDatabase {
             BatchTranslator<InsertBatch> insertBatchTranslator,
             BatchTranslator<UpdateBatch> updateBatchTranslator,
             BatchTranslator<DeleteBatch> deleteBatchTranslator,
-            ExtendedTypeMap extendedTypes,
+            ExtendedTypes extendedTypes,
             RowReaderFactory rowReaderFactory) {
         super(
                 name,

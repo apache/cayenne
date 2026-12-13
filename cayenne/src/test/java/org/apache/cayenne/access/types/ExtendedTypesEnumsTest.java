@@ -22,7 +22,6 @@ package org.apache.cayenne.access.types;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -30,76 +29,66 @@ import org.apache.cayenne.access.types.InnerEnumHolder.InnerEnum;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-public class ExtendedTypeMapEnumsTest {
+public class ExtendedTypesEnumsTest {
 
-	private ExtendedTypeMap map;
+	private ExtendedTypes types;
 
 	@BeforeEach
 	public void before() {
-		this.map = new ExtendedTypeMap();
+		this.types = TestExtendedTypes.of();
 	}
 
 	@Test
-	public void createType_NoFactory() {
-		assertNull(map.createType(Object.class.getName()));
+	public void registeredType_NoFactory() {
+		assertSame(types.getTypeForValue(null), types.getType(Object.class.getName()));
 	}
 
 	@Test
-	public void createType_Enum() {
+	public void registeredType_Enum() {
 
-		ExtendedType type1 = map.createType(MockEnum.class.getName());
+		ExtendedType type1 = types.getType(MockEnum.class.getName());
 		assertTrue(type1 instanceof EnumType);
 		assertEquals(MockEnum.class, ((EnumType<?>) type1).enumClass);
 
-		ExtendedType type2 = map.createType(MockEnum2.class.getName());
+		ExtendedType type2 = types.getType(MockEnum2.class.getName());
 		assertNotSame(type1, type2);
 	}
 
 	@Test
-	public void createType_InnerEnum() {
+	public void registeredType_InnerEnumNames() {
 
-		ExtendedType type = map.createType(InnerEnumHolder.InnerEnum.class.getName());
+		ExtendedType type = types.getType(InnerEnumHolder.InnerEnum.class.getName());
 		assertTrue(type instanceof EnumType);
 		assertEquals(InnerEnumHolder.InnerEnum.class, ((EnumType<?>) type).enumClass);
 
 		// use a string name with $
-		ExtendedType type1 = map.createType(InnerEnumHolder.class.getName() + "$InnerEnum");
+		ExtendedType type1 = types.getType(InnerEnumHolder.class.getName() + "$InnerEnum");
 		assertNotNull(type1);
 		assertEquals(type.getClassName(), type1.getClassName());
 
 		// use a string name with .
-		ExtendedType type2 = map.createType(InnerEnumHolder.class.getName() + ".InnerEnum");
+		ExtendedType type2 = types.getType(InnerEnumHolder.class.getName() + ".InnerEnum");
 		assertNotNull(type2);
 		assertEquals(type.getClassName(), type2.getClassName());
 	}
 
 	@Test
-	public void getRegisteredType() {
-		ExtendedType type = map.getRegisteredType(MockEnum.class);
+	public void getType() {
+		ExtendedType type = types.getType(MockEnum.class);
 		assertNotNull(type);
 		assertTrue(type instanceof EnumType);
 
-		assertSame(type, map.getRegisteredType(MockEnum.class));
-		assertSame(type, map.getRegisteredType(MockEnum.class.getName()));
+		assertSame(type, types.getType(MockEnum.class));
+		assertSame(type, types.getType(MockEnum.class.getName()));
 	}
 
 	@Test
 	public void getRegisteredType_InnerEnum() {
 
-		assertEquals(0, map.extendedTypeFactories.size());
-
-		ExtendedType byType = map.getRegisteredType(InnerEnum.class);
-
-		// this and subsequent tests verify that no memory leak occurs per CAY-2066
-		assertEquals(0, map.extendedTypeFactories.size());
-
-		assertSame(byType, map.getRegisteredType(InnerEnum.class));
-		assertEquals(0, map.extendedTypeFactories.size());
-
-		assertSame(byType, map.getRegisteredType(InnerEnumHolder.class.getName() + "$InnerEnum"));
-		assertEquals(0, map.extendedTypeFactories.size());
-
-		assertSame(byType, map.getRegisteredType(InnerEnumHolder.class.getName() + ".InnerEnum"));
-		assertEquals(0, map.extendedTypeFactories.size());
+		// the type is created once and reused for all the names of the class (CAY-2066)
+		ExtendedType byType = types.getType(InnerEnum.class);
+		assertSame(byType, types.getType(InnerEnum.class));
+		assertSame(byType, types.getType(InnerEnumHolder.class.getName() + "$InnerEnum"));
+		assertSame(byType, types.getType(InnerEnumHolder.class.getName() + ".InnerEnum"));
 	}
 }

@@ -33,7 +33,7 @@ import org.apache.cayenne.access.jdbc.reader.RowReader;
 import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.TranslatedSQL;
 import org.apache.cayenne.access.types.ExtendedType;
-import org.apache.cayenne.access.types.ExtendedTypeMap;
+import org.apache.cayenne.access.types.ExtendedTypes;
 import org.apache.cayenne.db.Database;
 import org.apache.cayenne.db.TypesMapping;
 import org.apache.cayenne.exp.path.CayennePath;
@@ -226,12 +226,12 @@ public class GenericSQLAction {
             return null;
         }
 
-        ExtendedTypeMap extendedTypes = database.getExtendedTypes();
+        ExtendedTypes extendedTypes = database.getExtendedTypes();
         int size = query.resultColumnsTypes().size();
         RSColumn[] columns = new RSColumn[size];
         for (int i = 0; i < size; i++) {
             // only the Java class is known here; name and jdbcType are resolved later from ResultSet metadata
-            ExtendedType type = extendedTypes.getRegisteredType(query.resultColumnsTypes().get(i));
+            ExtendedType type = extendedTypes.getType(query.resultColumnsTypes().get(i));
             columns[i] = new RSColumn(null, 0, null, type, null);
         }
         return columns;

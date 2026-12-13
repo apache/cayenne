@@ -25,7 +25,7 @@ import org.apache.cayenne.access.jdbc.PSParameter;
 import org.apache.cayenne.access.sqlbuilder.sqltree.SQLTreeProcessor;
 import org.apache.cayenne.access.translator.ProcedureTranslator;
 import org.apache.cayenne.access.translator.SelectTranslator;
-import org.apache.cayenne.access.types.ExtendedTypeMap;
+import org.apache.cayenne.access.types.ExtendedTypes;
 import org.apache.cayenne.db.generic.GenericDatabase;
 import org.apache.cayenne.log.SQLLogger;
 import org.apache.cayenne.map.compiled.CompiledMapping;
@@ -131,7 +131,7 @@ public interface Database {
     /**
      * Returns a map of ExtendedTypes that is used to translate values between Java and JDBC layer.
      */
-    ExtendedTypeMap getExtendedTypes();
+    ExtendedTypes getExtendedTypes();
 
     /**
      * Returns the JDBC type that this database prefers to bind for a given mapped JDBC type. The default

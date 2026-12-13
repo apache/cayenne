@@ -23,6 +23,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.Serializable;
+import java.util.Objects;
 
 import org.apache.cayenne.CayenneRuntimeException;
 import org.slf4j.Logger;
@@ -34,17 +35,21 @@ import org.slf4j.LoggerFactory;
  * 
  * @since 3.0
  */
-class SerializableTypeFactory implements ExtendedTypeFactory {
+public class SerializableTypeFactory implements ExtendedTypeFactory {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(SerializableTypeFactory.class);
 
-	private ExtendedTypeMap map;
+	private final ExtendedType<byte[]> bytesType;
 
-	SerializableTypeFactory(ExtendedTypeMap map) {
-		this.map = map;
+	/**
+	 * @param bytesType the type of byte[], that the created types delegate to
+	 * @since 6.0
+	 */
+	public SerializableTypeFactory(ExtendedType<byte[]> bytesType) {
+		this.bytesType = Objects.requireNonNull(bytesType, "No ExtendedType of byte[]");
 	}
 
-	public ExtendedType getType(Class<?> objectClass) {
+	public ExtendedType<?> getType(Class<?> objectClass) {
 		LOGGER.warn("Haven't found suitable ExtendedType for class '{}'. Most likely you need to define a custom "
 				+ "ExtendedType.", objectClass.getCanonicalName());
 
@@ -54,10 +59,6 @@ class SerializableTypeFactory implements ExtendedTypeFactory {
 			// using a binary stream delegate instead of byte[] may actually
 			// speed up things in some dbs, but at least byte[] type works consistently
 			// across Databases...
-
-			// note - can't use "getRegisteredType" as it causes infinite recursion
-			@SuppressWarnings("unchecked")
-			ExtendedType<byte[]> bytesType = map.getExplictlyRegisteredType("byte[]");
 			return new SerializableType(objectClass, bytesType);
 		}
 

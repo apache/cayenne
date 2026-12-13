@@ -24,7 +24,7 @@ import org.apache.cayenne.access.translator.BatchTranslator;
 import org.apache.cayenne.access.translator.ProcedureTranslator;
 import org.apache.cayenne.access.translator.SQLTranslator;
 import org.apache.cayenne.access.translator.SelectTranslator;
-import org.apache.cayenne.access.types.ExtendedTypeMap;
+import org.apache.cayenne.access.types.ExtendedTypes;
 import org.apache.cayenne.db.PkGenerator;
 import org.apache.cayenne.db.postgres.PostgresDDLGenerator;
 import org.apache.cayenne.db.postgres.PostgresDatabase;
@@ -49,7 +49,7 @@ public class MyPostgresDatabase extends PostgresDatabase {
             BatchTranslator<InsertBatch> insertBatchTranslator,
             BatchTranslator<UpdateBatch> updateBatchTranslator,
             BatchTranslator<DeleteBatch> deleteBatchTranslator,
-            ExtendedTypeMap extendedTypes,
+            ExtendedTypes extendedTypes,
             RowReaderFactory rowReaderFactory) {
 
         super(
