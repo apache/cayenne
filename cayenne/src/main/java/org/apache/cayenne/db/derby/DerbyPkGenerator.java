@@ -22,6 +22,8 @@ package org.apache.cayenne.db.derby;
 import org.apache.cayenne.db.Database;
 import org.apache.cayenne.db.SequencePkGenerator;
 import org.apache.cayenne.map.compiled.CompiledTable;
+import org.apache.cayenne.tx.BaseTransaction;
+import org.apache.cayenne.tx.Transaction;
 
 /**
  * PK generator for Derby that uses sequences.
@@ -36,6 +38,21 @@ public class DerbyPkGenerator extends SequencePkGenerator {
     @Override
     protected String sequenceName(CompiledTable table) {
         return super.sequenceName(table).toUpperCase();
+    }
+
+    @Override
+    protected long longPkFromDatabase(Database database, CompiledTable table) {
+
+        // Read the sequence outside the current transaction. Otherwise, under contention Derby may update
+        // SYS.SYSSEQUENCES in the user transaction and hold the row lock until commit, failing concurrent
+        // commits with X0Y84 ("Too much contention on sequence").
+        Transaction transaction = BaseTransaction.getThreadTransaction();
+        BaseTransaction.bindThreadTransaction(null);
+        try {
+            return super.longPkFromDatabase(database, table);
+        } finally {
+            BaseTransaction.bindThreadTransaction(transaction);
+        }
     }
 
     @Override
