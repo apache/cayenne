@@ -34,6 +34,7 @@ import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
 import org.apache.cayenne.cache.QueryCache;
 import org.apache.cayenne.cache.QueryCacheEntryFactory;
 import org.apache.cayenne.exp.path.CayennePath;
+import org.apache.cayenne.map.compiled.CompiledDataMap;
 import org.apache.cayenne.map.compiled.CompiledEmbeddable;
 import org.apache.cayenne.map.compiled.CompiledMapping;
 import org.apache.cayenne.map.compiled.CompiledEntity;
@@ -294,6 +295,35 @@ public class RuntimeQueryAction {
         }
     }
 
+    // a query with a root is routed by its DataMap, and a raw SQL statement without a root by the Database name it
+    // carries, or else to the default Database
+    static Database database(CayenneRuntime runtime, ResolvedQuery query) {
+        CompiledDataMap map = query.dataMap();
+        if (map != null) {
+            Database database = runtime.getDatabaseForDataMap(map.name());
+            if (database == null) {
+                throw new CayenneRuntimeException("No Database configured for DataMap '%s'"
+                        + " and no default Database set", map.name());
+            }
+            return database;
+        }
+
+        String name = query.databaseName();
+        if (name != null) {
+            Database database = runtime.getDatabase(name);
+            if (database == null) {
+                throw new CayenneRuntimeException("No Database exists for name %s", name);
+            }
+            return database;
+        }
+
+        Database database = runtime.getDefaultDatabase();
+        if (database == null) {
+            throw new CayenneRuntimeException("No default Database exists.");
+        }
+        return database;
+    }
+
     private void runQuery() {
         // whether this is null or not will driver further decisions on how to process prefetched rows
         this.prefetchResultsByPath = resolved.prefetchTree() != null && !resolved.fetchingDataRows()
@@ -301,10 +331,10 @@ public class RuntimeQueryAction {
 
         // the operation's own select, and the selects of its disjoint prefetches, if any
         CompiledMapping mapping = runtime.getMapping();
-        execContext.addStatementContext(runtime.lookupDatabase(resolved), new StatementContext(resolved, mapping));
+        execContext.addStatementContext(database(runtime, resolved), new StatementContext(resolved, mapping));
         if (resolved instanceof ResolvedSelect select) {
             for (ResolvedSelect prefetch : select.prefetches()) {
-                execContext.addStatementContext(runtime.lookupDatabase(prefetch),
+                execContext.addStatementContext(database(runtime, prefetch),
                         new StatementContext(prefetch, mapping));
             }
         }

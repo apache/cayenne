@@ -18,7 +18,11 @@
  ****************************************************************/
 package org.apache.cayenne;
 
+import org.apache.cayenne.CayenneRuntime.DatabaseHolder;
 import org.apache.cayenne.access.DataDomain;
+import org.apache.cayenne.access.DataRowStore;
+import org.apache.cayenne.access.DataRowStoreFactory;
+import org.apache.cayenne.access.ObjectContextFactoryFactory;
 import org.apache.cayenne.db.Database;
 import org.apache.cayenne.access.dbsync.SchemaUpdateStrategy;
 import org.apache.cayenne.access.dbsync.SkipSchemaUpdateStrategy;
@@ -44,6 +48,7 @@ import org.apache.cayenne.map.compiled.CompiledDataMap;
 import org.apache.cayenne.map.compiled.CompiledEntity;
 import org.apache.cayenne.map.compiled.CompiledMapping;
 import org.apache.cayenne.map.compiled.CompiledSchema;
+import org.apache.cayenne.map.compiled.MappingCompiler;
 import org.apache.cayenne.project.DatabaseDescriptor;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.project.ProjectLoader;
@@ -64,7 +69,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
-import java.util.function.Supplier;
 
 /**
  * A convenience class to assemble custom {@link CayenneRuntime}. It allows to easily
@@ -225,15 +229,27 @@ public class CayenneRuntimeBuilder {
 
         Project project = loadProject(injector);
 
+        CompiledMapping mapping = injector.getInstance(MappingCompiler.class).compile(project.getDataMaps());
+
+        List<DatabaseHolder> databases = new ArrayList<>();
+        Map<String, String> databaseNamesByDataMapName = new HashMap<>();
+        addDatabases(injector, mapping.schema(), databases, databaseNamesByDataMapName);
+
+        DataRowStore snapshotCache = project.isSharedCacheEnabled()
+                ? injector.getInstance(DataRowStoreFactory.class).createDataRowStore()
+                : null;
+
         // TODO: create CayenneRuntime instead when DataDomain is removed
         DataDomain runtime = new DataDomain(
                 injector,
-                project.isSharedCacheEnabled(),
-                project.isValidatingObjectsOnCommit());
+                mapping,
+                databases,
+                databaseNamesByDataMapName,
+                defaultNode != null ? defaultNode.name() : null,
+                snapshotCache,
+                injector.getInstance(ObjectContextFactoryFactory.class).create(project, snapshotCache));
 
-        runtime.recompile(project.getDataMaps());
-        registerEntityCallbacks(runtime.getLifecycleEventsManager(), runtime.getMapping());
-        addDatabases(injector, runtime);
+        registerEntityCallbacks(runtime.getLifecycleEventsManager(), mapping);
 
         injector.getInstance(Key.getListOf(DataChannelQueryFilter.class)).forEach(runtime::addQueryFilter);
         injector.getInstance(Key.getListOf(DataChannelSyncFilter.class)).forEach(runtime::addSyncFilter);
@@ -299,9 +315,11 @@ public class CayenneRuntimeBuilder {
         return url;
     }
 
-    private void addDatabases(Injector injector, CayenneRuntime runtime) {
-
-        CompiledSchema schema = runtime.getMapping().schema();
+    private void addDatabases(
+            Injector injector,
+            CompiledSchema schema,
+            List<DatabaseHolder> databases,
+            Map<String, String> databaseNamesByDataMapName) {
 
         mapsByNode.forEach((descriptor, mapNames) -> {
             List<String> maps = new ArrayList<>();
@@ -315,8 +333,7 @@ public class CayenneRuntimeBuilder {
                 }
             }
 
-            Supplier<Database> database = database(injector, descriptor, schema, maps);
-            runtime.addDatabase(descriptor.name(), database, maps);
+            addDatabase(injector, descriptor, schema, maps, databases, databaseNamesByDataMapName);
         });
 
         if (defaultNode != null) {
@@ -331,15 +348,25 @@ public class CayenneRuntimeBuilder {
                     .filter(name -> !linkedMapNames.contains(name))
                     .toList();
 
-            Supplier<Database> database = database(injector, defaultNode, schema, maps);
-            runtime.addDatabase(defaultNode.name(), database, maps);
-            runtime.setDefaultDatabaseName(defaultNode.name());
+            addDatabase(injector, defaultNode, schema, maps, databases, databaseNamesByDataMapName);
         }
     }
 
-    // creates nothing yet, as the Database creation needs a DB connection, but fails on an unknown explicit dialect
-    // right away
-    private static Supplier<Database> database(
+    private static void addDatabase(
+            Injector injector,
+            DatabaseDescriptor descriptor,
+            CompiledSchema schema,
+            List<String> maps,
+            List<DatabaseHolder> databases,
+            Map<String, String> databaseNamesByDataMapName) {
+
+        databases.add(database(injector, descriptor, schema, maps));
+        maps.forEach(m -> databaseNamesByDataMapName.put(m, descriptor.name()));
+    }
+
+    // creates no Database yet, as the Database creation needs a DB connection, but fails on an unknown explicit
+    // dialect right away
+    private static DatabaseHolder database(
             Injector injector,
             DatabaseDescriptor descriptor,
             CompiledSchema schema,
@@ -351,11 +378,16 @@ public class CayenneRuntimeBuilder {
             databaseFactory.checkRegistered(dialect);
         }
 
-        DataSource dataSource = dataSource(injector, descriptor);
+        // a DataSource created here (and pooled if so configured) is owned by the slot, and is closed on shutdown
+        DataSource ownedDataSource = descriptor.dataSource() == null
+                ? dataSourceFromProperties(injector, descriptor)
+                : null;
+        DataSource dataSource = ownedDataSource != null ? ownedDataSource : descriptor.dataSource();
+
         SchemaUpdateStrategy schemaUpdateStrategy = schemaUpdateStrategy(injector, descriptor);
         String[] mapNames = maps.toArray(String[]::new);
 
-        return () -> {
+        return new DatabaseHolder(descriptor.name(), () -> {
             Database database;
             try {
                 database = databaseFactory.database(dialect, descriptor.name(), dataSource, descriptor.pkGenerator());
@@ -372,14 +404,10 @@ public class CayenneRuntimeBuilder {
             }
 
             return database;
-        };
+        }, ownedDataSource);
     }
 
-    private static DataSource dataSource(Injector injector, DatabaseDescriptor descriptor) {
-        if (descriptor.dataSource() != null) {
-            return descriptor.dataSource();
-        }
-
+    private static DataSource dataSourceFromProperties(Injector injector, DatabaseDescriptor descriptor) {
         Map<String, String> props = injector.getInstance(RuntimeProperties.class).toMap();
         warnOnLegacyProperties(props, descriptor.name());
         return CayenneDataSource.fromProperties(props, descriptor.name()).build();

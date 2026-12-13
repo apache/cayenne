@@ -197,12 +197,11 @@
      so is the Ashwood graph library (`org.apache.cayenne.ashwood.graph`). The dependency order of the tables is a
      fact of the mapping: sort tables by `CompiledTable.dependencyIndex()` for the insert order and reverse it for
      the delete order. `@SortWeight` is removed (see CAY-3086 below).
-   * The runtime (formerly `DataDomain`, see CAY-3091 below) gets its mapping from `recompile(dataMaps)` and keeps
-     only the compiled mapping: the authored DataMaps are not retained by the runtime, so `DataDomain.getDataMaps()`,
-     `getDataMap(name)`, `addDataMap(..)` and `removeDataMap(..)` are gone, and `addNode(..)` takes the names of the
-     node's DataMaps. Code that needs the authored model at runtime loads it with the `ProjectLoader` of the
-     runtime's injector, and code that changes the authored DataMaps of a running runtime keeps them and calls
-     `CayenneRuntime.recompile(dataMaps)` for the runtime to notice. `EntityResolver.applyDBLayerDefaults()` is gone: the
+   * The runtime (formerly `DataDomain`, see CAY-3091 below) keeps only the compiled mapping: the authored DataMaps
+     are not retained by the runtime, so `DataDomain.getDataMaps()`, `getDataMap(name)`, `addDataMap(..)` and
+     `removeDataMap(..)` are gone. Code that needs the authored model at runtime loads it with the `ProjectLoader` of
+     the runtime's injector. The mapping of a running runtime can no longer be changed: code that changes the
+     authored model creates a new runtime. `EntityResolver.applyDBLayerDefaults()` is gone: the
      compiler synthesizes the missing reverse DbRelationships, and infers the FK side of a DbRelationship pair flagged
      on both sides or neither, logging a warning. `ValueComparisonStrategyFactory.getStrategy(..)` takes the value
      `Class` instead of an `ObjAttribute`.
@@ -293,7 +292,17 @@
    * `DataDomain` is deprecated. Each runtime made by `CayenneRuntimeBuilder` is still a `DataDomain`, so the old
      code keeps working, but should be changed to call the former `DataDomain` methods on the runtime:
      `runtime.getDataDomain().getQueryCache()` becomes `runtime.getQueryCache()`, and
-     `channel.getDataDomain()` becomes `channel.getRuntime()`.
+     `channel.getDataDomain()` becomes `channel.getRuntime()`. The exceptions are `isSharedCacheEnabled()`,
+     `isValidatingObjectsOnCommit()` and `getSharedSnapshotCache()`, which remain only on the deprecated `DataDomain`.
+     These are settings of the contexts: use `DataContext.isUsingSharedSnapshotCache()`,
+     `DataContext.isValidatingObjectsOnCommit()` and `DataContext.getObjectStore().getDataRowCache()`.
+     `getQueryFilters()` and `getSyncFilters()` also remain only on `DataDomain`, as the filter chain is internal to
+     the runtime.
+   * `ObjectContextFactory` is no longer bound in DI. The runtime owns its context factory, created when the runtime is
+     built by the `ObjectContextFactoryFactory` service from the project settings. Replace a custom
+     `bind(ObjectContextFactory.class)` with `bind(ObjectContextFactoryFactory.class)` returning the custom factory.
+     A `DataContext` created with `DataContext.builder(..)` reports `isUsingSharedSnapshotCache()` as `false`,
+     unless `usingSharedSnapshotCache(true)` is set on the builder.
    * `DataDomain` is no longer bound in DI, and `DataDomainProvider` is removed. A service that injected
      `DataDomain` or `Provider<DataDomain>` must get it from the runtime or the context it works with instead, e.g.
      `context.getMapping()` for the mapping. The runtime is assembled by `CayenneRuntimeBuilder.build()` from the
@@ -352,9 +361,12 @@
              .build();
      ```
    * The runtime (formerly `DataDomain`) methods are renamed: `getDataNode(..)` to `getDatabase(..)`,
-     `getDataNodes()` to `getDatabaseNames()`, `getDefaultNode()` to `getDefaultDatabase()`, `lookupDataNode(..)` to
-     `lookupDatabase(..)`, `addNode(..)` to `addDatabase(..)` and `removeDataNode(..)` to `removeDatabase(..)`.
-     `getDataNode(..)`, `getDataNodes()` and `getDefaultNode()` remain as deprecated aliases returning the `Database`.
+     `getDataNodes()` to `getDatabaseNames()`, `getDefaultNode()` to `getDefaultDatabase()`, `lookupDataNode(map)` to
+     `getDatabaseForDataMap(mapName)`. `getDataNode(..)`, `getDataNodes()`, `getDefaultNode()` and
+     `DataDomain.lookupDataNode(map)` remain as deprecated aliases returning the `Database`. `addNode(..)`, `removeDataNode(..)` and `setDefaultNode(..)` are removed: the Databases
+     of a runtime are configured with `CayenneRuntimeBuilder` and can not be changed after the runtime is built.
+     `getDataSource()` and `getDataSource(name)` are deprecated in favor of `getDefaultDatabase().getDataSource()` and
+     `getDatabase(name).getDataSource()`.
      Code that called `node.getAdapter()` uses the `Database` directly. A Database connects to the DB to detect its
      type on the first access to it, not at startup.
    * Raw SQL for a specific database is keyed by the dialect name. A 5.0 `SQLTemplate` with per-adapter templates,
@@ -1105,12 +1117,12 @@ application can skip it.
 *  A custom `ObjectContext` is installed via the `ObjectContextFactory` binding, as before, but `DataContext` lost its
    public constructors. Subclass `DataContext` through its protected constructor, extend `DataContextFactory` and
    override `newBuilder(DataChannel)` to produce your subclass. `DataContextFactory` is no longer injected, it takes
-   its settings in the constructor, so create it in a subclass of `DataContextFactoryProvider` overriding
+   its settings in the constructor, so create it in a subclass of `DataContextFactoryFactory` overriding
    `createFactory(..)`, and bind the provider:
    ```java
    CayenneRuntime.of()
            .addProject("cayenne-project.xml")
-           .addModule(b -> b.bind(ObjectContextFactory.class).toProvider(MyDataContextFactoryProvider.class))
+           .addModule(b -> b.bind(ObjectContextFactory.class).toProvider(MyDataContextFactoryFactory.class))
            .build();
    ```
 

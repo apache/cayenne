@@ -19,7 +19,6 @@
 
 package org.apache.cayenne.access;
 
-import org.apache.cayenne.CayenneRuntime;
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.DataChannel;
 import org.apache.cayenne.DataRow;
@@ -132,8 +131,7 @@ public class DataContext implements ObjectContext {
     }
 
     /**
-     * Returns the mapping of the parent channel. It is not cached here, as a CayenneRuntime replaces its mapping when
-     * DataMaps are added or removed.
+     * Returns the mapping of the parent channel.
      */
     @Override
     public CompiledMapping getMapping() {
@@ -994,7 +992,7 @@ public class DataContext implements ObjectContext {
         private DataRowStore snapshotCache;
         private Map<ObjectId, Persistent> objectMap;
         private boolean syncWithSnapshotCache;
-        private Boolean usingSharedSnapshotCache;
+        private boolean usingSharedSnapshotCache;
         private boolean validatingObjectsOnCommit = true;
         private int maxIdQualifierSize = 10000;
         private QueryCache queryCache;
@@ -1031,8 +1029,8 @@ public class DataContext implements ObjectContext {
         }
 
         /**
-         * Sets whether the snapshot cache is the shared cache of the parent CayenneRuntime. Unless set explicitly, this
-         * is determined by comparing the snapshot cache with the shared cache of the channel's CayenneRuntime.
+         * Sets whether the snapshot cache is the cache shared by the contexts of the parent CayenneRuntime. Default is
+         * false.
          */
         public Builder usingSharedSnapshotCache(boolean usingSharedSnapshotCache) {
             this.usingSharedSnapshotCache = usingSharedSnapshotCache;
@@ -1075,15 +1073,10 @@ public class DataContext implements ObjectContext {
                     snapshotCache,
                     objectMap != null ? objectMap : ReferenceMap.weakValues(),
                     syncWithSnapshotCache,
-                    usingSharedSnapshotCache != null ? usingSharedSnapshotCache : isRuntimeSharedCache(),
+                    usingSharedSnapshotCache,
                     validatingObjectsOnCommit,
                     maxIdQualifierSize,
                     queryCache);
-        }
-
-        private boolean isRuntimeSharedCache() {
-            CayenneRuntime runtime = channel.getRuntime();
-            return runtime != null && snapshotCache != null && snapshotCache == runtime.getSharedSnapshotCache();
         }
     }
 }

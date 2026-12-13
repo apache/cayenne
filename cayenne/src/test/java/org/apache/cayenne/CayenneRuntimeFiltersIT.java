@@ -16,18 +16,12 @@
  *  specific language governing permissions and limitations
  *  under the License.
  ****************************************************************/
-package org.apache.cayenne.access;
+package org.apache.cayenne;
 
-import org.apache.cayenne.CayenneRuntime;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.apache.cayenne.DataChannelQueryFilter;
-import org.apache.cayenne.DataChannelQueryFilterChain;
-import org.apache.cayenne.DataChannelSyncFilter;
-import org.apache.cayenne.DataChannelSyncFilterChain;
-import org.apache.cayenne.ObjectContext;
-import org.apache.cayenne.QueryResult;
+import org.apache.cayenne.access.QueryContext;
 import org.apache.cayenne.access.lifecycle.LifecycleEventsManager;
 import org.apache.cayenne.graph.GraphDiff;
 import org.apache.cayenne.query.ObjectSelect;
@@ -48,9 +42,9 @@ public class CayenneRuntimeFiltersIT {
     @Test
     public void defaultFilters() {
         // There is a default TransactionFilter
-        CayenneRuntime domain = env.runtime();
-        assertEquals(0, domain.getQueryFilters().size());
-        assertEquals(1, domain.getSyncFilters().size());
+        CayenneRuntime runtime = env.runtime();
+        assertEquals(0, runtime.queryFilters.size());
+        assertEquals(1, runtime.syncFilters.size());
     }
 
     @Test

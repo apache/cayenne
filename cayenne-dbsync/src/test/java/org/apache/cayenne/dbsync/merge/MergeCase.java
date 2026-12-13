@@ -18,7 +18,6 @@
  ****************************************************************/
 package org.apache.cayenne.dbsync.merge;
 
-import org.apache.cayenne.CayenneRuntime;
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.db.Database;
 import org.apache.cayenne.db.TypesMapping;
@@ -44,7 +43,6 @@ import org.apache.cayenne.map.DbJoin;
 import org.apache.cayenne.map.DbRelationship;
 import org.apache.cayenne.unit.CayenneProjects;
 import org.apache.cayenne.unit.CayenneTestsEnv;
-import org.apache.cayenne.unit.db.TestDatabase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.slf4j.Logger;
@@ -72,18 +70,10 @@ public abstract class MergeCase {
             .withExtraModules(new DbSyncModule())
             .withoutAutoClean();
 
-    protected Database database;
     protected DataMap map;
-    private CayenneRuntime runtime;
-    protected TestDatabase testDatabase;
 
     @BeforeEach
     public void setUp() throws Exception {
-        // the merger factories are selected by the Database class, so the test runtime wrapper is unwrapped
-        database = env.database();
-        runtime = env.runtime();
-        testDatabase = env.testDatabase();
-
         // break circular FK before DBCleaner.clean()
         env.table("ARTGROUP").update().set("PARENT_GROUP_ID", null, Types.INTEGER).execute();
         env.dbCleaner().clean();
@@ -116,6 +106,7 @@ public abstract class MergeCase {
         loaderConfiguration.setFiltersConfig(filters);
 
         DataMap dbImport;
+        Database database = env.database();
         try (Connection conn = database.getDataSource().getConnection();) {
             dbImport = new DbLoader(database, conn,
                     loaderConfiguration,
@@ -149,13 +140,13 @@ public abstract class MergeCase {
             int toType = setColumnToDb.getColumnNew().getType();
             int fromType = setColumnToDb.getColumnOriginal().getType();
             // filter out conversions between date/time types
-            if(testDatabase.onlyGenericDateType()) {
+            if(env.testDatabase().onlyGenericDateType()) {
                 if(isDateTimeType(toType) && isDateTimeType(fromType)){
                     continue;
                 }
             }
             // filter out conversions between numeric types
-            if(testDatabase.onlyGenericNumberType()) {
+            if(env.testDatabase().onlyGenericNumberType()) {
                 if(TypesMapping.isNumeric(toType) && TypesMapping.isNumeric(fromType)) {
                     continue;
                 }
@@ -182,7 +173,7 @@ public abstract class MergeCase {
 
     // a database without generated keys has no generated flag in the DB, so the flag of the model can't be synced
     private boolean isUnsupportedGeneratedFlag(MergerToken token) {
-        return token instanceof SetGeneratedFlagToDb && !database.supportsGeneratedKeys();
+        return token instanceof SetGeneratedFlagToDb && !env.database().supportsGeneratedKeys();
     }
 
     private static final Set<Integer> BINARY_TYPES = Set.of(Types.BINARY, Types.VARBINARY, Types.LONGVARBINARY);
@@ -215,7 +206,7 @@ public abstract class MergeCase {
      */
     private void filterDataMap() {
         // copied from AbstractAccessStack.dbEntitiesInInsertOrder
-        boolean excludeBinPK = testDatabase.supportsBinaryPK();
+        boolean excludeBinPK = env.testDatabase().supportsBinaryPK();
 
         if (!excludeBinPK) {
             return;
@@ -235,7 +226,7 @@ public abstract class MergeCase {
     }
 
     protected void execute(List<MergerToken> tokens) {
-        MergerContext mergerContext = MergerContext.builder(map).database(database).build();
+        MergerContext mergerContext = MergerContext.builder(map).database(env.database()).build();
         for (MergerToken tok : tokens) {
             tok.execute(mergerContext);
         }
@@ -244,7 +235,7 @@ public abstract class MergeCase {
     }
 
     protected MergerContext execute(MergerToken token) throws Exception {
-        MergerContext mergerContext = MergerContext.builder(map).database(database).build();
+        MergerContext mergerContext = MergerContext.builder(map).database(env.database()).build();
         token.execute(mergerContext);
         env.recompile();
         return mergerContext;
@@ -282,7 +273,7 @@ public abstract class MergeCase {
     }
 
     protected MergerTokenFactory mergerFactory() {
-        return runtime.getInjector().getInstance(MergerTokenFactoryProvider.class).get(database);
+        return env.runtime().getInjector().getInstance(MergerTokenFactoryProvider.class).get(env.database());
     }
 
     protected void dropTableIfPresent(String tableName) throws Exception {
@@ -296,7 +287,7 @@ public abstract class MergeCase {
 
         AbstractToDbToken t = (AbstractToDbToken) mergerFactory().createDropTableToDb(entity);
 
-        for (String sql : t.createSql(database)) {
+        for (String sql : t.createSql(env.database())) {
 
             try {
                 executeSql(sql);

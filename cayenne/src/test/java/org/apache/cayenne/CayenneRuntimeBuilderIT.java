@@ -99,7 +99,7 @@ public class CayenneRuntimeBuilderIT {
 
         Database database = localRuntime.getDefaultDatabase();
         assertNotNull(database);
-        assertSame(database, localRuntime.lookupDatabase(map));
+        assertSame(database, localRuntime.getDatabaseForDataMap(map.name()));
     }
 
     @Test
@@ -124,7 +124,7 @@ public class CayenneRuntimeBuilderIT {
 
         Database database = localRuntime.getDefaultDatabase();
         assertNotNull(database);
-        assertSame(database, localRuntime.lookupDatabase(map));
+        assertSame(database, localRuntime.getDatabaseForDataMap(map.name()));
     }
 
     @Test

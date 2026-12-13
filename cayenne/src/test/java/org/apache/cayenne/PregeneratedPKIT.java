@@ -72,7 +72,7 @@ public class PregeneratedPKIT {
 
     void updateId(DataContext context, ObjectId id) throws Exception {
         CompiledTable table = context.getMapping().schema().table("ARTIST");
-        Database database = context.getChannel().getRuntime().lookupDatabase(table.map());
+        Database database = context.getChannel().getRuntime().getDatabaseForDataMap(table.map().name());
 
         Object pk = database.getPkGenerator().generatePk(
                 database,

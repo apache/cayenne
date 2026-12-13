@@ -31,7 +31,7 @@ import java.util.function.Supplier;
 
 /**
  * The default {@link ObjectContextFactory} producing {@link DataContext} instances. Created with all its settings
- * resolved upfront by {@link DataContextFactoryProvider}.
+ * resolved upfront by {@link DataContextFactoryFactory}.
  *
  * @since 3.1
  */
@@ -40,28 +40,47 @@ public class DataContextFactory implements ObjectContextFactory {
     protected final DataRowStoreFactory dataRowStoreFactory;
     protected final QueryCache queryCache;
     protected final Supplier<Map<ObjectId, Persistent>> objectMapFactory;
+    protected final DataRowStore sharedSnapshotCache;
+    protected final boolean validatingObjectsOnCommit;
     protected final boolean syncWithSnapshotCache;
     protected final int maxIdQualifierSize;
 
     /**
-     * @param objectMapFactory      produces a map of registered objects for each new ObjectStore. The map
-     *                              determines how strongly the context retains objects, and must be thread-safe.
-     * @param syncWithSnapshotCache whether the contexts should listen to snapshot cache events
-     * @param maxIdQualifierSize    the maximum number of IDs in a single query qualifier, or zero or less for no limit
+     * @param objectMapFactory          produces a map of registered objects for each new ObjectStore. The map
+     *                                  determines how strongly the context retains objects, and must be thread-safe.
+     * @param sharedSnapshotCache       the snapshot cache shared by the contexts, or null for each context to have its
+     *                                  own cache
+     * @param validatingObjectsOnCommit whether the contexts validate objects before commit
+     * @param syncWithSnapshotCache     whether the contexts should listen to snapshot cache events
+     * @param maxIdQualifierSize        the maximum number of IDs in a single query qualifier, or zero or less for no
+     *                                  limit
      * @since 6.0
      */
     public DataContextFactory(
             DataRowStoreFactory dataRowStoreFactory,
             QueryCache queryCache,
             Supplier<Map<ObjectId, Persistent>> objectMapFactory,
+            DataRowStore sharedSnapshotCache,
+            boolean validatingObjectsOnCommit,
             boolean syncWithSnapshotCache,
             int maxIdQualifierSize) {
 
         this.dataRowStoreFactory = dataRowStoreFactory;
         this.queryCache = queryCache;
         this.objectMapFactory = objectMapFactory;
+        this.sharedSnapshotCache = sharedSnapshotCache;
+        this.validatingObjectsOnCommit = validatingObjectsOnCommit;
         this.syncWithSnapshotCache = syncWithSnapshotCache;
         this.maxIdQualifierSize = maxIdQualifierSize;
+    }
+
+    /**
+     * Returns whether the contexts of this factory validate objects before commit.
+     *
+     * @since 6.0
+     */
+    public boolean isValidatingObjectsOnCommit() {
+        return validatingObjectsOnCommit;
     }
 
     @Override
@@ -72,14 +91,14 @@ public class DataContextFactory implements ObjectContextFactory {
             throw new IllegalArgumentException("Parent DataChannel is not attached to a CayenneRuntime: " + parent);
         }
 
-        DataRowStore snapshotCache = runtime.isSharedCacheEnabled()
-                ? runtime.getSharedSnapshotCache()
+        DataRowStore snapshotCache = sharedSnapshotCache != null
+                ? sharedSnapshotCache
                 : dataRowStoreFactory.createDataRowStore();
 
         return newBuilder(parent)
                 .snapshotCache(snapshotCache)
-                .usingSharedSnapshotCache(runtime.isSharedCacheEnabled())
-                .validatingObjectsOnCommit(runtime.isValidatingObjectsOnCommit())
+                .usingSharedSnapshotCache(sharedSnapshotCache != null)
+                .validatingObjectsOnCommit(validatingObjectsOnCommit)
                 .build();
     }
 

@@ -263,7 +263,7 @@ public class JointPrefetchIT {
         try {
              List<Painting> objects = ObjectSelect.of(Painting.class)
                     .prefetch(Painting.ARTIST.joint())
-                    .select(context);
+                    .select(env.context());
 
             env.runWithQueriesBlocked(() -> {
                 assertEquals(1, objects.size());

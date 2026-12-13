@@ -69,7 +69,6 @@ public class CayenneRuntimeLazyStartupTest {
         runtime = CayenneRuntime.of().addProject("cayenne-testmap.xml").defaultDatabase(dataSource).build();
 
         assertEquals(Set.of("cayenne-0"), runtime.getDatabaseNames());
-        assertEquals("cayenne-0", runtime.getDefaultDatabaseName());
         assertNotNull(runtime.getMapping().entity(Artist.class));
         assertNotNull(runtime.getMapping().entity("Artist"));
 

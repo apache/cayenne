@@ -20,6 +20,7 @@ package org.apache.cayenne;
 
 import org.apache.cayenne.access.DataContext;
 import org.apache.cayenne.access.ObjectContextFactory;
+import org.apache.cayenne.access.ObjectContextFactoryFactory;
 import org.apache.cayenne.di.Module;
 import org.apache.cayenne.tx.BaseTransaction;
 import org.apache.cayenne.tx.TransactionFactory;
@@ -71,7 +72,7 @@ public class CayenneRuntimeTest {
             }
         };
 
-        Module module = binder -> binder.bind(ObjectContextFactory.class).toInstance(factory);
+        Module module = binder -> binder.bind(ObjectContextFactoryFactory.class).toInstance((project, cache) -> factory);
 
         CayenneRuntime runtime = CayenneRuntime.of().addModule(module).build();
         try {

@@ -32,6 +32,7 @@ import org.apache.cayenne.map.compiled.CompiledDataMap;
 import org.apache.cayenne.map.compiled.CompiledJoin;
 import org.apache.cayenne.map.compiled.CompiledMapping;
 import org.apache.cayenne.map.compiled.CompiledTable;
+import org.apache.cayenne.map.compiled.MappingCompiler;
 import org.apache.cayenne.project.DataSourceDescriptor;
 import org.apache.cayenne.unit.db.TestDatabase;
 import org.slf4j.Logger;
@@ -71,6 +72,8 @@ public class DbSchemaManager {
     private final TestDatabase testDatabase;
     private final CayenneRuntime domain;
     private final TestProject project;
+    private final MappingCompiler mappingCompiler;
+    private CompiledMapping mapping;
     private final List<DataMap> dataMapsInSchemaSetupOrder;
 
     public DbSchemaManager(DataSourceDescriptor dataSourceDescriptor, DataSource dataSource, String... projects) {
@@ -84,6 +87,7 @@ public class DbSchemaManager {
                 .build();
         this.domain = runtime;
         this.project = TestProject.of(runtime);
+        this.mappingCompiler = runtime.getInjector().getInstance(MappingCompiler.class);
 
         this.testDatabase = TestDatabase.of(domain.getDefaultDatabase());
 
@@ -96,7 +100,7 @@ public class DbSchemaManager {
             filterDataMap(map);
         }
 
-        // "filterDataMap" above mutated the maps, so the compiled mapping is stale
+        // "filterDataMap" above mutated the maps, so the runtime mapping is stale
         recompile();
 
         this.dataMapsInSchemaSetupOrder = sortDataMapsInSchemaSetupOrder();
@@ -104,6 +108,10 @@ public class DbSchemaManager {
 
     public DataSource dataSource() {
         return dataSource;
+    }
+
+    public TestDatabase testDatabase() {
+        return testDatabase;
     }
 
     public DataSourceDescriptor dataSourceDescriptor() {
@@ -197,7 +205,7 @@ public class DbSchemaManager {
         ListIterator<DataMap> it = dataMapsInSchemaSetupOrder.listIterator(dataMapsInSchemaSetupOrder.size());
         while (it.hasPrevious()) {
             DataMap map = it.previous();
-            dropSchema(domain.lookupDatabase(map.getName()), map);
+            dropSchema(domain.getDatabaseForDataMap(map.getName()), map);
         }
     }
 
@@ -206,13 +214,13 @@ public class DbSchemaManager {
      */
     private void createSchema() throws Exception {
         for (DataMap map : dataMapsInSchemaSetupOrder) {
-            createSchema(domain.lookupDatabase(map.getName()), map);
+            createSchema(domain.getDatabaseForDataMap(map.getName()), map);
         }
     }
 
     public void dropPKSupport() throws Exception {
         for (DataMap map : dataMapsInSchemaSetupOrder) {
-            dropPKSupport(domain.lookupDatabase(map.getName()), map);
+            dropPKSupport(domain.getDatabaseForDataMap(map.getName()), map);
         }
     }
 
@@ -223,7 +231,7 @@ public class DbSchemaManager {
      */
     public void createPKSupport() throws Exception {
         for (DataMap map : dataMapsInSchemaSetupOrder) {
-            createPKSupport(domain.lookupDatabase(map.getName()), map);
+            createPKSupport(domain.getDatabaseForDataMap(map.getName()), map);
         }
     }
 
@@ -279,7 +287,7 @@ public class DbSchemaManager {
             return null;
         }
 
-        if (domain.lookupDatabase(sourceMap.getName()) != domain.lookupDatabase(targetMap.getName())) {
+        if (domain.getDatabaseForDataMap(sourceMap.getName()) != domain.getDatabaseForDataMap(targetMap.getName())) {
             return null;
         }
 
@@ -323,7 +331,6 @@ public class DbSchemaManager {
         // intentionally taking "mapName", not a "map", as we need to resolve the corresponding map in our private
         // namespace defined by "domain"
 
-        CompiledMapping mapping = domain.getMapping();
         CompiledDataMap localMap = compiledDataMap(dataMap(mapName));
         List<CompiledTable> localTables = new ArrayList<>();
         for (CompiledTable table : mapping.schema().tables()) {
@@ -413,7 +420,7 @@ public class DbSchemaManager {
                 }
             }
 
-            testDatabase.willDropTables(conn, domain.getMapping(), compiledDataMap(map), allTables);
+            testDatabase.willDropTables(conn, mapping, compiledDataMap(map), allTables);
 
             // drop all tables in the map
             try (Statement stmt = conn.createStatement()) {
@@ -525,10 +532,9 @@ public class DbSchemaManager {
     }
 
     /**
-     * Returns the compiled map of the current domain mapping for an authored map.
+     * Returns the compiled map of the current mapping for an authored map.
      */
     private CompiledDataMap compiledDataMap(DataMap map) {
-        CompiledMapping mapping = domain.getMapping();
         CompiledDataMap compiled = mapping.schema().map(map.getName());
         if (compiled == null) {
             throw new IllegalStateException("DataMap is not compiled: " + map.getName());
@@ -536,8 +542,9 @@ public class DbSchemaManager {
         return compiled;
     }
 
+    // the runtime mapping can't be changed, so the schema is generated from the mapping compiled here
     private void recompile() {
-        domain.recompile(project.dataMaps());
+        this.mapping = mappingCompiler.compile(project.dataMaps());
     }
 
     private DataMap dataMap(String name) {

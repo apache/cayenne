@@ -341,7 +341,7 @@ public class DataContextPrefetchIT {
 
             List<Artist> result = ObjectSelect.of(Artist.class)
                     .prefetch(Artist.PAINTINGS.disjoint())
-                    .select(context);
+                    .select(env.context());
 
             env.runWithQueriesBlocked(() -> {
                 assertFalse(result.isEmpty());
@@ -371,7 +371,7 @@ public class DataContextPrefetchIT {
             List<Artist> result = ObjectSelect.of(Artist.class)
                     .where(Artist.ARTIST_NAME.eq("artist2"))
                     .prefetch(Artist.PAINTINGS.disjoint())
-                    .select(context);
+                    .select(env.context());
 
             env.runWithQueriesBlocked(() -> {
                 assertFalse(result.isEmpty());

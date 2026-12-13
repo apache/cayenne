@@ -41,7 +41,7 @@ public class FlattenedRuntimeCase {
 	public void startCayenne() throws Exception {
 		this.runtime = configureCayenne().build();
 
-		DbHelper dbHelper = new DbHelper(runtime.getDataSource());
+		DbHelper dbHelper = new DbHelper(runtime.getDefaultDatabase().getDataSource());
 
 		this.e3 = new TableHelper(dbHelper, "E3").setColumns("ID");
 		this.e4 = new TableHelper(dbHelper, "E4").setColumns("ID");

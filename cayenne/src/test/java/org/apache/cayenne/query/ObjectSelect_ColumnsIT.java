@@ -262,8 +262,8 @@ public class ObjectSelect_ColumnsIT {
     }
 
     /**
-     * Switches the identifier quoting of the authored "testmap" DataMap and recompiles the runtime mapping so that
-     * the change is in effect for the queries that follow.
+     * Switches the identifier quoting of the authored "testmap" DataMap and replaces the runtime so that the change
+     * is in effect for the queries that follow.
      */
     private void setQuotingSQLIdentifiers(boolean quoting) {
         env.project().dataMap("testmap").setQuotingSQLIdentifiers(quoting);
@@ -284,7 +284,7 @@ public class ObjectSelect_ColumnsIT {
         try {
             result = Artist.SELF.columnQuery(Artist.ARTIST_NAME, Artist.DATE_OF_BIRTH, paintingCount)
                     .having(paintingCount.gt(4L))
-                    .selectOne(context);
+                    .selectOne(env.context());
         } catch (CayenneRuntimeException ex) {
             if(testDatabase.supportsExpressionInHaving()) {
                 fail();
@@ -309,7 +309,7 @@ public class ObjectSelect_ColumnsIT {
         try {
             Object[] result = Artist.SELF.columnQuery(Artist.DATE_OF_BIRTH, PropertyFactory.COUNT)
                     .orderBy(Artist.DATE_OF_BIRTH.asc())
-                    .selectFirst(context);
+                    .selectFirst(env.context());
 
             assertEquals(dateFormat.parse("1/1/17"), result[0]);
             assertEquals(4L, result[1]);

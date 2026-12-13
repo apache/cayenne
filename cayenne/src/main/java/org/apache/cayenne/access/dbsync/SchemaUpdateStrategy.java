@@ -19,7 +19,6 @@
 package org.apache.cayenne.access.dbsync;
 
 import org.apache.cayenne.db.Database;
-import org.apache.cayenne.log.SQLLogger;
 import org.apache.cayenne.map.compiled.CompiledSchema;
 
 import javax.sql.DataSource;
@@ -40,6 +39,7 @@ public interface SchemaUpdateStrategy {
      *
      * @since 6.0
      */
+    // Database's own DataSource may be wrapped in transaction, so passing a raw DataSource as a separate parameter
     void updateSchema(Database database, DataSource dataSource, CompiledSchema schema, String... dataMaps)
             throws SQLException;
 }

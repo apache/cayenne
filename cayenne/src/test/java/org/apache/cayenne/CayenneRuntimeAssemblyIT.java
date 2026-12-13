@@ -16,24 +16,17 @@
  *  specific language governing permissions and limitations
  *  under the License.
  ****************************************************************/
-package org.apache.cayenne.access;
+package org.apache.cayenne;
 
+import org.apache.cayenne.access.DataContext;
+import org.apache.cayenne.access.QueryContext;
 import org.apache.cayenne.db.Database;
-import org.apache.cayenne.CoreModule;
-import org.apache.cayenne.DataChannelQueryFilter;
-import org.apache.cayenne.DataChannelQueryFilterChain;
-import org.apache.cayenne.DataChannelSyncFilter;
-import org.apache.cayenne.DataChannelSyncFilterChain;
-import org.apache.cayenne.ObjectContext;
-import org.apache.cayenne.QueryResult;
 import org.apache.cayenne.access.dbsync.ThrowOnPartialOrCreateSchemaStrategy;
 import org.apache.cayenne.access.lifecycle.LifecycleEventsManager;
 import org.apache.cayenne.project.DatabaseDescriptor;
 import org.apache.cayenne.event.EventManager;
 import org.apache.cayenne.graph.GraphDiff;
 import org.apache.cayenne.map.DataMap;
-import org.apache.cayenne.CayenneRuntime;
-import org.apache.cayenne.CayenneRuntimeBuilder;
 import org.apache.cayenne.testdo.db1.CrossdbM1E1;
 import org.apache.cayenne.unit.CayenneProjects;
 import org.apache.cayenne.unit.CayenneTestsEnv;
@@ -123,11 +116,11 @@ public class CayenneRuntimeAssemblyIT {
 
         Database database1 = domain.getDatabase("node1");
         assertNotNull(database1);
-        assertSame(database1, domain.lookupDatabase("map-db1"));
+        assertSame(database1, domain.getDatabaseForDataMap("map-db1"));
 
         Database database2 = domain.getDatabase("node2");
         assertNotNull(database2);
-        assertSame(database2, domain.lookupDatabase("map-db2"));
+        assertSame(database2, domain.getDatabaseForDataMap("map-db2"));
     }
 
     @Test
@@ -165,8 +158,8 @@ public class CayenneRuntimeAssemblyIT {
         assertSame(defaultDatabase, domain.getDatabase("default"));
 
         // "map-db1" stays with its own database, "map-db2" is taken over by the default database
-        assertSame(database1, domain.lookupDatabase("map-db1"));
-        assertSame(defaultDatabase, domain.lookupDatabase("map-db2"));
+        assertSame(database1, domain.getDatabaseForDataMap("map-db1"));
+        assertSame(defaultDatabase, domain.getDatabaseForDataMap("map-db2"));
     }
 
     @Test
@@ -186,13 +179,13 @@ public class CayenneRuntimeAssemblyIT {
 
     @Test
     public void domainProperties() {
-        CayenneRuntime domain = env.runtime();
+        DataContext context = (DataContext) env.runtime().newContext();
 
         // "validatingObjectsOnCommit" is turned off by a <property> in the project file, shared cache is left at its
         // default
-        assertFalse(domain.isValidatingObjectsOnCommit());
-        assertTrue(domain.isSharedCacheEnabled());
-        assertNotNull(domain.getSharedSnapshotCache());
+        assertFalse(context.isValidatingObjectsOnCommit());
+        assertTrue(context.isUsingSharedSnapshotCache());
+        assertNotNull(context.getObjectStore().getDataRowCache());
     }
 
     @Test
@@ -226,10 +219,10 @@ public class CayenneRuntimeAssemblyIT {
 
     @Test
     public void filtersFromDI() {
-        CayenneRuntime domain = env.runtime();
+        CayenneRuntime runtime = env.runtime();
 
-        assertTrue(domain.getQueryFilters().contains(QUERY_FILTER));
-        assertTrue(domain.getSyncFilters().contains(SYNC_FILTER));
+        assertTrue(runtime.queryFilters.contains(QUERY_FILTER));
+        assertTrue(runtime.syncFilters.contains(SYNC_FILTER));
     }
 
     static class TestListener {

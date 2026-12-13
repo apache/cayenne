@@ -25,7 +25,6 @@ import org.apache.cayenne.access.RuntimeQueryAction;
 import org.apache.cayenne.access.RuntimeRelationshipAction;
 import org.apache.cayenne.db.Database;
 import org.apache.cayenne.access.DataRowStore;
-import org.apache.cayenne.access.DataRowStoreFactory;
 import org.apache.cayenne.access.DomainStoppedException;
 import org.apache.cayenne.access.ObjectContextFactory;
 import org.apache.cayenne.access.QueryContext;
@@ -35,16 +34,11 @@ import org.apache.cayenne.access.lifecycle.LifecycleEventsManager;
 import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
 import org.apache.cayenne.cache.NestedQueryCache;
 import org.apache.cayenne.cache.QueryCache;
-import org.apache.cayenne.di.BeforeScopeEnd;
 import org.apache.cayenne.di.Injector;
 import org.apache.cayenne.event.EventManager;
 import org.apache.cayenne.graph.CompoundDiff;
 import org.apache.cayenne.graph.GraphDiff;
-import org.apache.cayenne.map.DataMap;
-import org.apache.cayenne.map.compiled.CompiledDataMap;
 import org.apache.cayenne.map.compiled.CompiledMapping;
-import org.apache.cayenne.map.compiled.MappingCompiler;
-import org.apache.cayenne.query.resolved.ResolvedQuery;
 import org.apache.cayenne.tx.BaseTransaction;
 import org.apache.cayenne.tx.Transaction;
 import org.apache.cayenne.tx.TransactionDescriptor;
@@ -52,15 +46,17 @@ import org.apache.cayenne.tx.TransactionFactory;
 import org.apache.cayenne.tx.TransactionListener;
 import org.apache.cayenne.tx.TransactionManager;
 import org.apache.cayenne.tx.TransactionalOperation;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.sql.DataSource;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Supplier;
 
@@ -82,7 +78,11 @@ import java.util.function.Supplier;
  */
 public class CayenneRuntime implements DataChannel {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(CayenneRuntime.class);
+
     private final Injector injector;
+    protected final DataRowStore snapshotCache;
+    protected final ObjectContextFactory contextFactory;
 
     private final TransactionManager transactionManager;
     private final TransactionFactory transactionFactory;
@@ -90,35 +90,45 @@ public class CayenneRuntime implements DataChannel {
     private final EventManager eventManager;
     private final QueryCache queryCache;
     private final ValueObjectTypeRegistry valueObjectTypeRegistry;
-    private final DataRowStore sharedSnapshotCache;
     private final LifecycleEventsManager lifecycleEventsManager;
 
-    private final MappingCompiler mappingCompiler;
-    private volatile CompiledMapping mapping;
-    private final boolean validatingObjectsOnCommit;
+    private final CompiledMapping mapping;
+
+    private final Map<String, DatabaseHolder> databases;
+    private final Map<String, String> databaseNamesByDataMapName;
+    private final String defaultDatabaseName;
 
     // these collections are final, but contents are changeable via the runtime API
-    private final List<DataChannelQueryFilter> queryFilters;
-    private final List<DataChannelSyncFilter> syncFilters;
-    private final Map<String, DatabaseSlot> databases;
-    private final Map<String, String> databaseNamesByDataMapName;
-    private volatile String defaultDatabaseName;
+    protected final List<DataChannelQueryFilter> queryFilters;
+    protected final List<DataChannelSyncFilter> syncFilters;
 
     private volatile boolean stopped;
 
     /**
-     * Creates a runtime with no mapping and no Databases, taking its services from the injector. The mapping is
-     * compiled with {@link #recompile(Collection)}, and the Databases are added with
-     * {@link #addDatabase(String, Supplier, Collection)}. Normally the runtime is created by
-     * {@link CayenneRuntimeBuilder}, that does both.
+     * Creates a runtime, taking its services from the injector. The mapping and the Databases of the runtime can not
+     * be changed after it is created. Normally the runtime is created by {@link CayenneRuntimeBuilder}.
      *
-     * @param sharedCacheEnabled        whether the contexts of the runtime share a snapshot cache
-     * @param validatingObjectsOnCommit whether the contexts of the runtime validate objects before commit
+     * @param databases                  the Databases of the runtime, each created on the first access to it
+     * @param databaseNamesByDataMapName the names of the Databases that handle the queries of each DataMap
+     * @param defaultDatabaseName        an optional name of the Database for the DataMaps not linked to any Database
+     * @param snapshotCache              an optional snapshot cache shared by the contexts of the runtime. The runtime
+     *                                   shuts it down on {@link #shutdown()}
+     * @param contextFactory             creates the contexts of the runtime
      * @since 6.0
      */
-    protected CayenneRuntime(Injector injector, boolean sharedCacheEnabled, boolean validatingObjectsOnCommit) {
+    protected CayenneRuntime(
+            Injector injector,
+            CompiledMapping mapping,
+            List<DatabaseHolder> databases,
+            Map<String, String> databaseNamesByDataMapName,
+            String defaultDatabaseName,
+            DataRowStore snapshotCache,
+            ObjectContextFactory contextFactory) {
 
         this.injector = Objects.requireNonNull(injector);
+        this.snapshotCache = snapshotCache;
+        this.contextFactory = Objects.requireNonNull(contextFactory);
+        this.mapping = Objects.requireNonNull(mapping);
 
         this.transactionManager = injector.getInstance(TransactionManager.class);
         this.transactionFactory = injector.getInstance(TransactionFactory.class);
@@ -126,19 +136,19 @@ public class CayenneRuntime implements DataChannel {
         this.eventManager = injector.getInstance(EventManager.class);
         this.queryCache = new NestedQueryCache(injector.getInstance(QueryCache.class));
         this.valueObjectTypeRegistry = injector.getInstance(ValueObjectTypeRegistry.class);
-        this.sharedSnapshotCache = sharedCacheEnabled
-                ? injector.getInstance(DataRowStoreFactory.class).createDataRowStore()
-                : null;
         this.lifecycleEventsManager = new LifecycleEventsManager();
 
-        this.mappingCompiler = injector.getInstance(MappingCompiler.class);
-        this.mapping = mappingCompiler.compile(List.of());
-        this.validatingObjectsOnCommit = validatingObjectsOnCommit;
+        this.databases = new HashMap<>();
+        databases.forEach(holder -> this.databases.put(holder.name, holder));
+        if (defaultDatabaseName != null && !this.databases.containsKey(defaultDatabaseName)) {
+            throw new IllegalArgumentException("Unknown default Database name: " + defaultDatabaseName);
+        }
+
+        this.databaseNamesByDataMapName = databaseNamesByDataMapName;
+        this.defaultDatabaseName = defaultDatabaseName;
 
         this.queryFilters = new CopyOnWriteArrayList<>();
         this.syncFilters = new CopyOnWriteArrayList<>();
-        this.databaseNamesByDataMapName = new ConcurrentHashMap<>();
-        this.databases = new ConcurrentHashMap<>();
     }
 
     /**
@@ -157,7 +167,7 @@ public class CayenneRuntime implements DataChannel {
      * @since 4.0
      */
     public ObjectContext newContext() {
-        return injector.getInstance(ObjectContextFactory.class).createContext(this);
+        return contextFactory.createContext(this);
     }
 
     /**
@@ -167,7 +177,7 @@ public class CayenneRuntime implements DataChannel {
      * @since 5.0
      */
     public ObjectContext newContext(ObjectContext parentContext) {
-        return injector.getInstance(ObjectContextFactory.class).createContext(parentContext);
+        return contextFactory.createContext(parentContext);
     }
 
     /**
@@ -252,36 +262,36 @@ public class CayenneRuntime implements DataChannel {
      * Returns the DataSource of the default Database. If there's no default Database, an exception is thrown.
      *
      * @since 4.0
+     * @deprecated use {@link #getDefaultDatabase()} and get the DataSource from the Database
      */
+    @Deprecated(since = "6.0", forRemoval = true)
     public DataSource getDataSource() {
-        String name = this.defaultDatabaseName;
-        if (name == null) {
+        Database database = getDefaultDatabase();
+        if (database == null) {
             if (databases.isEmpty()) {
                 throw new IllegalStateException("No DataSources configured");
             } else {
                 throw new IllegalArgumentException("No default DataSource configured. "
-                        + "You can get explicitly named DataSource by using 'getDataSource(String)'");
+                        + "You can get explicitly named DataSource by using 'getDatabase(String).getDataSource()'");
             }
         }
 
-        return getDataSource(name);
+        return database.getDataSource();
     }
 
     /**
      * Provides access to the JDBC DataSource of a given Database. A null argument returns the DataSource of the
      * default Database.
-     * <p>
-     * Normally Cayenne applications don't need to access DataSource or any other JDBC code directly, however in some
-     * unusual conditions it may be needed, and this method provides a shortcut to raw JDBC.
+     *
+     * @deprecated use {@link #getDatabase(String)} and get the DataSource from the Database
      */
+    @Deprecated(since = "6.0", forRemoval = true)
     public DataSource getDataSource(String databaseName) {
 
         if (databaseName == null) {
             return getDataSource();
         }
 
-        // getting the Database initializes it (detection, schema update), so that the raw JDBC callers see the same
-        // DB state as the Cayenne queries
         Database database = getDatabase(databaseName);
         if (database == null) {
             throw new IllegalArgumentException("Unknown Database name: " + databaseName);
@@ -301,16 +311,15 @@ public class CayenneRuntime implements DataChannel {
      * Shuts down the runtime and its DI injector, giving all services that need to release some resources a chance
      * to do that. The runtime can no longer be used to access the database after that.
      */
-    // the following annotation is for environments that manage CayenneRuntimes
-    // within another DI registry (e.g. unit tests)
-    @BeforeScopeEnd
     public void shutdown() {
         if (!stopped) {
             stopped = true;
 
-            if (sharedSnapshotCache != null) {
-                sharedSnapshotCache.shutdown();
+            if (snapshotCache != null) {
+                snapshotCache.shutdown();
             }
+
+            databases.values().forEach(DatabaseHolder::shutdown);
 
             injector.shutdown();
         }
@@ -338,36 +347,6 @@ public class CayenneRuntime implements DataChannel {
     }
 
     /**
-     * Returns <code>true</code> if the contexts produced by this runtime are using a shared DataRowStore. Returns
-     * <code>false</code> if each DataContext would work with its own DataRowStore. Note that this setting can be
-     * overwritten per DataContext.
-     *
-     * @since 6.0
-     */
-    public boolean isSharedCacheEnabled() {
-        return sharedSnapshotCache != null;
-    }
-
-    /**
-     * Returns whether the contexts of this runtime validate objects before commit by default.
-     *
-     * @since 6.0
-     */
-    public boolean isValidatingObjectsOnCommit() {
-        return validatingObjectsOnCommit;
-    }
-
-    /**
-     * Returns the snapshots cache shared by the DataContexts of this runtime, or null if the runtime runs with
-     * per-DataContext caches.
-     *
-     * @since 6.0
-     */
-    public DataRowStore getSharedSnapshotCache() {
-        return sharedSnapshotCache;
-    }
-
-    /**
      * Returns the shared {@link QueryCache} of this runtime.
      *
      * @since 6.0
@@ -377,28 +356,13 @@ public class CayenneRuntime implements DataChannel {
     }
 
     /**
-     * Returns the compiled mapping of this runtime. The mapping is replaced as a whole by {@link #recompile}.
+     * Returns the compiled mapping of this runtime.
      *
      * @since 6.0
      */
     @Override
     public CompiledMapping getMapping() {
         return mapping;
-    }
-
-    /**
-     * Compiles the DataMaps into the mapping of the runtime, replacing the current one. A new runtime starts with an
-     * empty mapping. The runtime does not keep the authored DataMaps, so the code that changes the authored model of a
-     * running runtime, which the runtime does not notice otherwise, keeps its own maps and passes them here. Contexts
-     * and Databases see the new mapping on their next access to it. The maps that are no longer in the mapping are no
-     * longer routed to a Database.
-     *
-     * @since 6.0
-     */
-    public void recompile(Collection<DataMap> dataMaps) {
-        CompiledMapping compiled = mappingCompiler.compile(dataMaps);
-        this.mapping = compiled;
-        databaseNamesByDataMapName.keySet().removeIf(name -> compiled.schema().map(name) == null);
     }
 
     /**
@@ -426,8 +390,8 @@ public class CayenneRuntime implements DataChannel {
      * @since 6.0
      */
     public Database getDatabase(String name) {
-        DatabaseSlot slot = databases.get(name);
-        return slot != null ? slot.get() : null;
+        DatabaseHolder holder = databases.get(name);
+        return holder != null ? holder.getOrCreate() : null;
     }
 
     /**
@@ -456,55 +420,6 @@ public class CayenneRuntime implements DataChannel {
     }
 
     /**
-     * Adds a Database, routing the queries of the named DataMaps to it.
-     *
-     * @since 6.0
-     */
-    public void addDatabase(Database database, Collection<String> mapNames) {
-        addDatabase(database.getName(), () -> database, mapNames);
-    }
-
-    /**
-     * Adds a Database that is created by the supplier on the first access to it, routing the queries of the named
-     * DataMaps to it. The supplier is not called again once it returns a Database, but is called again on the next
-     * access if it throws.
-     *
-     * @since 6.0
-     */
-    public void addDatabase(String name, Supplier<Database> database, Collection<String> mapNames) {
-        Objects.requireNonNull(name, "Null Database name");
-        databases.put(name, new DatabaseSlot(name, database));
-
-        for (String mapName : mapNames) {
-            databaseNamesByDataMapName.put(mapName, name);
-        }
-    }
-
-    /**
-     * Removes a Database. The maps previously routed to this Database are not routed to any Database. If it is the
-     * default Database, the runtime is left without one.
-     *
-     * @since 6.0
-     */
-    public void removeDatabase(String name) {
-        if (databases.remove(name) != null) {
-            databaseNamesByDataMapName.values().removeIf(name::equals);
-            if (name.equals(defaultDatabaseName)) {
-                defaultDatabaseName = null;
-            }
-        }
-    }
-
-    /**
-     * Returns the name of an optional Database that is used for DataMaps that are not linked to a Database explicitly.
-     *
-     * @since 6.0
-     */
-    public String getDefaultDatabaseName() {
-        return defaultDatabaseName;
-    }
-
-    /**
      * Returns an optional Database that is used for DataMaps that are not linked to a Database explicitly, or null if
      * there's none.
      *
@@ -516,108 +431,19 @@ public class CayenneRuntime implements DataChannel {
     }
 
     /**
-     * Sets the name of an optional Database that is used for DataMaps that are not linked to a Database explicitly. A
-     * null name unsets the default Database.
+     * Returns the Database that handles the queries of the named DataMap: the Database the map is linked to, or the
+     * default Database for a map not linked to any Database. Returns null if there is no such Database.
      *
      * @since 6.0
      */
-    public void setDefaultDatabaseName(String name) {
-        if (name != null && !databases.containsKey(name)) {
-            throw new IllegalArgumentException("Unknown Database name: " + name);
-        }
-        this.defaultDatabaseName = name;
+    public Database getDatabaseForDataMap(String mapName) {
+        String name = databaseNamesByDataMapName.getOrDefault(mapName, defaultDatabaseName);
+        return name != null ? getDatabase(name) : null;
     }
 
     /**
-     * Returns the Database that should handle a resolved query: the Database of its DataMap (see
-     * {@link #lookupDatabase(CompiledDataMap)}), or, for a raw SQL statement without a root, the Database it names, or
-     * else the default Database. Fails if the named Database does not exist, or if there is no default Database to
-     * fall back on.
-     *
-     * @since 6.0
-     */
-    public Database lookupDatabase(ResolvedQuery query) {
-        CompiledDataMap map = query.dataMap();
-        if (map != null) {
-            return lookupDatabase(map);
-        }
-
-        // a raw SQL statement without a root is routed by its Database name, or to the default Database
-        String name = query.databaseName();
-        if (name != null) {
-            Database database = getDatabase(name);
-            if (database == null) {
-                throw new CayenneRuntimeException("No Database exists for name %s", name);
-            }
-            return database;
-        }
-
-        Database database = getDefaultDatabase();
-        if (database == null) {
-            throw new CayenneRuntimeException("No default Database exists.");
-        }
-        return database;
-    }
-
-    /**
-     * Returns a Database that should handle queries for all entities in a DataMap: the Database the map was added
-     * with, or the default Database for a map not linked to any Database.
-     *
-     * @since 6.0
-     */
-    public Database lookupDatabase(CompiledDataMap map) {
-        return lookupDatabase(map.name());
-    }
-
-    /**
-     * Returns a Database that should handle queries for all entities in the named DataMap.
-     *
-     * @since 6.0
-     */
-    public Database lookupDatabase(String mapName) {
-        String name = databaseNamesByDataMapName.get(mapName);
-        if (name == null) {
-            name = this.defaultDatabaseName;
-            if (name == null) {
-                throw new CayenneRuntimeException("No Database configured for DataMap '%s'"
-                        + " and no default Database set", mapName);
-            }
-            databaseNamesByDataMapName.put(mapName, name);
-        }
-
-        Database database = getDatabase(name);
-        if (database == null) {
-            throw new CayenneRuntimeException("No Database exists for name %s", name);
-        }
-        return database;
-    }
-
-    /**
-     * Returns an unmodifiable list of query filters registered with this runtime.
-     * <p>
-     * Filter ordering note: filters are applied in reverse order of their occurrence in the filter list. I.e. the last
-     * filter in the list called first in the chain.
-     *
-     * @since 6.0
-     */
-    public List<DataChannelQueryFilter> getQueryFilters() {
-        return Collections.unmodifiableList(queryFilters);
-    }
-
-    /**
-     * Returns an unmodifiable list of sync filters registered with this runtime.
-     * <p>
-     * Filter ordering note: filters are applied in reverse order of their occurrence in the filter list. I.e. the last
-     * filter in the list called first in the chain.
-     *
-     * @since 6.0
-     */
-    public List<DataChannelSyncFilter> getSyncFilters() {
-        return Collections.unmodifiableList(syncFilters);
-    }
-
-    /**
-     * Adds a new query filter, initializing it with the lifecycle event manager of the runtime.
+     * Adds a new query filter, initializing it with the lifecycle event manager of the runtime. The filters are
+     * called in the reverse order of addition, i.e. the last added filter is called first.
      *
      * @since 6.0
      */
@@ -630,7 +456,8 @@ public class CayenneRuntime implements DataChannel {
     }
 
     /**
-     * Adds a new sync filter, initializing it with the lifecycle event manager of the runtime.
+     * Adds a new sync filter, initializing it with the lifecycle event manager of the runtime. The filters are
+     * called in the reverse order of addition, i.e. the last added filter is called first.
      *
      * @since 6.0
      */
@@ -699,13 +526,11 @@ public class CayenneRuntime implements DataChannel {
                     + "Unsupported context type: " + originatingContext);
         }
 
-        // a context either shares the runtime snapshot cache, or has its own
-        DataRowStore snapshotCache = sharedSnapshotCache != null
-                ? sharedSnapshotCache
-                : context.getObjectStore().getDataRowCache();
+        // the context's own cache, or the cache it shares with the other contexts
+        DataRowStore cache = context.getObjectStore().getDataRowCache();
 
-        if (snapshotCache != null) {
-            snapshotCache.processSnapshotChanges(context.getObjectStore(), Collections.emptyMap(),
+        if (cache != null) {
+            cache.processSnapshotChanges(context.getObjectStore(), Collections.emptyMap(),
                     Collections.emptyList(), objectIds, Collections.emptyList());
         }
     }
@@ -813,19 +638,36 @@ public class CayenneRuntime implements DataChannel {
         }
     }
 
-    // holds a Database created on the first access to it
-    private static final class DatabaseSlot {
+    /**
+     * Holds a named Database of the runtime, that is created on the first access to it, as the creation connects to
+     * the DB. Normally created by {@link CayenneRuntimeBuilder}.
+     *
+     * @since 6.0
+     */
+    public static final class DatabaseHolder {
 
         private final String name;
         private final Supplier<Database> supplier;
+        private final DataSource ownedDataSource;
         private volatile Database database;
 
-        DatabaseSlot(String name, Supplier<Database> supplier) {
-            this.name = name;
-            this.supplier = supplier;
+        /**
+         * @param supplier        creates the Database on the first access to it. Called again on the next access if
+         *                        it throws
+         * @param ownedDataSource an optional DataSource that was created for this Database (as opposed to the one
+         *                        provided by the caller). It is closed on the runtime shutdown, if it is
+         *                        {@link AutoCloseable} (e.g. a connection pool)
+         */
+        public DatabaseHolder(String name, Supplier<Database> supplier, DataSource ownedDataSource) {
+            this.name = Objects.requireNonNull(name);
+            this.supplier = Objects.requireNonNull(supplier);
+            this.ownedDataSource = ownedDataSource;
         }
 
-        Database get() {
+        /**
+         * Returns the Database, creating it on the first call.
+         */
+        public Database getOrCreate() {
             Database database = this.database;
             if (database == null) {
                 synchronized (this) {
@@ -841,6 +683,16 @@ public class CayenneRuntime implements DataChannel {
                 }
             }
             return database;
+        }
+
+        private void shutdown() {
+            if (ownedDataSource instanceof AutoCloseable closeable) {
+                try {
+                    closeable.close();
+                } catch (Exception e) {
+                    LOGGER.warn("Error closing the DataSource of Database '{}'", name, e);
+                }
+            }
         }
     }
 }

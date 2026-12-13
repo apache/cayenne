@@ -18,7 +18,6 @@
  ****************************************************************/
 package org.apache.cayenne.access.translator.batch;
 
-import org.apache.cayenne.CayenneRuntime;
 import org.apache.cayenne.db.Database;
 import org.apache.cayenne.db.IdentifierQuotes;
 import org.apache.cayenne.db.generic.GenericDatabase;
@@ -27,8 +26,6 @@ import org.apache.cayenne.query.resolved.InsertBatch;
 import org.apache.cayenne.testdo.locking.SimpleLockingTestEntity;
 import org.apache.cayenne.unit.CayenneProjects;
 import org.apache.cayenne.unit.CayenneTestsEnv;
-import org.apache.cayenne.unit.db.TestDatabase;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
@@ -42,27 +39,16 @@ public class InsertBatchTranslatorIT {
     @RegisterExtension
     static final CayenneTestsEnv env = CayenneTestsEnv.forProject(CayenneProjects.LOCKING_PROJECT);
 
-    private CayenneRuntime runtime;
-    private Database database;
-    private TestDatabase testDatabase;
-
-    @BeforeEach
-    public void setUp() {
-        runtime = env.runtime();
-        database = env.database();
-        testDatabase = env.testDatabase();
-    }
-
     /**
-     * Returns the compiled table of the test entity. The mapping is replaced by {@link #quoteIdentifiers(boolean)},
+     * Returns the compiled table of the test entity. The runtime is replaced by {@link #quoteIdentifiers(boolean)},
      * so the table must be looked up after it.
      */
     private CompiledTable lockingTable() {
-        return runtime.getMapping().entity(SimpleLockingTestEntity.class).table();
+        return env.mapping().entity(SimpleLockingTestEntity.class).table();
     }
 
     /**
-     * Switches identifier quoting on the authored map and recompiles the mapping for the runtime to see the change.
+     * Switches identifier quoting on the authored map and replaces the runtime to see the change.
      */
     private void quoteIdentifiers(boolean quote) {
         env.project().dataMap("locking").setQuotingSQLIdentifiers(quote);
@@ -89,9 +75,9 @@ public class InsertBatchTranslatorIT {
             CompiledTable table = lockingTable();
 
             InsertBatch insertQuery = new InsertBatch(table, List.of());
-            String generatedSql = new InsertBatchTranslator().translate(insertQuery, database).sql();
-            String charStart = testDatabase.getIdentifiersStartQuote();
-            String charEnd = testDatabase.getIdentifiersEndQuote();
+            String generatedSql = new InsertBatchTranslator().translate(insertQuery, env.database()).sql();
+            String charStart = env.testDatabase().getIdentifiersStartQuote();
+            String charEnd = env.testDatabase().getIdentifiersEndQuote();
             assertNotNull(generatedSql);
             assertEquals("INSERT INTO " + charStart + table.name() + charEnd
                     + "(" + charStart + "DESCRIPTION" + charEnd + ", "

@@ -40,6 +40,7 @@ import org.apache.cayenne.access.flush.operation.UpdateDbRowOp;
 import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
 import org.apache.cayenne.graph.CompoundDiff;
 import org.apache.cayenne.graph.GraphDiff;
+import org.apache.cayenne.map.compiled.CompiledDataMap;
 import org.apache.cayenne.map.compiled.CompiledMapping;
 import org.apache.cayenne.query.resolved.ResolvedBatch;
 
@@ -182,26 +183,18 @@ public class DefaultRuntimeFlushAction implements RuntimeFlushAction {
         return dbRowOpPlanner.plan(runtime.getMapping(), dbRowOps);
     }
 
-    /**
-     *
-     * @param dbRowOps collection of {@link DbRowOp}
-     * @return collection of {@link Query} to perform
-     */
     protected List<ResolvedBatch> createQueries(List<DbRowOp> dbRowOps) {
         QueryCreatorVisitor queryCreator = new QueryCreatorVisitor(dbRowOps.size());
         dbRowOps.forEach(row -> row.accept(queryCreator));
         return queryCreator.getQueryList();
     }
 
-    /**
-     * Execute queries, grouping them by nodes
-     * @param queries to execute
-     */
     protected void executeQueries(List<ResolvedBatch> batches) {
         CompiledMapping mapping = runtime.getMapping();
         Map<Database, List<StatementContext>> statementsByDatabase = new LinkedHashMap<>();
         for (ResolvedBatch batch : batches) {
-            statementsByDatabase.computeIfAbsent(runtime.lookupDatabase(batch), n -> new ArrayList<>())
+            Database database = database(runtime, batch.dataMap());
+            statementsByDatabase.computeIfAbsent(database, n -> new ArrayList<>())
                     .add(new StatementContext(batch, mapping));
         }
 
@@ -279,5 +272,15 @@ public class DefaultRuntimeFlushAction implements RuntimeFlushAction {
         public Boolean visitUpdate(UpdateDbRowOp dbRow) {
             return dbRow.getValues().isEmpty();
         }
+    }
+
+    // the Database of the DataMap, that must exist for the commit to proceed
+    static Database database(CayenneRuntime runtime, CompiledDataMap map) {
+        Database database = runtime.getDatabaseForDataMap(map.name());
+        if (database == null) {
+            throw new CayenneRuntimeException("No Database configured for DataMap '%s'"
+                    + " and no default Database set", map.name());
+        }
+        return database;
     }
 }

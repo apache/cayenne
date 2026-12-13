@@ -497,7 +497,7 @@ public class DefaultDbRowOpPlannerIT {
             fresh.deleteObjects(ObjectSelect.of(SortTree.class).select(fresh));
 
             // the committed rows of all the links are read together, each link once for both FKs
-            env.runtime().getSharedSnapshotCache().clear();
+            env.context().getObjectStore().getDataRowCache().clear();
             fresh.commitChanges();
             assertEquals(1, planner.lastSortQueries);
         }
@@ -528,7 +528,7 @@ public class DefaultDbRowOpPlannerIT {
         }
 
         private void assertSortQueries(int expected) {
-            env.runtime().getSharedSnapshotCache().clear();
+            env.context().getObjectStore().getDataRowCache().clear();
             context.commitChanges();
             assertEquals(expected, planner.lastSortQueries);
         }

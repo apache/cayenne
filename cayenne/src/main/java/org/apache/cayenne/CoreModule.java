@@ -18,10 +18,10 @@
  ****************************************************************/
 package org.apache.cayenne;
 
-import org.apache.cayenne.access.DataContextFactoryProvider;
+import org.apache.cayenne.access.DataContextFactoryFactory;
 import org.apache.cayenne.access.DataRowStoreFactory;
 import org.apache.cayenne.access.DefaultDataRowStoreFactory;
-import org.apache.cayenne.access.ObjectContextFactory;
+import org.apache.cayenne.access.ObjectContextFactoryFactory;
 import org.apache.cayenne.access.flush.RuntimeFlushActionFactory;
 import org.apache.cayenne.access.flush.DefaultRuntimeFlushActionFactory;
 import org.apache.cayenne.access.flush.operation.DbRowOpPlanner;
@@ -220,13 +220,15 @@ public class CoreModule implements Module {
         binder.bind(ClassLoaderManager.class).to(DefaultClassLoaderManager.class);
         binder.bind(AdhocObjectFactory.class).to(DefaultAdhocObjectFactory.class);
         binder.bind(EventManager.class).toProvider(EventManagerProvider.class);
+        // TODO: the query cache is a stateful object owned by the runtime, not a service. Move it out of DI, and have
+        //  CayenneRuntimeBuilder create it and pass it to CayenneRuntime, like the shared snapshot cache
         binder.bind(QueryCache.class).toProvider(MapQueryCacheProvider.class);
         binder.bind(EventBridge.class).toProvider(NoopEventBridgeProvider.class);
         binder.bind(DataRowStoreFactory.class).to(DefaultDataRowStoreFactory.class);
 
         binder.bind(DatabaseFactory.class).to(DatabaseFactory.class);
 
-        binder.bind(ObjectContextFactory.class).toProvider(DataContextFactoryProvider.class);
+        binder.bind(ObjectContextFactoryFactory.class).to(DataContextFactoryFactory.class);
         binder.bind(TransactionFactory.class).to(DefaultTransactionFactory.class);
 
         // a service to load project XML descriptors

@@ -19,7 +19,6 @@
 
 package org.apache.cayenne.access;
 
-import org.apache.cayenne.CayenneRuntime;
 import org.apache.cayenne.query.ObjectSelect;
 import org.apache.cayenne.testdo.testmap.Artist;
 import org.apache.cayenne.testdo.testmap.Painting;
@@ -38,9 +37,8 @@ public class DataContextValidationIT {
     static final CayenneTestsEnv env = CayenneTestsEnv.forProject(CayenneProjects.TESTMAP_PROJECT);
 
     private DataContext newContext(boolean validatingObjectsOnCommit) {
-        CayenneRuntime domain = env.runtime();
-        return DataContext.builder(domain)
-                .snapshotCache(domain.getSharedSnapshotCache())
+        return DataContext.builder(env.runtime())
+                .snapshotCache(env.context().getObjectStore().getDataRowCache())
                 .validatingObjectsOnCommit(validatingObjectsOnCommit)
                 .build();
     }

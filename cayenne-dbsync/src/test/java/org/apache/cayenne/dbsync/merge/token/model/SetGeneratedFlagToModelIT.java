@@ -36,7 +36,7 @@ public class SetGeneratedFlagToModelIT extends MergeCase {
 
     @Test
     public void test() throws Exception {
-        if(!testDatabase.supportsGeneratedKeysAdd()) {
+        if(!env.testDatabase().supportsGeneratedKeysAdd()) {
             // nothing to do here
             return;
         }

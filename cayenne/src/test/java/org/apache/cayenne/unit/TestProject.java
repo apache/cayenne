@@ -31,19 +31,38 @@ import org.apache.cayenne.project.Project;
 import org.apache.cayenne.project.ProjectMerger;
 
 import java.util.Collection;
+import java.util.function.Consumer;
 
 /**
  * The authored project of a test runtime. The runtime compiles its DataMaps on startup and keeps only the compiled
- * mapping, so the tests that change the authored model and recompile it get the maps from here. Captured on
- * startup by a {@link ProjectMerger} decorator bound with {@link #module()}.
+ * mapping, so the tests that change the authored model get the maps from here. Captured on startup by a
+ * {@link ProjectMerger} decorator bound with {@link #module(TestProject)}. A runtime built with a TestProject that
+ * already holds a project uses that project instead of the one it loads, so the changes of the authored model are
+ * applied by building a new runtime with the same TestProject.
  */
 public class TestProject {
 
+    private final Consumer<Project> onLoad;
     private Project project;
 
+    public TestProject() {
+        this(p -> {});
+    }
+
+    /**
+     * @param onLoad a callback to change the project once it is loaded, before it is compiled by the runtime
+     */
+    public TestProject(Consumer<Project> onLoad) {
+        this.onLoad = onLoad;
+    }
+
     public static Module module() {
+        return module(new TestProject());
+    }
+
+    public static Module module(TestProject project) {
         return b -> {
-            b.bind(TestProject.class).to(TestProject.class);
+            b.bind(TestProject.class).toInstance(project);
             b.decorate(ProjectMerger.class).before(CapturingProjectMerger.class);
         };
     }
@@ -94,9 +113,13 @@ public class TestProject {
 
         @Override
         public Project merge(Project... projects) {
-            Project merged = delegate.merge(projects);
-            testProject.project = merged;
-            return merged;
+            if (testProject.project == null) {
+                Project merged = delegate.merge(projects);
+                testProject.onLoad.accept(merged);
+                testProject.project = merged;
+            }
+
+            return testProject.project;
         }
     }
 }

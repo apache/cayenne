@@ -134,6 +134,44 @@ public class CayenneRuntimeBuilder_DatabasesIT {
     }
 
     @Test
+    public void dataSourceFromProperties_ClosedOnShutdown() throws Exception {
+        DataSource pool = runtime(b -> CoreModule.extend(b)
+                        .setProperty(RuntimeProperties.JDBC_URL_PROPERTY + ".n1", PROPS_URL)
+                        .setProperty(RuntimeProperties.JDBC_DRIVER_PROPERTY + ".n1", PROPS_DRIVER)
+                        .setProperty(RuntimeProperties.JDBC_USERNAME_PROPERTY + ".n1", "sa")
+                        .setProperty(RuntimeProperties.JDBC_PASSWORD_PROPERTY + ".n1", "")
+                        .setProperty(RuntimeProperties.JDBC_MIN_CONNECTIONS_PROPERTY + ".n1", "1")
+                        .setProperty(RuntimeProperties.JDBC_MAX_CONNECTIONS_PROPERTY + ".n1", "2"),
+                DatabaseDescriptor.of("n1").build()).getDatabase("n1").getDataSource().unwrap(DataSource.class);
+
+        try (Connection c = pool.getConnection()) {
+            assertNotNull(c);
+        }
+
+        runtime.shutdown();
+        assertThrows(SQLException.class, pool::getConnection);
+    }
+
+    @Test
+    public void dataSourceFromDescriptor_NotClosedOnShutdown() throws Exception {
+
+        // the caller created the pool, so it is the caller's to close
+        try (ManagedPoolingDataSource pool = (ManagedPoolingDataSource) CayenneDataSource.of(PROPS_URL)
+                .driverClass(PROPS_DRIVER)
+                .userName("sa")
+                .password("")
+                .pool(1, 2)
+                .build()) {
+
+            runtime(DatabaseDescriptor.of("n1").dataSource(pool).build()).shutdown();
+
+            try (Connection c = pool.getConnection()) {
+                assertNotNull(c);
+            }
+        }
+    }
+
+    @Test
     public void dataSourceFromProperties_LegacyRuntimeNameSuffixIgnored() throws Exception {
 
         // the "<runtime name>.<node name>" keys used before 6.0 are not supported, so the shared ones are used instead

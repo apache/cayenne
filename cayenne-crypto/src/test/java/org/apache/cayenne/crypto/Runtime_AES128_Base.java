@@ -44,7 +44,7 @@ public class Runtime_AES128_Base {
         Module crypto = createCryptoModule(compress, useHMAC);
         this.runtime = createRuntime(crypto);
 
-        setupTestTables(new DbHelper(runtime.getDataSource(null)));
+        setupTestTables(new DbHelper(runtime.getDefaultDatabase().getDataSource()));
     }
 
     protected void setupTestTables(DbHelper dbHelper) throws SQLException {

@@ -24,26 +24,27 @@ import org.apache.cayenne.Persistent;
 import org.apache.cayenne.RuntimeProperties;
 import org.apache.cayenne.cache.QueryCache;
 import org.apache.cayenne.di.Inject;
-import org.apache.cayenne.di.Provider;
+import org.apache.cayenne.project.Project;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
 /**
- * Creates a {@link DataContextFactory}, resolving its settings from {@link RuntimeProperties}. Subclass it and
- * override {@link #createFactory(DataRowStoreFactory, QueryCache, Supplier, boolean, int)} to install a custom
- * factory.
+ * Creates a {@link DataContextFactory}, resolving its settings from the project and {@link RuntimeProperties}.
+ * Subclass it and override
+ * {@link #createFactory(DataRowStoreFactory, QueryCache, Supplier, DataRowStore, boolean, boolean, int)} to install a
+ * custom factory.
  *
  * @since 6.0
  */
-public class DataContextFactoryProvider implements Provider<ObjectContextFactory> {
+public class DataContextFactoryFactory implements ObjectContextFactoryFactory {
 
     protected final RuntimeProperties properties;
     protected final DataRowStoreFactory dataRowStoreFactory;
     protected final QueryCache queryCache;
 
-    public DataContextFactoryProvider(
+    public DataContextFactoryFactory(
             @Inject RuntimeProperties properties,
             @Inject DataRowStoreFactory dataRowStoreFactory,
             @Inject QueryCache queryCache) {
@@ -53,11 +54,13 @@ public class DataContextFactoryProvider implements Provider<ObjectContextFactory
     }
 
     @Override
-    public ObjectContextFactory get() throws ConfigurationException {
+    public ObjectContextFactory create(Project project, DataRowStore snapshotCache) {
         return createFactory(
                 dataRowStoreFactory,
                 queryCache,
                 objectMapFactory(),
+                snapshotCache,
+                project.isValidatingObjectsOnCommit(),
                 properties.getBoolean(RuntimeProperties.CONTEXTS_SYNC_PROPERTY, false),
                 properties.getInt(RuntimeProperties.MAX_ID_QUALIFIER_SIZE_PROPERTY, -1));
     }
@@ -66,12 +69,16 @@ public class DataContextFactoryProvider implements Provider<ObjectContextFactory
             DataRowStoreFactory dataRowStoreFactory,
             QueryCache queryCache,
             Supplier<Map<ObjectId, Persistent>> objectMapFactory,
+            DataRowStore snapshotCache,
+            boolean validatingObjectsOnCommit,
             boolean syncWithSnapshotCache,
             int maxIdQualifierSize) {
         return new DataContextFactory(
                 dataRowStoreFactory,
                 queryCache,
                 objectMapFactory,
+                snapshotCache,
+                validatingObjectsOnCommit,
                 syncWithSnapshotCache,
                 maxIdQualifierSize);
     }

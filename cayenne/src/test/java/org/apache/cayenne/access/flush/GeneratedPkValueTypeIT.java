@@ -31,6 +31,8 @@ import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.map.ObjAttribute;
 import org.apache.cayenne.map.ObjEntity;
 import org.apache.cayenne.query.SQLQuery;
+import org.apache.cayenne.unit.CayenneProjects;
+import org.apache.cayenne.unit.TestProject;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -94,14 +96,10 @@ public class GeneratedPkValueTypeIT {
     @Test
     public void generatedPkConvertedToAttributeType() throws Exception {
 
-        // a dedicated DB, with a config-free runtime and a programmatic mapping
+        // a dedicated DB, with a programmatic mapping
         DataSource dataSource = CayenneDataSource.of("jdbc:hsqldb:mem:generated_pk_value_type")
                 .driverClass("org.hsqldb.jdbcDriver")
                 .userName("sa")
-                .build();
-        runtime = CayenneRuntime.of()
-                .defaultDatabase(dataSource)
-                .addModule(b -> CoreModule.extend(b).addValueObjectType(PkWrapperType.class))
                 .build();
 
         DbEntity dbEntity = new DbEntity("VO_PK");
@@ -121,14 +119,19 @@ public class GeneratedPkValueTypeIT {
         map.addDbEntity(dbEntity);
         map.addObjEntity(objEntity);
 
-        CayenneRuntime domain = runtime;
-        domain.recompile(List.of(map));
+        // the programmatic map is added to the project once it is loaded
+        runtime = CayenneRuntime.of()
+                .addProject(CayenneProjects.EMPTY_PROJECT)
+                .addModule(TestProject.module(new TestProject(p -> p.getDataMaps().add(map))))
+                .defaultDatabase(dataSource)
+                .addModule(b -> CoreModule.extend(b).addValueObjectType(PkWrapperType.class))
+                .build();
 
         try (Connection c = dataSource.getConnection(); Statement s = c.createStatement()) {
             s.execute("CREATE TABLE VO_PK (ID INTEGER NOT NULL PRIMARY KEY)");
         }
-        Database database = domain.getDefaultDatabase();
-        database.getPkGenerator().createAutoPk(database, List.of(domain.getMapping().schema().table("VO_PK")));
+        Database database = runtime.getDefaultDatabase();
+        database.getPkGenerator().createAutoPk(database, List.of(runtime.getMapping().schema().table("VO_PK")));
 
         ObjectContext context = runtime.newContext();
         Persistent object = context.newObject("VoPk");

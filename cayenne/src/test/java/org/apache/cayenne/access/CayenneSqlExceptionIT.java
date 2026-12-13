@@ -107,12 +107,10 @@ public class CayenneSqlExceptionIT {
 
         env.recompile();
 
-
-        Artist artist = context.newObject(Artist.class);
+        Artist artist = env.context().newObject(Artist.class);
         artist.setArtistName("aaa");
 
-        CayenneSqlException e = assertThrows(CayenneSqlException.class, () -> context.commitChanges());
-//        e.printStackTrace();
+        CayenneSqlException e = assertThrows(CayenneSqlException.class, () -> env.context().commitChanges());
 
         assertNotNull(e.getTranslatedStatement(), "statement should have been captured");
         // a flush batch has no user query behind it, but the resolved batch is reported

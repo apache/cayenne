@@ -54,9 +54,10 @@ public class DataContextDecoratedStackIT {
     public void commitDecorated() {
         CayenneRuntime dd = env.runtime();
         DataChannel decorator = new DataChannelDecorator(dd);
-        DataContext context = (DataContext) env.runtime().getInjector()
-                .getInstance(ObjectContextFactory.class)
-                .createContext(decorator);
+        DataContext context = DataContext.builder(decorator)
+                .snapshotCache(env.context().getObjectStore().getDataRowCache())
+                .usingSharedSnapshotCache(true)
+                .build();
 
         Artist a = context.newObject(Artist.class);
         a.setArtistName("XXX");
@@ -76,9 +77,10 @@ public class DataContextDecoratedStackIT {
     public void getDataDomain() {
         CayenneRuntime dd = env.runtime();
         DataChannel decorator = new DataChannelDecorator(dd);
-        DataContext context = (DataContext) env.runtime().getInjector()
-                .getInstance(ObjectContextFactory.class)
-                .createContext(decorator);
+        DataContext context = DataContext.builder(decorator)
+                .snapshotCache(env.context().getObjectStore().getDataRowCache())
+                .usingSharedSnapshotCache(true)
+                .build();
 
         assertSame(dd, decorator.getRuntime());
         assertSame(dd, context.getChannel().getRuntime());

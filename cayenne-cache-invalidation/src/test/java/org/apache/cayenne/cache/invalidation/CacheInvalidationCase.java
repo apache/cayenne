@@ -42,7 +42,7 @@ public abstract class CacheInvalidationCase {
     public void startCayenne() throws Exception {
         this.runtime = configureCayenne().build();
 
-        DbHelper dbHelper = new DbHelper(runtime.getDataSource());
+        DbHelper dbHelper = new DbHelper(runtime.getDefaultDatabase().getDataSource());
 
         this.e1 = new TableHelper(dbHelper, "E1").setColumns("ID");
         this.e1.deleteAll();

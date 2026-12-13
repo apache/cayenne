@@ -72,11 +72,11 @@ class PermanentObjectIdVisitor implements DbRowOpVisitor<Void> {
             if (lastEntityName.startsWith(DbPathExp.DB_PREFIX)) {
                 lastTable = mapping.schema().table(lastEntityName.substring(DbPathExp.DB_PREFIX.length()));
                 lastEntity = null;
-                lastDatabase = runtime.lookupDatabase(lastTable.map());
+                lastDatabase = DefaultRuntimeFlushAction.database(runtime, lastTable.map());
             } else {
                 lastEntity = mapping.entity(id.getEntityName());
                 lastTable = lastEntity.table();
-                lastDatabase = runtime.lookupDatabase(lastEntity.map());
+                lastDatabase = DefaultRuntimeFlushAction.database(runtime, lastEntity.map());
             }
         }
 

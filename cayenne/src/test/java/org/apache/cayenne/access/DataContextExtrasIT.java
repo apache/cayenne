@@ -24,19 +24,19 @@ import org.apache.cayenne.CayenneRuntime;
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.DataRow;
 import org.apache.cayenne.DataRowLayout;
+import org.apache.cayenne.ObjectContext;
 import org.apache.cayenne.ObjectId;
 import org.apache.cayenne.PersistenceState;
 import org.apache.cayenne.Persistent;
 import org.apache.cayenne.db.JdbcPkGenerator;
 import org.apache.cayenne.db.PkGenerator;
 import org.apache.cayenne.map.compiled.CompiledColumn;
-import org.apache.cayenne.map.compiled.CompiledDataMap;
+import org.apache.cayenne.project.DatabaseDescriptor;
 import org.apache.cayenne.query.ObjectSelect;
 import org.apache.cayenne.query.SQLQuery;
 import org.apache.cayenne.test.jdbc.TableHelper;
 import org.apache.cayenne.testdo.testmap.Artist;
 import org.apache.cayenne.testdo.testmap.Painting;
-import org.apache.cayenne.unit.DelegatingDatabase;
 import org.apache.cayenne.unit.CayenneProjects;
 import org.apache.cayenne.unit.CayenneTestsEnv;
 import org.junit.jupiter.api.BeforeEach;
@@ -245,8 +245,6 @@ public class DataContextExtrasIT {
     @Test
     public void commitChangesError() {
 
-        CayenneRuntime domain = context.getChannel().getRuntime();
-
         // setup mockup PK generator that will blow on PK request
         // to emulate an exception
         PkGenerator newGenerator = new JdbcPkGenerator() {
@@ -257,33 +255,24 @@ public class DataContextExtrasIT {
             }
         };
 
-        // a Database is immutable, so to install the generator, replace the Database with a wrapper that has it
-        Database database = domain.getDefaultDatabase();
-        List<String> maps = domain.getMapping().schema().maps().stream()
-                .map(CompiledDataMap::name)
-                .filter(m -> domain.lookupDatabase(m) == database)
-                .toList();
+        // a Database is immutable, so the generator is installed in a runtime of its own
+        CayenneRuntime runtime = CayenneRuntime.of()
+                .addProject(CayenneProjects.TESTMAP_PROJECT)
+                .defaultDatabase(DatabaseDescriptor.of("failing-pk")
+                        .dataSource(CayenneTestsEnv.COMMON_SCHEMA.dataSource())
+                        .pkGenerator(newGenerator)
+                        .build())
+                .build();
 
-        Database replacement = new DelegatingDatabase(database) {
-            @Override
-            public PkGenerator getPkGenerator() {
-                return newGenerator;
-            }
-        };
-
-        domain.removeDatabase(database.getName());
-        domain.addDatabase(replacement, maps);
-        domain.setDefaultDatabaseName(replacement.getName());
         try {
+            ObjectContext context = runtime.newContext();
             assertThrows(CayenneRuntimeException.class, () -> {
                 Artist newArtist = context.newObject(Artist.class);
                 newArtist.setArtistName("aaa");
                 context.commitChanges();
             });
         } finally {
-            domain.removeDatabase(database.getName());
-            domain.addDatabase(database, maps);
-            domain.setDefaultDatabaseName(database.getName());
+            runtime.shutdown();
         }
     }
 

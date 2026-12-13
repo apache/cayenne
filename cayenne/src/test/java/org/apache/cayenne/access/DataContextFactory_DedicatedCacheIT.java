@@ -18,7 +18,6 @@
  ****************************************************************/
 package org.apache.cayenne.access;
 
-import org.apache.cayenne.CayenneRuntime;
 import org.apache.cayenne.unit.CayenneProjects;
 import org.apache.cayenne.unit.CayenneTestsEnv;
 import org.junit.jupiter.api.Test;
@@ -35,16 +34,12 @@ public class DataContextFactory_DedicatedCacheIT {
     @Test
     public void createDataContextWithDedicatedCache() {
 
-        CayenneRuntime domain = env.runtime();
-
-        DataContext c3 = (DataContext) env.runtime().getInjector()
-                .getInstance(ObjectContextFactory.class)
-                .createContext(domain);
+        DataContext c3 = (DataContext) env.runtime().newContext();
 
         assertNotNull(c3.getObjectStore().getDataRowCache());
-        assertNull(domain.getSharedSnapshotCache());
+        assertFalse(c3.isUsingSharedSnapshotCache());
         assertNotSame(
                 c3.getObjectStore().getDataRowCache(),
-                domain.getSharedSnapshotCache());
+                env.context().getObjectStore().getDataRowCache());
     }
 }

@@ -20,15 +20,16 @@ package org.apache.cayenne.access.lifecycle;
 
 import org.apache.cayenne.Persistent;
 
-import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 
 /**
  * Listeners of a single lifecycle event type, accessed via the per-event methods of {@link LifecycleEventsManager},
- * e.g. {@code lifecycleEventsManager.postAdd()}.
+ * e.g. {@code lifecycleEventsManager.postAdd()}. Listeners can be added at any time, including while the events are
+ * dispatched by other threads. A listener added during the dispatch of an event is not invoked for that event.
  *
  * @since 6.0
  */
@@ -38,8 +39,9 @@ public class LifecycleEventManager {
     private final Collection<Consumer<? super Persistent>> defaultListeners;
 
     LifecycleEventManager() {
-        this.listeners = new HashMap<>();
-        this.defaultListeners = new ArrayList<>();
+        // listeners are added rarely and iterated on every event, so the lists are copy-on-write
+        this.listeners = new ConcurrentHashMap<>();
+        this.defaultListeners = new CopyOnWriteArrayList<>();
     }
 
     public boolean hasListeners() {
@@ -61,7 +63,7 @@ public class LifecycleEventManager {
             defaultListeners.add(callback);
         } else {
             for (Class<? extends T> entityClass : entityClasses) {
-                listeners.computeIfAbsent(entityClass, k -> new ArrayList<>(3)).add(callback);
+                listeners.computeIfAbsent(entityClass, k -> new CopyOnWriteArrayList<>()).add(callback);
             }
         }
     }

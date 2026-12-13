@@ -47,6 +47,7 @@ import org.apache.cayenne.map.compiled.CompiledDataMap;
 import org.apache.cayenne.map.compiled.CompiledMapping;
 import org.apache.cayenne.map.compiled.CompiledTable;
 import org.apache.cayenne.project.DataSourceDescriptor;
+import org.apache.cayenne.project.Project;
 import org.apache.cayenne.query.resolved.ResolvedBatch;
 import org.apache.cayenne.test.jdbc.DbHelper;
 import org.apache.cayenne.test.jdbc.TableHelper;
@@ -62,7 +63,6 @@ import javax.sql.DataSource;
 import java.lang.reflect.Constructor;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -137,12 +137,19 @@ public class CayenneTestsEnv implements BeforeEachCallback, AfterEachCallback {
 
     @Override
     public void beforeEach(ExtensionContext ctx) {
-        CayenneRuntime runtime = buildRuntime();
+        this.scope = createScope(new TestProject(CayenneTestsEnv::tweakProcedures));
+
+        if (autoClean) {
+            scope.clean();
+        }
+    }
+
+    private TestScope createScope(TestProject project) {
+        CayenneRuntime runtime = buildRuntime(project);
         DataContext context = (DataContext) runtime.newContext();
 
         Database firstDatabase = runtime.getDefaultDatabase();
         TestDatabase testDatabase = TestDatabase.of(firstDatabase);
-        tweakProcedures(runtime, testDatabase);
 
         CompiledTable firstTable = context.getMapping().schema().tables().iterator().next();
         IdentifierQuotes identifierQuotes = firstTable.map().quotingSQLIdentifiers()
@@ -156,11 +163,7 @@ public class CayenneTestsEnv implements BeforeEachCallback, AfterEachCallback {
                 dbHelper,
                 context.getMapping().schema().maps().stream().map(CompiledDataMap::name).collect(Collectors.toSet()));
 
-        this.scope = new TestScope(runtime, context, testDatabase, dbHelper, dbCleaner);
-
-        if (autoClean) {
-            scope.clean();
-        }
+        return new TestScope(project, runtime, context, testDatabase, dbHelper, dbCleaner);
     }
 
     @Override
@@ -171,13 +174,13 @@ public class CayenneTestsEnv implements BeforeEachCallback, AfterEachCallback {
         }
     }
 
-    private CayenneRuntime buildRuntime() {
+    private CayenneRuntime buildRuntime(TestProject project) {
 
         List<Module> modules = new ArrayList<>();
         modules.add(b -> CoreModule.extend(b)
                 .setProperty(RuntimeProperties.OBJECT_RETAIN_STRATEGY_PROPERTY, retainStrategy));
         modules.add(b -> b.bind(DatabaseFactory.class).to(TelemetricDatabaseFactory.class));
-        modules.add(TestProject.module());
+        modules.add(TestProject.module(project));
         Collections.addAll(modules, extraModules);
 
         return CayenneRuntime.of()
@@ -187,18 +190,11 @@ public class CayenneTestsEnv implements BeforeEachCallback, AfterEachCallback {
                 .build();
     }
 
-    // the tweaks change the authored procedures, so the mapping is recompiled for the runtime to see them
-    private static void tweakProcedures(CayenneRuntime runtime, TestDatabase database) {
-        Collection<DataMap> dataMaps = TestProject.of(runtime).dataMaps();
-        boolean tweaked = false;
-        for (DataMap dataMap : dataMaps) {
+    private static void tweakProcedures(Project project) {
+        for (DataMap dataMap : project.getDataMaps()) {
             for (Procedure proc : dataMap.getProcedures()) {
-                database.tweakProcedure(proc);
-                tweaked = true;
+                COMMON_SCHEMA.testDatabase().tweakProcedure(proc);
             }
-        }
-        if (tweaked) {
-            runtime.recompile(dataMaps);
         }
     }
 
@@ -219,8 +215,8 @@ public class CayenneTestsEnv implements BeforeEachCallback, AfterEachCallback {
     }
 
     /**
-     * Returns the compiled mapping of the test runtime. The mapping is replaced on {@link #recompile()}, so do not
-     * cache it across such changes.
+     * Returns the compiled mapping of the test runtime. The runtime is replaced on {@link #recompile()}, so do not
+     * cache the mapping across such changes.
      */
     public CompiledMapping mapping() {
         return scope.runtime().getMapping();
@@ -231,14 +227,18 @@ public class CayenneTestsEnv implements BeforeEachCallback, AfterEachCallback {
      * {@link #recompile()} for the runtime to see the change.
      */
     public TestProject project() {
-        return TestProject.of(scope.runtime());
+        return scope.project();
     }
 
     /**
-     * Recompiles the authored project into the mapping of the test runtime.
+     * Replaces the test runtime with a new one, compiled from the changed authored project. The context, the runtime
+     * and the mapping obtained before this call belong to the old runtime, that is shut down, so they must be
+     * obtained again. The DB data is preserved.
      */
     public void recompile() {
-        scope.runtime().recompile(project().dataMaps());
+        TestScope old = scope;
+        old.shutdown();
+        this.scope = createScope(old.project());
     }
 
     /**
@@ -319,6 +319,7 @@ public class CayenneTestsEnv implements BeforeEachCallback, AfterEachCallback {
     }
 
     private record TestScope(
+            TestProject project,
             CayenneRuntime runtime,
             DataContext context,
             TestDatabase testDatabase,

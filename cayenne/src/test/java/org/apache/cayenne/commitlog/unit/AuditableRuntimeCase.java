@@ -55,7 +55,7 @@ public abstract class AuditableRuntimeCase {
 	public void startCayenne() throws Exception {
 		this.runtime = configureCayenne().build();
 
-		DbHelper dbHelper = new DbHelper(runtime.getDataSource());
+		DbHelper dbHelper = new DbHelper(runtime.getDefaultDatabase().getDataSource());
 
 		this.auditLog = new TableHelper(dbHelper, "AUDIT_LOG").setColumns("ID", "LOG");
 

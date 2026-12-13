@@ -116,6 +116,31 @@ public class LifecycleEventManagerTest {
         assertEquals("c2Callback", c.callbacks.get(1));
     }
 
+    @Test
+    public void addListenerDuringDispatch() {
+
+        LifecycleEventManager map = new LifecycleEventManager();
+        L1 late = new L1();
+        L1 lateForEntity = new L1();
+
+        // with plain lists this fails with ConcurrentModificationException
+        map.addListener(o -> {
+            map.addListener(late::callback);
+            map.addListener(lateForEntity::callback, C1.class);
+        });
+
+        C1 c1 = new C1();
+        c1.setObjectId(ObjectId.of("bogus"));
+
+        // the listeners added during the dispatch are not invoked for the event being dispatched
+        map.onEvent(List.of(c1));
+        assertEquals(0, late.entities.size());
+
+        map.onEvent(List.of(c1));
+        assertTrue(late.entities.contains(c1));
+        assertTrue(lateForEntity.entities.contains(c1));
+    }
+
     static class C1 extends PersistentObject {
 
         protected List callbacks = new ArrayList();
