@@ -31,7 +31,7 @@ import java.util.List;
 
 /**
  * Upgrade handler for the project version "13" Changes: DataNode removal from Cayenne projects. DataNodes are
- * configured in code via {@code CayenneRuntimeBuilder.addDataNode(..)}.
+ * configured in code, as Databases, via {@code CayenneRuntimeBuilder.addDatabase(..)}.
  *
  * @since 5.0
  */
@@ -100,8 +100,8 @@ public final class UpgradeHandler_V13 implements UpgradeHandler {
             node.getParentNode().removeChild(node);
             upgradeUnit.recordChange("""
                     DataNode '%s' was removed from the project along with its connection parameters. \
-                    Starting with project version 13, DataNodes are configured in code via \
-                    CayenneRuntimeBuilder.addDataNode(..)""".formatted(node.getAttribute("name")),
+                    Starting with project version 13, DataNodes are configured in code, as Databases, via \
+                    CayenneRuntimeBuilder.addDatabase(..)""".formatted(node.getAttribute("name")),
                     nodeDetails(node), true);
         }
     }

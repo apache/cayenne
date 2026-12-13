@@ -35,7 +35,7 @@ Recreating those parts in code is this skill's job — an upgrade isn't done unt
 
 - `${CLAUDE_PLUGIN_ROOT}/references/mcp-tools.md` — the `upgrade_project` tool reference and failure modes.
 - `${CLAUDE_PLUGIN_ROOT}/references/project-layout.md` — locate the project descriptor.
-- `${CLAUDE_PLUGIN_ROOT}/references/runtime-api.md` — for recreating DataNodes in code.
+- `${CLAUDE_PLUGIN_ROOT}/references/runtime-api.md` — for recreating DataNodes in code (as Databases).
 - `${CLAUDE_PLUGIN_ROOT}/references/query-api.md` — for replacing removed queries.
 
 ## Step 1 — Resolve the project path
@@ -90,10 +90,10 @@ If any change affects the runtime, ask the user whether to proceed with the code
 Go through every change with `affectsRuntime: true`. The `message` says what happened and what to do; the `details`
 hold the facts. Find the affected application code and fix it. Common cases:
 
-- **DataNode removed** — DataNodes are configured in code. Find where the app builds its `CayenneRuntime` and add the
-  node with `defaultDataNode(..)` (one node) or `addDataNode(.., "map1", ...)` (several nodes, linked to the DataMaps
+- **DataNode removed** — DataNodes are configured in code as Databases. Find where the app builds its `CayenneRuntime`
+  and add the Database with `defaultDatabase(..)` (one) or `addDatabase(.., "map1", ...)` (several, linked to the DataMaps
   from the `DataMap:` details lines), per `runtime-api.md`. Take the JDBC driver, URL, user name, pool sizes and
-  `dialect` (passed to `DataNodeDescriptor.Builder.dialect(..)`) from `details`. A password is never reported: take it from the app's existing configuration, or ask the
+  `dialect` (passed to `DatabaseDescriptor.Builder.dialect(..)`) from `details`. A password is never reported: take it from the app's existing configuration, or ask the
   user — never hardcode a secret. A JNDI `DataSource factory` means the DataSource comes from JNDI under the name in
   `DataSource factory parameters`. If the app already configures the DataSource in code (e.g. via Bootique or
   Spring), only confirm the DataMap linkage.

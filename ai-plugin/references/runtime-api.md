@@ -26,8 +26,9 @@ How to bootstrap Cayenne in a Java application and use `ObjectContext` for CRUD.
 
 `org.apache.cayenne.CayenneRuntime` is the entry point. One per application lifetime (or per data domain in multi-DB setups).
 
-The project XML lists the DataMaps only. The database connections (DataNodes) are defined in code, on the builder.
-A DataNode is either a bare `DataSource`, or a `DataNodeDescriptor` when it needs a stable name or custom settings.
+The project XML lists the DataMaps only. The databases (`org.apache.cayenne.db.Database`, called DataNodes before
+6.0) are defined in code, on the builder. A Database is either a bare `DataSource`, or a `DatabaseDescriptor` when it
+needs a stable name or custom settings.
 
 ### 1. With the built-in connection pool
 
@@ -44,7 +45,7 @@ DataSource dataSource = CayenneDataSource.of("jdbc:postgresql://localhost:5432/m
 
 CayenneRuntime runtime = CayenneRuntime.of()
         .addProject("cayenne-mydb.xml")
-        .defaultDataNode(dataSource)
+        .defaultDatabase(dataSource)
         .build();
 ```
 
@@ -59,23 +60,23 @@ DataSource ds = ...; // created elsewhere in your app
 
 CayenneRuntime runtime = CayenneRuntime.of()
         .addProject("cayenne-mydb.xml")
-        .defaultDataNode(ds)
+        .defaultDatabase(ds)
         .build();
 ```
 
 This path is preferred in production — your existing DI framework manages the pool, and Cayenne uses it.
 
-### 3. Customized or multiple DataNodes
+### 3. Customized or multiple Databases
 
-Use `org.apache.cayenne.project.DataNodeDescriptor` to name a node, pin its SQL dialect, or set the schema update
-strategy. Link a node to its DataMaps by name with `addDataNode(..)`; the default node picks up every DataMap not
+Use `org.apache.cayenne.project.DatabaseDescriptor` to name a Database, pin its SQL dialect, or set the schema update
+strategy. Link a Database to its DataMaps by name with `addDatabase(..)`; the default Database picks up every DataMap not
 linked explicitly:
 
 ```java
 import org.apache.cayenne.db.Dialects;
-import org.apache.cayenne.project.DataNodeDescriptor;
+import org.apache.cayenne.project.DatabaseDescriptor;
 
-DataNodeDescriptor node = DataNodeDescriptor.of("main")
+DatabaseDescriptor node = DatabaseDescriptor.of("main")
         .dataSource(dataSource)
         .dialect(Dialects.POSTGRES)  // optional, detected from the DB if not set
         .createSchemaIfNeeded()   // create tables on first connection if the schema is missing
@@ -83,9 +84,9 @@ DataNodeDescriptor node = DataNodeDescriptor.of("main")
 
 CayenneRuntime runtime = CayenneRuntime.of()
         .addProject("cayenne-project.xml")
-        .addDataNode(ds1, "map1", "map2")
-        .addDataNode(node, "map3")
-        .defaultDataNode(ds3)
+        .addDatabase(ds1, "map1", "map2")
+        .addDatabase(node, "map3")
+        .defaultDatabase(ds3)
         .build();
 ```
 
@@ -97,15 +98,15 @@ From `cayenne/src/main/java/org/apache/cayenne/CayenneRuntimeBuilder.java`:
 |---|---|
 | `addProject(String)` | Add a Cayenne project descriptor location. Resolved via classpath. Replaces the deprecated `addConfig(String)`. |
 | `addProjects(String...)` / `addProjects(Collection)` | Add multiple descriptors. Replaces the deprecated `addConfigs(..)`. |
-| `defaultDataNode(DataSource)` | The node for every DataMap not linked to another node. Named automatically. |
-| `defaultDataNode(DataNodeDescriptor)` | The same, with a named and customized node. |
-| `addDataNode(DataSource, String... maps)` | A node serving the named DataMaps. |
-| `addDataNode(DataNodeDescriptor, String... maps)` | The same, with a named and customized node. |
+| `defaultDatabase(DataSource)` | The Database for every DataMap not linked to another Database. Named automatically. |
+| `defaultDatabase(DatabaseDescriptor)` | The same, with a named and customized Database. |
+| `addDatabase(DataSource, String... maps)` | A Database serving the named DataMaps. |
+| `addDatabase(DatabaseDescriptor, String... maps)` | The same, with a named and customized Database. |
 | `addModule(Module)` / `addModules(Collection)` | Add Cayenne DI modules to override defaults. |
 | `disableModulesAutoLoading()` | Skip the `META-INF/services/CayenneRuntimeModuleProvider` auto-load — for tightly-controlled DI. |
 | `build()` | Construct the `CayenneRuntime`. |
 
-`DataNodeDescriptor.Builder` settings: `dataSource(DataSource)`, `dialect(String)` (a name from
+`DatabaseDescriptor.Builder` settings: `dataSource(DataSource)`, `dialect(String)` (a name from
 `org.apache.cayenne.db.Dialects`, e.g. `"postgres"`),
 `schemaUpdateStrategy(Class)`, `createSchemaIfNeeded()`, `throwOnPartialSchema()`, `pkGenerator(PkGenerator)`.
 

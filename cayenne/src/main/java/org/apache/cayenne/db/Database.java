@@ -38,17 +38,25 @@ import java.sql.PreparedStatement;
 import java.util.List;
 
 /**
- * A database the runtime runs its queries on: a named DataSource, together with the database-specific behavior, i.e.
- * the SQL of the queries, the query execution, the type handling, the reverse engineering specifics and the DDL.
- * {@link GenericDatabase} is the generic implementation, and the superclass of the database-specific ones, e.g.
- * {@link org.apache.cayenne.db.postgres.PostgresDatabase}. A Database is created by the {@link DatabaseDetector} of
- * its dialect, off the metadata of the DB it connects to.
+ * A database that the runtime works with: a DataSource, together with the knowledge of how to talk to the DB
+ * behind it. It is the boundary between the database-independent part of Cayenne (the mapping, the queries, the
+ * commits) and JDBC. A Database turns the queries into the SQL of its dialect, runs them over its DataSource, and
+ * converts the values between Java and JDBC. It also gives access to the DDL of the DB ({@link #getDDLGenerator()})
+ * and to the specifics of reading its metadata ({@link #getDbImportHints()}), which are used by the tools.
+ * <p>
+ * A Database has a name, unique within a runtime, under which the DataMaps are linked to it, and a dialect
+ * ({@link #getDialect()}), e.g. "postgres", that selects its behavior. The runtime creates a Database from a
+ * {@link org.apache.cayenne.project.DatabaseDescriptor} or a bare DataSource, via {@link DatabaseFactory}, on the
+ * first access to it. The {@link DatabaseDetector} of the configured dialect, or of the dialect detected from the
+ * JDBC metadata, creates the Database instance.
+ * <p>
+ * {@link GenericDatabase} is the implementation of the "generic" dialect, and the superclass of the
+ * database-specific ones, e.g. {@link org.apache.cayenne.db.postgres.PostgresDatabase}. A Database replaces the
+ * DataNode and the DbAdapter of the earlier versions of Cayenne.
  *
  * @since 6.0
  */
 public interface Database {
-
-    // identity and runtime
 
     /**
      * Returns the name of the database, that uniquely identifies it within a CayenneRuntime.
@@ -86,8 +94,6 @@ public interface Database {
      */
     void execute(List<StatementContext> contexts);
 
-    // SQL generation
-
     /**
      * Returns the {@link SelectTranslator} for the given select. The generic implementation ignores the select, but
      * the parameter is retained so that the databases can pick a translator based on it.
@@ -122,8 +128,6 @@ public interface Database {
      */
     DbImportHints getDbImportHints();
 
-    // type handling and parameter binding
-
     /**
      * Returns a map of ExtendedTypes that is used to translate values between Java and JDBC layer.
      */
@@ -147,8 +151,6 @@ public interface Database {
      * Binds an object value to CallableStatement's parameter.
      */
     void bindParameter(CallableStatement statement, CSParameter<?> parameter) throws Exception;
-
-    // capabilities
 
     /**
      * Returns true if the database supports key autogeneration. This feature also requires a JDBC3-compliant driver.

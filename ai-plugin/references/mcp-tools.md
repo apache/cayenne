@@ -174,7 +174,7 @@ Upgrades a project saved by an older Cayenne version to the current format: rewr
   "fromVersion": "12",
   "toVersion": "15",
   "changes": [{
-    "message": "DataNode 'main' was removed from the project along with its connection parameters. Starting with project version 13, DataNodes are configured in code via CayenneRuntimeBuilder.addDataNode(..)",
+    "message": "DataNode 'main' was removed from the project along with its connection parameters. Starting with project version 13, DataNodes are configured in code, as Databases, via CayenneRuntimeBuilder.addDatabase(..)",
     "details": ["dialect: postgres", "DataMap: main", "JDBC driver: org.postgresql.Driver", "JDBC URL: jdbc:postgresql://localhost/app", "user name: app"],
     "affectsRuntime": true
   }],

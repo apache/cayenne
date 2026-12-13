@@ -97,7 +97,7 @@ The parser silently skips elements it does not know. A filter in any other shape
 
 Walking the **Tools → Reengineer Database Schema** dialog, the screens correspond to:
 
-1. **Datasource** — JDBC connection (adapter, driver, URL, user/password). Not stored in `<dbImport>`; it's a one-shot connection.
+1. **Datasource** — JDBC connection (dialect, driver, URL, user/password). Not stored in `<dbImport>`; it's a one-shot connection.
 2. **Configure** — filter tables/columns/procedures. Maps to `<includeTable>`, `<excludeTable>`, `<tableTypes>`, etc.
 3. **Naming** — `<namingStrategy>`, `<stripFromTableNames>`, `<defaultPackage>`, `<meaningfulPkTables>`.
 4. **Other options** — checkboxes for `skipPrimaryKeyLoading`, `skipRelationshipsLoading`, `forceDataMapCatalog`, `forceDataMapSchema`, `useJava7Types`.

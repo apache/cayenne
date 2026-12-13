@@ -82,8 +82,8 @@ them by hand.
 
 ## Where the database connection goes
 
-**Not here.** DataNodes (database connections) are not a part of the XML project. They are defined in code when the
-runtime is created: `CayenneRuntimeBuilder.defaultDataNode(..)` and `addDataNode(..)`, see `runtime-api.md`.
+**Not here.** Databases (database connections, called DataNodes before 6.0) are not a part of the XML project. They are defined in code when the
+runtime is created: `CayenneRuntimeBuilder.defaultDatabase(..)` and `addDatabase(..)`, see `runtime-api.md`.
 This keeps DB credentials out of XML and lets the app pick the DataSource per environment (test, dev, prod).
 
 The `<node>`, `<map-ref>` and `<data-source>` elements of the descriptors saved before 5.0-M3 are gone. An old

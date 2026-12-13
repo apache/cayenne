@@ -35,7 +35,7 @@ The following sections discuss various ORM model objects, without regards to the
 
 === DataMap
 
-DataMap is a container of persistent entities and other object-relational metadata. DataMap provides developers with a scope to organize their entities, but it does not provide a namespace for entities. In fact all DataMaps present in runtime are combined in a single namespace. Each DataMap must be associated with a DataNode. This is how Cayenne knows which database to use when running a query.
+DataMap is a container of persistent entities and other object-relational metadata. DataMap provides developers with a scope to organize their entities, but it does not provide a namespace for entities. In fact all DataMaps present in runtime are combined in a single namespace. Each DataMap must be associated with a Database (a DataSource and its dialect). This is how Cayenne knows which database to use when running a query.
 
 === Database
 

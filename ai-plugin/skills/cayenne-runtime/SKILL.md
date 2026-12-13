@@ -48,19 +48,19 @@ If none exists yet, create one. Apply `runtime-api.md` patterns:
 ```java
 CayenneRuntime runtime = CayenneRuntime.of()
         .addProject("cayenne-mydb.xml")
-        .defaultDataNode(dataSource)   // any javax.sql.DataSource, or a DataNodeDescriptor
+        .defaultDatabase(dataSource)   // any javax.sql.DataSource, or a DatabaseDescriptor
         .build();
 ```
 
 ## Step 2 — Decide on the DataSource path
 
-The project XML lists DataMaps only; the connection is always wired in code, as the `DataSource` of a DataNode:
+The project XML lists DataMaps only; the connection is always wired in code, as the `DataSource` of a Database:
 
 | When | Use |
 |---|---|
-| Production app with Spring/Bootique/Hikari already managing the pool | `.defaultDataNode(ds)` — Cayenne reuses the external pool. |
-| Standalone tool or test fixture with no external DI | `CayenneDataSource.of(url).userName(..).password(..).pool(min, max).build()` — Cayenne's built-in pool, passed to `.defaultDataNode(..)`. |
-| A node that needs a stable name, a pinned adapter or schema creation on startup | `DataNodeDescriptor.of("name").dataSource(ds).createSchemaIfNeeded().build()`, passed to `.defaultDataNode(..)` or `.addDataNode(.., "map1", "map2")`. |
+| Production app with Spring/Bootique/Hikari already managing the pool | `.defaultDatabase(ds)` — Cayenne reuses the external pool. |
+| Standalone tool or test fixture with no external DI | `CayenneDataSource.of(url).userName(..).password(..).pool(min, max).build()` — Cayenne's built-in pool, passed to `.defaultDatabase(..)`. |
+| A Database that needs a stable name, a pinned dialect or schema creation on startup | `DatabaseDescriptor.of("name").dataSource(ds).createSchemaIfNeeded().build()`, passed to `.defaultDatabase(..)` or `.addDatabase(.., "map1", "map2")`. |
 
 Prefer the external `DataSource` when the app has one. Never put JDBC credentials in source control — keep them in the application's normal config mechanism.
 
@@ -99,7 +99,7 @@ Tell the user how to smoke-test:
 1. Build and run the app.
 2. From a request handler: `ObjectContext ctx = runtime.newContext(); long count = ObjectSelect.of(SomeEntity.class).selectCount(ctx);` — should return a number without throwing.
 
-If they hit `CayenneRuntimeException: No DataNode...`, a DataMap of the descriptor doesn't have a node — confirm the DataSource wiring went through `CayenneRuntimeBuilder.defaultDataNode(...)`, or that `addDataNode(..)` lists that map.
+If they hit `CayenneRuntimeException: No Database configured for DataMap...`, a DataMap of the descriptor doesn't have a Database — confirm the DataSource wiring went through `CayenneRuntimeBuilder.defaultDatabase(...)`, or that `addDatabase(..)` lists that map.
 
 ## Anti-patterns
 

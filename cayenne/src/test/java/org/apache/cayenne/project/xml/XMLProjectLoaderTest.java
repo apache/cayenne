@@ -185,6 +185,19 @@ public class XMLProjectLoaderTest {
     }
 
     @Test
+    public void loadDestructiveUpgrade_CustomAdapterSql() {
+        XMLProjectLoader loader = new XMLProjectLoader();
+        injector.injectMembers(loader);
+
+        // version 14 with the SQL of a custom adapter, that has no dialect name to upgrade to in memory
+        URL url = getClass().getResource("cayenne-testConfigCustomAdapterSql.xml");
+        ConfigurationException e = assertThrows(ConfigurationException.class, () -> loader.load(url));
+        assertTrue(e.getMessage().contains("org.example.CustomAdapter"), e.getMessage());
+        assertTrue(e.getMessage().contains("addDatabaseDetector"), e.getMessage());
+        assertFalse(e.getMessage().contains("PostgresAdapter"), e.getMessage());
+    }
+
+    @Test
     public void loadNewerVersion() {
         XMLProjectLoader loader = new XMLProjectLoader();
         injector.injectMembers(loader);
