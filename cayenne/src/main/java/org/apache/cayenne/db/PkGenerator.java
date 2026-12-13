@@ -64,7 +64,7 @@ public interface PkGenerator {
      * Returns SQL string needed to drop database objects associated with automatic
      * primary key generation. No actual database operations are performed.
      *
-     * @param Database    the Database of the target DB, for its SQL dialect.
+     * @param database    the Database of the target DB, for its SQL dialect.
      * @param tables     a list of tables whose primary key auto-generation support should be dropped.
      * @since 6.0
      */
