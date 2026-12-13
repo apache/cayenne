@@ -17,7 +17,7 @@
  *  under the License.
  ****************************************************************/
 
-package org.apache.cayenne.access.jdbc;
+package org.apache.cayenne.db.generic;
 
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.DataRow;
@@ -26,16 +26,20 @@ import org.apache.cayenne.ResultIterator;
 import org.apache.cayenne.UpdateResult;
 import org.apache.cayenne.access.OptimisticLockException;
 import org.apache.cayenne.access.StatementContext;
+import org.apache.cayenne.access.jdbc.PSBatchParameter;
+import org.apache.cayenne.access.jdbc.PSParameter;
+import org.apache.cayenne.access.jdbc.RSColumn;
+import org.apache.cayenne.access.jdbc.RSIterator;
 import org.apache.cayenne.access.jdbc.reader.RowReader;
 import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.TranslatedBatch;
 import org.apache.cayenne.access.types.ExtendedType;
 import org.apache.cayenne.access.types.ExtendedTypeMap;
 import org.apache.cayenne.db.Database;
-import org.apache.cayenne.map.compiled.CompiledColumn;
-import org.apache.cayenne.map.compiled.CompiledJoin;
 import org.apache.cayenne.map.compiled.CompiledAttribute;
+import org.apache.cayenne.map.compiled.CompiledColumn;
 import org.apache.cayenne.map.compiled.CompiledEntity;
+import org.apache.cayenne.map.compiled.CompiledJoin;
 import org.apache.cayenne.query.resolved.BatchRow;
 import org.apache.cayenne.query.resolved.InsertBatch;
 import org.apache.cayenne.query.resolved.ResolvedBatch;
@@ -56,7 +60,7 @@ import java.util.List;
  *
  * @since 6.0
  */
-public class DatabaseBatchAction {
+public class GenericBatchAction {
 
     protected final Database database;
     protected final RowReaderFactory rowReaderFactory;
@@ -65,7 +69,7 @@ public class DatabaseBatchAction {
     protected final boolean runningAsBatch;
     protected RSColumn[] keyColumns;
 
-    public DatabaseBatchAction(
+    public GenericBatchAction(
             TranslatedBatch translated,
             Database database,
             RowReaderFactory rowReaderFactory,

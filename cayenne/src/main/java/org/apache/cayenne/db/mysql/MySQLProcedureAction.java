@@ -20,11 +20,11 @@ package org.apache.cayenne.db.mysql;
 
 import org.apache.cayenne.UpdateResult;
 import org.apache.cayenne.access.StatementContext;
-import org.apache.cayenne.access.jdbc.DatabaseProcedureAction;
 import org.apache.cayenne.access.jdbc.RSColumn;
 import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.TranslatedProcedure;
 import org.apache.cayenne.db.Database;
+import org.apache.cayenne.db.generic.GenericProcedureAction;
 
 import java.sql.CallableStatement;
 import java.sql.Connection;
@@ -35,7 +35,7 @@ import java.util.Objects;
 /**
  * @since 3.0
  */
-class MySQLProcedureAction extends DatabaseProcedureAction {
+class MySQLProcedureAction extends GenericProcedureAction {
 
 	public MySQLProcedureAction(TranslatedProcedure translated, Database database, RowReaderFactory rowReaderFactory) {
 		super(translated, database, rowReaderFactory);

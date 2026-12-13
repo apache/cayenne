@@ -20,10 +20,10 @@
 package org.apache.cayenne.db.frontbase;
 
 import org.apache.cayenne.access.StatementContext;
-import org.apache.cayenne.access.jdbc.DatabaseSQLAction;
 import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.TranslatedSQL;
 import org.apache.cayenne.db.Database;
+import org.apache.cayenne.db.generic.GenericSQLAction;
 
 import java.sql.*;
 import java.util.Collection;
@@ -31,7 +31,7 @@ import java.util.Collection;
 /**
  * @since 4.2
  */
-public class FrontBaseSQLAction extends DatabaseSQLAction {
+public class FrontBaseSQLAction extends GenericSQLAction {
     public FrontBaseSQLAction(TranslatedSQL translated, Database database, RowReaderFactory rowReaderFactory) {
         super(translated, database, rowReaderFactory);
     }

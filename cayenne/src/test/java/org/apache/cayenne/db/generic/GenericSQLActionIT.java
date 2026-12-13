@@ -17,25 +17,25 @@
  *  under the License.
  ****************************************************************/
 
-package org.apache.cayenne.access.jdbc;
+package org.apache.cayenne.db.generic;
 
 import org.apache.cayenne.DataRow;
 import org.apache.cayenne.ObjectContext;
-import org.apache.cayenne.db.Database;
 import org.apache.cayenne.access.StatementContext;
 import org.apache.cayenne.access.StatementContexts;
+import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
+import org.apache.cayenne.access.translator.SQLTranslator;
+import org.apache.cayenne.access.translator.TranslatedSQL;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.query.CapsStrategy;
 import org.apache.cayenne.query.ObjectSelect;
 import org.apache.cayenne.query.SQLQuery;
 import org.apache.cayenne.query.SortOrder;
 import org.apache.cayenne.test.jdbc.TableHelper;
 import org.apache.cayenne.testdo.testmap.Artist;
+import org.apache.cayenne.unit.CayenneProjects;
 import org.apache.cayenne.unit.CayenneTestsEnv;
 import org.apache.cayenne.unit.db.TestDatabase;
-import org.apache.cayenne.unit.CayenneProjects;
-import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
-import org.apache.cayenne.access.translator.SQLTranslator;
-import org.apache.cayenne.access.translator.TranslatedSQL;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -49,15 +49,15 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SuppressWarnings("deprecation")
-public class DatabaseSQLActionIT {
+public class GenericSQLActionIT {
 
     private static TranslatedSQL translated(Database database, SQLQuery<?> query) {
         SQLTranslator translator = env.runtime().getInjector().getInstance(SQLTranslator.class);
         return translator.translate(query.resolve(env.mapping()), database);
     }
 
-    private DatabaseSQLAction action(SQLQuery<?> query) {
-        return new DatabaseSQLAction(translated(database, query), database, rowReaderFactory);
+    private GenericSQLAction action(SQLQuery<?> query) {
+        return new GenericSQLAction(translated(database, query), database, rowReaderFactory);
     }
 
     @RegisterExtension
@@ -92,7 +92,7 @@ public class DatabaseSQLActionIT {
     public void properties() {
         SQLQuery<DataRow> template = SQLQuery.of("AAAAA");
 
-        DatabaseSQLAction action = action(template);
+        GenericSQLAction action = action(template);
         assertSame(database, action.database);
         assertSame(rowReaderFactory, action.rowReaderFactory);
     }
@@ -110,7 +110,7 @@ public class DatabaseSQLActionIT {
         template.params(bindings);
 
 
-        DatabaseSQLAction plan = action(template);
+        GenericSQLAction plan = action(template);
 
         StatementContext statementContext = StatementContexts.newRun(env.mapping(), template);
 
@@ -168,7 +168,7 @@ public class DatabaseSQLActionIT {
         bindings.put("id", 101);
         template.params(bindings);
 
-        DatabaseSQLAction plan = action(template);
+        GenericSQLAction plan = action(template);
 
         StatementContext statementContext = StatementContexts.newRun(env.mapping(), template);
 
@@ -199,7 +199,7 @@ public class DatabaseSQLActionIT {
         bindings.put("id", 101);
         template.params(bindings);
 
-        DatabaseSQLAction plan = action(template);
+        GenericSQLAction plan = action(template);
 
         StatementContext statementContext = StatementContexts.newRun(env.mapping(), template);
 
@@ -230,7 +230,7 @@ public class DatabaseSQLActionIT {
         bindings.put("id", 201);
         template.params(bindings);
 
-        DatabaseSQLAction plan = action(template);
+        GenericSQLAction plan = action(template);
 
         StatementContext statementContext = StatementContexts.newRun(env.mapping(), template);
 
@@ -261,7 +261,7 @@ public class DatabaseSQLActionIT {
         bindings.put("dob", new Date(System.currentTimeMillis()));
         template.params(bindings);
 
-        DatabaseSQLAction action = action(template);
+        GenericSQLAction action = action(template);
 
         try (Connection c = CayenneTestsEnv.COMMON_SCHEMA.dataSource().getConnection();) {
             StatementContext statementContext = StatementContexts.newRun(env.mapping(), template);
@@ -283,7 +283,7 @@ public class DatabaseSQLActionIT {
 
         SQLQuery<DataRow> template = SQLQuery.of("delete from ARTIST where ARTIST_NAME like 'a%'");
 
-        DatabaseSQLAction action = action(template);
+        GenericSQLAction action = action(template);
 
         try (Connection c = CayenneTestsEnv.COMMON_SCHEMA.dataSource().getConnection();) {
             StatementContext statementContext = StatementContexts.newRun(env.mapping(), template);
@@ -309,7 +309,7 @@ public class DatabaseSQLActionIT {
         bindings.put("dob", new Date(System.currentTimeMillis()));
         template.params(bindings);
 
-        DatabaseSQLAction action = action(template);
+        GenericSQLAction action = action(template);
 
         assertSame(database, action.database);
         assertSame(rowReaderFactory, action.rowReaderFactory);

@@ -17,7 +17,7 @@
  *  under the License.
  ****************************************************************/
 
-package org.apache.cayenne.access.jdbc;
+package org.apache.cayenne.db.generic;
 
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.OutParametersResult;
@@ -25,6 +25,10 @@ import org.apache.cayenne.ResultIterator;
 import org.apache.cayenne.SelectResult;
 import org.apache.cayenne.UpdateResult;
 import org.apache.cayenne.access.StatementContext;
+import org.apache.cayenne.access.jdbc.CSParameter;
+import org.apache.cayenne.access.jdbc.LimitResultIterator;
+import org.apache.cayenne.access.jdbc.RSColumn;
+import org.apache.cayenne.access.jdbc.RSIterator;
 import org.apache.cayenne.access.jdbc.reader.RowReader;
 import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.TranslatedProcedure;
@@ -51,7 +55,7 @@ import java.util.Map;
  *
  * @since 6.0
  */
-public class DatabaseProcedureAction {
+public class GenericProcedureAction {
 
 	protected final Database database;
 	protected final RowReaderFactory rowReaderFactory;
@@ -64,7 +68,7 @@ public class DatabaseProcedureAction {
 	 */
 	protected int processedResultSets;
 
-	public DatabaseProcedureAction(TranslatedProcedure translated, Database database, RowReaderFactory rowReaderFactory) {
+	public GenericProcedureAction(TranslatedProcedure translated, Database database, RowReaderFactory rowReaderFactory) {
 		this.database = database;
 		this.rowReaderFactory = rowReaderFactory;
 		this.translated = translated;

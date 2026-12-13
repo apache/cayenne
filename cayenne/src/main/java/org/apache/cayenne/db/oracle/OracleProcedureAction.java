@@ -21,13 +21,13 @@ package org.apache.cayenne.db.oracle;
 
 import org.apache.cayenne.OutParametersResult;
 import org.apache.cayenne.access.StatementContext;
-import org.apache.cayenne.access.jdbc.DatabaseProcedureAction;
 import org.apache.cayenne.access.jdbc.RSColumn;
 import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.TranslatedProcedure;
 import org.apache.cayenne.access.types.ExtendedType;
 import org.apache.cayenne.db.Database;
 import org.apache.cayenne.db.TypesMapping;
+import org.apache.cayenne.db.generic.GenericProcedureAction;
 import org.apache.cayenne.map.compiled.CompiledProcedureParameter;
 
 import java.sql.CallableStatement;
@@ -38,11 +38,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Oracle-specific DatabaseProcedureAction that supports ResultSet OUT parameters.
+ * Oracle-specific GenericProcedureAction that supports ResultSet OUT parameters.
  * 
  * @since 1.2
  */
-class OracleProcedureAction extends DatabaseProcedureAction {
+class OracleProcedureAction extends GenericProcedureAction {
 
 	OracleProcedureAction(TranslatedProcedure translated, Database database, RowReaderFactory rowReaderFactory) {
 		super(translated, database, rowReaderFactory);

@@ -17,7 +17,7 @@
  *  under the License.
  ****************************************************************/
 
-package org.apache.cayenne.access.jdbc;
+package org.apache.cayenne.db.generic;
 
 import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.TranslatedBatch;
@@ -36,7 +36,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-public class DatabaseBatchActionIT {
+public class GenericBatchActionIT {
 
     @RegisterExtension
     static final CayenneTestsEnv env = CayenneTestsEnv.forProject(CayenneProjects.TESTMAP_PROJECT);
@@ -50,7 +50,7 @@ public class DatabaseBatchActionIT {
 
         InsertBatch batch2 = new InsertBatch(mapping.entity(Artist.class).table(), List.of());
         TranslatedBatch translated = new InsertBatchTranslator().translate(batch2, database);
-        DatabaseBatchAction action = new DatabaseBatchAction(translated, database, rowReaderFactory(),
+        GenericBatchAction action = new GenericBatchAction(translated, database, rowReaderFactory(),
                 false);
         assertFalse(action.hasGeneratedKeys());
     }
@@ -64,7 +64,7 @@ public class DatabaseBatchActionIT {
 
         InsertBatch batch2 = new InsertBatch(mapping.entity(Artist.class).table(), List.of());
         TranslatedBatch translated = new InsertBatchTranslator().translate(batch2, database);
-        DatabaseBatchAction action = new DatabaseBatchAction(translated, database, rowReaderFactory(),
+        GenericBatchAction action = new GenericBatchAction(translated, database, rowReaderFactory(),
                 false);
         assertFalse(action.hasGeneratedKeys());
     }

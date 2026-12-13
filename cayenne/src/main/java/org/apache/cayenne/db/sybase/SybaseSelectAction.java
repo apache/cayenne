@@ -19,11 +19,11 @@
 package org.apache.cayenne.db.sybase;
 
 import org.apache.cayenne.ResultIterator;
-import org.apache.cayenne.access.jdbc.DatabaseSelectAction;
 import org.apache.cayenne.access.jdbc.LimitResultIterator;
 import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.TranslatedSelect;
 import org.apache.cayenne.db.Database;
+import org.apache.cayenne.db.generic.GenericSelectAction;
 
 /**
  * A select action for Sybase ASE, which has no OFFSET clause. The SQL is generated with "TOP (offset + limit)", so
@@ -31,7 +31,7 @@ import org.apache.cayenne.db.Database;
  *
  * @since 6.0
  */
-public class SybaseSelectAction extends DatabaseSelectAction {
+public class SybaseSelectAction extends GenericSelectAction {
 
     public SybaseSelectAction(TranslatedSelect translated, Database database, RowReaderFactory rowReaderFactory) {
         super(translated, database, rowReaderFactory);

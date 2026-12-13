@@ -20,16 +20,16 @@
 package org.apache.cayenne.db.sqlserver;
 
 import org.apache.cayenne.ResultIterator;
-import org.apache.cayenne.access.jdbc.DatabaseSelectAction;
 import org.apache.cayenne.access.jdbc.LimitResultIterator;
 import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.TranslatedSelect;
 import org.apache.cayenne.db.Database;
+import org.apache.cayenne.db.generic.GenericSelectAction;
 
 /**
  * @since 4.2
  */
-public class SQLServerSelectAction extends DatabaseSelectAction {
+public class SQLServerSelectAction extends GenericSelectAction {
 
     /**
      * When using TOP N instead of LIMIT the offset will be processed in-memory.

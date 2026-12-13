@@ -17,7 +17,7 @@
  *  under the License.
  ****************************************************************/
 
-package org.apache.cayenne.access.jdbc;
+package org.apache.cayenne.db.generic;
 
 import org.apache.cayenne.access.OptimisticLockException;
 import org.apache.cayenne.access.StatementContext;
@@ -49,7 +49,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-public class DatabaseBatchActionLockingIT {
+public class GenericBatchActionLockingIT {
 
 	@RegisterExtension
 	static final CayenneTestsEnv env = CayenneTestsEnv.forProject(CayenneProjects.LOCKING_PROJECT);
@@ -81,7 +81,7 @@ public class DatabaseBatchActionLockingIT {
 
 		boolean generatesKeys = false;
 
-		DatabaseBatchAction action = new DatabaseBatchAction(translated, database, rowReaderFactory(), false);
+		GenericBatchAction action = new GenericBatchAction(translated, database, rowReaderFactory(), false);
 		StatementContext statementContext = StatementContexts.newRun(mapping, batchQuery);
 		statementContext.setTranslatedStatement(translated);
 		action.runAsIndividualQueries(mockConnection, statementContext, generatesKeys);
@@ -104,7 +104,7 @@ public class DatabaseBatchActionLockingIT {
 
 		boolean generatesKeys = false;
 
-		DatabaseBatchAction action = new DatabaseBatchAction(translated, database, rowReaderFactory(), false);
+		GenericBatchAction action = new GenericBatchAction(translated, database, rowReaderFactory(), false);
 		StatementContext statementContext = StatementContexts.newRun(mapping, batchQuery);
 		statementContext.setTranslatedStatement(translated);
 

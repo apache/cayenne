@@ -23,10 +23,6 @@ import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.CayenneSqlException;
 import org.apache.cayenne.access.StatementContext;
 import org.apache.cayenne.access.jdbc.CSParameter;
-import org.apache.cayenne.access.jdbc.DatabaseBatchAction;
-import org.apache.cayenne.access.jdbc.DatabaseProcedureAction;
-import org.apache.cayenne.access.jdbc.DatabaseSQLAction;
-import org.apache.cayenne.access.jdbc.DatabaseSelectAction;
 import org.apache.cayenne.access.jdbc.PSParameter;
 import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.sqlbuilder.sqltree.SQLTreeProcessor;
@@ -45,9 +41,9 @@ import org.apache.cayenne.access.types.ExtendedType;
 import org.apache.cayenne.access.types.ExtendedTypeMap;
 import org.apache.cayenne.db.DDLGenerator;
 import org.apache.cayenne.db.Database;
-import org.apache.cayenne.db.IntrospectionHints;
 import org.apache.cayenne.db.Dialects;
 import org.apache.cayenne.db.IdentifierQuotes;
+import org.apache.cayenne.db.IntrospectionHints;
 import org.apache.cayenne.db.JdbcPkGenerator;
 import org.apache.cayenne.db.PkGenerator;
 import org.apache.cayenne.log.NoopSQLLogger;
@@ -247,7 +243,7 @@ public class GenericDatabase implements Database {
      */
     protected void executeSelect(TranslatedSelect select, Connection connection, StatementContext context)
             throws Exception {
-        new DatabaseSelectAction(select, this, rowReaderFactory).execute(connection, context);
+        new GenericSelectAction(select, this, rowReaderFactory).execute(connection, context);
     }
 
     /**
@@ -255,7 +251,7 @@ public class GenericDatabase implements Database {
      * statement context.
      */
     protected void executeSQL(TranslatedSQL sql, Connection connection, StatementContext context) throws Exception {
-        new DatabaseSQLAction(sql, this, rowReaderFactory).execute(connection, context);
+        new GenericSQLAction(sql, this, rowReaderFactory).execute(connection, context);
     }
 
     /**
@@ -264,7 +260,7 @@ public class GenericDatabase implements Database {
      */
     protected void executeProcedure(TranslatedProcedure procedure, Connection connection, StatementContext context)
             throws Exception {
-        new DatabaseProcedureAction(procedure, this, rowReaderFactory).execute(connection, context);
+        new GenericProcedureAction(procedure, this, rowReaderFactory).execute(connection, context);
     }
 
     /**
@@ -273,7 +269,7 @@ public class GenericDatabase implements Database {
      */
     protected void executeBatch(TranslatedBatch batch, Connection connection, StatementContext context)
             throws Exception {
-        new DatabaseBatchAction(batch, this, rowReaderFactory, runsAsBatch(batch)).execute(connection, context);
+        new GenericBatchAction(batch, this, rowReaderFactory, runsAsBatch(batch)).execute(connection, context);
     }
 
     /**

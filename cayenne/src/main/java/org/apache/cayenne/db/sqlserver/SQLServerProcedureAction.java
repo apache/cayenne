@@ -22,11 +22,11 @@ package org.apache.cayenne.db.sqlserver;
 import org.apache.cayenne.SelectResult;
 import org.apache.cayenne.UpdateResult;
 import org.apache.cayenne.access.StatementContext;
-import org.apache.cayenne.access.jdbc.DatabaseProcedureAction;
 import org.apache.cayenne.access.jdbc.RSColumn;
 import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.TranslatedProcedure;
 import org.apache.cayenne.db.Database;
+import org.apache.cayenne.db.generic.GenericProcedureAction;
 
 import java.sql.CallableStatement;
 import java.sql.Connection;
@@ -35,15 +35,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * DatabaseProcedureAction for SQLServer MS JDBC driver. Customizes OUT parameter processing - it has to be done AFTER the
- * ResultSets are read (note that jTDS driver works fine with normal DatabaseProcedureAction).
+ * GenericProcedureAction for SQLServer MS JDBC driver. Customizes OUT parameter processing - it has to be done AFTER the
+ * ResultSets are read (note that jTDS driver works fine with normal GenericProcedureAction).
  * <p>
  * <i>See JIRA CAY-251 for details. </i>
  * </p>
  *
  * @since 1.2
  */
-public class SQLServerProcedureAction extends DatabaseProcedureAction {
+public class SQLServerProcedureAction extends GenericProcedureAction {
 
 	/**
 	 * @since 4.0

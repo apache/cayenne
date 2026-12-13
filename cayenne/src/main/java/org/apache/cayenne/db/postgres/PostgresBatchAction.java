@@ -19,10 +19,10 @@
 
 package org.apache.cayenne.db.postgres;
 
-import org.apache.cayenne.access.jdbc.DatabaseBatchAction;
 import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.TranslatedBatch;
 import org.apache.cayenne.db.Database;
+import org.apache.cayenne.db.generic.GenericBatchAction;
 import org.apache.cayenne.map.compiled.CompiledColumn;
 
 import java.sql.Connection;
@@ -31,7 +31,7 @@ import java.sql.SQLException;
 import java.util.Arrays;
 import java.util.Collection;
 
-public class PostgresBatchAction extends DatabaseBatchAction {
+public class PostgresBatchAction extends GenericBatchAction {
 
     /**
      * @since 4.0

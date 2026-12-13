@@ -20,10 +20,10 @@
 package org.apache.cayenne.db.sqlserver;
 
 import org.apache.cayenne.access.StatementContext;
-import org.apache.cayenne.access.jdbc.DatabaseBatchAction;
 import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.TranslatedBatch;
 import org.apache.cayenne.db.Database;
+import org.apache.cayenne.db.generic.GenericBatchAction;
 import org.apache.cayenne.map.compiled.CompiledColumn;
 import org.apache.cayenne.query.resolved.InsertBatch;
 
@@ -34,7 +34,7 @@ import java.sql.Statement;
 /**
  * @since 1.2
  */
-public class SQLServerBatchAction extends DatabaseBatchAction {
+public class SQLServerBatchAction extends GenericBatchAction {
 
 	public SQLServerBatchAction(
 			TranslatedBatch translated,

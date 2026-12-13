@@ -17,7 +17,7 @@
  *  under the License.
  ****************************************************************/
 
-package org.apache.cayenne.access.jdbc;
+package org.apache.cayenne.db.generic;
 
 import org.apache.cayenne.DataRow;
 import org.apache.cayenne.ObjectId;
@@ -52,17 +52,17 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class DatabaseBatchActionGeneratedIT {
+public class GenericBatchActionGeneratedIT {
 
     @RegisterExtension
     static final CayenneTestsEnv env = CayenneTestsEnv.forProject(CayenneProjects.GENERATED_PROJECT);
 
-    private DatabaseBatchAction emptyInsertAction(Database database) {
+    private GenericBatchAction emptyInsertAction(Database database) {
         CompiledMapping mapping = env.runtime().getMapping();
         InsertBatch batch = new InsertBatch(mapping.entity(GeneratedColumnTestEntity.class).table(),
                 List.of());
         TranslatedBatch translated = new InsertBatchTranslator().translate(batch, database);
-        return new DatabaseBatchAction(translated, database, rowReaderFactory(), false);
+        return new GenericBatchAction(translated, database, rowReaderFactory(), false);
     }
 
     @Test
@@ -74,7 +74,7 @@ public class DatabaseBatchActionGeneratedIT {
     @Test
     public void hasGeneratedKeys2() {
         // test with Database that does not support keys...
-        DatabaseBatchAction action = emptyInsertAction(TestDatabase.withGeneratedKeys(env.database(), false));
+        GenericBatchAction action = emptyInsertAction(TestDatabase.withGeneratedKeys(env.database(), false));
         assertTrue(action.hasGeneratedKeys());
         assertFalse(action.supportsGeneratedKeys(true));
     }

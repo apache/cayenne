@@ -19,10 +19,10 @@
 package org.apache.cayenne.db.sqlite;
 
 import org.apache.cayenne.access.StatementContext;
-import org.apache.cayenne.access.jdbc.DatabaseSQLAction;
 import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.TranslatedSQL;
 import org.apache.cayenne.db.Database;
+import org.apache.cayenne.db.generic.GenericSQLAction;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -32,7 +32,7 @@ import java.util.Collection;
 /**
  * @since 3.0
  */
-class SQLiteSQLAction extends DatabaseSQLAction {
+class SQLiteSQLAction extends GenericSQLAction {
 
     public SQLiteSQLAction(TranslatedSQL translated, Database database, RowReaderFactory rowReaderFactory) {
         super(translated, database, rowReaderFactory);

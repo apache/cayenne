@@ -17,13 +17,18 @@
  *  under the License.
  ****************************************************************/
 
-package org.apache.cayenne.access.jdbc;
+package org.apache.cayenne.db.generic;
 
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.ResultIterator;
 import org.apache.cayenne.SelectResult;
 import org.apache.cayenne.UpdateResult;
 import org.apache.cayenne.access.StatementContext;
+import org.apache.cayenne.access.jdbc.ConnectionAwareResultIterator;
+import org.apache.cayenne.access.jdbc.LimitResultIterator;
+import org.apache.cayenne.access.jdbc.PSParameter;
+import org.apache.cayenne.access.jdbc.RSColumn;
+import org.apache.cayenne.access.jdbc.RSIterator;
 import org.apache.cayenne.access.jdbc.reader.RowReader;
 import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.TranslatedSQL;
@@ -32,10 +37,10 @@ import org.apache.cayenne.access.types.ExtendedTypeMap;
 import org.apache.cayenne.db.Database;
 import org.apache.cayenne.db.TypesMapping;
 import org.apache.cayenne.exp.path.CayennePath;
-import org.apache.cayenne.map.compiled.CompiledColumn;
-import org.apache.cayenne.map.compiled.CompiledTable;
 import org.apache.cayenne.map.compiled.CompiledAttribute;
+import org.apache.cayenne.map.compiled.CompiledColumn;
 import org.apache.cayenne.map.compiled.CompiledEntity;
+import org.apache.cayenne.map.compiled.CompiledTable;
 import org.apache.cayenne.query.ResultSegment;
 import org.apache.cayenne.query.ResultSegments;
 import org.apache.cayenne.query.ScalarResultSegment;
@@ -56,14 +61,14 @@ import java.util.List;
  *
  * @since 6.0
  */
-public class DatabaseSQLAction {
+public class GenericSQLAction {
 
     protected final TranslatedSQL translated;
     protected final ResolvedSQL query;
     protected final Database database;
     protected final RowReaderFactory rowReaderFactory;
 
-    public DatabaseSQLAction(TranslatedSQL translated, Database database, RowReaderFactory rowReaderFactory) {
+    public GenericSQLAction(TranslatedSQL translated, Database database, RowReaderFactory rowReaderFactory) {
         this.translated = translated;
         this.query = translated.query();
         this.database = database;

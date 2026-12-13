@@ -19,15 +19,15 @@
 package org.apache.cayenne.db.mysql;
 
 import org.apache.cayenne.access.StatementContext;
-import org.apache.cayenne.access.jdbc.DatabaseSelectAction;
 import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.TranslatedSelect;
 import org.apache.cayenne.db.Database;
+import org.apache.cayenne.db.generic.GenericSelectAction;
 
 /**
  * @since 3.0
  */
-class MySQLSelectAction extends DatabaseSelectAction {
+class MySQLSelectAction extends GenericSelectAction {
 
     MySQLSelectAction(TranslatedSelect translated, Database database, RowReaderFactory rowReaderFactory) {
         super(translated, database, rowReaderFactory);

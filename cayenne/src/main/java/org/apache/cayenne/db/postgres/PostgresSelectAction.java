@@ -19,12 +19,12 @@
 package org.apache.cayenne.db.postgres;
 
 import org.apache.cayenne.access.StatementContext;
-import org.apache.cayenne.access.jdbc.DatabaseSelectAction;
 import org.apache.cayenne.access.jdbc.PSParameter;
 import org.apache.cayenne.access.jdbc.RSColumn;
 import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.TranslatedSelect;
 import org.apache.cayenne.db.Database;
+import org.apache.cayenne.db.generic.GenericSelectAction;
 
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -34,7 +34,7 @@ import java.sql.Types;
 /**
  * @since 3.0
  */
-class PostgresSelectAction extends DatabaseSelectAction {
+class PostgresSelectAction extends GenericSelectAction {
 
 	PostgresSelectAction(TranslatedSelect translated, Database database, RowReaderFactory rowReaderFactory) {
 		super(translated, database, rowReaderFactory);
