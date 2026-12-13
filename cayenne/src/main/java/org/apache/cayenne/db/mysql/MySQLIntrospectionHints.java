@@ -21,16 +21,16 @@ package org.apache.cayenne.db.mysql;
 
 import java.sql.Types;
 import org.apache.cayenne.db.JdbcColumnType;
-import org.apache.cayenne.db.generic.GenericDbImportHints;
+import org.apache.cayenne.db.generic.GenericIntrospectionHints;
 
 import java.util.List;
 
 /**
- * DB import hints of MySQL.
+ * Schema introspection hints of MySQL.
  *
  * @since 6.0
  */
-public class MySQLDbImportHints extends GenericDbImportHints {
+public class MySQLIntrospectionHints extends GenericIntrospectionHints {
 
     @Override
     public List<String> systemCatalogs() {

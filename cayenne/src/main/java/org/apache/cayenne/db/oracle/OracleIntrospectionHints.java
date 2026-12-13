@@ -21,16 +21,16 @@ package org.apache.cayenne.db.oracle;
 
 import java.sql.Types;
 import org.apache.cayenne.db.JdbcColumnType;
-import org.apache.cayenne.db.generic.GenericDbImportHints;
+import org.apache.cayenne.db.generic.GenericIntrospectionHints;
 
 import java.util.List;
 
 /**
- * DB import hints of Oracle.
+ * Schema introspection hints of Oracle.
  *
  * @since 6.0
  */
-public class OracleDbImportHints extends GenericDbImportHints {
+public class OracleIntrospectionHints extends GenericIntrospectionHints {
 
     @Override
     public List<String> systemSchemas() {

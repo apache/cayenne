@@ -100,8 +100,8 @@ public class FrontBaseDatabase extends GenericDatabase {
     }
 
     @Override
-    public FrontBaseDbImportHints getDbImportHints() {
-        return new FrontBaseDbImportHints();
+    public FrontBaseIntrospectionHints getIntrospectionHints() {
+        return new FrontBaseIntrospectionHints();
     }
 
     /**

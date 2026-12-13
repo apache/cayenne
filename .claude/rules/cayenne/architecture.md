@@ -23,10 +23,12 @@ description: cayenne core module architecture, conventions, and test infrastruct
   table / column / constraint statements, used only by the schema tools (DbGenerator, dbsync). `GenericDDLGenerator`
   plus per-DB subclasses (`PostgresDDLGenerator`, …), immutable, created by the Database on each
   `getDDLGenerator()` call (not cached, as it is lightweight and the runtime rarely needs the DDL)
-- **`DbImportHints`** (`org.apache.cayenne.db`) — How to read the JDBC metadata of a `Database` for DB import
-  (`getDbImportHints()`): catalog support, table / view type names, system catalogs / schemas, and the correction
-  of the column types the driver reports (`translateColumnType(JdbcColumnType)`). `GenericDbImportHints` plus
-  per-DB subclasses (`PostgresDbImportHints`, …), created on each call
+- **`IntrospectionHints`** (`org.apache.cayenne.db`) — How to read the existing schema of a `Database` from its JDBC
+  metadata (`getIntrospectionHints()`), for DB import, dbsync and the schema update strategies: catalog support,
+  table / view type names, system catalogs / schemas, and the correction of the column types the driver reports
+  (`translateColumnType(JdbcColumnType)`). Schema reading only: runtime capabilities (e.g. generated keys) stay on
+  `Database`, the DDL is in `DDLGenerator`. `GenericIntrospectionHints` plus per-DB subclasses
+  (`PostgresIntrospectionHints`, …), created on each call
 
 ### Query API
 

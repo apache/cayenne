@@ -54,7 +54,7 @@ public class DbImportConfigurationValidator implements Cloneable {
         }
 
         if (database != null
-                && !database.getDbImportHints().supportsCrossCatalogAccess()
+                && !database.getIntrospectionHints().supportsCrossCatalogAccess()
                 && !isDbImportCatalogsEmpty()) {
             String message = "Your database does not support catalogs on reverse engineering. " +
                     "It allows to connect to only one at the moment. " +

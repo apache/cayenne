@@ -26,9 +26,9 @@ import java.sql.Types;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class OracleDbImportHintsTest {
+public class OracleIntrospectionHintsTest {
 
-    private static final OracleDbImportHints HINTS = new OracleDbImportHints();
+    private static final OracleIntrospectionHints HINTS = new OracleIntrospectionHints();
 
     @Test
     public void integerNumber() {

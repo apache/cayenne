@@ -17,44 +17,47 @@
  *  under the License.
  ****************************************************************/
 
-package org.apache.cayenne.db.postgres;
+package org.apache.cayenne.db.generic;
 
-import java.sql.Types;
+import org.apache.cayenne.db.IntrospectionHints;
 import org.apache.cayenne.db.JdbcColumnType;
-import org.apache.cayenne.db.generic.GenericDbImportHints;
 
 import java.util.List;
 
 /**
- * DB import hints of Postgres.
+ * Generic schema introspection hints, and the superclass of the database-specific ones.
  *
  * @since 6.0
  */
-public class PostgresDbImportHints extends GenericDbImportHints {
+public class GenericIntrospectionHints implements IntrospectionHints {
 
     @Override
     public boolean supportsCrossCatalogAccess() {
-        return false;
+        return true;
+    }
+
+    @Override
+    public String tableType() {
+        return "TABLE";
+    }
+
+    @Override
+    public String viewType() {
+        return "VIEW";
+    }
+
+    @Override
+    public List<String> systemCatalogs() {
+        return List.of();
     }
 
     @Override
     public List<String> systemSchemas() {
-        return List.of("information_schema", "pg_catalog");
+        return List.of();
     }
 
     @Override
     public JdbcColumnType translateColumnType(JdbcColumnType reported) {
-        String typeName = reported.typeName() != null ? reported.typeName().toLowerCase() : "";
-        return switch (typeName) {
-            // "bytea" is reported as BINARY, but has no fixed length
-            case PostgresDDLGenerator.BYTEA -> new JdbcColumnType(
-                    reported.typeName(), Types.LONGVARBINARY, reported.columnSize(), reported.decimalDigits());
-            // "oid" is reported as BIGINT, but is used as a large object reference
-            case "oid" -> new JdbcColumnType(
-                    reported.typeName(), Types.BLOB, reported.columnSize(), reported.decimalDigits());
-            // "text" is an unconstrained VARCHAR, reported with a bogus huge length
-            case "text" -> new JdbcColumnType(reported.typeName(), reported.dataType(), -1, reported.decimalDigits());
-            default -> reported;
-        };
+        return reported;
     }
 }

@@ -20,8 +20,8 @@
 package org.apache.cayenne.dbsync.reverse.dbload;
 
 import org.apache.cayenne.db.Database;
-import org.apache.cayenne.db.DbImportHints;
-import org.apache.cayenne.db.generic.GenericDbImportHints;
+import org.apache.cayenne.db.IntrospectionHints;
+import org.apache.cayenne.db.generic.GenericIntrospectionHints;
 import org.apache.cayenne.dbsync.naming.DefaultObjectNameGenerator;
 import org.apache.cayenne.dbsync.reverse.filters.FiltersConfig;
 import org.apache.cayenne.dbsync.reverse.filters.PatternFilter;
@@ -91,8 +91,8 @@ public class DbLoaderTest {
             database = new DelegatingDatabase(database) {
 
                 @Override
-                public DbImportHints getDbImportHints() {
-                    return new GenericDbImportHints() {
+                public IntrospectionHints getIntrospectionHints() {
+                    return new GenericIntrospectionHints() {
 
                         @Override
                         public boolean supportsCrossCatalogAccess() {

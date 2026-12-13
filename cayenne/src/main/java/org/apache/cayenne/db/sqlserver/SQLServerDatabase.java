@@ -108,8 +108,8 @@ public class SQLServerDatabase extends GenericDatabase {
     }
 
     @Override
-    public SQLServerDbImportHints getDbImportHints() {
-        return new SQLServerDbImportHints();
+    public SQLServerIntrospectionHints getIntrospectionHints() {
+        return new SQLServerIntrospectionHints();
     }
 
     @Override

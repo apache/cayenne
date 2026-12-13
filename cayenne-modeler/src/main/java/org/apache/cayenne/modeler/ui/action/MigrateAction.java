@@ -145,7 +145,7 @@ public class MigrateAction extends DBConnectionAwareAction {
 
     @SuppressWarnings("unchecked")
     private List<String> getCatalogs(DataSourceDialog connectWizard, Connection connection) throws Exception {
-        if(!connectWizard.getDatabase().getDbImportHints().supportsCrossCatalogAccess()) {
+        if(!connectWizard.getDatabase().getIntrospectionHints().supportsCrossCatalogAccess()) {
             return (List<String>) Collections.EMPTY_LIST;
         }
 

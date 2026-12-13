@@ -26,9 +26,9 @@ import java.sql.Types;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class PostgresDbImportHintsTest {
+public class PostgresIntrospectionHintsTest {
 
-    private static final PostgresDbImportHints HINTS = new PostgresDbImportHints();
+    private static final PostgresIntrospectionHints HINTS = new PostgresIntrospectionHints();
 
     @Test
     public void bytea() {

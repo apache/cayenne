@@ -107,8 +107,8 @@ public class MySQLDatabase extends GenericDatabase {
     }
 
     @Override
-    public MySQLDbImportHints getDbImportHints() {
-        return new MySQLDbImportHints();
+    public MySQLIntrospectionHints getIntrospectionHints() {
+        return new MySQLIntrospectionHints();
     }
 
     /**

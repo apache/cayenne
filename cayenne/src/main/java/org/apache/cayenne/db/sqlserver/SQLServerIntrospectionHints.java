@@ -17,19 +17,29 @@
  *  under the License.
  ****************************************************************/
 
-package org.apache.cayenne.db.frontbase;
+package org.apache.cayenne.db.sqlserver;
 
-import org.apache.cayenne.db.generic.GenericDbImportHints;
+import org.apache.cayenne.db.generic.GenericIntrospectionHints;
+
+import java.util.List;
 
 /**
- * DB import hints of FrontBase.
+ * Schema introspection hints of SQLServer.
  *
  * @since 6.0
  */
-public class FrontBaseDbImportHints extends GenericDbImportHints {
+public class SQLServerIntrospectionHints extends GenericIntrospectionHints {
 
     @Override
-    public String tableType() {
-        return "BASE TABLE";
+    public List<String> systemCatalogs() {
+        return List.of("model", "msdb", "tempdb");
+    }
+
+    @Override
+    public List<String> systemSchemas() {
+        return List.of(
+                "db_accessadmin", "db_backupoperator",
+                "db_datareader", "db_datawriter", "db_ddladmin", "db_denydatareader",
+                "db_denydatawriter", "sys", "db_owner", "db_securityadmin", "INFORMATION_SCHEMA");
     }
 }

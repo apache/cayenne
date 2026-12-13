@@ -30,7 +30,7 @@ import java.sql.DatabaseMetaData;
  * @param columnSize    the length of a character or binary column, the precision of a numeric column, the length
  *                      of the String form of a date / time column; -1 if not reported
  * @param decimalDigits the scale of a numeric column; -1 if not reported
- * @see DbImportHints#translateColumnType(JdbcColumnType)
+ * @see IntrospectionHints#translateColumnType(JdbcColumnType)
  * @since 6.0
  */
 public record JdbcColumnType(String typeName, int dataType, int columnSize, int decimalDigits) {

@@ -39,7 +39,7 @@ class AttributeLoader extends PerCatalogAndSchemaLoader {
 
     AttributeLoader(Database database, DbLoaderConfiguration config, DbLoaderDelegate delegate) {
         super(database, config, delegate);
-        attributeProcessor = new AttributeProcessor(database.getDbImportHints());
+        attributeProcessor = new AttributeProcessor(database.getIntrospectionHints());
     }
 
     protected ResultSet getResultSet(String catalogName, String schemaName, DatabaseMetaData metaData) throws SQLException {

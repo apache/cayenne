@@ -104,8 +104,8 @@ public class OracleDatabase extends GenericDatabase {
     }
 
     @Override
-    public OracleDbImportHints getDbImportHints() {
-        return new OracleDbImportHints();
+    public OracleIntrospectionHints getIntrospectionHints() {
+        return new OracleIntrospectionHints();
     }
 
     /**

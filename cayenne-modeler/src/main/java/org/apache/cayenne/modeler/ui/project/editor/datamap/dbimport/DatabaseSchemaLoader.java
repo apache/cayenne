@@ -29,7 +29,7 @@ import java.util.Comparator;
 import java.util.List;
 
 import org.apache.cayenne.db.Database;
-import org.apache.cayenne.db.DbImportHints;
+import org.apache.cayenne.db.IntrospectionHints;
 import org.apache.cayenne.db.DatabaseFactory;
 import org.apache.cayenne.modeler.dbconnector.DBConnectorFactory;
 import org.apache.cayenne.modeler.pref.dbconnector.DBConnector;
@@ -61,7 +61,7 @@ public class DatabaseSchemaLoader {
                                    ModelerClassLoader loadingService) throws Exception {
         Database database = new DBConnectorFactory(loadingService).makeDatabase(connectionInfo, databaseFactory);
         try (Connection connection = new DBConnectorFactory(loadingService).makeDataSource(connectionInfo).getConnection()) {
-            processCatalogs(connection, database.getDbImportHints());
+            processCatalogs(connection, database.getIntrospectionHints());
         }
 
         if (dbImportFromDatabase.getSchemas().isEmpty() && dbImportFromDatabase.getCatalogs().isEmpty()) {
@@ -87,7 +87,7 @@ public class DatabaseSchemaLoader {
         filterContainer.getIncludeProcedures().sort(comparator);
     }
 
-    private void processCatalogs(Connection connection, DbImportHints hints) throws SQLException {
+    private void processCatalogs(Connection connection, IntrospectionHints hints) throws SQLException {
         try (ResultSet rsCatalog = connection.getMetaData().getCatalogs()) {
             boolean hasCatalogs = false;
             List<String> systemCatalogs = hints.systemCatalogs();
@@ -107,7 +107,7 @@ public class DatabaseSchemaLoader {
 
     private void processSchemas(Connection connection,
                                 String catalog,
-                                DbImportHints hints) throws SQLException {
+                                IntrospectionHints hints) throws SQLException {
         DatabaseMetaData metaData = connection.getMetaData();
         boolean hasSchemas = false;
         if (metaData.supportsSchemasInTableDefinitions()) {
@@ -160,7 +160,7 @@ public class DatabaseSchemaLoader {
             try (ResultSet resultSet = connection.getMetaData()
                     .getTables(catalogName, schemaName, INCLUDE_ALL_PATTERN, types)) {
                 boolean hasTables = false;
-                boolean crossCatalogAccess = database.getDbImportHints().supportsCrossCatalogAccess();
+                boolean crossCatalogAccess = database.getIntrospectionHints().supportsCrossCatalogAccess();
                 while (resultSet.next()) {
                     hasTables = true;
                     String table = resultSet.getString("TABLE_NAME");

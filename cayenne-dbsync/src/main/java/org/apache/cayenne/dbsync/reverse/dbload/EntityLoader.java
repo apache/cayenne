@@ -26,7 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.apache.cayenne.db.Database;
-import org.apache.cayenne.db.DbImportHints;
+import org.apache.cayenne.db.IntrospectionHints;
 import org.apache.cayenne.dbsync.model.DetectedDbEntity;
 import org.apache.cayenne.dbsync.reverse.filters.CatalogFilter;
 import org.apache.cayenne.dbsync.reverse.filters.SchemaFilter;
@@ -91,7 +91,7 @@ class EntityLoader extends PerCatalogAndSchemaLoader {
 
     private String[] getTableTypes() {
         String[] configTypes = config.getTableTypes();
-        DbImportHints hints = database.getDbImportHints();
+        IntrospectionHints hints = database.getIntrospectionHints();
         String viewType = hints.viewType();
         String tableType = hints.tableType();
 

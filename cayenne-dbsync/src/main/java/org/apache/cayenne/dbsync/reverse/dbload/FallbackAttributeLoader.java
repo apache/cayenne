@@ -38,7 +38,7 @@ class FallbackAttributeLoader extends PerEntityLoader {
 
     FallbackAttributeLoader(Database database, DbLoaderConfiguration config, DbLoaderDelegate delegate) {
         super(database, config, delegate);
-        this.attributeProcessor = new AttributeProcessor(database.getDbImportHints());
+        this.attributeProcessor = new AttributeProcessor(database.getIntrospectionHints());
     }
 
     @Override

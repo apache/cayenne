@@ -102,7 +102,7 @@ public class CreateIfNoSchemaStrategy implements SchemaUpdateStrategy {
      * Returns all the table names in database.
      */
     protected Set<String> tablesInDB(Database database, DataSource dataSource) throws SQLException {
-        String tableLabel = database.getDbImportHints().tableType();
+        String tableLabel = database.getIntrospectionHints().tableType();
         Set<String> tables = new HashSet<>();
 
         try (Connection con = dataSource.getConnection()) {

@@ -45,7 +45,7 @@ import org.apache.cayenne.access.types.ExtendedType;
 import org.apache.cayenne.access.types.ExtendedTypeMap;
 import org.apache.cayenne.db.DDLGenerator;
 import org.apache.cayenne.db.Database;
-import org.apache.cayenne.db.DbImportHints;
+import org.apache.cayenne.db.IntrospectionHints;
 import org.apache.cayenne.db.Dialects;
 import org.apache.cayenne.db.IdentifierQuotes;
 import org.apache.cayenne.db.JdbcPkGenerator;
@@ -311,8 +311,8 @@ public class GenericDatabase implements Database {
     }
 
     @Override
-    public DbImportHints getDbImportHints() {
-        return new GenericDbImportHints();
+    public IntrospectionHints getIntrospectionHints() {
+        return new GenericIntrospectionHints();
     }
 
     @Override

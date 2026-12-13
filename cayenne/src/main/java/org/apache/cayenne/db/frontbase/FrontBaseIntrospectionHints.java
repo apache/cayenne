@@ -17,47 +17,19 @@
  *  under the License.
  ****************************************************************/
 
-package org.apache.cayenne.db.generic;
+package org.apache.cayenne.db.frontbase;
 
-import org.apache.cayenne.db.DbImportHints;
-import org.apache.cayenne.db.JdbcColumnType;
-
-import java.util.List;
+import org.apache.cayenne.db.generic.GenericIntrospectionHints;
 
 /**
- * Generic DB import hints, and the superclass of the database-specific ones.
+ * Schema introspection hints of FrontBase.
  *
  * @since 6.0
  */
-public class GenericDbImportHints implements DbImportHints {
-
-    @Override
-    public boolean supportsCrossCatalogAccess() {
-        return true;
-    }
+public class FrontBaseIntrospectionHints extends GenericIntrospectionHints {
 
     @Override
     public String tableType() {
-        return "TABLE";
-    }
-
-    @Override
-    public String viewType() {
-        return "VIEW";
-    }
-
-    @Override
-    public List<String> systemCatalogs() {
-        return List.of();
-    }
-
-    @Override
-    public List<String> systemSchemas() {
-        return List.of();
-    }
-
-    @Override
-    public JdbcColumnType translateColumnType(JdbcColumnType reported) {
-        return reported;
+        return "BASE TABLE";
     }
 }

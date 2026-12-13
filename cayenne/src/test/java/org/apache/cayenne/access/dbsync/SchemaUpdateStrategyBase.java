@@ -103,7 +103,7 @@ public class SchemaUpdateStrategyBase {
 			presentInDB.put(name, false);
 		}
 
-		String tableLabel = database.getDbImportHints().tableType();
+		String tableLabel = database.getIntrospectionHints().tableType();
 		try (Connection con = database.getDataSource().getConnection()) {
 
 			try (ResultSet rs = con.getMetaData().getTables(null, null, "%", new String[] { tableLabel })) {

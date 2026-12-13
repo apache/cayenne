@@ -85,7 +85,7 @@ public class DbLoader {
             loader.load(metaData, loadedData);
         }
 
-        if (!database.getDbImportHints().supportsCrossCatalogAccess()) {
+        if (!database.getIntrospectionHints().supportsCrossCatalogAccess()) {
             stripCatalogs(loadedData);
         }
 

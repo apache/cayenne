@@ -42,7 +42,7 @@ import java.util.List;
  * behind it. It is the boundary between the database-independent part of Cayenne (the mapping, the queries, the
  * commits) and JDBC. A Database turns the queries into the SQL of its dialect, runs them over its DataSource, and
  * converts the values between Java and JDBC. It also gives access to the DDL of the DB ({@link #getDDLGenerator()})
- * and to the specifics of reading its metadata ({@link #getDbImportHints()}), which are used by the tools.
+ * and to the specifics of reading its existing schema ({@link #getIntrospectionHints()}), used mostly by the tools.
  * <p>
  * A Database has a name, unique within a runtime, under which the DataMaps are linked to it, and a dialect
  * ({@link #getDialect()}), e.g. "postgres", that selects its behavior. The runtime creates a Database from a
@@ -124,9 +124,9 @@ public interface Database {
     DDLGenerator getDDLGenerator();
 
     /**
-     * Returns the hints for importing the schema of this database into a DataMap.
+     * Returns the hints for reading the existing schema of this database from its JDBC metadata.
      */
-    DbImportHints getDbImportHints();
+    IntrospectionHints getIntrospectionHints();
 
     /**
      * Returns a map of ExtendedTypes that is used to translate values between Java and JDBC layer.

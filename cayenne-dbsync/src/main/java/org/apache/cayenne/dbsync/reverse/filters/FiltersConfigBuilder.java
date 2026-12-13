@@ -30,7 +30,7 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 import org.apache.cayenne.db.Database;
-import org.apache.cayenne.db.DbImportHints;
+import org.apache.cayenne.db.IntrospectionHints;
 import org.apache.cayenne.project.dbimport.Catalog;
 import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.project.dbimport.ExcludeColumn;
@@ -89,7 +89,7 @@ public final class FiltersConfigBuilder {
 
     private void processCatalogs(DatabaseMetaData databaseMetaData, Database database) throws SQLException {
         try (ResultSet catalogRs = databaseMetaData.getCatalogs()) {
-            DbImportHints hints = database.getDbImportHints();
+            IntrospectionHints hints = database.getIntrospectionHints();
             List<String> systemCatalogs = hints.systemCatalogs();
             List<String> systemSchemas = hints.systemSchemas();
             boolean hasCatalogs = false;

@@ -27,7 +27,7 @@ import org.apache.cayenne.access.translator.SelectTranslator;
 import org.apache.cayenne.access.types.ExtendedTypeMap;
 import org.apache.cayenne.db.DDLGenerator;
 import org.apache.cayenne.db.Database;
-import org.apache.cayenne.db.DbImportHints;
+import org.apache.cayenne.db.IntrospectionHints;
 import org.apache.cayenne.db.IdentifierQuotes;
 import org.apache.cayenne.db.PkGenerator;
 import org.apache.cayenne.log.SQLLogger;
@@ -108,8 +108,8 @@ public class DelegatingDatabase implements Database {
     }
 
     @Override
-    public DbImportHints getDbImportHints() {
-        return delegate.getDbImportHints();
+    public IntrospectionHints getIntrospectionHints() {
+        return delegate.getIntrospectionHints();
     }
 
     @Override

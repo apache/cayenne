@@ -19,20 +19,25 @@
 
 package org.apache.cayenne.db;
 
-import org.apache.cayenne.db.generic.GenericDbImportHints;
+import org.apache.cayenne.db.generic.GenericIntrospectionHints;
 
 import java.util.List;
 
 /**
- * Database-specific information used when importing the schema of a database into a DataMap ("DB import", aka
- * reverse engineering), i.e. how to interpret the JDBC metadata of the database. {@link GenericDbImportHints} has the
- * generic hints, and is the superclass of the database-specific ones. A {@link Database} creates its hints on demand,
- * as the runtime doesn't need them.
+ * How to read the existing schema of a database from its JDBC metadata ("introspection"): which table types are
+ * tables and views, which catalogs and schemas are system ones, whether a connection sees more than one catalog, and
+ * how to correct the column types the driver reports imprecisely. Used by DB import (reverse engineering), the
+ * schema comparison of the dbsync tools, and the runtime schema update strategies that check for existing tables.
+ * Covers reading the schema only: the DDL to change it is in {@link DDLGenerator}, and the runtime capabilities of
+ * the database (e.g. generated keys) are in {@link Database}.
+ * <p>
+ * {@link GenericIntrospectionHints} has the generic hints, and is the superclass of the database-specific ones. A
+ * {@link Database} creates its hints on demand, as the runtime rarely needs them.
  *
- * @see Database#getDbImportHints()
+ * @see Database#getIntrospectionHints()
  * @since 6.0
  */
-public interface DbImportHints {
+public interface IntrospectionHints {
 
     /**
      * Returns true if a connection can access the objects of more than one catalog of the database. If not (e.g.

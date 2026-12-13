@@ -102,8 +102,8 @@ public class PostgresDatabase extends GenericDatabase {
     }
 
     @Override
-    public PostgresDbImportHints getDbImportHints() {
-        return new PostgresDbImportHints();
+    public PostgresIntrospectionHints getIntrospectionHints() {
+        return new PostgresIntrospectionHints();
     }
 
     /**

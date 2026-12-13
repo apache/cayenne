@@ -19,7 +19,7 @@
 
 package org.apache.cayenne.dbsync.reverse.dbload;
 
-import org.apache.cayenne.db.DbImportHints;
+import org.apache.cayenne.db.IntrospectionHints;
 import org.apache.cayenne.db.JdbcColumnType;
 import org.apache.cayenne.db.TypesMapping;
 import org.apache.cayenne.dbsync.model.DetectedDbAttribute;
@@ -42,11 +42,11 @@ class AttributeProcessor {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(DbLoader.class);
 
-    private final DbImportHints hints;
+    private final IntrospectionHints hints;
     boolean firstRow;
     boolean supportAutoIncrement;
 
-    AttributeProcessor(DbImportHints hints) {
+    AttributeProcessor(IntrospectionHints hints) {
         this.hints = hints;
         this.firstRow = true;
     }

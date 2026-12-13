@@ -26,9 +26,9 @@ import java.sql.Types;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class MySQLDbImportHintsTest {
+public class MySQLIntrospectionHintsTest {
 
-    private static final MySQLDbImportHints HINTS = new MySQLDbImportHints();
+    private static final MySQLIntrospectionHints HINTS = new MySQLIntrospectionHints();
 
     @Test
     public void json() {

@@ -381,14 +381,17 @@
      * The DDL methods move to `org.apache.cayenne.db.DDLGenerator` (`Database.getDDLGenerator()`), which return the
        list of statements to run, empty where the database doesn't support the operation. Several are renamed (e.g.
        `dropTableStatements(..)` to `dropTable(..)`, `createFkConstraint(..)` to `modifyTableAddFkConstraint(..)`).
-     * The DB import methods move to `org.apache.cayenne.db.DbImportHints` (`Database.getDbImportHints()`), and
-       `buildAttribute(..)` is replaced with `translateColumnType(JdbcColumnType)`.
+     * The methods for reading the schema of the database from its JDBC metadata (used by DB import, and by the
+       schema checks of the runtime and the tools) move to `org.apache.cayenne.db.IntrospectionHints`
+       (`Database.getIntrospectionHints()`). `buildAttribute(..)` is replaced with
+       `translateColumnType(JdbcColumnType)`, and `supportsCatalogsOnReverseEngineering()` is renamed
+       `supportsCrossCatalogAccess()`.
 
      Quoting uses the `IdentifierQuotes` record in place of `QuotingStrategy`. The database-specific
      `ExtendedType`s are passed by the detector to the Database constructor, instead of being installed by overriding
      `configureExtendedTypes(..)`. The recommended way to customize a built-in database is to subclass both its
-     Database (and, as needed, its `DDLGenerator` / `DbImportHints`) and its detector, and register the detector under
-     the built-in name. See `PostgresDetector` and `PostgresDatabase` for an example.
+     Database (and, as needed, its `DDLGenerator` / `IntrospectionHints`) and its detector, and register the
+     detector under the built-in name. See `PostgresDetector` and `PostgresDatabase` for an example.
    * The DB import and DB generation tools (Maven, Gradle, Ant, CayenneModeler and the MCP server) no longer take a
      custom adapter class name. They auto-load the DI modules declared in
      `META-INF/services/org.apache.cayenne.tools.CayenneToolsModuleProvider`, so a module registering the detector of
