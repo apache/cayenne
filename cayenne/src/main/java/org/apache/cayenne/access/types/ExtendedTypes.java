@@ -34,16 +34,14 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class ExtendedTypes {
 
-	// the types registered explicitly, keyed by the Java class name
+	// the types by the Java class name: the registered ones, and those resolved on demand via the factories (or to the
+	// default type)
 	private final Map<String, ExtendedType<?>> types;
 
 	// consulted in order for a class with no registered type
 	private final List<ExtendedTypeFactory> factories;
 
 	private final ExtendedType<?> defaultType;
-
-	// a cache of the types resolved via the factories (or to the default type)
-	private final Map<String, ExtendedType<?>> resolvedTypes;
 
 	/**
 	 * Creates the ExtendedTypes of a database.
@@ -52,10 +50,9 @@ public class ExtendedTypes {
 	 * @param factories the factories consulted in the list order for a class with no type in the map
 	 */
 	public ExtendedTypes(Map<String, ExtendedType<?>> types, List<ExtendedTypeFactory> factories) {
-		this.types = types;
+		this.types = new ConcurrentHashMap<>(types);
 		this.factories = factories;
 		this.defaultType = new ObjectType();
-		this.resolvedTypes = new ConcurrentHashMap<>();
 	}
 
 	/**
@@ -77,10 +74,7 @@ public class ExtendedTypes {
 			return defaultType;
 		}
 
-		String name = canonicalizedTypeName(javaClassName);
-
-		ExtendedType<?> type = types.get(name);
-		return type != null ? type : resolvedTypes.computeIfAbsent(name, this::createType);
+		return types.computeIfAbsent(canonicalizedTypeName(javaClassName), this::createType);
 	}
 
 	/**
