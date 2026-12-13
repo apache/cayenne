@@ -85,7 +85,7 @@ public class DefaultDbRowOpPlannerIT {
     @RegisterExtension
     static final CayenneTestsEnv env = CayenneTestsEnv
             .forProject(CayenneProjects.SORTING_PROJECT)
-            .withExtraModules(b -> b.bind(DbRowOpPlanner.class).to(PermutingPlanner.class));
+            .withExtraModules(b -> b.bind(DbRowOpPlannerFactory.class).to(PermutingPlannerFactory.class));
 
     private ObjectContext context;
     private PermutingPlanner planner;
@@ -93,7 +93,7 @@ public class DefaultDbRowOpPlannerIT {
     @BeforeEach
     public void setUp() {
         context = env.context();
-        planner = (PermutingPlanner) env.runtime().getInjector().getInstance(DbRowOpPlanner.class);
+        planner = ((PermutingPlannerFactory) env.runtime().getInjector().getInstance(DbRowOpPlannerFactory.class)).planner;
     }
 
     @AfterEach
@@ -715,6 +715,18 @@ public class DefaultDbRowOpPlannerIT {
      * queries of the first sort for the test to check, and returns the result for the operations in the order they
      * came in.
      */
+    public static class PermutingPlannerFactory implements DbRowOpPlannerFactory {
+
+        // the planner of the runtime
+        private PermutingPlanner planner;
+
+        @Override
+        public DbRowOpPlanner createPlanner(CompiledMapping mapping) {
+            this.planner = new PermutingPlanner(mapping);
+            return planner;
+        }
+    }
+
     public static class PermutingPlanner implements DbRowOpPlanner {
 
         private static final int SHUFFLES = 4;
@@ -725,12 +737,12 @@ public class DefaultDbRowOpPlannerIT {
         // the queries run while sorting the operations as they came in, i.e. the snapshots read from the DB
         private int lastSortQueries;
 
-        public PermutingPlanner() {
-            this.delegate = new DefaultDbRowOpPlanner();
+        public PermutingPlanner(CompiledMapping mapping) {
+            this.delegate = new DefaultDbRowOpPlanner(mapping);
         }
 
         @Override
-        public List<DbRowOp> plan(CompiledMapping mapping, List<DbRowOp> ops) {
+        public List<DbRowOp> plan(List<DbRowOp> ops) {
             List<List<DbRowOp>> permutations = new ArrayList<>();
             permutations.add(new ArrayList<>(ops));
 
@@ -748,9 +760,9 @@ public class DefaultDbRowOpPlannerIT {
 
             List<List<DbRowOp>> sorted = new ArrayList<>(permutations.size());
             // only the first sort is counted, as the snapshots it reads from the DB may be cached for the others
-            lastSortQueries = env.runWithQueryCounter(() -> sorted.add(delegate.plan(mapping, permutations.getFirst())));
+            lastSortQueries = env.runWithQueryCounter(() -> sorted.add(delegate.plan(permutations.getFirst())));
             for (List<DbRowOp> permutation : permutations.subList(1, permutations.size())) {
-                sorted.add(delegate.plan(mapping, permutation));
+                sorted.add(delegate.plan(permutation));
             }
 
             this.lastSorted = sorted;

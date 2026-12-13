@@ -19,8 +19,6 @@
 
 package org.apache.cayenne.access.flush.operation;
 
-import org.apache.cayenne.map.compiled.CompiledMapping;
-
 import java.util.List;
 
 /**
@@ -32,13 +30,14 @@ import java.util.List;
  * the same object and have the same change id as the operation it is made from, as the flush matches the operations
  * executed and the operations of the object changes by these.
  *
+ * @see DbRowOpPlannerFactory
  * @see DefaultDbRowOpPlanner the default implementation
  * @since 6.0
  */
 public interface DbRowOpPlanner {
 
     /**
-     * Plans the operations of a commit, done against the given mapping.
+     * Plans the operations of a commit, done against the mapping the planner was created for.
      */
-    List<DbRowOp> plan(CompiledMapping mapping, List<DbRowOp> ops);
+    List<DbRowOp> plan(List<DbRowOp> ops);
 }

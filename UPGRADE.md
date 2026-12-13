@@ -225,7 +225,8 @@
    referencing each other, or with meaningful PK changes. Most apps need no changes. If you bound
    `GraphBasedDbRowOpSorter` explicitly, remove the binding, as the default does it now. A custom
    `DbRowOpSorter` becomes a `DbRowOpPlanner` (`sort(..)` is `plan(..)`, and the same for an override of
-   `DefaultDataDomainFlushAction.sort(..)`).
+   `DefaultDataDomainFlushAction.sort(..)`). A planner is created for the runtime mapping, so DI binds a
+   `DbRowOpPlannerFactory` instead of the sorter, creating the custom planner in `createPlanner(CompiledMapping)`.
 
 *  Per [CAY-3086](https://issues.apache.org/jira/browse/CAY-3086) the `@SortWeight` annotation is removed, as the
    commit operations are now ordered by the dependencies between their rows (see CAY-3075 above). Remove it from the
@@ -318,10 +319,11 @@
      to `DefaultRuntimeFlushActionFactory` / `DefaultRuntimeFlushAction`. Update the DI bindings and the subclasses
      that reference them.
    * The SPIs that took a `DataDomain` take the runtime or the mapping:
-     `RuntimeFlushActionFactory.createFlushAction(CayenneRuntime)`,
-     `DbRowOpPlanner.plan(CompiledMapping, List<DbRowOp>)` and
+     `RuntimeFlushActionFactory.createFlushAction(CayenneRuntime)` and
      `CommitLogEntityFactory.getEntity(CompiledMapping, ObjectId)` (the old `getEntity(ObjectId)` is deprecated).
-     `DefaultDbRowOpPlanner` and `AnnotationCommitLogEntityFactory` have no-arg constructors.
+     `AnnotationCommitLogEntityFactory` has a no-arg constructor.
+   * `RuntimeFlushActionFactory.createFlushAction(..)` is called once, when the runtime is created, and the flush
+     action is shared by all the commits of the runtime. A custom flush action must hold no per-commit state.
 
 *  Per [CAY-3092](https://issues.apache.org/jira/browse/CAY-3092) the runtime (formerly `DataDomain`) and the project no longer have names:
 

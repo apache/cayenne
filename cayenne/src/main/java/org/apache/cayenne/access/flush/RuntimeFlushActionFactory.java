@@ -27,6 +27,10 @@ import org.apache.cayenne.CayenneRuntime;
  */
 public interface RuntimeFlushActionFactory {
 
+    /**
+     * Creates the flush action of the runtime. Called once, when the runtime is created, so the action is shared by
+     * all the commits of the runtime, possibly running in parallel.
+     */
     RuntimeFlushAction createFlushAction(CayenneRuntime runtime);
 
 }

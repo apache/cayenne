@@ -23,8 +23,8 @@ import org.apache.cayenne.DefaultRuntimeProperties;
 import org.apache.cayenne.RuntimeProperties;
 import org.apache.cayenne.access.flush.DefaultRuntimeFlushActionFactory;
 import org.apache.cayenne.access.flush.RuntimeFlushActionFactory;
-import org.apache.cayenne.access.flush.operation.DbRowOpPlanner;
-import org.apache.cayenne.access.flush.operation.DefaultDbRowOpPlanner;
+import org.apache.cayenne.access.flush.operation.DbRowOpPlannerFactory;
+import org.apache.cayenne.access.flush.operation.DefaultDbRowOpPlannerFactory;
 import org.apache.cayenne.access.flush.operation.DeleteDbRowOpFactory;
 import org.apache.cayenne.access.flush.operation.HardDeleteDbRowOpFactory;
 import org.apache.cayenne.access.jdbc.reader.DefaultRowReaderFactory;
@@ -114,7 +114,7 @@ public class ToolsModule implements Module {
         binder.bind(ProjectLoader.class).to(XMLProjectLoader.class);
         binder.bind(XMLReader.class).toProviderInstance(new XMLReaderProvider(true)).withoutScope();
         binder.bind(RuntimeFlushActionFactory.class).to(DefaultRuntimeFlushActionFactory.class);
-        binder.bind(DbRowOpPlanner.class).to(DefaultDbRowOpPlanner.class);
+        binder.bind(DbRowOpPlannerFactory.class).to(DefaultDbRowOpPlannerFactory.class);
         binder.bind(DeleteDbRowOpFactory.class).to(HardDeleteDbRowOpFactory.class);
     }
 

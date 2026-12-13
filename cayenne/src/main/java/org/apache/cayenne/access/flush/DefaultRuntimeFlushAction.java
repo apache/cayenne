@@ -180,7 +180,7 @@ public class DefaultRuntimeFlushAction implements RuntimeFlushAction {
      * @since 6.0
      */
     protected List<DbRowOp> plan(List<DbRowOp> dbRowOps) {
-        return dbRowOpPlanner.plan(runtime.getMapping(), dbRowOps);
+        return dbRowOpPlanner.plan(dbRowOps);
     }
 
     protected List<ResolvedBatch> createQueries(List<DbRowOp> dbRowOps) {

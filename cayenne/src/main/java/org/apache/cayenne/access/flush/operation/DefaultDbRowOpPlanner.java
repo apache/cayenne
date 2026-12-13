@@ -58,21 +58,13 @@ public class DefaultDbRowOpPlanner implements DbRowOpPlanner {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(DefaultDbRowOpPlanner.class);
 
-    // the index of the mapping it was built for; rebuilt when the runtime mapping is replaced
-    private volatile DefaultDbRowOpPlannerIndex index;
+    private final DefaultDbRowOpPlannerIndex index;
 
-    private DefaultDbRowOpPlannerIndex index(CompiledMapping mapping) {
-        DefaultDbRowOpPlannerIndex localIndex = index;
-        if (localIndex == null || localIndex.mapping() != mapping) {
-            synchronized (this) {
-                localIndex = index;
-                if (localIndex == null || localIndex.mapping() != mapping) {
-                    localIndex = DefaultDbRowOpPlannerIndex.of(mapping);
-                    index = localIndex;
-                }
-            }
-        }
-        return localIndex;
+    /**
+     * Creates a planner of the commits done against the mapping.
+     */
+    public DefaultDbRowOpPlanner(CompiledMapping mapping) {
+        this.index = DefaultDbRowOpPlannerIndex.of(mapping);
     }
 
     /**
@@ -86,9 +78,7 @@ public class DefaultDbRowOpPlanner implements DbRowOpPlanner {
      * dependencies, and run as such, as the DB may still accept them, e.g. with deferred FK constraints.
      */
     @Override
-    public List<DbRowOp> plan(CompiledMapping mapping, List<DbRowOp> dbRows) {
-        DefaultDbRowOpPlannerIndex index = index(mapping);
-
+    public List<DbRowOp> plan(List<DbRowOp> dbRows) {
         List<DbRowOp> ops = dbRows;
 
         // the FKs of the deleted rows set to NULL before the deletes, by an update added to break a cycle, so that the

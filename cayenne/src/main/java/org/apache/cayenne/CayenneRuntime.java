@@ -86,7 +86,7 @@ public class CayenneRuntime implements DataChannel {
 
     private final TransactionManager transactionManager;
     private final TransactionFactory transactionFactory;
-    private final RuntimeFlushActionFactory flushActionFactory;
+    private final RuntimeFlushAction flushAction;
     private final EventManager eventManager;
     private final QueryCache queryCache;
     private final ValueObjectTypeRegistry valueObjectTypeRegistry;
@@ -132,7 +132,6 @@ public class CayenneRuntime implements DataChannel {
 
         this.transactionManager = injector.getInstance(TransactionManager.class);
         this.transactionFactory = injector.getInstance(TransactionFactory.class);
-        this.flushActionFactory = injector.getInstance(RuntimeFlushActionFactory.class);
         this.eventManager = injector.getInstance(EventManager.class);
         this.queryCache = new NestedQueryCache(injector.getInstance(QueryCache.class));
         this.valueObjectTypeRegistry = injector.getInstance(ValueObjectTypeRegistry.class);
@@ -149,6 +148,9 @@ public class CayenneRuntime implements DataChannel {
 
         this.queryFilters = new CopyOnWriteArrayList<>();
         this.syncFilters = new CopyOnWriteArrayList<>();
+
+        // created last, as it takes the runtime
+        this.flushAction = injector.getInstance(RuntimeFlushActionFactory.class).createFlushAction(this);
     }
 
     /**
@@ -602,8 +604,7 @@ public class CayenneRuntime implements DataChannel {
                     + "Unsupported context: %s", originatingContext);
         }
 
-        RuntimeFlushAction action = flushActionFactory.createFlushAction(this);
-        return action.flush(context, childChanges);
+        return flushAction.flush(context, childChanges);
     }
 
     private final class QueryFilterChain implements DataChannelQueryFilterChain {

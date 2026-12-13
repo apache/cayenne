@@ -38,7 +38,6 @@ import org.apache.cayenne.map.compiled.CompiledToOneRelationship;
 /**
  * The facts of a compiled mapping {@link DefaultDbRowOpPlanner} needs to sort the operations, built once per mapping.
  *
- * @param mapping           the mapping the index is built for
  * @param byEntity          the FK-holding joins by table
  * @param referencedColumns the columns referenced by the FKs
  * @param toOnesByEntity    the to-one relationships mapped to a single FK, by entity name and the FK join, whose
@@ -46,7 +45,6 @@ import org.apache.cayenne.map.compiled.CompiledToOneRelationship;
  * @param tableOrder        the insert order of the tables, by their dependencies, reversed for the deletes
  */
 record DefaultDbRowOpPlannerIndex(
-        CompiledMapping mapping,
         Map<CompiledTable, List<CompiledJoin>> byEntity,
         Set<CompiledColumn> referencedColumns,
         Map<String, Map<CompiledJoin, String>> toOnesByEntity,
@@ -54,7 +52,6 @@ record DefaultDbRowOpPlannerIndex(
 
     static DefaultDbRowOpPlannerIndex of(CompiledMapping mapping) {
         return new DefaultDbRowOpPlannerIndex(
-                mapping,
                 fkJoinsByTable(mapping),
                 referencedColumns(mapping),
                 toOnesByEntity(mapping),
