@@ -34,7 +34,7 @@ public class H2TrimmingColumnNode extends TrimmingColumnNode {
 
     protected boolean isAllowedForTrimming() {
         Node parent = getParent();
-        while(parent != null) {
+        while(isInSameStatement(parent)) {
             if(parent.getType() == NodeType.JOIN
                     || parent.getType() == NodeType.UPDATE_SET
                     || parent.getType() == NodeType.INSERT_COLUMNS) {

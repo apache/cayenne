@@ -79,7 +79,7 @@ public class TrimmingColumnNode extends Node {
 
     protected boolean isAllowedForTrimming() {
         Node parent = getParent();
-        while(parent != null) {
+        while(isInSameStatement(parent)) {
             if(parent.getType() == NodeType.JOIN
                     || parent.getType() == NodeType.FUNCTION
                     || parent.getType() == NodeType.UPDATE_SET
@@ -101,13 +101,24 @@ public class TrimmingColumnNode extends Node {
 
     protected boolean isParentOfType(NodeType nodeType) {
         Node parent = getParent();
-        while(parent != null) {
+        while(isInSameStatement(parent)) {
             if(parent.getType() == nodeType) {
                 return true;
             }
             parent = parent.getParent();
         }
         return false;
+    }
+
+    /**
+     * Returns whether the ancestor belongs to the statement of this column, i.e. it is not past the SELECT of the
+     * column. The ancestors of a subquery, e.g. the EXISTS, ANY or ALL function it is an argument of, must not affect
+     * how its columns are rendered.
+     *
+     * @since 6.0
+     */
+    protected static boolean isInSameStatement(Node ancestor) {
+        return ancestor != null && ancestor.getType() != NodeType.SELECT;
     }
 
     protected void appendClobColumnNode(SQLAppendable buffer, SQLGenerationContext context) {

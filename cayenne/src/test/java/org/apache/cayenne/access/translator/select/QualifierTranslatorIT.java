@@ -61,7 +61,9 @@ public class QualifierTranslatorIT {
 
     @Test
     public void compoundPK() {
-        CompoundPkTestEntity testEntity = ObjectSelect.of(CompoundPkTestEntity.class).selectFirst(env.context());
+        CompoundPkTestEntity testEntity = ObjectSelect.of(CompoundPkTestEntity.class)
+                .orderBy(CompoundPkTestEntity.NAME.asc())
+                .selectFirst(env.context());
         assertNotNull(testEntity);
 
         ObjectSelect<CompoundFkTestEntity> query = ObjectSelect.of(CompoundFkTestEntity.class)
@@ -85,6 +87,7 @@ public class QualifierTranslatorIT {
     @Test
     public void multipleCompoundPK() {
         List<CompoundPkTestEntity> testEntity = ObjectSelect.of(CompoundPkTestEntity.class)
+                .orderBy(CompoundPkTestEntity.NAME.asc())
                 .limit(2)
                 .select(env.context());
         assertNotNull(testEntity);
