@@ -19,7 +19,7 @@
 package org.apache.cayenne.docs;
 
 import org.apache.cayenne.RuntimeProperties;
-import org.apache.cayenne.project.DatabaseDescriptor;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.CoreModule;
 import org.apache.cayenne.datasource.CayenneDataSource;
 import org.apache.cayenne.di.Module;
@@ -101,21 +101,20 @@ public class StartingTest {
     }
 
     @Test
-    public void databaseDescriptor() {
+    public void databaseBuilder() {
         DataSource dataSource = CayenneDataSource.of("jdbc:hsqldb:mem:starting").build();
 
-        // tag::databaseDescriptor[]
-        DatabaseDescriptor node = DatabaseDescriptor.of("node1")
+        // tag::databaseBuilder[]
+        Database.Builder database = Database.of("node1")
                 .dataSource(dataSource)
                 .dialect(Dialects.HSQLDB) // optional, detected from the DB if not set
-                .createSchemaIfNeeded()
-                .build();
+                .createSchemaIfNeeded();
 
         CayenneRuntime runtime = CayenneRuntime.of()
                 .addProject("cayenne-project.xml")
-                .defaultDatabase(node)
+                .defaultDatabase(database)
                 .build();
-        // end::databaseDescriptor[]
+        // end::databaseBuilder[]
 
         assertNotNull(runtime.getDatabase("node1"));
         assertEquals(0, ObjectSelect.of(Artist.class).selectCount(runtime.newContext()));

@@ -48,7 +48,7 @@ If none exists yet, create one. Apply `runtime-api.md` patterns:
 ```java
 CayenneRuntime runtime = CayenneRuntime.of()
         .addProject("cayenne-mydb.xml")
-        .defaultDatabase(dataSource)   // any javax.sql.DataSource, or a DatabaseDescriptor
+        .defaultDatabase(dataSource)   // any javax.sql.DataSource, or a Database.of(..) builder
         .build();
 ```
 
@@ -60,7 +60,7 @@ The project XML lists DataMaps only; the connection is always wired in code, as 
 |---|---|
 | Production app with Spring/Bootique/Hikari already managing the pool | `.defaultDatabase(ds)` — Cayenne reuses the external pool. |
 | Standalone tool or test fixture with no external DI | `CayenneDataSource.of(url).userName(..).password(..).pool(min, max).build()` — Cayenne's built-in pool, passed to `.defaultDatabase(..)`. |
-| A Database that needs a stable name, a pinned dialect or schema creation on startup | `DatabaseDescriptor.of("name").dataSource(ds).createSchemaIfNeeded().build()`, passed to `.defaultDatabase(..)` or `.addDatabase(.., "map1", "map2")`. |
+| A Database that needs a stable name, a pinned dialect or schema creation on startup | `Database.of("name").dataSource(ds).createSchemaIfNeeded()`, passed to `.defaultDatabase(..)` or `.addDatabase(.., "map1", "map2")`. |
 
 Prefer the external `DataSource` when the app has one. Never put JDBC credentials in source control — keep them in the application's normal config mechanism.
 

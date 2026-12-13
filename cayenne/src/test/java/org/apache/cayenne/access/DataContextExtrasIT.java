@@ -31,7 +31,6 @@ import org.apache.cayenne.Persistent;
 import org.apache.cayenne.db.JdbcPkGenerator;
 import org.apache.cayenne.db.PkGenerator;
 import org.apache.cayenne.map.compiled.CompiledColumn;
-import org.apache.cayenne.project.DatabaseDescriptor;
 import org.apache.cayenne.query.ObjectSelect;
 import org.apache.cayenne.query.SQLQuery;
 import org.apache.cayenne.test.jdbc.TableHelper;
@@ -258,10 +257,9 @@ public class DataContextExtrasIT {
         // a Database is immutable, so the generator is installed in a runtime of its own
         CayenneRuntime runtime = CayenneRuntime.of()
                 .addProject(CayenneProjects.TESTMAP_PROJECT)
-                .defaultDatabase(DatabaseDescriptor.of("failing-pk")
+                .defaultDatabase(Database.of("failing-pk")
                         .dataSource(CayenneTestsEnv.COMMON_SCHEMA.dataSource())
-                        .pkGenerator(newGenerator)
-                        .build())
+                        .pkGenerator(newGenerator))
                 .build();
 
         try {

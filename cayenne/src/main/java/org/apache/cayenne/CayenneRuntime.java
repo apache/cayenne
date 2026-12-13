@@ -46,8 +46,6 @@ import org.apache.cayenne.tx.TransactionFactory;
 import org.apache.cayenne.tx.TransactionListener;
 import org.apache.cayenne.tx.TransactionManager;
 import org.apache.cayenne.tx.TransactionalOperation;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import javax.sql.DataSource;
 import java.util.Collection;
@@ -77,8 +75,6 @@ import java.util.function.Supplier;
  * @since 5.0
  */
 public class CayenneRuntime implements DataChannel {
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(CayenneRuntime.class);
 
     private final Injector injector;
     protected final DataRowStore snapshotCache;
@@ -649,20 +645,22 @@ public class CayenneRuntime implements DataChannel {
 
         private final String name;
         private final Supplier<Database> supplier;
-        private final DataSource ownedDataSource;
+        private final Runnable onShutdown;
         private volatile Database database;
 
         /**
-         * @param supplier        creates the Database on the first access to it. Called again on the next access if
-         *                        it throws
-         * @param ownedDataSource an optional DataSource that was created for this Database (as opposed to the one
-         *                        provided by the caller). It is closed on the runtime shutdown, if it is
-         *                        {@link AutoCloseable} (e.g. a connection pool)
+         * @param supplier   creates the Database on the first access to it. Called again on the next access if it
+         *                   throws
+         * @param onShutdown called on the runtime shutdown, e.g. to close the DataSource created for the Database
          */
-        public DatabaseHolder(String name, Supplier<Database> supplier, DataSource ownedDataSource) {
+        public DatabaseHolder(String name, Supplier<Database> supplier, Runnable onShutdown) {
             this.name = Objects.requireNonNull(name);
             this.supplier = Objects.requireNonNull(supplier);
-            this.ownedDataSource = ownedDataSource;
+            this.onShutdown = Objects.requireNonNull(onShutdown);
+        }
+
+        public String getName() {
+            return name;
         }
 
         /**
@@ -687,13 +685,7 @@ public class CayenneRuntime implements DataChannel {
         }
 
         private void shutdown() {
-            if (ownedDataSource instanceof AutoCloseable closeable) {
-                try {
-                    closeable.close();
-                } catch (Exception e) {
-                    LOGGER.warn("Error closing the DataSource of Database '{}'", name, e);
-                }
-            }
+            onShutdown.run();
         }
     }
 }

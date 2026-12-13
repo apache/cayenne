@@ -26,7 +26,6 @@ import org.apache.cayenne.db.JdbcPkGenerator;
 import org.apache.cayenne.db.PkGenerator;
 import org.apache.cayenne.db.generic.GenericDatabase;
 import org.apache.cayenne.di.Module;
-import org.apache.cayenne.project.DatabaseDescriptor;
 import org.apache.cayenne.unit.CayenneProjects;
 import org.apache.cayenne.unit.CayenneTestsEnv;
 import org.apache.cayenne.unit.TestProject;
@@ -61,14 +60,14 @@ public class CayenneRuntimeBuilder_DatabasesIT {
     }
 
     // a runtime of the test project, with the shared test DB as the default Database, and the given extra Databases
-    private CayenneRuntime runtime(Module module, DatabaseDescriptor... databases) {
+    private CayenneRuntime runtime(Module module, Database.Builder... databases) {
         CayenneRuntimeBuilder builder = CayenneRuntime.of()
                 .addProject(CayenneProjects.TESTMAP_PROJECT)
                 .addModule(TestProject.module())
                 .addModule(module)
                 .defaultDatabase(CayenneTestsEnv.COMMON_SCHEMA.dataSource());
 
-        for (DatabaseDescriptor database : databases) {
+        for (Database.Builder database : databases) {
             builder.addDatabase(database);
         }
 
@@ -76,12 +75,12 @@ public class CayenneRuntimeBuilder_DatabasesIT {
         return runtime;
     }
 
-    private CayenneRuntime runtime(DatabaseDescriptor... databases) {
+    private CayenneRuntime runtime(Database.Builder... databases) {
         return runtime(b -> {}, databases);
     }
 
     // a runtime with the "testmap" DataMap linked to the given Database
-    private CayenneRuntime runtimeWithTestmap(DatabaseDescriptor database) {
+    private CayenneRuntime runtimeWithTestmap(Database.Builder database) {
         runtime = CayenneRuntime.of()
                 .addProject(CayenneProjects.TESTMAP_PROJECT)
                 .addModule(TestProject.module())
@@ -92,27 +91,37 @@ public class CayenneRuntimeBuilder_DatabasesIT {
 
     @Test
     public void name() {
-        Database database = runtime(DatabaseDescriptor.of("n1")
-                .dataSource(CayenneTestsEnv.COMMON_SCHEMA.dataSource())
-                .build()).getDatabase("n1");
+        Database database = runtime(Database.of("n1")
+                .dataSource(CayenneTestsEnv.COMMON_SCHEMA.dataSource())).getDatabase("n1");
 
         assertEquals("n1", database.getName());
     }
 
     @Test
-    public void dataSourceFromDescriptor() throws Exception {
+    public void dataSourceFromBuilder() throws Exception {
         DataSource dataSource = CayenneTestsEnv.COMMON_SCHEMA.dataSource();
-        Database database = runtime(DatabaseDescriptor.of("n1").dataSource(dataSource).build()).getDatabase("n1");
+        Database database = runtime(Database.of("n1").dataSource(dataSource)).getDatabase("n1");
 
         assertNotNull(database.getDataSource());
         assertSame(dataSource, database.getDataSource().unwrap(DataSource.class));
     }
 
     @Test
+    public void builderChangedAfterRuntimeBuild() throws Exception {
+        DataSource dataSource = CayenneTestsEnv.COMMON_SCHEMA.dataSource();
+        Database.Builder builder = Database.of("n1").dataSource(dataSource);
+        CayenneRuntime runtime = runtime(builder);
+
+        // the Database is created lazily, but from the settings the builder had when the runtime was built
+        builder.dataSource(new TestDataSource().failGetConnection(new SQLException("DB is down")));
+        assertSame(dataSource, runtime.getDatabase("n1").getDataSource().unwrap(DataSource.class));
+    }
+
+    @Test
     public void dataSourceFromProperties() throws Exception {
 
         // a dedicated DB, so that the assertions below can't be satisfied by the shared test DataSource. And a
-        // descriptor with no DataSource of its own
+        // builder with no DataSource of its own
         Database database = runtime(b -> CoreModule.extend(b)
                         .setProperty(RuntimeProperties.JDBC_URL_PROPERTY + ".n1", PROPS_URL)
                         .setProperty(RuntimeProperties.JDBC_DRIVER_PROPERTY + ".n1", PROPS_DRIVER)
@@ -120,7 +129,7 @@ public class CayenneRuntimeBuilder_DatabasesIT {
                         .setProperty(RuntimeProperties.JDBC_PASSWORD_PROPERTY + ".n1", "")
                         .setProperty(RuntimeProperties.JDBC_MIN_CONNECTIONS_PROPERTY + ".n1", "1")
                         .setProperty(RuntimeProperties.JDBC_MAX_CONNECTIONS_PROPERTY + ".n1", "2"),
-                DatabaseDescriptor.of("n1").build()).getDatabase("n1");
+                Database.of("n1")).getDatabase("n1");
 
         DataSource dataSource = database.getDataSource().unwrap(DataSource.class);
         assertNotSame(CayenneTestsEnv.COMMON_SCHEMA.dataSource(), dataSource);
@@ -142,7 +151,7 @@ public class CayenneRuntimeBuilder_DatabasesIT {
                         .setProperty(RuntimeProperties.JDBC_PASSWORD_PROPERTY + ".n1", "")
                         .setProperty(RuntimeProperties.JDBC_MIN_CONNECTIONS_PROPERTY + ".n1", "1")
                         .setProperty(RuntimeProperties.JDBC_MAX_CONNECTIONS_PROPERTY + ".n1", "2"),
-                DatabaseDescriptor.of("n1").build()).getDatabase("n1").getDataSource().unwrap(DataSource.class);
+                Database.of("n1")).getDatabase("n1").getDataSource().unwrap(DataSource.class);
 
         try (Connection c = pool.getConnection()) {
             assertNotNull(c);
@@ -153,7 +162,7 @@ public class CayenneRuntimeBuilder_DatabasesIT {
     }
 
     @Test
-    public void dataSourceFromDescriptor_NotClosedOnShutdown() throws Exception {
+    public void dataSourceFromBuilder_NotClosedOnShutdown() throws Exception {
 
         // the caller created the pool, so it is the caller's to close
         try (ManagedPoolingDataSource pool = (ManagedPoolingDataSource) CayenneDataSource.of(PROPS_URL)
@@ -163,7 +172,7 @@ public class CayenneRuntimeBuilder_DatabasesIT {
                 .pool(1, 2)
                 .build()) {
 
-            runtime(DatabaseDescriptor.of("n1").dataSource(pool).build()).shutdown();
+            runtime(Database.of("n1").dataSource(pool)).shutdown();
 
             try (Connection c = pool.getConnection()) {
                 assertNotNull(c);
@@ -181,7 +190,7 @@ public class CayenneRuntimeBuilder_DatabasesIT {
                         .setProperty(RuntimeProperties.JDBC_DRIVER_PROPERTY, PROPS_DRIVER)
                         .setProperty(RuntimeProperties.JDBC_USERNAME_PROPERTY, "sa")
                         .setProperty(RuntimeProperties.JDBC_PASSWORD_PROPERTY, ""),
-                DatabaseDescriptor.of("n1").build()).getDatabase("n1");
+                Database.of("n1")).getDatabase("n1");
 
         try (Connection c = database.getDataSource().getConnection()) {
             assertEquals(SHARED_PROPS_URL, c.getMetaData().getURL());
@@ -198,8 +207,8 @@ public class CayenneRuntimeBuilder_DatabasesIT {
                         .setProperty(RuntimeProperties.JDBC_DRIVER_PROPERTY, PROPS_DRIVER)
                         .setProperty(RuntimeProperties.JDBC_USERNAME_PROPERTY, "sa")
                         .setProperty(RuntimeProperties.JDBC_PASSWORD_PROPERTY, ""),
-                DatabaseDescriptor.of("n1").build(),
-                DatabaseDescriptor.of("n2").build());
+                Database.of("n1"),
+                Database.of("n2"));
 
         try (Connection c = runtime.getDatabase("n1").getDataSource().getConnection()) {
             assertEquals(PROPS_URL, c.getMetaData().getURL());
@@ -212,30 +221,27 @@ public class CayenneRuntimeBuilder_DatabasesIT {
     }
 
     @Test
-    public void dialectFromDescriptor() {
-        Database database = runtime(DatabaseDescriptor.of("n1")
+    public void dialectFromBuilder() {
+        Database database = runtime(Database.of("n1")
                 .dataSource(CayenneTestsEnv.COMMON_SCHEMA.dataSource())
-                .dialect(Dialects.GENERIC)
-                .build()).getDatabase("n1");
+                .dialect(Dialects.GENERIC)).getDatabase("n1");
 
         assertEquals(GenericDatabase.class, database.getClass());
     }
 
     @Test
     public void unknownDialectFailsOnBuild() {
-        DatabaseDescriptor descriptor = DatabaseDescriptor.of("n1")
+        Database.Builder database = Database.of("n1")
                 .dataSource(new TestDataSource())
-                .dialect("no_such_dialect")
-                .build();
+                .dialect("no_such_dialect");
 
-        assertThrows(CayenneRuntimeException.class, () -> runtime(descriptor));
+        assertThrows(CayenneRuntimeException.class, () -> runtime(database));
     }
 
     @Test
-    public void detectedWhenNoDialectInDescriptor() {
-        CayenneRuntime runtime = runtime(DatabaseDescriptor.of("n1")
-                .dataSource(CayenneTestsEnv.COMMON_SCHEMA.dataSource())
-                .build());
+    public void detectedWhenNoDialectInBuilder() {
+        CayenneRuntime runtime = runtime(Database.of("n1")
+                .dataSource(CayenneTestsEnv.COMMON_SCHEMA.dataSource()));
 
         assertSame(runtime.getDefaultDatabase().getClass(), runtime.getDatabase("n1").getClass(),
                 "Must detect the test DB");
@@ -246,7 +252,7 @@ public class CayenneRuntimeBuilder_DatabasesIT {
         TestDataSource brokenDataSource = new TestDataSource().failGetConnection(new SQLException("DB is down"));
 
         // the stack must start when the DB is not available...
-        CayenneRuntime runtime = runtime(DatabaseDescriptor.of("n1").dataSource(brokenDataSource).build());
+        CayenneRuntime runtime = runtime(Database.of("n1").dataSource(brokenDataSource));
         assertEquals(0, brokenDataSource.getConnectionRequests());
 
         // ... and fail only when the Database is actually needed
@@ -255,15 +261,14 @@ public class CayenneRuntimeBuilder_DatabasesIT {
     }
 
     @Test
-    public void schemaUpdateStrategyFromDescriptor() throws SQLException {
+    public void schemaUpdateStrategyFromBuilder() throws SQLException {
 
         // a dedicated empty DB, to see the strategy creating the schema in it
         DataSource dataSource = CayenneDataSource.of(SCHEMA_URL).driverClass(PROPS_DRIVER).userName("sa").build();
-        DatabaseDescriptor descriptor = DatabaseDescriptor.of("n1")
+        Database.Builder database = Database.of("n1")
                 .dataSource(dataSource)
-                .createSchemaIfNeeded()
-                .build();
-        CayenneRuntime runtime = runtimeWithTestmap(descriptor);
+                .createSchemaIfNeeded();
+        CayenneRuntime runtime = runtimeWithTestmap(database);
 
         // the schema of the linked maps is created when the Database is created, not when the runtime is
         assertFalse(tableExists(dataSource, "ARTIST"));
@@ -275,19 +280,18 @@ public class CayenneRuntimeBuilder_DatabasesIT {
     public void defaultSchemaUpdateStrategy() throws SQLException {
 
         DataSource dataSource = CayenneDataSource.of(NO_SCHEMA_URL).driverClass(PROPS_DRIVER).userName("sa").build();
-        runtimeWithTestmap(DatabaseDescriptor.of("n1").dataSource(dataSource).build()).getDatabase("n1");
+        runtimeWithTestmap(Database.of("n1").dataSource(dataSource)).getDatabase("n1");
 
-        // no strategy in the descriptor means skipping the schema update
+        // no strategy in the builder means skipping the schema update
         assertFalse(tableExists(dataSource, "ARTIST"));
     }
 
     @Test
-    public void pkGeneratorFromDescriptor() {
+    public void pkGeneratorFromBuilder() {
         PkGenerator generator = new JdbcPkGenerator();
-        Database database = runtime(DatabaseDescriptor.of("n1")
+        Database database = runtime(Database.of("n1")
                 .dataSource(CayenneTestsEnv.COMMON_SCHEMA.dataSource())
-                .pkGenerator(generator)
-                .build()).getDatabase("n1");
+                .pkGenerator(generator)).getDatabase("n1");
 
         // the custom generator is used in place of the default one of the Database
         assertSame(generator, database.getPkGenerator());

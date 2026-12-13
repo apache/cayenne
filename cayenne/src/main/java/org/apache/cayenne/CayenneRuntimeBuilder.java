@@ -24,13 +24,8 @@ import org.apache.cayenne.access.DataRowStore;
 import org.apache.cayenne.access.DataRowStoreFactory;
 import org.apache.cayenne.access.ObjectContextFactoryFactory;
 import org.apache.cayenne.db.Database;
-import org.apache.cayenne.access.dbsync.SchemaUpdateStrategy;
-import org.apache.cayenne.access.dbsync.SkipSchemaUpdateStrategy;
 import org.apache.cayenne.access.lifecycle.LifecycleEventManager;
 import org.apache.cayenne.access.lifecycle.LifecycleEventsManager;
-import org.apache.cayenne.datasource.CayenneDataSource;
-import org.apache.cayenne.db.DatabaseFactories;
-import org.apache.cayenne.di.AdhocObjectFactory;
 import org.apache.cayenne.di.DIBootstrap;
 import org.apache.cayenne.di.Injector;
 import org.apache.cayenne.di.Key;
@@ -49,7 +44,6 @@ import org.apache.cayenne.map.compiled.CompiledEntity;
 import org.apache.cayenne.map.compiled.CompiledMapping;
 import org.apache.cayenne.map.compiled.CompiledSchema;
 import org.apache.cayenne.map.compiled.MappingCompiler;
-import org.apache.cayenne.project.DatabaseDescriptor;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.project.ProjectLoader;
 import org.apache.cayenne.project.ProjectMerger;
@@ -59,11 +53,11 @@ import org.slf4j.LoggerFactory;
 
 import javax.sql.DataSource;
 import java.net.URL;
-import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -89,8 +83,8 @@ public class CayenneRuntimeBuilder {
     private boolean autoLoadModules;
 
     private int autoNodeSuffix;
-    private DatabaseDescriptor defaultNode;
-    private final Map<DatabaseDescriptor, Set<String>> mapsByNode;
+    private Database.Builder defaultDatabase;
+    private final Map<Database.Builder, Set<String>> mapsByDatabase;
 
     /**
      * @since 6.0
@@ -99,7 +93,7 @@ public class CayenneRuntimeBuilder {
         this.projectLocations = new LinkedHashSet<>();
         this.modules = new ArrayList<>();
         this.autoLoadModules = true;
-        this.mapsByNode = new HashMap<>();
+        this.mapsByDatabase = new LinkedHashMap<>();
     }
 
     /**
@@ -116,22 +110,46 @@ public class CayenneRuntimeBuilder {
      * linked to other Databases.
      */
     public CayenneRuntimeBuilder defaultDatabase(DataSource dataSource) {
-        return defaultDatabase(DatabaseDescriptor.of(nextAutoNodeName()).dataSource(dataSource).build());
+        return defaultDatabase(Database.of(nextAutoNodeName()).dataSource(dataSource));
     }
 
-    public CayenneRuntimeBuilder addDatabase(DatabaseDescriptor node, String... linkedDataMaps) {
-        mapsByNode.put(node, Set.of(linkedDataMaps));
+    /**
+     * Adds a Database that will handle all DataMaps not explicitly linked to other Databases. The runtime creates
+     * the Database from the builder on the first access to it. A builder is obtained via {@link Database#of(String)}:
+     *
+     * <pre>{@code
+     * Database.of("main")
+     *     .dataSource(dataSource)
+     *     .dialect(Dialects.POSTGRES) // optional, detected from the DB if not set
+     *     .createSchemaIfNeeded()
+     * }</pre>
+     *
+     * @since 6.0
+     */
+    public CayenneRuntimeBuilder defaultDatabase(Database.Builder database) {
+        this.defaultDatabase = database;
         return this;
     }
 
     public CayenneRuntimeBuilder addDatabase(DataSource dataSource, String... linkedDataMaps) {
-        DatabaseDescriptor node = DatabaseDescriptor.of(nextAutoNodeName()).dataSource(dataSource).build();
-        mapsByNode.put(node, Set.of(linkedDataMaps));
-        return this;
+        return addDatabase(Database.of(nextAutoNodeName()).dataSource(dataSource), linkedDataMaps);
     }
 
-    public CayenneRuntimeBuilder defaultDatabase(DatabaseDescriptor defaultNode) {
-        this.defaultNode = defaultNode;
+    /**
+     * Adds a Database that will handle the queries of the linked DataMaps. The runtime creates the Database from the
+     * builder on the first access to it. A builder is obtained via {@link Database#of(String)}:
+     *
+     * <pre>{@code
+     * Database.of("main")
+     *     .dataSource(dataSource)
+     *     .dialect(Dialects.POSTGRES) // optional, detected from the DB if not set
+     *     .createSchemaIfNeeded()
+     * }</pre>
+     *
+     * @since 6.0
+     */
+    public CayenneRuntimeBuilder addDatabase(Database.Builder database, String... linkedDataMaps) {
+        mapsByDatabase.put(database, Set.of(linkedDataMaps));
         return this;
     }
 
@@ -233,7 +251,7 @@ public class CayenneRuntimeBuilder {
 
         List<DatabaseHolder> databases = new ArrayList<>();
         Map<String, String> databaseNamesByDataMapName = new HashMap<>();
-        addDatabases(injector, mapping.schema(), databases, databaseNamesByDataMapName);
+        String defaultDatabaseName = addDatabases(injector, mapping.schema(), databases, databaseNamesByDataMapName);
 
         DataRowStore snapshotCache = project.isSharedCacheEnabled()
                 ? injector.getInstance(DataRowStoreFactory.class).createDataRowStore()
@@ -245,7 +263,7 @@ public class CayenneRuntimeBuilder {
                 mapping,
                 databases,
                 databaseNamesByDataMapName,
-                defaultNode != null ? defaultNode.name() : null,
+                defaultDatabaseName,
                 snapshotCache,
                 injector.getInstance(ObjectContextFactoryFactory.class).create(project, snapshotCache));
 
@@ -315,139 +333,56 @@ public class CayenneRuntimeBuilder {
         return url;
     }
 
-    private void addDatabases(
+    // returns the name of the default Database, or null if there is none
+    private String addDatabases(
             Injector injector,
             CompiledSchema schema,
             List<DatabaseHolder> databases,
             Map<String, String> databaseNamesByDataMapName) {
 
-        mapsByNode.forEach((descriptor, mapNames) -> {
+        mapsByDatabase.forEach((builder, mapNames) -> {
             List<String> maps = new ArrayList<>();
+            List<String> missingMaps = new ArrayList<>();
             for (String mn : mapNames) {
-                if (schema.map(mn) == null) {
-                    LOGGER.info("Database '{}' is linked to a non-existing DataMap '{}', ignoring",
-                            descriptor.name(),
-                            mn);
-                } else {
-                    maps.add(mn);
-                }
+                (schema.map(mn) != null ? maps : missingMaps).add(mn);
             }
 
-            addDatabase(injector, descriptor, schema, maps, databases, databaseNamesByDataMapName);
+            DatabaseHolder holder = addDatabase(injector, builder, schema, maps, databases, databaseNamesByDataMapName);
+            missingMaps.forEach(mn -> LOGGER.info(
+                    "Database '{}' is linked to a non-existing DataMap '{}', ignoring", holder.getName(), mn));
         });
 
-        if (defaultNode != null) {
-            LOGGER.info("setting Database '{}' as default, used by all unlinked DataMaps", defaultNode.name());
-
-            // the default node takes ownership of every DataMap not explicitly linked to another node
-            Set<String> linkedMapNames = new HashSet<>();
-            mapsByNode.values().forEach(linkedMapNames::addAll);
-
-            List<String> maps = schema.maps().stream()
-                    .map(CompiledDataMap::name)
-                    .filter(name -> !linkedMapNames.contains(name))
-                    .toList();
-
-            addDatabase(injector, defaultNode, schema, maps, databases, databaseNamesByDataMapName);
+        if (defaultDatabase == null) {
+            return null;
         }
+
+        // the default Database takes ownership of every DataMap not explicitly linked to another Database
+        Set<String> linkedMapNames = new HashSet<>();
+        mapsByDatabase.values().forEach(linkedMapNames::addAll);
+
+        List<String> maps = schema.maps().stream()
+                .map(CompiledDataMap::name)
+                .filter(name -> !linkedMapNames.contains(name))
+                .toList();
+
+        DatabaseHolder holder = addDatabase(injector, defaultDatabase, schema, maps, databases,
+                databaseNamesByDataMapName);
+        LOGGER.info("setting Database '{}' as default, used by all unlinked DataMaps", holder.getName());
+        return holder.getName();
     }
 
-    private static void addDatabase(
+    private static DatabaseHolder addDatabase(
             Injector injector,
-            DatabaseDescriptor descriptor,
+            Database.Builder builder,
             CompiledSchema schema,
             List<String> maps,
             List<DatabaseHolder> databases,
             Map<String, String> databaseNamesByDataMapName) {
 
-        databases.add(database(injector, descriptor, schema, maps));
-        maps.forEach(m -> databaseNamesByDataMapName.put(m, descriptor.name()));
-    }
-
-    // creates no Database yet, as the Database creation needs a DB connection, but fails on an unknown explicit
-    // dialect right away
-    private static DatabaseHolder database(
-            Injector injector,
-            DatabaseDescriptor descriptor,
-            CompiledSchema schema,
-            List<String> maps) {
-
-        DatabaseFactories databaseFactories = injector.getInstance(DatabaseFactories.class);
-        String dialect = descriptor.dialect();
-        if (dialect != null) {
-            databaseFactories.checkRegistered(dialect);
-        }
-
-        // a DataSource created here (and pooled if so configured) is owned by the slot, and is closed on shutdown
-        DataSource ownedDataSource = descriptor.dataSource() == null
-                ? dataSourceFromProperties(injector, descriptor)
-                : null;
-        DataSource dataSource = ownedDataSource != null ? ownedDataSource : descriptor.dataSource();
-
-        SchemaUpdateStrategy schemaUpdateStrategy = schemaUpdateStrategy(injector, descriptor);
-        String[] mapNames = maps.toArray(String[]::new);
-
-        return new DatabaseHolder(descriptor.name(), () -> {
-            Database database;
-            try {
-                database = databaseFactories.database(dialect, descriptor.name(), dataSource, descriptor.pkGenerator());
-            } catch (CayenneRuntimeException e) {
-                throw new CayenneRuntimeException("Error creating Database '%s': %s", e, descriptor.name(),
-                        e.getUnlabeledMessage());
-            }
-
-            try {
-                schemaUpdateStrategy.updateSchema(database, dataSource, schema, mapNames);
-            } catch (SQLException e) {
-                throw new CayenneRuntimeException("Error updating the schema of Database '%s': %s", e,
-                        descriptor.name(), e.getLocalizedMessage());
-            }
-
-            return database;
-        }, ownedDataSource);
-    }
-
-    private static DataSource dataSourceFromProperties(Injector injector, DatabaseDescriptor descriptor) {
-        Map<String, String> props = injector.getInstance(RuntimeProperties.class).toMap();
-        warnOnLegacyProperties(props, descriptor.name());
-        return CayenneDataSource.fromProperties(props, descriptor.name()).build();
-    }
-
-    // Before 6.0 the node properties were keyed by the runtime and the node names ("cayenne.jdbc.url.myruntime.mynode").
-    // Such keys are no longer supported
-    @Deprecated
-    private static void warnOnLegacyProperties(Map<String, String> props, String databaseName) {
-        List<String> jdbcProperties = List.of(
-                RuntimeProperties.JDBC_DRIVER_PROPERTY,
-                RuntimeProperties.JDBC_URL_PROPERTY,
-                RuntimeProperties.JDBC_USERNAME_PROPERTY,
-                RuntimeProperties.JDBC_PASSWORD_PROPERTY,
-                RuntimeProperties.JDBC_MIN_CONNECTIONS_PROPERTY,
-                RuntimeProperties.JDBC_MAX_CONNECTIONS_PROPERTY);
-
-        String end = "." + databaseName;
-        for (String key : props.keySet()) {
-
-            // the map includes all the system properties, so skip the unrelated ones early
-            if (!key.startsWith("cayenne.jdbc.")) {
-                continue;
-            }
-
-            for (String property : jdbcProperties) {
-                String prefix = property + ".";
-                if (key.startsWith(prefix) && key.endsWith(end) && key.length() > prefix.length() + end.length()) {
-                    LOGGER.warn("Ignoring property '{}' with an unsupported '<runtime name>.<node name>' suffix. "
-                            + "Use '{}{}' instead", key, prefix, databaseName);
-                }
-            }
-        }
-    }
-
-    private static SchemaUpdateStrategy schemaUpdateStrategy(Injector injector, DatabaseDescriptor descriptor) {
-        Class<? extends SchemaUpdateStrategy> type = descriptor.schemaUpdateStrategyType();
-        return type != null
-                ? injector.getInstance(AdhocObjectFactory.class).newInstance(SchemaUpdateStrategy.class, type, false)
-                : new SkipSchemaUpdateStrategy();
+        DatabaseHolder holder = builder.build(injector, schema, maps);
+        databases.add(holder);
+        maps.forEach(m -> databaseNamesByDataMapName.put(m, holder.getName()));
+        return holder;
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

@@ -23,7 +23,6 @@ import org.apache.cayenne.access.QueryContext;
 import org.apache.cayenne.db.Database;
 import org.apache.cayenne.access.dbsync.ThrowOnPartialOrCreateSchemaStrategy;
 import org.apache.cayenne.access.lifecycle.LifecycleEventsManager;
-import org.apache.cayenne.project.DatabaseDescriptor;
 import org.apache.cayenne.event.EventManager;
 import org.apache.cayenne.graph.GraphDiff;
 import org.apache.cayenne.map.DataMap;
@@ -83,11 +82,10 @@ public class CayenneRuntimeAssemblyIT {
 
         twoNodeRuntime = CayenneRuntime.of()
                 .addProject(CayenneProjects.DOMAIN_PROVIDER_PROJECT)
-                .addDatabase(DatabaseDescriptor.of("node1")
+                .addDatabase(Database.of("node1")
                         .dataSource(dataSource)
-                        .schemaUpdateStrategy(ThrowOnPartialOrCreateSchemaStrategy.class)
-                        .build(), "map-db1")
-                .addDatabase(DatabaseDescriptor.of("node2").dataSource(dataSource).build(), "map-db2")
+                        .schemaUpdateStrategy(ThrowOnPartialOrCreateSchemaStrategy.class), "map-db1")
+                .addDatabase(Database.of("node2").dataSource(dataSource), "map-db2")
                 .build();
 
         return twoNodeRuntime;
@@ -145,8 +143,8 @@ public class CayenneRuntimeAssemblyIT {
 
         twoNodeRuntime = CayenneRuntime.of()
                 .addProject(CayenneProjects.DOMAIN_PROVIDER_PROJECT)
-                .addDatabase(DatabaseDescriptor.of("node1").dataSource(dataSource).build(), "map-db1")
-                .defaultDatabase(DatabaseDescriptor.of("default").dataSource(dataSource).build())
+                .addDatabase(Database.of("node1").dataSource(dataSource), "map-db1")
+                .defaultDatabase(Database.of("default").dataSource(dataSource))
                 .build();
 
         CayenneRuntime domain = twoNodeRuntime;
@@ -168,7 +166,7 @@ public class CayenneRuntimeAssemblyIT {
 
         twoNodeRuntime = CayenneRuntime.of()
                 .addProject(CayenneProjects.DOMAIN_PROVIDER_PROJECT)
-                .addDatabase(DatabaseDescriptor.of("node1").dataSource(dataSource).build(), "no-such-map")
+                .addDatabase(Database.of("node1").dataSource(dataSource), "no-such-map")
                 .build();
 
         CayenneRuntime domain = twoNodeRuntime;

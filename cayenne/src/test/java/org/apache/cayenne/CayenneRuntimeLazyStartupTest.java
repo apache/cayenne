@@ -18,7 +18,7 @@
  ****************************************************************/
 package org.apache.cayenne;
 
-import org.apache.cayenne.project.DatabaseDescriptor;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.datasource.CayenneDataSource;
 import org.apache.cayenne.query.ObjectSelect;
 import org.apache.cayenne.testdo.testmap.Artist;
@@ -83,7 +83,7 @@ public class CayenneRuntimeLazyStartupTest {
     public void startup_SchemaUpdateStrategy_NoDataSourceAccess() {
 
         DownDataSource dataSource = new DownDataSource();
-        DatabaseDescriptor node = DatabaseDescriptor.of("n1").dataSource(dataSource).createSchemaIfNeeded().build();
+        Database.Builder node = Database.of("n1").dataSource(dataSource).createSchemaIfNeeded();
         runtime = CayenneRuntime.of().addProject("cayenne-testmap.xml").defaultDatabase(node).build();
 
         runtime.newContext();
@@ -98,7 +98,7 @@ public class CayenneRuntimeLazyStartupTest {
     public void startup_ExplicitDialect_NoDataSourceAccess() {
 
         DownDataSource dataSource = new DownDataSource();
-        DatabaseDescriptor node = DatabaseDescriptor.of("n1").dataSource(dataSource).dialect(Dialects.H2).build();
+        Database.Builder node = Database.of("n1").dataSource(dataSource).dialect(Dialects.H2);
         runtime = CayenneRuntime.of().addProject("cayenne-testmap.xml").defaultDatabase(node).build();
         runtime.newContext();
 
@@ -107,10 +107,9 @@ public class CayenneRuntimeLazyStartupTest {
 
     @Test
     public void startup_UnknownDialect() {
-        DatabaseDescriptor node = DatabaseDescriptor.of("n1")
+        Database.Builder node = Database.of("n1")
                 .dataSource(new DownDataSource())
-                .dialect("nosuchdb")
-                .build();
+                .dialect("nosuchdb");
         assertThrows(CayenneRuntimeException.class,
                 () -> CayenneRuntime.of().addProject("cayenne-testmap.xml").defaultDatabase(node).build());
     }

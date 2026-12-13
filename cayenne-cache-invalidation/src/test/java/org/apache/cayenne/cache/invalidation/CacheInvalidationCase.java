@@ -18,7 +18,7 @@
  ****************************************************************/
 package org.apache.cayenne.cache.invalidation;
 
-import org.apache.cayenne.project.DatabaseDescriptor;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.datasource.CayenneDataSource;
 import org.apache.cayenne.di.Module;
 import org.apache.cayenne.CayenneRuntime;
@@ -67,10 +67,9 @@ public abstract class CacheInvalidationCase {
                 .pool(1, 1)
                 .build();
 
-        DatabaseDescriptor database = DatabaseDescriptor.of("lifecycle")
+        Database.Builder database = Database.of("lifecycle")
                 .dataSource(dataSource)
-                .createSchemaIfNeeded()
-                .build();
+                .createSchemaIfNeeded();
 
         return CayenneRuntime.of()
                 .addModule(b -> extend(CacheInvalidationModule.extend(b)))

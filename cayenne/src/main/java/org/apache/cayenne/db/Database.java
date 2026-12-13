@@ -19,23 +19,41 @@
 
 package org.apache.cayenne.db;
 
+import org.apache.cayenne.CayenneRuntime.DatabaseHolder;
+import org.apache.cayenne.CayenneRuntimeException;
+import org.apache.cayenne.RuntimeProperties;
 import org.apache.cayenne.access.StatementContext;
+import org.apache.cayenne.access.dbsync.CreateIfNoSchemaStrategy;
+import org.apache.cayenne.access.dbsync.SchemaUpdateStrategy;
+import org.apache.cayenne.access.dbsync.SkipSchemaUpdateStrategy;
+import org.apache.cayenne.access.dbsync.ThrowOnPartialSchemaStrategy;
 import org.apache.cayenne.access.jdbc.CSParameter;
 import org.apache.cayenne.access.jdbc.PSParameter;
 import org.apache.cayenne.access.sqlbuilder.sqltree.SQLTreeProcessor;
 import org.apache.cayenne.access.translator.ProcedureTranslator;
 import org.apache.cayenne.access.translator.SelectTranslator;
 import org.apache.cayenne.access.types.ExtendedTypes;
+import org.apache.cayenne.datasource.CayenneDataSource;
 import org.apache.cayenne.db.generic.GenericDatabase;
+import org.apache.cayenne.di.AdhocObjectFactory;
+import org.apache.cayenne.di.Injector;
 import org.apache.cayenne.log.SQLLogger;
 import org.apache.cayenne.map.compiled.CompiledMapping;
+import org.apache.cayenne.map.compiled.CompiledSchema;
 import org.apache.cayenne.query.resolved.ResolvedProcedure;
 import org.apache.cayenne.query.resolved.ResolvedSelect;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.sql.DataSource;
 import java.sql.CallableStatement;
 import java.sql.PreparedStatement;
+import java.sql.SQLException;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Supplier;
 
 /**
  * A database that the runtime works with: a DataSource, together with the knowledge of how to talk to the DB
@@ -45,10 +63,10 @@ import java.util.List;
  * and to the specifics of reading its existing schema ({@link #getIntrospectionHints()}), used mostly by the tools.
  * <p>
  * A Database has a name, unique within a runtime, under which the DataMaps are linked to it, and a dialect
- * ({@link #getDialect()}), e.g. "postgres", that selects its behavior. The runtime creates a Database from a
- * {@link org.apache.cayenne.project.DatabaseDescriptor} or a bare DataSource, via {@link DatabaseFactories}, on the
- * first access to it. The {@link DatabaseFactory} of the configured dialect, or of the dialect detected from the
- * JDBC metadata, creates the Database instance.
+ * ({@link #getDialect()}), e.g. "postgres", that selects its behavior. A Database is configured with a
+ * {@link Builder} ({@link #of(String)}), that the runtime calls on the first access to the Database. The
+ * {@link DatabaseFactory} of the configured dialect, or of the dialect detected from the JDBC metadata, creates the
+ * Database instance.
  * <p>
  * {@link GenericDatabase} is the implementation of the "generic" dialect, and the superclass of the
  * database-specific ones, e.g. {@link org.apache.cayenne.db.postgres.PostgresDatabase}. A Database replaces the
@@ -57,6 +75,15 @@ import java.util.List;
  * @since 6.0
  */
 public interface Database {
+
+    /**
+     * Starts configuring a Database with the given name, to be passed to
+     * {@link org.apache.cayenne.CayenneRuntimeBuilder#addDatabase(Database.Builder, String...)} or
+     * {@link org.apache.cayenne.CayenneRuntimeBuilder#defaultDatabase(Database.Builder)}.
+     */
+    static Builder of(String name) {
+        return new Builder(name);
+    }
 
     /**
      * Returns the name of the database, that uniquely identifies it within a CayenneRuntime.
@@ -163,4 +190,185 @@ public interface Database {
      * @see #supportsGeneratedKeys()
      */
     boolean supportsGeneratedKeysForBatchInserts();
+
+    /**
+     * Configures and creates a {@link Database}. Normally passed to
+     * {@link org.apache.cayenne.CayenneRuntimeBuilder#addDatabase(Database.Builder, String...)}, that
+     * {@link #build(Injector, CompiledSchema, List) builds} a holder of the Database, as the Database itself is created
+     * on the first access to it.
+     *
+     * @see Database#of(String)
+     */
+    class Builder {
+
+        private static final Logger LOGGER = LoggerFactory.getLogger(Builder.class);
+
+        private final String name;
+        private DataSource dataSource;
+        private String dialect;
+        private Class<? extends SchemaUpdateStrategy> schemaUpdateStrategyType;
+        private PkGenerator pkGenerator;
+
+        protected Builder(String name) {
+            this.name = Objects.requireNonNull(name, "Null 'name'");
+        }
+
+        /**
+         * Sets the DataSource of the Database. If not set, the DataSource is created from the "cayenne.jdbc.*" runtime
+         * properties, suffixed with the Database name (e.g. "cayenne.jdbc.url.mydb"), or, if those are missing,
+         * unsuffixed.
+         */
+        public Builder dataSource(DataSource dataSource) {
+            this.dataSource = dataSource;
+            return this;
+        }
+
+        /**
+         * Sets the SQL dialect of the Database, e.g. {@link Dialects#POSTGRES}, selecting the {@link DatabaseFactory}
+         * registered for it. If not set, the dialect is detected from the database metadata.
+         */
+        public Builder dialect(String dialect) {
+            this.dialect = dialect != null ? Dialects.checkName(dialect) : null;
+            return this;
+        }
+
+        /**
+         * Sets the strategy to update the DB schema of the DataMaps linked to the Database, run by the runtime when
+         * it creates the Database.
+         */
+        public Builder schemaUpdateStrategy(Class<? extends SchemaUpdateStrategy> schemaUpdateStrategyType) {
+            this.schemaUpdateStrategyType = schemaUpdateStrategyType;
+            return this;
+        }
+
+        public Builder createSchemaIfNeeded() {
+            return schemaUpdateStrategy(CreateIfNoSchemaStrategy.class);
+        }
+
+        public Builder throwOnPartialSchema() {
+            return schemaUpdateStrategy(ThrowOnPartialSchemaStrategy.class);
+        }
+
+        /**
+         * Installs a custom primary key generator, replacing the default generator of the Database.
+         */
+        public Builder pkGenerator(PkGenerator pkGenerator) {
+            this.pkGenerator = pkGenerator;
+            return this;
+        }
+
+        /**
+         * Creates a holder of the Database for the runtime, that creates the Database on the first access to it, and
+         * then updates the DB schema of the DataMaps linked to the Database with the configured
+         * {@link #schemaUpdateStrategy(Class) strategy}. Doesn't connect to the DB, but fails on an unknown explicit
+         * dialect right away. The later changes to this builder don't affect the holder. Called by
+         * {@link org.apache.cayenne.CayenneRuntimeBuilder}.
+         *
+         * @param schema   the schema of the runtime mapping
+         * @param mapNames the names of the DataMaps linked to the Database
+         */
+        public DatabaseHolder build(Injector injector, CompiledSchema schema, List<String> mapNames) {
+
+            String dialect = this.dialect;
+            if (dialect != null) {
+                injector.getInstance(DatabaseFactories.class).checkRegistered(dialect);
+            }
+
+            DataSource dataSource = this.dataSource;
+            PkGenerator pkGenerator = this.pkGenerator;
+            SchemaUpdateStrategy schemaUpdateStrategy = schemaUpdateStrategy(injector);
+            String[] maps = mapNames.toArray(String[]::new);
+
+            // a DataSource created from the properties is owned by the runtime, and is closed on its shutdown
+            AtomicReference<DataSource> ownedDataSource = new AtomicReference<>();
+
+            Supplier<Database> supplier = () -> {
+                DataSource owned = dataSource == null ? dataSourceFromProperties(injector) : null;
+                DataSource resolved = owned != null ? owned : dataSource;
+
+                try {
+                    Database database = create(injector, dialect, resolved, pkGenerator);
+
+                    // the DataSource itself, and not the transaction-bound one of the Database, as the schema update
+                    // must not join the transaction that may have triggered the Database creation
+                    schemaUpdateStrategy.updateSchema(database, resolved, schema, maps);
+
+                    ownedDataSource.set(owned);
+                    return database;
+                } catch (SQLException e) {
+                    close(owned);
+                    throw new CayenneRuntimeException("Error updating the schema of Database '%s': %s", e, name,
+                            e.getLocalizedMessage());
+                } catch (RuntimeException e) {
+                    close(owned);
+                    throw e;
+                }
+            };
+
+            return new DatabaseHolder(name, supplier, () -> close(ownedDataSource.get()));
+        }
+
+        private Database create(Injector injector, String dialect, DataSource dataSource, PkGenerator pkGenerator) {
+            try {
+                return injector.getInstance(DatabaseFactories.class).database(dialect, name, dataSource, pkGenerator);
+            } catch (CayenneRuntimeException e) {
+                throw new CayenneRuntimeException("Error creating Database '%s': %s", e, name,
+                        e.getUnlabeledMessage());
+            }
+        }
+
+        private SchemaUpdateStrategy schemaUpdateStrategy(Injector injector) {
+            return schemaUpdateStrategyType != null
+                    ? injector.getInstance(AdhocObjectFactory.class)
+                            .newInstance(SchemaUpdateStrategy.class, schemaUpdateStrategyType, false)
+                    : new SkipSchemaUpdateStrategy();
+        }
+
+        private DataSource dataSourceFromProperties(Injector injector) {
+            Map<String, String> props = injector.getInstance(RuntimeProperties.class).toMap();
+            warnOnLegacyProperties(props);
+            return CayenneDataSource.fromProperties(props, name).build();
+        }
+
+        private void close(DataSource dataSource) {
+            if (dataSource instanceof AutoCloseable closeable) {
+                try {
+                    closeable.close();
+                } catch (Exception e) {
+                    LOGGER.warn("Error closing the DataSource of Database '{}'", name, e);
+                }
+            }
+        }
+
+        // Before 6.0 the node properties were keyed by the runtime and the node names
+        // ("cayenne.jdbc.url.myruntime.mynode"). Such keys are no longer supported
+        @Deprecated
+        private void warnOnLegacyProperties(Map<String, String> props) {
+            List<String> jdbcProperties = List.of(
+                    RuntimeProperties.JDBC_DRIVER_PROPERTY,
+                    RuntimeProperties.JDBC_URL_PROPERTY,
+                    RuntimeProperties.JDBC_USERNAME_PROPERTY,
+                    RuntimeProperties.JDBC_PASSWORD_PROPERTY,
+                    RuntimeProperties.JDBC_MIN_CONNECTIONS_PROPERTY,
+                    RuntimeProperties.JDBC_MAX_CONNECTIONS_PROPERTY);
+
+            String end = "." + name;
+            for (String key : props.keySet()) {
+
+                // the map includes all the system properties, so skip the unrelated ones early
+                if (!key.startsWith("cayenne.jdbc.")) {
+                    continue;
+                }
+
+                for (String property : jdbcProperties) {
+                    String prefix = property + ".";
+                    if (key.startsWith(prefix) && key.endsWith(end)
+                            && key.length() > prefix.length() + end.length()) {
+                        LOGGER.warn("Ignoring property '{}' with an unsupported '<runtime name>.<node name>' "
+                                + "suffix. Use '{}{}' instead", key, prefix, name);
+                    }
+                }
+            }
+        }
+    }
 }

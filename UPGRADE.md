@@ -346,8 +346,9 @@
    lowercase name ("postgres", "mysql", "hsqldb", ...) instead of a `DbAdapter` class name. The built-in names are
    the constants of `org.apache.cayenne.db.Dialects`.
 
-   * The runtime bootstrap API follows the rename. `DataNodeDescriptor` becomes `DatabaseDescriptor`, and the adapter
-     class is replaced with the dialect name:
+   * The runtime bootstrap API follows the rename. `DataNodeDescriptor` is replaced with a builder obtained via
+     `Database.of(name)`, that is passed to the runtime builder as is, with no `build()` call. The adapter class is
+     replaced with the dialect name:
 
      ```java
      // 5.0
@@ -358,7 +359,7 @@
 
      // 6.0
      CayenneRuntime.of()
-             .addDatabase(DatabaseDescriptor.of("node1").dataSource(ds).dialect(Dialects.POSTGRES).build())
+             .addDatabase(Database.of("node1").dataSource(ds).dialect(Dialects.POSTGRES))
              .defaultDatabase(ds2)
              .build();
      ```
@@ -416,7 +417,7 @@
      stored in the CayenneModeler preferences is reset to "Automatic".
    * `DataNodeFactory` (runtime) and `DbAdapterFactory` (dbsync) are replaced with
      `org.apache.cayenne.db.DatabaseFactories`. Instead of a custom `DataNodeFactory`, pass a ready DataSource and the
-     schema update strategy in the `DatabaseDescriptor`, or override `DatabaseFactories.database(..)`.
+     schema update strategy to `Database.of(name)`, or override `DatabaseFactories.database(..)`.
      `ToolsInjectorBuilder` is removed: pass the modules loaded with
      `new ModuleLoader().load(CayenneToolsModuleProvider.class, classLoader)` to `DIBootstrap.createInjector(..)`.
    * `cayenne-dbsync`: `MergerContext.Builder.dataNode(..)` and `FiltersConfigBuilder.dbAdapter(..)` are renamed

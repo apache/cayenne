@@ -53,11 +53,12 @@ include::{java-examples}/StartingTest.java[tags=dataSource]
 ----
 
 When a Database needs to be customized, e.g., to let Cayenne create the DB schema on the first connection, to set
-a specific SQL dialect instead of detecting it, or to give the Database a name, use a `DatabaseDescriptor`:
+a specific SQL dialect instead of detecting it, or to give the Database a name, configure it with
+`Database.of(name)`:
 
 [source,java,indent=0]
 ----
-include::{java-examples}/StartingTest.java[tags=databaseDescriptor]
+include::{java-examples}/StartingTest.java[tags=databaseBuilder]
 ----
 
 There can be more than one Database. Each one is linked to its DataMaps by name. The "default" Database is optional,

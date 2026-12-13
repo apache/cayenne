@@ -63,7 +63,7 @@ public class CayenneRuntimeDatabasesIT {
         return new CayenneRuntime(
                 injector,
                 env.mapping(),
-                databases.entrySet().stream().map(e -> new DatabaseHolder(e.getKey(), e.getValue(), null)).toList(),
+                databases.entrySet().stream().map(e -> new DatabaseHolder(e.getKey(), e.getValue(), () -> {})).toList(),
                 databaseNamesByDataMapName,
                 defaultDatabaseName,
                 null,

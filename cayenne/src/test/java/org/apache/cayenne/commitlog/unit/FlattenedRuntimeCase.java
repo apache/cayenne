@@ -18,7 +18,7 @@
  ****************************************************************/
 package org.apache.cayenne.commitlog.unit;
 
-import org.apache.cayenne.project.DatabaseDescriptor;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.datasource.CayenneDataSource;
 import org.apache.cayenne.CayenneRuntime;
 import org.apache.cayenne.CayenneRuntimeBuilder;
@@ -58,10 +58,9 @@ public class FlattenedRuntimeCase {
 				.userName("sa")
 				.build();
 
-		DatabaseDescriptor database = DatabaseDescriptor.of("node1")
+		Database.Builder database = Database.of("node1")
 				.dataSource(dataSource)
-				.createSchemaIfNeeded()
-				.build();
+				.createSchemaIfNeeded();
 
 		return CayenneRuntime.of()
 				.addProject("cayenne-lifecycle.xml")

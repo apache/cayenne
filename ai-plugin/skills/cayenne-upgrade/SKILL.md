@@ -93,7 +93,7 @@ hold the facts. Find the affected application code and fix it. Common cases:
 - **DataNode removed** — DataNodes are configured in code as Databases. Find where the app builds its `CayenneRuntime`
   and add the Database with `defaultDatabase(..)` (one) or `addDatabase(.., "map1", ...)` (several, linked to the DataMaps
   from the `DataMap:` details lines), per `runtime-api.md`. Take the JDBC driver, URL, user name, pool sizes and
-  `dialect` (passed to `DatabaseDescriptor.Builder.dialect(..)`) from `details`. A password is never reported: take it from the app's existing configuration, or ask the
+  `dialect` (passed to `Database.of(name).dialect(..)`) from `details`. A password is never reported: take it from the app's existing configuration, or ask the
   user — never hardcode a secret. A JNDI `DataSource factory` means the DataSource comes from JNDI under the name in
   `DataSource factory parameters`. If the app already configures the DataSource in code (e.g. via Bootique or
   Spring), only confirm the DataMap linkage.
