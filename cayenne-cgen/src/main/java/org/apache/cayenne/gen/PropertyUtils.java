@@ -29,7 +29,7 @@ import java.util.Optional;
 import org.apache.cayenne.EmbeddableObject;
 import org.apache.cayenne.Fault;
 import org.apache.cayenne.Persistent;
-import org.apache.cayenne.dba.TypesMapping;
+import org.apache.cayenne.db.TypesMapping;
 import org.apache.cayenne.di.AdhocObjectFactory;
 import org.apache.cayenne.di.DIRuntimeException;
 import org.apache.cayenne.exp.property.BaseIdProperty;

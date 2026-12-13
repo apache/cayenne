@@ -19,15 +19,12 @@
 
 package org.apache.cayenne.dbsync.merge.token.db;
 
-import org.apache.cayenne.access.DataNode;
-import org.apache.cayenne.dba.DbAdapter;
-import org.apache.cayenne.dba.QuotingStrategy;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.dbsync.merge.factory.MergerTokenFactory;
 import org.apache.cayenne.dbsync.merge.token.MergerToken;
 import org.apache.cayenne.map.DbAttribute;
 import org.apache.cayenne.map.DbEntity;
 
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -40,19 +37,8 @@ public class SetNotNullToDb extends AbstractToDbToken.EntityAndColumn {
     }
 
     @Override
-    public List<String> createSql(DataNode node) {
-        DbAdapter adapter = node.getAdapter();
-
-        QuotingStrategy quotes = adapter.getQuotingStrategy(CompiledModel.table(getEntity()));
-        StringBuilder sql = new StringBuilder("ALTER TABLE ");
-        quotes.appendFQN(sql, getEntity().getCatalog(), getEntity().getSchema(), getEntity().getName());
-        sql.append(" ALTER COLUMN ");
-        quotes.appendStart(sql);
-        sql.append(getColumn().getName());
-        quotes.appendEnd(sql);
-        sql.append(" SET NOT NULL");
-
-        return Collections.singletonList(sql.toString());
+    public List<String> createSql(Database database) {
+        return database.getDDLGenerator().modifyColumnNullable(CompiledModel.column(getColumn()));
     }
 
     @Override

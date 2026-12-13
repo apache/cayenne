@@ -18,7 +18,7 @@
  ****************************************************************/
 package org.apache.cayenne.access.dbsync;
 
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.map.compiled.CompiledSchema;
 
 import javax.sql.DataSource;
@@ -32,7 +32,7 @@ import javax.sql.DataSource;
 public class SkipSchemaUpdateStrategy implements SchemaUpdateStrategy {
 
     @Override
-    public void updateSchema(DbAdapter adapter, DataSource dataSource, CompiledSchema schema, String... dataMaps) {
+    public void updateSchema(Database database, DataSource dataSource, CompiledSchema schema, String... dataMaps) {
         // does nothing
     }
 }

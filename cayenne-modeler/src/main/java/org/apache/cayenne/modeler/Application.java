@@ -20,10 +20,8 @@
 package org.apache.cayenne.modeler;
 
 import org.apache.cayenne.project.ProjectLoader;
-import org.apache.cayenne.dbsync.reverse.configuration.DbAdapterFactory;
 import org.apache.cayenne.dbsync.reverse.configuration.ToolsModule;
 import org.apache.cayenne.dbsync.DbSyncModule;
-import org.apache.cayenne.dbsync.merge.factory.MergerTokenFactoryProvider;
 import org.apache.cayenne.di.DIBootstrap;
 import org.apache.cayenne.di.Injector;
 import org.apache.cayenne.modeler.pref.dbconnector.DBConnectors;
@@ -49,6 +47,9 @@ import org.apache.cayenne.projecttools.ProjectToolsModule;
 import org.apache.cayenne.projecttools.ProjectSaver;
 import org.apache.cayenne.projecttools.upgrade.ProjectUpgrader;
 import org.apache.cayenne.projecttools.validation.ProjectValidator;
+import org.apache.cayenne.di.Module;
+import org.apache.cayenne.di.spi.ModuleLoader;
+import org.apache.cayenne.tools.CayenneToolsModuleProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -57,6 +58,7 @@ import java.awt.Component;
 import java.io.File;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.ArrayList;
 
 /**
  * A main modeler application class that manages the main app frame and everything below it.
@@ -142,12 +144,19 @@ public class Application {
         return injector.getInstance(ProjectNodeParentGetter.class);
     }
 
-    public DbAdapterFactory getDbAdapterFactory() {
-        return injector.getInstance(DbAdapterFactory.class);
-    }
-
-    public MergerTokenFactoryProvider getMergerTokenFactoryProvider() {
-        return injector.getInstance(MergerTokenFactoryProvider.class);
+    /**
+     * Creates an injector for a tools operation (DB import, DB generation, class generation, etc.), with the tools
+     * extensions auto-loaded from the current Modeler classpath, plus the additional modules, that may override the
+     * standard services. A new injector should be created per operation, as the classpath may change in between.
+     */
+    public Injector createToolsInjector(Module... additionalModules) {
+        List<Module> modules = new ArrayList<>(
+                new ModuleLoader().load(CayenneToolsModuleProvider.class, getClassLoader().getClassLoader()));
+        modules.add(new ProjectToolsModule());
+        modules.add(new DbSyncModule());
+        modules.add(new ToolsModule(LOGGER));
+        modules.addAll(List.of(additionalModules));
+        return DIBootstrap.createInjector(modules);
     }
 
     public CayenneUndoManager getUndoManager() {

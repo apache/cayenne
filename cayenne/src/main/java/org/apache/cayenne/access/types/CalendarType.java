@@ -19,7 +19,7 @@
 package org.apache.cayenne.access.types;
 
 import org.apache.cayenne.CayenneRuntimeException;
-import org.apache.cayenne.dba.TypesMapping;
+import org.apache.cayenne.db.TypesMapping;
 
 import java.sql.CallableStatement;
 import java.sql.PreparedStatement;

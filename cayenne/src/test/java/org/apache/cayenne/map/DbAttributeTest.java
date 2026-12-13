@@ -19,7 +19,7 @@
 
 package org.apache.cayenne.map;
 
-import org.apache.cayenne.dba.TypesMapping;
+import org.apache.cayenne.db.TypesMapping;
 import org.junit.jupiter.api.Test;
 
 import java.sql.Types;

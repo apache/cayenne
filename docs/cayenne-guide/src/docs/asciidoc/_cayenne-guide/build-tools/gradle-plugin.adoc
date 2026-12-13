@@ -134,7 +134,7 @@ Cdbgen task drops and/or generates tables in a database on Cayenne DataMap. Full
 ----
 cdbgen {
 
-    adapter 'org.apache.cayenne.dba.derby.DerbyAdapter'
+    dialect 'derby'
 
     dataSource {
         driver 'org.apache.derby.jdbc.EmbeddedDriver'

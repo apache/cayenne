@@ -22,7 +22,7 @@ import org.apache.cayenne.CayenneRuntime;
 import org.apache.cayenne.CoreModule;
 import org.apache.cayenne.ObjectContext;
 import org.apache.cayenne.Persistent;
-import org.apache.cayenne.access.DataNode;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.access.types.ValueObjectType;
 import org.apache.cayenne.datasource.CayenneDataSource;
 import org.apache.cayenne.map.DataMap;
@@ -100,7 +100,7 @@ public class GeneratedPkValueTypeIT {
                 .userName("sa")
                 .build();
         runtime = CayenneRuntime.of()
-                .defaultDataNode(dataSource)
+                .defaultDatabase(dataSource)
                 .addModule(b -> CoreModule.extend(b).addValueObjectType(PkWrapperType.class))
                 .build();
 
@@ -127,8 +127,8 @@ public class GeneratedPkValueTypeIT {
         try (Connection c = dataSource.getConnection(); Statement s = c.createStatement()) {
             s.execute("CREATE TABLE VO_PK (ID INTEGER NOT NULL PRIMARY KEY)");
         }
-        DataNode node = domain.getDefaultNode();
-        node.getPkGenerator().createAutoPk(node, List.of(domain.getMapping().schema().table("VO_PK")));
+        Database database = domain.getDefaultDatabase();
+        database.getPkGenerator().createAutoPk(database, List.of(domain.getMapping().schema().table("VO_PK")));
 
         ObjectContext context = runtime.newContext();
         Persistent object = context.newObject("VoPk");

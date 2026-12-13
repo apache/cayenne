@@ -181,12 +181,29 @@ public class UpgradeHandler_V15Test extends BaseUpgradeHandlerTest {
         assertEquals(Map.of("name", "byProcedure"),
                 attributes(elements(document, "/dataMap/sqlQuery[@name='byProcedure']").get(0)));
 
+        // the adapter classes of the SQL strings become dialect names. A removed adapter is dropped if the current one
+        // of its dialect has SQL, and a custom adapter keeps its class name
+        List<Element> dialectSqls = elements(document, "/dataMap/sqlQuery[@name='byDialect']/sql");
+        assertEquals(List.of("SELECT 1", "SELECT 3", "SELECT 4", "SELECT 5"),
+                dialectSqls.stream().map(Element::getTextContent).toList());
+        assertEquals(List.of("", "hsqldb", "postgres", "org.example.CustomAdapter"),
+                dialectSqls.stream().map(e -> e.getAttribute("dialect")).toList());
+        assertTrue(elements(document, "//*[@adapterClass]").isEmpty());
+
         // the mapped callbacks are removed, keeping the rest of the entity
         assertTrue(elements(document, "/dataMap/objEntity/*[@methodName]").isEmpty());
         assertEquals(List.of("objAttribute"), childNames(elements(document, "/dataMap/objEntity[@name='Artist']").get(0)));
 
-        // only the removed callbacks are a lossy change
+        // only the removed callbacks and the custom adapter SQL are a lossy change
         List<UpgradeChange> changes = unit.getChanges();
+        UpgradeChange droppedSql = changes.stream()
+                .filter(c -> c.message().contains("HSQLDBNoSchemaAdapter")).findFirst().orElseThrow();
+        assertFalse(droppedSql.affectsRuntime());
+        UpgradeChange customSql = changes.stream()
+                .filter(c -> c.message().contains("org.example.CustomAdapter")).findFirst().orElseThrow();
+        assertTrue(customSql.affectsRuntime());
+
+        changes = changes.stream().filter(c -> c != droppedSql && c != customSql).toList();
         assertEquals(4, changes.size(), changes.toString());
         assertTrue(changes.get(0).message().contains("legacy 'config' tag"), changes.toString());
         assertTrue(changes.get(1).message().contains("'label' of objEntity 'Artist'"), changes.toString());
@@ -194,7 +211,8 @@ public class UpgradeHandler_V15Test extends BaseUpgradeHandlerTest {
         assertTrue(changes.get(3).message().contains("'Artist'"), changes.toString());
         assertEquals(List.of("postAdd: onPostAdd", "prePersist: onPrePersist", "postLoad: onPostLoad"),
                 changes.get(3).details());
-        assertEquals(List.of(changes.get(3)), changes.stream().filter(UpgradeChange::affectsRuntime).toList());
+        assertEquals(List.of(customSql, changes.get(3)),
+                unit.getChanges().stream().filter(UpgradeChange::affectsRuntime).toList());
     }
 
     private String comment(Element parent) {

@@ -21,13 +21,14 @@
 package org.apache.cayenne.access;
 
 import org.apache.cayenne.DataRow;
+import org.apache.cayenne.MockDataChannel;
 import org.apache.cayenne.ObjectContext;
+import org.apache.cayenne.db.Database;
+import org.apache.cayenne.map.compiled.TestMappings;
 import org.apache.cayenne.query.SQLQuery;
-import org.apache.cayenne.unit.DataNodes;
 import org.apache.cayenne.query.resolved.ResolvedQuery;
 import org.apache.cayenne.query.resolved.ResolvedSQL;
-import org.apache.cayenne.MockDataChannel;
-import org.apache.cayenne.map.compiled.TestMappings;
+import org.apache.cayenne.unit.db.TestDatabase;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -66,31 +67,31 @@ public class QueryContextTest {
 
     @Test
     public void addStatementContext() {
-        DataNode node = DataNodes.named("n1");
+        Database database = TestDatabase.genericDatabase("n1");
         QueryContext context = newContext(false);
         StatementContext statementContext = newStatementContext("SELECT 1");
 
-        context.addStatementContext(node, statementContext);
+        context.addStatementContext(database, statementContext);
 
         assertFalse(statementContext.isIteratedResult());
         assertFalse(statementContext.isExclusiveConnection());
-        assertEquals(Map.of(node, List.of(statementContext)), context.getStatementContexts());
+        assertEquals(Map.of(database, List.of(statementContext)), context.getStatementContexts());
     }
 
     @Test
     public void addedStatementsGetOperationFlags() {
-        DataNode node = DataNodes.named("n1");
+        Database database = TestDatabase.genericDatabase("n1");
         QueryContext context = newContext(true);
 
         StatementContext before = newStatementContext("1");
-        context.addStatementContext(node, before);
+        context.addStatementContext(database, before);
         assertTrue(before.isIteratedResult());
         assertFalse(before.isExclusiveConnection());
 
         // the flag reaches both the statements added before and after it is set
         context.setExclusiveConnection(true);
         StatementContext after = newStatementContext("2");
-        context.addStatementContext(node, after);
+        context.addStatementContext(database, after);
         assertTrue(before.isExclusiveConnection());
         assertTrue(after.isExclusiveConnection());
         assertTrue(after.isIteratedResult());
@@ -98,8 +99,8 @@ public class QueryContextTest {
 
     @Test
     public void statementsGroupedByNodeInOrder() {
-        DataNode n1 = DataNodes.named("n1");
-        DataNode n2 = DataNodes.named("n2");
+        Database n1 = TestDatabase.genericDatabase("n1");
+        Database n2 = TestDatabase.genericDatabase("n2");
         QueryContext context = newContext(false);
 
         StatementContext s1 = newStatementContext("1");
@@ -109,16 +110,16 @@ public class QueryContextTest {
         context.addStatementContext(n1, s2);
         context.addStatementContext(n2, s3);
 
-        Map<DataNode, List<StatementContext>> byNode = context.getStatementContexts();
-        assertEquals(List.of(n2, n1), List.copyOf(byNode.keySet()));
-        assertEquals(List.of(s1, s3), byNode.get(n2));
-        assertEquals(List.of(s2), byNode.get(n1));
+        Map<Database, List<StatementContext>> byDatabase = context.getStatementContexts();
+        assertEquals(List.of(n2, n1), List.copyOf(byDatabase.keySet()));
+        assertEquals(List.of(s1, s3), byDatabase.get(n2));
+        assertEquals(List.of(s2), byDatabase.get(n1));
     }
 
     @Test
     public void clearStatementContexts() {
         QueryContext context = newContext(false);
-        context.addStatementContext(DataNodes.named("n1"), newStatementContext("1"));
+        context.addStatementContext(TestDatabase.genericDatabase("n1"), newStatementContext("1"));
 
         context.clearStatementContexts();
 

@@ -29,7 +29,6 @@ import org.apache.cayenne.modeler.event.display.DataMapDisplayEvent;
 import org.apache.cayenne.modeler.project.CgenOps;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.ui.project.editor.project.ProjectGeneratorsTab;
-import org.apache.cayenne.tools.ToolsInjectorBuilder;
 import org.slf4j.helpers.NOPLogger;
 
 import javax.swing.JOptionPane;
@@ -50,8 +49,8 @@ public class ProjectCgenTab extends ProjectGeneratorsTab {
             return;
         }
         boolean generationFail = false;
-        ClassGenerationActionFactory actionFactory = new ToolsInjectorBuilder()
-                .create()
+        ClassGenerationActionFactory actionFactory = session.app()
+                .createToolsInjector()
                 .getInstance(ClassGenerationActionFactory.class);
 
         for (DataMap dataMap : dataMaps) {

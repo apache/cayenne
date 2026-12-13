@@ -25,6 +25,7 @@ import org.apache.cayenne.modeler.pref.adapters.DataMapPrefs;
 import org.apache.cayenne.modeler.pref.dbconnector.DBConnector;
 import org.apache.cayenne.mcp.tools.dbimport.protocol.DbImportErrorCode;
 import org.apache.cayenne.mcp.tools.dbimport.protocol.DbImportRunResult;
+import org.apache.cayenne.db.Dialects;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -163,7 +164,7 @@ public class DbImportRunValidationTest {
         connector.setUserName("SA");
         connector.setPassword("");
         connector.setJdbcDriver("com.nonexistent.Driver");
-        connector.setDbAdapter("org.apache.cayenne.dba.hsqldb.HSQLDBAdapter");
+        connector.setDialect(Dialects.HSQLDB);
         String projectId = PreferenceNodeIds.idForPath(projectFile.toUri().getRawPath());
         new DataMapPrefs(locator.dataMapNode(projectId, "TestMap")).setConnector(connector);
 
@@ -194,7 +195,7 @@ public class DbImportRunValidationTest {
         connector.setUserName("SA");
         connector.setPassword("");
         connector.setJdbcDriver("org.hsqldb.jdbc.JDBCDriver");
-        connector.setDbAdapter("org.apache.cayenne.dba.hsqldb.HSQLDBAdapter");
+        connector.setDialect(Dialects.HSQLDB);
         String projectId = PreferenceNodeIds.idForPath(projectFile.toUri().getRawPath());
         new DataMapPrefs(locator.dataMapNode(projectId, "TestMap")).setConnector(connector);
 

@@ -35,12 +35,12 @@ public final class NamedSQLQuery extends NamedQuery {
     private Object root;
     private String sql;
     private Map<String, Integer> prefetchesMap;
-    private Map<String, String> adapterSql;
+    private Map<String, String> dialectSql;
     private CapsStrategy columnNamesCapitalization;
 
     public NamedSQLQuery() {
         this.prefetchesMap = new HashMap<>();
-        this.adapterSql = new HashMap<>();
+        this.dialectSql = new HashMap<>();
     }
 
     /**
@@ -73,17 +73,22 @@ public final class NamedSQLQuery extends NamedQuery {
     }
 
     /**
-     * Returns map of db adapter specific SQL statements.
+     * Returns the database-specific SQL statements of this query, keyed by the dialect name.
+     *
+     * @see org.apache.cayenne.db.Dialects
+     * @since 6.0
      */
-    public Map<String, String> getAdapterSql() {
-        return adapterSql;
+    public Map<String, String> getDialectSql() {
+        return dialectSql;
     }
 
     /**
-     * Sets a map db adapter specific SQL statements for this query.
+     * Sets the database-specific SQL statements of this query, keyed by the dialect name.
+     *
+     * @since 6.0
      */
-    public void setAdapterSql(Map<String, String> adapterSql) {
-        this.adapterSql = adapterSql;
+    public void setDialectSql(Map<String, String> dialectSql) {
+        this.dialectSql = dialectSql;
     }
 
     /**
@@ -169,17 +174,17 @@ public final class NamedSQLQuery extends NamedQuery {
             encoder.start("sql").cdata(sql, true).end();
         }
 
-        // encode adapter SQL
-        if (adapterSql != null && !adapterSql.isEmpty()) {
-            // sorting entries by adapter name
-            TreeSet<String> keys = new TreeSet<>(adapterSql.keySet());
+        // encode dialect SQL
+        if (dialectSql != null && !dialectSql.isEmpty()) {
+            // sorting entries by dialect name
+            TreeSet<String> keys = new TreeSet<>(dialectSql.keySet());
             for (String key : keys) {
-                String value = adapterSql.get(key);
+                String value = dialectSql.get(key);
                 if (key != null && value != null) {
                     String sql = value.trim();
                     if (!sql.isEmpty()) {
                         encoder.start("sql")
-                                .attribute("adapterClass", key)
+                                .attribute("dialect", key)
                                 .cdata(sql, true)
                                 .end();
                     }

@@ -22,7 +22,8 @@ package org.apache.cayenne.dbsync.reverse.configuration;
 import org.apache.cayenne.CoreModuleExtender;
 import org.apache.cayenne.di.Binder;
 
-// this class exists so that ToolsModule can call "initAllExtensions()" that is protected in CoreModuleExtender.
+// this class exists so that ToolsModule can call "initAllExtensions()" and "addBuiltInDatabaseDetectors()" that are
+// protected in CoreModuleExtender.
 class ToolsCoreModuleExtender extends CoreModuleExtender {
 
     public ToolsCoreModuleExtender(Binder binder) {
@@ -32,5 +33,10 @@ class ToolsCoreModuleExtender extends CoreModuleExtender {
     @Override
     protected CoreModuleExtender initAllExtensions() {
         return super.initAllExtensions();
+    }
+
+    @Override
+    protected CoreModuleExtender addBuiltInDatabaseDetectors() {
+        return super.addBuiltInDatabaseDetectors();
     }
 }

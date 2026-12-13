@@ -74,7 +74,8 @@ public class MigrateAction extends DBConnectionAwareAction {
         String selectedCatalog = optionsDialog == null ? null : optionsDialog.getSelectedCatalog();
         String selectedSchema = optionsDialog == null ? null : optionsDialog.getSelectedSchema();
 
-        MergerTokenFactoryProvider mergerTokenFactoryProvider = app.getMergerTokenFactoryProvider();
+        MergerTokenFactoryProvider mergerTokenFactoryProvider = app.createToolsInjector()
+                .getInstance(MergerTokenFactoryProvider.class);
 
         // ... show dialog...
         new MergerOptionsDialog(
@@ -144,7 +145,7 @@ public class MigrateAction extends DBConnectionAwareAction {
 
     @SuppressWarnings("unchecked")
     private List<String> getCatalogs(DataSourceDialog connectWizard, Connection connection) throws Exception {
-        if(!connectWizard.getAdapter().supportsCatalogsOnReverseEngineering()) {
+        if(!connectWizard.getDatabase().getDbImportHints().supportsCrossCatalogAccess()) {
             return (List<String>) Collections.EMPTY_LIST;
         }
 

@@ -109,7 +109,7 @@ public final class UpgradeHandler_V13 implements UpgradeHandler {
     // the node settings needed to recreate it in code, except for the password
     private List<String> nodeDetails(Element node) {
         List<String> details = new ArrayList<>();
-        addAttributeDetail(details, node, "adapter", "adapter");
+        addAdapterDetail(details, node);
         addAttributeDetail(details, node, "factory", "DataSource factory");
         addAttributeDetail(details, node, "parameters", "DataSource factory parameters");
         addAttributeDetail(details, node, "schema-update-strategy", "schema update strategy");
@@ -142,6 +142,16 @@ public final class UpgradeHandler_V13 implements UpgradeHandler {
             }
         }
         return details;
+    }
+
+    // the node is recreated in code with the dialect name of the adapter (CAY-3094), so the name is reported instead
+    // of the adapter class
+    private void addAdapterDetail(List<String> details, Element node) {
+        String adapter = node.getAttribute("adapter").trim();
+        if (!adapter.isEmpty()) {
+            String dialect = UpgradeHandler_V15.dialectForAdapter(adapter);
+            details.add(dialect != null ? "dialect: " + dialect : "custom DbAdapter: " + adapter);
+        }
     }
 
     private void addAttributeDetail(List<String> details, Element element, String attribute, String label) {

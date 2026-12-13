@@ -20,19 +20,19 @@
 package org.apache.cayenne.modeler.ui.action;
 
 import org.apache.cayenne.project.ProjectNode;
-import org.apache.cayenne.dba.db2.DB2Adapter;
-import org.apache.cayenne.dba.derby.DerbyAdapter;
-import org.apache.cayenne.dba.firebird.FirebirdAdapter;
-import org.apache.cayenne.dba.frontbase.FrontBaseAdapter;
-import org.apache.cayenne.dba.h2.H2Adapter;
-import org.apache.cayenne.dba.hsqldb.HSQLDBAdapter;
-import org.apache.cayenne.dba.ingres.IngresAdapter;
-import org.apache.cayenne.dba.mysql.MySQLAdapter;
-import org.apache.cayenne.dba.oracle.OracleAdapter;
-import org.apache.cayenne.dba.postgres.PostgresAdapter;
-import org.apache.cayenne.dba.sqlite.SQLiteAdapter;
-import org.apache.cayenne.dba.sqlserver.SQLServerAdapter;
-import org.apache.cayenne.dba.sybase.SybaseAdapter;
+import org.apache.cayenne.db.db2.DB2Database;
+import org.apache.cayenne.db.derby.DerbyDatabase;
+import org.apache.cayenne.db.firebird.FirebirdDatabase;
+import org.apache.cayenne.db.frontbase.FrontBaseDatabase;
+import org.apache.cayenne.db.h2.H2Database;
+import org.apache.cayenne.db.hsqldb.HSQLDBDatabase;
+import org.apache.cayenne.db.ingres.IngresDatabase;
+import org.apache.cayenne.db.mysql.MySQLDatabase;
+import org.apache.cayenne.db.oracle.OracleDatabase;
+import org.apache.cayenne.db.postgres.PostgresDatabase;
+import org.apache.cayenne.db.sqlite.SQLiteDatabase;
+import org.apache.cayenne.db.sqlserver.SQLServerDatabase;
+import org.apache.cayenne.db.sybase.SybaseDatabase;
 import org.apache.cayenne.dbsync.naming.NameBuilder;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.DbEntity;
@@ -77,29 +77,29 @@ public class ImportEOModelAction extends AppAction {
         super(application, "Import EOModel");
 
         this.adaptersByEofPlugin = new HashMap<>();
-        adaptersByEofPlugin.put("com.webobjects.jdbcadaptor.SybasePlugIn", SybaseAdapter.class.getName());
-        adaptersByEofPlugin.put("com.webobjects.jdbcadaptor.MerantPlugIn", SQLServerAdapter.class.getName());
-        adaptersByEofPlugin.put("com.webobjects.jdbcadaptor.MicrosoftPlugIn", SQLServerAdapter.class.getName());
-        adaptersByEofPlugin.put("com.webobjects.jdbcadaptor.MySQLPlugIn", MySQLAdapter.class.getName());
-        adaptersByEofPlugin.put("com.webobjects.jdbcadaptor.OraclePlugIn", OracleAdapter.class.getName());
-        adaptersByEofPlugin.put("com.webobjects.jdbcadaptor.FrontbasePlugIn", FrontBaseAdapter.class.getName());
-        adaptersByEofPlugin.put("PostgresqlPlugIn", PostgresAdapter.class.getName());
+        adaptersByEofPlugin.put("com.webobjects.jdbcadaptor.SybasePlugIn", SybaseDatabase.class.getName());
+        adaptersByEofPlugin.put("com.webobjects.jdbcadaptor.MerantPlugIn", SQLServerDatabase.class.getName());
+        adaptersByEofPlugin.put("com.webobjects.jdbcadaptor.MicrosoftPlugIn", SQLServerDatabase.class.getName());
+        adaptersByEofPlugin.put("com.webobjects.jdbcadaptor.MySQLPlugIn", MySQLDatabase.class.getName());
+        adaptersByEofPlugin.put("com.webobjects.jdbcadaptor.OraclePlugIn", OracleDatabase.class.getName());
+        adaptersByEofPlugin.put("com.webobjects.jdbcadaptor.FrontbasePlugIn", FrontBaseDatabase.class.getName());
+        adaptersByEofPlugin.put("PostgresqlPlugIn", PostgresDatabase.class.getName());
 
         this.adaptersByDriver = new HashMap<>();
-        adaptersByDriver.put("oracle.jdbc.driver.OracleDriver", OracleAdapter.class.getName());
-        adaptersByDriver.put("com.sybase.jdbc2.jdbc.SybDriver", SybaseAdapter.class.getName());
-        adaptersByDriver.put("com.mysql.jdbc.Driver", MySQLAdapter.class.getName());
-        adaptersByDriver.put("com.mysql.cj.jdbc.Driver", MySQLAdapter.class.getName());
-        adaptersByDriver.put("com.ibm.db2.jcc.DB2Driver", DB2Adapter.class.getName());
-        adaptersByDriver.put("org.hsqldb.jdbcDriver", HSQLDBAdapter.class.getName());
-        adaptersByDriver.put("org.h2.Driver", H2Adapter.class.getName());
-        adaptersByDriver.put("org.postgresql.Driver", PostgresAdapter.class.getName());
-        adaptersByDriver.put("com.microsoft.sqlserver.jdbc.SQLServerDriver", SQLServerAdapter.class.getName());
-        adaptersByDriver.put("org.apache.derby.jdbc.EmbeddedDriver", DerbyAdapter.class.getName());
-        adaptersByDriver.put("jdbc.FrontBase.FBJDriver", FrontBaseAdapter.class.getName());
-        adaptersByDriver.put("com.ingres.jdbc.IngresDriver", IngresAdapter.class.getName());
-        adaptersByDriver.put("org.sqlite.JDBC", SQLiteAdapter.class.getName());
-        adaptersByDriver.put("org.firebirdsql.jdbc.FBDriver", FirebirdAdapter.class.getName());
+        adaptersByDriver.put("oracle.jdbc.driver.OracleDriver", OracleDatabase.class.getName());
+        adaptersByDriver.put("com.sybase.jdbc2.jdbc.SybDriver", SybaseDatabase.class.getName());
+        adaptersByDriver.put("com.mysql.jdbc.Driver", MySQLDatabase.class.getName());
+        adaptersByDriver.put("com.mysql.cj.jdbc.Driver", MySQLDatabase.class.getName());
+        adaptersByDriver.put("com.ibm.db2.jcc.DB2Driver", DB2Database.class.getName());
+        adaptersByDriver.put("org.hsqldb.jdbcDriver", HSQLDBDatabase.class.getName());
+        adaptersByDriver.put("org.h2.Driver", H2Database.class.getName());
+        adaptersByDriver.put("org.postgresql.Driver", PostgresDatabase.class.getName());
+        adaptersByDriver.put("com.microsoft.sqlserver.jdbc.SQLServerDriver", SQLServerDatabase.class.getName());
+        adaptersByDriver.put("org.apache.derby.jdbc.EmbeddedDriver", DerbyDatabase.class.getName());
+        adaptersByDriver.put("jdbc.FrontBase.FBJDriver", FrontBaseDatabase.class.getName());
+        adaptersByDriver.put("com.ingres.jdbc.IngresDriver", IngresDatabase.class.getName());
+        adaptersByDriver.put("org.sqlite.JDBC", SQLiteDatabase.class.getName());
+        adaptersByDriver.put("org.firebirdsql.jdbc.FBDriver", FirebirdDatabase.class.getName());
     }
 
     @Override

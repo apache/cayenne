@@ -19,10 +19,14 @@
 package org.apache.cayenne;
 
 import org.apache.cayenne.access.DataDomain;
-import org.apache.cayenne.access.DataNode;
-import org.apache.cayenne.access.DataNodeFactory;
+import org.apache.cayenne.db.Database;
+import org.apache.cayenne.access.dbsync.SchemaUpdateStrategy;
+import org.apache.cayenne.access.dbsync.SkipSchemaUpdateStrategy;
 import org.apache.cayenne.access.lifecycle.LifecycleEventManager;
 import org.apache.cayenne.access.lifecycle.LifecycleEventsManager;
+import org.apache.cayenne.datasource.CayenneDataSource;
+import org.apache.cayenne.db.DatabaseFactory;
+import org.apache.cayenne.di.AdhocObjectFactory;
 import org.apache.cayenne.di.DIBootstrap;
 import org.apache.cayenne.di.Injector;
 import org.apache.cayenne.di.Key;
@@ -40,7 +44,7 @@ import org.apache.cayenne.map.compiled.CompiledDataMap;
 import org.apache.cayenne.map.compiled.CompiledEntity;
 import org.apache.cayenne.map.compiled.CompiledMapping;
 import org.apache.cayenne.map.compiled.CompiledSchema;
-import org.apache.cayenne.project.DataNodeDescriptor;
+import org.apache.cayenne.project.DatabaseDescriptor;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.project.ProjectLoader;
 import org.apache.cayenne.project.ProjectMerger;
@@ -50,6 +54,7 @@ import org.slf4j.LoggerFactory;
 
 import javax.sql.DataSource;
 import java.net.URL;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -59,6 +64,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /**
  * A convenience class to assemble custom {@link CayenneRuntime}. It allows to easily
@@ -79,8 +85,8 @@ public class CayenneRuntimeBuilder {
     private boolean autoLoadModules;
 
     private int autoNodeSuffix;
-    private DataNodeDescriptor defaultNode;
-    private final Map<DataNodeDescriptor, Set<String>> mapsByNode;
+    private DatabaseDescriptor defaultNode;
+    private final Map<DatabaseDescriptor, Set<String>> mapsByNode;
 
     /**
      * @since 6.0
@@ -102,25 +108,25 @@ public class CayenneRuntimeBuilder {
     }
 
     /**
-     * Will create a default DataNode based on the provided DataSource that will handle all DataMaps not explicitly
-     * linked to other DataNodes.
+     * Will create a default Database based on the provided DataSource that will handle all DataMaps not explicitly
+     * linked to other Databases.
      */
-    public CayenneRuntimeBuilder defaultDataNode(DataSource dataSource) {
-        return defaultDataNode(DataNodeDescriptor.of(nextAutoNodeName()).dataSource(dataSource).build());
+    public CayenneRuntimeBuilder defaultDatabase(DataSource dataSource) {
+        return defaultDatabase(DatabaseDescriptor.of(nextAutoNodeName()).dataSource(dataSource).build());
     }
 
-    public CayenneRuntimeBuilder addDataNode(DataNodeDescriptor node, String... linkedDataMaps) {
+    public CayenneRuntimeBuilder addDatabase(DatabaseDescriptor node, String... linkedDataMaps) {
         mapsByNode.put(node, Set.of(linkedDataMaps));
         return this;
     }
 
-    public CayenneRuntimeBuilder addDataNode(DataSource dataSource, String... linkedDataMaps) {
-        DataNodeDescriptor node = DataNodeDescriptor.of(nextAutoNodeName()).dataSource(dataSource).build();
+    public CayenneRuntimeBuilder addDatabase(DataSource dataSource, String... linkedDataMaps) {
+        DatabaseDescriptor node = DatabaseDescriptor.of(nextAutoNodeName()).dataSource(dataSource).build();
         mapsByNode.put(node, Set.of(linkedDataMaps));
         return this;
     }
 
-    public CayenneRuntimeBuilder defaultDataNode(DataNodeDescriptor defaultNode) {
+    public CayenneRuntimeBuilder defaultDatabase(DatabaseDescriptor defaultNode) {
         this.defaultNode = defaultNode;
         return this;
     }
@@ -227,7 +233,7 @@ public class CayenneRuntimeBuilder {
 
         runtime.recompile(project.getDataMaps());
         registerEntityCallbacks(runtime.getLifecycleEventsManager(), runtime.getMapping());
-        addDataNodes(injector, runtime);
+        addDatabases(injector, runtime);
 
         injector.getInstance(Key.getListOf(DataChannelQueryFilter.class)).forEach(runtime::addQueryFilter);
         injector.getInstance(Key.getListOf(DataChannelSyncFilter.class)).forEach(runtime::addSyncFilter);
@@ -293,16 +299,15 @@ public class CayenneRuntimeBuilder {
         return url;
     }
 
-    private void addDataNodes(Injector injector, CayenneRuntime runtime) {
+    private void addDatabases(Injector injector, CayenneRuntime runtime) {
 
-        DataNodeFactory nodeFactory = injector.getInstance(DataNodeFactory.class);
         CompiledSchema schema = runtime.getMapping().schema();
 
         mapsByNode.forEach((descriptor, mapNames) -> {
             List<String> maps = new ArrayList<>();
             for (String mn : mapNames) {
                 if (schema.map(mn) == null) {
-                    LOGGER.info("DataNode '{}' is linked to a non-existing DataMap '{}', ignoring",
+                    LOGGER.info("Database '{}' is linked to a non-existing DataMap '{}', ignoring",
                             descriptor.name(),
                             mn);
                 } else {
@@ -310,12 +315,12 @@ public class CayenneRuntimeBuilder {
                 }
             }
 
-            DataNode node = nodeFactory.createDataNode(descriptor, schema, maps.toArray(String[]::new));
-            runtime.addNode(node, maps);
+            Supplier<Database> database = database(injector, descriptor, schema, maps);
+            runtime.addDatabase(descriptor.name(), database, maps);
         });
 
         if (defaultNode != null) {
-            LOGGER.info("setting DataNode '{}' as default, used by all unlinked DataMaps", defaultNode.name());
+            LOGGER.info("setting Database '{}' as default, used by all unlinked DataMaps", defaultNode.name());
 
             // the default node takes ownership of every DataMap not explicitly linked to another node
             Set<String> linkedMapNames = new HashSet<>();
@@ -326,10 +331,95 @@ public class CayenneRuntimeBuilder {
                     .filter(name -> !linkedMapNames.contains(name))
                     .toList();
 
-            DataNode node = nodeFactory.createDataNode(defaultNode, schema, maps.toArray(String[]::new));
-            runtime.addNode(node, maps);
-            runtime.setDefaultNode(node);
+            Supplier<Database> database = database(injector, defaultNode, schema, maps);
+            runtime.addDatabase(defaultNode.name(), database, maps);
+            runtime.setDefaultDatabaseName(defaultNode.name());
         }
+    }
+
+    // creates nothing yet, as the Database creation needs a DB connection, but fails on an unknown explicit dialect
+    // right away
+    private static Supplier<Database> database(
+            Injector injector,
+            DatabaseDescriptor descriptor,
+            CompiledSchema schema,
+            List<String> maps) {
+
+        DatabaseFactory databaseFactory = injector.getInstance(DatabaseFactory.class);
+        String dialect = descriptor.dialect();
+        if (dialect != null) {
+            databaseFactory.checkRegistered(dialect);
+        }
+
+        DataSource dataSource = dataSource(injector, descriptor);
+        SchemaUpdateStrategy schemaUpdateStrategy = schemaUpdateStrategy(injector, descriptor);
+        String[] mapNames = maps.toArray(String[]::new);
+
+        return () -> {
+            Database database;
+            try {
+                database = databaseFactory.database(dialect, descriptor.name(), dataSource, descriptor.pkGenerator());
+            } catch (CayenneRuntimeException e) {
+                throw new CayenneRuntimeException("Error creating Database '%s': %s", e, descriptor.name(),
+                        e.getUnlabeledMessage());
+            }
+
+            try {
+                schemaUpdateStrategy.updateSchema(database, dataSource, schema, mapNames);
+            } catch (SQLException e) {
+                throw new CayenneRuntimeException("Error updating the schema of Database '%s': %s", e,
+                        descriptor.name(), e.getLocalizedMessage());
+            }
+
+            return database;
+        };
+    }
+
+    private static DataSource dataSource(Injector injector, DatabaseDescriptor descriptor) {
+        if (descriptor.dataSource() != null) {
+            return descriptor.dataSource();
+        }
+
+        Map<String, String> props = injector.getInstance(RuntimeProperties.class).toMap();
+        warnOnLegacyProperties(props, descriptor.name());
+        return CayenneDataSource.fromProperties(props, descriptor.name()).build();
+    }
+
+    // Before 6.0 the node properties were keyed by the runtime and the node names ("cayenne.jdbc.url.myruntime.mynode").
+    // Such keys are no longer supported
+    @Deprecated
+    private static void warnOnLegacyProperties(Map<String, String> props, String databaseName) {
+        List<String> jdbcProperties = List.of(
+                RuntimeProperties.JDBC_DRIVER_PROPERTY,
+                RuntimeProperties.JDBC_URL_PROPERTY,
+                RuntimeProperties.JDBC_USERNAME_PROPERTY,
+                RuntimeProperties.JDBC_PASSWORD_PROPERTY,
+                RuntimeProperties.JDBC_MIN_CONNECTIONS_PROPERTY,
+                RuntimeProperties.JDBC_MAX_CONNECTIONS_PROPERTY);
+
+        String end = "." + databaseName;
+        for (String key : props.keySet()) {
+
+            // the map includes all the system properties, so skip the unrelated ones early
+            if (!key.startsWith("cayenne.jdbc.")) {
+                continue;
+            }
+
+            for (String property : jdbcProperties) {
+                String prefix = property + ".";
+                if (key.startsWith(prefix) && key.endsWith(end) && key.length() > prefix.length() + end.length()) {
+                    LOGGER.warn("Ignoring property '{}' with an unsupported '<runtime name>.<node name>' suffix. "
+                            + "Use '{}{}' instead", key, prefix, databaseName);
+                }
+            }
+        }
+    }
+
+    private static SchemaUpdateStrategy schemaUpdateStrategy(Injector injector, DatabaseDescriptor descriptor) {
+        Class<? extends SchemaUpdateStrategy> type = descriptor.schemaUpdateStrategyType();
+        return type != null
+                ? injector.getInstance(AdhocObjectFactory.class).newInstance(SchemaUpdateStrategy.class, type, false)
+                : new SkipSchemaUpdateStrategy();
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

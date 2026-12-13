@@ -48,7 +48,6 @@ import org.apache.cayenne.modeler.toolkit.icon.IconFactory;
 import org.apache.cayenne.modeler.ui.project.editor.datamap.cgen.action.AddCgenConfigAction;
 import org.apache.cayenne.modeler.ui.project.editor.datamap.cgen.action.EditCgenConfigAction;
 import org.apache.cayenne.modeler.ui.project.editor.datamap.cgen.action.RemoveCgenConfigAction;
-import org.apache.cayenne.tools.ToolsInjectorBuilder;
 import org.apache.cayenne.validation.ValidationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -398,8 +397,8 @@ public class CgenPanel extends ProjectPanel implements ObjEntityListener, Embedd
 
     private void generateAction() {
         CgenOps.applyPreferences(configuration, session);
-        ClassGenerationAction generator = new ToolsInjectorBuilder()
-                .create()
+        ClassGenerationAction generator = session.app()
+                .createToolsInjector()
                 .getInstance(ClassGenerationActionFactory.class)
                 .createAction(configuration, NOPLogger.NOP_LOGGER);
 

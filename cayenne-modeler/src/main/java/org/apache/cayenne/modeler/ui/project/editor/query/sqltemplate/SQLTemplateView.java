@@ -126,7 +126,7 @@ public class SQLTemplateView extends TextQueryView<NamedSQLQuery> {
     }
 
     /**
-     * Returns the key of the script shown: {@link SQLScriptTabs#DEFAULT_SCRIPT}, or a DbAdapter class name.
+     * Returns the key of the script shown: {@link SQLScriptTabs#DEFAULT_SCRIPT}, or a dialect name.
      */
     public String getSelectedScript() {
         return scripts.getSelectedScript();

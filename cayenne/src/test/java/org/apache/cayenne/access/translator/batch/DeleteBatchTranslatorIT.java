@@ -19,16 +19,16 @@
 package org.apache.cayenne.access.translator.batch;
 
 import org.apache.cayenne.CayenneRuntime;
-import org.apache.cayenne.dba.DbAdapter;
-import org.apache.cayenne.dba.JdbcAdapter;
-import org.apache.cayenne.di.AdhocObjectFactory;
+import org.apache.cayenne.db.Database;
+import org.apache.cayenne.db.IdentifierQuotes;
+import org.apache.cayenne.db.generic.GenericDatabase;
 import org.apache.cayenne.map.compiled.CompiledColumn;
 import org.apache.cayenne.map.compiled.CompiledTable;
 import org.apache.cayenne.query.resolved.DeleteBatch;
 import org.apache.cayenne.testdo.locking.SimpleLockingTestEntity;
 import org.apache.cayenne.unit.CayenneProjects;
 import org.apache.cayenne.unit.CayenneTestsEnv;
-import org.apache.cayenne.unit.dba.TestDbAdapter;
+import org.apache.cayenne.unit.db.TestDatabase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -46,16 +46,14 @@ public class DeleteBatchTranslatorIT {
     static final CayenneTestsEnv env = CayenneTestsEnv.forProject(CayenneProjects.LOCKING_PROJECT);
 
     private CayenneRuntime runtime;
-    private DbAdapter adapter;
-    private TestDbAdapter unitAdapter;
-    private AdhocObjectFactory objectFactory;
+    private Database database;
+    private TestDatabase testDatabase;
 
     @BeforeEach
     public void setUp() {
         runtime = env.runtime();
-        adapter = env.dataNode().getAdapter();
-        unitAdapter = env.testDbAdapter();
-        objectFactory = env.adhocObjectFactory();
+        database = env.database();
+        testDatabase = env.testDatabase();
     }
 
     /**
@@ -82,8 +80,8 @@ public class DeleteBatchTranslatorIT {
 
         DeleteBatch deleteQuery = new DeleteBatch(table, idColumns, Set.of(), false, List.of());
 
-        DbAdapter adapter = objectFactory.newInstance(DbAdapter.class, JdbcAdapter.class.getName());
-        String generatedSql = new DeleteBatchTranslator().translate(deleteQuery, adapter).sql();
+        Database database = env.newDatabase(GenericDatabase.class, new IdentifierQuotes("\"", "\""));
+        String generatedSql = new DeleteBatchTranslator().translate(deleteQuery, database).sql();
         assertNotNull(generatedSql);
         assertEquals("DELETE FROM " + table.name() + " WHERE LOCKING_TEST_ID = ?", generatedSql);
     }
@@ -98,8 +96,8 @@ public class DeleteBatchTranslatorIT {
 
         DeleteBatch deleteQuery = new DeleteBatch(table, idColumns, nullAttributes, false, List.of());
 
-        DbAdapter adapter = objectFactory.newInstance(DbAdapter.class, JdbcAdapter.class.getName());
-        String generatedSql = new DeleteBatchTranslator().translate(deleteQuery, adapter).sql();
+        Database database = env.newDatabase(GenericDatabase.class, new IdentifierQuotes("\"", "\""));
+        String generatedSql = new DeleteBatchTranslator().translate(deleteQuery, database).sql();
         assertNotNull(generatedSql);
         assertEquals("DELETE FROM " + table.name() + " WHERE LOCKING_TEST_ID = ? AND NAME IS NULL", generatedSql);
     }
@@ -112,10 +110,10 @@ public class DeleteBatchTranslatorIT {
             List<CompiledColumn> idColumns = List.of(table.column("LOCKING_TEST_ID"));
 
             DeleteBatch deleteQuery = new DeleteBatch(table, idColumns, Set.of(), false, List.of());
-            String generatedSql = new DeleteBatchTranslator().translate(deleteQuery, adapter).sql();
+            String generatedSql = new DeleteBatchTranslator().translate(deleteQuery, database).sql();
 
-            String charStart = unitAdapter.getIdentifiersStartQuote();
-            String charEnd = unitAdapter.getIdentifiersEndQuote();
+            String charStart = testDatabase.getIdentifiersStartQuote();
+            String charEnd = testDatabase.getIdentifiersEndQuote();
 
             assertNotNull(generatedSql);
             assertEquals("DELETE FROM " + charStart + table.name() + charEnd + " WHERE " + charStart
@@ -137,10 +135,10 @@ public class DeleteBatchTranslatorIT {
 
             DeleteBatch deleteQuery = new DeleteBatch(table, idColumns, nullAttributes, false, List.of());
 
-            String generatedSql = new DeleteBatchTranslator().translate(deleteQuery, adapter).sql();
+            String generatedSql = new DeleteBatchTranslator().translate(deleteQuery, database).sql();
 
-            String charStart = unitAdapter.getIdentifiersStartQuote();
-            String charEnd = unitAdapter.getIdentifiersEndQuote();
+            String charStart = testDatabase.getIdentifiersStartQuote();
+            String charEnd = testDatabase.getIdentifiersEndQuote();
             assertNotNull(generatedSql);
 
             assertEquals("DELETE FROM " + charStart + table.name() + charEnd + " WHERE " + charStart

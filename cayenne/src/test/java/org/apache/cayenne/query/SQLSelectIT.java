@@ -116,7 +116,7 @@ public class SQLSelectIT {
                 .localCache()
                 .limit(2)
                 .upperColumnNames()
-                .dataNode(env.dataNode().getName());
+                .database(env.database().getName());
         assertEquals(2, query.select(env.context()).size());
     }
 }

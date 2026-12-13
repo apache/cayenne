@@ -30,8 +30,8 @@ import java.util.Map;
  * @param rootEntity     the name of the entity the query selects, or null if it selects none
  * @param rootMap        the name of the DataMap the query is routed by, or null if it is routed by the entity or
  *                       not at all
- * @param sql            the default SQL String, or null if there is only adapter-specific SQL
- * @param adapterSql     the SQL by adapter class name, for the adapters the default does not fit
+ * @param sql            the default SQL String, or null if there is only dialect-specific SQL
+ * @param dialectSql     the SQL by dialect name, for the dialects the default does not fit
  * @param prefetches     the prefetch paths with their semantics
  * @param columnNameCaps the capitalization of the column names in the result, or null for the default
  * @since 6.0
@@ -47,7 +47,7 @@ public record CompiledSQLQuery(
         String rootEntity,
         String rootMap,
         String sql,
-        Map<String, String> adapterSql,
+        Map<String, String> dialectSql,
         Map<String, Integer> prefetches,
         CapsStrategy columnNameCaps) implements CompiledQuery {
 

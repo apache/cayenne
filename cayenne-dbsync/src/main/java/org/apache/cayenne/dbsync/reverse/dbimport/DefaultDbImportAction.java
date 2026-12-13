@@ -35,9 +35,9 @@ import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.project.ProjectLoader;
 import org.apache.cayenne.project.dbimport.DbImport;
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.dbsync.merge.DataMapMerger;
-import org.apache.cayenne.dbsync.reverse.configuration.DbAdapterFactory;
+import org.apache.cayenne.db.DatabaseFactory;
 import org.apache.cayenne.dbsync.merge.context.MergerContext;
 import org.apache.cayenne.dbsync.merge.factory.MergerTokenFactory;
 import org.apache.cayenne.dbsync.merge.factory.MergerTokenFactoryProvider;
@@ -75,7 +75,7 @@ public class DefaultDbImportAction implements DbImportAction {
 
     private final ProjectSaver projectSaver;
     protected final Logger logger;
-    private final DbAdapterFactory adapterFactory;
+    private final DatabaseFactory databaseFactory;
     private final MergerTokenFactoryProvider mergerTokenFactoryProvider;
     private final ProjectLoader projectLoader;
     private boolean hasChanges;
@@ -84,12 +84,12 @@ public class DefaultDbImportAction implements DbImportAction {
 
     public DefaultDbImportAction(@Inject Logger logger,
                                  @Inject ProjectSaver projectSaver,
-                                 @Inject DbAdapterFactory adapterFactory,
+                                 @Inject DatabaseFactory databaseFactory,
                                  @Inject MergerTokenFactoryProvider mergerTokenFactoryProvider,
                                  @Inject ProjectLoader projectLoader) {
         this.logger = logger;
         this.projectSaver = projectSaver;
-        this.adapterFactory = adapterFactory;
+        this.databaseFactory = databaseFactory;
         this.mergerTokenFactoryProvider = mergerTokenFactoryProvider;
         this.projectLoader = projectLoader;
     }
@@ -130,8 +130,8 @@ public class DefaultDbImportAction implements DbImportAction {
         commit(config, loadDataMap(config));
     }
 
-    protected DbAdapter createAdapter(String adapterType, DataSource dataSource) throws Exception {
-        return adapterFactory.createAdapter(adapterType, dataSource);
+    protected Database database(String dialect, DataSource dataSource) throws Exception {
+        return databaseFactory.database(dialect, null, dataSource, null);
     }
 
     protected void commit(DbImportConfiguration config, DataMap sourceDataMap) throws Exception {
@@ -153,15 +153,15 @@ public class DefaultDbImportAction implements DbImportAction {
         logger.debug("{}", config);
 
         DataSource dataSource = config.createDataSource();
-        DbAdapter adapter = createAdapter(config.getAdapter(), dataSource);
+        Database database = database(config.getDialect(), dataSource);
 
         DataMap sourceDataMap;
         DataMap targetDataMap = existingTargetMap(config);
 
-        applyDataMapDbImport(targetDataMap, config, dataSource, adapter);
+        applyDataMapDbImport(targetDataMap, config, dataSource, database);
 
         try (Connection connection = dataSource.getConnection()) {
-            sourceDataMap = load(config, adapter, connection);
+            sourceDataMap = load(config, database, connection);
         }
 
         if (targetDataMap == null) {
@@ -179,7 +179,7 @@ public class DefaultDbImportAction implements DbImportAction {
         // transform source DataMap before merging
         transformSourceBeforeMerge(sourceDataMap, targetDataMap, config);
 
-        MergerTokenFactory mergerTokenFactory = mergerTokenFactoryProvider.get(adapter);
+        MergerTokenFactory mergerTokenFactory = mergerTokenFactoryProvider.get(database);
 
         DbLoaderConfiguration loaderConfig = config.getDbLoaderConfig();
         tokens = DataMapMerger.builder(mergerTokenFactory)
@@ -205,12 +205,12 @@ public class DefaultDbImportAction implements DbImportAction {
     protected void applyDataMapDbImport(DataMap targetDataMap,
                                                   DbImportConfiguration config,
                                                   DataSource dataSource,
-                                                  DbAdapter adapter) throws SQLException {
+                                                  Database database) throws SQLException {
         DbImport dataMapDbImport = targetDataMap != null
                 ? targetDataMap.getDbImport()
                 : null;
         if (config.isUseDataMapDbImport() && dataMapDbImport != null) {
-            putDbImportToConfig(dataMapDbImport, config, dataSource, adapter);
+            putDbImportToConfig(dataMapDbImport, config, dataSource, database);
         }
         if (dataMapDbImport != null && !config.isUseDataMapDbImport()) {
             logger.warn("Found several dbimport configs. DataMap dbimport config was skipped. " +
@@ -224,7 +224,7 @@ public class DefaultDbImportAction implements DbImportAction {
     private void putDbImportToConfig(DbImport dbImport,
                                                DbImportConfiguration config,
                                                DataSource dataSource,
-                                               DbAdapter dbAdapter) throws SQLException {
+                                               Database database) throws SQLException {
         config.setSkipRelationshipsLoading(dbImport.getSkipRelationshipsLoading());
         config.setSkipPrimaryKeyLoading(dbImport.getSkipPrimaryKeyLoading());
         config.setStripFromTableNames(dbImport.getStripFromTableNames());
@@ -234,7 +234,7 @@ public class DefaultDbImportAction implements DbImportAction {
         config.setFiltersConfig(new FiltersConfigBuilder(
                 new DbImport(dbImport))
                 .dataSource(dataSource)
-                .dbAdapter(dbAdapter)
+                .database(database)
                 .build());
         config.setForceDataMapCatalog(dbImport.isForceDataMapCatalog());
         config.setForceDataMapSchema(dbImport.isForceDataMapSchema());
@@ -491,12 +491,12 @@ public class DefaultDbImportAction implements DbImportAction {
         logger.info("All changes saved.");
     }
 
-    protected DataMap load(DbImportConfiguration config, DbAdapter adapter, Connection connection) throws Exception {
-        return createDbLoader(adapter, connection, config).load();
+    protected DataMap load(DbImportConfiguration config, Database database, Connection connection) throws Exception {
+        return createDbLoader(database, connection, config).load();
     }
 
-    protected DbLoader createDbLoader(DbAdapter adapter, Connection connection, DbImportConfiguration config) {
-        return new DbLoader(adapter, connection,
+    protected DbLoader createDbLoader(Database database, Connection connection, DbImportConfiguration config) {
+        return new DbLoader(database, connection,
                 config.getDbLoaderConfig(),
                 config.createLoaderDelegate(),
                 config.createNameGenerator());

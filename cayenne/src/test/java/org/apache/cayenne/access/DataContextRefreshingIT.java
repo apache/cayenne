@@ -19,6 +19,7 @@
 
 package org.apache.cayenne.access;
 
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.Fault;
 import org.apache.cayenne.PersistenceState;
 import org.apache.cayenne.query.ObjectSelect;
@@ -311,7 +312,7 @@ public class DataContextRefreshingIT {
         assertNotNull(artist);
         assertEquals(nameBefore, artist.getArtistName());
 
-        // update via DataNode directly
+        // update via Database directly
         assertEquals(1, tArtist.update().set("ARTIST_NAME", nameAfter).execute());
 
         context.invalidateObjects(artist);

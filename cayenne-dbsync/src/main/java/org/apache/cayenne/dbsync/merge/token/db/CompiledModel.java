@@ -20,7 +20,7 @@
 package org.apache.cayenne.dbsync.merge.token.db;
 
 import org.apache.cayenne.CayenneRuntimeException;
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.DDLGenerator;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.DbAttribute;
 import org.apache.cayenne.map.DbEntity;
@@ -28,9 +28,9 @@ import org.apache.cayenne.map.DbRelationship;
 import org.apache.cayenne.map.EntityResolver;
 import org.apache.cayenne.map.MappingNamespace;
 import org.apache.cayenne.map.compiled.CompiledColumn;
-import org.apache.cayenne.map.compiled.CompiledTable;
 import org.apache.cayenne.map.compiled.CompiledJoin;
 import org.apache.cayenne.map.compiled.CompiledSchema;
+import org.apache.cayenne.map.compiled.CompiledTable;
 import org.apache.cayenne.map.compiled.SchemaCompiler;
 
 import java.util.ArrayList;
@@ -41,7 +41,7 @@ import java.util.Map;
 
 /**
  * Compiles the authored model held by the "to DB" merge tokens on demand, so that it can be passed to the DDL methods
- * of {@link DbAdapter}, which take the compiled mapping. The merger compares the database with the authored model,
+ * of {@link DDLGenerator}, which take the compiled mapping. The merger compares the database with the authored model,
  * and the tokens of one merge keep mutating that model, so nothing is cached here: every call compiles the maps of
  * the entity's namespace afresh and looks the object up by name. Compiling is cheap, and the tokens are run rarely.
  *

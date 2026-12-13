@@ -20,7 +20,7 @@
 package org.apache.cayenne.wocompat;
 
 import org.apache.cayenne.Persistent;
-import org.apache.cayenne.dba.TypesMapping;
+import org.apache.cayenne.db.TypesMapping;
 import org.apache.cayenne.dbsync.naming.NameBuilder;
 import org.apache.cayenne.exp.ExpressionException;
 import org.apache.cayenne.map.DataMap;

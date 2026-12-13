@@ -19,7 +19,7 @@
 
 package org.apache.cayenne.access.translator;
 
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.query.resolved.ResolvedBatch;
 
 /**
@@ -46,5 +46,5 @@ public interface BatchTranslator<T extends ResolvedBatch> {
      */
     String DELETE = "delete";
 
-    TranslatedBatch translate(T batch, DbAdapter adapter);
+    TranslatedBatch translate(T batch, Database database);
 }

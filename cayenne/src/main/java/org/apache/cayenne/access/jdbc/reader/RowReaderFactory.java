@@ -20,7 +20,7 @@ package org.apache.cayenne.access.jdbc.reader;
 
 
 import org.apache.cayenne.access.jdbc.RSColumn;
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.query.resolved.ResolvedQuery;
 import org.apache.cayenne.query.ResultSegments;
 
@@ -34,5 +34,5 @@ public interface RowReaderFactory {
     /**
      * @since 5.0
      */
-    RowReader<?> rowReader(RSColumn[] columns, ResultSegments segments, ResolvedQuery query, DbAdapter adapter);
+    RowReader<?> rowReader(RSColumn[] columns, ResultSegments segments, ResolvedQuery query, Database database);
 }

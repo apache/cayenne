@@ -18,7 +18,7 @@
  ****************************************************************/
 package org.apache.cayenne.unit;
 
-import org.apache.cayenne.dba.QuotingStrategy;
+import org.apache.cayenne.db.IdentifierQuotes;
 import org.apache.cayenne.test.jdbc.DbHelper;
 
 import javax.sql.DataSource;
@@ -28,16 +28,16 @@ import javax.sql.DataSource;
  */
 class FlavorAwareDbHelper extends DbHelper {
 
-    private final QuotingStrategy quotingStrategy;
+    private final IdentifierQuotes identifierQuotes;
 
-    public FlavorAwareDbHelper(DataSource dataSource, QuotingStrategy quotingStrategy) {
+    public FlavorAwareDbHelper(DataSource dataSource, IdentifierQuotes identifierQuotes) {
         super(dataSource);
-        this.quotingStrategy = quotingStrategy;
+        this.identifierQuotes = identifierQuotes;
     }
 
     @Override
     protected String quote(String sqlIdentifier) {
-        return quotingStrategy.quoted(sqlIdentifier);
+        return identifierQuotes.quoted(sqlIdentifier);
     }
 
 }

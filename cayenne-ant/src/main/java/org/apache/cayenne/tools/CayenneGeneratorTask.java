@@ -29,6 +29,9 @@ import org.apache.cayenne.gen.ClassGenerationAction;
 import org.apache.cayenne.gen.ClassGenerationActionFactory;
 import org.apache.cayenne.gen.TemplateType;
 import org.apache.cayenne.map.DataMap;
+import org.apache.cayenne.di.DIBootstrap;
+import org.apache.cayenne.di.spi.ModuleLoader;
+import org.apache.cayenne.di.Module;
 import org.apache.tools.ant.BuildException;
 import org.apache.tools.ant.types.Path;
 import org.slf4j.LoggerFactory;
@@ -100,9 +103,10 @@ public class CayenneGeneratorTask extends CayenneTask {
 
         ClassLoader loader = Thread.currentThread().getContextClassLoader();
 
-        injector = new ToolsInjectorBuilder()
-                .addModule(new ToolsModule(LoggerFactory.getLogger(CayenneGeneratorTask.class)))
-                .create();
+        List<Module> modules = new ArrayList<>(
+                new ModuleLoader().load(CayenneToolsModuleProvider.class, CayenneGeneratorTask.class.getClassLoader()));
+        modules.add(new ToolsModule(LoggerFactory.getLogger(CayenneGeneratorTask.class)));
+        injector = DIBootstrap.createInjector(modules);
 
         logger = new AntLogger(this);
         CayenneGeneratorMapLoaderAction loadAction = new CayenneGeneratorMapLoaderAction(injector);

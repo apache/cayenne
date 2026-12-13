@@ -18,6 +18,8 @@
  ****************************************************************/
 package org.apache.cayenne.projecttools.validation;
 
+import org.apache.cayenne.CayenneRuntimeException;
+import org.apache.cayenne.db.Dialects;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.NamedSQLQuery;
 import org.apache.cayenne.util.Util;
@@ -41,7 +43,8 @@ class SQLQueryValidator extends BaseQueryValidator<NamedSQLQuery> {
             NamedSQLQuery query, ValidationResult validationResult) {
         return super.validateQuery(query, validationResult)
                 .performIfEnabled(Inspection.SQL_TEMPLATE_NO_ROOT, this::checkForRoot)
-                .performIfEnabled(Inspection.SQL_TEMPLATE_NO_DEFAULT_SQL, this::checkForDefaultSQL);
+                .performIfEnabled(Inspection.SQL_TEMPLATE_NO_DEFAULT_SQL, this::checkForDefaultSQL)
+                .performIfEnabled(Inspection.SQL_TEMPLATE_INVALID_DIALECT, this::checkDialects);
     }
 
     private void checkForRoot(NamedSQLQuery query, ValidationResult validationResult) {
@@ -55,12 +58,24 @@ class SQLQueryValidator extends BaseQueryValidator<NamedSQLQuery> {
         if (!Util.isEmptyString(query.getSql())) {
             return;
         }
-        // see if there is at least one adapter-specific template...
-        for (Map.Entry<String, String> entry : query.getAdapterSql().entrySet()) {
+        // see if there is at least one dialect-specific template...
+        for (Map.Entry<String, String> entry : query.getDialectSql().entrySet()) {
             if (!Util.isEmptyString(entry.getValue())) {
                 return;
             }
         }
         addFailure(validationResult, query, "SQLTemplate query '%s' has no default SQL template", query.getName());
+    }
+
+    // the dialect names are checked for the format only, as the dialects of the runtime are not known here
+    private void checkDialects(NamedSQLQuery query, ValidationResult validationResult) {
+        for (String dialect : query.getDialectSql().keySet()) {
+            try {
+                Dialects.checkName(dialect);
+            } catch (CayenneRuntimeException e) {
+                addFailure(validationResult, query, "SQLTemplate query '%s' has SQL for an invalid dialect name '%s'",
+                        query.getName(), dialect);
+            }
+        }
     }
 }

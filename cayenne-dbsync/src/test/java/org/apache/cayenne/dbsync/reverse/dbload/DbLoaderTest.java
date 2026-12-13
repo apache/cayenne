@@ -19,18 +19,9 @@
 
 package org.apache.cayenne.dbsync.reverse.dbload;
 
-import java.sql.Connection;
-import java.sql.DatabaseMetaData;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.util.List;
-import java.util.Map;
-
-import org.apache.cayenne.DefaultRuntimeProperties;
-import org.apache.cayenne.access.jdbc.reader.DefaultRowReaderFactory;
-import org.apache.cayenne.access.types.DefaultValueObjectTypeRegistry;
-import org.apache.cayenne.dba.DbAdapter;
-import org.apache.cayenne.dba.JdbcAdapter;
+import org.apache.cayenne.db.Database;
+import org.apache.cayenne.db.DbImportHints;
+import org.apache.cayenne.db.generic.GenericDbImportHints;
 import org.apache.cayenne.dbsync.naming.DefaultObjectNameGenerator;
 import org.apache.cayenne.dbsync.reverse.filters.FiltersConfig;
 import org.apache.cayenne.dbsync.reverse.filters.PatternFilter;
@@ -38,10 +29,16 @@ import org.apache.cayenne.dbsync.reverse.filters.TableFilter;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.map.Procedure;
-import org.apache.cayenne.unit.TestAdapters;
+import org.apache.cayenne.unit.DelegatingDatabase;
+import org.apache.cayenne.unit.db.TestDatabase;
 import org.apache.cayenne.unit.jdbc.TestConnection;
 import org.apache.cayenne.unit.jdbc.TestResultSet;
 import org.junit.jupiter.api.Test;
+
+import java.sql.Connection;
+import java.sql.DatabaseMetaData;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -88,20 +85,23 @@ public class DbLoaderTest {
         assertEquals(SCHEMA, procedure.getSchema());
     }
 
-    private DataMap load(boolean supportsCatalogs) throws SQLException {
-        DbAdapter adapter = supportsCatalogs ? TestAdapters.jdbc() : new JdbcAdapter(
-                new DefaultRuntimeProperties(Map.of()),
-                List.of(),
-                List.of(),
-                List.of(),
-                new DefaultValueObjectTypeRegistry(List.of()),
-                new DefaultRowReaderFactory()) {
+    private DataMap load(boolean crossCatalogAccess) throws SQLException {
+        Database database = TestDatabase.genericDatabase();
+        if (!crossCatalogAccess) {
+            database = new DelegatingDatabase(database) {
 
-            @Override
-            public boolean supportsCatalogsOnReverseEngineering() {
-                return false;
-            }
-        };
+                @Override
+                public DbImportHints getDbImportHints() {
+                    return new GenericDbImportHints() {
+
+                        @Override
+                        public boolean supportsCrossCatalogAccess() {
+                            return false;
+                        }
+                    };
+                }
+            };
+        }
 
         // all other metadata results are empty
         Connection connection = new TestConnection()
@@ -112,7 +112,7 @@ public class DbLoaderTest {
         config.setFiltersConfig(FiltersConfig.create(null, null, TableFilter.everything(),
                 new PatternFilter().include(".*")));
 
-        return new DbLoader(adapter, connection, config, null, new DefaultObjectNameGenerator()).load();
+        return new DbLoader(database, connection, config, null, new DefaultObjectNameGenerator()).load();
     }
 
     private static ResultSet tablesResultSet() {

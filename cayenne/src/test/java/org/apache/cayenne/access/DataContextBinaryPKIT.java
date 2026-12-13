@@ -50,7 +50,7 @@ public class DataContextBinaryPKIT {
 
     @Test
     public void insertBinaryPK() {
-        if (!env.testDbAdapter().supportsBinaryPK()) {
+        if (!env.testDatabase().supportsBinaryPK()) {
             return;
         }
 
@@ -68,7 +68,7 @@ public class DataContextBinaryPKIT {
 
     @Test
     public void fetchRelationshipBinaryPK() {
-        if (!env.testDbAdapter().supportsBinaryPK()) {
+        if (!env.testDatabase().supportsBinaryPK()) {
             return;
         }
 
@@ -95,7 +95,7 @@ public class DataContextBinaryPKIT {
 
     @Test
     public void disjointPrefetchToOneBinaryPK() throws SQLException {
-        if (!env.testDbAdapter().supportsBinaryPK()) {
+        if (!env.testDatabase().supportsBinaryPK()) {
             return;
         }
 
@@ -120,7 +120,7 @@ public class DataContextBinaryPKIT {
 
     @Test
     public void disjointByIdPrefetchToOneBinaryPK() throws SQLException {
-        if (!env.testDbAdapter().supportsBinaryPK()) {
+        if (!env.testDatabase().supportsBinaryPK()) {
             return;
         }
 
@@ -138,7 +138,7 @@ public class DataContextBinaryPKIT {
 
     @Test
     public void localCacheBinaryQualifier() throws SQLException {
-        if (!env.testDbAdapter().supportsBinaryPK()) {
+        if (!env.testDatabase().supportsBinaryPK()) {
             return;
         }
 
@@ -161,7 +161,7 @@ public class DataContextBinaryPKIT {
 
     @Test
     public void byIdBinaryPK() throws SQLException {
-        if (!env.testDbAdapter().supportsBinaryPK()) {
+        if (!env.testDatabase().supportsBinaryPK()) {
             return;
         }
 
@@ -176,7 +176,7 @@ public class DataContextBinaryPKIT {
 
     @Test
     public void byIdsBinaryPK() throws SQLException {
-        if (!env.testDbAdapter().supportsBinaryPK()) {
+        if (!env.testDatabase().supportsBinaryPK()) {
             return;
         }
 
@@ -199,7 +199,7 @@ public class DataContextBinaryPKIT {
 
     @Test
     public void snapshotsFetchedWithOneQuery() throws SQLException {
-        if (!env.testDbAdapter().supportsBinaryPK()) {
+        if (!env.testDatabase().supportsBinaryPK()) {
             return;
         }
 

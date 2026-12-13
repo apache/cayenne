@@ -24,7 +24,10 @@ import org.apache.cayenne.di.Injector;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.project.ProjectLoader;
-import org.apache.cayenne.tools.ToolsInjectorBuilder;
+import org.apache.cayenne.di.DIBootstrap;
+import org.apache.cayenne.di.spi.ModuleLoader;
+import org.apache.cayenne.tools.CayenneToolsModuleProvider;
+import org.apache.cayenne.di.Module;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -34,6 +37,7 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.ArrayList;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -98,9 +102,11 @@ public class CgenConfigurationLoadingTest {
             Files.copy(in, projectFile);
         }
 
-        Injector injector = new ToolsInjectorBuilder()
-                .addModule(new ToolsModule(NOPLogger.NOP_LOGGER))
-                .create();
+        ClassLoader classLoader = CgenConfigurationLoadingTest.class.getClassLoader();
+        List<Module> modules = new ArrayList<>(
+                new ModuleLoader().load(CayenneToolsModuleProvider.class, classLoader));
+        modules.add(new ToolsModule(NOPLogger.NOP_LOGGER));
+        Injector injector = DIBootstrap.createInjector(modules);
 
         Project project = injector.getInstance(ProjectLoader.class).load(projectFile.toUri().toURL());
         DataMap dataMap = project.getDataMaps().iterator().next();

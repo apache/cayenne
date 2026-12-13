@@ -19,23 +19,19 @@
 
 package org.apache.cayenne.modeler.dbconnector;
 
-import org.apache.cayenne.dbsync.reverse.configuration.DbAdapterFactory;
+import org.apache.cayenne.db.DatabaseFactory;
 import org.apache.cayenne.datasource.CayenneDataSource;
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.modeler.pref.dbconnector.DBConnector;
 import org.apache.cayenne.modeler.service.classloader.ModelerClassLoader;
 import org.apache.cayenne.util.Util;
 
 import javax.sql.DataSource;
-import java.io.PrintWriter;
-import java.sql.Connection;
 import java.sql.Driver;
 import java.sql.SQLException;
-import java.sql.SQLFeatureNotSupportedException;
-import java.util.logging.Logger;
 
 /**
- * Creates live {@code DataSource} and {@code DbAdapter} instances from a {@link DBConnector}
+ * Creates live {@code DataSource} and {@code Database} instances from a {@link DBConnector}
  * configuration, using a {@link ModelerClassLoader} to load the JDBC driver at runtime.
  */
 public class DBConnectorFactory {
@@ -46,32 +42,16 @@ public class DBConnectorFactory {
         this.classLoader = classLoader;
     }
 
-    public DbAdapter makeAdapter(DBConnector connector, DbAdapterFactory adapterFactory) throws Exception {
-        return makeAdapter(connector, adapterFactory, false);
-    }
-
-    public DbAdapter makeAdapter(DBConnector connector, DbAdapterFactory adapterFactory,
-                                 boolean allowDataSourceFailure) throws Exception {
-        DataSource dataSource = makeDataSource(connector, allowDataSourceFailure);
-        return adapterFactory.createAdapter(connector.getDbAdapter(), dataSource);
+    public Database makeDatabase(DBConnector connector, DatabaseFactory databaseFactory) throws Exception {
+        return databaseFactory.database(connector.getDialect(), null, makeDataSource(connector), null);
     }
 
     public DataSource makeDataSource(DBConnector connector) throws SQLException {
-        return makeDataSource(connector, false);
-    }
-
-    public DataSource makeDataSource(DBConnector connector, boolean allowDataSourceFailure) throws SQLException {
         if (connector.getJdbcDriver() == null) {
-            if (allowDataSourceFailure) {
-                return new DeferredDataSource(connector);
-            }
             throw new SQLException("No JDBC driver set.");
         }
 
         if (connector.getUrl() == null) {
-            if (allowDataSourceFailure) {
-                return new DeferredDataSource(connector);
-            }
             throw new SQLException("No DB URL set.");
         }
 
@@ -91,67 +71,5 @@ public class DBConnectorFactory {
                 .userName(connector.getUserName())
                 .password(connector.getPassword())
                 .build();
-    }
-
-    private class DeferredDataSource implements DataSource {
-
-        private final DBConnector connector;
-
-        DeferredDataSource(DBConnector connector) {
-            this.connector = connector;
-        }
-
-        DataSource getDelegate() throws SQLException {
-            return makeDataSource(connector, false);
-        }
-
-        @Override
-        public Connection getConnection() throws SQLException {
-            return getDelegate().getConnection();
-        }
-
-        @Override
-        public Connection getConnection(String username, String password) throws SQLException {
-            return getDelegate().getConnection(username, password);
-        }
-
-        @Override
-        public PrintWriter getLogWriter() throws SQLException {
-            return getDelegate().getLogWriter();
-        }
-
-        @Override
-        public void setLogWriter(PrintWriter out) throws SQLException {
-            getDelegate().setLogWriter(out);
-        }
-
-        @Override
-        public void setLoginTimeout(int seconds) throws SQLException {
-            getDelegate().setLoginTimeout(seconds);
-        }
-
-        @Override
-        public int getLoginTimeout() throws SQLException {
-            return getDelegate().getLoginTimeout();
-        }
-
-        @Override
-        public <T> T unwrap(Class<T> iface) throws SQLException {
-            return getDelegate().unwrap(iface);
-        }
-
-        @Override
-        public boolean isWrapperFor(Class<?> iface) throws SQLException {
-            return getDelegate().isWrapperFor(iface);
-        }
-
-        @Override
-        public Logger getParentLogger() throws SQLFeatureNotSupportedException {
-            try {
-                return getDelegate().getParentLogger();
-            } catch (SQLException e) {
-                throw new SQLFeatureNotSupportedException(e);
-            }
-        }
     }
 }

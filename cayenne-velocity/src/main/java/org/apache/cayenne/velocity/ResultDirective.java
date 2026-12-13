@@ -32,7 +32,7 @@ import java.util.Map;
 
 import org.apache.cayenne.access.jdbc.RSColumn;
 import org.apache.cayenne.access.types.ExtendedType;
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.util.Util;
 import org.apache.velocity.context.InternalContextAdapter;
 import org.apache.velocity.exception.MethodInvocationException;
@@ -131,9 +131,9 @@ public class ResultDirective extends Directive {
 		String type = getChildAsString(context, node, 1);
 		String javaClass = (type != null) ? guessType(type) : null;
 
-		DbAdapter adapter = (DbAdapter) context.getInternalUserContext()
+		Database database = (Database) context.getInternalUserContext()
 				.get(VelocitySQLTemplateTranslator.ADAPTER_KEY);
-		ExtendedType extendedType = adapter.getExtendedTypes().getRegisteredType(javaClass);
+		ExtendedType extendedType = database.getExtendedTypes().getRegisteredType(javaClass);
 
 		// TODO: andrus 6/27/2007 - this is an unofficial jdbcType parameter, added temporarily pending CAY-813
 		// implementation (originally for the sake of the now removed EJBQL queries)

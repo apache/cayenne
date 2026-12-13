@@ -20,7 +20,7 @@ package org.apache.cayenne.access.dbsync;
 
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.access.DbGenerator;
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.di.Inject;
 import org.apache.cayenne.log.SQLLogger;
 import org.apache.cayenne.map.compiled.CompiledSchema;
@@ -46,7 +46,7 @@ public class ThrowOnPartialOrCreateSchemaStrategy extends ThrowOnPartialSchemaSt
     }
 
     @Override
-    public void updateSchema(DbAdapter adapter, DataSource dataSource, CompiledSchema schema, String... dataMaps) {
+    public void updateSchema(Database database, DataSource dataSource, CompiledSchema schema, String... dataMaps) {
 
         Collection<CompiledTable> tables = tablesOf(schema, dataMaps);
         SchemaAnalyzer analyzer = analyze(dataSource, tables);
@@ -55,16 +55,16 @@ public class ThrowOnPartialOrCreateSchemaStrategy extends ThrowOnPartialSchemaSt
             LOGGER.info("Full schema is present");
         } else if (analyzer.getTableNoInDB().size() == tables.size()) {
             LOGGER.info("No schema detected, will create mapped tables");
-            generate(adapter, dataSource, schema, dataMaps);
+            generate(database, dataSource, schema, dataMaps);
         } else {
             LOGGER.info("Error - partial schema detected");
             throw new CayenneRuntimeException(mismatchMessage(analyzer, tables.size()));
         }
     }
 
-    private void generate(DbAdapter adapter, DataSource dataSource, CompiledSchema schema, String... dataMaps) {
+    private void generate(Database database, DataSource dataSource, CompiledSchema schema, String... dataMaps) {
         for (String map : dataMaps) {
-            DbGenerator gen = new DbGenerator(adapter, schema, map, List.of(), List.of(dataMaps), sqlLogger);
+            DbGenerator gen = new DbGenerator(database, schema, map, List.of(), List.of(dataMaps), sqlLogger);
             gen.setShouldCreateTables(true);
             gen.setShouldDropTables(false);
             gen.setShouldCreateFKConstraints(false);

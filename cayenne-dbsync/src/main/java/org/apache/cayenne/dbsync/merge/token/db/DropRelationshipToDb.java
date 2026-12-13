@@ -19,16 +19,13 @@
 
 package org.apache.cayenne.dbsync.merge.token.db;
 
-import org.apache.cayenne.access.DataNode;
-import org.apache.cayenne.dba.DbAdapter;
-import org.apache.cayenne.dba.QuotingStrategy;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.dbsync.merge.factory.MergerTokenFactory;
 import org.apache.cayenne.dbsync.merge.token.MergerToken;
+import org.apache.cayenne.dbsync.reverse.dbload.DbRelationshipDetected;
 import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.map.DbRelationship;
-import org.apache.cayenne.dbsync.reverse.dbload.DbRelationshipDetected;
 
-import java.util.Collections;
 import java.util.List;
 
 public class DropRelationshipToDb extends AbstractToDbToken.Entity {
@@ -48,18 +45,10 @@ public class DropRelationshipToDb extends AbstractToDbToken.Entity {
     }
 
     @Override
-    public List<String> createSql(DataNode node) {
-        DbAdapter adapter = node.getAdapter();
-
-        if (isEmpty()) {
-            return Collections.emptyList();
-        }
-
-        QuotingStrategy quotes = adapter.getQuotingStrategy(CompiledModel.table(getEntity()));
-        StringBuilder sql = new StringBuilder("ALTER TABLE ");
-        quotes.appendFQN(sql, getEntity().getCatalog(), getEntity().getSchema(), getEntity().getName());
-        sql.append(" DROP CONSTRAINT ").append(getFkName());
-        return Collections.singletonList(sql.toString());
+    public List<String> createSql(Database database) {
+        return isEmpty()
+                ? List.of()
+                : database.getDDLGenerator().modifyTableDropFkConstraint(CompiledModel.table(getEntity()), getFkName());
     }
 
     public MergerToken createReverse(MergerTokenFactory factory) {

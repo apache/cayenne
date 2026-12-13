@@ -27,18 +27,19 @@ import groovy.lang.Closure;
 import org.apache.cayenne.access.DbGenerator;
 import org.apache.cayenne.map.compiled.CompiledSchema;
 import org.apache.cayenne.map.compiled.SchemaCompiler;
-import org.apache.cayenne.dbsync.reverse.configuration.DbAdapterFactory;
+import org.apache.cayenne.db.DatabaseFactory;
 import org.apache.cayenne.datasource.CayenneDataSource;
-import org.apache.cayenne.dba.DbAdapter;
-import org.apache.cayenne.dba.JdbcAdapter;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.dbsync.DbSyncModule;
 import org.apache.cayenne.dbsync.reverse.configuration.ToolsModule;
-import org.apache.cayenne.di.DIBootstrap;
 import org.apache.cayenne.di.Injector;
 import org.apache.cayenne.log.NoopSQLLogger;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.tools.model.DataSourceConfig;
 import org.apache.cayenne.util.Util;
+import org.apache.cayenne.di.DIBootstrap;
+import org.apache.cayenne.di.Module;
+import org.apache.cayenne.di.spi.ModuleLoader;
 import org.gradle.api.GradleException;
 import org.gradle.api.tasks.Input;
 import org.gradle.api.tasks.InputFile;
@@ -48,6 +49,7 @@ import org.gradle.api.tasks.TaskAction;
 
 import java.io.File;
 import java.util.List;
+import java.util.ArrayList;
 import javax.sql.DataSource;
 
 /**
@@ -56,13 +58,14 @@ import javax.sql.DataSource;
 public class DbGenerateTask extends BaseCayenneTask {
 
     /**
-     * Java class implementing org.apache.cayenne.dba.DbAdapter. While this
-     * attribute is optional (a generic JdbcAdapter is used if not set), it is
-     * highly recommended to specify correct target adapter.
+     * The SQL dialect name of the database, e.g. "postgres" or "mysql". This property is optional. When it is not
+     * set, Cayenne detects the DB type and picks the dialect accordingly.
+     *
+     * @since 6.0
      */
     @Input
     @Optional
-    private String adapter;
+    private String dialect;
 
     /**
      * Connection properties.
@@ -125,7 +128,11 @@ public class DbGenerateTask extends BaseCayenneTask {
                         "[dropTables: {}, dropPK: {}, createTables: {}, createPK: {}, createFK: {}]",
                 dropTables, dropPK, createTables, createPK, createFK);
 
-        Injector injector = DIBootstrap.createInjector(new DbSyncModule(), new ToolsModule(getLogger()));
+        List<Module> modules = new ArrayList<>(
+                new ModuleLoader().load(CayenneToolsModuleProvider.class, DbGenerateTask.class.getClassLoader()));
+        modules.add(new DbSyncModule());
+        modules.add(new ToolsModule(getLogger()));
+        Injector injector = DIBootstrap.createInjector(modules);
 
         try {
             DataSource realDataSource = createDataSource();
@@ -145,12 +152,12 @@ public class DbGenerateTask extends BaseCayenneTask {
     }
 
     DbGenerator createGenerator(DataMap dataMap, Injector injector, DataSource realDataSource) throws Exception {
-        DbAdapter dbAdapter = createDbAdapter(injector, realDataSource);
+        Database database = database(injector, realDataSource);
 
         // the other DataMaps of the project resolve the relationships to their tables
         CompiledSchema schema = SchemaCompiler.compile(
                 dataMap.getProject() != null ? dataMap.getProject().getDataMaps() : List.of(dataMap));
-        DbGenerator generator = new DbGenerator(dbAdapter, schema, dataMap.getName(), NoopSQLLogger.getInstance());
+        DbGenerator generator = new DbGenerator(database, schema, dataMap.getName(), NoopSQLLogger.getInstance());
         generator.setShouldCreateFKConstraints(createFK);
         generator.setShouldCreatePKSupport(createPK);
         generator.setShouldCreateTables(createTables);
@@ -159,8 +166,8 @@ public class DbGenerateTask extends BaseCayenneTask {
         return generator;
     }
 
-    DbAdapter createDbAdapter(Injector injector, DataSource realDataSource) throws Exception {
-        return injector.getInstance(DbAdapterFactory.class).createAdapter(adapter, realDataSource);
+    Database database(Injector injector, DataSource realDataSource) throws Exception {
+        return injector.getInstance(DatabaseFactory.class).database(dialect, null, realDataSource, null);
     }
 
     DataSource createDataSource() {
@@ -182,14 +189,41 @@ public class DbGenerateTask extends BaseCayenneTask {
 
     // setters and getters that will be used by .gradle scripts
 
-    public String getAdapter() {
-        return adapter;
+    /**
+     * @since 6.0
+     */
+    public String getDialect() {
+        return dialect;
     }
 
+    /**
+     * @since 6.0
+     */
+    public void setDialect(String dialect) {
+        this.dialect = dialect;
+    }
+
+    /**
+     * @since 6.0
+     */
+    public void dialect(String dialect) {
+        setDialect(dialect);
+    }
+
+    /**
+     * Not supported since 6.0, replaced with "dialect".
+     *
+     * @deprecated since 6.0
+     */
+    @Deprecated(since = "6.0")
     public void setAdapter(String adapter) {
-        this.adapter = adapter;
+        throw renamedAdapterProperty();
     }
 
+    /**
+     * @deprecated since 6.0
+     */
+    @Deprecated(since = "6.0")
     public void adapter(String adapter) {
         setAdapter(adapter);
     }

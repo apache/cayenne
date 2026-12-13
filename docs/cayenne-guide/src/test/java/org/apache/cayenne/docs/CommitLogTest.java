@@ -20,7 +20,7 @@ package org.apache.cayenne.docs;
 
 import org.apache.cayenne.ObjectContext;
 import org.apache.cayenne.commitlog.CommitLogListener;
-import org.apache.cayenne.project.DataNodeDescriptor;
+import org.apache.cayenne.project.DatabaseDescriptor;
 import org.apache.cayenne.CoreModule;
 import org.apache.cayenne.datasource.CayenneDataSource;
 import org.apache.cayenne.di.Binder;
@@ -49,14 +49,14 @@ public class CommitLogTest {
         CommitLogListener collector = (c, changes) -> changes.getUniqueChanges()
                 .forEach(ch -> changed.add(ch.getPostCommitId().getEntityName()));
 
-        DataNodeDescriptor dataNode = DataNodeDescriptor.of("commitlog")
+        DatabaseDescriptor database = DatabaseDescriptor.of("commitlog")
                 .dataSource(CayenneDataSource.of("jdbc:hsqldb:mem:commitlog").build())
                 .createSchemaIfNeeded()
                 .build();
 
         CayenneRuntime runtime = CayenneRuntime.of()
                 .addProject("cayenne-project.xml")
-                .defaultDataNode(dataNode)
+                .defaultDatabase(database)
                 .addModule(commitLogModule)
                 .addModule(b -> CoreModule.extend(b).addCommitLogListener(collector))
                 .build();

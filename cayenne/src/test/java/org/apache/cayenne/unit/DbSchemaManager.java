@@ -19,22 +19,21 @@
 
 package org.apache.cayenne.unit;
 
-import org.apache.cayenne.access.DataNode;
-import org.apache.cayenne.project.DataSourceDescriptor;
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.CayenneRuntime;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.DbAttribute;
 import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.map.DbJoin;
 import org.apache.cayenne.map.DbRelationship;
 import org.apache.cayenne.map.Procedure;
-import org.apache.cayenne.map.compiled.CompiledDataMap;
 import org.apache.cayenne.map.compiled.CompiledColumn;
-import org.apache.cayenne.map.compiled.CompiledTable;
+import org.apache.cayenne.map.compiled.CompiledDataMap;
 import org.apache.cayenne.map.compiled.CompiledJoin;
 import org.apache.cayenne.map.compiled.CompiledMapping;
-import org.apache.cayenne.CayenneRuntime;
-import org.apache.cayenne.unit.dba.TestDbAdapter;
+import org.apache.cayenne.map.compiled.CompiledTable;
+import org.apache.cayenne.project.DataSourceDescriptor;
+import org.apache.cayenne.unit.db.TestDatabase;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -69,7 +68,7 @@ public class DbSchemaManager {
 
     private final DataSourceDescriptor dataSourceDescriptor;
     private final DataSource dataSource;
-    private final TestDbAdapter testDbAdapter;
+    private final TestDatabase testDatabase;
     private final CayenneRuntime domain;
     private final TestProject project;
     private final List<DataMap> dataMapsInSchemaSetupOrder;
@@ -81,17 +80,17 @@ public class DbSchemaManager {
         CayenneRuntime runtime = CayenneRuntime.of()
                 .addProjects(projects)
                 .addModule(TestProject.module())
-                .defaultDataNode(dataSource)
+                .defaultDatabase(dataSource)
                 .build();
         this.domain = runtime;
         this.project = TestProject.of(runtime);
 
-        this.testDbAdapter = TestDbAdapter.of(domain.getDefaultNode().getAdapter());
+        this.testDatabase = TestDatabase.of(domain.getDefaultDatabase());
 
         for (DataMap map : this.project.dataMaps()) {
             // tweak mapping with a delegate
             for (Procedure proc : map.getProcedures()) {
-                testDbAdapter.tweakProcedure(proc);
+                testDatabase.tweakProcedure(proc);
             }
 
             filterDataMap(map);
@@ -172,7 +171,7 @@ public class DbSchemaManager {
     }
 
     private void filterDataMap(DataMap map) {
-        boolean supportsBinaryPK = testDbAdapter.supportsBinaryPK();
+        boolean supportsBinaryPK = testDatabase.supportsBinaryPK();
 
         if (supportsBinaryPK) {
             return;
@@ -198,7 +197,7 @@ public class DbSchemaManager {
         ListIterator<DataMap> it = dataMapsInSchemaSetupOrder.listIterator(dataMapsInSchemaSetupOrder.size());
         while (it.hasPrevious()) {
             DataMap map = it.previous();
-            dropSchema(domain.lookupDataNode(map.getName()), map);
+            dropSchema(domain.lookupDatabase(map.getName()), map);
         }
     }
 
@@ -207,24 +206,24 @@ public class DbSchemaManager {
      */
     private void createSchema() throws Exception {
         for (DataMap map : dataMapsInSchemaSetupOrder) {
-            createSchema(domain.lookupDataNode(map.getName()), map);
+            createSchema(domain.lookupDatabase(map.getName()), map);
         }
     }
 
     public void dropPKSupport() throws Exception {
         for (DataMap map : dataMapsInSchemaSetupOrder) {
-            dropPKSupport(domain.lookupDataNode(map.getName()), map);
+            dropPKSupport(domain.lookupDatabase(map.getName()), map);
         }
     }
 
     /**
-     * Creates primary key support for all node DbEntities. Will use its
-     * facilities provided by DbAdapter to generate any necessary database
+     * Creates primary key support for all database DbEntities. Will use its
+     * facilities provided by Database to generate any necessary database
      * objects and data for primary key support.
      */
     public void createPKSupport() throws Exception {
         for (DataMap map : dataMapsInSchemaSetupOrder) {
-            createPKSupport(domain.lookupDataNode(map.getName()), map);
+            createPKSupport(domain.lookupDatabase(map.getName()), map);
         }
     }
 
@@ -280,7 +279,7 @@ public class DbSchemaManager {
             return null;
         }
 
-        if (domain.lookupDataNode(sourceMap.getName()) != domain.lookupDataNode(targetMap.getName())) {
+        if (domain.lookupDatabase(sourceMap.getName()) != domain.lookupDatabase(targetMap.getName())) {
             return null;
         }
 
@@ -353,9 +352,9 @@ public class DbSchemaManager {
     private List<CompiledTable> excludeEntities(Collection<CompiledTable> tables) {
         // exclude various unsupported tests...
 
-        boolean excludeLOB = !testDbAdapter.supportsLobs();
-        boolean excludeNativeJson = !testDbAdapter.supportsJsonType();
-        boolean excludeBinaryPK = !testDbAdapter.supportsBinaryPK();
+        boolean excludeLOB = !testDatabase.supportsLobs();
+        boolean excludeNativeJson = !testDatabase.supportsJsonType();
+        boolean excludeBinaryPK = !testDatabase.supportsBinaryPK();
         if (!excludeLOB && !excludeNativeJson && !excludeBinaryPK) {
             return Collections.emptyList();
         }
@@ -394,7 +393,7 @@ public class DbSchemaManager {
         return excludedTables;
     }
 
-    private void dropSchema(DataNode node, DataMap map) throws Exception {
+    private void dropSchema(Database database, DataMap map) throws Exception {
 
         List<CompiledTable> list = dbEntitiesInInsertOrder(map.getName());
 
@@ -414,7 +413,7 @@ public class DbSchemaManager {
                 }
             }
 
-            testDbAdapter.willDropTables(conn, domain.getMapping(), compiledDataMap(map), allTables);
+            testDatabase.willDropTables(conn, domain.getMapping(), compiledDataMap(map), allTables);
 
             // drop all tables in the map
             try (Statement stmt = conn.createStatement()) {
@@ -426,7 +425,7 @@ public class DbSchemaManager {
                         continue;
                     }
 
-                    for (String dropSql : node.getAdapter().dropTableStatements(table)) {
+                    for (String dropSql : database.getDDLGenerator().dropTable(table)) {
                         try {
                             LOGGER.info(dropSql);
                             stmt.execute(dropSql);
@@ -439,61 +438,60 @@ public class DbSchemaManager {
         }
     }
 
-    private void dropPKSupport(DataNode node, DataMap map) throws Exception {
+    private void dropPKSupport(Database database, DataMap map) throws Exception {
         List<CompiledTable> filteredTables = dbEntitiesInInsertOrder(map.getName());
-        node.getPkGenerator().dropAutoPk(node, filteredTables);
+        database.getPkGenerator().dropAutoPk(database, filteredTables);
     }
 
-    private void createPKSupport(DataNode node, DataMap map) throws Exception {
+    private void createPKSupport(Database database, DataMap map) throws Exception {
         List<CompiledTable> filteredTables = dbEntitiesInInsertOrder(map.getName());
-        node.getPkGenerator().createAutoPk(node, filteredTables);
+        database.getPkGenerator().createAutoPk(database, filteredTables);
     }
 
-    private void createSchema(DataNode node, DataMap map) throws Exception {
+    private void createSchema(Database database, DataMap map) throws Exception {
 
         try (Connection conn = dataSource.getConnection()) {
-            // the adapter may tweak the authored map for the target DB, so the DDL is generated from a fresh compile
-            testDbAdapter.willCreateTables(conn, map);
+            // the Database may tweak the authored map for the target DB, so the DDL is generated from a fresh compile
+            testDatabase.willCreateTables(conn, map);
             recompile();
 
             try (Statement stmt = conn.createStatement()) {
 
-                for (String query : tableCreateQueries(node, map)) {
+                for (String query : tableCreateQueries(database, map)) {
                     LOGGER.info(query);
                     stmt.execute(query);
                 }
             }
-            testDbAdapter.createdTables(conn, map);
+            testDatabase.createdTables(conn, map);
         }
     }
 
     /**
      * Returns iterator of preprocessed table create queries.
      */
-    private Collection<String> tableCreateQueries(DataNode node, DataMap map) {
-        DbAdapter adapter = node.getAdapter();
+    private Collection<String> tableCreateQueries(Database database, DataMap map) {
 
         List<CompiledTable> orderedTables = dbEntitiesInInsertOrder(map.getName());
         List<String> queries = new ArrayList<>();
 
         // table definitions
         for (CompiledTable table : orderedTables) {
-            queries.add(adapter.createTable(table));
+            queries.addAll(database.getDDLGenerator().createTable(table));
         }
 
         // FK constraints
         for (CompiledTable table : orderedTables) {
-            if (!testDbAdapter.supportsFKConstraints(table)) {
+            if (!testDatabase.supportsFKConstraints(table)) {
                 continue;
             }
 
-            queries.addAll(createConstraintsQueries(adapter, table));
+            queries.addAll(createConstraintsQueries(database, table));
         }
 
         return queries;
     }
 
-    private List<String> createConstraintsQueries(DbAdapter adapter, CompiledTable table) {
+    private List<String> createConstraintsQueries(Database database, CompiledTable table) {
         List<String> queries = new ArrayList<>();
 
         for (CompiledJoin join : table.joins()) {
@@ -514,20 +512,13 @@ public class DbSchemaManager {
                 continue;
             }
 
-            if (adapter.supportsUniqueConstraints()) {
-                // a one-to-one FK that is not a part of the source PK needs a unique index on the FK columns
-                if (!join.reverse().isToMany() && !join.isIdentifying()) {
-                    String unique = adapter.createUniqueConstraint(join.source(), join.sourceColumns());
-                    if (unique != null) {
-                        queries.add(unique);
-                    }
-                }
+            // a one-to-one FK that is not a part of the source PK needs a unique index on the FK columns
+            if (!join.reverse().isToMany() && !join.isIdentifying()) {
+                queries.addAll(database.getDDLGenerator()
+                        .modifyTableAddUniqueConstraint(join.source(), join.sourceColumns()));
             }
 
-            String fk = adapter.createFkConstraint(join);
-            if (fk != null) {
-                queries.add(fk);
-            }
+            queries.addAll(database.getDDLGenerator().modifyTableAddFkConstraint(join));
         }
 
         return queries;

@@ -35,7 +35,7 @@ public class RelationshipsLoaderIT extends BaseLoaderIT {
 
     @Test
     public void relationshipLoad() throws Exception {
-        boolean supportsFK = accessStackAdapter.supportsFKConstraints();
+        boolean supportsFK = testDatabase.supportsFKConstraints();
         if(!supportsFK) {
             return;
         }
@@ -44,8 +44,8 @@ public class RelationshipsLoaderIT extends BaseLoaderIT {
         DbLoaderDelegate delegate = new DefaultDbLoaderDelegate();
 
         // We need all data to check relationships, so simply load it all
-        EntityLoader entityLoader = new EntityLoader(adapter, EMPTY_CONFIG, delegate);
-        AttributeLoader attributeLoader = new AttributeLoader(adapter, EMPTY_CONFIG, delegate);
+        EntityLoader entityLoader = new EntityLoader(database, EMPTY_CONFIG, delegate);
+        AttributeLoader attributeLoader = new AttributeLoader(database, EMPTY_CONFIG, delegate);
         PrimaryKeyLoader primaryKeyLoader = new PrimaryKeyLoader(EMPTY_CONFIG, delegate);
         ExportedKeyLoader exportedKeyLoader = new ExportedKeyLoader(EMPTY_CONFIG, delegate);
 
@@ -83,15 +83,15 @@ public class RelationshipsLoaderIT extends BaseLoaderIT {
 
     @Test
     public void compoundFkLoad() throws Exception {
-        if (!accessStackAdapter.supportsFKConstraints()) {
+        if (!testDatabase.supportsFKConstraints()) {
             return;
         }
 
         DatabaseMetaData metaData = connection.getMetaData();
         DbLoaderDelegate delegate = new DefaultDbLoaderDelegate();
 
-        new EntityLoader(adapter, EMPTY_CONFIG, delegate).load(metaData, store);
-        new AttributeLoader(adapter, EMPTY_CONFIG, delegate).load(metaData, store);
+        new EntityLoader(database, EMPTY_CONFIG, delegate).load(metaData, store);
+        new AttributeLoader(database, EMPTY_CONFIG, delegate).load(metaData, store);
         new PrimaryKeyLoader(EMPTY_CONFIG, delegate).load(metaData, store);
         new ExportedKeyLoader(EMPTY_CONFIG, delegate).load(metaData, store);
 
@@ -120,15 +120,15 @@ public class RelationshipsLoaderIT extends BaseLoaderIT {
 
     @Test
     public void twoIndependentFksLoad() throws Exception {
-        if (!accessStackAdapter.supportsFKConstraints()) {
+        if (!testDatabase.supportsFKConstraints()) {
             return;
         }
 
         DatabaseMetaData metaData = connection.getMetaData();
         DbLoaderDelegate delegate = new DefaultDbLoaderDelegate();
 
-        new EntityLoader(adapter, EMPTY_CONFIG, delegate).load(metaData, store);
-        new AttributeLoader(adapter, EMPTY_CONFIG, delegate).load(metaData, store);
+        new EntityLoader(database, EMPTY_CONFIG, delegate).load(metaData, store);
+        new AttributeLoader(database, EMPTY_CONFIG, delegate).load(metaData, store);
         new PrimaryKeyLoader(EMPTY_CONFIG, delegate).load(metaData, store);
         new ExportedKeyLoader(EMPTY_CONFIG, delegate).load(metaData, store);
 

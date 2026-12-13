@@ -31,6 +31,9 @@ import org.apache.cayenne.gen.ClassGenerationActionFactory;
 import org.apache.cayenne.gen.CgenTemplate;
 import org.apache.cayenne.gen.TemplateType;
 import org.apache.cayenne.map.DataMap;
+import org.apache.cayenne.di.DIBootstrap;
+import org.apache.cayenne.di.spi.ModuleLoader;
+import org.apache.cayenne.di.Module;
 import org.gradle.api.Action;
 import org.gradle.api.GradleException;
 import org.gradle.api.InvalidUserDataException;
@@ -246,9 +249,10 @@ public class CgenTask extends BaseCayenneTask {
     @TaskAction
     public void generate() {
 
-        injector = new ToolsInjectorBuilder()
-                .addModule(new ToolsModule(LoggerFactory.getLogger(CgenTask.class)))
-                .create();
+        List<Module> modules = new ArrayList<>(
+                new ModuleLoader().load(CayenneToolsModuleProvider.class, CgenTask.class.getClassLoader()));
+        modules.add(new ToolsModule(LoggerFactory.getLogger(CgenTask.class)));
+        injector = DIBootstrap.createInjector(modules);
 
         CayenneGeneratorMapLoaderAction loaderAction = new CayenneGeneratorMapLoaderAction(injector);
         loaderAction.setProjectFile(getCayenneProjectFile());

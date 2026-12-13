@@ -20,10 +20,9 @@ package org.apache.cayenne.access.dbsync;
 
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.ObjectContext;
-import org.apache.cayenne.access.DataNode;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.compiled.CompiledMapping;
-
 import org.apache.cayenne.query.SQLQuery;
 import org.apache.cayenne.unit.CayenneProjects;
 import org.apache.cayenne.unit.CayenneTestsEnv;
@@ -36,8 +35,8 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
-import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Map;
 
 public class SchemaUpdateStrategyBase {
 
@@ -49,18 +48,18 @@ public class SchemaUpdateStrategyBase {
 			.withoutAutoClean();
 
 	protected ObjectContext context;
-	protected DataNode node;
+	protected Database database;
 
 	@BeforeEach
 	public void cleanUpDB() {
 		context = env.context();
-		node = env.dataNode();
+		database = env.database();
 		CompiledMapping mapping = env.mapping();
 
 		for (String name : existingTables()) {
 			// run in a transaction to ensure a single connection is used for all queries
 			env.runtime().performInTransaction(() -> {
-				for (String drop : node.getAdapter().dropTableStatements(mapping.schema().table(name))) {
+				for (String drop : database.getDDLGenerator().dropTable(mapping.schema().table(name))) {
 					context.execute(SQLQuery.of(drop));
 				}
 				return null;
@@ -69,7 +68,7 @@ public class SchemaUpdateStrategyBase {
 	}
 
 	protected void updateSchema(SchemaUpdateStrategy strategy) throws SQLException {
-		strategy.updateSchema(node.getAdapter(), node.getDataSource(), env.mapping().schema(), "sus-map");
+		strategy.updateSchema(database, database.getDataSource(), env.mapping().schema(), "sus-map");
 	}
 
 	protected Collection<String> existingTables() {
@@ -84,8 +83,9 @@ public class SchemaUpdateStrategyBase {
 	}
 
 	protected void createOneTable(String entityName) {
-		String createTable = node.getAdapter().createTable(env.mapping().schema().table(entityName));
-		context.execute(SQLQuery.of(createTable));
+		for (String createTable : database.getDDLGenerator().createTable(env.mapping().schema().table(entityName))) {
+			context.execute(SQLQuery.of(createTable));
+		}
 	}
 
 	protected Map<String, Boolean> tablesMap() {
@@ -103,8 +103,8 @@ public class SchemaUpdateStrategyBase {
 			presentInDB.put(name, false);
 		}
 
-		String tableLabel = node.getAdapter().tableTypeForTable();
-		try (Connection con = node.getDataSource().getConnection()) {
+		String tableLabel = database.getDbImportHints().tableType();
+		try (Connection con = database.getDataSource().getConnection()) {
 
 			try (ResultSet rs = con.getMetaData().getTables(null, null, "%", new String[] { tableLabel })) {
 				while (rs.next()) {

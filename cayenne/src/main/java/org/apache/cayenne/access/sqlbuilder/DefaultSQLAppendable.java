@@ -19,7 +19,7 @@
 
 package org.apache.cayenne.access.sqlbuilder;
 
-import org.apache.cayenne.dba.QuotingStrategy;
+import org.apache.cayenne.db.IdentifierQuotes;
 
 /**
  * @since 4.2
@@ -27,12 +27,12 @@ import org.apache.cayenne.dba.QuotingStrategy;
 public class DefaultSQLAppendable implements SQLAppendable {
 
     final StringBuilder builder;
-    private final QuotingStrategy quotingStrategy;
+    private final IdentifierQuotes identifierQuotes;
     private boolean suppressNextSeparator;
 
-    public DefaultSQLAppendable(QuotingStrategy quotingStrategy) {
+    public DefaultSQLAppendable(IdentifierQuotes identifierQuotes) {
         this.builder = new StringBuilder();
-        this.quotingStrategy = quotingStrategy == null ? QuotingStrategy.NONE : quotingStrategy;
+        this.identifierQuotes = identifierQuotes == null ? IdentifierQuotes.NONE : identifierQuotes;
     }
 
     @Override
@@ -59,9 +59,9 @@ public class DefaultSQLAppendable implements SQLAppendable {
     @Override
     public SQLAppendable appendQuoted(String str) {
         suppressNextSeparator = false;
-        quotingStrategy.appendStart(builder);
+        identifierQuotes.appendStart(builder);
         builder.append(str);
-        quotingStrategy.appendEnd(builder);
+        identifierQuotes.appendEnd(builder);
         return this;
     }
 

@@ -249,7 +249,7 @@
 		<sqlQuery name="NonSelectingQuery" root="dataMap" rootName="testConfigMap4" columnNameCapitalization="UPPER">
 			<sql><![CDATA[INSERT INTO PAINTING (PAINTING_ID, PAINTING_TITLE, ESTIMATED_PRICE)
 VALUES (512, 'No Painting Like This', 12.5)]]></sql>
-			<sql adapterClass="org.apache.cayenne.dba.db2.DB2Adapter"><![CDATA[INSERT INTO PAINTING (PAINTING_ID, PAINTING_TITLE, ESTIMATED_PRICE) VALUES (512, 'No Painting Like This', 12.5)]]></sql>
+			<sql dialect="db2"><![CDATA[INSERT INTO PAINTING (PAINTING_ID, PAINTING_TITLE, ESTIMATED_PRICE) VALUES (512, 'No Painting Like This', 12.5)]]></sql>
 		</sqlQuery>
 		<objectQuery name="ObjectQuery">
 			<ql><![CDATA[from Painting where toArtist = $artist order by paintingTitle]]></ql>
@@ -257,7 +257,7 @@ VALUES (512, 'No Painting Like This', 12.5)]]></sql>
 		<sqlQuery name="ParameterizedNonSelectingQuery" root="dataMap" rootName="testConfigMap4">
 			<sql><![CDATA[INSERT INTO PAINTING (PAINTING_ID, PAINTING_TITLE, ESTIMATED_PRICE)
 VALUES (#bind($id), #bind($title), #bind($price))]]></sql>
-			<sql adapterClass="org.apache.cayenne.dba.db2.DB2Adapter"><![CDATA[INSERT INTO PAINTING (PAINTING_ID, PAINTING_TITLE, ESTIMATED_PRICE) values (#bind($id), #bind($title), #bind($price))]]></sql>
+			<sql dialect="db2"><![CDATA[INSERT INTO PAINTING (PAINTING_ID, PAINTING_TITLE, ESTIMATED_PRICE) values (#bind($id), #bind($title), #bind($price))]]></sql>
 		</sqlQuery>
 		<objectQuery name="ParameterizedQueryWithLocalCache" cacheStrategy="LOCAL_CACHE">
 			<ql><![CDATA[from Artist where artistName like $name]]></ql>

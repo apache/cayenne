@@ -18,38 +18,51 @@
  ****************************************************************/
 package org.apache.cayenne.unit;
 
-import java.util.Collection;
+import org.apache.cayenne.CayenneRuntime;
+import org.apache.cayenne.CoreModule;
 import org.apache.cayenne.RuntimeProperties;
 import org.apache.cayenne.access.DataContext;
-import org.apache.cayenne.access.DataNode;
-import org.apache.cayenne.map.compiled.CompiledDataMap;
-import org.apache.cayenne.project.DataSourceDescriptor;
-import org.apache.cayenne.query.resolved.ResolvedBatch;
-import org.apache.cayenne.CoreModule;
-import org.apache.cayenne.access.DataNodeFactory;
-import org.apache.cayenne.datasource.CayenneDataSource;
-import org.apache.cayenne.dba.DbAdapter;
-import org.apache.cayenne.dba.QuotingStrategy;
-import org.apache.cayenne.di.AdhocObjectFactory;
-import org.apache.cayenne.di.Module;
-import org.apache.cayenne.map.DataMap;
+import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
+import org.apache.cayenne.access.translator.BatchTranslator;
+import org.apache.cayenne.access.translator.ProcedureTranslator;
+import org.apache.cayenne.access.translator.SQLTranslator;
+import org.apache.cayenne.access.translator.SelectTranslator;
+import org.apache.cayenne.access.types.ExtendedType;
+import org.apache.cayenne.access.types.ExtendedTypeFactory;
+import org.apache.cayenne.access.types.ExtendedTypeMap;
 import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
+import org.apache.cayenne.datasource.CayenneDataSource;
+import org.apache.cayenne.db.Database;
+import org.apache.cayenne.db.DatabaseFactory;
+import org.apache.cayenne.db.IdentifierQuotes;
+import org.apache.cayenne.db.generic.GenericDatabase;
+import org.apache.cayenne.di.AdhocObjectFactory;
+import org.apache.cayenne.di.Injector;
+import org.apache.cayenne.di.Key;
+import org.apache.cayenne.di.Module;
+import org.apache.cayenne.log.SQLLogger;
+import org.apache.cayenne.map.DataMap;
+import org.apache.cayenne.map.Procedure;
+import org.apache.cayenne.map.compiled.CompiledDataMap;
 import org.apache.cayenne.map.compiled.CompiledMapping;
 import org.apache.cayenne.map.compiled.CompiledTable;
-import org.apache.cayenne.map.Procedure;
-import org.apache.cayenne.CayenneRuntime;
+import org.apache.cayenne.project.DataSourceDescriptor;
+import org.apache.cayenne.query.resolved.ResolvedBatch;
 import org.apache.cayenne.test.jdbc.DbHelper;
 import org.apache.cayenne.test.jdbc.TableHelper;
 import org.apache.cayenne.unit.datasource.DataSourceConfigLoader;
-import org.apache.cayenne.unit.dba.TestDbAdapter;
-import org.apache.cayenne.unit.telemetry.TelemetricDataNodeFactory;
+import org.apache.cayenne.unit.db.TestDatabase;
+import org.apache.cayenne.unit.telemetry.TelemetricDatabaseFactory;
 import org.apache.cayenne.unit.telemetry.TestTelemetry;
 import org.junit.jupiter.api.extension.AfterEachCallback;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
 
 import javax.sql.DataSource;
+import java.lang.reflect.Constructor;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -127,21 +140,23 @@ public class CayenneTestsEnv implements BeforeEachCallback, AfterEachCallback {
         CayenneRuntime runtime = buildRuntime();
         DataContext context = (DataContext) runtime.newContext();
 
-        DbAdapter firstAdapter = runtime.getDefaultNode().getAdapter();
-        TestDbAdapter testDbAdapter = TestDbAdapter.of(firstAdapter);
-        tweakProcedures(runtime, testDbAdapter);
+        Database firstDatabase = runtime.getDefaultDatabase();
+        TestDatabase testDatabase = TestDatabase.of(firstDatabase);
+        tweakProcedures(runtime, testDatabase);
 
         CompiledTable firstTable = context.getMapping().schema().tables().iterator().next();
-        QuotingStrategy quotingStrategy = firstAdapter.getQuotingStrategy(firstTable);
+        IdentifierQuotes identifierQuotes = firstTable.map().quotingSQLIdentifiers()
+                ? firstDatabase.getIdentifierQuotes()
+                : IdentifierQuotes.NONE;
 
-        DbHelper dbHelper = new FlavorAwareDbHelper(COMMON_SCHEMA.dataSource(), quotingStrategy);
+        DbHelper dbHelper = new FlavorAwareDbHelper(COMMON_SCHEMA.dataSource(), identifierQuotes);
 
         DbCleaner dbCleaner = new DbCleaner(
                 COMMON_SCHEMA,
                 dbHelper,
                 context.getMapping().schema().maps().stream().map(CompiledDataMap::name).collect(Collectors.toSet()));
 
-        this.scope = new TestScope(runtime, context, testDbAdapter, dbHelper, dbCleaner);
+        this.scope = new TestScope(runtime, context, testDatabase, dbHelper, dbCleaner);
 
         if (autoClean) {
             scope.clean();
@@ -161,24 +176,24 @@ public class CayenneTestsEnv implements BeforeEachCallback, AfterEachCallback {
         List<Module> modules = new ArrayList<>();
         modules.add(b -> CoreModule.extend(b)
                 .setProperty(RuntimeProperties.OBJECT_RETAIN_STRATEGY_PROPERTY, retainStrategy));
-        modules.add(b -> b.bind(DataNodeFactory.class).to(TelemetricDataNodeFactory.class));
+        modules.add(b -> b.bind(DatabaseFactory.class).to(TelemetricDatabaseFactory.class));
         modules.add(TestProject.module());
         Collections.addAll(modules, extraModules);
 
         return CayenneRuntime.of()
                 .addProjects(projects)
                 .addModules(modules)
-                .defaultDataNode(COMMON_SCHEMA.dataSource())
+                .defaultDatabase(COMMON_SCHEMA.dataSource())
                 .build();
     }
 
     // the tweaks change the authored procedures, so the mapping is recompiled for the runtime to see them
-    private static void tweakProcedures(CayenneRuntime runtime, TestDbAdapter adapter) {
+    private static void tweakProcedures(CayenneRuntime runtime, TestDatabase database) {
         Collection<DataMap> dataMaps = TestProject.of(runtime).dataMaps();
         boolean tweaked = false;
         for (DataMap dataMap : dataMaps) {
             for (Procedure proc : dataMap.getProcedures()) {
-                adapter.tweakProcedure(proc);
+                database.tweakProcedure(proc);
                 tweaked = true;
             }
         }
@@ -199,8 +214,8 @@ public class CayenneTestsEnv implements BeforeEachCallback, AfterEachCallback {
         return scope.runtime();
     }
 
-    public TestDbAdapter testDbAdapter() {
-        return scope.testDbAdapter();
+    public TestDatabase testDatabase() {
+        return scope.testDatabase();
     }
 
     /**
@@ -233,9 +248,9 @@ public class CayenneTestsEnv implements BeforeEachCallback, AfterEachCallback {
         return scope.runtime().getInjector().getInstance(ValueObjectTypeRegistry.class);
     }
 
-    public DataNode dataNode() {
+    public Database database() {
         CayenneRuntime channel = scope.runtime();
-        return channel.getDefaultNode();
+        return channel.getDefaultDatabase();
     }
 
 
@@ -255,6 +270,50 @@ public class CayenneTestsEnv implements BeforeEachCallback, AfterEachCallback {
         return scope.runtime().getInjector().getInstance(AdhocObjectFactory.class);
     }
 
+    /**
+     * Creates a Database of the given type with no DataSource, wired with the services of the test runtime. Its
+     * ExtendedTypeMap has the default and the user types only, without the database-specific types of a detector.
+     *
+     * @param dialectArgs the trailing database-specific arguments of the full constructor of the type, e.g. the
+     *                    IdentifierQuotes of a GenericDatabase
+     */
+    @SuppressWarnings("unchecked")
+    public <T extends GenericDatabase> T newDatabase(Class<T> type, Object... dialectArgs) {
+        Injector injector = scope.runtime().getInjector();
+
+        List<Object> args = new ArrayList<>(List.of(
+                "test",
+                injector.getInstance(SQLLogger.class),
+                injector.getInstance(SelectTranslator.class),
+                injector.getInstance(ProcedureTranslator.class),
+                injector.getInstance(SQLTranslator.class),
+                injector.getInstance(Key.get(BatchTranslator.class, BatchTranslator.INSERT)),
+                injector.getInstance(Key.get(BatchTranslator.class, BatchTranslator.UPDATE)),
+                injector.getInstance(Key.get(BatchTranslator.class, BatchTranslator.DELETE)),
+                ExtendedTypeMap.of(
+                        injector.getInstance(Key.getListOf(ExtendedType.class, CoreModule.DEFAULT_TYPES_LIST)),
+                        List.of(),
+                        injector.getInstance(Key.getListOf(ExtendedType.class, CoreModule.USER_TYPES_LIST)),
+                        injector.getInstance(Key.getListOf(ExtendedTypeFactory.class, CoreModule.TYPE_FACTORIES_LIST)),
+                        injector.getInstance(ValueObjectTypeRegistry.class)),
+                injector.getInstance(RowReaderFactory.class)));
+
+        // no DataSource and no custom PkGenerator (List.of(..) doesn't take nulls)
+        args.add(1, null);
+        args.add(2, null);
+        args.addAll(Arrays.asList(dialectArgs));
+
+        Constructor<?> constructor = Arrays.stream(type.getConstructors())
+                .filter(c -> c.getParameterCount() == args.size())
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("No full constructor in " + type.getName()));
+        try {
+            return (T) constructor.newInstance(args.toArray());
+        } catch (ReflectiveOperationException e) {
+            throw new RuntimeException("Error creating " + type.getName(), e);
+        }
+    }
+
     public DbCleaner dbCleaner() {
         return scope.dbCleaner();
     }
@@ -262,7 +321,7 @@ public class CayenneTestsEnv implements BeforeEachCallback, AfterEachCallback {
     private record TestScope(
             CayenneRuntime runtime,
             DataContext context,
-            TestDbAdapter testDbAdapter,
+            TestDatabase testDatabase,
             DbHelper dbHelper,
             DbCleaner dbCleaner) {
 

@@ -19,16 +19,14 @@
 
 package org.apache.cayenne.dbsync.merge.token.db;
 
-import org.apache.cayenne.access.DataNode;
 import org.apache.cayenne.access.DbGenerator;
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.dbsync.merge.factory.MergerTokenFactory;
 import org.apache.cayenne.dbsync.merge.token.MergerToken;
 import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.map.DbRelationship;
 import org.apache.cayenne.map.compiled.CompiledTable;
 
-import java.util.Collections;
 import java.util.List;
 
 public class AddRelationshipToDb extends AbstractToDbToken.Entity {
@@ -44,17 +42,12 @@ public class AddRelationshipToDb extends AbstractToDbToken.Entity {
      * @see DbGenerator#createConstraintsQueries(CompiledTable)
      */
     @Override
-    public List<String> createSql(DataNode node) {
-        DbAdapter adapter = node.getAdapter();
+    public List<String> createSql(Database database) {
 
         // TODO: skip FK to a different DB
-        if (!this.isEmpty()) {
-            String fksql = adapter.createFkConstraint(CompiledModel.relationship(relationship));
-            if (fksql != null) {
-                return Collections.singletonList(fksql);
-            }
-        }
-        return Collections.emptyList();
+        return this.isEmpty()
+                ? List.of()
+                : database.getDDLGenerator().modifyTableAddFkConstraint(CompiledModel.relationship(relationship));
     }
 
     @Override

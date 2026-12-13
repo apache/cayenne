@@ -25,7 +25,7 @@ import java.sql.Types;
 import java.time.Duration;
 
 import org.apache.cayenne.CayenneRuntimeException;
-import org.apache.cayenne.dba.TypesMapping;
+import org.apache.cayenne.db.TypesMapping;
 
 public class DurationType implements ExtendedType<Duration> {
 

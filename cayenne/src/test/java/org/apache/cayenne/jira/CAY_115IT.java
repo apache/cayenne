@@ -25,7 +25,7 @@ import org.apache.cayenne.exp.ExpressionFactory;
 import org.apache.cayenne.query.ObjectSelect;
 import org.apache.cayenne.test.jdbc.TableHelper;
 import org.apache.cayenne.testdo.relationships_clob.ClobMaster;
-import org.apache.cayenne.unit.dba.TestDbAdapter;
+import org.apache.cayenne.unit.db.TestDatabase;
 import org.apache.cayenne.unit.CayenneProjects;
 import org.apache.cayenne.unit.CayenneTestsEnv;
 import org.junit.jupiter.api.BeforeEach;
@@ -42,7 +42,7 @@ public class CAY_115IT {
     static final CayenneTestsEnv env = CayenneTestsEnv.forProject(CayenneProjects.RELATIONSHIPS_CLOB_PROJECT);
 
     protected DataContext context;
-    protected TestDbAdapter accessStackAdapter;
+    protected TestDatabase testDatabase;
 
     protected TableHelper tClobMaster;
     protected TableHelper tClobDetail;
@@ -50,7 +50,7 @@ public class CAY_115IT {
     @BeforeEach
     public void setUp() throws Exception {
         context = env.context();
-        accessStackAdapter = env.testDbAdapter();
+        testDatabase = env.testDatabase();
         tClobMaster = env.table("CLOB_MASTER", "CLOB_MASTER_ID", "CLOB_COLUMN", "NAME");
         
         tClobDetail = env.table("CLOB_DETAIL", "CLOB_DETAIL_ID", "CLOB_MASTER_ID", "NAME");
@@ -74,7 +74,7 @@ public class CAY_115IT {
 
     @Test
     public void distinctClobFetch() throws Exception {
-        if (!accessStackAdapter.supportsLobInsertsAsStrings()) {
+        if (!testDatabase.supportsLobInsertsAsStrings()) {
             return;
         }
 
@@ -96,7 +96,7 @@ public class CAY_115IT {
 
     @Test
     public void distinctClobFetchWithToManyJoin() throws Exception {
-        if (!accessStackAdapter.supportsLobInsertsAsStrings()) {
+        if (!testDatabase.supportsLobInsertsAsStrings()) {
             return;
         }
 

@@ -54,7 +54,7 @@ public class Main {
 
         CayenneRuntime cayenneRuntime = CayenneRuntime.of()
                 .addProject("cayenne-project.xml")
-                .defaultDataNode(dataSource)
+                .defaultDatabase(dataSource)
                 .build();
 
         ObjectContext context = cayenneRuntime.newContext();

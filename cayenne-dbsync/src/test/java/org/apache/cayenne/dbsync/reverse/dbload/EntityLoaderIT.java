@@ -38,13 +38,13 @@ public class EntityLoaderIT extends BaseLoaderIT {
 
     @Test
     public void getTablesWithWrongCatalog() throws Exception {
-        if(accessStackAdapter.supportsCatalogs()) {
+        if(testDatabase.supportsCatalogs()) {
             DbLoaderConfiguration config = new DbLoaderConfiguration();
             config.setFiltersConfig(
                     FiltersConfig.create("WRONG", null, TableFilter.everything(), PatternFilter.INCLUDE_NOTHING)
             );
 
-            EntityLoader loader = new EntityLoader(adapter, config, new DefaultDbLoaderDelegate());
+            EntityLoader loader = new EntityLoader(database, config, new DefaultDbLoaderDelegate());
             try {
                 loader.load(connection.getMetaData(), store);
             } catch (SQLException ex) {
@@ -63,7 +63,7 @@ public class EntityLoaderIT extends BaseLoaderIT {
                 FiltersConfig.create(null, "WRONG", TableFilter.everything(), PatternFilter.INCLUDE_NOTHING)
         );
 
-        EntityLoader loader = new EntityLoader(adapter, config, new DefaultDbLoaderDelegate());
+        EntityLoader loader = new EntityLoader(database, config, new DefaultDbLoaderDelegate());
         loader.load(connection.getMetaData(), store);
 
         assertTrue(store.getDbEntities().isEmpty(), "Store is not empty");
@@ -72,13 +72,13 @@ public class EntityLoaderIT extends BaseLoaderIT {
     @Test
     public void load() throws Exception {
 
-        EntityLoader loader = new EntityLoader(adapter, EMPTY_CONFIG, new DefaultDbLoaderDelegate());
+        EntityLoader loader = new EntityLoader(database, EMPTY_CONFIG, new DefaultDbLoaderDelegate());
         loader.load(connection.getMetaData(), store);
 
         assertFalse(store.getDbEntities().isEmpty(), "Store not empty");
         assertDbEntities();
 
-        if(accessStackAdapter.supportsLobs()) {
+        if(testDatabase.supportsLobs()) {
             assertLobDbEntities();
         }
     }
@@ -88,7 +88,7 @@ public class EntityLoaderIT extends BaseLoaderIT {
         assertNotNull(dae, "Null 'ARTIST' entity, other DbEntities: " + store.getDbEntityMap());
         assertEquals("ARTIST", dae.getName().toUpperCase());
 
-        if (adapter.supportsGeneratedKeys()) {
+        if (database.supportsGeneratedKeys()) {
             DbEntity bag = getDbEntity("GENERATED_COLUMN_TEST");
             assertNotNull(bag, "Null 'GENERATED_COLUMN_TEST' entity, other DbEntities: " + store.getDbEntityMap());
         }

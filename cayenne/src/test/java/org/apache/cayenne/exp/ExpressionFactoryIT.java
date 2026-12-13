@@ -94,7 +94,7 @@ public class ExpressionFactoryIT {
 
     @Test
     public void escapeCharacter() {
-        if (!env.testDbAdapter().supportsEscapeInLike()) {
+        if (!env.testDatabase().supportsEscapeInLike()) {
             return;
         }
 
@@ -116,7 +116,7 @@ public class ExpressionFactoryIT {
     @Test
     public void contains_Escape() {
 
-        if (!env.testDbAdapter().supportsEscapeInLike()) {
+        if (!env.testDatabase().supportsEscapeInLike()) {
             return;
         }
 

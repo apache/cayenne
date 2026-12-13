@@ -23,7 +23,7 @@ import org.apache.cayenne.access.DataDomain;
 import org.apache.cayenne.access.RuntimeIdQueryAction;
 import org.apache.cayenne.access.RuntimeQueryAction;
 import org.apache.cayenne.access.RuntimeRelationshipAction;
-import org.apache.cayenne.access.DataNode;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.access.DataRowStore;
 import org.apache.cayenne.access.DataRowStoreFactory;
 import org.apache.cayenne.access.DomainStoppedException;
@@ -59,13 +59,15 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Supplier;
 
 /**
  * Object representing Cayenne stack. Serves as an entry point to Cayenne for user applications and a factory of
  * ObjectContexts. It is the root {@link DataChannel} of the contexts it creates, holding the compiled mapping and
- * routing the queries and commits to the DataNodes. The services it is assembled from are provided by a built-in
+ * routing the queries and commits to the Databases. The services it is assembled from are provided by a built-in
  * dependency injection (DI) container that can be customized with modules. To create CayenneRuntime use builder
  * available with one of the {@link #of()} methods:
  * <pre>
@@ -98,17 +100,17 @@ public class CayenneRuntime implements DataChannel {
     // these collections are final, but contents are changeable via the runtime API
     private final List<DataChannelQueryFilter> queryFilters;
     private final List<DataChannelSyncFilter> syncFilters;
-    private final Map<String, DataNode> nodes;
-    private final Map<String, DataNode> nodesByDataMapName;
-    private volatile DataNode defaultNode;
+    private final Map<String, DatabaseSlot> databases;
+    private final Map<String, String> databaseNamesByDataMapName;
+    private volatile String defaultDatabaseName;
 
     private volatile boolean stopped;
 
     /**
-     * Creates a runtime with no mapping and no DataNodes, taking its services from the injector. The mapping is
-     * compiled with {@link #recompile(Collection)}, and the nodes are added with
-     * {@link #addNode(DataNode, Collection)}. Normally the runtime is created by {@link CayenneRuntimeBuilder}, that
-     * does both.
+     * Creates a runtime with no mapping and no Databases, taking its services from the injector. The mapping is
+     * compiled with {@link #recompile(Collection)}, and the Databases are added with
+     * {@link #addDatabase(String, Supplier, Collection)}. Normally the runtime is created by
+     * {@link CayenneRuntimeBuilder}, that does both.
      *
      * @param sharedCacheEnabled        whether the contexts of the runtime share a snapshot cache
      * @param validatingObjectsOnCommit whether the contexts of the runtime validate objects before commit
@@ -135,8 +137,8 @@ public class CayenneRuntime implements DataChannel {
 
         this.queryFilters = new CopyOnWriteArrayList<>();
         this.syncFilters = new CopyOnWriteArrayList<>();
-        this.nodesByDataMapName = new ConcurrentHashMap<>();
-        this.nodes = new ConcurrentHashMap<>();
+        this.databaseNamesByDataMapName = new ConcurrentHashMap<>();
+        this.databases = new ConcurrentHashMap<>();
     }
 
     /**
@@ -247,15 +249,14 @@ public class CayenneRuntime implements DataChannel {
     }
 
     /**
-     * Returns a default DataSource for this runtime. If no default DataSource exists, an exception is thrown.
+     * Returns the DataSource of the default Database. If there's no default Database, an exception is thrown.
      *
      * @since 4.0
      */
     public DataSource getDataSource() {
-        if (defaultNode == null) {
-
-            int s = nodes.size();
-            if (s == 0) {
+        String name = this.defaultDatabaseName;
+        if (name == null) {
+            if (databases.isEmpty()) {
                 throw new IllegalStateException("No DataSources configured");
             } else {
                 throw new IllegalArgumentException("No default DataSource configured. "
@@ -263,36 +264,30 @@ public class CayenneRuntime implements DataChannel {
             }
         }
 
-        return dataSource(defaultNode);
+        return getDataSource(name);
     }
 
     /**
-     * Provides access to the JDBC DataSource assigned to a given DataNode. A
-     * null argument will work if there's only one DataNode configured.
+     * Provides access to the JDBC DataSource of a given Database. A null argument returns the DataSource of the
+     * default Database.
      * <p>
-     * Normally Cayenne applications don't need to access DataSource or any
-     * other JDBC code directly, however in some unusual conditions it may be
-     * needed, and this method provides a shortcut to raw JDBC.
+     * Normally Cayenne applications don't need to access DataSource or any other JDBC code directly, however in some
+     * unusual conditions it may be needed, and this method provides a shortcut to raw JDBC.
      */
-    public DataSource getDataSource(String dataNodeName) {
+    public DataSource getDataSource(String databaseName) {
 
-        if (dataNodeName == null) {
+        if (databaseName == null) {
             return getDataSource();
         }
 
-        DataNode node = getDataNode(dataNodeName);
-        if (node == null) {
-            throw new IllegalArgumentException("Unknown DataNode name: " + dataNodeName);
+        // getting the Database initializes it (detection, schema update), so that the raw JDBC callers see the same
+        // DB state as the Cayenne queries
+        Database database = getDatabase(databaseName);
+        if (database == null) {
+            throw new IllegalArgumentException("Unknown Database name: " + databaseName);
         }
 
-        return dataSource(node);
-    }
-
-    private static DataSource dataSource(DataNode node) {
-        // initialize the node (adapter detection, schema update), so that the raw JDBC callers see the same DB state
-        // as the Cayenne queries
-        node.getAdapter();
-        return node.getDataSource();
+        return database.getDataSource();
     }
 
     /**
@@ -395,15 +390,15 @@ public class CayenneRuntime implements DataChannel {
      * Compiles the DataMaps into the mapping of the runtime, replacing the current one. A new runtime starts with an
      * empty mapping. The runtime does not keep the authored DataMaps, so the code that changes the authored model of a
      * running runtime, which the runtime does not notice otherwise, keeps its own maps and passes them here. Contexts
-     * and nodes see the new mapping on their next access to it. The maps that are no longer in the mapping are no
-     * longer routed to a node.
+     * and Databases see the new mapping on their next access to it. The maps that are no longer in the mapping are no
+     * longer routed to a Database.
      *
      * @since 6.0
      */
     public void recompile(Collection<DataMap> dataMaps) {
         CompiledMapping compiled = mappingCompiler.compile(dataMaps);
         this.mapping = compiled;
-        nodesByDataMapName.keySet().removeIf(name -> compiled.schema().map(name) == null);
+        databaseNamesByDataMapName.keySet().removeIf(name -> compiled.schema().map(name) == null);
     }
 
     /**
@@ -415,123 +410,186 @@ public class CayenneRuntime implements DataChannel {
     }
 
     /**
-     * Returns an unmodifiable collection of DataNodes of this runtime.
+     * Returns the names of the Databases of this runtime. Unlike the methods returning the Databases, it doesn't
+     * connect to the databases.
      *
      * @since 6.0
      */
-    public Collection<DataNode> getDataNodes() {
-        return Collections.unmodifiableCollection(nodes.values());
+    public Set<String> getDatabaseNames() {
+        return Collections.unmodifiableSet(databases.keySet());
     }
 
     /**
-     * Returns the DataNode with the given name, or null if there is no such node.
+     * Returns the Database with the given name, or null if there is no such Database. A Database is created on the
+     * first access to it, that connects to the DB to detect its type, and possibly updates its schema.
      *
      * @since 6.0
      */
-    public DataNode getDataNode(String nodeName) {
-        return nodes.get(nodeName);
+    public Database getDatabase(String name) {
+        DatabaseSlot slot = databases.get(name);
+        return slot != null ? slot.get() : null;
     }
 
     /**
-     * Adds a DataNode, routing the queries of the named DataMaps to it.
+     * @deprecated DataNode is merged into {@link Database}; use {@link #getDatabase(String)}
+     */
+    @Deprecated(since = "6.0", forRemoval = true)
+    public Database getDataNode(String nodeName) {
+        return getDatabase(nodeName);
+    }
+
+    /**
+     * @deprecated DataNode is merged into {@link Database}; use {@link #getDatabaseNames()} and
+     * {@link #getDatabase(String)}. Unlike {@link #getDatabaseNames()}, this method connects to every database.
+     */
+    @Deprecated(since = "6.0", forRemoval = true)
+    public Collection<Database> getDataNodes() {
+        return databases.keySet().stream().map(this::getDatabase).toList();
+    }
+
+    /**
+     * @deprecated DataNode is merged into {@link Database}; use {@link #getDefaultDatabase()}
+     */
+    @Deprecated(since = "6.0", forRemoval = true)
+    public Database getDefaultNode() {
+        return getDefaultDatabase();
+    }
+
+    /**
+     * Adds a Database, routing the queries of the named DataMaps to it.
      *
      * @since 6.0
      */
-    public void addNode(DataNode node, Collection<String> mapNames) {
+    public void addDatabase(Database database, Collection<String> mapNames) {
+        addDatabase(database.getName(), () -> database, mapNames);
+    }
 
-        nodes.put(node.getName(), node);
+    /**
+     * Adds a Database that is created by the supplier on the first access to it, routing the queries of the named
+     * DataMaps to it. The supplier is not called again once it returns a Database, but is called again on the next
+     * access if it throws.
+     *
+     * @since 6.0
+     */
+    public void addDatabase(String name, Supplier<Database> database, Collection<String> mapNames) {
+        Objects.requireNonNull(name, "Null Database name");
+        databases.put(name, new DatabaseSlot(name, database));
 
         for (String mapName : mapNames) {
-            nodesByDataMapName.put(mapName, node);
+            databaseNamesByDataMapName.put(mapName, name);
         }
     }
 
     /**
-     * Removes a DataNode. The maps previously routed to this node are not routed to any node.
+     * Removes a Database. The maps previously routed to this Database are not routed to any Database. If it is the
+     * default Database, the runtime is left without one.
      *
      * @since 6.0
      */
-    public void removeDataNode(String nodeName) {
-        DataNode removed = nodes.remove(nodeName);
-        if (removed != null) {
-            nodesByDataMapName.values().removeIf(dataNode -> dataNode == removed);
+    public void removeDatabase(String name) {
+        if (databases.remove(name) != null) {
+            databaseNamesByDataMapName.values().removeIf(name::equals);
+            if (name.equals(defaultDatabaseName)) {
+                defaultDatabaseName = null;
+            }
         }
     }
 
     /**
-     * Returns an optional DataNode that is used for DataMaps that are not linked to a DataNode explicitly.
+     * Returns the name of an optional Database that is used for DataMaps that are not linked to a Database explicitly.
      *
      * @since 6.0
      */
-    public DataNode getDefaultNode() {
-        return defaultNode;
+    public String getDefaultDatabaseName() {
+        return defaultDatabaseName;
     }
 
     /**
-     * @since 6.0
-     */
-    public void setDefaultNode(DataNode defaultNode) {
-        this.defaultNode = defaultNode;
-    }
-
-    /**
-     * Returns the DataNode that should handle a resolved query: the node of its DataMap (see
-     * {@link #lookupDataNode(CompiledDataMap)}), or, for a raw SQL statement without a root, the node it names, or
-     * else the default node. Fails if the named node does not exist, or if there is no default node to fall back on.
+     * Returns an optional Database that is used for DataMaps that are not linked to a Database explicitly, or null if
+     * there's none.
      *
      * @since 6.0
      */
-    public DataNode lookupDataNode(ResolvedQuery query) {
+    public Database getDefaultDatabase() {
+        String name = this.defaultDatabaseName;
+        return name != null ? getDatabase(name) : null;
+    }
+
+    /**
+     * Sets the name of an optional Database that is used for DataMaps that are not linked to a Database explicitly. A
+     * null name unsets the default Database.
+     *
+     * @since 6.0
+     */
+    public void setDefaultDatabaseName(String name) {
+        if (name != null && !databases.containsKey(name)) {
+            throw new IllegalArgumentException("Unknown Database name: " + name);
+        }
+        this.defaultDatabaseName = name;
+    }
+
+    /**
+     * Returns the Database that should handle a resolved query: the Database of its DataMap (see
+     * {@link #lookupDatabase(CompiledDataMap)}), or, for a raw SQL statement without a root, the Database it names, or
+     * else the default Database. Fails if the named Database does not exist, or if there is no default Database to
+     * fall back on.
+     *
+     * @since 6.0
+     */
+    public Database lookupDatabase(ResolvedQuery query) {
         CompiledDataMap map = query.dataMap();
         if (map != null) {
-            return lookupDataNode(map);
+            return lookupDatabase(map);
         }
 
-        // a raw SQL statement without a root is routed by its node name, or to the default node
-        String nodeName = query.dataNodeName();
-        if (nodeName != null) {
-            DataNode node = getDataNode(nodeName);
-            if (node == null) {
-                throw new CayenneRuntimeException("No DataNode exists for name %s", nodeName);
+        // a raw SQL statement without a root is routed by its Database name, or to the default Database
+        String name = query.databaseName();
+        if (name != null) {
+            Database database = getDatabase(name);
+            if (database == null) {
+                throw new CayenneRuntimeException("No Database exists for name %s", name);
             }
-            return node;
+            return database;
         }
 
-        DataNode defaultNode = this.defaultNode;
-        if (defaultNode == null) {
-            throw new CayenneRuntimeException("No default DataNode exists.");
+        Database database = getDefaultDatabase();
+        if (database == null) {
+            throw new CayenneRuntimeException("No default Database exists.");
         }
-        return defaultNode;
+        return database;
     }
 
     /**
-     * Returns a DataNode that should handle queries for all entities in a DataMap: the node the map was added with,
-     * or the default node for a map not linked to any node.
+     * Returns a Database that should handle queries for all entities in a DataMap: the Database the map was added
+     * with, or the default Database for a map not linked to any Database.
      *
      * @since 6.0
      */
-    public DataNode lookupDataNode(CompiledDataMap map) {
-        return lookupDataNode(map.name());
+    public Database lookupDatabase(CompiledDataMap map) {
+        return lookupDatabase(map.name());
     }
 
     /**
-     * Returns a DataNode that should handle queries for all entities in the named DataMap.
+     * Returns a Database that should handle queries for all entities in the named DataMap.
      *
      * @since 6.0
      */
-    public DataNode lookupDataNode(String mapName) {
-        DataNode node = nodesByDataMapName.get(mapName);
-        if (node == null) {
-            DataNode defaultNode = this.defaultNode;
-            if (defaultNode != null) {
-                nodesByDataMapName.put(mapName, defaultNode);
-                node = defaultNode;
-            } else {
-                throw new CayenneRuntimeException("No DataNode configured for DataMap '%s'"
-                        + " and no default DataNode set", mapName);
+    public Database lookupDatabase(String mapName) {
+        String name = databaseNamesByDataMapName.get(mapName);
+        if (name == null) {
+            name = this.defaultDatabaseName;
+            if (name == null) {
+                throw new CayenneRuntimeException("No Database configured for DataMap '%s'"
+                        + " and no default Database set", mapName);
             }
+            databaseNamesByDataMapName.put(mapName, name);
         }
-        return node;
+
+        Database database = getDatabase(name);
+        if (database == null) {
+            throw new CayenneRuntimeException("No Database exists for name %s", name);
+        }
+        return database;
     }
 
     /**
@@ -752,6 +810,37 @@ public class CayenneRuntime implements DataChannel {
             return --idx >= 0
                     ? syncFilters.get(idx).onSync(originatingContext, changes, syncType, this)
                     : onSyncNoFilters(originatingContext, changes, syncType);
+        }
+    }
+
+    // holds a Database created on the first access to it
+    private static final class DatabaseSlot {
+
+        private final String name;
+        private final Supplier<Database> supplier;
+        private volatile Database database;
+
+        DatabaseSlot(String name, Supplier<Database> supplier) {
+            this.name = name;
+            this.supplier = supplier;
+        }
+
+        Database get() {
+            Database database = this.database;
+            if (database == null) {
+                synchronized (this) {
+                    database = this.database;
+                    if (database == null) {
+                        database = supplier.get();
+                        if (!name.equals(database.getName())) {
+                            throw new CayenneRuntimeException(
+                                    "Database added as '%s' is named '%s'", name, database.getName());
+                        }
+                        this.database = database;
+                    }
+                }
+            }
+            return database;
         }
     }
 }

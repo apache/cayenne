@@ -23,7 +23,7 @@ import java.sql.DatabaseMetaData;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.dbsync.reverse.filters.CatalogFilter;
 import org.apache.cayenne.dbsync.reverse.filters.PatternFilter;
 import org.apache.cayenne.dbsync.reverse.filters.SchemaFilter;
@@ -37,9 +37,9 @@ class AttributeLoader extends PerCatalogAndSchemaLoader {
 
     private final AttributeProcessor attributeProcessor;
 
-    AttributeLoader(DbAdapter adapter, DbLoaderConfiguration config, DbLoaderDelegate delegate) {
-        super(adapter, config, delegate);
-        attributeProcessor = new AttributeProcessor(adapter);
+    AttributeLoader(Database database, DbLoaderConfiguration config, DbLoaderDelegate delegate) {
+        super(database, config, delegate);
+        attributeProcessor = new AttributeProcessor(database.getDbImportHints());
     }
 
     protected ResultSet getResultSet(String catalogName, String schemaName, DatabaseMetaData metaData) throws SQLException {

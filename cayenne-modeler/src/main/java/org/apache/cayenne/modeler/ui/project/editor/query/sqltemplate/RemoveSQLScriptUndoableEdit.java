@@ -25,7 +25,7 @@ import javax.swing.undo.CannotUndoException;
 import org.apache.cayenne.map.NamedSQLQuery;
 
 /**
- * A removal of a DbAdapter-specific script of a SQLTemplate.
+ * A removal of a dialect-specific script of a SQLTemplate.
  */
 class RemoveSQLScriptUndoableEdit extends AbstractUndoableEdit {
 

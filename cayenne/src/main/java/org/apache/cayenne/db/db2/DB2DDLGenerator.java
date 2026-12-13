@@ -1,0 +1,155 @@
+/*****************************************************************
+ *   Licensed to the Apache Software Foundation (ASF) under one
+ *  or more contributor license agreements.  See the NOTICE file
+ *  distributed with this work for additional information
+ *  regarding copyright ownership.  The ASF licenses this file
+ *  to you under the Apache License, Version 2.0 (the
+ *  "License"); you may not use this file except in compliance
+ *  with the License.  You may obtain a copy of the License at
+ *
+ *    https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing,
+ *  software distributed under the License is distributed on an
+ *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ *  KIND, either express or implied.  See the License for the
+ *  specific language governing permissions and limitations
+ *  under the License.
+ ****************************************************************/
+
+package org.apache.cayenne.db.db2;
+
+import org.apache.cayenne.db.IdentifierQuotes;
+import org.apache.cayenne.db.NativeColumnType;
+import org.apache.cayenne.db.generic.GenericDDLGenerator;
+import org.apache.cayenne.map.compiled.CompiledColumn;
+import org.apache.cayenne.map.compiled.CompiledTable;
+
+import java.sql.Types;
+import java.util.List;
+
+/**
+ * The DDL generator of DB2.
+ *
+ * @since 6.0
+ */
+public class DB2DDLGenerator extends GenericDDLGenerator {
+
+    public DB2DDLGenerator(IdentifierQuotes identifierQuotes) {
+        super(identifierQuotes);
+    }
+
+    private static final String FOR_BIT_DATA_SUFFIX = " FOR BIT DATA";
+
+    @Override
+    protected NativeColumnType[] createNativeTypes() {
+        return new NativeColumnType[]{
+            NativeColumnType.of(Types.ARRAY, "ARRAY"),
+            NativeColumnType.of(Types.BIGINT, "BIGINT"),
+            NativeColumnType.of(Types.BINARY, "CHAR FOR BIT DATA"),
+            NativeColumnType.of(Types.BIT, "SMALLINT"),
+            NativeColumnType.of(Types.BLOB, "BLOB"),
+            NativeColumnType.of(Types.BOOLEAN, "SMALLINT"),
+            NativeColumnType.of(Types.CHAR, "CHAR"),
+            NativeColumnType.of(Types.CLOB, "CLOB"),
+            NativeColumnType.of(Types.DATALINK, "DATALINK"),
+            NativeColumnType.of(Types.DATE, "DATE"),
+            NativeColumnType.of(Types.DECIMAL, "DECIMAL"),
+            NativeColumnType.of(Types.DOUBLE, "DOUBLE"),
+            NativeColumnType.of(Types.FLOAT, "FLOAT"),
+            NativeColumnType.of(Types.INTEGER, "INTEGER"),
+            NativeColumnType.of(Types.JAVA_OBJECT, "JAVA_OBJECT"),
+            NativeColumnType.of(Types.LONGNVARCHAR, "DBCLOB"),
+            NativeColumnType.of(Types.LONGVARBINARY, "BLOB"),
+            NativeColumnType.of(Types.LONGVARCHAR, "CLOB"),
+            NativeColumnType.of(Types.NCHAR, "GRAPHIC"),
+            NativeColumnType.of(Types.NCLOB, "NCLOB"),
+            NativeColumnType.of(Types.NUMERIC, "DECIMAL"),
+            NativeColumnType.of(Types.NVARCHAR, "VARGRAPHIC"),
+            NativeColumnType.of(Types.OTHER, "OTHER"),
+            NativeColumnType.of(Types.REAL, "REAL"),
+            NativeColumnType.of(Types.REF, "REF"),
+            NativeColumnType.of(Types.SMALLINT, "SMALLINT"),
+            NativeColumnType.of(Types.STRUCT, "STRUCT"),
+            NativeColumnType.of(Types.TIME, "TIME"),
+            NativeColumnType.of(Types.TIMESTAMP, "TIMESTAMP"),
+            NativeColumnType.of(Types.TINYINT, "SMALLINT"),
+            NativeColumnType.of(Types.VARBINARY, "VARCHAR FOR BIT DATA"),
+            NativeColumnType.of(Types.VARCHAR, "VARCHAR"),
+        };
+    }
+
+    /**
+     * @since 4.0
+     */
+    @Override
+    protected String columnDefinition(CompiledColumn column) {
+        StringBuilder sqlBuffer = new StringBuilder();
+        String type = preferredNativeColumnType(column).nativeType();
+
+        IdentifierQuotes quotes = column.table().map().quotingSQLIdentifiers()
+                ? identifierQuotes()
+                : IdentifierQuotes.NONE;
+        quotes.appendStart(sqlBuffer);
+        sqlBuffer.append(column.name());
+        quotes.appendEnd(sqlBuffer);
+        sqlBuffer.append(' ');
+
+        // DB2 GRAPHIC type that is used for NCHAR type length is in characters not in bytes
+        // so divide max size by 2
+        int maxLength = column.jdbcType() == Types.NCHAR ? column.maxLength() / 2 : column.maxLength();
+        String length = sizeAndScale(column, maxLength);
+
+        // assemble...
+        // note that max length for types like XYZ FOR BIT DATA must be entered in the
+        // middle of type name, e.g. VARCHAR (100) FOR BIT DATA.
+        int suffixIndex = type.indexOf(FOR_BIT_DATA_SUFFIX);
+        if (!length.isEmpty() && suffixIndex > 0) {
+            sqlBuffer.append(type.substring(0, suffixIndex)).append(length).append(FOR_BIT_DATA_SUFFIX);
+        } else {
+            sqlBuffer.append(type).append(" ").append(length);
+        }
+
+        if (column.isMandatory()) {
+            sqlBuffer.append(" NOT NULL");
+        }
+
+        if (column.isGenerated()) {
+            sqlBuffer.append(" GENERATED BY DEFAULT AS IDENTITY");
+        }
+
+        return sqlBuffer.toString();
+    }
+
+    /**
+     * @since 4.0
+     */
+    @Override
+    protected boolean typeSupportsLength(int type) {
+        return type == Types.LONGVARCHAR || type == Types.LONGVARBINARY || super.typeSupportsLength(type);
+    }
+
+    /**
+     * @since 5.0
+     */
+    @Override
+    protected boolean typeSupportsScale(int type) {
+        return type != Types.TIME && super.typeSupportsScale(type);
+    }
+
+    @Override
+    public List<String> modifyColumnType(CompiledColumn column) {
+        CompiledTable table = column.table();
+        IdentifierQuotes quotes = quotes(table);
+        return List.of("ALTER TABLE " + quotes.quotedFQN(table) + " ALTER COLUMN " + quotes.quoted(column.name())
+                + " SET DATA TYPE " + columnType(column));
+    }
+
+    @Override
+    public List<String> modifyColumnGenerated(CompiledColumn column) {
+        CompiledTable table = column.table();
+        IdentifierQuotes quotes = quotes(table);
+        return List.of("ALTER TABLE " + quotes.quotedFQN(table) + " ALTER COLUMN " + quotes.quoted(column.name())
+                + (column.isGenerated() ? " SET GENERATED BY DEFAULT AS IDENTITY" : " DROP IDENTITY"));
+    }
+}

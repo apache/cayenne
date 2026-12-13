@@ -21,7 +21,7 @@ package org.apache.cayenne.access.translator.batch;
 
 import org.apache.cayenne.access.jdbc.PSParameter;
 import org.apache.cayenne.access.sqlbuilder.SQLGenerationContext;
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.map.compiled.CompiledTable;
 import org.apache.cayenne.query.resolved.ResolvedBatch;
 
@@ -35,18 +35,18 @@ import java.util.List;
 class BatchTranslatorContext<T extends ResolvedBatch> implements SQLGenerationContext {
 
     private final T query;
-    private final DbAdapter adapter;
+    private final Database database;
     private final List<PSParameter<?>> bindings;
 
-    BatchTranslatorContext(T query, DbAdapter adapter) {
+    BatchTranslatorContext(T query, Database database) {
         this.query = query;
-        this.adapter = adapter;
+        this.database = database;
         this.bindings = new ArrayList<>();
     }
 
     @Override
-    public DbAdapter getAdapter() {
-        return adapter;
+    public Database getDatabase() {
+        return database;
     }
 
     @Override

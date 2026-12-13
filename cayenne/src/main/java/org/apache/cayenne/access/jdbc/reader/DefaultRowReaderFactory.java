@@ -22,7 +22,7 @@ import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.DataRow;
 import org.apache.cayenne.access.SnapshotVersion;
 import org.apache.cayenne.access.jdbc.RSColumn;
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.map.compiled.CompiledColumn;
 import org.apache.cayenne.map.compiled.CompiledTable;
 import org.apache.cayenne.map.compiled.CompiledEntity;
@@ -47,7 +47,7 @@ public class DefaultRowReaderFactory implements RowReaderFactory {
 
     @Override
     public RowReader<?> rowReader(RSColumn[] columns, ResultSegments segments, ResolvedQuery query,
-                                  DbAdapter adapter) {
+                                  Database database) {
 
         long version = SnapshotVersion.next();
 

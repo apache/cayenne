@@ -50,11 +50,11 @@ public class DataContextBlobIT {
     }
 
     protected boolean skipTests() {
-        return !env.testDbAdapter().supportsLobs();
+        return !env.testDatabase().supportsLobs();
     }
 
     protected boolean skipEmptyLOBTests() {
-        return !env.testDbAdapter().handlesNullVsEmptyLOBs();
+        return !env.testDatabase().handlesNullVsEmptyLOBs();
     }
 
     @Test
@@ -118,7 +118,7 @@ public class DataContextBlobIT {
     // Disabled: comparing a LOB column in a qualifier (BLOB_COL = ?) is not portable SQL. Derby rejects
     // "BLOB = BLOB" comparisons and SQL Server reports "image and varbinary are incompatible in the equal to
     // operator", so this fails across the CI matrix. supportsLobs() only covers storing/reading LOBs, not
-    // comparing them. Re-enable once LOB-based criteria are supported with the appropriate per-adapter SQL.
+    // comparing them. Re-enable once LOB-based criteria are supported with the appropriate per-Database SQL.
     @Disabled
     @Test
     public void selectWithBlobInQualifier() {

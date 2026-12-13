@@ -18,8 +18,7 @@
  ****************************************************************/
 package org.apache.cayenne.access.dbsync;
 
-import org.apache.cayenne.access.DataNode;
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.log.SQLLogger;
 import org.apache.cayenne.map.compiled.CompiledSchema;
 
@@ -27,7 +26,7 @@ import javax.sql.DataSource;
 import java.sql.SQLException;
 
 /**
- * Defines a strategy to update a DB schema to match the DataMaps of a {@link DataNode}. Run once per node, as a part
+ * Defines a strategy to update a DB schema to match the DataMaps of a {@link Database}. Run once per node, as a part
  * of the node initialization on its first use.
  *
  * @since 3.0
@@ -41,6 +40,6 @@ public interface SchemaUpdateStrategy {
      *
      * @since 6.0
      */
-    void updateSchema(DbAdapter adapter, DataSource dataSource, CompiledSchema schema, String... dataMaps)
+    void updateSchema(Database database, DataSource dataSource, CompiledSchema schema, String... dataMaps)
             throws SQLException;
 }

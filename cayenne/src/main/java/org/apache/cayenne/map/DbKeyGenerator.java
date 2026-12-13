@@ -25,7 +25,7 @@ import org.apache.cayenne.util.XMLSerializable;
 
 /**
  * DbKeyGenerator is an abstraction of a primary key generator It configures the primary
- * key generation per DbEntity in a RDBMS independent manner. DbAdapter generates actual
+ * key generation per DbEntity in a RDBMS independent manner. Database generates actual
  * key values based on the configuration. For more details see data-map.dtd
  * 
  */

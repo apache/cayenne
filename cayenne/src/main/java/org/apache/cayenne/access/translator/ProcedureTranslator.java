@@ -19,7 +19,7 @@
 
 package org.apache.cayenne.access.translator;
 
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.query.resolved.ResolvedProcedure;
 
 /**
@@ -32,5 +32,5 @@ public interface ProcedureTranslator {
     /**
      * @since 6.0 takes a {@link ResolvedProcedure}
      */
-    TranslatedProcedure translate(ResolvedProcedure procedure, DbAdapter adapter);
+    TranslatedProcedure translate(ResolvedProcedure procedure, Database database);
 }

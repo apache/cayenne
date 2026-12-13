@@ -21,7 +21,7 @@ package org.apache.cayenne.dbsync.reverse.dbimport;
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.project.DataSourceDescriptor;
 import org.apache.cayenne.datasource.CayenneDataSource;
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.dbsync.filter.NameFilter;
 import org.apache.cayenne.dbsync.filter.NamePatternMatcher;
 import org.apache.cayenne.dbsync.naming.DefaultObjectNameGenerator;
@@ -50,7 +50,7 @@ public class DbImportConfiguration {
     private String dataMapName;
     private String defaultPackage;
     private String meaningfulPkTables;
-    private String adapter;
+    private String dialect;
     private boolean useJava7Types;
     private Logger logger;
     private String namingStrategy;
@@ -118,15 +118,20 @@ public class DbImportConfiguration {
     }
 
     /**
-     * Returns the name of a Java class implementing {@link DbAdapter}. This attribute is optional. When it is not set,
-     * Cayenne detects the DB type and picks the adapter accordingly.
+     * Returns the dialect name of the {@link Database} to use, e.g. "postgres". This attribute is optional. When it is
+     * not set, Cayenne detects the DB type and picks the Database accordingly.
+     *
+     * @since 6.0
      */
-    public String getAdapter() {
-        return adapter;
+    public String getDialect() {
+        return dialect;
     }
 
-    public void setAdapter(String adapter) {
-        this.adapter = adapter;
+    /**
+     * @since 6.0
+     */
+    public void setDialect(String dialect) {
+        this.dialect = dialect;
     }
 
     /**

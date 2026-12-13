@@ -29,8 +29,10 @@ import java.util.Collections;
 import java.util.List;
 import java.util.regex.Pattern;
 
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
+import org.apache.cayenne.db.DbImportHints;
 import org.apache.cayenne.project.dbimport.Catalog;
+import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.project.dbimport.ExcludeColumn;
 import org.apache.cayenne.project.dbimport.ExcludeProcedure;
 import org.apache.cayenne.project.dbimport.ExcludeRelationship;
@@ -39,7 +41,6 @@ import org.apache.cayenne.project.dbimport.IncludeColumn;
 import org.apache.cayenne.project.dbimport.IncludeProcedure;
 import org.apache.cayenne.project.dbimport.IncludeTable;
 import org.apache.cayenne.project.dbimport.PatternParam;
-import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.project.dbimport.Schema;
 
 /**
@@ -49,7 +50,7 @@ public final class FiltersConfigBuilder {
 
     private final DbImport engineering;
     private DataSource dataSource;
-    private DbAdapter dbAdapter;
+    private Database database;
 
     public FiltersConfigBuilder(DbImport engineering) {
         this.engineering = engineering;
@@ -60,14 +61,14 @@ public final class FiltersConfigBuilder {
         return this;
     }
 
-    public FiltersConfigBuilder dbAdapter(DbAdapter dbAdapter) {
-        this.dbAdapter = dbAdapter;
+    public FiltersConfigBuilder database(Database database) {
+        this.database = database;
         return this;
     }
 
     public FiltersConfig build() throws SQLException {
-        if(dataSource != null && dbAdapter != null && isEmptyConfig()) {
-            preBuildFilters(dataSource, dbAdapter);
+        if(dataSource != null && database != null && isEmptyConfig()) {
+            preBuildFilters(dataSource, database);
         }
 
         compact();
@@ -79,17 +80,18 @@ public final class FiltersConfigBuilder {
         return engineering.getCatalogs().isEmpty() && engineering.getSchemas().isEmpty();
     }
 
-    private void preBuildFilters(DataSource dataSource, DbAdapter dbAdapter) throws SQLException {
+    private void preBuildFilters(DataSource dataSource, Database database) throws SQLException {
         try (Connection connection = dataSource.getConnection()) {
             DatabaseMetaData databaseMetaData = connection.getMetaData();
-            processCatalogs(databaseMetaData, dbAdapter);
+            processCatalogs(databaseMetaData, database);
         }
     }
 
-    private void processCatalogs(DatabaseMetaData databaseMetaData, DbAdapter dbAdapter) throws SQLException {
+    private void processCatalogs(DatabaseMetaData databaseMetaData, Database database) throws SQLException {
         try (ResultSet catalogRs = databaseMetaData.getCatalogs()) {
-            List<String> systemCatalogs = dbAdapter.getSystemCatalogs();
-            List<String> systemSchemas = dbAdapter.getSystemSchemas();
+            DbImportHints hints = database.getDbImportHints();
+            List<String> systemCatalogs = hints.systemCatalogs();
+            List<String> systemSchemas = hints.systemSchemas();
             boolean hasCatalogs = false;
             while(catalogRs.next()) {
                 hasCatalogs = true;

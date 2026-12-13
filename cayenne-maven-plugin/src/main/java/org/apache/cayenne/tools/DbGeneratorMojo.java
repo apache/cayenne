@@ -26,16 +26,18 @@ import org.apache.cayenne.map.compiled.CompiledSchema;
 import org.apache.cayenne.map.compiled.SchemaCompiler;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.datasource.CayenneDataSource;
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.dbsync.DbSyncModule;
-import org.apache.cayenne.dbsync.reverse.configuration.DbAdapterFactory;
+import org.apache.cayenne.db.DatabaseFactory;
 import org.apache.cayenne.dbsync.reverse.configuration.ToolsModule;
 import org.apache.cayenne.di.ClassLoaderManager;
-import org.apache.cayenne.di.DIBootstrap;
 import org.apache.cayenne.di.Injector;
 import org.apache.cayenne.log.NoopSQLLogger;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.util.Util;
+import org.apache.cayenne.di.DIBootstrap;
+import org.apache.cayenne.di.Module;
+import org.apache.cayenne.di.spi.ModuleLoader;
 import org.apache.maven.plugin.AbstractMojo;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
@@ -48,6 +50,8 @@ import org.slf4j.Logger;
 
 import javax.sql.DataSource;
 import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Maven mojo that generates database schema based on Cayenne mapping.
@@ -83,11 +87,19 @@ public class DbGeneratorMojo extends AbstractMojo {
     private File map;
 
     /**
-     * Java class implementing org.apache.cayenne.dba.DbAdapter. While this
-     * attribute is optional (a generic JdbcAdapter is used if not set), it is
-     * highly recommended to specify correct target adapter.
+     * The SQL dialect name of the database, e.g. "postgres" or "mysql". This parameter is optional. When it is not
+     * set, Cayenne detects the DB type and picks the dialect accordingly.
+     *
+     * @since 6.0
      */
     @Parameter
+    private String dialect;
+
+    /**
+     * Not supported since 6.0, replaced with "dialect". Kept to fail with a clear message.
+     */
+    @Parameter
+    @Deprecated(since = "6.0")
     private String adapter;
 
     /**
@@ -140,13 +152,20 @@ public class DbGeneratorMojo extends AbstractMojo {
     public void execute() throws MojoExecutionException, MojoFailureException {
 
         DbImporterMojo.checkRemovedParameter(map, "map", "'cayenneProject' and 'dataMap'");
+        DbImporterMojo.checkAdapterParameter(adapter);
         Logger logger = new MavenLogger(this);
 
         // check missing data source parameters
         dataSource.validate();
 
-        Injector injector = DIBootstrap.createInjector(new DbSyncModule(), new ToolsModule(logger),
-                binder -> binder.bind(ClassLoaderManager.class).toInstance(new MavenPluginClassLoaderManager(project)));
+        // the modules extending the tools (e.g. with custom dialects) are loaded from the project dependencies
+        MavenPluginClassLoaderManager classLoaderManager = new MavenPluginClassLoaderManager(project);
+        List<Module> modules = new ArrayList<>(
+                new ModuleLoader().load(CayenneToolsModuleProvider.class, classLoaderManager.getClassLoader("")));
+        modules.add(new DbSyncModule());
+        modules.add(new ToolsModule(logger));
+        modules.add(binder -> binder.bind(ClassLoaderManager.class).toInstance(classLoaderManager));
+        Injector injector = DIBootstrap.createInjector(modules);
 
         logger.info("connection settings - [driver: {}, url: {}, username: {}]", dataSource.getDriver(), dataSource.getUrl(), dataSource.getUsername());
         logger.info("generator options - [dropTables: {}, dropPK: {}, createTables: {}, createPK: {}, createFK: {}]", dropTables, dropPK, createTables, createPK, createFK);
@@ -159,14 +178,14 @@ public class DbGeneratorMojo extends AbstractMojo {
                     .password(dataSource.getPassword())
                     .build();
 
-            DbAdapter dbAdapter = createDbAdapter(injector, ds);
+            Database database = database(injector, ds);
 
             // Load the data map and run the db generator.
             Project project = injector.getInstance(ProjectLoader.class)
                     .load(cayenneProject.toURI().toURL());
             DataMap dataMap = DataMapSelector.select(project, this.dataMap);
             CompiledSchema schema = SchemaCompiler.compile(project.getDataMaps());
-            DbGenerator generator = new DbGenerator(dbAdapter, schema, dataMap.getName(), NoopSQLLogger.getInstance());
+            DbGenerator generator = new DbGenerator(database, schema, dataMap.getName(), NoopSQLLogger.getInstance());
             generator.setShouldCreateFKConstraints(createFK);
             generator.setShouldCreatePKSupport(createPK);
             generator.setShouldCreateTables(createTables);
@@ -185,8 +204,8 @@ public class DbGeneratorMojo extends AbstractMojo {
         }
     }
 
-    private DbAdapter createDbAdapter(Injector injector, DataSource dataSource) {
-        return injector.getInstance(DbAdapterFactory.class).createAdapter(adapter, dataSource);
+    private Database database(Injector injector, DataSource dataSource) {
+        return injector.getInstance(DatabaseFactory.class).database(dialect, null, dataSource, null);
     }
 
 }

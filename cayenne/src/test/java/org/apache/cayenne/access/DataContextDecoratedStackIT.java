@@ -24,8 +24,6 @@ import org.apache.cayenne.ObjectContext;
 import org.apache.cayenne.ObjectId;
 import org.apache.cayenne.Persistent;
 import org.apache.cayenne.QueryResult;
-import org.apache.cayenne.dba.frontbase.FrontBaseAdapter;
-import org.apache.cayenne.dba.mysql.MySQLAdapter;
 import org.apache.cayenne.event.EventManager;
 import org.apache.cayenne.graph.GraphDiff;
 import org.apache.cayenne.map.compiled.CompiledMapping;
@@ -35,6 +33,7 @@ import org.apache.cayenne.testdo.testmap.Artist;
 import org.apache.cayenne.unit.CayenneProjects;
 import org.apache.cayenne.unit.CayenneTestsEnv;
 import org.apache.cayenne.DataRow;
+import org.apache.cayenne.db.Dialects;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
@@ -66,12 +65,8 @@ public class DataContextDecoratedStackIT {
         SQLQuery<DataRow> query = SQLQuery.of(
                 Artist.class,
                 "select #result('count(1)' 'int' 'x') from ARTIST").fetchDataRows()
-                .dialect(
-                FrontBaseAdapter.class.getName(),
-                "select #result('COUNT(ARTIST_ID)' 'int' 'x') from ARTIST")
-                .dialect(
-                MySQLAdapter.class.getName(),
-                "select #result('COUNT(ARTIST_ID)' 'int' 'x') from ARTIST");
+                .dialect(Dialects.FRONTBASE, "select #result('COUNT(ARTIST_ID)' 'int' 'x') from ARTIST")
+                .dialect(Dialects.MYSQL, "select #result('COUNT(ARTIST_ID)' 'int' 'x') from ARTIST");
         Map<?, ?> count = (Map<?, ?>) context.selectOne(query);
         assertNotNull(count);
         assertEquals(1, count.get("x"));

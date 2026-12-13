@@ -19,7 +19,7 @@
 
 package org.apache.cayenne.dbsync.reverse.dbload;
 
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.dbsync.naming.DefaultObjectNameGenerator;
 import org.apache.cayenne.dbsync.reverse.filters.FiltersConfig;
 import org.apache.cayenne.dbsync.reverse.filters.FiltersConfigBuilder;
@@ -51,7 +51,7 @@ public class DbLoaderIT {
 
     private static final DbLoaderConfiguration CONFIG = new DbLoaderConfiguration();
 
-    private DbAdapter adapter;
+    private Database database;
     private Connection connection;
 
     @Test
@@ -137,16 +137,16 @@ public class DbLoaderIT {
 
     @BeforeEach
     public void before() throws Exception {
-        adapter = env.dataNode().getAdapter();
+        database = env.database();
         this.connection = CayenneTestsEnv.COMMON_SCHEMA.dataSource().getConnection();
     }
 
     private DbLoader createDbLoader() {
-        return new DbLoader(adapter, connection, CONFIG, null, new DefaultObjectNameGenerator());
+        return new DbLoader(database, connection, CONFIG, null, new DefaultObjectNameGenerator());
     }
 
     private DbLoader createDbLoader(DbLoaderConfiguration configuration) {
-        return new DbLoader(adapter, connection, configuration, null, new DefaultObjectNameGenerator());
+        return new DbLoader(database, connection, configuration, null, new DefaultObjectNameGenerator());
     }
 
     @AfterEach

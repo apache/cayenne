@@ -19,8 +19,9 @@
 
 package org.apache.cayenne.dbsync.reverse.dbload;
 
-import org.apache.cayenne.dba.DbAdapter;
-import org.apache.cayenne.dba.TypesMapping;
+import org.apache.cayenne.db.DbImportHints;
+import org.apache.cayenne.db.JdbcColumnType;
+import org.apache.cayenne.db.TypesMapping;
 import org.apache.cayenne.dbsync.model.DetectedDbAttribute;
 import org.apache.cayenne.dbsync.reverse.filters.PatternFilter;
 import org.apache.cayenne.map.DbAttribute;
@@ -41,12 +42,12 @@ class AttributeProcessor {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(DbLoader.class);
 
-    private final DbAdapter adapter;
+    private final DbImportHints hints;
     boolean firstRow;
     boolean supportAutoIncrement;
 
-    AttributeProcessor(DbAdapter adapter) {
-        this.adapter = adapter;
+    AttributeProcessor(DbImportHints hints) {
+        this.hints = hints;
         this.firstRow = true;
     }
 
@@ -101,17 +102,24 @@ class AttributeProcessor {
             }
         }
 
-        // create attribute delegating this task to adapter
-        DetectedDbAttribute detectedDbAttribute = new DetectedDbAttribute(adapter.buildAttribute(
-                rs.getString("COLUMN_NAME"),
+        JdbcColumnType type = hints.translateColumnType(new JdbcColumnType(
                 rs.getString("TYPE_NAME"),
                 columnType,
                 rs.getInt("COLUMN_SIZE"),
-                decimalDigits,
-                rs.getBoolean("NULLABLE")));
+                decimalDigits));
+
+        DetectedDbAttribute detectedDbAttribute = new DetectedDbAttribute(rs.getString("COLUMN_NAME"));
+        detectedDbAttribute.setType(type.dataType());
+        detectedDbAttribute.setMandatory(!rs.getBoolean("NULLABLE"));
+        if (type.columnSize() >= 0) {
+            detectedDbAttribute.setMaxLength(type.columnSize());
+        }
+        if (type.decimalDigits() >= 0) {
+            detectedDbAttribute.setScale(type.decimalDigits());
+        }
 
         // store raw type name
-        detectedDbAttribute.setJdbcTypeName(rs.getString("TYPE_NAME"));
+        detectedDbAttribute.setJdbcTypeName(type.typeName());
 
         if (supportAutoIncrement) {
             if ("YES".equals(rs.getString("IS_AUTOINCREMENT"))) {

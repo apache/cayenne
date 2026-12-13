@@ -37,9 +37,9 @@ The following sections discuss various ORM model objects, without regards to the
 
 DataMap is a container of persistent entities and other object-relational metadata. DataMap provides developers with a scope to organize their entities, but it does not provide a namespace for entities. In fact all DataMaps present in runtime are combined in a single namespace. Each DataMap must be associated with a DataNode. This is how Cayenne knows which database to use when running a query.
 
-=== DataNode
+=== Database
 
-DataNode is a model of a database. It is actually pretty simple. It has a name and a JDBC DataSource. Unlike the rest of the objects discussed here, DataNodes are not a part of the XML mapping project. They are defined in the code, when Cayenne runtime is created (see <<Starting Cayenne>>). Most applications only have one DataNode, though there may be any number of nodes if needed.
+Database is a model of a database. It is actually pretty simple. It has a name and a JDBC DataSource, and it knows the SQL dialect of the database. Unlike the rest of the objects discussed here, Databases are not a part of the XML mapping project. They are defined in the code, when Cayenne runtime is created (see <<Starting Cayenne>>). Most applications only have one Database, though there may be any number of them if needed.
 
 === DbEntity
 

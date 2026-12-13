@@ -60,7 +60,7 @@ class DistinctStage implements TranslationStage {
 
         // unsuitable jdbc type for distinct clause
         for(ResultNodeDescriptor node : context.getResultNodeList()) {
-            // TODO: make it per adapter rather than one-for-all
+            // TODO: make it per Database rather than one-for-all
             if(isUnsupportedForDistinct(node.getJdbcType())) {
                 context.setDistinctSuppression(true);
                 return;

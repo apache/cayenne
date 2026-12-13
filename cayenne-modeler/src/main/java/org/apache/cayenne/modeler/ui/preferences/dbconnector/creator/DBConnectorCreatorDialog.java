@@ -25,7 +25,7 @@ import org.apache.cayenne.modeler.Application;
 import org.apache.cayenne.modeler.pref.dbconnector.DBConnector;
 import org.apache.cayenne.modeler.toolkit.AppDialog;
 import org.apache.cayenne.modeler.ui.preferences.dbconnector.DBConnectorPrefsPanel;
-import org.apache.cayenne.modeler.dbadapter.DbAdapters;
+import org.apache.cayenne.modeler.dbadapter.StandardDialects;
 
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JButton;
@@ -40,23 +40,22 @@ import java.util.Map;
 
 /**
  * Modal dialog for creating a new DB Connector entry — collects the name and an optional
- * adapter, defers the actual creation to {@link DBConnectorPrefsPanel#create(String)}.
+ * dialect, defers the actual creation to {@link DBConnectorPrefsPanel#create(String)}.
  */
 public class DBConnectorCreatorDialog extends AppDialog {
 
     private static final String NAME_PREFIX = "Connector";
-    private static final String NO_ADAPTER = "Custom / Undefined";
 
     private final DBConnectorPrefsPanel preferences;
     private final Map<String, DBConnector> connectors;
 
     private final JTextField connectorName;
-    private final JComboBox<String> adapters;
+    private final JComboBox<String> dialects;
     private final JButton okButton;
     private final JButton cancelButton;
 
     private String enteredName;
-    private String enteredAdapter;
+    private String enteredDialect;
     private boolean cancelled = true;
 
     public DBConnectorCreatorDialog(Application app, Window owner, DBConnectorPrefsPanel preferences) {
@@ -66,10 +65,11 @@ public class DBConnectorCreatorDialog extends AppDialog {
 
         this.connectorName = new JTextField(suggestName());
 
-        DefaultComboBoxModel<String> model = new DefaultComboBoxModel<>(DbAdapters.standardAdapters());
-        model.insertElementAt(NO_ADAPTER, 0);
-        this.adapters = new JComboBox<>(model);
-        this.adapters.setSelectedIndex(0);
+        DefaultComboBoxModel<String> model = new DefaultComboBoxModel<>(StandardDialects.labels());
+        model.insertElementAt(StandardDialects.AUTOMATIC, 0);
+        this.dialects = new JComboBox<>(model);
+        this.dialects.setEditable(true);
+        this.dialects.setSelectedIndex(0);
 
         this.okButton = new JButton("Create");
         this.cancelButton = new JButton("Cancel");
@@ -106,12 +106,12 @@ public class DBConnectorCreatorDialog extends AppDialog {
         getRootPane().setDefaultButton(okButton);
 
         FormLayout layout = new FormLayout(
-                "right:pref, $lcgap, fill:max(50dlu;pref):grow",
+                "right:pref, $lcgap, fill:max(160dlu;pref):grow",
                 "");
         DefaultFormBuilder builder = new DefaultFormBuilder(layout);
         builder.setDefaultDialogBorder();
         builder.append("Name:", connectorName);
-        builder.append("Adapter:", adapters);
+        builder.append("Dialect:", dialects);
 
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         buttons.add(cancelButton);
@@ -128,12 +128,12 @@ public class DBConnectorCreatorDialog extends AppDialog {
             dispose();
         });
         okButton.addActionListener(e -> {
-            Object adapter = adapters.getSelectedItem();
-            okClicked(connectorName.getText(), NO_ADAPTER.equals(adapter) ? null : (String) adapter);
+            Object label = dialects.getSelectedItem();
+            okClicked(connectorName.getText(), StandardDialects.name((String) label));
         });
     }
 
-    private void okClicked(String name, String adapter) {
+    private void okClicked(String name, String dialect) {
         if (name == null || name.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Enter Connector Name", null, JOptionPane.WARNING_MESSAGE);
             return;
@@ -143,7 +143,7 @@ public class DBConnectorCreatorDialog extends AppDialog {
             return;
         }
         this.enteredName = name;
-        this.enteredAdapter = adapter;
+        this.enteredDialect = dialect;
         this.cancelled = false;
         dispose();
     }
@@ -153,10 +153,10 @@ public class DBConnectorCreatorDialog extends AppDialog {
             return null;
         }
         DBConnector connector = preferences.create(enteredName);
-        if (enteredAdapter != null) {
-            connector.setDbAdapter(enteredAdapter);
-            connector.setJdbcDriver(Adapters.driver(enteredAdapter));
-            connector.setUrl(Adapters.jdbcURL(enteredAdapter));
+        if (enteredDialect != null) {
+            connector.setDialect(enteredDialect);
+            connector.setJdbcDriver(StandardDialects.jdbcDriver(enteredDialect));
+            connector.setUrl(StandardDialects.jdbcUrl(enteredDialect));
         }
         return connector;
     }

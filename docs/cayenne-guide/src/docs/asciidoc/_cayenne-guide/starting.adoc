@@ -44,7 +44,7 @@ When a runtime object has the same scope as the application, this may not be alw
 === Connecting to a Database
 
 The mapping project does not contain any database connection information. The database is defined in the code, when
-the runtime is created, as a DataNode. In the simplest case a DataNode is created from a `DataSource`. It can be any
+the runtime is created, as a Database. In the simplest case a Database is created from a `DataSource`. It can be any
 `DataSource`, e.g., the one provided by your application container, or the one built with `CayenneDataSource`:
 
 [source,java,indent=0]
@@ -52,20 +52,20 @@ the runtime is created, as a DataNode. In the simplest case a DataNode is create
 include::{java-examples}/StartingTest.java[tags=dataSource]
 ----
 
-When a DataNode needs to be customized, e.g., to let Cayenne create the DB schema on the first connection, to set
-a specific DbAdapter, or to give the node a name, use a `DataNodeDescriptor`:
+When a Database needs to be customized, e.g., to let Cayenne create the DB schema on the first connection, to set
+a specific SQL dialect instead of detecting it, or to give the Database a name, use a `DatabaseDescriptor`:
 
 [source,java,indent=0]
 ----
-include::{java-examples}/StartingTest.java[tags=dataNodeDescriptor]
+include::{java-examples}/StartingTest.java[tags=databaseDescriptor]
 ----
 
-There can be more than one DataNode. Each one is linked to its DataMaps by name. The "default" DataNode is optional,
-and is used for all the DataMaps that are not linked to a node explicitly:
+There can be more than one Database. Each one is linked to its DataMaps by name. The "default" Database is optional,
+and is used for all the DataMaps that are not linked to a Database explicitly:
 
 [source,java,indent=0]
 ----
-include::{java-examples}/StartingTest.java[tags=multipleDataNodes]
+include::{java-examples}/StartingTest.java[tags=multipleDatabases]
 ----
 
 === Merging Multiple Projects
@@ -85,4 +85,4 @@ When the projects are merged, the following rules are applied:
 
 - If there are two or more DataMaps with the same name, only one DataMap is used in the merged project, the rest are discarded. Same precedence rules apply - DataMap from the project with the highest index in the project list overrides all other DataMaps with the same name.
 
-- DataNodes are not a part of the projects. After the merge the DataMaps are linked to the DataNodes as described above. If any DataMaps are not explicitly linked to DataNodes, their queries will be executed via the default DataNode. This makes it possible to build mapping "libraries" that are only associated with a specific database in runtime.
+- Databases are not a part of the projects. After the merge the DataMaps are linked to the Databases as described above. If any DataMaps are not explicitly linked to Databases, their queries will be executed via the default Database. This makes it possible to build mapping "libraries" that are only associated with a specific database in runtime.

@@ -316,7 +316,7 @@ public class SchemaConformanceTest {
         sql.setName("sql");
         sql.setRoot(map.getObjEntity("Artist"));
         sql.setSql("SELECT * FROM ARTIST WHERE FEE > 1");
-        sql.setAdapterSql(Map.of("org.apache.cayenne.dba.h2.H2Adapter", "SELECT * FROM ARTIST WHERE FEE <> 1"));
+        sql.setDialectSql(Map.of("h2", "SELECT * FROM ARTIST WHERE FEE <> 1"));
         sql.setColumnNamesCapitalization(CapsStrategy.UPPER);
         sql.addPrefetch("paintings", PrefetchTreeNode.DISJOINT_PREFETCH_SEMANTICS);
         setQuerySettings(sql);

@@ -177,7 +177,7 @@ public class XMLProjectLoaderTest {
         XMLProjectLoader loader = new XMLProjectLoader();
         injector.injectMembers(loader);
 
-        // version 12 with a DataNode that version 13 removes without a replacement
+        // version 12 with a Database that version 13 removes without a replacement
         URL url = getClass().getResource("cayenne-testConfig8.xml");
         ConfigurationException e = assertThrows(ConfigurationException.class, () -> loader.load(url));
         assertTrue(e.getMessage().contains("DataNode 'node1'"), e.getMessage());

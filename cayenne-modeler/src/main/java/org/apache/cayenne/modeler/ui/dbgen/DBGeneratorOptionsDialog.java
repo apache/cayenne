@@ -24,26 +24,27 @@ import com.jgoodies.forms.factories.Borders;
 import com.jgoodies.forms.layout.CellConstraints;
 import com.jgoodies.forms.layout.FormLayout;
 import org.apache.cayenne.access.DbGenerator;
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
+import org.apache.cayenne.db.DatabaseFactory;
+import org.apache.cayenne.db.Dialects;
 import org.apache.cayenne.log.NoopSQLLogger;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.map.compiled.CompiledDataMap;
 import org.apache.cayenne.map.compiled.CompiledSchema;
 import org.apache.cayenne.map.compiled.SchemaCompiler;
-import org.apache.cayenne.modeler.pref.dbconnector.DBConnector;
+import org.apache.cayenne.modeler.dbadapter.StandardDialects;
 import org.apache.cayenne.modeler.dbconnector.DBConnectorFactory;
 import org.apache.cayenne.modeler.pref.adapters.DBGeneratorPrefs;
 import org.apache.cayenne.modeler.pref.adapters.FileChooserPrefs;
-import org.apache.cayenne.modeler.toolkit.border.TopBorder;
-import org.apache.cayenne.modeler.toolkit.ProjectDialog;
-import org.apache.cayenne.modeler.ui.datasource.DataSourceDialog;
+import org.apache.cayenne.modeler.pref.dbconnector.DBConnector;
 import org.apache.cayenne.modeler.project.ProjectSession;
+import org.apache.cayenne.modeler.toolkit.ProjectDialog;
+import org.apache.cayenne.modeler.toolkit.border.TopBorder;
+import org.apache.cayenne.modeler.ui.datasource.DataSourceDialog;
 import org.apache.cayenne.modeler.ui.validation.ValidationDialog;
-import org.apache.cayenne.modeler.dbadapter.DbAdapters;
 import org.apache.cayenne.validation.ValidationResult;
 
-import java.util.List;
 import javax.swing.Box;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JButton;
@@ -72,14 +73,14 @@ import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
+import java.util.List;
 
 /**
  * Modal dialog for generating the database from a set of DataMaps. Two tabs: SQL options
- * (CRUD checkboxes + adapter + previewed SQL) and Tables (per-table include/exclude).
+ * (CRUD checkboxes + dialect + previewed SQL) and Tables (per-table include/exclude).
  */
 public class DBGeneratorOptionsDialog extends ProjectDialog {
 
-    private static final String JDBC_ADAPTER = "org.apache.cayenne.dba.JdbcAdapter";
 
     private final Collection<DataMap> dataMaps;
     private final TableSelectorPanel tables;
@@ -91,7 +92,7 @@ public class DBGeneratorOptionsDialog extends ProjectDialog {
     private final JCheckBox createFK;
     private final JCheckBox createPK;
     private final JCheckBox dropPK;
-    private final JComboBox<String> adapters;
+    private final JComboBox<String> dialects;
     private final JTabbedPane tabs;
     private final JButton generateButton;
     private final JButton cancelButton;
@@ -101,9 +102,9 @@ public class DBGeneratorOptionsDialog extends ProjectDialog {
     private Collection<DbGenerator> generators;
     private String textForSQL;
 
-    // True while pushing a programmatic adapter selection — suppresses the action
+    // True while pushing a programmatic dialect selection — suppresses the action
     // listener so it doesn't recurse back into refreshSQLAction.
-    private boolean updatingAdapterProgrammatically;
+    private boolean updatingDialectProgrammatically;
 
     public DBGeneratorOptionsDialog(ProjectSession session, Window owner,
                                     String title, Collection<DataMap> dataMaps) {
@@ -132,17 +133,17 @@ public class DBGeneratorOptionsDialog extends ProjectDialog {
         this.saveSqlButton = new JButton("Save SQL");
 
         this.tabs = new JTabbedPane(SwingConstants.TOP);
-        this.adapters = new JComboBox<>();
-        this.adapters.setEditable(true);
-        this.adapters.setModel(new DefaultComboBoxModel<>(DbAdapters.standardAdapters()));
-        this.adapters.setSelectedIndex(0);
+        this.dialects = new JComboBox<>();
+        this.dialects.setModel(new DefaultComboBoxModel<>(StandardDialects.labels()));
+        this.dialects.setEditable(true);
+        this.dialects.setSelectedItem(StandardDialects.label(Dialects.GENERIC));
 
         this.sqlPreview = new JTextArea();
         this.sqlPreview.setEditable(false);
         this.sqlPreview.setLineWrap(true);
         this.sqlPreview.setWrapStyleWord(true);
 
-        connector.setDbAdapter(selectedAdapter());
+        connector.setDialect(selectedDialect());
 
         initLayout();
         initBindings();
@@ -172,8 +173,8 @@ public class DBGeneratorOptionsDialog extends ProjectDialog {
                 ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED,
                 ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED), BorderLayout.CENTER);
 
-        JPanel adapterPanel = new JPanel(new BorderLayout());
-        adapterPanel.add(adapters);
+        JPanel dialectPanel = new JPanel(new BorderLayout());
+        dialectPanel.add(dialects);
 
         CellConstraints cc = new CellConstraints();
         PanelBuilder builder = new PanelBuilder(new FormLayout(
@@ -181,8 +182,8 @@ public class DBGeneratorOptionsDialog extends ProjectDialog {
                 "p, $rgap, p, $pgap, p, $rgap, p, $rgap, p, $rgap, fill:40dlu:grow"));
         builder.addSeparator("Options", cc.xywh(1, 1, 1, 1));
         builder.add(optionsPane, cc.xy(1, 3, "left,fill"));
-        builder.addSeparator("Adapter", cc.xywh(1, 5, 1, 1));
-        builder.add(adapterPanel, cc.xy(1, 7));
+        builder.addSeparator("Dialect", cc.xywh(1, 5, 1, 1));
+        builder.add(dialectPanel, cc.xy(1, 7));
         builder.addSeparator("Generated SQL", cc.xywh(1, 9, 1, 1));
         builder.add(sqlTextPanel, cc.xy(1, 11));
         builder.setBorder(Borders.DIALOG_BORDER);
@@ -217,10 +218,10 @@ public class DBGeneratorOptionsDialog extends ProjectDialog {
         dropPK.addActionListener(e -> refreshSQLAction());
         dropTables.addActionListener(e -> refreshSQLAction());
 
-        adapters.addActionListener(e -> {
-            if (updatingAdapterProgrammatically) return;
-            Object sel = adapters.getSelectedItem();
-            connector.setDbAdapter(JDBC_ADAPTER.equals(sel) ? null : (String) sel);
+        dialects.addActionListener(e -> {
+            if (updatingDialectProgrammatically) return;
+            String sel = selectedDialect();
+            connector.setDialect(Dialects.GENERIC.equals(sel) ? null : sel);
             refreshSQLAction();
         });
 
@@ -265,7 +266,8 @@ public class DBGeneratorOptionsDialog extends ProjectDialog {
 
     private void prepareGenerator() {
         try {
-            DbAdapter adapter = new DBConnectorFactory(app.getClassLoader()).makeAdapter(connector, app.getDbAdapterFactory(), true);
+            DatabaseFactory dialects = app.createToolsInjector().getInstance(DatabaseFactory.class);
+            Database database = new DBConnectorFactory(app.getClassLoader()).makeDatabase(connector, dialects);
             generators = new ArrayList<>();
             // the maps are compiled together, so that the constraints between their tables are generated
             CompiledSchema schema = SchemaCompiler.compile(dataMaps);
@@ -273,7 +275,7 @@ public class DBGeneratorOptionsDialog extends ProjectDialog {
             List<String> databaseMaps = schema.maps().stream().map(CompiledDataMap::name).toList();
             for (DataMap dataMap : dataMaps) {
                 generators.add(new DbGenerator(
-                        adapter,
+                        database,
                         schema,
                         dataMap.getName(),
                         excludedTables,
@@ -281,7 +283,7 @@ public class DBGeneratorOptionsDialog extends ProjectDialog {
                         NoopSQLLogger.getInstance()));
             }
         } catch (Exception ex) {
-            reportError("Error loading adapter", ex);
+            reportError("Error loading the database", ex);
         }
     }
 
@@ -289,7 +291,7 @@ public class DBGeneratorOptionsDialog extends ProjectDialog {
         StringBuilder buf = new StringBuilder();
         for (DbGenerator generator : generators) {
             Iterator<String> it = generator.configuredStatements().iterator();
-            String batchTerminator = generator.getAdapter().getBatchTerminator();
+            String batchTerminator = generator.getDatabase().getDDLGenerator().batchTerminator();
             String lineEnd = (batchTerminator != null)
                     ? "\n" + batchTerminator + "\n\n"
                     : "\n\n";
@@ -308,10 +310,10 @@ public class DBGeneratorOptionsDialog extends ProjectDialog {
 
     private void refreshSQLAction() {
         // sync combo to reflect current connector (e.g. after generateSchemaAction replaces it)
-        String adapter = connector.getDbAdapter();
-        selectAdapter(adapter);
-        // mirror the displayed value back to the model (was: setSelectedItem returns "JdbcAdapter" placeholder when null)
-        connector.setDbAdapter(adapter != null ? adapter : JDBC_ADAPTER);
+        String dialect = connector.getDialect();
+        selectDialect(dialect);
+        // mirror the displayed value back to the model (setSelectedItem shows the "generic" placeholder when null)
+        connector.setDialect(dialect != null ? dialect : Dialects.GENERIC);
         prepareGenerator();
         applyOptionsToGenerators();
         createSQL();
@@ -372,18 +374,18 @@ public class DBGeneratorOptionsDialog extends ProjectDialog {
         }
     }
 
-    private void selectAdapter(String adapter) {
-        String display = adapter != null ? adapter : JDBC_ADAPTER;
-        updatingAdapterProgrammatically = true;
+    private void selectDialect(String dialect) {
+        String display = StandardDialects.label(dialect != null ? dialect : Dialects.GENERIC);
+        updatingDialectProgrammatically = true;
         try {
-            adapters.setSelectedItem(display);
+            dialects.setSelectedItem(display);
         } finally {
-            updatingAdapterProgrammatically = false;
+            updatingDialectProgrammatically = false;
         }
     }
 
-    private String selectedAdapter() {
-        Object sel = adapters.getSelectedItem();
-        return sel != null ? sel.toString() : null;
+    private String selectedDialect() {
+        Object sel = dialects.getSelectedItem();
+        return sel != null ? StandardDialects.name(sel.toString()) : null;
     }
 }

@@ -28,7 +28,7 @@ import java.util.Map;
 
 /**
  * A minimal {@link Transaction} for read-only (selecting) queries that run outside a managed
- * transaction. It is not a real transaction - it exists only so that a DataNode has a thread-bound
+ * transaction. It is not a real transaction - it exists only so that a Database has a thread-bound
  * transaction to acquire and release its connection through, and it keeps that connection in
  * autocommit mode (each select commits on its own, which is optimal for reads). It never commits or
  * rolls back, and fires no {@link TransactionListener} events.

@@ -23,7 +23,7 @@ import org.apache.cayenne.DataRowLayout;
 import org.apache.cayenne.OutParametersResult;
 import org.apache.cayenne.QueryResult;
 import org.apache.cayenne.access.SnapshotVersion;
-import org.apache.cayenne.dba.TypesMapping;
+import org.apache.cayenne.db.TypesMapping;
 import org.apache.cayenne.log.NoopSQLLogger;
 import org.apache.cayenne.testdo.testmap.Artist;
 import org.apache.cayenne.testdo.testmap.Painting;
@@ -54,7 +54,7 @@ public class ProcedureQueryIT {
 
     @Test
     public void update() throws Exception {
-        if (!env.testDbAdapter().supportsStoredProcedures()) {
+        if (!env.testDatabase().supportsStoredProcedures()) {
             return;
         }
 
@@ -74,7 +74,7 @@ public class ProcedureQueryIT {
 
     @Test
     public void updateNoParam() throws Exception {
-        if (!env.testDbAdapter().supportsStoredProcedures()) {
+        if (!env.testDatabase().supportsStoredProcedures()) {
             return;
         }
 
@@ -94,7 +94,7 @@ public class ProcedureQueryIT {
 
     @Test
     public void select() throws Exception {
-        if (!env.testDbAdapter().supportsStoredProcedures()) {
+        if (!env.testDatabase().supportsStoredProcedures()) {
             return;
         }
 
@@ -121,7 +121,7 @@ public class ProcedureQueryIT {
 
     @Test
     public void fetchLimit() throws Exception {
-        if (!env.testDbAdapter().supportsStoredProcedures()) {
+        if (!env.testDatabase().supportsStoredProcedures()) {
             return;
         }
 
@@ -142,7 +142,7 @@ public class ProcedureQueryIT {
 
     @Test
     public void fetchOffset() throws Exception {
-        if (!env.testDbAdapter().supportsStoredProcedures()) {
+        if (!env.testDatabase().supportsStoredProcedures()) {
             return;
         }
 
@@ -163,7 +163,7 @@ public class ProcedureQueryIT {
 
     @Test
     public void columnNameCapitalization() throws Exception {
-        if (!env.testDbAdapter().supportsStoredProcedures()) {
+        if (!env.testDatabase().supportsStoredProcedures()) {
             return;
         }
 
@@ -191,7 +191,7 @@ public class ProcedureQueryIT {
 
     @Test
     public void outParams() throws Exception {
-        if (!env.testDbAdapter().supportsStoredProcedures()) {
+        if (!env.testDatabase().supportsStoredProcedures()) {
             return;
         }
 
@@ -212,7 +212,7 @@ public class ProcedureQueryIT {
 
     @Test
     public void callResultIsTyped() throws Exception {
-        if (!env.testDbAdapter().supportsStoredProcedures()) {
+        if (!env.testDatabase().supportsStoredProcedures()) {
             return;
         }
 
@@ -235,11 +235,11 @@ public class ProcedureQueryIT {
 
     @Test
     public void selectPersistentObject() throws Exception {
-        if (!env.testDbAdapter().supportsStoredProcedures()) {
+        if (!env.testDatabase().supportsStoredProcedures()) {
             return;
         }
 
-        if (!env.testDbAdapter().canMakeObjectsOutOfProcedures()) {
+        if (!env.testDatabase().canMakeObjectsOutOfProcedures()) {
             return;
         }
 
@@ -263,7 +263,7 @@ public class ProcedureQueryIT {
 
     @Test
     public void selectWithRowDescriptor() throws Exception {
-        if (!env.testDbAdapter().supportsStoredProcedures()) {
+        if (!env.testDatabase().supportsStoredProcedures()) {
             return;
         }
 

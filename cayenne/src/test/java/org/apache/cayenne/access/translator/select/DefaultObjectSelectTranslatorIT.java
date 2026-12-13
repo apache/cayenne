@@ -40,7 +40,7 @@ public class DefaultObjectSelectTranslatorIT {
     @Test
     public void simpleSql() {
         ObjectSelect<Artist> select = ObjectSelect.of(Artist.class);
-        TranslatedSelect translator = new DbAdapterDelegatedSelectTranslator().translate(select.resolve(env.mapping()), env.dataNode().getAdapter(), env.mapping());
+        TranslatedSelect translator = new DatabaseDelegatedSelectTranslator().translate(select.resolve(env.mapping()), env.database(), env.mapping());
 
         String sql = translator.sql();
         assertTrue(sql.startsWith("SELECT "));
@@ -63,7 +63,7 @@ public class DefaultObjectSelectTranslatorIT {
         ObjectSelect<Artist> select = ObjectSelect.of(Artist.class).where(Artist.ARTIST_NAME.eq("artist")
                 .andExp(Artist.PAINTINGS.dot(Painting.PAINTING_TITLE).eq("painting")));
 
-        TranslatedSelect translator = new DbAdapterDelegatedSelectTranslator().translate(select.resolve(env.mapping()), env.dataNode().getAdapter(), env.mapping());
+        TranslatedSelect translator = new DatabaseDelegatedSelectTranslator().translate(select.resolve(env.mapping()), env.database(), env.mapping());
 
         String sql = translator.sql();
         assertTrue(sql.startsWith("SELECT DISTINCT"));
@@ -92,8 +92,8 @@ public class DefaultObjectSelectTranslatorIT {
         ObjectSelect<Artist> select = ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_NAME.nin(Collections.emptyList()));
 
-        TranslatedSelect translator = new DbAdapterDelegatedSelectTranslator()
-                .translate(select.resolve(env.mapping()), env.dataNode().getAdapter(), env.mapping());
+        TranslatedSelect translator = new DatabaseDelegatedSelectTranslator()
+                .translate(select.resolve(env.mapping()), env.database(), env.mapping());
 
         String sql = translator.sql();
         assertFalse(sql.contains("WHERE"), sql);
@@ -110,8 +110,8 @@ public class DefaultObjectSelectTranslatorIT {
                         .andExp(Artist.ARTIST_NAME.nin(Collections.emptyList()))
                         .andExp(Artist.DATE_OF_BIRTH.isNotNull()));
 
-        TranslatedSelect translator = new DbAdapterDelegatedSelectTranslator()
-                .translate(select.resolve(env.mapping()), env.dataNode().getAdapter(), env.mapping());
+        TranslatedSelect translator = new DatabaseDelegatedSelectTranslator()
+                .translate(select.resolve(env.mapping()), env.database(), env.mapping());
 
         String sql = translator.sql();
         assertFalse(sql.contains("1=1"), sql);
@@ -126,8 +126,8 @@ public class DefaultObjectSelectTranslatorIT {
         ObjectSelect<Artist> select = ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_NAME.in(Collections.emptyList()));
 
-        TranslatedSelect translator = new DbAdapterDelegatedSelectTranslator()
-                .translate(select.resolve(env.mapping()), env.dataNode().getAdapter(), env.mapping());
+        TranslatedSelect translator = new DatabaseDelegatedSelectTranslator()
+                .translate(select.resolve(env.mapping()), env.database(), env.mapping());
 
         String sql = translator.sql();
         assertTrue(sql.contains("WHERE"), sql);
@@ -138,7 +138,7 @@ public class DefaultObjectSelectTranslatorIT {
     public void selectWithJointPrefetch() {
         ObjectSelect<Painting> select = ObjectSelect.of(Painting.class).prefetch(Painting.ARTIST.joint());
 
-        TranslatedSelect translator = new DbAdapterDelegatedSelectTranslator().translate(select.resolve(env.mapping()), env.dataNode().getAdapter(), env.mapping());
+        TranslatedSelect translator = new DatabaseDelegatedSelectTranslator().translate(select.resolve(env.mapping()), env.database(), env.mapping());
 
         String sql = translator.sql();
 

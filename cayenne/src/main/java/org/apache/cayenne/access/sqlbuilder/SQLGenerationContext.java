@@ -20,7 +20,7 @@
 package org.apache.cayenne.access.sqlbuilder;
 
 import org.apache.cayenne.access.jdbc.PSParameter;
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.map.compiled.CompiledTable;
 
 import java.util.List;
@@ -30,7 +30,7 @@ import java.util.List;
  */
 public interface SQLGenerationContext {
 
-    DbAdapter getAdapter();
+    Database getDatabase();
 
     List<PSParameter<?>> getBindings();
 

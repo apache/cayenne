@@ -23,7 +23,7 @@ import org.apache.cayenne.DataRow;
 import org.apache.cayenne.ObjectContext;
 import org.apache.cayenne.Persistent;
 import org.apache.cayenne.SelectResult;
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Dialects;
 import org.apache.cayenne.map.compiled.CompiledDataMap;
 import org.apache.cayenne.map.compiled.CompiledTable;
 import org.apache.cayenne.map.compiled.CompiledMapping;
@@ -88,8 +88,8 @@ public class SQLQuery<T> implements Query<T> {
      * Creates a query running provided SQL. If the SQL selects, the rows are returned as DataRows. This is the form to
      * use for updates, deletes and DDL, when the shape of the result does not matter. The result can be switched to
      * scalars with {@link #column(Class)}, to {@code Object[]} with {@link #columns(Class[])}, or to objects of a named
-     * entity with {@link #entityName(String)}. A query without an entity is routed to the default DataNode, unless
-     * {@link #dataMap(String)} or {@link #dataNode(String)} says otherwise.
+     * entity with {@link #entityName(String)}. A query without an entity is routed to the default Database, unless
+     * {@link #dataMap(String)} or {@link #database(String)} says otherwise.
      */
     public static SQLQuery<DataRow> of(String sql) {
         return new SQLQuery<>(sql);
@@ -113,7 +113,7 @@ public class SQLQuery<T> implements Query<T> {
     Class<T> persistentType;
     private String entityName;
     String dataMapName;
-    private String dataNodeName;
+    private String databaseName;
     private final StringBuilder sql;
     private Map<String, StringBuilder> sqlDialects;
     private QueryCacheStrategy cacheStrategy;
@@ -146,7 +146,7 @@ public class SQLQuery<T> implements Query<T> {
 
     /**
      * Appends a piece of SQL to the previously stored default SQL template. Dialects registered with
-     * {@link #dialect(Class, String)} stay unchanged, use {@link #dialectAppend(Class, String)} to extend those.
+     * {@link #dialect(String, String)} stay unchanged, use {@link #dialectAppend(Class, String)} to extend those.
      */
     public SQLQuery<T> append(String sqlChunk) {
         sql.append(sqlChunk);
@@ -154,28 +154,20 @@ public class SQLQuery<T> implements Query<T> {
     }
 
     /**
-     * Sets an alternative SQL template to use when the query runs against a DataNode with the given adapter. Allows
-     * a single query to carry multiple "dialects" of the same SQL, one per database. The default SQL (passed to the
-     * query factory method and extended with {@link #append(String)}) is used for adapters without a dialect.
-     * Matching is done by the exact adapter class, so a dialect registered for an adapter superclass does not apply
-     * to its subclasses.
+     * Sets an alternative SQL template to use when the query runs against a Database of the given SQL dialect,
+     * replacing any SQL set for the dialect before. Allows a single query to carry multiple "dialects" of the same
+     * SQL, one per database. The default SQL (passed to the query factory method and extended with
+     * {@link #append(String)}) is used for the dialects with no SQL of their own.
      *
-     * @param adapterType the adapter class this dialect applies to, e.g. {@code MySQLAdapter.class}
-     * @param sql         the complete SQL template to use with this adapter
+     * @param dialect the name of the dialect this SQL applies to, e.g. {@link Dialects#MYSQL}
+     * @param sql     the complete SQL template to use with this dialect
+     * @since 6.0
      */
-    public SQLQuery<T> dialect(Class<? extends DbAdapter> adapterType, String sql) {
-        return dialect(adapterType.getName(), sql);
-    }
-
-    /**
-     * Sets the SQL to run on the adapter of a given class name, replacing any dialect set for it before. This is the
-     * form used for queries mapped in a DataMap, where the adapter is known by name.
-     */
-    public SQLQuery<T> dialect(String adapterClassName, String sql) {
+    public SQLQuery<T> dialect(String dialect, String sql) {
         if (sqlDialects == null) {
             sqlDialects = new HashMap<>();
         }
-        sqlDialects.put(adapterClassName, new StringBuilder(sql));
+        sqlDialects.put(Dialects.checkName(dialect), new StringBuilder(sql));
         return this;
     }
 
@@ -270,14 +262,16 @@ public class SQLQuery<T> implements Query<T> {
     }
 
     /**
-     * Appends a piece of SQL to the dialect registered for the given adapter with {@link #dialect(Class, String)}.
-     * If no dialect was registered yet, the chunk becomes the start of a new one.
+     * Appends a piece of SQL to the SQL set for the dialect with {@link #dialect(String, String)}. If the dialect has
+     * no SQL yet, the chunk becomes the start of it.
+     *
+     * @since 6.0
      */
-    public SQLQuery<T> dialectAppend(Class<? extends DbAdapter> adapterType, String sqlChunk) {
+    public SQLQuery<T> dialectAppend(String dialect, String sqlChunk) {
         if (sqlDialects == null) {
             sqlDialects = new HashMap<>();
         }
-        sqlDialects.computeIfAbsent(adapterType.getName(), k -> new StringBuilder()).append(sqlChunk);
+        sqlDialects.computeIfAbsent(Dialects.checkName(dialect), k -> new StringBuilder()).append(sqlChunk);
         return this;
     }
 
@@ -332,7 +326,7 @@ public class SQLQuery<T> implements Query<T> {
         boolean typedColumns = resultColumnsTypes != null && !resultColumnsTypes.isEmpty();
 
         // the root: a persistent type or an entity name resolve to the query entity, a DataMap name to the DataMap
-        // the query is routed to; without a root the query is routed by its DataNode name
+        // the query is routed to; without a root the query is routed by its Database name
         CompiledEntity entity = null;
         CompiledDataMap dataMap = null;
         if (persistentType != null) {
@@ -368,10 +362,10 @@ public class SQLQuery<T> implements Query<T> {
 
         Map<String, String> dialects = new HashMap<>();
         if (sqlDialects != null) {
-            sqlDialects.forEach((adapter, dialect) -> dialects.put(adapter, dialect.toString()));
+            sqlDialects.forEach((dialect, dialectSql) -> dialects.put(dialect, dialectSql.toString()));
         }
 
-        return new ResolvedSQL(this, entity, table, dataMap, dataNodeName, sql, dialects,
+        return new ResolvedSQL(this, entity, table, dataMap, databaseName, sql, dialects,
                 params, positionalParams, columnNameCaps, returnGeneratedKeys,
                 resultColumnsTypes != null ? resultColumnsTypes : Collections.emptyList(),
                 useScalar, fetchingDataRows, limit, offset, pageSize, statementFetchSize, queryTimeout,
@@ -540,11 +534,11 @@ public class SQLQuery<T> implements Query<T> {
     }
 
     /**
-     * Routes the query to the DataNode of the named DataMap. Only used by queries that have no persistent type, as a
-     * typed query is routed by the DataMap of its entity. Without it, and without a {@link #dataNode(String) node
-     * name}, such queries are routed to the default DataNode.
+     * Routes the query to the Database of the named DataMap. Only used by queries that have no persistent type, as a
+     * typed query is routed by the DataMap of its entity. Without it, and without a {@link #database(String) node
+     * name}, such queries are routed to the default Database.
      *
-     * @param dataMapName the name of the DataMap whose DataNode runs the query
+     * @param dataMapName the name of the DataMap whose Database runs the query
      * @since 6.0
      */
     public SQLQuery<T> dataMap(String dataMapName) {
@@ -553,15 +547,15 @@ public class SQLQuery<T> implements Query<T> {
     }
 
     /**
-     * Routes the query to the DataNode with the given name. This allows to run SQL in a project without any mapping,
+     * Routes the query to the Database with the given name. This allows to run SQL in a project without any mapping,
      * as the query needs neither a persistent type nor a DataMap to find its database. The node name is only used by
      * queries that have neither a persistent type nor a {@link #dataMap(String) DataMap name}. Without it such queries
-     * are routed to the default DataNode.
+     * are routed to the default Database.
      *
-     * @param dataNodeName the name of the DataNode to run the query against
+     * @param databaseName the name of the Database to run the query against
      */
-    public SQLQuery<T> dataNode(String dataNodeName) {
-        this.dataNodeName = dataNodeName;
+    public SQLQuery<T> database(String databaseName) {
+        this.databaseName = databaseName;
         return this;
     }
 

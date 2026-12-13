@@ -18,12 +18,11 @@
  ****************************************************************/
 package org.apache.cayenne;
 
-import org.apache.cayenne.access.DataNode;
-import org.apache.cayenne.project.DataNodeDescriptor;
+import org.apache.cayenne.project.DatabaseDescriptor;
 import org.apache.cayenne.datasource.CayenneDataSource;
-import org.apache.cayenne.dba.h2.H2Adapter;
 import org.apache.cayenne.query.ObjectSelect;
 import org.apache.cayenne.testdo.testmap.Artist;
+import org.apache.cayenne.db.Dialects;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -36,6 +35,7 @@ import java.sql.DriverPropertyInfo;
 import java.sql.SQLException;
 import java.sql.SQLFeatureNotSupportedException;
 import java.util.List;
+import java.util.Set;
 import java.util.Properties;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.logging.Logger;
@@ -66,29 +66,26 @@ public class CayenneRuntimeLazyStartupTest {
     public void startup_NoDataSourceAccess() {
 
         DownDataSource dataSource = new DownDataSource();
-        runtime = CayenneRuntime.of().addProject("cayenne-testmap.xml").defaultDataNode(dataSource).build();
+        runtime = CayenneRuntime.of().addProject("cayenne-testmap.xml").defaultDatabase(dataSource).build();
 
-        CayenneRuntime domain = runtime;
-        assertEquals(1, domain.getDataNodes().size());
-
-        DataNode node = domain.getDataNodes().iterator().next();
-        assertNotNull(node.getDataSource());
-        assertNotNull(domain.getMapping().entity(Artist.class));
-        assertNotNull(domain.getMapping().entity("Artist"));
-
+        assertEquals(Set.of("cayenne-0"), runtime.getDatabaseNames());
+        assertEquals("cayenne-0", runtime.getDefaultDatabaseName());
+        assertNotNull(runtime.getMapping().entity(Artist.class));
+        assertNotNull(runtime.getMapping().entity("Artist"));
 
         dataSource.assertNotAccessed();
 
-        // the adapter is detected on first access, and that is the first time the DataSource is touched
-        assertThrows(CayenneRuntimeException.class, node::getAdapter);
+        // the Database is detected on first access, and that is the first time the DataSource is touched
+        assertThrows(CayenneRuntimeException.class, () -> runtime.getDatabase("cayenne-0"));
+        assertFalse(dataSource.accessStacks.isEmpty());
     }
 
     @Test
     public void startup_SchemaUpdateStrategy_NoDataSourceAccess() {
 
         DownDataSource dataSource = new DownDataSource();
-        DataNodeDescriptor node = DataNodeDescriptor.of("n1").dataSource(dataSource).createSchemaIfNeeded().build();
-        runtime = CayenneRuntime.of().addProject("cayenne-testmap.xml").defaultDataNode(node).build();
+        DatabaseDescriptor node = DatabaseDescriptor.of("n1").dataSource(dataSource).createSchemaIfNeeded().build();
+        runtime = CayenneRuntime.of().addProject("cayenne-testmap.xml").defaultDatabase(node).build();
 
         runtime.newContext();
         dataSource.assertNotAccessed();
@@ -99,17 +96,24 @@ public class CayenneRuntimeLazyStartupTest {
     }
 
     @Test
-    public void startup_ExplicitAdapter_NoDataSourceAccess() {
+    public void startup_ExplicitDialect_NoDataSourceAccess() {
 
         DownDataSource dataSource = new DownDataSource();
-        DataNodeDescriptor node = DataNodeDescriptor.of("n1").dataSource(dataSource).adapter(H2Adapter.class).build();
-        runtime = CayenneRuntime.of().addProject("cayenne-testmap.xml").defaultDataNode(node).build();
-
-        DataNode dataNode = runtime.getDataNodes().iterator().next();
-        assertNotNull(dataNode.getPkGenerator());
+        DatabaseDescriptor node = DatabaseDescriptor.of("n1").dataSource(dataSource).dialect(Dialects.H2).build();
+        runtime = CayenneRuntime.of().addProject("cayenne-testmap.xml").defaultDatabase(node).build();
         runtime.newContext();
 
         dataSource.assertNotAccessed();
+    }
+
+    @Test
+    public void startup_UnknownDialect() {
+        DatabaseDescriptor node = DatabaseDescriptor.of("n1")
+                .dataSource(new DownDataSource())
+                .dialect("nosuchdb")
+                .build();
+        assertThrows(CayenneRuntimeException.class,
+                () -> CayenneRuntime.of().addProject("cayenne-testmap.xml").defaultDatabase(node).build());
     }
 
     @Test
@@ -123,7 +127,7 @@ public class CayenneRuntimeLazyStartupTest {
         assertEquals(1, accessStacks.size());
 
         // ... and the rest of the stack must not go to the pool on startup
-        runtime = CayenneRuntime.of().addProject("cayenne-testmap.xml").defaultDataNode(dataSource).build();
+        runtime = CayenneRuntime.of().addProject("cayenne-testmap.xml").defaultDatabase(dataSource).build();
         ObjectContext context = runtime.newContext();
 
         assertEquals(1, accessStacks.size(), () -> "Unexpected Driver access:\n" + accessStacks.stream()
@@ -141,7 +145,7 @@ public class CayenneRuntimeLazyStartupTest {
         DownDriver driver = new DownDriver();
         DataSource dataSource = CayenneDataSource.of("jdbc:down:db").driver(driver).pool(0, 2).build();
 
-        runtime = CayenneRuntime.of().addProject("cayenne-testmap.xml").defaultDataNode(dataSource).build();
+        runtime = CayenneRuntime.of().addProject("cayenne-testmap.xml").defaultDatabase(dataSource).build();
         runtime.newContext();
 
         assertTrue(driver.accessStacks.isEmpty());
@@ -151,7 +155,7 @@ public class CayenneRuntimeLazyStartupTest {
     public void context_NoDataSourceAccess() {
 
         DownDataSource dataSource = new DownDataSource();
-        runtime = CayenneRuntime.of().addProject("cayenne-testmap.xml").defaultDataNode(dataSource).build();
+        runtime = CayenneRuntime.of().addProject("cayenne-testmap.xml").defaultDatabase(dataSource).build();
 
         ObjectContext context = runtime.newContext();
         Artist artist = context.newObject(Artist.class);
@@ -167,7 +171,7 @@ public class CayenneRuntimeLazyStartupTest {
     public void firstQuery_Throws() {
 
         DownDataSource dataSource = new DownDataSource();
-        runtime = CayenneRuntime.of().addProject("cayenne-testmap.xml").defaultDataNode(dataSource).build();
+        runtime = CayenneRuntime.of().addProject("cayenne-testmap.xml").defaultDatabase(dataSource).build();
 
         ObjectContext context = runtime.newContext();
         dataSource.assertNotAccessed();
@@ -180,7 +184,7 @@ public class CayenneRuntimeLazyStartupTest {
     public void firstCommit_Throws() {
 
         DownDataSource dataSource = new DownDataSource();
-        runtime = CayenneRuntime.of().addProject("cayenne-testmap.xml").defaultDataNode(dataSource).build();
+        runtime = CayenneRuntime.of().addProject("cayenne-testmap.xml").defaultDatabase(dataSource).build();
 
         ObjectContext context = runtime.newContext();
         context.newObject(Artist.class).setArtistName("a1");
@@ -194,7 +198,7 @@ public class CayenneRuntimeLazyStartupTest {
     public void repeatedQuery_RetriesDataSource() {
 
         DownDataSource dataSource = new DownDataSource();
-        runtime = CayenneRuntime.of().addProject("cayenne-testmap.xml").defaultDataNode(dataSource).build();
+        runtime = CayenneRuntime.of().addProject("cayenne-testmap.xml").defaultDatabase(dataSource).build();
 
         ObjectContext context = runtime.newContext();
         assertThrows(CayenneRuntimeException.class, () -> ObjectSelect.of(Artist.class).select(context));

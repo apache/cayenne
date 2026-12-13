@@ -95,7 +95,7 @@ Both fields are required. JDBC URL, driver, and credentials are not inputs — t
     "projectFile": "string (absolute path to the project descriptor holding the DataMap)",
     "jdbcUrl":     "string",
     "jdbcDriver":  "string",
-    "dbAdapter":   "string"
+    "dialect":     "string (the dialect name, e.g. \"postgres\", or null if detected)"
   },
   "warnings": ["string (captured WARN-level log lines from org.apache.cayenne.dbsync)"],
   "validation": {

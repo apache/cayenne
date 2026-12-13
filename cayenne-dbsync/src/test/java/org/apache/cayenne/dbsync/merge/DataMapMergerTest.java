@@ -21,7 +21,7 @@ package org.apache.cayenne.dbsync.merge;
 import java.util.List;
 
 import org.apache.cayenne.dbsync.merge.builders.DbEntityBuilder;
-import org.apache.cayenne.dbsync.merge.factory.HSQLMergerTokenFactory;
+import org.apache.cayenne.dbsync.merge.factory.DefaultMergerTokenFactory;
 import org.apache.cayenne.dbsync.merge.token.MergerToken;
 import org.apache.cayenne.dbsync.merge.token.db.SetColumnTypeToDb;
 import org.apache.cayenne.dbsync.reverse.filters.FiltersConfig;
@@ -492,7 +492,7 @@ public class DataMapMergerTest {
         return DataMapMerger.build(factory());
     }
 
-    private HSQLMergerTokenFactory factory() {
-        return new HSQLMergerTokenFactory();
+    private DefaultMergerTokenFactory factory() {
+        return new DefaultMergerTokenFactory();
     }
 }

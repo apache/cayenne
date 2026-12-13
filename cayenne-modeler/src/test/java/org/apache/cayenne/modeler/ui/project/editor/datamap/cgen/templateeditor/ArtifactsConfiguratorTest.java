@@ -28,7 +28,6 @@ import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.Embeddable;
 import org.apache.cayenne.map.ObjEntity;
 import org.apache.cayenne.map.NamedQuery;
-import org.apache.cayenne.tools.ToolsInjectorBuilder;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -38,6 +37,8 @@ import java.lang.reflect.Field;
 import java.util.Collection;
 import java.util.List;
 import org.apache.cayenne.map.NamedSelectQuery;
+import org.apache.cayenne.di.DIBootstrap;
+import org.apache.cayenne.gen.CgenModule;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -51,8 +52,7 @@ public class ArtifactsConfiguratorTest {
     @BeforeEach
     public void config(){
         this.dataMap = configureDataMap();
-        this.action = new ToolsInjectorBuilder()
-                .create()
+        this.action = DIBootstrap.createInjector(new CgenModule())
                 .getInstance(ClassGenerationActionFactory.class)
                 .createAction(createCgenConfiguration(), NOPLogger.NOP_LOGGER);
         this.entityArtefactsConfigurator = new EntityArtefactsConfigurator();

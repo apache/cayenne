@@ -23,7 +23,6 @@ import org.apache.cayenne.DataRow;
 import org.apache.cayenne.ObjectContext;
 import org.apache.cayenne.QueryResult;
 import org.apache.cayenne.UpdateResult;
-import org.apache.cayenne.dba.DbAdapter;
 
 import java.util.List;
 import java.util.Map;
@@ -104,18 +103,6 @@ public class SQLExec extends SQLQuery<DataRow> {
     }
 
     @Override
-    public SQLExec dialect(Class<? extends DbAdapter> adapterType, String sql) {
-        super.dialect(adapterType, sql);
-        return this;
-    }
-
-    @Override
-    public SQLExec dialectAppend(Class<? extends DbAdapter> adapterType, String sqlChunk) {
-        super.dialectAppend(adapterType, sqlChunk);
-        return this;
-    }
-
-    @Override
     public SQLExec param(String name, Object value) {
         super.param(name, value);
         return this;
@@ -152,8 +139,8 @@ public class SQLExec extends SQLQuery<DataRow> {
     }
 
     @Override
-    public SQLExec dataNode(String dataNodeName) {
-        super.dataNode(dataNodeName);
+    public SQLExec database(String databaseName) {
+        super.database(databaseName);
         return this;
     }
 }

@@ -35,7 +35,7 @@ import javax.swing.JPopupMenu;
 import javax.swing.JTabbedPane;
 
 import org.apache.cayenne.map.NamedSQLQuery;
-import org.apache.cayenne.modeler.dbadapter.DbAdapters;
+import org.apache.cayenne.modeler.dbadapter.StandardDialects;
 import org.apache.cayenne.modeler.event.model.QueryEvent;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.toolkit.ProjectPanel;
@@ -45,13 +45,13 @@ import org.apache.cayenne.modeler.ui.project.editor.query.sqltemplate.SQLTemplat
 
 /**
  * The SQL scripts of a SQLTemplate, as tabs above the editor: the default script, used with any database, and the
- * scripts for specific DbAdapters, if there are any. A script is added with the button at the end of the tabs, and
+ * scripts for specific dialects, if there are any. A script is added with the button at the end of the tabs, and
  * removed by closing its tab.
  */
 class SQLScriptTabs extends ProjectPanel {
 
     /**
-     * The key of the default script of the query, that the other keys, the DbAdapter class names, override.
+     * The key of the default script of the query, that the other keys, the dialect names, override.
      */
     static final String DEFAULT_SCRIPT = "Default";
 
@@ -122,7 +122,7 @@ class SQLScriptTabs extends ProjectPanel {
     }
 
     /**
-     * Shows the scripts of the query: the default one, and those of the DbAdapters that have SQL. The script shown
+     * Shows the scripts of the query: the default one, and those of the dialects that have SQL. The script shown
      * before stays selected if the query has it, otherwise the default one is selected.
      */
     void setQuery(NamedSQLQuery query) {
@@ -134,7 +134,7 @@ class SQLScriptTabs extends ProjectPanel {
             tabs.removeAll();
             if (query != null) {
                 addTab(DEFAULT_SCRIPT);
-                query.getAdapterSql().entrySet().stream()
+                query.getDialectSql().entrySet().stream()
                         .filter(e -> e.getValue() != null && !e.getValue().isBlank())
                         .map(Map.Entry::getKey)
                         .sorted(Comparator.comparing(SQLScriptTabs::label, String.CASE_INSENSITIVE_ORDER))
@@ -219,7 +219,7 @@ class SQLScriptTabs extends ProjectPanel {
     private void showAddScriptMenu() {
         JPopupMenu menu = new JPopupMenu();
         List<String> missing = new ArrayList<>();
-        for (String key : DbAdapters.standardAdapters()) {
+        for (String key : StandardDialects.names()) {
             if (indexOf(key) < 0) {
                 missing.add(key);
             }
@@ -263,13 +263,13 @@ class SQLScriptTabs extends ProjectPanel {
         if (DEFAULT_SCRIPT.equals(key)) {
             query.setSql(sql);
         } else {
-            query.getAdapterSql().put(key, sql);
+            query.getDialectSql().put(key, sql);
         }
         session.fireQueryEvent(QueryEvent.ofChange(this, query));
     }
 
     static String getScript(NamedSQLQuery query, String key) {
-        return DEFAULT_SCRIPT.equals(key) ? query.getSql() : query.getAdapterSql().get(key);
+        return DEFAULT_SCRIPT.equals(key) ? query.getSql() : query.getDialectSql().get(key);
     }
 
     private void removeScriptWithUndo(String key) {
@@ -307,18 +307,13 @@ class SQLScriptTabs extends ProjectPanel {
     }
 
     /**
-     * Returns the tab title of a script: the name of the database of its DbAdapter.
+     * Returns the tab title of a script: the name of the database of a standard dialect, or else the dialect name.
      */
     static String label(String key) {
         if (DEFAULT_SCRIPT.equals(key)) {
             return DEFAULT_SCRIPT;
         }
 
-        String label = DbAdapters.getStandardAdapterLabels().get(key);
-        if (label == null) {
-            label = key.substring(key.lastIndexOf('.') + 1);
-        }
-        label = label.trim();
-        return label.endsWith("Adapter") ? label.substring(0, label.length() - "Adapter".length()).trim() : label;
+        return StandardDialects.label(key);
     }
 }

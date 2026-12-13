@@ -19,8 +19,7 @@
 
 package org.apache.cayenne.dbsync.merge.context;
 
-import org.apache.cayenne.access.DataNode;
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.dbsync.filter.NameFilter;
 import org.apache.cayenne.dbsync.filter.NamePatternMatcher;
 import org.apache.cayenne.dbsync.merge.token.MergerToken;
@@ -31,7 +30,6 @@ import org.apache.cayenne.dbsync.reverse.dbload.ModelMergeDelegate;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.validation.ValidationResult;
 
-import javax.sql.DataSource;
 import java.util.Objects;
 
 /**
@@ -41,7 +39,7 @@ import java.util.Objects;
 public class MergerContext {
 
     private DataMap dataMap;
-    private DataNode dataNode;
+    private Database database;
     private ValidationResult validationResult;
     private ModelMergeDelegate delegate;
     private EntityMergeSupport entityMergeSupport;
@@ -73,8 +71,8 @@ public class MergerContext {
         return dataMap;
     }
 
-    public DataNode getDataNode() {
-        return dataNode;
+    public Database getDatabase() {
+        return database;
     }
 
     public ValidationResult getValidationResult() {
@@ -118,10 +116,6 @@ public class MergerContext {
                 delegate(new DefaultModelMergeDelegate());
             }
 
-            if (context.dataNode == null) {
-                syntheticDataNode(null, null);
-            }
-
             if(context.nameGenerator == null) {
                 context.nameGenerator = new DefaultObjectNameGenerator();
             }
@@ -153,20 +147,14 @@ public class MergerContext {
             return this;
         }
 
-        public Builder dataNode(DataNode dataNode) {
-            this.context.dataNode = Objects.requireNonNull(dataNode);
+        public Builder database(Database database) {
+            this.context.database = Objects.requireNonNull(database);
             return this;
         }
 
         public Builder meaningfulPKFilter(NameFilter filter) {
             this.meaningfulPKsFilter = Objects.requireNonNull(filter);
             return this;
-        }
-
-        public Builder syntheticDataNode(DataSource dataSource, DbAdapter adapter) {
-            // a bare node, just a holder of the DataSource and the adapter for the tokens; no queries run through it
-            return dataNode(new DataNode(null, dataSource, () -> adapter, null,
-                    null, null, null, null, null, null, null));
         }
     }
 }

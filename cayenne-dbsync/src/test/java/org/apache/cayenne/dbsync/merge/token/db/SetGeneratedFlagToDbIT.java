@@ -22,12 +22,13 @@ package org.apache.cayenne.dbsync.merge.token.db;
 import java.sql.Types;
 import java.util.List;
 
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.dbsync.merge.MergeCase;
+import org.apache.cayenne.dbsync.merge.context.MergerContext;
 import org.apache.cayenne.dbsync.merge.token.MergerToken;
 import org.apache.cayenne.map.DbAttribute;
 import org.apache.cayenne.map.DbEntity;
-import org.apache.cayenne.unit.dba.TestDbAdapter;
+import org.apache.cayenne.unit.db.TestDatabase;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -36,7 +37,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
 
 /**
  * Test synchronization of generated keys to DB (SetGeneratedFlagToDB merge token)
@@ -48,23 +48,23 @@ import static org.junit.jupiter.api.Assertions.fail;
  * this test will check that no meaningful tokens are created in sync process
  *
  * 2. If DB can create generated columns but can't alter them
- * this test will check that proper exception it thrown when applying token
+ * this test will check that the token reports a validation failure instead of changing the column
  *
  * 3. If DB can alter generated columns then full check will be performed
  * (here is actually two variants as some DB can only drop whereas some can only add generated attribute)
  *
- * @see DbAdapter#supportsGeneratedKeys()
- * @see TestDbAdapter#supportsGeneratedKeys()
- * @see TestDbAdapter#supportsGeneratedKeysAdd()
- * @see TestDbAdapter#supportsGeneratedKeysDrop()
+ * @see Database#supportsGeneratedKeys()
+ * @see TestDatabase#supportsGeneratedKeys()
+ * @see TestDatabase#supportsGeneratedKeysAdd()
+ * @see TestDatabase#supportsGeneratedKeysDrop()
  */
 public class SetGeneratedFlagToDbIT extends MergeCase {
 
-    TestDbAdapter dbAdapter;
+    TestDatabase database;
 
     @BeforeEach
     public void setUpDbAdapter() {
-        dbAdapter = env.testDbAdapter();
+        database = env.testDatabase();
     }
 
     @Test
@@ -79,7 +79,7 @@ public class SetGeneratedFlagToDbIT extends MergeCase {
         attribute.setGenerated(true);
 
         List<MergerToken> tokens = createMergeTokens();
-        if(!dbAdapter.supportsGeneratedKeys()) {
+        if(!database.supportsGeneratedKeys()) {
             assertEquals(0, tokens.size());
             return;
         }
@@ -88,14 +88,13 @@ public class SetGeneratedFlagToDbIT extends MergeCase {
         MergerToken token = tokens.get(0);
         assertTrue(token instanceof SetGeneratedFlagToDb);
 
-        try {
-            execute(token);
-            if(!dbAdapter.supportsGeneratedKeysAdd()) {
-                fail("SetGeneratedFlagToDb should fail on current DB");
-            }
-        } catch (UnsupportedOperationException ignored) {
+        MergerContext context = execute(token);
+        if (!database.supportsGeneratedKeysAdd()) {
+            assertTrue(context.getValidationResult().hasFailures());
             return;
         }
+
+        assertFalse(context.getValidationResult().hasFailures());
 
         assertTokensAndExecute(0, 0);
     }
@@ -113,7 +112,7 @@ public class SetGeneratedFlagToDbIT extends MergeCase {
         attribute.setGenerated(false);
 
         List<MergerToken> tokens = createMergeTokens();
-        if(!dbAdapter.supportsGeneratedKeys()) {
+        if(!database.supportsGeneratedKeys()) {
             assertEquals(0, tokens.size());
             return;
         }
@@ -123,14 +122,13 @@ public class SetGeneratedFlagToDbIT extends MergeCase {
         MergerToken token = tokens.get(0);
         assertTrue(token instanceof SetGeneratedFlagToDb);
 
-        try {
-            execute(token);
-            if(!dbAdapter.supportsGeneratedKeysDrop()) {
-                fail("SetGeneratedFlagToDb should fail on current DB");
-            }
-        } catch (UnsupportedOperationException ignored) {
+        MergerContext context = execute(token);
+        if (!database.supportsGeneratedKeysDrop()) {
+            assertTrue(context.getValidationResult().hasFailures());
             return;
         }
+
+        assertFalse(context.getValidationResult().hasFailures());
 
         assertTokensAndExecute(0, 0);
     }

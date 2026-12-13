@@ -19,7 +19,7 @@
 
 package org.apache.cayenne.access;
 
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.log.NoopSQLLogger;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.DbEntity;
@@ -41,20 +41,20 @@ public class DbGeneratorIT {
     @RegisterExtension
     static final CayenneTestsEnv env = CayenneTestsEnv.forProject(CayenneProjects.TESTMAP_PROJECT);
 
-    private DbAdapter adapter;
+    private Database database;
     private CayenneRuntime runtime;
     private DbGenerator generator;
     
     @BeforeEach
     public void setUp() throws Exception {
-        adapter = env.dataNode().getAdapter();
+        database = env.database();
         runtime = env.runtime();
-        generator = new DbGenerator(adapter, env.mapping().schema(), "testmap", NoopSQLLogger.getInstance());
+        generator = new DbGenerator(database, env.mapping().schema(), "testmap", NoopSQLLogger.getInstance());
     }
 
     @Test
-    public void adapter() throws Exception {
-        assertSame(adapter, generator.getAdapter());
+    public void database() throws Exception {
+        assertSame(database, generator.getDatabase());
     }
 
     @Test

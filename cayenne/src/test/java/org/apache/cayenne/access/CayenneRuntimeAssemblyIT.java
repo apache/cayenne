@@ -18,6 +18,7 @@
  ****************************************************************/
 package org.apache.cayenne.access;
 
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.CoreModule;
 import org.apache.cayenne.DataChannelQueryFilter;
 import org.apache.cayenne.DataChannelQueryFilterChain;
@@ -27,7 +28,7 @@ import org.apache.cayenne.ObjectContext;
 import org.apache.cayenne.QueryResult;
 import org.apache.cayenne.access.dbsync.ThrowOnPartialOrCreateSchemaStrategy;
 import org.apache.cayenne.access.lifecycle.LifecycleEventsManager;
-import org.apache.cayenne.project.DataNodeDescriptor;
+import org.apache.cayenne.project.DatabaseDescriptor;
 import org.apache.cayenne.event.EventManager;
 import org.apache.cayenne.graph.GraphDiff;
 import org.apache.cayenne.map.DataMap;
@@ -42,6 +43,7 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 
 import javax.sql.DataSource;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -80,7 +82,7 @@ public class CayenneRuntimeAssemblyIT {
     }
 
     /**
-     * A runtime with two explicitly linked DataNodes and no default node. DataNodes are no longer a part of the XML
+     * A runtime with two explicitly linked Databases and no default database. Databases are no longer a part of the XML
      * mapping, so they can only be configured via the runtime builder.
      */
     private CayenneRuntime twoNodeRuntime() {
@@ -88,11 +90,11 @@ public class CayenneRuntimeAssemblyIT {
 
         twoNodeRuntime = CayenneRuntime.of()
                 .addProject(CayenneProjects.DOMAIN_PROVIDER_PROJECT)
-                .addDataNode(DataNodeDescriptor.of("node1")
+                .addDatabase(DatabaseDescriptor.of("node1")
                         .dataSource(dataSource)
                         .schemaUpdateStrategy(ThrowOnPartialOrCreateSchemaStrategy.class)
                         .build(), "map-db1")
-                .addDataNode(DataNodeDescriptor.of("node2").dataSource(dataSource).build(), "map-db2")
+                .addDatabase(DatabaseDescriptor.of("node2").dataSource(dataSource).build(), "map-db2")
                 .build();
 
         return twoNodeRuntime;
@@ -115,32 +117,33 @@ public class CayenneRuntimeAssemblyIT {
     }
 
     @Test
-    public void dataNodes() {
+    public void databases() {
         CayenneRuntime domain = twoNodeRuntime();
-        assertEquals(2, domain.getDataNodes().size());
+        assertEquals(Set.of("node1", "node2"), domain.getDatabaseNames());
 
-        DataNode node1 = domain.getDataNode("node1");
-        assertNotNull(node1);
-        assertSame(node1, domain.lookupDataNode("map-db1"));
+        Database database1 = domain.getDatabase("node1");
+        assertNotNull(database1);
+        assertSame(database1, domain.lookupDatabase("map-db1"));
 
-        DataNode node2 = domain.getDataNode("node2");
-        assertNotNull(node2);
-        assertSame(node2, domain.lookupDataNode("map-db2"));
+        Database database2 = domain.getDatabase("node2");
+        assertNotNull(database2);
+        assertSame(database2, domain.lookupDatabase("map-db2"));
     }
 
     @Test
-    public void dataNodeConfig() {
+    public void databaseConfig() {
         CayenneRuntime domain = twoNodeRuntime();
 
-        for (DataNode node : domain.getDataNodes()) {
-            assertNotNull(node.getDataSource());
-            assertNotNull(node.getAdapter());
+        for (String name : domain.getDatabaseNames()) {
+            Database database = domain.getDatabase(name);
+            assertNotNull(database);
+            assertNotNull(database.getDataSource());
         }
     }
 
     @Test
     public void noDefaultNodeWhenNoneIsConfigured() {
-        assertNull(twoNodeRuntime().getDefaultNode());
+        assertNull(twoNodeRuntime().getDefaultDatabase());
     }
 
     @Test
@@ -149,21 +152,21 @@ public class CayenneRuntimeAssemblyIT {
 
         twoNodeRuntime = CayenneRuntime.of()
                 .addProject(CayenneProjects.DOMAIN_PROVIDER_PROJECT)
-                .addDataNode(DataNodeDescriptor.of("node1").dataSource(dataSource).build(), "map-db1")
-                .defaultDataNode(DataNodeDescriptor.of("default").dataSource(dataSource).build())
+                .addDatabase(DatabaseDescriptor.of("node1").dataSource(dataSource).build(), "map-db1")
+                .defaultDatabase(DatabaseDescriptor.of("default").dataSource(dataSource).build())
                 .build();
 
         CayenneRuntime domain = twoNodeRuntime;
-        DataNode node1 = domain.getDataNode("node1");
-        DataNode defaultNode = domain.getDefaultNode();
+        Database database1 = domain.getDatabase("node1");
+        Database defaultDatabase = domain.getDefaultDatabase();
 
-        // the default node is a regular node of the domain, addressable by name
-        assertEquals(2, domain.getDataNodes().size());
-        assertSame(defaultNode, domain.getDataNode("default"));
+        // the default database is a regular database of the domain, addressable by name
+        assertEquals(Set.of("node1", "default"), domain.getDatabaseNames());
+        assertSame(defaultDatabase, domain.getDatabase("default"));
 
-        // "map-db1" stays with its own node, "map-db2" is taken over by the default node
-        assertSame(node1, domain.lookupDataNode("map-db1"));
-        assertSame(defaultNode, domain.lookupDataNode("map-db2"));
+        // "map-db1" stays with its own database, "map-db2" is taken over by the default database
+        assertSame(database1, domain.lookupDatabase("map-db1"));
+        assertSame(defaultDatabase, domain.lookupDatabase("map-db2"));
     }
 
     @Test
@@ -172,13 +175,13 @@ public class CayenneRuntimeAssemblyIT {
 
         twoNodeRuntime = CayenneRuntime.of()
                 .addProject(CayenneProjects.DOMAIN_PROVIDER_PROJECT)
-                .addDataNode(DataNodeDescriptor.of("node1").dataSource(dataSource).build(), "no-such-map")
+                .addDatabase(DatabaseDescriptor.of("node1").dataSource(dataSource).build(), "no-such-map")
                 .build();
 
         CayenneRuntime domain = twoNodeRuntime;
 
-        // the missing DataMap is ignored, but the node itself is still a part of the domain
-        assertNotNull(domain.getDataNode("node1"));
+        // the missing DataMap is ignored, but the database itself is still a part of the domain
+        assertNotNull(domain.getDatabase("node1"));
     }
 
     @Test

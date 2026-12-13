@@ -25,7 +25,7 @@ cdbimport {
     cayenneProject 'cayenne-datamap.xml'
     dataMap 'datamap'
 
-    adapter 'org.apache.cayenne.dba.derby.DerbyAdapter'
+    dialect 'derby'
 
     dataSource {
         username 'sa'

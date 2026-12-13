@@ -73,7 +73,7 @@ public class SQLExecIT {
         // the chained assignment of the pre-6.0 code must still compile
         SQLExec query = SQLExec.query("INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME) VALUES (#bind($id), #bind($name))")
                 .paramsArray(7, "a")
-                .dataNode(env.dataNode().getName());
+                .database(env.database().getName());
         assertEquals(1, query.update(env.context()));
     }
 }

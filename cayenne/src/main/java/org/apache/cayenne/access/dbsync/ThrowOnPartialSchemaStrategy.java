@@ -19,7 +19,7 @@
 package org.apache.cayenne.access.dbsync;
 
 import org.apache.cayenne.CayenneRuntimeException;
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.map.compiled.CompiledSchema;
 import org.apache.cayenne.map.compiled.CompiledTable;
 import org.slf4j.Logger;
@@ -43,7 +43,7 @@ public class ThrowOnPartialSchemaStrategy implements SchemaUpdateStrategy {
     private final static Logger LOGGER = LoggerFactory.getLogger(ThrowOnPartialSchemaStrategy.class);
 
     @Override
-    public void updateSchema(DbAdapter adapter, DataSource dataSource, CompiledSchema schema, String... dataMaps)
+    public void updateSchema(Database database, DataSource dataSource, CompiledSchema schema, String... dataMaps)
             throws SQLException {
 
         Collection<CompiledTable> tables = tablesOf(schema, dataMaps);

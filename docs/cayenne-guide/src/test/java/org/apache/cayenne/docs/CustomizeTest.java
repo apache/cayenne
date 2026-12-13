@@ -26,7 +26,7 @@ import org.apache.cayenne.di.Key;
 import org.apache.cayenne.di.Module;
 import org.apache.cayenne.docs.customize.DoubleArrayType;
 import org.apache.cayenne.docs.customize.MoneyValueObjectType;
-import org.apache.cayenne.docs.customize.MyDbAdapterDetector;
+import org.apache.cayenne.docs.customize.MyDatabaseDetector;
 import org.apache.cayenne.docs.customize.MyExtensionsModule;
 import org.apache.cayenne.docs.di.Module1;
 import org.apache.cayenne.docs.di.Service1;
@@ -34,6 +34,7 @@ import org.apache.cayenne.docs.di.Service1Provider;
 import org.apache.cayenne.docs.di.Service2;
 import org.apache.cayenne.docs.di.Service2Impl;
 import org.apache.cayenne.CayenneRuntime;
+import org.apache.cayenne.db.Dialects;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -126,20 +127,20 @@ public class CustomizeTest {
     }
 
     @Test
-    public void adapterDetector() {
+    public void databaseDetector() {
         CayenneRuntime runtime = CayenneRuntime.of()
                 .addProject("cayenne-project.xml")
-                .addModule(this::adapterDetector)
+                .addModule(this::databaseDetector)
                 .build();
         assertNotNull(runtime.getMapping());
         runtime.shutdown();
     }
 
-    private void adapterDetector(Binder binder) {
-        // tag::adapterDetector[]
+    private void databaseDetector(Binder binder) {
+        // tag::databaseDetector[]
         CoreModule.extend(binder)
-                .addAdapterDetector(MyDbAdapterDetector.class);
-        // end::adapterDetector[]
+                .addDatabaseDetector(Dialects.POSTGRES, MyDatabaseDetector.class);
+        // end::databaseDetector[]
     }
 
     @Test

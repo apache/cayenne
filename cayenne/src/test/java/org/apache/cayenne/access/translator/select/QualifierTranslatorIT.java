@@ -40,7 +40,6 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -72,7 +71,7 @@ public class QualifierTranslatorIT {
                 .and(CompoundFkTestEntity.NAME.contains("a"));
 
         SelectTranslatorContext context
-                = new SelectTranslatorContext(query.resolve(env.mapping()), runtime.getDefaultNode().getAdapter(), env.mapping(), null);
+                = new SelectTranslatorContext(query.resolve(env.mapping()), runtime.getDefaultDatabase(), env.mapping(), null);
 
         QualifierTranslator qualifierTranslator = context.getQualifierTranslator();
 
@@ -98,7 +97,7 @@ public class QualifierTranslatorIT {
                 .or(CompoundFkTestEntity.COMPOUND_PK.eq(testEntity.get(1)));
 
         SelectTranslatorContext context
-                = new SelectTranslatorContext(query.resolve(env.mapping()), runtime.getDefaultNode().getAdapter(), env.mapping(), null);
+                = new SelectTranslatorContext(query.resolve(env.mapping()), runtime.getDefaultDatabase(), env.mapping(), null);
 
         QualifierTranslator qualifierTranslator = context.getQualifierTranslator();
 
@@ -116,7 +115,7 @@ public class QualifierTranslatorIT {
                 .where(ExpressionFactory.exp("name = -1"));
 
         SelectTranslatorContext context
-                = new SelectTranslatorContext(query.resolve(env.mapping()), runtime.getDefaultNode().getAdapter(), env.mapping(), null);
+                = new SelectTranslatorContext(query.resolve(env.mapping()), runtime.getDefaultDatabase(), env.mapping(), null);
 
         QualifierTranslator qualifierTranslator = context.getQualifierTranslator();
 
@@ -179,7 +178,7 @@ public class QualifierTranslatorIT {
     }
 
     private String translate(ObjectSelect<?> query) {
-        SelectTranslatorContext context = new SelectTranslatorContext(query.resolve(env.mapping()), runtime.getDefaultNode().getAdapter(), env.mapping(), null);
+        SelectTranslatorContext context = new SelectTranslatorContext(query.resolve(env.mapping()), runtime.getDefaultDatabase(), env.mapping(), null);
         Node node = context.getQualifierTranslator().translate(context.getSelect().where());
         SQLGenerationVisitor visitor = new SQLGenerationVisitor(new DefaultSQLAppendable(null), null);
         node.visit(visitor);

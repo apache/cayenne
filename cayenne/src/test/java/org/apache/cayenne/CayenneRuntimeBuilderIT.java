@@ -18,7 +18,7 @@
  ****************************************************************/
 package org.apache.cayenne;
 
-import org.apache.cayenne.access.DataNode;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.datasource.CayenneDataSource;
 import org.apache.cayenne.map.compiled.CompiledDataMap;
 import org.apache.cayenne.project.DataSourceDescriptor;
@@ -79,7 +79,7 @@ public class CayenneRuntimeBuilderIT {
     public void configFree_WithDBParams() {
 
         localRuntime = new CayenneRuntimeBuilder()
-                .defaultDataNode(dataSourceFromDescriptor())
+                .defaultDatabase(dataSourceFromDescriptor())
                 .build();
 
         List<DataRow> result = SQLQuery.of("SELECT * FROM ARTIST").select(localRuntime.newContext());
@@ -91,65 +91,65 @@ public class CayenneRuntimeBuilderIT {
 
         localRuntime = new CayenneRuntimeBuilder()
                 .addProject(CayenneProjects.TESTMAP_PROJECT)
-                .defaultDataNode(dataSourceFromDescriptor())
+                .defaultDatabase(dataSourceFromDescriptor())
                 .build();
 
         CompiledDataMap map = localRuntime.getMapping().schema().map("testmap");
         assertNotNull(map);
 
-        DataNode node = localRuntime.getDefaultNode();
-        assertNotNull(node);
-        assertSame(node, localRuntime.lookupDataNode(map));
+        Database database = localRuntime.getDefaultDatabase();
+        assertNotNull(database);
+        assertSame(database, localRuntime.lookupDatabase(map));
     }
 
     @Test
-    public void configFree_WithDefaultDataNode() {
+    public void configFree_WithDefaultDatabase() {
 
-        localRuntime = new CayenneRuntimeBuilder().defaultDataNode(dataSource).build();
+        localRuntime = new CayenneRuntimeBuilder().defaultDatabase(dataSource).build();
 
         List<DataRow> result = SQLQuery.of("SELECT * FROM ARTIST").select(localRuntime.newContext());
         assertEquals(2, result.size());
     }
 
     @Test
-    public void noNodeConfig_WithDefaultDataNode() {
+    public void noNodeConfig_WithDefaultDatabase() {
 
         localRuntime = new CayenneRuntimeBuilder()
                 .addProject(CayenneProjects.TESTMAP_PROJECT)
-                .defaultDataNode(dataSource)
+                .defaultDatabase(dataSource)
                 .build();
 
         CompiledDataMap map = localRuntime.getMapping().schema().map("testmap");
         assertNotNull(map);
 
-        DataNode node = localRuntime.getDefaultNode();
-        assertNotNull(node);
-        assertSame(node, localRuntime.lookupDataNode(map));
+        Database database = localRuntime.getDefaultDatabase();
+        assertNotNull(database);
+        assertSame(database, localRuntime.lookupDatabase(map));
     }
 
     @Test
     public void autoNodeName() {
         localRuntime = new CayenneRuntimeBuilder()
                 .addProject(CayenneProjects.TESTMAP_PROJECT)
-                .defaultDataNode(dataSource)
+                .defaultDatabase(dataSource)
                 .build();
 
-        assertEquals("cayenne-0", localRuntime.getDefaultNode().getName());
+        assertEquals("cayenne-0", localRuntime.getDefaultDatabase().getName());
     }
 
     @Test
     public void autoNodeName_MultipleNodes() {
         localRuntime = new CayenneRuntimeBuilder()
                 .addProject(CayenneProjects.TESTMAP_PROJECT)
-                .addDataNode(dataSource, "testmap")
-                .defaultDataNode(dataSource)
+                .addDatabase(dataSource, "testmap")
+                .defaultDatabase(dataSource)
                 .build();
 
         CayenneRuntime domain = localRuntime;
 
-        // node names are auto-generated in the order the nodes are added to the builder
-        assertNotNull(domain.getDataNode("cayenne-0"));
-        assertEquals("cayenne-1", domain.getDefaultNode().getName());
+        // database names are auto-generated in the order the databases are added to the builder
+        assertNotNull(domain.getDatabase("cayenne-0"));
+        assertEquals("cayenne-1", domain.getDefaultDatabase().getName());
     }
 
     /**

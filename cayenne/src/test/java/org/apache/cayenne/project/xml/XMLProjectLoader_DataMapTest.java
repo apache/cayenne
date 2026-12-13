@@ -244,7 +244,7 @@ public class XMLProjectLoader_DataMapTest {
         NamedSQLQuery namedQuery = (NamedSQLQuery)map.getNamedQuery("NonSelectingQuery");
         assertEquals("INSERT INTO PAINTING (PAINTING_ID, PAINTING_TITLE, ESTIMATED_PRICE) " +
                         "VALUES (512, 'No Painting Like This', 12.5)",
-                namedQuery.getAdapterSql().get("org.apache.cayenne.dba.db2.DB2Adapter"));
+                namedQuery.getDialectSql().get("db2"));
 
         assertEquals("TEST",
                 map.getEmbeddable("org.apache.cayenne.testdo.Embeddable")

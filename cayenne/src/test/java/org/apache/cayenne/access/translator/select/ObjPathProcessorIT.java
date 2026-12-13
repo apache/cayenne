@@ -18,16 +18,17 @@
  ****************************************************************/
 
 package org.apache.cayenne.access.translator.select;
+
+import org.apache.cayenne.Persistent;
 import org.apache.cayenne.exp.path.CayennePath;
 import org.apache.cayenne.map.compiled.CompiledEntity;
 import org.apache.cayenne.query.ObjectSelect;
 import org.apache.cayenne.unit.CayenneProjects;
 import org.apache.cayenne.unit.CayenneTestsEnv;
-import org.apache.cayenne.Persistent;
-import org.apache.cayenne.unit.TestAdapters;
-import org.junit.jupiter.api.extension.RegisterExtension;
+import org.apache.cayenne.unit.db.TestDatabase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -42,7 +43,7 @@ public class ObjPathProcessorIT {
     public void prepareTranslationContext() {
         SelectTranslatorContext translatorContext = new SelectTranslatorContext(
                 ObjectSelect.of(Persistent.class).entityName("IvSub3").resolve(env.mapping()),
-                TestAdapters.jdbc(),
+                TestDatabase.genericDatabase(),
                 env.mapping(),
                 null
         );

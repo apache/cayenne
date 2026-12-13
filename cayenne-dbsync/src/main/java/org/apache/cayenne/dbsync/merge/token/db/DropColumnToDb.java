@@ -19,16 +19,13 @@
 
 package org.apache.cayenne.dbsync.merge.token.db;
 
-import java.util.Collections;
-import java.util.List;
-
-import org.apache.cayenne.access.DataNode;
-import org.apache.cayenne.dba.DbAdapter;
-import org.apache.cayenne.dba.QuotingStrategy;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.dbsync.merge.factory.MergerTokenFactory;
 import org.apache.cayenne.dbsync.merge.token.MergerToken;
 import org.apache.cayenne.map.DbAttribute;
 import org.apache.cayenne.map.DbEntity;
+
+import java.util.List;
 
 public class DropColumnToDb extends AbstractToDbToken.EntityAndColumn {
 
@@ -37,19 +34,8 @@ public class DropColumnToDb extends AbstractToDbToken.EntityAndColumn {
     }
 
     @Override
-    public List<String> createSql(DataNode node) {
-        DbAdapter adapter = node.getAdapter();
-
-        StringBuilder sqlBuffer = new StringBuilder();
-        QuotingStrategy quotes = adapter.getQuotingStrategy(CompiledModel.table(getEntity()));
-        sqlBuffer.append("ALTER TABLE ");
-        quotes.appendFQN(sqlBuffer, getEntity().getCatalog(), getEntity().getSchema(), getEntity().getName());
-        sqlBuffer.append(" DROP COLUMN ");
-        quotes.appendStart(sqlBuffer);
-        sqlBuffer.append(getColumn().getName());
-        quotes.appendEnd(sqlBuffer);
-
-        return Collections.singletonList(sqlBuffer.toString());
+    public List<String> createSql(Database database) {
+        return database.getDDLGenerator().modifyTableDropColumn(CompiledModel.table(getEntity()), getColumn().getName());
     }
 
     public MergerToken createReverse(MergerTokenFactory factory) {

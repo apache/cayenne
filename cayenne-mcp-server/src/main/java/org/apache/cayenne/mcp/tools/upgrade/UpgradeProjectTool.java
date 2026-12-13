@@ -32,13 +32,17 @@ import org.apache.cayenne.projecttools.ProjectToolsModule;
 import org.apache.cayenne.projecttools.upgrade.PostUpgradeState;
 import org.apache.cayenne.projecttools.upgrade.PreUpgradeState;
 import org.apache.cayenne.projecttools.upgrade.ProjectUpgrader;
-import org.apache.cayenne.tools.ToolsInjectorBuilder;
+import org.apache.cayenne.di.DIBootstrap;
+import org.apache.cayenne.di.spi.ModuleLoader;
+import org.apache.cayenne.tools.CayenneToolsModuleProvider;
+import org.apache.cayenne.di.Module;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.ArrayList;
 
 /**
  * MCP tool that upgrades a Cayenne project saved by an older version of Cayenne to the current format, rewriting the
@@ -54,10 +58,11 @@ public class UpgradeProjectTool {
     private final Injector injector;
 
     public UpgradeProjectTool() {
-        this.injector = new ToolsInjectorBuilder()
-                .addModule(new ProjectToolsModule())
-                .addModule(new McpProjectLoaderModule())
-                .create();
+        List<Module> modules = new ArrayList<>(
+                new ModuleLoader().load(CayenneToolsModuleProvider.class, UpgradeProjectTool.class.getClassLoader()));
+        modules.add(new ProjectToolsModule());
+        modules.add(new McpProjectLoaderModule());
+        this.injector = DIBootstrap.createInjector(modules);
     }
 
     public static McpServerFeatures.SyncToolSpecification spec(McpJsonMapper jsonMapper) {

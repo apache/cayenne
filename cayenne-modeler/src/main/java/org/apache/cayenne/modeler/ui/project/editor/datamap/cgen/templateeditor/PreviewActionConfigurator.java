@@ -28,7 +28,7 @@ import org.apache.cayenne.gen.ClassGenerationActionFactory;
 import org.apache.cayenne.gen.CgenTemplate;
 import org.apache.cayenne.gen.TemplateType;
 import org.apache.cayenne.map.DataMap;
-import org.apache.cayenne.tools.ToolsInjectorBuilder;
+import org.apache.cayenne.di.Module;
 import org.slf4j.helpers.NOPLogger;
 
 import java.io.StringWriter;
@@ -53,7 +53,8 @@ public class PreviewActionConfigurator {
         this(editor.getTemplateType(),
                 editor.getArtefactsConfigurator(),
                 editor::getCurrentDataMap,
-                editor::getSelectedArtifactName);
+                editor::getSelectedArtifactName,
+                editor.app().createToolsInjector(previewModule()));
     }
 
     /**
@@ -64,20 +65,24 @@ public class PreviewActionConfigurator {
             TemplateType templateType,
             ArtefactsConfigurator artefactsConfigurator,
             Supplier<DataMap> dataMap,
-            Supplier<String> selectedArtifactName) {
+            Supplier<String> selectedArtifactName,
+            Injector injector) {
 
         this.templateType = templateType;
         this.artefactsConfigurator = artefactsConfigurator;
         this.dataMap = dataMap;
         this.selectedArtifactName = selectedArtifactName;
-        this.injector = createInjector();
+        this.injector = injector;
     }
 
-    private static Injector createInjector() {
-        return new ToolsInjectorBuilder()
-                .addModule(binder -> binder.bind(ClassGenerationActionFactory.class).to(PreviewClassGenerationFactory.class))
-                .addModule(binder -> binder.bind(TPL_EDITOR_WRITER).to(StringWriter.class))
-                .create();
+    /**
+     * Returns the module that adapts the class generation injector to generate the previews.
+     */
+    static Module previewModule() {
+        return binder -> {
+            binder.bind(ClassGenerationActionFactory.class).to(PreviewClassGenerationFactory.class);
+            binder.bind(TPL_EDITOR_WRITER).to(StringWriter.class);
+        };
     }
 
     public ClassGenerationAction preparePreviewAction(String templateText) {

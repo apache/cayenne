@@ -48,7 +48,7 @@ public class DBConnectorTest {
 
     @Test
     public void copyToConnectorCopiesAllFiveFields() {
-        DBConnector src = connector("url", "user", "pass", "driver", "adapter");
+        DBConnector src = connector("url", "user", "pass", "driver", "dialect");
         DBConnector dst = new DBConnector();
 
         src.copyTo(dst);
@@ -57,12 +57,12 @@ public class DBConnectorTest {
         assertEquals("user", dst.getUserName());
         assertEquals("pass", dst.getPassword());
         assertEquals("driver", dst.getJdbcDriver());
-        assertEquals("adapter", dst.getDbAdapter());
+        assertEquals("dialect", dst.getDialect());
     }
 
     @Test
     public void copyToDataSourceDescriptorCopiesDriverUrlUserPassword() {
-        DBConnector src = connector("jdbc:pg://db", "admin", "secret", "org.postgresql.Driver", "PgAdapter");
+        DBConnector src = connector("jdbc:pg://db", "admin", "secret", "org.postgresql.Driver", "postgres");
         DataSourceDescriptor dst = new DataSourceDescriptor();
 
         src.copyTo(dst);
@@ -74,10 +74,10 @@ public class DBConnectorTest {
     }
 
     @Test
-    public void copyToDataSourceDescriptorDoesNotCopyDbAdapter() {
-        // All 4 copyable fields already match; only dbAdapter differs.
-        // copyTo must return false — dbAdapter is not part of the DataSourceDescriptor copy.
-        DBConnector src = connector("url", "user", "pass", "driver", "SomeAdapter");
+    public void copyToDataSourceDescriptorDoesNotCopyDialect() {
+        // All 4 copyable fields already match; only the dialect differs.
+        // copyTo must return false — the dialect is not part of the DataSourceDescriptor copy.
+        DBConnector src = connector("url", "user", "pass", "driver", "postgres");
         DataSourceDescriptor dst = new DataSourceDescriptor();
         dst.setDataSourceUrl("url");
         dst.setUserName("user");
@@ -90,14 +90,14 @@ public class DBConnectorTest {
     @Test
     public void copyToConnectorHandlesNullFields() {
         DBConnector src = new DBConnector();
-        DBConnector dst = connector("url", "user", "pass", "driver", "adapter");
+        DBConnector dst = connector("url", "user", "pass", "driver", "dialect");
 
         assertTrue(src.copyTo(dst));
         assertNull(dst.getUrl());
         assertNull(dst.getUserName());
         assertNull(dst.getPassword());
         assertNull(dst.getJdbcDriver());
-        assertNull(dst.getDbAdapter());
+        assertNull(dst.getDialect());
     }
 
     private static DBConnector connector(
@@ -105,14 +105,14 @@ public class DBConnectorTest {
             String userName,
             String password,
             String jdbcDriver,
-            String dbAdapter) {
+            String dialect) {
 
         DBConnector c = new DBConnector();
         c.setUrl(url);
         c.setUserName(userName);
         c.setPassword(password);
         c.setJdbcDriver(jdbcDriver);
-        c.setDbAdapter(dbAdapter);
+        c.setDialect(dialect);
         return c;
     }
 }

@@ -19,7 +19,7 @@
 package org.apache.cayenne.crypto.transformer.value;
 
 import org.apache.cayenne.crypto.key.KeySource;
-import org.apache.cayenne.dba.TypesMapping;
+import org.apache.cayenne.db.TypesMapping;
 import org.apache.cayenne.di.Inject;
 import org.apache.cayenne.map.compiled.CompiledColumn;
 import org.apache.cayenne.map.compiled.CompiledTable;

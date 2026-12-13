@@ -19,7 +19,7 @@
 
 package org.apache.cayenne.access.translator.select;
 
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.map.compiled.CompiledMapping;
 import org.apache.cayenne.query.ObjectSelect;
 import org.apache.cayenne.testdo.inheritance_vertical.IvBase;
@@ -63,8 +63,8 @@ public class VerticalInheritanceJoinOrderIT {
     }
 
     private String translateToSql(ObjectSelect<?> query) {
-        DbAdapter adapter = env.dataNode().getAdapter();
+        Database database = env.database();
         CompiledMapping mapping = env.mapping();
-        return new DbAdapterDelegatedSelectTranslator().translate(query.resolve(mapping), adapter, mapping).sql();
+        return new DatabaseDelegatedSelectTranslator().translate(query.resolve(mapping), database, mapping).sql();
     }
 }

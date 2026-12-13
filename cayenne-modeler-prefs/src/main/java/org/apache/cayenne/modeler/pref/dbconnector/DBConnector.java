@@ -20,34 +20,76 @@
 package org.apache.cayenne.modeler.pref.dbconnector;
 
 import org.apache.cayenne.project.DataSourceDescriptor;
+import org.apache.cayenne.project.upgrade.UpgradeHandler_V15;
+
 import java.util.Objects;
+import java.util.prefs.Preferences;
 
 /**
  * Configuration record for a named database connection profile stored in user preferences.
- * Holds the five connection parameters (adapter, driver, url, user, password). Runtime
- * operations (creating a live {@code DataSource} or {@code DbAdapter}) are in
+ * Holds the five connection parameters (dialect, driver, url, user, password). Runtime
+ * operations (creating a live {@code DataSource} or {@code Database}) are in
  * {@code DBConnectorFactory} in the Modeler module.
  */
 public class DBConnector {
 
-    public static final String DB_ADAPTER_PROPERTY = "dbAdapter";
+    public static final String DIALECT_PROPERTY = "dialect";
+
+    // the Database class name stored by the Modeler before 6.0, that shares the preferences with 6.0
+    public static final String LEGACY_DB_ADAPTER_PROPERTY = "dbAdapter";
+
     public static final String JDBC_DRIVER_PROPERTY = "jdbcDriver";
     public static final String PASSWORD_PROPERTY = "password";
     public static final String URL_PROPERTY = "url";
     public static final String USER_NAME_PROPERTY = "userName";
 
-    private String dbAdapter;
+    private String dialect;
     private String jdbcDriver;
     private String password;
     private String url;
     private String userName;
 
-    public String getDbAdapter() {
-        return dbAdapter;
+    /**
+     * Returns the dialect name of the database, or null if the dialect is to be detected.
+     *
+     * @since 6.0
+     */
+    public String getDialect() {
+        return dialect;
     }
 
-    public void setDbAdapter(final String dbAdapter) {
-        this.dbAdapter = dbAdapter;
+    /**
+     * @since 6.0
+     */
+    public void setDialect(String dialect) {
+        this.dialect = dialect;
+    }
+
+    /**
+     * Reads the dialect stored in the preferences node. The connectors stored before 6.0 have the Database class
+     * name instead, converted to the dialect name, unless it is a custom adapter, that is then detected.
+     *
+     * @since 6.0
+     */
+    public static String loadDialect(Preferences prefs) {
+        String dialect = prefs.get(DIALECT_PROPERTY, null);
+        if (dialect != null) {
+            // an empty dialect is stored for "detect", so that the legacy adapter is not read again
+            return dialect.isEmpty() ? null : dialect;
+        }
+
+        String adapter = prefs.get(LEGACY_DB_ADAPTER_PROPERTY, null);
+        return adapter != null ? UpgradeHandler_V15.dialectForAdapter(adapter) : null;
+    }
+
+    /**
+     * Stores the dialect in the preferences node. The legacy Database class name is left in place for the Modeler
+     * versions before 6.0, that share the preferences.
+     *
+     * @since 6.0
+     */
+    public static void storeDialect(Preferences prefs, String dialect) {
+        prefs.put(DIALECT_PROPERTY, dialect != null ? dialect : "");
     }
 
     public String getJdbcDriver() {
@@ -109,8 +151,8 @@ public class DBConnector {
             updated = true;
         }
 
-        if (!Objects.equals(connector.getDbAdapter(), getDbAdapter())) {
-            connector.setDbAdapter(getDbAdapter());
+        if (!Objects.equals(connector.getDialect(), getDialect())) {
+            connector.setDialect(getDialect());
             updated = true;
         }
 

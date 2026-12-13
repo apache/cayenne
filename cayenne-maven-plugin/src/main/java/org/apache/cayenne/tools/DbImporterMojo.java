@@ -18,9 +18,9 @@
  ****************************************************************/
 package org.apache.cayenne.tools;
 
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.dbsync.DbSyncModule;
-import org.apache.cayenne.dbsync.reverse.configuration.DbAdapterFactory;
+import org.apache.cayenne.db.DatabaseFactory;
 import org.apache.cayenne.dbsync.reverse.configuration.ToolsModule;
 import org.apache.cayenne.dbsync.reverse.dbimport.DbImportAction;
 import org.apache.cayenne.dbsync.reverse.dbimport.DbImportConfiguration;
@@ -28,11 +28,13 @@ import org.apache.cayenne.dbsync.reverse.dbimport.DbImportConfigurationValidator
 import org.apache.cayenne.dbsync.reverse.dbimport.DbImportModule;
 import org.apache.cayenne.dbsync.reverse.filters.FiltersConfigBuilder;
 import org.apache.cayenne.di.ClassLoaderManager;
-import org.apache.cayenne.di.DIBootstrap;
 import org.apache.cayenne.di.Injector;
 import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.tools.dbimport.MavenDbImport;
 import org.apache.cayenne.util.Util;
+import org.apache.cayenne.di.DIBootstrap;
+import org.apache.cayenne.di.Module;
+import org.apache.cayenne.di.spi.ModuleLoader;
 import org.apache.maven.plugin.AbstractMojo;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
@@ -45,6 +47,8 @@ import org.slf4j.Logger;
 
 import javax.sql.DataSource;
 import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Maven mojo to reverse engineer datamap from DB.
@@ -55,11 +59,19 @@ import java.io.File;
 public class DbImporterMojo extends AbstractMojo {
 
     /**
-     * Java class implementing org.apache.cayenne.dba.DbAdapter. This attribute
-     * is optional. When it is not set, Cayenne detects the DB type and picks
-     * the adapter accordingly.
+     * The SQL dialect name of the database, e.g. "postgres" or "mysql". This parameter is optional. When it is not
+     * set, Cayenne detects the DB type and picks the dialect accordingly.
+     *
+     * @since 6.0
      */
     @Parameter
+    private String dialect;
+
+    /**
+     * Not supported since 6.0, replaced with "dialect". Kept to fail with a clear message.
+     */
+    @Parameter
+    @Deprecated(since = "6.0")
     private String adapter;
 
     /**
@@ -108,6 +120,7 @@ public class DbImporterMojo extends AbstractMojo {
     public void execute() throws MojoExecutionException, MojoFailureException {
 
         checkRemovedParameter(map, "map", "'cayenneProject' and 'dataMap'");
+        checkAdapterParameter(adapter);
         final Logger logger = new MavenLogger(this);
 
         if (project == null) {
@@ -116,20 +129,26 @@ public class DbImporterMojo extends AbstractMojo {
 
         // check missing data source parameters
         dataSource.validate();
-        final Injector injector = DIBootstrap.createInjector(
-                new DbSyncModule(), new ToolsModule(logger), new DbImportModule(),
-                binder -> binder.bind(ClassLoaderManager.class).toInstance(new MavenPluginClassLoaderManager(project)));
+        // the modules extending the tools (e.g. with custom dialects) are loaded from the project dependencies
+        MavenPluginClassLoaderManager classLoaderManager = new MavenPluginClassLoaderManager(project);
+        List<Module> modules = new ArrayList<>(
+                new ModuleLoader().load(CayenneToolsModuleProvider.class, classLoaderManager.getClassLoader("")));
+        modules.add(new DbSyncModule());
+        modules.add(new ToolsModule(logger));
+        modules.add(new DbImportModule());
+        modules.add(binder -> binder.bind(ClassLoaderManager.class).toInstance(classLoaderManager));
+        Injector injector = DIBootstrap.createInjector(modules);
 
         DbImport dbImport = getDbImport();
         final DbImportConfiguration config = createConfig(dbImport, logger);
 
-        DbAdapterFactory dbAdapterFactory = injector.getInstance(DbAdapterFactory.class);
+        DatabaseFactory databaseFactory = injector.getInstance(DatabaseFactory.class);
         try {
             DataSource dataSource = config.createDataSource();
-            DbAdapter dbAdapter = dbAdapterFactory.createAdapter(config.getAdapter(), dataSource);
+            Database database = databaseFactory.database(config.getDialect(), null, dataSource, null);
             config.setFiltersConfig(new FiltersConfigBuilder(dbImport)
                     .dataSource(dataSource)
-                    .dbAdapter(dbAdapter)
+                    .database(database)
                     .build());
         } catch (Exception e) {
             throw new MojoExecutionException("Error getting dataSource", e);
@@ -173,7 +192,7 @@ public class DbImporterMojo extends AbstractMojo {
         if (dbImport.getCatalogs().size() == 0 && dbImport.isEmptyContainer()) {
             config.setUseDataMapDbImport(true);
         }
-        config.setAdapter(adapter);
+        config.setDialect(dialect);
         config.setDefaultPackage(dbImport.getDefaultPackage());
         config.setDriver(dataSource.getDriver());
         config.setForceDataMapCatalog(dbImport.isForceDataMapCatalog());
@@ -209,6 +228,14 @@ public class DbImporterMojo extends AbstractMojo {
         if (value != null) {
             throw new MojoFailureException("'" + name + "' parameter is no longer supported, as the DataMaps are "
                     + "stored in the Cayenne project file since 6.0. Use " + replacement + " instead.");
+        }
+    }
+
+    // fails on the "adapter" parameter of the build files written before 6.0
+    static void checkAdapterParameter(String adapter) throws MojoFailureException {
+        if (adapter != null) {
+            throw new MojoFailureException("'adapter' parameter is no longer supported since 6.0. Use 'dialect' "
+                    + "with the dialect name of the database (e.g. 'postgres') instead.");
         }
     }
 

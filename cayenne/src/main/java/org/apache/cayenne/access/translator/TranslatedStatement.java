@@ -23,8 +23,8 @@ import org.apache.cayenne.query.resolved.ResolvedQuery;
 
 /**
  * The translation of a {@link ResolvedQuery} into SQL: the statement text and its bindings, with the resolved query
- * it was produced from. Translation is done by a DataNode, that then hands the statement to the
- * {@link org.apache.cayenne.dba.DbAdapter} to execute.
+ * it was produced from. Translation is done by a Database, that then hands the statement to the
+ * {@link org.apache.cayenne.db.Database} to execute.
  *
  * @since 6.0
  */

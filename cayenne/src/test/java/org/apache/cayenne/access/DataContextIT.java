@@ -39,7 +39,7 @@ import org.apache.cayenne.testdo.testmap.Painting;
 import org.apache.cayenne.testdo.testmap.ROArtist;
 import org.apache.cayenne.unit.CayenneProjects;
 import org.apache.cayenne.unit.CayenneTestsEnv;
-import org.apache.cayenne.unit.dba.TestDbAdapter;
+import org.apache.cayenne.unit.db.TestDatabase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -60,7 +60,7 @@ public class DataContextIT {
 	static final CayenneTestsEnv env = CayenneTestsEnv.forProject(CayenneProjects.TESTMAP_PROJECT);
 
 	protected DataContext context;
-	protected TestDbAdapter accessStackAdapter;
+	protected TestDatabase testDatabase;
 
 	protected TableHelper tArtist;
 	protected TableHelper tExhibit;
@@ -70,7 +70,7 @@ public class DataContextIT {
 	@BeforeEach
 	public void setUp() throws Exception {
 		context = env.context();
-		accessStackAdapter = env.testDbAdapter();
+		testDatabase = env.testDatabase();
 		tArtist = env.table("ARTIST", "ARTIST_ID", "ARTIST_NAME");
 
 		tExhibit = env.table("EXHIBIT", "EXHIBIT_ID", "GALLERY_ID", "OPENING_DATE", "CLOSING_DATE");
@@ -275,7 +275,7 @@ public class DataContextIT {
 
 	@Test
 	public void caseInsensitiveOrdering() throws Exception {
-		if (!accessStackAdapter.supportsCaseInsensitiveOrder()) {
+		if (!testDatabase.supportsCaseInsensitiveOrder()) {
 			return;
 		}
 

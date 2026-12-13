@@ -27,7 +27,6 @@ import org.apache.cayenne.testdo.quotemap.QuoteAdress;
 import org.apache.cayenne.testdo.quotemap.Quote_Person;
 import org.apache.cayenne.unit.CayenneProjects;
 import org.apache.cayenne.unit.CayenneTestsEnv;
-import org.apache.cayenne.access.StatementContexts;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -122,7 +121,7 @@ public class QuotedIdentifiersIT {
 
         UpdateBatch updateQuery = new UpdateBatch(table, idColumns, updatedColumns, Collections.emptySet(), false, List.of());
 
-        StatementContexts.run(env.dataNode(), env.mapping(), updateQuery);
+        StatementContexts.run(env.database(), env.mapping(), updateQuery);
 
         List<Quote_Person> objects4 = ObjectSelect.of(Quote_Person.class).select(env.context());
         assertEquals(2, objects4.size());

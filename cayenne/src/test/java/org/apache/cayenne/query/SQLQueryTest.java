@@ -18,17 +18,16 @@
  ****************************************************************/
 package org.apache.cayenne.query;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 import org.apache.cayenne.DataRow;
-import org.apache.cayenne.dba.mysql.MySQLAdapter;
-import org.apache.cayenne.dba.postgres.PostgresAdapter;
+import org.apache.cayenne.db.Dialects;
 import org.apache.cayenne.map.compiled.CompiledMapping;
+import org.apache.cayenne.map.compiled.TestMappings;
 import org.apache.cayenne.query.resolved.ResolvedQuery;
 import org.apache.cayenne.query.resolved.ResolvedSQL;
+import org.apache.cayenne.unit.db.TestDatabase;
 import org.junit.jupiter.api.Test;
-import org.apache.cayenne.map.compiled.TestMappings;
-import org.apache.cayenne.unit.TestAdapters;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 public class SQLQueryTest {
 
@@ -107,24 +106,24 @@ public class SQLQueryTest {
 	}
 
 	@Test
-	public void resolve_DataNode() {
-		SQLQuery<DataRow> q = SQLQuery.of("bla").dataNode("n1");
-		assertEquals("n1", q.resolve(TestMappings.empty()).dataNodeName());
+	public void resolve_Database() {
+		SQLQuery<DataRow> q = SQLQuery.of("bla").database("n1");
+		assertEquals("n1", q.resolve(TestMappings.empty()).databaseName());
 	}
 
 	@Test
 	public void resolve_Dialect() {
 		ResolvedSQL resolved = SQLQuery.of("default")
 				.append(" plus")
-				.dialect(MySQLAdapter.class, "mysql")
-				.dialectAppend(MySQLAdapter.class, " plus")
-				.dialectAppend(PostgresAdapter.class, "postgres")
-				.dialectAppend(PostgresAdapter.class, " plus")
+				.dialect(Dialects.MYSQL, "mysql")
+				.dialectAppend(Dialects.MYSQL, " plus")
+				.dialectAppend(Dialects.POSTGRES, "postgres")
+				.dialectAppend(Dialects.POSTGRES, " plus")
 				.resolve(TestMappings.empty());
 		assertEquals("default plus", resolved.defaultTemplate());
-		assertEquals("mysql plus", resolved.templates().get(MySQLAdapter.class.getName()));
-		assertEquals("postgres plus", resolved.templates().get(PostgresAdapter.class.getName()));
-		assertEquals("default plus", resolved.template(TestAdapters.jdbc()));
+		assertEquals("mysql plus", resolved.templates().get(Dialects.MYSQL));
+		assertEquals("postgres plus", resolved.templates().get(Dialects.POSTGRES));
+		assertEquals("default plus", resolved.template(TestDatabase.genericDatabase()));
 	}
 
 	@Test

@@ -28,19 +28,20 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 
-import org.apache.cayenne.dbsync.reverse.configuration.DbAdapterFactory;
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
+import org.apache.cayenne.db.DbImportHints;
+import org.apache.cayenne.db.DatabaseFactory;
+import org.apache.cayenne.modeler.dbconnector.DBConnectorFactory;
+import org.apache.cayenne.modeler.pref.dbconnector.DBConnector;
 import org.apache.cayenne.modeler.service.classloader.ModelerClassLoader;
 import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.tree.DbImportTreeNode;
-import org.apache.cayenne.modeler.pref.dbconnector.DBConnector;
-import org.apache.cayenne.modeler.dbconnector.DBConnectorFactory;
 import org.apache.cayenne.project.dbimport.Catalog;
+import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.project.dbimport.FilterContainer;
 import org.apache.cayenne.project.dbimport.IncludeColumn;
 import org.apache.cayenne.project.dbimport.IncludeProcedure;
 import org.apache.cayenne.project.dbimport.IncludeTable;
 import org.apache.cayenne.project.dbimport.PatternParam;
-import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.project.dbimport.Schema;
 import org.apache.cayenne.project.dbimport.SchemaContainer;
 
@@ -49,18 +50,18 @@ public class DatabaseSchemaLoader {
     private static final String INCLUDE_ALL_PATTERN = "%";
 
     private final DbImport dbImportFromDatabase;
-    private final DbAdapterFactory adapterFactory;
+    private final DatabaseFactory databaseFactory;
 
-    public DatabaseSchemaLoader(DbAdapterFactory adapterFactory) {
-        this.adapterFactory = adapterFactory;
+    public DatabaseSchemaLoader(DatabaseFactory databaseFactory) {
+        this.databaseFactory = databaseFactory;
         this.dbImportFromDatabase = new DbImport();
     }
 
     public DbImport load(DBConnector connectionInfo,
                                    ModelerClassLoader loadingService) throws Exception {
-        DbAdapter dbAdapter = new DBConnectorFactory(loadingService).makeAdapter(connectionInfo, adapterFactory);
+        Database database = new DBConnectorFactory(loadingService).makeDatabase(connectionInfo, databaseFactory);
         try (Connection connection = new DBConnectorFactory(loadingService).makeDataSource(connectionInfo).getConnection()) {
-            processCatalogs(connection, dbAdapter);
+            processCatalogs(connection, database.getDbImportHints());
         }
 
         if (dbImportFromDatabase.getSchemas().isEmpty() && dbImportFromDatabase.getCatalogs().isEmpty()) {
@@ -86,31 +87,32 @@ public class DatabaseSchemaLoader {
         filterContainer.getIncludeProcedures().sort(comparator);
     }
 
-    private void processCatalogs(Connection connection, DbAdapter dbAdapter) throws SQLException {
+    private void processCatalogs(Connection connection, DbImportHints hints) throws SQLException {
         try (ResultSet rsCatalog = connection.getMetaData().getCatalogs()) {
             boolean hasCatalogs = false;
-            List<String> systemCatalogs = dbAdapter.getSystemCatalogs();
-            while (rsCatalog.next() && dbAdapter.supportsCatalogsOnReverseEngineering()) {
+            List<String> systemCatalogs = hints.systemCatalogs();
+            boolean crossCatalogAccess = hints.supportsCrossCatalogAccess();
+            while (rsCatalog.next() && crossCatalogAccess) {
                 hasCatalogs = true;
                 String catalog = rsCatalog.getString("TABLE_CAT");
                 if (!systemCatalogs.contains(catalog)) {
-                    processSchemas(connection, catalog, dbAdapter);
+                    processSchemas(connection, catalog, hints);
                 }
             }
             if (!hasCatalogs) {
-                processSchemas(connection, null, dbAdapter);
+                processSchemas(connection, null, hints);
             }
         }
     }
 
     private void processSchemas(Connection connection,
                                 String catalog,
-                                DbAdapter dbAdapter) throws SQLException {
+                                DbImportHints hints) throws SQLException {
         DatabaseMetaData metaData = connection.getMetaData();
         boolean hasSchemas = false;
         if (metaData.supportsSchemasInTableDefinitions()) {
             try (ResultSet rsSchema = metaData.getSchemas(catalog, null)) {
-                List<String> systemSchemas = dbAdapter.getSystemSchemas();
+                List<String> systemSchemas = hints.systemSchemas();
                 while (rsSchema.next()) {
                     hasSchemas = true;
                     String schema = rsSchema.getString("TABLE_SCHEM");
@@ -132,7 +134,7 @@ public class DatabaseSchemaLoader {
                                          String[] tableTypesFromConfig) throws Exception {
         int pathIndex = 1;
         String catalogName = null, schemaName = null;
-        DbAdapter adapter = new DBConnectorFactory(loadingService).makeAdapter(connectionInfo, adapterFactory);
+        Database database = new DBConnectorFactory(loadingService).makeDatabase(connectionInfo, databaseFactory);
 
         Object userObject = getUserObjectOrNull(path, pathIndex);
         if (userObject != null) {
@@ -158,14 +160,13 @@ public class DatabaseSchemaLoader {
             try (ResultSet resultSet = connection.getMetaData()
                     .getTables(catalogName, schemaName, INCLUDE_ALL_PATTERN, types)) {
                 boolean hasTables = false;
+                boolean crossCatalogAccess = database.getDbImportHints().supportsCrossCatalogAccess();
                 while (resultSet.next()) {
                     hasTables = true;
                     String table = resultSet.getString("TABLE_NAME");
                     String schema = resultSet.getString("TABLE_SCHEM");
                     String catalog = resultSet.getString("TABLE_CAT");
-                    String realCatalogName = catalog == null || !adapter.supportsCatalogsOnReverseEngineering()
-                            ? catalogName
-                            : catalog;
+                    String realCatalogName = catalog == null || !crossCatalogAccess ? catalogName : catalog;
                     packTable(table, realCatalogName, schema, null);
                 }
                 if (!hasTables && (catalogName != null || schemaName != null)) {

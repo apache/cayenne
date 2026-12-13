@@ -22,7 +22,7 @@ import org.apache.cayenne.util.ArrayUtil;
 
 /**
  * A factory that dynamically creates ExtendedTypes for Character, Character[], Byte[] and
- * char[] based on adapter configured types for String and byte[].
+ * char[] based on Database configured types for String and byte[].
  * 
  * @since 3.0
  */

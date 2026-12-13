@@ -23,13 +23,13 @@ import java.sql.DatabaseMetaData;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.map.DbEntity;
 
 public abstract class PerEntityLoader extends AbstractLoader {
 
-    PerEntityLoader(DbAdapter adapter, DbLoaderConfiguration config, DbLoaderDelegate delegate) {
-        super(adapter, config, delegate);
+    PerEntityLoader(Database database, DbLoaderConfiguration config, DbLoaderDelegate delegate) {
+        super(database, config, delegate);
     }
 
     @Override

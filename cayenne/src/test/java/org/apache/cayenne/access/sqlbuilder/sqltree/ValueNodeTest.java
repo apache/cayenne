@@ -24,15 +24,15 @@ import org.apache.cayenne.access.jdbc.PSParameter;
 import org.apache.cayenne.access.sqlbuilder.DefaultSQLAppendable;
 import org.apache.cayenne.access.sqlbuilder.SQLAppendable;
 import org.apache.cayenne.access.sqlbuilder.SQLGenerationContext;
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.DbAttribute;
 import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.map.compiled.CompiledColumn;
 import org.apache.cayenne.map.compiled.CompiledTable;
 import org.apache.cayenne.unit.CompiledTables;
-import org.apache.cayenne.unit.TestAdapters;
 import org.apache.cayenne.unit.TestObjects;
+import org.apache.cayenne.unit.db.TestDatabase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -55,7 +55,7 @@ public class ValueNodeTest {
     @BeforeEach
     public void createContext() {
         bindings = new ArrayList<>();
-        context = new TestContext(TestAdapters.jdbc(), bindings);
+        context = new TestContext(TestDatabase.genericDatabase(), bindings);
     }
 
     @Test
@@ -133,7 +133,7 @@ public class ValueNodeTest {
         return CompiledTables.compile(map).table("T").column("KEY");
     }
 
-    private record TestContext(DbAdapter getAdapter, List<PSParameter<?>> getBindings) implements SQLGenerationContext {
+    private record TestContext(Database getDatabase, List<PSParameter<?>> getBindings) implements SQLGenerationContext {
 
         @Override
         public CompiledTable getRootDbEntity() {

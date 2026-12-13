@@ -27,8 +27,8 @@ import java.util.Iterator;
 import org.apache.cayenne.access.jdbc.PSParameter;
 import org.apache.cayenne.access.types.ExtendedType;
 import org.apache.cayenne.access.types.ExtendedTypeMap;
-import org.apache.cayenne.dba.DbAdapter;
-import org.apache.cayenne.dba.TypesMapping;
+import org.apache.cayenne.db.Database;
+import org.apache.cayenne.db.TypesMapping;
 import org.apache.cayenne.util.ConversionUtil;
 import org.apache.velocity.context.InternalContextAdapter;
 import org.apache.velocity.exception.MethodInvocationException;
@@ -137,16 +137,16 @@ public class BindDirective extends Directive {
 	}
 
 	/**
-	 * Resolves the JDBC type the target adapter prefers for binding.
+	 * Resolves the JDBC type the target Database prefers for binding.
 	 *
 	 * @since 5.0
 	 */
 	protected int preferredBindingType(InternalContextAdapter context, int jdbcType) {
-		return adapter(context).preferredBindingType(jdbcType);
+		return database(context).preferredBindingType(jdbcType);
 	}
 
-	private static DbAdapter adapter(InternalContextAdapter context) {
-		return (DbAdapter) context.getInternalUserContext().get(VelocitySQLTemplateTranslator.ADAPTER_KEY);
+	private static Database database(InternalContextAdapter context) {
+		return (Database) context.getInternalUserContext().get(VelocitySQLTemplateTranslator.ADAPTER_KEY);
 	}
 
 	protected void render(InternalContextAdapter context, Writer writer, int jdbcType, int scale, Object value)
@@ -171,14 +171,14 @@ public class BindDirective extends Directive {
 
 		if (bindings != null) {
 			// a binding's statement position is its 1-based ordinal among the bound parameters; the
-			// ExtendedType is resolved from the value via the adapter
+			// ExtendedType is resolved from the value via the Database
 			bindings.add(new PSParameter(value, bindings.size() + 1, jdbcType, scale, extendedType(context, value), null
 			));
 		}
 	}
 
 	private ExtendedType<?> extendedType(InternalContextAdapter context, Object value) {
-		ExtendedTypeMap extendedTypes = adapter(context).getExtendedTypes();
+		ExtendedTypeMap extendedTypes = database(context).getExtendedTypes();
 		return value != null
 				? extendedTypes.getRegisteredType(value.getClass())
 				: extendedTypes.getDefaultType();

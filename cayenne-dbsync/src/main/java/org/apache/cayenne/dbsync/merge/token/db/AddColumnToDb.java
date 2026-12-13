@@ -19,17 +19,12 @@
 
 package org.apache.cayenne.dbsync.merge.token.db;
 
-import org.apache.cayenne.access.DataNode;
-import org.apache.cayenne.dba.DbAdapter;
-import org.apache.cayenne.dba.QuotingStrategy;
-import org.apache.cayenne.dba.JdbcAdapter;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.dbsync.merge.factory.MergerTokenFactory;
 import org.apache.cayenne.dbsync.merge.token.MergerToken;
 import org.apache.cayenne.map.DbAttribute;
 import org.apache.cayenne.map.DbEntity;
-import org.apache.cayenne.map.compiled.CompiledColumn;
 
-import java.util.Collections;
 import java.util.List;
 
 public class AddColumnToDb extends AbstractToDbToken.EntityAndColumn {
@@ -38,33 +33,9 @@ public class AddColumnToDb extends AbstractToDbToken.EntityAndColumn {
         super("Add Column", 50, entity, column);
     }
 
-    /**
-     * append the part of the token before the actual column data type
-     */
-    protected void appendPrefix(StringBuffer sqlBuffer, QuotingStrategy quotes) {
-
-        sqlBuffer.append("ALTER TABLE ");
-        quotes.appendFQN(sqlBuffer, getEntity().getCatalog(), getEntity().getSchema(), getEntity().getName());
-        sqlBuffer.append(" ADD COLUMN ");
-        quotes.appendStart(sqlBuffer);
-        sqlBuffer.append(getColumn().getName());
-        quotes.appendEnd(sqlBuffer);
-        sqlBuffer.append(" ");
-    }
-
     @Override
-    public List<String> createSql(DataNode node) {
-        DbAdapter adapter = node.getAdapter();
-
-        StringBuffer sqlBuffer = new StringBuffer();
-        QuotingStrategy quotes = adapter.getQuotingStrategy(CompiledModel.table(getEntity()));
-        appendPrefix(sqlBuffer, quotes);
-
-        CompiledColumn column = CompiledModel.column(getColumn());
-        sqlBuffer.append(adapter.preferredNativeColumnType(column).nativeType());
-        sqlBuffer.append(JdbcAdapter.sizeAndScale(adapter, column));
-
-        return Collections.singletonList(sqlBuffer.toString());
+    public List<String> createSql(Database database) {
+        return database.getDDLGenerator().modifyTableAddColumn(CompiledModel.column(getColumn()));
     }
 
     @Override

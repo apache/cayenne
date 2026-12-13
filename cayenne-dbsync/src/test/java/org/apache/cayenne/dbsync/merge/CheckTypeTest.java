@@ -21,7 +21,7 @@ package org.apache.cayenne.dbsync.merge;
 
 import org.apache.cayenne.dbsync.merge.factory.MergerTokenFactory;
 import org.apache.cayenne.dbsync.merge.factory.MySQLMergerTokenFactory;
-import org.apache.cayenne.dbsync.merge.factory.PostgresMergerTokenFactory;
+import org.apache.cayenne.dbsync.merge.factory.DefaultMergerTokenFactory;
 import org.apache.cayenne.dbsync.merge.token.MergerToken;
 import org.apache.cayenne.map.*;
 import org.junit.jupiter.api.BeforeEach;
@@ -102,7 +102,7 @@ public class CheckTypeTest {
         original.setType(Types.BOOLEAN);
         imported.setType(Types.BIT);
 
-        mergerTokenFactory = new PostgresMergerTokenFactory();
+        mergerTokenFactory = new DefaultMergerTokenFactory();
 
         dbAttributeMerger = new DbAttributeMerger(mergerTokenFactory, null);
 

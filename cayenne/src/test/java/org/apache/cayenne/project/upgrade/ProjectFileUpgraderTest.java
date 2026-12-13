@@ -129,7 +129,7 @@ public class ProjectFileUpgraderTest {
                 "DataMap: testProjectMap1_1 (testProjectMap1_1.map.xml)",
                 "DataMap: testProjectMap1_2 (testProjectMap1_2.map.xml)"), merge.details());
 
-        // the version 9 fixture has a DataNode, which version 13 removes without a replacement
+        // the version 9 fixture has a Database, which version 13 removes without a replacement
         assertEquals(0, root.getElementsByTagName("node").getLength());
         assertEquals(1, context.getChanges().stream().filter(UpgradeChange::affectsRuntime).count());
     }

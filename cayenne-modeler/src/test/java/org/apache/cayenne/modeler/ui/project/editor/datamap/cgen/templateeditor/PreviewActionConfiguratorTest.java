@@ -26,6 +26,8 @@ import org.apache.cayenne.map.Embeddable;
 import org.apache.cayenne.map.ObjEntity;
 import org.apache.cayenne.map.NamedQuery;
 import org.apache.cayenne.map.NamedSelectQuery;
+import org.apache.cayenne.di.DIBootstrap;
+import org.apache.cayenne.gen.CgenModule;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -79,7 +81,8 @@ public class PreviewActionConfiguratorTest {
                 type,
                 configurator,
                 () -> dataMap,
-                () -> artifactName);
+                () -> artifactName,
+                DIBootstrap.createInjector(new CgenModule(), PreviewActionConfigurator.previewModule()));
         ClassGenerationAction action = actionConfigurator.preparePreviewAction(TEST_TEMPLATE_TEXT);
         action.execute();
         Writer writer = actionConfigurator.getWriter();

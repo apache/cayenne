@@ -20,7 +20,7 @@ package org.apache.cayenne.projecttools.validation;
 
 import java.util.function.Supplier;
 
-import org.apache.cayenne.dba.TypesMapping;
+import org.apache.cayenne.db.TypesMapping;
 import org.apache.cayenne.map.ProcedureParameter;
 import org.apache.cayenne.util.Util;
 import org.apache.cayenne.validation.ValidationResult;

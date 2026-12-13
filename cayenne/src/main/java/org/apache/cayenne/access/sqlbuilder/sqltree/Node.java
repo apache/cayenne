@@ -19,11 +19,11 @@
 
 package org.apache.cayenne.access.sqlbuilder.sqltree;
 
+import org.apache.cayenne.access.sqlbuilder.DefaultSQLAppendable;
 import org.apache.cayenne.access.sqlbuilder.NodeTreeVisitor;
 import org.apache.cayenne.access.sqlbuilder.SQLAppendable;
 import org.apache.cayenne.access.sqlbuilder.SQLGenerationContext;
-import org.apache.cayenne.access.sqlbuilder.DefaultSQLAppendable;
-import org.apache.cayenne.dba.QuotingStrategy;
+import org.apache.cayenne.db.IdentifierQuotes;
 
 /**
  * @since 4.2
@@ -132,7 +132,7 @@ public abstract class Node {
 
     @Override
     public String toString() {
-        return "Node {" + append(new DefaultSQLAppendable(QuotingStrategy.NONE), null).getSql() + "}";
+        return "Node {" + append(new DefaultSQLAppendable(IdentifierQuotes.NONE), null).getSql() + "}";
     }
 
     public NodeType getType() {

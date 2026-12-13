@@ -21,7 +21,7 @@ package org.apache.cayenne.dbsync.merge.token;
 
 import java.util.Collections;
 
-import org.apache.cayenne.dbsync.merge.factory.HSQLMergerTokenFactory;
+import org.apache.cayenne.dbsync.merge.factory.DefaultMergerTokenFactory;
 import org.apache.cayenne.dbsync.merge.factory.MergerTokenFactory;
 import org.apache.cayenne.map.DbAttribute;
 import org.apache.cayenne.map.DbEntity;
@@ -89,6 +89,6 @@ public class TokensReverseTest {
     }
 
     private MergerTokenFactory factory() {
-        return new HSQLMergerTokenFactory();
+        return new DefaultMergerTokenFactory();
     }
 }

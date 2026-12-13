@@ -19,17 +19,17 @@
 
 package org.apache.cayenne.access;
 
-import org.apache.cayenne.dba.DbAdapter;
-import org.apache.cayenne.dba.PkGenerator;
-import org.apache.cayenne.dba.TypesMapping;
+import org.apache.cayenne.db.Database;
+import org.apache.cayenne.db.PkGenerator;
+import org.apache.cayenne.db.TypesMapping;
 import org.apache.cayenne.log.SQLLogger;
 import org.apache.cayenne.map.DataMap;
+import org.apache.cayenne.map.compiled.CompiledColumn;
 import org.apache.cayenne.map.compiled.CompiledColumnPair;
 import org.apache.cayenne.map.compiled.CompiledDataMap;
-import org.apache.cayenne.map.compiled.CompiledColumn;
-import org.apache.cayenne.map.compiled.CompiledTable;
 import org.apache.cayenne.map.compiled.CompiledJoin;
 import org.apache.cayenne.map.compiled.CompiledSchema;
+import org.apache.cayenne.map.compiled.CompiledTable;
 import org.apache.cayenne.validation.SimpleValidationFailure;
 import org.apache.cayenne.validation.ValidationResult;
 import org.slf4j.Logger;
@@ -58,7 +58,7 @@ public class DbGenerator {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(DbGenerator.class);
 
-	protected DbAdapter adapter;
+	protected Database database;
 
 	/**
 	 * The compiled schema the DDL is generated from, and the map whose tables are generated.
@@ -74,8 +74,8 @@ public class DbGenerator {
 	protected SQLLogger sqlLogger;
 
 	// stores generated SQL statements
-	protected Map<String, Collection<String>> dropTables;
-	protected Map<String, String> createTables;
+	protected Map<String, List<String>> dropTables;
+	protected Map<String, List<String>> createTables;
 	protected Map<String, List<String>> createConstraints;
 	protected List<String> createPK;
 	protected List<String> dropPK;
@@ -100,14 +100,14 @@ public class DbGenerator {
 	 *
 	 * @since 6.0
 	 */
-	public DbGenerator(DbAdapter adapter, CompiledSchema schema, String mapName, SQLLogger logger) {
-		this(adapter, schema, mapName, List.of(), schema.maps().stream().map(CompiledDataMap::name).toList(), logger);
+	public DbGenerator(Database database, CompiledSchema schema, String mapName, SQLLogger logger) {
+		this(database, schema, mapName, List.of(), schema.maps().stream().map(CompiledDataMap::name).toList(), logger);
 	}
 
 	/**
 	 * Creates a generator of the tables of a map within its compiled schema.
 	 *
-	 * @param adapter        DbAdapter corresponding to the database
+	 * @param Database        Database corresponding to the database
 	 * @param schema         the compiled schema the map belongs to, which resolves the relationships to the tables
 	 *                       of the other maps compiled with it
 	 * @param mapName        the name of the map in the schema whose tables are generated
@@ -117,15 +117,15 @@ public class DbGenerator {
 	 * @since 6.0
 	 */
 	public DbGenerator(
-			DbAdapter adapter,
+			Database database,
 			CompiledSchema schema,
 			String mapName,
 			Collection<String> excludedTables,
 			Collection<String> databaseMaps,
 			SQLLogger logger) {
 
-		if (adapter == null) {
-			throw new IllegalArgumentException("Adapter must not be null.");
+		if (database == null) {
+			throw new IllegalArgumentException("Database must not be null.");
 		}
 		if (schema == null) {
 			throw new IllegalArgumentException("Schema must not be null.");
@@ -139,7 +139,7 @@ public class DbGenerator {
 		this.databaseMaps = new HashSet<>(databaseMaps);
 		this.schema = schema;
 		this.map = map;
-		this.adapter = adapter;
+		this.database = database;
 		this.sqlLogger = logger;
 
 		prepareDbEntities(excludedTables);
@@ -165,24 +165,24 @@ public class DbGenerator {
 		createTables = new HashMap<>();
 		createConstraints = new HashMap<>();
 
-		DbAdapter adapter = getAdapter();
+		Database database = getDatabase();
 		for (CompiledTable table : this.tablesInInsertOrder) {
 
 			String name = table.name();
 
 			// build "DROP TABLE"
-			dropTables.put(name, adapter.dropTableStatements(table));
+			dropTables.put(name, database.getDDLGenerator().dropTable(table));
 
 			// build "CREATE TABLE"
-			createTables.put(name, adapter.createTable(table));
+			createTables.put(name, database.getDDLGenerator().createTable(table));
 
 			// build constraints
 			createConstraints.put(name, createConstraintsQueries(table));
 		}
 
-		PkGenerator pkGenerator = adapter.createPkGenerator();
-		dropPK = pkGenerator.dropAutoPkStatements(adapter, tablesRequiringAutoPK);
-		createPK = pkGenerator.createAutoPkStatements(adapter, tablesRequiringAutoPK);
+		PkGenerator pkGenerator = database.getPkGenerator();
+		dropPK = pkGenerator.dropAutoPkStatements(database, tablesRequiringAutoPK);
+		createPK = pkGenerator.createAutoPkStatements(database, tablesRequiringAutoPK);
 	}
 
 	/**
@@ -203,9 +203,9 @@ public class DbGenerator {
 		return !(shouldDropTables || shouldCreateTables || shouldCreateFKConstraints || shouldCreatePKSupport || shouldDropPKSupport);
 	}
 
-	/** Returns DbAdapter associated with this DbGenerator. */
-	public DbAdapter getAdapter() {
-		return adapter;
+	/** Returns Database associated with this DbGenerator. */
+	public Database getDatabase() {
+		return database;
 	}
 
 	/**
@@ -225,7 +225,7 @@ public class DbGenerator {
 
 		if (shouldCreateTables) {
 			for (CompiledTable table : tablesInInsertOrder) {
-				list.add(createTables.get(table.name()));
+				list.addAll(createTables.get(table.name()));
 			}
 		}
 
@@ -278,7 +278,9 @@ public class DbGenerator {
 
 						// only create missing tables
 
-						safeExecute(connection, createTables.get(table.name()));
+						for (String statement : createTables.get(table.name())) {
+							safeExecute(connection, statement);
+						}
 						createdTables.add(table.name());
 					}
 				}
@@ -310,7 +312,7 @@ public class DbGenerator {
 					}
 				}
 
-				new DbGeneratorPostprocessor().execute(connection, getAdapter());
+				new DbGeneratorPostprocessor().execute(connection, getDatabase());
 			} finally {
 				// restore connection autocommit state in case it will be recycled in some underlying pool
 				connection.setAutoCommit(autoCommit);
@@ -363,22 +365,12 @@ public class DbGenerator {
 			}
 
 			// create UNIQUE CONSTRAINT on FK if reverse relationship is to-one
-			if (getAdapter().supportsUniqueConstraints()) {
-
-				CompiledJoin reverse = join.reverse();
-				if (reverse != null && !reverse.isToMany() && !reverse.isToPrimaryKey()) {
-
-					String unique = getAdapter().createUniqueConstraint(join.source(), join.sourceColumns());
-					if (unique != null) {
-						list.add(unique);
-					}
-				}
+			CompiledJoin reverse = join.reverse();
+			if (reverse != null && !reverse.isToMany() && !reverse.isToPrimaryKey()) {
+				list.addAll(getDatabase().getDDLGenerator().modifyTableAddUniqueConstraint(join.source(), join.sourceColumns()));
 			}
 
-			String fk = getAdapter().createFkConstraint(join);
-			if (fk != null) {
-				list.add(fk);
-			}
+			list.addAll(getDatabase().getDDLGenerator().modifyTableAddFkConstraint(join));
 		}
 		return list;
 	}

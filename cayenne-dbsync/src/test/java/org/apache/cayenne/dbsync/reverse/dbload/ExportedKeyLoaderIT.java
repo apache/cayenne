@@ -33,7 +33,7 @@ public class ExportedKeyLoaderIT extends BaseLoaderIT {
 
     @Test
     public void exportedKeyLoad() throws Exception {
-        boolean supportsFK = accessStackAdapter.supportsFKConstraints();
+        boolean supportsFK = testDatabase.supportsFKConstraints();
         if(!supportsFK) {
             return;
         }

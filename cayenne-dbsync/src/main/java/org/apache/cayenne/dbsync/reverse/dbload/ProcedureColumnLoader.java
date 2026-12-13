@@ -23,8 +23,8 @@ import java.sql.DatabaseMetaData;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-import org.apache.cayenne.dba.DbAdapter;
-import org.apache.cayenne.dba.TypesMapping;
+import org.apache.cayenne.db.Database;
+import org.apache.cayenne.db.TypesMapping;
 import org.apache.cayenne.dbsync.reverse.filters.CatalogFilter;
 import org.apache.cayenne.dbsync.reverse.filters.PatternFilter;
 import org.apache.cayenne.dbsync.reverse.filters.SchemaFilter;
@@ -37,8 +37,8 @@ public class ProcedureColumnLoader extends PerCatalogAndSchemaLoader {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(DbLoader.class);
 
-    ProcedureColumnLoader(DbAdapter adapter, DbLoaderConfiguration config, DbLoaderDelegate delegate) {
-        super(adapter, config, delegate);
+    ProcedureColumnLoader(Database database, DbLoaderConfiguration config, DbLoaderDelegate delegate) {
+        super(database, config, delegate);
     }
 
     @Override

@@ -19,6 +19,7 @@
 
 package org.apache.cayenne.access;
 
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.CayenneRuntime;
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.DataRow;
@@ -179,7 +180,7 @@ public class RuntimeQueryAction {
                 fullResponse.set(index, new TransactionResultIteratorDecorator<>(it, tx));
             } catch (Throwable th) {
                 // No iterator will be returned to the caller, so nothing will ever commit this transaction. Mark it
-                // for rollback below, so that its connections are not leaked. Note that a DataNode marks the
+                // for rollback below, so that its connections are not leaked. Note that a Database marks the
                 // transaction on its own, but a failure may as well originate outside the node.
                 tx.setRollbackOnly();
                 throw th;
@@ -277,7 +278,7 @@ public class RuntimeQueryAction {
     }
 
     /*
-     * Gets response from the underlying DataNodes.
+     * Gets response from the underlying Databases.
      */
     void runQueryInTransaction() {
         if (resolved.readOnly() && BaseTransaction.getThreadTransaction() == null) {
@@ -300,16 +301,16 @@ public class RuntimeQueryAction {
 
         // the operation's own select, and the selects of its disjoint prefetches, if any
         CompiledMapping mapping = runtime.getMapping();
-        execContext.addStatementContext(runtime.lookupDataNode(resolved), new StatementContext(resolved, mapping));
+        execContext.addStatementContext(runtime.lookupDatabase(resolved), new StatementContext(resolved, mapping));
         if (resolved instanceof ResolvedSelect select) {
             for (ResolvedSelect prefetch : select.prefetches()) {
-                execContext.addStatementContext(runtime.lookupDataNode(prefetch),
+                execContext.addStatementContext(runtime.lookupDatabase(prefetch),
                         new StatementContext(prefetch, mapping));
             }
         }
 
         // run categorized queries
-        execContext.getStatementContexts().forEach(DataNode::execute);
+        execContext.getStatementContexts().forEach(Database::execute);
 
         this.fullResponse = collectResults();
         this.response = this.fullResponse;

@@ -45,8 +45,8 @@ import org.apache.cayenne.testdo.testmap.Exhibit;
 import org.apache.cayenne.testdo.testmap.Gallery;
 import org.apache.cayenne.testdo.testmap.Painting;
 import org.apache.cayenne.testdo.testmap.PaintingInfo;
-import org.apache.cayenne.unit.dba.PostgresTestDbAdapter;
-import org.apache.cayenne.unit.dba.TestDbAdapter;
+import org.apache.cayenne.unit.db.PostgresTestDatabase;
+import org.apache.cayenne.unit.db.TestDatabase;
 import org.apache.cayenne.unit.CayenneProjects;
 import org.apache.cayenne.unit.CayenneTestsEnv;
 import org.junit.jupiter.api.BeforeEach;
@@ -63,7 +63,7 @@ public class ObjectSelect_ColumnsIT {
 
     private DataContext context;
     private CayenneRuntime runtime;
-    private TestDbAdapter testDbAdapter;
+    private TestDatabase testDatabase;
 
     // Format: d/m/YY
     private static final DateFormat dateFormat = DateFormat.getDateInstance(DateFormat.SHORT, Locale.US);
@@ -74,7 +74,7 @@ public class ObjectSelect_ColumnsIT {
     public void createArtistsDataSet() throws Exception {
         context = env.context();
         runtime = env.runtime();
-        testDbAdapter = env.testDbAdapter();
+        testDatabase = env.testDatabase();
         tArtist = env.table("ARTIST", "ARTIST_ID", "ARTIST_NAME", "DATE_OF_BIRTH");
         tArtist.setColumnTypes(Types.INTEGER, Types.VARCHAR, Types.DATE);
 
@@ -143,7 +143,7 @@ public class ObjectSelect_ColumnsIT {
                     .having(PropertyFactory.COUNT.gt(10L))
                     .selectOne(context);
         } catch (CayenneRuntimeException ex) {
-            if(testDbAdapter.supportsExpressionInHaving()) {
+            if(testDatabase.supportsExpressionInHaving()) {
                 fail();
             } else {
                 return;
@@ -163,7 +163,7 @@ public class ObjectSelect_ColumnsIT {
                     .having(PropertyFactory.COUNT.gt(10L))
                     .selectOne(context);
         } catch (CayenneRuntimeException ex) {
-            if(testDbAdapter.supportsExpressionInHaving()) {
+            if(testDatabase.supportsExpressionInHaving()) {
                 fail();
             } else {
                 return;
@@ -182,7 +182,7 @@ public class ObjectSelect_ColumnsIT {
                     .having(PropertyFactory.COUNT.gt(10L))
                     .selectOne(context);
         } catch (CayenneRuntimeException ex) {
-            if(testDbAdapter.supportsExpressionInHaving()) {
+            if(testDatabase.supportsExpressionInHaving()) {
                 fail();
             } else {
                 return;
@@ -231,7 +231,7 @@ public class ObjectSelect_ColumnsIT {
                     .having(Artist.PAINTINGS.count().gt(4L))
                     .selectOne(context);
         } catch (CayenneRuntimeException ex) {
-            if(testDbAdapter.supportsExpressionInHaving()) {
+            if(testDatabase.supportsExpressionInHaving()) {
                 fail();
             } else {
                 return;
@@ -251,7 +251,7 @@ public class ObjectSelect_ColumnsIT {
                 .having(paintingCount.gt(4L))
                 .selectOne(context);
         } catch (CayenneRuntimeException ex) {
-            if(testDbAdapter.supportsExpressionInHaving()) {
+            if(testDatabase.supportsExpressionInHaving()) {
                 fail();
             } else {
                 return;
@@ -272,7 +272,7 @@ public class ObjectSelect_ColumnsIT {
 
     @Test
     public void selectWithQuoting() {
-        if(testDbAdapter instanceof PostgresTestDbAdapter) {
+        if(testDatabase instanceof PostgresTestDatabase) {
             // we need to convert somehow all names to lowercase on postgres, so skip it for now
             return;
         }
@@ -286,7 +286,7 @@ public class ObjectSelect_ColumnsIT {
                     .having(paintingCount.gt(4L))
                     .selectOne(context);
         } catch (CayenneRuntimeException ex) {
-            if(testDbAdapter.supportsExpressionInHaving()) {
+            if(testDatabase.supportsExpressionInHaving()) {
                 fail();
             } else {
                 return;
@@ -300,7 +300,7 @@ public class ObjectSelect_ColumnsIT {
 
     @Test
     public void selectGroupByWithQuoting() throws Exception {
-        if(testDbAdapter instanceof PostgresTestDbAdapter) {
+        if(testDatabase instanceof PostgresTestDatabase) {
             // we need to convert somehow all names to lowercase on postgres, so skip it for now
             return;
         }

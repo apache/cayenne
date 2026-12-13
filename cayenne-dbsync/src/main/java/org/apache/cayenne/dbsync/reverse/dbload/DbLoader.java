@@ -18,7 +18,7 @@
  */
 package org.apache.cayenne.dbsync.reverse.dbload;
 
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.dbsync.naming.ObjectNameGenerator;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.DbEntity;
@@ -44,14 +44,14 @@ public class DbLoader {
     private List<AbstractLoader> loaders = new ArrayList<>();
 
     private final Connection connection;
-    private final DbAdapter adapter;
+    private final Database database;
     private final DbLoaderConfiguration config;
     private final DbLoaderDelegate delegate;
     private final ObjectNameGenerator nameGenerator;
 
-    public DbLoader(DbAdapter adapter, Connection connection, DbLoaderConfiguration config,
+    public DbLoader(Database database, Connection connection, DbLoaderConfiguration config,
                     DbLoaderDelegate delegate, ObjectNameGenerator nameGenerator) {
-        this.adapter = Objects.requireNonNull(adapter);
+        this.database = Objects.requireNonNull(database);
         this.connection = Objects.requireNonNull(connection);
         this.config = Objects.requireNonNull(config);
         this.nameGenerator = Objects.requireNonNull(nameGenerator);
@@ -64,14 +64,14 @@ public class DbLoader {
      * Order of loaders is important, as loader can rely on data previously loaded
      */
     private void createLoaders() {
-        loaders.add(new EntityLoader(adapter, config, delegate));
-        loaders.add(new AttributeLoader(adapter, config, delegate));
-        loaders.add(new FallbackAttributeLoader(adapter, config, delegate));
+        loaders.add(new EntityLoader(database, config, delegate));
+        loaders.add(new AttributeLoader(database, config, delegate));
+        loaders.add(new FallbackAttributeLoader(database, config, delegate));
         loaders.add(new PrimaryKeyLoader(config, delegate));
         loaders.add(new ExportedKeyLoader(config, delegate));
         loaders.add(new RelationshipLoader(config, delegate, nameGenerator));
-        loaders.add(new ProcedureLoader(adapter, config, delegate));
-        loaders.add(new ProcedureColumnLoader(adapter, config, delegate));
+        loaders.add(new ProcedureLoader(database, config, delegate));
+        loaders.add(new ProcedureColumnLoader(database, config, delegate));
     }
 
     /**
@@ -85,7 +85,7 @@ public class DbLoader {
             loader.load(metaData, loadedData);
         }
 
-        if (!adapter.supportsCatalogsOnReverseEngineering()) {
+        if (!database.getDbImportHints().supportsCrossCatalogAccess()) {
             stripCatalogs(loadedData);
         }
 

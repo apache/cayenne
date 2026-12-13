@@ -26,7 +26,7 @@ import org.apache.cayenne.testdo.datetime.LocalDateTestEntity;
 import org.apache.cayenne.testdo.datetime.LocalDateTimeTestEntity;
 import org.apache.cayenne.testdo.datetime.LocalTimeTestEntity;
 import org.apache.cayenne.testdo.datetime.PeriodTestEntity;
-import org.apache.cayenne.unit.dba.TestDbAdapter;
+import org.apache.cayenne.unit.db.TestDatabase;
 import org.apache.cayenne.unit.CayenneProjects;
 import org.apache.cayenne.unit.CayenneTestsEnv;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -51,12 +51,12 @@ public class DateTimeTypesIT {
     static final CayenneTestsEnv env = CayenneTestsEnv.forProject(CayenneProjects.DATE_TIME_PROJECT);
 
     private DataContext context;
-    private TestDbAdapter testDbAdapter;
+    private TestDatabase testDatabase;
 
     @BeforeEach
     public void before() throws SQLException {
         context = env.context();
-        testDbAdapter = env.testDbAdapter();
+        testDatabase = env.testDatabase();
         env.table("LOCAL_DATE_TEST").deleteAll();
         env.table("LOCAL_DATETIME_TEST").deleteAll();
         env.table("LOCAL_TIME_TEST").deleteAll();
@@ -102,7 +102,7 @@ public class DateTimeTypesIT {
 
         LocalTimeTestEntity testRead = ObjectSelect.of(LocalTimeTestEntity.class).selectOne(context);
 
-        TemporalField testValue = testDbAdapter.supportsPreciseTime()
+        TemporalField testValue = testDatabase.supportsPreciseTime()
                 ? ChronoField.MILLI_OF_DAY
                 : ChronoField.SECOND_OF_DAY;
 

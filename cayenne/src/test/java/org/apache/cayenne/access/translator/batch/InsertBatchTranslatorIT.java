@@ -19,16 +19,15 @@
 package org.apache.cayenne.access.translator.batch;
 
 import org.apache.cayenne.CayenneRuntime;
-import org.apache.cayenne.dba.DbAdapter;
-import org.apache.cayenne.dba.JdbcAdapter;
-import org.apache.cayenne.di.AdhocObjectFactory;
-import org.apache.cayenne.map.compiled.CompiledColumn;
+import org.apache.cayenne.db.Database;
+import org.apache.cayenne.db.IdentifierQuotes;
+import org.apache.cayenne.db.generic.GenericDatabase;
 import org.apache.cayenne.map.compiled.CompiledTable;
 import org.apache.cayenne.query.resolved.InsertBatch;
 import org.apache.cayenne.testdo.locking.SimpleLockingTestEntity;
 import org.apache.cayenne.unit.CayenneProjects;
 import org.apache.cayenne.unit.CayenneTestsEnv;
-import org.apache.cayenne.unit.dba.TestDbAdapter;
+import org.apache.cayenne.unit.db.TestDatabase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -44,16 +43,14 @@ public class InsertBatchTranslatorIT {
     static final CayenneTestsEnv env = CayenneTestsEnv.forProject(CayenneProjects.LOCKING_PROJECT);
 
     private CayenneRuntime runtime;
-    private DbAdapter adapter;
-    private TestDbAdapter unitAdapter;
-    private AdhocObjectFactory objectFactory;
+    private Database database;
+    private TestDatabase testDatabase;
 
     @BeforeEach
     public void setUp() {
         runtime = env.runtime();
-        adapter = env.dataNode().getAdapter();
-        unitAdapter = env.testDbAdapter();
-        objectFactory = env.adhocObjectFactory();
+        database = env.database();
+        testDatabase = env.testDatabase();
     }
 
     /**
@@ -76,9 +73,9 @@ public class InsertBatchTranslatorIT {
     public void createSqlString() {
         CompiledTable table = lockingTable();
 
-        DbAdapter adapter = objectFactory.newInstance(DbAdapter.class, JdbcAdapter.class.getName());
+        Database database = env.newDatabase(GenericDatabase.class, new IdentifierQuotes("\"", "\""));
         InsertBatch insertQuery = new InsertBatch(table, List.of());
-        String generatedSql = new InsertBatchTranslator().translate(insertQuery, adapter).sql();
+        String generatedSql = new InsertBatchTranslator().translate(insertQuery, database).sql();
         assertNotNull(generatedSql);
         assertEquals("INSERT INTO " + table.name()
                 + "(DESCRIPTION, INT_COLUMN_NOTNULL, INT_COLUMN_NULL, LOCKING_TEST_ID, NAME) VALUES(?, ?, ?, ?, ?)",
@@ -92,9 +89,9 @@ public class InsertBatchTranslatorIT {
             CompiledTable table = lockingTable();
 
             InsertBatch insertQuery = new InsertBatch(table, List.of());
-            String generatedSql = new InsertBatchTranslator().translate(insertQuery, adapter).sql();
-            String charStart = unitAdapter.getIdentifiersStartQuote();
-            String charEnd = unitAdapter.getIdentifiersEndQuote();
+            String generatedSql = new InsertBatchTranslator().translate(insertQuery, database).sql();
+            String charStart = testDatabase.getIdentifiersStartQuote();
+            String charEnd = testDatabase.getIdentifiersEndQuote();
             assertNotNull(generatedSql);
             assertEquals("INSERT INTO " + charStart + table.name() + charEnd
                     + "(" + charStart + "DESCRIPTION" + charEnd + ", "

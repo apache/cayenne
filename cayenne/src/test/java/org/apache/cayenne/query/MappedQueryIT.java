@@ -150,11 +150,11 @@ public class MappedQueryIT {
 
     @Test
     public void procedureQuery() throws Exception {
-        if (!env.testDbAdapter().supportsStoredProcedures()) {
+        if (!env.testDatabase().supportsStoredProcedures()) {
             return;
         }
 
-        if (!env.testDbAdapter().canMakeObjectsOutOfProcedures()) {
+        if (!env.testDatabase().canMakeObjectsOutOfProcedures()) {
             return;
         }
 

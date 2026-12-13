@@ -22,6 +22,7 @@ package org.apache.cayenne.access.types;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -58,6 +59,29 @@ public class ExtendedTypeMap {
 
 	// standard type factories registered by Cayenne that are consulted after the user factories.
 	Collection<ExtendedTypeFactory> internalTypeFactories;
+
+	/**
+	 * Creates the ExtendedTypeMap of a database. The types are registered in the order of precedence, as a type
+	 * replaces an earlier one registered for the same Java class: the default types, the database-specific types,
+	 * the user types. Then the user type factories and the value object type factory are added.
+	 *
+	 * @since 6.0
+	 */
+	public static ExtendedTypeMap of(
+			List<ExtendedType> defaultTypes,
+			List<ExtendedType> databaseTypes,
+			List<ExtendedType> userTypes,
+			List<ExtendedTypeFactory> typeFactories,
+			ValueObjectTypeRegistry valueObjectTypeRegistry) {
+
+		ExtendedTypeMap map = new ExtendedTypeMap();
+		defaultTypes.forEach(map::registerType);
+		databaseTypes.forEach(map::registerType);
+		userTypes.forEach(map::registerType);
+		typeFactories.forEach(map::addFactory);
+		map.addFactory(new ValueObjectTypeFactory(map, valueObjectTypeRegistry));
+		return map;
+	}
 
 	/**
 	 * Creates new ExtendedTypeMap, populating it with default JDBC-compatible

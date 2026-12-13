@@ -97,7 +97,7 @@ public interface SQLLogger {
     void logTransactionRollback();
 
     /**
-     * Logs an arbitrary message, such as DDL, PK-generation SQL, or adapter-detection notes.
+     * Logs an arbitrary message, such as DDL, PK-generation SQL, or Database-detection notes.
      */
     void logMessage(String message);
 }

@@ -29,5 +29,5 @@ public record DbImportResolved(
         String projectFile,
         String jdbcUrl,
         String jdbcDriver,
-        String dbAdapter
+        String dialect
 ) {}

@@ -37,7 +37,7 @@ public class NamedSQLQueryHandler extends NamedQueryHandler {
     private static final String PREFETCH_TAG = "prefetch";
 
     private NamedSQLQuery namedQuery;
-    private String sqlAdapterClass;
+    private String sqlDialect;
     private int prefetchSemantics;
 
     public NamedSQLQueryHandler(NamespaceAwareNestedTagHandler parentHandler, DataMap map) {
@@ -60,7 +60,7 @@ public class NamedSQLQueryHandler extends NamedQueryHandler {
                 yield true;
             }
             case SQL_TAG -> {
-                sqlAdapterClass = attributes.getValue("adapterClass");
+                sqlDialect = attributes.getValue("dialect");
                 yield true;
             }
             case PREFETCH_TAG -> {
@@ -73,7 +73,7 @@ public class NamedSQLQueryHandler extends NamedQueryHandler {
     }
 
     // a SQL query root is an ObjEntity or the DataMap; the "dbEntity" and "procedure" roots of the older formats only
-    // routed the query to the DataNode of the map, so they are loaded as the DataMap
+    // routed the query to the Database of the map, so they are loaded as the DataMap
     private Object sqlQueryRoot(Attributes attributes) {
         Object root = resolveRoot(attributes);
         return root instanceof ObjEntity ? root : map;
@@ -91,14 +91,14 @@ public class NamedSQLQueryHandler extends NamedQueryHandler {
     }
 
     /**
-     * Adds a SQL String. If the "sql" tag has an "adapterClass", the SQL is specific to that adapter. Otherwise it is
-     * the default SQL of the query.
+     * Adds a SQL String. If the "sql" tag has a "dialect", the SQL is specific to that dialect. Otherwise it is the
+     * default SQL of the query.
      */
     private void addSql(String sql) {
-        if (sqlAdapterClass == null) {
+        if (sqlDialect == null) {
             namedQuery.setSql(sql);
         } else {
-            namedQuery.getAdapterSql().put(sqlAdapterClass, sql);
+            namedQuery.getDialectSql().put(sqlDialect, sql);
         }
     }
 

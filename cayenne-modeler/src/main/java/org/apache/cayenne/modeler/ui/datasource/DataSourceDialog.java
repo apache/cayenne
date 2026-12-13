@@ -22,7 +22,7 @@ package org.apache.cayenne.modeler.ui.datasource;
 import com.jgoodies.forms.builder.PanelBuilder;
 import com.jgoodies.forms.layout.CellConstraints;
 import com.jgoodies.forms.layout.FormLayout;
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.modeler.pref.dbconnector.DBConnector;
 import org.apache.cayenne.modeler.dbconnector.DBConnectorFactory;
 import org.apache.cayenne.modeler.pref.dbconnector.DBConnectors;
@@ -34,19 +34,18 @@ import org.apache.cayenne.modeler.toolkit.buttons.CMButtonPanel;
 import org.apache.cayenne.modeler.ui.preferences.PreferenceDialog;
 import org.apache.cayenne.modeler.ui.preferences.dbconnector.DBConnectorEditor;
 import org.apache.cayenne.modeler.project.ProjectSession;
+import org.apache.cayenne.db.DatabaseFactory;
 
 import javax.sql.DataSource;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JOptionPane;
-import javax.swing.JPanel;
 import java.awt.BorderLayout;
 import java.awt.Window;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.Arrays;
-import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
@@ -66,7 +65,7 @@ public class DataSourceDialog extends ProjectDialog {
     private String dataSourceKey;
     // a clone of the object selected from the dropdown — local edits don't bleed into the registry
     private DBConnector connector = new DBConnector();
-    private DbAdapter adapter;
+    private Database database;
     private DataSource dataSource;
     private boolean canceled;
 
@@ -86,7 +85,7 @@ public class DataSourceDialog extends ProjectDialog {
         initFavouriteDataSource();
 
         DataMapPrefs dataMapPrefs = new DataMapPrefs(app.getPrefsManager().dataMapPref(session.getSelectedDataMap(), null));
-        if (dataMapPrefs.hasDbAdapter()) {
+        if (dataMapPrefs.hasDialect()) {
             getConnectionInfoFromPreferences().copyTo(connector);
         }
 
@@ -107,8 +106,8 @@ public class DataSourceDialog extends ProjectDialog {
         return dataSource;
     }
 
-    public DbAdapter getAdapter() {
-        return adapter;
+    public Database getDatabase() {
+        return database;
     }
 
     private void initLayout() {
@@ -173,7 +172,8 @@ public class DataSourceDialog extends ProjectDialog {
         try {
             try {
                 DBConnectorFactory factory = new DBConnectorFactory(classLoader);
-                this.adapter = factory.makeAdapter(info, app.getDbAdapterFactory());
+                DatabaseFactory dialects = app.createToolsInjector().getInstance(DatabaseFactory.class);
+                this.database = factory.makeDatabase(info, dialects);
                 this.dataSource = factory.makeDataSource(info);
             } catch (SQLException ignore) {
                 showNoConnectorDialog("Unable to load driver '" + info.getJdbcDriver() + "'");
@@ -222,16 +222,6 @@ public class DataSourceDialog extends ProjectDialog {
     private void refreshDataSources() {
         DBConnectors registry = app.getDbConnectors();
         this.connectors = registry.getAll();
-
-        // 1.2 migration fix - update data source adapter names
-        String oldPackage = "org.objectstyle.cayenne.";
-        for (Map.Entry<String, DBConnector> e : new LinkedHashMap<>(connectors).entrySet()) {
-            DBConnector info = e.getValue();
-            if (info.getDbAdapter() != null && info.getDbAdapter().startsWith(oldPackage)) {
-                info.setDbAdapter("org.apache.cayenne." + info.getDbAdapter().substring(oldPackage.length()));
-                registry.put(e.getKey(), info);
-            }
-        }
 
         String[] keys = connectors.keySet().toArray(new String[0]);
         Arrays.sort(keys);

@@ -31,8 +31,8 @@ import org.apache.cayenne.crypto.transformer.bytes.BytesDecryptor;
 import org.apache.cayenne.crypto.transformer.bytes.BytesTransformerFactory;
 import org.apache.cayenne.crypto.transformer.value.ValueDecryptor;
 import org.apache.cayenne.crypto.transformer.value.ValueTransformerFactory;
-import org.apache.cayenne.dba.DbAdapter;
-import org.apache.cayenne.dba.TypesMapping;
+import org.apache.cayenne.db.Database;
+import org.apache.cayenne.db.TypesMapping;
 import org.apache.cayenne.di.Inject;
 import org.apache.cayenne.map.compiled.CompiledColumn;
 import org.apache.cayenne.query.EntityResultSegment;
@@ -61,8 +61,8 @@ public class CryptoRowReaderFactoryDecorator extends DefaultRowReaderFactory {
 
     @Override
     public RowReader<?> rowReader(RSColumn[] columns, ResultSegments segments, ResolvedQuery query,
-                                  DbAdapter adapter) {
-        return super.rowReader(encryptedColumns(columns, adapter.getExtendedTypes()), segments, query, adapter);
+                                  Database database) {
+        return super.rowReader(encryptedColumns(columns, database.getExtendedTypes()), segments, query, database);
     }
 
     @Override

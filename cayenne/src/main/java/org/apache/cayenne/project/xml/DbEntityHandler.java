@@ -20,7 +20,7 @@
 package org.apache.cayenne.project.xml;
 
 import org.apache.cayenne.ConfigurationException;
-import org.apache.cayenne.dba.TypesMapping;
+import org.apache.cayenne.db.TypesMapping;
 import org.apache.cayenne.exp.ExpressionException;
 import org.apache.cayenne.exp.ExpressionFactory;
 import org.apache.cayenne.map.DataMap;

@@ -19,7 +19,6 @@
 
 package org.apache.cayenne;
 
-import org.apache.cayenne.access.MockDataNode;
 import org.apache.cayenne.query.ObjectSelect;
 import org.apache.cayenne.test.jdbc.TableHelper;
 import org.apache.cayenne.testdo.testmap.ArtGroup;
@@ -223,15 +222,6 @@ public class CayennePersistentObjectFlattenedRelIT {
         // added and then deleted AND there are some other changes (CAY-548)
         a1.removeFromGroups(g1);
 
-        MockDataNode nodeWrapper = MockDataNode.interceptNode(
-                runtime,
-                runtime.getDataNodes().iterator().next());
-        try {
-            env.context().commitChanges();
-        } finally {
-            nodeWrapper.stopInterceptNode();
-        }
-
-        assertEquals(1, nodeWrapper.getRunCount());
+        assertEquals(1, env.runWithQueryCounter(() -> env.context().commitChanges()));
     }
 }

@@ -18,7 +18,7 @@
  ****************************************************************/
 package org.apache.cayenne.unit.telemetry;
 
-import org.apache.cayenne.access.DataNode;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.CayenneRuntime;
 import org.apache.cayenne.query.resolved.ResolvedBatch;
 
@@ -31,27 +31,25 @@ public class TestTelemetry {
 
     public static void runWithQueriesBlocked(CayenneRuntime runtime, Runnable task) {
 
-        Collection<DataNode> nodes = runtime.getDataNodes();
-        setBlockingQueries(nodes, true);
+        Collection<Database> databases = databases(runtime);
+        setBlockingQueries(databases, true);
         try {
             task.run();
         } finally {
-            setBlockingQueries(nodes, false);
+            setBlockingQueries(databases, false);
         }
     }
 
     public static int runWithQueryCounter(CayenneRuntime runtime, Runnable task) {
-        TelemetricDataNodeFactory.TelemetricDataNode node = (TelemetricDataNodeFactory.TelemetricDataNode) runtime
-                .getDataNodes()
-                .iterator()
-                .next();
+        TelemetricDatabaseFactory.TelemetricDatabase database =
+                (TelemetricDatabaseFactory.TelemetricDatabase) databases(runtime).iterator().next();
 
-        int start = node.getQueriesCount();
+        int start = database.getQueriesCount();
         int end;
         try {
             task.run();
         } finally {
-            end = node.getQueriesCount();
+            end = database.getQueriesCount();
         }
         return end - start;
     }
@@ -60,26 +58,30 @@ public class TestTelemetry {
      * Runs the task, and returns the DML batches it sent to the DB, including the ones the DB rejected.
      */
     public static List<ResolvedBatch> runWithBatchRecorder(CayenneRuntime runtime, Runnable task) {
-        Collection<DataNode> nodes = runtime.getDataNodes();
+        Collection<Database> databases = databases(runtime);
         List<ResolvedBatch> batches = Collections.synchronizedList(new ArrayList<>());
-        setBatchRecorder(nodes, batches);
+        setBatchRecorder(databases, batches);
         try {
             task.run();
         } finally {
-            setBatchRecorder(nodes, null);
+            setBatchRecorder(databases, null);
         }
         return List.copyOf(batches);
     }
 
-    private static void setBatchRecorder(Collection<DataNode> nodes, List<ResolvedBatch> batches) {
-        for (DataNode node : nodes) {
-            ((TelemetricDataNodeFactory.TelemetricDataNode) node).setBatchRecorder(batches);
+    private static void setBatchRecorder(Collection<Database> databases, List<ResolvedBatch> batches) {
+        for (Database database : databases) {
+            ((TelemetricDatabaseFactory.TelemetricDatabase) database).setBatchRecorder(batches);
         }
     }
 
-    private static void setBlockingQueries(Collection<DataNode> nodes, boolean blocking) {
-        for (DataNode node : nodes) {
-            ((TelemetricDataNodeFactory.TelemetricDataNode) node).setBlockingQueries(blocking);
+    private static void setBlockingQueries(Collection<Database> databases, boolean blocking) {
+        for (Database database : databases) {
+            ((TelemetricDatabaseFactory.TelemetricDatabase) database).setBlockingQueries(blocking);
         }
+    }
+
+    private static Collection<Database> databases(CayenneRuntime runtime) {
+        return runtime.getDatabaseNames().stream().map(runtime::getDatabase).toList();
     }
 }

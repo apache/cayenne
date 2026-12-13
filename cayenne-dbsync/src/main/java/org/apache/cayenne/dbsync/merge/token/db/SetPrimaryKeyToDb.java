@@ -19,17 +19,16 @@
 
 package org.apache.cayenne.dbsync.merge.token.db;
 
-import org.apache.cayenne.access.DataNode;
-import org.apache.cayenne.dba.DbAdapter;
-import org.apache.cayenne.dba.QuotingStrategy;
+import org.apache.cayenne.db.DDLGenerator;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.dbsync.merge.factory.MergerTokenFactory;
 import org.apache.cayenne.dbsync.merge.token.MergerToken;
 import org.apache.cayenne.map.DbAttribute;
 import org.apache.cayenne.map.DbEntity;
+import org.apache.cayenne.map.compiled.CompiledTable;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Iterator;
 import java.util.List;
 
 public class SetPrimaryKeyToDb extends AbstractToDbToken.Entity {
@@ -48,50 +47,16 @@ public class SetPrimaryKeyToDb extends AbstractToDbToken.Entity {
     }
 
     @Override
-    public List<String> createSql(DataNode node) {
-        DbAdapter adapter = node.getAdapter();
+    public List<String> createSql(Database database) {
+        DDLGenerator ddl = database.getDDLGenerator();
+        CompiledTable table = CompiledModel.table(getEntity());
 
         List<String> sqls = new ArrayList<>();
         if (!primaryKeyOriginal.isEmpty()) {
-            appendDropOriginalPrimaryKeySQL(adapter, sqls);
+            sqls.addAll(ddl.modifyTableDropPrimaryKey(table, detectedPrimaryKeyName));
         }
-        appendAddNewPrimaryKeySQL(adapter, sqls);
+        sqls.addAll(ddl.modifyTableAddPrimaryKey(table));
         return sqls;
-    }
-
-    protected QuotingStrategy resolveQuotes(DbAdapter adapter) {
-        return adapter.getQuotingStrategy(CompiledModel.table(getEntity()));
-    }
-
-    protected void appendDropOriginalPrimaryKeySQL(DbAdapter adapter, List<String> sqls) {
-        if (detectedPrimaryKeyName == null) {
-            return;
-        }
-        QuotingStrategy quotes = resolveQuotes(adapter);
-        StringBuilder sql = new StringBuilder("ALTER TABLE ");
-        quotes.appendFQN(sql, getEntity().getCatalog(), getEntity().getSchema(), getEntity().getName());
-        sql.append(" DROP CONSTRAINT ").append(detectedPrimaryKeyName);
-        sqls.add(sql.toString());
-    }
-
-    protected void appendAddNewPrimaryKeySQL(DbAdapter adapter, List<String> sqls) {
-        QuotingStrategy quotes = resolveQuotes(adapter);
-
-        StringBuilder sql = new StringBuilder();
-        sql.append("ALTER TABLE ");
-        quotes.appendFQN(sql, getEntity().getCatalog(), getEntity().getSchema(), getEntity().getName());
-        sql.append(" ADD PRIMARY KEY (");
-        for (Iterator<DbAttribute> it = primaryKeyNew.iterator(); it.hasNext();) {
-            DbAttribute pk = it.next();
-            quotes.appendStart(sql);
-            sql.append(pk.getName());
-            quotes.appendEnd(sql);
-            if (it.hasNext()) {
-                sql.append(", ");
-            }
-        }
-        sql.append(")");
-        sqls.add(sql.toString());
     }
 
     @Override

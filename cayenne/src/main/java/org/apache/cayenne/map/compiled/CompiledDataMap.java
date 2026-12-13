@@ -19,7 +19,7 @@
 package org.apache.cayenne.map.compiled;
 
 /**
- * A compiled DataMap: the unit of query routing to a DataNode and of SQL identifier quoting. The entities, tables
+ * A compiled DataMap: the unit of query routing to a Database and of SQL identifier quoting. The entities, tables
  * and procedures of a mapping each belong to a map and refer to it; the map itself holds nothing, the mapping is
  * the namespace they are looked up in.
  *

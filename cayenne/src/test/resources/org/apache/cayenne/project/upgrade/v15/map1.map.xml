@@ -73,6 +73,13 @@
 	<sqlQuery name="byProcedure" root="procedure" rootName="some_proc">
 		<sql><![CDATA[SELECT * FROM ARTIST]]></sql>
 	</sqlQuery>
+	<sqlQuery name="byDialect">
+		<sql><![CDATA[SELECT 1]]></sql>
+		<sql adapterClass="org.apache.cayenne.dba.hsqldb.HSQLDBNoSchemaAdapter"><![CDATA[SELECT 2]]></sql>
+		<sql adapterClass="org.apache.cayenne.dba.hsqldb.HSQLDBAdapter"><![CDATA[SELECT 3]]></sql>
+		<sql adapterClass="org.apache.cayenne.dba.postgres.PostgresAdapter"><![CDATA[SELECT 4]]></sql>
+		<sql adapterClass="org.example.CustomAdapter"><![CDATA[SELECT 5]]></sql>
+	</sqlQuery>
 	<cgen xmlns="http://cayenne.apache.org/schema/14/cgen">
 		<destDir>src/main/java</destDir>
 	</cgen>

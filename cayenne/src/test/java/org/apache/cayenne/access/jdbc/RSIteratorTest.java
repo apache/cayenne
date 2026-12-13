@@ -24,10 +24,10 @@ import org.apache.cayenne.access.jdbc.reader.DefaultRowReaderFactory;
 import org.apache.cayenne.access.jdbc.reader.RowReader;
 import org.apache.cayenne.access.types.ExtendedTypeMap;
 import org.apache.cayenne.query.resolved.ResolvedQueries;
+import org.apache.cayenne.unit.db.TestDatabase;
 import org.apache.cayenne.unit.jdbc.TestConnection;
 import org.apache.cayenne.unit.jdbc.TestResultSet;
 import org.apache.cayenne.unit.jdbc.TestStatement;
-import org.apache.cayenne.unit.TestAdapters;
 import org.junit.jupiter.api.Test;
 
 import java.sql.Connection;
@@ -49,7 +49,7 @@ public class RSIteratorTest {
 
 		RSColumn[] columns = RSColumn.rowBuilder().resultSet(rs).build(new ExtendedTypeMap());
 		RowReader<?> rowReader = new DefaultRowReaderFactory().rowReader(columns, null, ResolvedQueries.select(),
-				TestAdapters.jdbc());
+				TestDatabase.genericDatabase());
 
 		RSIterator it = new RSIterator(s, rs, rowReader);
 

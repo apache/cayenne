@@ -21,25 +21,25 @@ package org.apache.cayenne.access;
 
 import org.apache.cayenne.CayenneRuntime;
 import org.apache.cayenne.CayenneRuntimeException;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.di.Inject;
 import org.apache.cayenne.event.EventManager;
 import org.apache.cayenne.map.DataMap;
-import org.apache.cayenne.map.compiled.TestMappings;
-import org.apache.cayenne.query.resolved.ResolvedSQL;
-import org.apache.cayenne.query.resolved.ResolvedQueries;
-import org.apache.cayenne.query.SQLQuery;
 import org.apache.cayenne.map.DbEntity;
-import org.apache.cayenne.map.compiled.CompiledMapping;
-
 import org.apache.cayenne.map.ObjEntity;
+import org.apache.cayenne.map.compiled.CompiledMapping;
+import org.apache.cayenne.map.compiled.TestMappings;
+import org.apache.cayenne.query.SQLQuery;
+import org.apache.cayenne.query.resolved.ResolvedQueries;
+import org.apache.cayenne.query.resolved.ResolvedSQL;
 import org.apache.cayenne.unit.CayenneProjects;
 import org.apache.cayenne.unit.CayenneTestsEnv;
-import org.apache.cayenne.unit.DataNodes;
+import org.apache.cayenne.unit.db.TestDatabase;
 import org.junit.jupiter.api.Test;
-
-import java.util.List;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -50,94 +50,142 @@ public class CayenneRuntimeNodesIT {
             .withExtraModules(b -> b.bind(DataRowStoreFactory.class).to(ShutdownTrackingRowStoreFactory.class));
 
     @Test
-    public void lookupDataNode() {
+    public void lookupDatabase() {
 
         CayenneRuntime domain = env.runtime();
 
-        // an unmapped DataMap falls back to the default node, so drop it to test the "no node" case below
-        domain.setDefaultNode(null);
+        // an unmapped DataMap falls back to the default database, so drop it to test the "no database" case below
+        domain.setDefaultDatabaseName(null);
 
-        DataNode n1 = DataNodes.named("n1");
-        domain.addNode(n1, List.of("m1"));
+        Database n1 = TestDatabase.genericDatabase("n1");
+        domain.addDatabase(n1, List.of("m1"));
 
-        DataNode n2 = DataNodes.named("n2");
-        domain.addNode(n2, List.of("m2"));
+        Database n2 = TestDatabase.genericDatabase("n2");
+        domain.addDatabase(n2, List.of("m2"));
 
-        assertSame(n1, domain.lookupDataNode("m1"));
-        assertSame(n2, domain.lookupDataNode("m2"));
+        assertSame(n1, domain.lookupDatabase("m1"));
+        assertSame(n2, domain.lookupDatabase("m2"));
 
-        assertThrows(CayenneRuntimeException.class, () -> domain.lookupDataNode("m3"));
+        assertThrows(CayenneRuntimeException.class, () -> domain.lookupDatabase("m3"));
     }
 
     @Test
-    public void lookupDataNode_Default() {
+    public void lookupDatabase_Default() {
 
         CayenneRuntime domain = env.runtime();
 
-        DataNode n1 = DataNodes.named("n1");
-        domain.addNode(n1, List.of("m1"));
-        domain.setDefaultNode(n1);
+        Database n1 = TestDatabase.genericDatabase("n1");
+        domain.addDatabase(n1, List.of("m1"));
+        domain.setDefaultDatabaseName(n1.getName());
 
-        DataNode n2 = DataNodes.named("n2");
-        domain.addNode(n2, List.of("m2"));
+        Database n2 = TestDatabase.genericDatabase("n2");
+        domain.addDatabase(n2, List.of("m2"));
 
-        assertSame(n1, domain.lookupDataNode("m1"));
-        assertSame(n2, domain.lookupDataNode("m2"));
+        assertSame(n1, domain.lookupDatabase("m1"));
+        assertSame(n2, domain.lookupDatabase("m2"));
 
         // must map to default
-        assertSame(n1, domain.lookupDataNode("m3"));
+        assertSame(n1, domain.lookupDatabase("m3"));
     }
 
     @Test
-    public void lookupDataNodeForQuery() {
+    public void lookupDatabaseForQuery() {
 
         CayenneRuntime domain = env.runtime();
-        domain.setDefaultNode(null);
+        domain.setDefaultDatabaseName(null);
 
         DataMap m1 = new DataMap("m1");
         DbEntity e1 = new DbEntity("E1");
         m1.addDbEntity(e1);
-        DataNode n1 = DataNodes.named("n1");
-        domain.addNode(n1, List.of("m1"));
+        Database n1 = TestDatabase.genericDatabase("n1");
+        domain.addDatabase(n1, List.of("m1"));
 
-        DataNode n2 = DataNodes.named("n2");
-        domain.addNode(n2, List.of());
+        Database n2 = TestDatabase.genericDatabase("n2");
+        domain.addDatabase(n2, List.of());
 
         // a query with a root is routed by its DataMap
         CompiledMapping mapping = TestMappings.compile(m1);
-        assertSame(n1, domain.lookupDataNode(ResolvedQueries.select(null, mapping.schema().table("E1"))));
+        assertSame(n1, domain.lookupDatabase(ResolvedQueries.select(null, mapping.schema().table("E1"))));
 
-        // a rootless SQL statement by its node name, or else to the default node
-        assertSame(n2, domain.lookupDataNode(SQLQuery.of("SELECT 1").dataNode("n2").resolve(mapping)));
+        // a rootless SQL statement by its database name, or else to the default database
+        assertSame(n2, domain.lookupDatabase(SQLQuery.of("SELECT 1").database("n2").resolve(mapping)));
         assertThrows(CayenneRuntimeException.class,
-                () -> domain.lookupDataNode(SQLQuery.of("SELECT 1").dataNode("n3").resolve(mapping)));
-        assertThrows(CayenneRuntimeException.class, () -> domain.lookupDataNode(ResolvedSQL.raw("SELECT 1")));
+                () -> domain.lookupDatabase(SQLQuery.of("SELECT 1").database("n3").resolve(mapping)));
+        assertThrows(CayenneRuntimeException.class, () -> domain.lookupDatabase(ResolvedSQL.raw("SELECT 1")));
 
-        domain.setDefaultNode(n1);
-        assertSame(n1, domain.lookupDataNode(ResolvedSQL.raw("SELECT 1")));
+        domain.setDefaultDatabaseName(n1.getName());
+        assertSame(n1, domain.lookupDatabase(ResolvedSQL.raw("SELECT 1")));
     }
 
     @Test
     public void nodes() throws Exception {
         CayenneRuntime domain = env.runtime();
-        assertEquals(1, domain.getDataNodes().size());
-        DataNode node = DataNodes.named("1");
-        domain.addNode(node, List.of());
-        assertEquals(2, domain.getDataNodes().size());
-        node = DataNodes.named("2");
-        domain.addNode(node, List.of());
-        assertEquals(3, domain.getDataNodes().size());
+        assertEquals(1, domain.getDatabaseNames().size());
+        Database database = TestDatabase.genericDatabase("1");
+        domain.addDatabase(database, List.of());
+        assertEquals(2, domain.getDatabaseNames().size());
+        database = TestDatabase.genericDatabase("2");
+        domain.addDatabase(database, List.of());
+        assertEquals(3, domain.getDatabaseNames().size());
     }
 
     @Test
     public void nodeMaps() {
         CayenneRuntime domain = env.runtime();
-        domain.setDefaultNode(null);
-        assertThrows(CayenneRuntimeException.class, () -> domain.lookupDataNode("map"));
+        domain.setDefaultDatabaseName(null);
+        assertThrows(CayenneRuntimeException.class, () -> domain.lookupDatabase("map"));
 
-        DataNode node = DataNodes.named("1");
-        domain.addNode(node, List.of("map"));
-        assertSame(node, domain.lookupDataNode("map"));
+        Database database = TestDatabase.genericDatabase("1");
+        domain.addDatabase(database, List.of("map"));
+        assertSame(database, domain.lookupDatabase("map"));
+    }
+
+    @Test
+    public void addDatabase_Lazy() {
+        CayenneRuntime domain = env.runtime();
+
+        AtomicInteger calls = new AtomicInteger();
+        Database database = TestDatabase.genericDatabase("lazy");
+        domain.addDatabase("lazy", () -> {
+            if (calls.incrementAndGet() == 1) {
+                throw new CayenneRuntimeException("first call fails");
+            }
+            return database;
+        }, List.of("lazy-map"));
+
+        // listing the Databases doesn't create them
+        assertTrue(domain.getDatabaseNames().contains("lazy"));
+        assertEquals(0, calls.get());
+
+        // a failure is not remembered, the next access retries
+        assertThrows(CayenneRuntimeException.class, () -> domain.getDatabase("lazy"));
+        assertSame(database, domain.getDatabase("lazy"));
+        assertSame(database, domain.lookupDatabase("lazy-map"));
+        assertEquals(2, calls.get());
+    }
+
+    @Test
+    public void addDatabase_NameMismatch() {
+        CayenneRuntime domain = env.runtime();
+        domain.addDatabase("a", () -> TestDatabase.genericDatabase("b"), List.of());
+        assertThrows(CayenneRuntimeException.class, () -> domain.getDatabase("a"));
+    }
+
+    @Test
+    public void removeDatabase_Default() {
+        CayenneRuntime domain = env.runtime();
+        String name = domain.getDefaultDatabaseName();
+        assertNotNull(name);
+
+        domain.removeDatabase(name);
+        assertNull(domain.getDefaultDatabaseName());
+        assertNull(domain.getDatabase(name));
+    }
+
+    @Test
+    public void setDefaultDatabaseName_Unknown() {
+        CayenneRuntime domain = env.runtime();
+        assertThrows(IllegalArgumentException.class, () -> domain.setDefaultDatabaseName("nosuchdb"));
     }
 
     @Test
@@ -162,15 +210,15 @@ public class CayenneRuntimeNodesIT {
     @Test
     public void recompileUnroutesMissingMaps() {
         CayenneRuntime domain = env.runtime();
-        domain.setDefaultNode(null);
+        domain.setDefaultDatabaseName(null);
 
-        DataNode node = DataNodes.named("n1");
-        domain.addNode(node, List.of("kept", "dropped"));
-        assertSame(node, domain.lookupDataNode("dropped"));
+        Database database = TestDatabase.genericDatabase("n1");
+        domain.addDatabase(database, List.of("kept", "dropped"));
+        assertSame(database, domain.lookupDatabase("dropped"));
 
         domain.recompile(List.of(new DataMap("kept")));
-        assertSame(node, domain.lookupDataNode("kept"));
-        assertThrows(CayenneRuntimeException.class, () -> domain.lookupDataNode("dropped"));
+        assertSame(database, domain.lookupDatabase("kept"));
+        assertThrows(CayenneRuntimeException.class, () -> domain.lookupDatabase("dropped"));
     }
 
     @Test

@@ -18,14 +18,6 @@
  ****************************************************************/
 package org.apache.cayenne.query;
 
-import java.sql.Date;
-import java.sql.SQLException;
-import java.sql.Types;
-import java.time.LocalDateTime;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.DataRow;
 import org.apache.cayenne.QueryResult;
@@ -33,8 +25,7 @@ import org.apache.cayenne.ResultBatchIterator;
 import org.apache.cayenne.ResultIterator;
 import org.apache.cayenne.SelectResult;
 import org.apache.cayenne.access.DataContext;
-import org.apache.cayenne.dba.DbAdapter;
-import org.apache.cayenne.dba.frontbase.FrontBaseAdapter;
+import org.apache.cayenne.db.Dialects;
 import org.apache.cayenne.test.jdbc.TableHelper;
 import org.apache.cayenne.testdo.testmap.Painting;
 import org.apache.cayenne.unit.CayenneProjects;
@@ -43,6 +34,14 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
+
+import java.sql.Date;
+import java.sql.SQLException;
+import java.sql.Types;
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -108,18 +107,18 @@ public class SQLQueryIT {
 	}
 
 	@Test
-	public void dataNode() throws Exception {
+	public void database() throws Exception {
 		createPaintingsDataSet();
 
 		List<DataRow> result = SQLQuery.of("SELECT * FROM PAINTING")
-				.dataNode(env.dataNode().getName())
+				.database(env.database().getName())
 				.select(context);
 		assertEquals(20, result.size());
 	}
 
 	@Test
-	public void dataNode_Unknown() throws Exception {
-		SQLQuery<DataRow> query = SQLQuery.of("SELECT * FROM PAINTING").dataNode("no_such_node");
+	public void database_Unknown() throws Exception {
+		SQLQuery<DataRow> query = SQLQuery.of("SELECT * FROM PAINTING").database("no_such_node");
 		CayenneRuntimeException e = assertThrows(CayenneRuntimeException.class, () -> query.select(context));
 		assertTrue(e.getMessage().contains("no_such_node"), e.getMessage());
 	}
@@ -127,17 +126,17 @@ public class SQLQueryIT {
 	@Test
 	public void dialect() throws Exception {
 		createPaintingsDataSet();
-		Class<? extends DbAdapter> adapterType = env.runtime().getDefaultNode().getAdapter().getClass();
+		String dialect = env.runtime().getDefaultDatabase().getDialect();
 
-		// the dialect of the current adapter replaces the default SQL
+		// the dialect of the current Database replaces the default SQL
 		List<DataRow> matching = SQLQuery.of("SELECT * FROM PAINTING")
-				.dialect(adapterType, "SELECT * FROM PAINTING WHERE PAINTING_ID <= 5")
+				.dialect(dialect, "SELECT * FROM PAINTING WHERE PAINTING_ID <= 5")
 				.select(context);
 		assertEquals(5, matching.size());
 
-		// the dialect of another adapter is ignored
+		// the SQL of another dialect is ignored
 		List<DataRow> notMatching = SQLQuery.of("SELECT * FROM PAINTING")
-				.dialect(FrontBaseAdapter.class, "SELECT * FROM PAINTING WHERE PAINTING_ID <= 5")
+				.dialect(Dialects.FRONTBASE, "SELECT * FROM PAINTING WHERE PAINTING_ID <= 5")
 				.select(context);
 		assertEquals(20, notMatching.size());
 	}
@@ -145,12 +144,12 @@ public class SQLQueryIT {
 	@Test
 	public void dialect_Append() throws Exception {
 		createPaintingsDataSet();
-		Class<? extends DbAdapter> adapterType = env.runtime().getDefaultNode().getAdapter().getClass();
+		String dialect = env.runtime().getDefaultDatabase().getDialect();
 
 		List<DataRow> result = SQLQuery.of("SELECT * FROM PAINTING")
 				.append(" WHERE PAINTING_ID <= 3")
-				.dialect(adapterType, "SELECT * FROM PAINTING")
-				.dialectAppend(adapterType, " WHERE PAINTING_ID <= 5")
+				.dialect(dialect, "SELECT * FROM PAINTING")
+				.dialectAppend(dialect, " WHERE PAINTING_ID <= 5")
 				.select(context);
 		assertEquals(5, result.size());
 	}
@@ -625,7 +624,7 @@ public class SQLQueryIT {
 
 	@Test
 	public void update_IgnoresGeneratedKeys() {
-		if (env.testDbAdapter().supportsGeneratedKeys()) {
+		if (env.testDatabase().supportsGeneratedKeys()) {
 			int inserted = SQLQuery.of("INSERT INTO GENERATED_COLUMN (NAME) VALUES ('Surikov')")
 					.returnGeneratedKeys(true)
 					.update(context);
@@ -647,27 +646,27 @@ public class SQLQueryIT {
 	}
 
 	@Test
-	public void execute_Update_DataNode() throws Exception {
+	public void execute_Update_Database() throws Exception {
 		int inserted = update(SQLQuery.of("INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME) VALUES (1, 'a')")
-				.dataNode(env.dataNode().getName()));
+				.database(env.database().getName()));
 		assertEquals(1, inserted);
 		assertEquals(1L, env.table("ARTIST").getLong("ARTIST_ID"));
 	}
 
 	@Test
-	public void execute_Update_DataNode_Unknown() throws Exception {
+	public void execute_Update_Database_Unknown() throws Exception {
 		SQLQuery<DataRow> query = SQLQuery.of("INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME) VALUES (1, 'a')")
-				.dataNode("no_such_node");
+				.database("no_such_node");
 		CayenneRuntimeException e = assertThrows(CayenneRuntimeException.class, () -> query.execute(context));
 		assertTrue(e.getMessage().contains("no_such_node"), e.getMessage());
 	}
 
 	@Test
 	public void execute_Update_Dialect() throws Exception {
-		Class<? extends DbAdapter> adapterType = env.runtime().getDefaultNode().getAdapter().getClass();
+		String dialect = env.runtime().getDefaultDatabase().getDialect();
 
 		int inserted = update(SQLQuery.of("INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME) VALUES (1, 'default')")
-				.dialect(adapterType, "INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME) VALUES (2, 'dialect')"));
+				.dialect(dialect, "INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME) VALUES (2, 'dialect')"));
 
 		assertEquals(1, inserted);
 		assertEquals(2L, env.table("ARTIST").getLong("ARTIST_ID"));
@@ -677,7 +676,7 @@ public class SQLQueryIT {
 	@Test
 	public void execute_Update_Dialect_OtherAdapter() throws Exception {
 		int inserted = update(SQLQuery.of("INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME) VALUES (1, 'default')")
-				.dialect(FrontBaseAdapter.class, "INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME) VALUES (2, 'dialect')"));
+				.dialect(Dialects.FRONTBASE, "INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME) VALUES (2, 'dialect')"));
 
 		assertEquals(1, inserted);
 		assertEquals(1L, env.table("ARTIST").getLong("ARTIST_ID"));
@@ -686,12 +685,12 @@ public class SQLQueryIT {
 
 	@Test
 	public void execute_Update_Dialect_Append() throws Exception {
-		Class<? extends DbAdapter> adapterType = env.runtime().getDefaultNode().getAdapter().getClass();
+		String dialect = env.runtime().getDefaultDatabase().getDialect();
 
 		int inserted = update(SQLQuery.of("INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME)")
 				.append(" VALUES (1, 'default')")
-				.dialect(adapterType, "INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME)")
-				.dialectAppend(adapterType, " VALUES (2, 'dialect')"));
+				.dialect(dialect, "INSERT INTO ARTIST (ARTIST_ID, ARTIST_NAME)")
+				.dialectAppend(dialect, " VALUES (2, 'dialect')"));
 
 		assertEquals(1, inserted);
 		assertEquals(2L, env.table("ARTIST").getLong("ARTIST_ID"));
@@ -699,7 +698,7 @@ public class SQLQueryIT {
 
 	@Test
 	public void execute_ReturnGeneratedKeys() {
-		if (env.testDbAdapter().supportsGeneratedKeys()) {
+		if (env.testDatabase().supportsGeneratedKeys()) {
 			List<QueryResult> response = SQLQuery.of("INSERT INTO GENERATED_COLUMN (NAME) VALUES ('Surikov')")
 					.dataMap("testmap")
 					.returnGeneratedKeys(true)
@@ -745,7 +744,7 @@ public class SQLQueryIT {
 		assertEquals(1, rows.size());
 
 		DataRow row = (DataRow) rows.getFirst();
-		if (env.testDbAdapter().isLowerCaseNames()) {
+		if (env.testDatabase().isLowerCaseNames()) {
 			assertTrue(row.containsKey("artist_id"));
 			assertEquals(1L, ((Number) row.get("artist_id")).longValue());
 			assertEquals("a", row.get("artist_name"));
@@ -762,7 +761,7 @@ public class SQLQueryIT {
 
 		List<DataRow> rows = SQLQuery.of("SELECT * FROM ARTIST").select(context);
 		assertEquals(1, rows.size());
-		assertEquals("a", rows.getFirst().get(env.testDbAdapter().isLowerCaseNames() ? "artist_name" : "ARTIST_NAME"));
+		assertEquals("a", rows.getFirst().get(env.testDatabase().isLowerCaseNames() ? "artist_name" : "ARTIST_NAME"));
 	}
 
 	@Test

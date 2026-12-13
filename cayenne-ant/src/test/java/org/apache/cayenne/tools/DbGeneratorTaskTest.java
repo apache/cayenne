@@ -19,14 +19,15 @@
 
 package org.apache.cayenne.tools;
 
-import org.apache.cayenne.dba.DbAdapter;
-import org.apache.cayenne.dba.hsqldb.HSQLDBAdapter;
-import org.apache.cayenne.dba.sqlserver.SQLServerAdapter;
+import org.apache.cayenne.db.Database;
+import org.apache.cayenne.db.hsqldb.HSQLDBDatabase;
+import org.apache.cayenne.db.sqlserver.SQLServerDatabase;
 import org.apache.cayenne.dbsync.reverse.configuration.ToolsModule;
 import org.apache.cayenne.di.DIBootstrap;
 import org.apache.cayenne.di.Injector;
 import org.apache.cayenne.unit.jdbc.TestConnection;
 import org.apache.cayenne.unit.jdbc.TestDataSource;
+import org.apache.cayenne.db.Dialects;
 import org.junit.jupiter.api.Test;
 import org.slf4j.helpers.NOPLogger;
 
@@ -59,13 +60,13 @@ public class DbGeneratorTaskTest {
 
         DbGeneratorTask task = new DbGeneratorTask();
 
-        DbAdapter detectedAdapter = task.getAdapter(injector, ds);
-        assertTrue(detectedAdapter instanceof HSQLDBAdapter);
+        Database detectedDatabase = task.getDatabase(injector, ds);
+        assertTrue(detectedDatabase instanceof HSQLDBDatabase);
 
-        task.setAdapter(SQLServerAdapter.class.getName());
+        task.setDialect(Dialects.SQLSERVER);
 
-        DbAdapter sqlServerAdapter = task.getAdapter(injector, ds);
-        assertTrue(sqlServerAdapter instanceof SQLServerAdapter);
+        Database sqlServerDatabase = task.getDatabase(injector, ds);
+        assertTrue(sqlServerDatabase instanceof SQLServerDatabase);
     }
 
     @Test

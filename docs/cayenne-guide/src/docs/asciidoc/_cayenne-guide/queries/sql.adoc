@@ -37,10 +37,11 @@ And here is an example of running a non-selecting SQL:
 include::{java-examples}/SQLQueryTest.java[tags=exec]
 ----
 
-Specific SQL may not portable across databases. A query can carry alternative "dialects" of their SQL, keyed by the
-`DbAdapter` class of the database they apply to. When the query runs, Cayenne picks the dialect matching the adapter of
-the target `DataNode`, falling back to the default SQL when there is none. Just like the default SQL can be extended with `append(..)`, a
-dialect can be built up incrementally with `dialectAppend(..)`:
+Specific SQL may not be portable across databases. A query can carry alternative versions of its SQL, keyed by the name
+of the SQL dialect of the database they apply to (e.g. `"postgres"` or `"mysql"`; the names of the built-in dialects are
+the constants of `org.apache.cayenne.db.Dialects`). When the query runs, Cayenne picks the SQL of the dialect of the
+target `Database`, falling back to the default SQL when there is none. Just like the default SQL can be extended with
+`append(..)`, the SQL of a dialect can be built up incrementally with `dialectAppend(..)`:
 
 [source,java,indent=0]
 ----
@@ -48,10 +49,10 @@ include::{java-examples}/SQLQueryTest.java[tags=dialect]
 ----
 
 In some cases, you may not have any OR mapping (i.e., no DataMaps) in the project, and would still liek to run raw SQL. If you
-only have one database (a single default DataNode), this will simply work. But if multiple databases are present,
-you will need to add an explicit hint as to what DataNode should be called:
+only have one database (a single default Database), this will simply work. But if multiple databases are present,
+you will need to add an explicit hint as to what Database should be called:
 
 [source,java,indent=0]
 ----
-include::{java-examples}/SQLQueryTest.java[tags=dataNode]
+include::{java-examples}/SQLQueryTest.java[tags=database]
 ----

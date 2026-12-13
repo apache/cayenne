@@ -20,7 +20,7 @@
 package org.apache.cayenne.query;
 
 /**
- * An adapter-independent description of a single column in a {@link ProcedureQuery} result set. Used to explicitly
+ * a Database-independent description of a single column in a {@link ProcedureQuery} result set. Used to explicitly
  * describe procedure results when ResultSet metadata is insufficient. Translated into a runtime {@code ColumnDescriptor}
  * at query execution time.
  *

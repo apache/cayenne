@@ -23,7 +23,7 @@ We'll use the following SQL script to alter the demo database:
 
 [source,sql]
 ----
-CREATE TABLE cayenne_demo.painting_info (INFO VARCHAR(255) NULL, PAINTING_ID INT NOT NULL, PRIMARY KEY (PAINTING_ID)) ENGINE=InnoDB;
+CREATE TABLE cayenne_demo.painting_info (INFO VARCHAR(255) NULL, PAINTING_ID INT NOT NULL, PRIMARY KEY (PAINTING_ID));
 ALTER TABLE cayenne_demo.gallery ADD COLUMN FOUNDED_DATE DATE;
 ALTER TABLE cayenne_demo.painting_info ADD FOREIGN KEY (PAINTING_ID) REFERENCES cayenne_demo.painting (ID);
 ----
@@ -76,7 +76,7 @@ should not know about:
 
 [source,sql]
 ----
-CREATE TABLE cayenne_demo.legacy_painting_info (ID INT NOT NULL AUTO_INCREMENT, INFO VARCHAR(255) NULL, PAINTING_ID INT NOT NULL, PRIMARY KEY (ID)) ENGINE=InnoDB;
+CREATE TABLE cayenne_demo.legacy_painting_info (ID INT NOT NULL AUTO_INCREMENT, INFO VARCHAR(255) NULL, PAINTING_ID INT NOT NULL, PRIMARY KEY (ID));
 ALTER TABLE cayenne_demo.artist ADD COLUMN __service_column INT;
 ALTER TABLE cayenne_demo.gallery ADD COLUMN __service_column INT;
 ALTER TABLE cayenne_demo.painting ADD COLUMN __service_column INT;

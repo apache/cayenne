@@ -23,14 +23,14 @@ import java.sql.DatabaseMetaData;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.dbsync.reverse.filters.CatalogFilter;
 import org.apache.cayenne.dbsync.reverse.filters.SchemaFilter;
 
 public abstract class PerCatalogAndSchemaLoader extends AbstractLoader {
 
-    PerCatalogAndSchemaLoader(DbAdapter adapter, DbLoaderConfiguration config, DbLoaderDelegate delegate) {
-        super(adapter, config, delegate);
+    PerCatalogAndSchemaLoader(Database database, DbLoaderConfiguration config, DbLoaderDelegate delegate) {
+        super(database, config, delegate);
     }
 
     public void load(DatabaseMetaData metaData, DbLoadDataStore map) throws SQLException {

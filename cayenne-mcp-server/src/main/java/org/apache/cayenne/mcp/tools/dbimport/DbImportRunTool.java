@@ -27,7 +27,6 @@ import org.apache.cayenne.dbsync.DbSyncModule;
 import org.apache.cayenne.dbsync.reverse.configuration.ToolsModule;
 import org.apache.cayenne.dbsync.reverse.dbimport.DbImportConfiguration;
 import org.apache.cayenne.dbsync.reverse.dbimport.DbImportModule;
-import org.apache.cayenne.di.DIBootstrap;
 import org.apache.cayenne.di.Injector;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.modeler.pref.PreferenceNodeIds;
@@ -44,6 +43,10 @@ import org.apache.cayenne.mcp.tools.dbimport.protocol.DbImportRunResult;
 import org.apache.cayenne.mcp.tools.dbimport.protocol.DbImportSummary;
 import org.apache.cayenne.mcp.tools.dbimport.protocol.DbImportValidation;
 import org.apache.cayenne.projecttools.ProjectToolsModule;
+import org.apache.cayenne.di.DIBootstrap;
+import org.apache.cayenne.di.Module;
+import org.apache.cayenne.di.spi.ModuleLoader;
+import org.apache.cayenne.tools.CayenneToolsModuleProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -58,6 +61,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
+import java.util.ArrayList;
 
 /**
  * MCP tool that runs Cayenne dbimport for a single DataMap inside a Cayenne project.
@@ -75,21 +79,13 @@ public class DbImportRunTool {
     private static final Logger LOGGER = LoggerFactory.getLogger(DbImportRunTool.class);
 
     private final PrefsLocator prefsLocator;
-    private final Injector injector;
 
-    // Memoized driver classloader — reused while the classpath entries list is unchanged
-    private volatile CachedClassLoader cachedClassLoader;
+    // Memoized classloader of the Modeler classpath (JDBC drivers, tools extensions) and the injector with the
+    // modules auto-loaded from it, reused while the classpath entries list is unchanged
+    private volatile Tools cachedTools;
 
     public DbImportRunTool(PrefsLocator prefsLocator) {
         this.prefsLocator = prefsLocator;
-        this.injector = DIBootstrap.createInjector(
-                new DbSyncModule(),
-                new ToolsModule(LOGGER),
-                new DbImportModule(),
-                new ProjectToolsModule(),
-                new McpProjectLoaderModule(),
-                b -> b.bind(InstrumentedDbImportAction.class).to(InstrumentedDbImportAction.class)
-        );
     }
 
     public static McpServerFeatures.SyncToolSpecification spec(McpJsonMapper jsonMapper,
@@ -158,7 +154,8 @@ public class DbImportRunTool {
         Project project;
         try {
             // TODO: loading the project here, and then again within InstrumentedDbImportAction
-            project = injector
+            project = tools()
+                    .injector()
                     .getInstance(ProjectLoader.class)
                     .load(projectFile.toUri().toURL());
         } catch (Exception e) {
@@ -203,19 +200,19 @@ public class DbImportRunTool {
                 projectFile.toAbsolutePath().toString(),
                 connector.getUrl(),
                 connector.getJdbcDriver(),
-                connector.getDbAdapter()
+                connector.getDialect()
         );
 
         // Set the thread context classloader so DefaultClassLoaderManager (used by
         // DriverDataSourceFactory → AdhocObjectFactory) picks up the driver JARs from preferences.
         // Driver loading and connection failures surface as exceptions from action.execute() below.
-        ClassLoader driverCl = buildDriverClassLoader();
+        Tools tools = tools();
         ClassLoader previousCl = Thread.currentThread().getContextClassLoader();
-        Thread.currentThread().setContextClassLoader(driverCl);
+        Thread.currentThread().setContextClassLoader(tools.classLoader());
         Supplier<List<String>> stopCapture = McpLoggingHandler.startCapture("org.apache.cayenne.dbsync");
         List<String> warnings;
         try {
-            InstrumentedDbImportAction action = injector.getInstance(InstrumentedDbImportAction.class);
+            InstrumentedDbImportAction action = tools.injector().getInstance(InstrumentedDbImportAction.class);
             DbImportConfiguration config = buildConfig(connector, dataMapName, projectFile);
             action.execute(config);
 
@@ -242,7 +239,7 @@ public class DbImportRunTool {
                         new DbImportValidation(true, true, true, true, false),
                         resolved);
             }
-            InstrumentedDbImportAction action = injector.getInstance(InstrumentedDbImportAction.class);
+            InstrumentedDbImportAction action = tools.injector().getInstance(InstrumentedDbImportAction.class);
             DbImportSummary partial = action.buildSummary(0);
             String msg = e.getMessage() != null ? e.getMessage() : e.getClass().getName();
             return new DbImportRunResult("error", partial, resolved, warnings, DbImportValidation.ALL_PASSED,
@@ -258,18 +255,18 @@ public class DbImportRunTool {
         config.setUrl(connector.getUrl());
         config.setUsername(connector.getUserName());
         config.setPassword(connector.getPassword());
-        config.setAdapter(connector.getDbAdapter());
+        config.setDialect(connector.getDialect());
         config.setDataMapName(dataMapName);
         config.setCayenneProject(projectFile.toFile());
         config.setUseDataMapDbImport(true);
         return config;
     }
 
-    private ClassLoader buildDriverClassLoader() {
+    private Tools tools() {
         List<String> entries = new ClasspathPrefs(prefsLocator.appNode(ClasspathPrefs.NODE)).getEntries();
-        CachedClassLoader cached = this.cachedClassLoader;
-        if (cached != null && cached.entries.equals(entries)) {
-            return cached.loader;
+        Tools cached = this.cachedTools;
+        if (cached != null && cached.entries().equals(entries)) {
+            return cached;
         }
         URL[] urls = entries.stream()
                 .map(e -> {
@@ -282,8 +279,18 @@ public class DbImportRunTool {
                 .filter(Objects::nonNull)
                 .toArray(URL[]::new);
         ClassLoader loader = new URLClassLoader(urls, getClass().getClassLoader());
-        this.cachedClassLoader = new CachedClassLoader(entries, loader);
-        return loader;
+        List<Module> modules = new ArrayList<>(new ModuleLoader().load(CayenneToolsModuleProvider.class, loader));
+        modules.add(new DbSyncModule());
+        modules.add(new ToolsModule(LOGGER));
+        modules.add(new DbImportModule());
+        modules.add(new ProjectToolsModule());
+        modules.add(new McpProjectLoaderModule());
+        modules.add(b -> b.bind(InstrumentedDbImportAction.class).to(InstrumentedDbImportAction.class));
+        Injector injector = DIBootstrap.createInjector(modules);
+
+        Tools tools = new Tools(entries, loader, injector);
+        this.cachedTools = tools;
+        return tools;
     }
 
     private static DbImportRunResult validationFailed(DbImportErrorCode code, String message,
@@ -323,6 +330,6 @@ public class DbImportRunTool {
         return null;
     }
 
-    private record CachedClassLoader(List<String> entries, ClassLoader loader) {
+    private record Tools(List<String> entries, ClassLoader classLoader, Injector injector) {
     }
 }

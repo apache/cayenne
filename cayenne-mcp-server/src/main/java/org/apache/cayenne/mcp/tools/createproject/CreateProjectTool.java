@@ -32,7 +32,10 @@ import org.apache.cayenne.project.Project;
 import org.apache.cayenne.project.upgrade.UpgradeHandler;
 import org.apache.cayenne.projecttools.ProjectSaver;
 import org.apache.cayenne.projecttools.ProjectToolsModule;
-import org.apache.cayenne.tools.ToolsInjectorBuilder;
+import org.apache.cayenne.di.DIBootstrap;
+import org.apache.cayenne.di.spi.ModuleLoader;
+import org.apache.cayenne.tools.CayenneToolsModuleProvider;
+import org.apache.cayenne.di.Module;
 
 import javax.lang.model.SourceVersion;
 import java.io.IOException;
@@ -41,6 +44,7 @@ import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.ArrayList;
 
 /**
  * MCP tool that creates a new empty Cayenne project with a single empty DataMap, saved in the current project format,
@@ -57,10 +61,11 @@ public class CreateProjectTool {
     private final Injector injector;
 
     public CreateProjectTool() {
-        this.injector = new ToolsInjectorBuilder()
-                .addModule(new ProjectToolsModule())
-                .addModule(new McpProjectLoaderModule())
-                .create();
+        List<Module> modules = new ArrayList<>(
+                new ModuleLoader().load(CayenneToolsModuleProvider.class, CreateProjectTool.class.getClassLoader()));
+        modules.add(new ProjectToolsModule());
+        modules.add(new McpProjectLoaderModule());
+        this.injector = DIBootstrap.createInjector(modules);
     }
 
     public static McpServerFeatures.SyncToolSpecification spec(McpJsonMapper jsonMapper) {

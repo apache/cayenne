@@ -650,7 +650,7 @@ public class JsonTypeIT {
 
     private void testJson(String jsonString) {
         testJsonVarchar(jsonString);
-        if (env.testDbAdapter().supportsJsonType()) {
+        if (env.testDatabase().supportsJsonType()) {
             testJsonOther(jsonString);
         }
     }

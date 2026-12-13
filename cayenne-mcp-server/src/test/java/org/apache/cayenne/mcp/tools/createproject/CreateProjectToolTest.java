@@ -28,7 +28,10 @@ import org.apache.cayenne.mcp.tools.upgrade.UpgradeProjectTool;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.project.ProjectLoader;
 import org.apache.cayenne.projecttools.ProjectToolsModule;
-import org.apache.cayenne.tools.ToolsInjectorBuilder;
+import org.apache.cayenne.di.DIBootstrap;
+import org.apache.cayenne.di.spi.ModuleLoader;
+import org.apache.cayenne.tools.CayenneToolsModuleProvider;
+import org.apache.cayenne.di.Module;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -37,6 +40,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.ArrayList;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -54,10 +58,12 @@ public class CreateProjectToolTest {
     @BeforeAll
     public static void createTool() {
         tool = new CreateProjectTool();
-        loaderInjector = new ToolsInjectorBuilder()
-                .addModule(new ProjectToolsModule())
-                .addModule(new McpProjectLoaderModule())
-                .create();
+        ClassLoader classLoader = CreateProjectToolTest.class.getClassLoader();
+        List<Module> modules = new ArrayList<>(
+                new ModuleLoader().load(CayenneToolsModuleProvider.class, classLoader));
+        modules.add(new ProjectToolsModule());
+        modules.add(new McpProjectLoaderModule());
+        loaderInjector = DIBootstrap.createInjector(modules);
     }
 
     @Test

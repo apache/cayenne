@@ -21,7 +21,7 @@ package org.apache.cayenne.map;
 
 import org.apache.cayenne.project.ProjectNode;
 import org.apache.cayenne.project.ProjectNodeVisitor;
-import org.apache.cayenne.dba.TypesMapping;
+import org.apache.cayenne.db.TypesMapping;
 import org.apache.cayenne.util.XMLEncoder;
 
 /**

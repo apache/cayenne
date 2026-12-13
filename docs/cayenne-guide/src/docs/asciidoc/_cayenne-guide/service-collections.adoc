@@ -26,9 +26,11 @@ Note that the collection keys below are defined as constants in `org.apache.caye
 .^|`Map<String,String>`
 .^|Properties used by built-in Cayenne services. The keys in this map are the property names from the table in Appendix A.
 
-.^|`cayenne.adapter_detectors`
-.^|`List<DbAdapterDetector>`
-.^|Contains objects that can discover the type of current database and install the correct DbAdapter in runtime.
+.^|`cayenne.database_detectors`
+.^|`Map<String,DatabaseDetector>`
+.^|User-provided objects creating the Database of a SQL dialect, keyed by the dialect name. They replace the built-in
+detectors of the same dialect and are tried first when detecting the database. Contribute to it with
+`CoreModuleExtender.addDatabaseDetector(..)`.
 
 .^|`cayenne.domain_listeners`
 .^|`List<Object>`
@@ -36,11 +38,11 @@ Note that the collection keys below are defined as constants in `org.apache.caye
 
 .^|`cayenne.default_types`
 .^|`List<ExtendedType>`
-.^|Stores default adapter-agnostic ExtendedTypes. Default ExtendedTypes can be overridden / extended by DB-specific DbAdapters as well as by user-provided types configured in another colltecion (see `"cayenne.user_types"`).
+.^|Stores default database-agnostic ExtendedTypes. Default ExtendedTypes can be overridden / extended by DB-specific Databases as well as by user-provided types configured in another colltecion (see `"cayenne.user_types"`).
 
 .^|`cayenne.user_types`
 .^|`List<ExtendedType>`
-.^|Stores a user-provided ExtendedTypes. This collection will be merged into a full list of ExtendedTypes and would override any ExtendedTypes defined in a default list, or by a DbAdapter.
+.^|Stores a user-provided ExtendedTypes. This collection will be merged into a full list of ExtendedTypes and would override any ExtendedTypes defined in a default list, or by a Database.
 
 .^|`cayenne.type_factories`
 .^|`List<ExtendedTypeFactory>`

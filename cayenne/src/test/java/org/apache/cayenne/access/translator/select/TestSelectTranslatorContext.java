@@ -21,18 +21,18 @@ package org.apache.cayenne.access.translator.select;
 
 import org.apache.cayenne.map.compiled.CompiledMapping;
 import org.apache.cayenne.query.resolved.ResolvedSelect;
-import org.apache.cayenne.unit.TestAdapters;
+import org.apache.cayenne.unit.db.TestDatabase;
 
 /**
- * A translator context of a select, with a generic JDBC adapter, for the tests of the translation stages.
+ * A translator context of a select, with a generic JDBC Database, for the tests of the translation stages.
  */
 class TestSelectTranslatorContext extends SelectTranslatorContext {
 
     TestSelectTranslatorContext(ResolvedSelect select) {
-        super(select, TestAdapters.jdbc(), null, null);
+        super(select, TestDatabase.genericDatabase(), null, null);
     }
 
     TestSelectTranslatorContext(ResolvedSelect select, CompiledMapping mapping) {
-        super(select, TestAdapters.jdbc(), mapping, null);
+        super(select, TestDatabase.genericDatabase(), mapping, null);
     }
 }

@@ -28,8 +28,8 @@ import org.apache.cayenne.access.DataContext;
 import org.apache.cayenne.test.jdbc.TableHelper;
 import org.apache.cayenne.testdo.testmap.Artist;
 import org.apache.cayenne.testdo.testmap.Painting;
-import org.apache.cayenne.unit.dba.OracleTestDbAdapter;
-import org.apache.cayenne.unit.dba.TestDbAdapter;
+import org.apache.cayenne.unit.db.OracleTestDatabase;
+import org.apache.cayenne.unit.db.TestDatabase;
 import org.apache.cayenne.unit.CayenneProjects;
 import org.apache.cayenne.unit.CayenneTestsEnv;
 import org.junit.jupiter.api.BeforeEach;
@@ -44,12 +44,12 @@ public class ObjectSelect_RunIT {
 	@RegisterExtension
 	static final CayenneTestsEnv env = CayenneTestsEnv.forProject(CayenneProjects.TESTMAP_PROJECT);
 
-	private TestDbAdapter testDbAdapter;
+	private TestDatabase testDatabase;
 	private DataContext context;
 
 	@BeforeEach
 	public void createArtistsDataSet() throws Exception {
-		testDbAdapter = env.testDbAdapter();
+		testDatabase = env.testDatabase();
 		context = env.context();
 		TableHelper tArtist = env.table("ARTIST", "ARTIST_ID", "ARTIST_NAME", "DATE_OF_BIRTH");
 
@@ -202,7 +202,7 @@ public class ObjectSelect_RunIT {
 		// TODO: This will fail for Oracle, so skip for now.
 		//       It is necessary to provide connection with "fixedString=true" property somehow.
 		//       Also see CAY-1470.
-		assumeFalse(testDbAdapter instanceof OracleTestDbAdapter);
+		assumeFalse(testDatabase instanceof OracleTestDatabase);
 		Artist a = ObjectSelect.of(Artist.class)
 				.where(Artist.ARTIST_NAME.function("UPPER", String.class).eq("ARTIST1"))
 				.selectOne(context);

@@ -20,6 +20,7 @@
 
 package org.apache.cayenne.access;
 
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.QueryResult;
 import org.apache.cayenne.SelectResult;
 import org.apache.cayenne.UpdateResult;
@@ -30,7 +31,7 @@ import org.apache.cayenne.query.resolved.ResolvedQuery;
 import java.util.List;
 
 /**
- * Test helpers to execute a single query on a {@link DataNode} and read the results of its {@link StatementContext}.
+ * Test helpers to execute a single query on a {@link Database} and read the results of its {@link StatementContext}.
  */
 public final class StatementContexts {
 
@@ -38,29 +39,28 @@ public final class StatementContexts {
     }
 
     /**
-     * Creates a statement context for the query on the node without executing it, for tests that run an action
-     * directly.
+     * Creates a statement context for the query without executing it, for tests that run an action directly.
      */
-    public static StatementContext newRun(DataNode node, CompiledMapping mapping, Query<?> query) {
-        return newRun(node, mapping, query.resolve(mapping));
+    public static StatementContext newRun(CompiledMapping mapping, Query<?> query) {
+        return newRun(mapping, query.resolve(mapping));
     }
 
-    public static StatementContext newRun(DataNode node, CompiledMapping mapping, ResolvedQuery query) {
+    public static StatementContext newRun(CompiledMapping mapping, ResolvedQuery query) {
         return new StatementContext(query, mapping);
     }
 
-    public static StatementContext run(DataNode node, CompiledMapping mapping, ResolvedQuery query) {
-        StatementContext statementContext = newRun(node, mapping, query);
-        node.execute(List.of(statementContext));
+    public static StatementContext run(Database database, CompiledMapping mapping, ResolvedQuery query) {
+        StatementContext statementContext = newRun(mapping, query);
+        database.execute(List.of(statementContext));
         return statementContext;
     }
 
     /**
-     * Executes the query on the node, returning its statement context with the results.
+     * Executes the query on the database, returning its statement context with the results.
      */
-    public static StatementContext run(DataNode node, CompiledMapping mapping, Query<?> query) {
-        StatementContext statementContext = newRun(node, mapping, query);
-        node.execute(List.of(statementContext));
+    public static StatementContext run(Database database, CompiledMapping mapping, Query<?> query) {
+        StatementContext statementContext = newRun(mapping, query);
+        database.execute(List.of(statementContext));
         return statementContext;
     }
 
@@ -70,8 +70,8 @@ public final class StatementContexts {
     @SuppressWarnings("unchecked")
     public static <T> List<T> rows(StatementContext statementContext) {
         for (QueryResult result : statementContext.getResults()) {
-            if (result instanceof SelectResult<?> select) {
-                return (List<T>) select.objects();
+            if (result instanceof SelectResult<?>(List<?> objects)) {
+                return (List<T>) objects;
             }
         }
         return null;

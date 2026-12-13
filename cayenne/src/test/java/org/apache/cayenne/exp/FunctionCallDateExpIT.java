@@ -23,7 +23,7 @@ import java.util.Calendar;
 import java.util.List;
 import org.apache.cayenne.query.ObjectSelect;
 import org.apache.cayenne.testdo.legacy_datetime.DateTestEntity;
-import org.apache.cayenne.unit.dba.TestDbAdapter;
+import org.apache.cayenne.unit.db.TestDatabase;
 import org.apache.cayenne.unit.CayenneProjects;
 import org.apache.cayenne.unit.CayenneTestsEnv;
 import org.junit.jupiter.api.BeforeEach;
@@ -39,11 +39,11 @@ public class FunctionCallDateExpIT {
     @RegisterExtension
     static final CayenneTestsEnv env = CayenneTestsEnv.forProject(CayenneProjects.LEGACY_DATE_TIME_PROJECT);
 
-    private TestDbAdapter testDbAdapter;
+    private TestDatabase testDatabase;
 
     @BeforeEach
     public void createDataSet() throws Exception {
-        testDbAdapter = env.testDbAdapter();
+        testDatabase = env.testDatabase();
         Calendar cal = Calendar.getInstance();
         cal.set(Calendar.MILLISECOND, 0);
 
@@ -87,7 +87,7 @@ public class FunctionCallDateExpIT {
     public void currentTime() throws Exception {
         Expression exp = ExpressionFactory.greaterOrEqualExp("timeColumn", new CurrentTimeExp());
         List<DateTestEntity> res = ObjectSelect.of(DateTestEntity.class).where(exp).select(env.context());
-        if(!testDbAdapter.supportsTimeSqlType()) {
+        if(!testDatabase.supportsTimeSqlType()) {
             // check only that query is executed without error
             // result will be invalid most likely as DB doesn't support TIME data type
             return;
@@ -126,7 +126,7 @@ public class FunctionCallDateExpIT {
     public void aSTCurrentTimeParse() {
         Expression exp = ExpressionFactory.exp("timeColumn > currentTime()");
         DateTestEntity res = ObjectSelect.of(DateTestEntity.class).where(exp).selectOne(env.context());
-        if(!testDbAdapter.supportsTimeSqlType()) {
+        if(!testDatabase.supportsTimeSqlType()) {
             return;
         }
         assertNotNull(res);

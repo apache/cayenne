@@ -38,7 +38,7 @@ public final class DataMapPrefs extends PrefsAdapter {
             return null;
         }
         DBConnector connector = new DBConnector();
-        connector.setDbAdapter(prefs.get(DBConnector.DB_ADAPTER_PROPERTY, null));
+        connector.setDialect(DBConnector.loadDialect(prefs));
         connector.setUrl(prefs.get(DBConnector.URL_PROPERTY, null));
         connector.setUserName(prefs.get(DBConnector.USER_NAME_PROPERTY, null));
         connector.setPassword(prefs.get(DBConnector.PASSWORD_PROPERTY, null));
@@ -47,14 +47,20 @@ public final class DataMapPrefs extends PrefsAdapter {
     }
 
     public void setConnector(DBConnector connector) {
-        putOrRemove(DBConnector.DB_ADAPTER_PROPERTY, connector.getDbAdapter());
+        DBConnector.storeDialect(prefs, connector.getDialect());
         putOrRemove(DBConnector.URL_PROPERTY, connector.getUrl());
         putOrRemove(DBConnector.USER_NAME_PROPERTY, connector.getUserName());
         putOrRemove(DBConnector.PASSWORD_PROPERTY, connector.getPassword());
         putOrRemove(DBConnector.JDBC_DRIVER_PROPERTY, connector.getJdbcDriver());
     }
 
-    public boolean hasDbAdapter() {
-        return prefs != null && prefs.get(DBConnector.DB_ADAPTER_PROPERTY, null) != null;
+    /**
+     * Returns whether a connector was stored for the DataMap, by this or an older Modeler version.
+     *
+     * @since 6.0
+     */
+    public boolean hasDialect() {
+        return prefs != null && (prefs.get(DBConnector.DIALECT_PROPERTY, null) != null
+                || prefs.get(DBConnector.LEGACY_DB_ADAPTER_PROPERTY, null) != null);
     }
 }

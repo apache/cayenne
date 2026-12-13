@@ -174,18 +174,43 @@ The map value will be ignored. This way Cayenne runtime can be reconfigured duri
 
 Cayenne can be extended by adding custom objects to named maps or lists bound in DI. We are calling these lists/maps "service collections".
 A service collection allows things like appending a custom strategy to a list of built-in strategies.
-E.g. an application that needs to install a custom DbAdapter for some database type may contribute an instance of custom
-DbAdapterDetector to a `o.a.c.configuration.runtime.DefaultDbAdapterFactory.detectors` list:
+E.g. an application that needs custom SQL for some database type may contribute a custom `DatabaseDetector` for the
+SQL dialect of that database. A detector creates the Database when its dialect is set explicitly, and recognizes the
+database by its JDBC metadata when it is not. The SQL of a database comes from its Database, and the DDL from the
+`DDLGenerator` that the Database creates when the DDL is needed. E.g. custom DDL goes into a subclass of the built-in
+generator:
 
 [source,java,indent=0]
 ----
-include::{java-examples}/customize/MyDbAdapterDetector.java[tags=content]
+include::{java-examples}/customize/MyPostgresDDLGenerator.java[tags=content]
+----
+
+The Database that uses the custom generator is a subclass of the built-in Database that overrides
+`createDDLGenerator()`. The rest of the Database stays as built-in:
+
+[source,java,indent=0]
+----
+include::{java-examples}/customize/MyPostgresDatabase.java[tags=content]
+----
+
+The detector that creates the custom Database is a subclass of the built-in detector, so that the detection and the
+extended types of the database stay as built-in. The detector is created by DI, so its constructor injects the
+runtime services and passes them to the superclass, that keeps them for `database(..)`. The ExtendedTypes of the
+Database come from `createExtendedTypes()`:
+
+[source,java,indent=0]
+----
+include::{java-examples}/customize/MyDatabaseDetector.java[tags=content]
 ----
 
 [source,java,indent=0]
 ----
-include::{java-examples}/CustomizeTest.java[tags=adapterDetector]
+include::{java-examples}/CustomizeTest.java[tags=databaseDetector]
 ----
+
+A detector registered under the name of a built-in dialect (here "postgres") replaces the built-in detector. A detector
+registered under a new name adds a dialect, whose Databases must return that name from `getDialect()`. The user
+detectors are tried before the built-in ones when detecting the database.
 
 The names of built-in collections are listed in "Appendix B".
 
@@ -246,9 +271,9 @@ include::{java-examples}/customize/DoubleArrayType.java[tags=content]
 include::{java-examples}/CustomizeTest.java[tags=extendedType]
 ----
 
-===== DbAdapters and Extended Types
+===== Databases and Extended Types
 
-As shown in the example above, ExtendedTypes are stored by DbAdapter. In fact DbAdapters often install their own extended types to address incompatibilities, incompleteness and differences between JDBC drivers in handling "standard" JDBC types. For instance some drivers support reading large character columns (CLOB) as java.sql.Clob, but some other - as "character stream", etc. Adapters provided with Cayenne override `configureExtendedTypes()` method to install their own types, possibly substituting Cayenne defaults. Custom DbAdapters can use the same technique.
+As shown in the example above, ExtendedTypes are stored by Database. In fact Databases often install their own extended types to address incompatibilities, incompleteness and differences between JDBC drivers in handling "standard" JDBC types. For instance some drivers support reading large character columns (CLOB) as java.sql.Clob, but some other - as "character stream", etc. The detector of a Database creates its `ExtendedTypeMap` with `ExtendedTypeMap.of(..)`, passing the database-specific types between the defaults (that they replace) and the user types (that replace them). The built-in detectors return their database-specific types from the protected `extendedTypeOverrides()` method, that a subclass of the detector can override to add or replace types.
 
 === Noteworthy Built-in Services
 

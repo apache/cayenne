@@ -120,7 +120,7 @@ public class MappedQuery<T> implements Query<T> {
 
     /**
      * Sets fetch size of the PreparedStatement generated for this query. Any non-zero value is passed to the driver
-     * as is; 0 (the default) leaves the fetch size to the adapter and the driver. A negative value is only meaningful
+     * as is; 0 (the default) leaves the fetch size to the Database and the driver. A negative value is only meaningful
      * for drivers that give it a special meaning, such as {@link Integer#MIN_VALUE} for streaming on MySQL.
      *
      * @see Statement#setFetchSize(int)
@@ -265,7 +265,7 @@ public class MappedQuery<T> implements Query<T> {
             query.addPrefetch(entry.getKey(), entry.getValue());
         }
 
-        for (Map.Entry<String, String> entry : namedQuery.adapterSql().entrySet()) {
+        for (Map.Entry<String, String> entry : namedQuery.dialectSql().entrySet()) {
             query.dialect(entry.getKey(), entry.getValue());
         }
 

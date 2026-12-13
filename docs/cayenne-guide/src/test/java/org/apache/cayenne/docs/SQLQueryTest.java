@@ -20,10 +20,9 @@ package org.apache.cayenne.docs;
 
 import org.apache.cayenne.QueryResult;
 import org.apache.cayenne.UpdateResult;
-import org.apache.cayenne.dba.oracle.OracleAdapter;
-import org.apache.cayenne.dba.sqlserver.SQLServerAdapter;
 import org.apache.cayenne.docs.persistent.Painting;
 import org.apache.cayenne.query.SQLQuery;
+import org.apache.cayenne.db.Dialects;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -75,8 +74,8 @@ public class SQLQueryTest extends BaseTest {
                 // default SQL, used with any database that has no dialect below
                 .of("SELECT NAME FROM ARTIST ORDER BY NAME LIMIT 1")
                 .column(String.class)
-                .dialect(SQLServerAdapter.class, "SELECT TOP 1 NAME FROM ARTIST ORDER BY NAME")
-                .dialect(OracleAdapter.class, "SELECT NAME FROM ARTIST ORDER BY NAME FETCH FIRST 1 ROWS ONLY")
+                .dialect(Dialects.SQLSERVER, "SELECT TOP 1 NAME FROM ARTIST ORDER BY NAME")
+                .dialect(Dialects.ORACLE, "SELECT NAME FROM ARTIST ORDER BY NAME FETCH FIRST 1 ROWS ONLY")
                 .select(context);
         // end::dialect[]
 
@@ -84,21 +83,21 @@ public class SQLQueryTest extends BaseTest {
     }
 
     @Test
-    public void dataNode() {
+    public void database() {
         createArtistsDataSet();
 
-        // tag::dataNode[]
+        // tag::database[]
         List<String> names = SQLQuery
                 .of("SELECT NAME FROM ARTIST ORDER BY NAME")
                 .column(String.class)
-                .dataNode("docs")
+                .database("docs")
                 .select(context);
 
         int inserted = SQLQuery
                 .of("INSERT INTO ARTIST (ID, NAME) VALUES (55, 'Picasso')")
-                .dataNode("docs")
+                .database("docs")
                 .update(context);
-        // end::dataNode[]
+        // end::database[]
 
         assertEquals("Aivazovsky", names.get(0));
         assertEquals(1, inserted);

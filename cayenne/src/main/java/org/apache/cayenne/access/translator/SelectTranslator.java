@@ -19,7 +19,7 @@
 
 package org.apache.cayenne.access.translator;
 
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.map.compiled.CompiledMapping;
 import org.apache.cayenne.query.resolved.ResolvedSelect;
 
@@ -33,5 +33,5 @@ public interface SelectTranslator {
     /**
      * @since 6.0 takes a {@link ResolvedSelect}
      */
-    TranslatedSelect translate(ResolvedSelect select, DbAdapter adapter, CompiledMapping mapping);
+    TranslatedSelect translate(ResolvedSelect select, Database database, CompiledMapping mapping);
 }

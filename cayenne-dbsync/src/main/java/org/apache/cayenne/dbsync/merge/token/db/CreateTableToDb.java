@@ -19,7 +19,7 @@
 
 package org.apache.cayenne.dbsync.merge.token.db;
 
-import org.apache.cayenne.access.DataNode;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.dbsync.merge.context.MergerContext;
 import org.apache.cayenne.dbsync.merge.factory.MergerTokenFactory;
 import org.apache.cayenne.dbsync.merge.token.MergerToken;
@@ -39,28 +39,30 @@ public class CreateTableToDb extends AbstractToDbToken.Entity {
     }
 
     @Override
-    public List<String> createSql(DataNode node) {
+    public List<String> createSql(Database database) {
         CompiledTable table = CompiledModel.table(getEntity());
         List<String> sqls = new ArrayList<>();
         if(needAutoPkSupport()) {
-            sqls.addAll(node.getPkGenerator().createAutoPkStatements(
-                    node.getAdapter(), Collections.singletonList(table)));
+            sqls.addAll(database.getPkGenerator().createAutoPkStatements(
+                    database, Collections.singletonList(table)));
         }
-        sqls.add(node.getAdapter().createTable(table));
+        sqls.addAll(database.getDDLGenerator().createTable(table));
         return sqls;
     }
 
     @Override
     public void execute(MergerContext mergerContext) {
         try {
-            DataNode node = mergerContext.getDataNode();
+            Database database = mergerContext.getDatabase();
             CompiledTable table = CompiledModel.table(getEntity());
             if(needAutoPkSupport()) {
-                node.getPkGenerator().createAutoPk(
-                        node,
+                database.getPkGenerator().createAutoPk(
+                        database,
                         Collections.singletonList(table));
             }
-            executeSql(mergerContext, node.getAdapter().createTable(table));
+            for (String sql : database.getDDLGenerator().createTable(table)) {
+                executeSql(mergerContext, sql);
+            }
         }
         catch (Exception e) {
             mergerContext.getValidationResult().addFailure(

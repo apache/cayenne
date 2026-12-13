@@ -19,9 +19,9 @@
 package org.apache.cayenne.access;
 
 import org.apache.cayenne.Fault;
-import org.apache.cayenne.access.translator.select.DbAdapterDelegatedSelectTranslator;
+import org.apache.cayenne.access.translator.select.DatabaseDelegatedSelectTranslator;
 import org.apache.cayenne.access.translator.TranslatedSelect;
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.query.ObjectSelect;
 import org.apache.cayenne.test.jdbc.TableHelper;
 import org.apache.cayenne.testdo.cay_2641.ArtistLazy;
@@ -45,11 +45,11 @@ public class Cay2641IT {
     @RegisterExtension
     static final CayenneTestsEnv env = CayenneTestsEnv.forProject(CayenneProjects.CAY_2641);
 
-    private DbAdapter adapter;
+    private Database database;
 
     @BeforeEach
     public void setup() throws Exception {
-        adapter = env.dataNode().getAdapter();
+        database = env.database();
 
         TableHelper th = env.table("ArtistLazy")
                 .setColumns("ID", "NAME", "SURNAME")
@@ -66,7 +66,7 @@ public class Cay2641IT {
     public void translatorSql() {
         ObjectSelect<ArtistLazy> artists = ObjectSelect.of(ArtistLazy.class);
 
-        TranslatedSelect translator = new DbAdapterDelegatedSelectTranslator().translate(artists.resolve(env.context().getMapping()), adapter, env.context().getMapping());
+        TranslatedSelect translator = new DatabaseDelegatedSelectTranslator().translate(artists.resolve(env.context().getMapping()), database, env.context().getMapping());
 
         String sql = translator.sql();
         // single-table query: no alias, so the lazy NAME column is simply absent
@@ -76,7 +76,7 @@ public class Cay2641IT {
         MatcherAssert.assertThat(sql, Matchers.matchesPattern(pattern));
 
         ObjectSelect<String> select = ObjectSelect.of(ArtistLazy.class).column(ArtistLazy.NAME);
-        translator = new DbAdapterDelegatedSelectTranslator().translate(select.resolve(env.context().getMapping()), adapter, env.context().getMapping());
+        translator = new DatabaseDelegatedSelectTranslator().translate(select.resolve(env.context().getMapping()), database, env.context().getMapping());
         sql = translator.sql();
 
         assertTrue(sql.contains("NAME"));
@@ -108,7 +108,7 @@ public class Cay2641IT {
     @Test
     public void prefetchLazyTranslatorSql() {
         ObjectSelect<PaintingLazy> paintingLazyObjectSelect = ObjectSelect.of(PaintingLazy.class).prefetch(PaintingLazy.ARTIST.joint());
-        TranslatedSelect translator = new DbAdapterDelegatedSelectTranslator().translate(paintingLazyObjectSelect.resolve(env.context().getMapping()), adapter, env.context().getMapping());
+        TranslatedSelect translator = new DatabaseDelegatedSelectTranslator().translate(paintingLazyObjectSelect.resolve(env.context().getMapping()), database, env.context().getMapping());
         String sql = translator.sql();
         assertFalse(sql.contains(".NAME"));
 

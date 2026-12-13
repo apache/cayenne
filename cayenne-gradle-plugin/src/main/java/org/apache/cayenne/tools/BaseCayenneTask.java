@@ -150,4 +150,10 @@ public class BaseCayenneTask extends DefaultTask {
         return new GradleException("'" + name + "' property is no longer supported, as the DataMaps are stored in "
                 + "the Cayenne project file since 6.0. Use " + replacement + " instead.");
     }
+
+    // fails on the "adapter" property of the build files written before 6.0
+    static GradleException renamedAdapterProperty() {
+        return new GradleException("'adapter' property is no longer supported since 6.0. Use 'dialect' with the "
+                + "dialect name of the database (e.g. 'postgres') instead.");
+    }
 }

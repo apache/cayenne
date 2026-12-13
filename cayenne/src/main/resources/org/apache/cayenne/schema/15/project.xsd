@@ -376,12 +376,12 @@
 
     <xs:element name="sql">
         <xs:annotation>
-            <xs:documentation>Defines a SQL statement. Statements can be customized for different SQL dialects per DbAdapter class. If no adapter-specific statement is found, the one with no adapter label is used by default.</xs:documentation>
+            <xs:documentation>Defines a SQL statement. Statements can be customized for different databases, each with a "dialect" name, e.g. "postgres" or "mysql". If there is no statement for the dialect of the database, the one with no dialect is used by default.</xs:documentation>
         </xs:annotation>
         <xs:complexType>
             <xs:simpleContent>
                 <xs:extension base="xs:string">
-                    <xs:attribute name="adapterClass" type="xs:string"/>
+                    <xs:attribute name="dialect" type="xs:string"/>
                 </xs:extension>
             </xs:simpleContent>
         </xs:complexType>

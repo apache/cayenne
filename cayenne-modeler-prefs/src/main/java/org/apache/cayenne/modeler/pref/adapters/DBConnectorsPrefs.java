@@ -35,7 +35,6 @@ public class DBConnectorsPrefs extends PrefsAdapter {
 
     public static final String NODE = "dbConnectors";
 
-    private static final String DB_ADAPTER_PROPERTY = "dbAdapter";
     private static final String JDBC_DRIVER_PROPERTY = "jdbcDriver";
     private static final String PASSWORD_PROPERTY = "password";
     private static final String URL_PROPERTY = "url";
@@ -77,7 +76,7 @@ public class DBConnectorsPrefs extends PrefsAdapter {
 
     private static DBConnector loadConnector(Preferences n) {
         DBConnector connector = new DBConnector();
-        connector.setDbAdapter(n.get(DB_ADAPTER_PROPERTY, null));
+        connector.setDialect(DBConnector.loadDialect(n));
         connector.setUrl(n.get(URL_PROPERTY, null));
         connector.setUserName(n.get(USER_NAME_PROPERTY, null));
         connector.setPassword(n.get(PASSWORD_PROPERTY, null));
@@ -86,7 +85,7 @@ public class DBConnectorsPrefs extends PrefsAdapter {
     }
 
     private static void storeConnector(Preferences n, DBConnector connector) {
-        putOrRemove(n, DB_ADAPTER_PROPERTY, connector.getDbAdapter());
+        DBConnector.storeDialect(n, connector.getDialect());
         putOrRemove(n, URL_PROPERTY, connector.getUrl());
         putOrRemove(n, USER_NAME_PROPERTY, connector.getUserName());
         putOrRemove(n, PASSWORD_PROPERTY, connector.getPassword());

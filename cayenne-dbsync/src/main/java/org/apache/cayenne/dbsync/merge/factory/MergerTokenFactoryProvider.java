@@ -18,7 +18,7 @@
  ****************************************************************/
 package org.apache.cayenne.dbsync.merge.factory;
 
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.dbsync.DbSyncModule;
 import org.apache.cayenne.di.DIRuntimeException;
 import org.apache.cayenne.di.Inject;
@@ -31,26 +31,18 @@ import java.util.Objects;
  */
 public class MergerTokenFactoryProvider {
 
-    private final Map<String, MergerTokenFactory> perAdapterValues;
+    private final Map<String, MergerTokenFactory> perDialectValues;
     private final MergerTokenFactory defaultValue;
 
     public MergerTokenFactoryProvider(
-            @Inject(DbSyncModule.MERGER_FACTORIES_MAP) Map<String, MergerTokenFactory> perAdapterValues,
+            @Inject(DbSyncModule.MERGER_FACTORIES_MAP) Map<String, MergerTokenFactory> perDialectValues,
             @Inject MergerTokenFactory defaultValue) {
 
-        this.perAdapterValues = Objects.requireNonNull(perAdapterValues);
+        this.perDialectValues = Objects.requireNonNull(perDialectValues);
         this.defaultValue = Objects.requireNonNull(defaultValue);
     }
 
-    public MergerTokenFactory get(DbAdapter adapter) throws DIRuntimeException {
-        // walk up the class hierarchy so adapter subclasses resolve to the
-        // factory mapped against their parent (e.g. a custom HSQLDBAdapter subclass)
-        for (Class<?> c = adapter.getClass(); DbAdapter.class.isAssignableFrom(c); c = c.getSuperclass()) {
-            MergerTokenFactory factory = perAdapterValues.get(c.getName());
-            if (factory != null) {
-                return factory;
-            }
-        }
-        return defaultValue;
+    public MergerTokenFactory get(Database database) throws DIRuntimeException {
+        return perDialectValues.getOrDefault(database.getDialect(), defaultValue);
     }
 }

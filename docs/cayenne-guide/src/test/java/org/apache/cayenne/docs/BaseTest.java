@@ -19,7 +19,7 @@
 package org.apache.cayenne.docs;
 
 import org.apache.cayenne.ObjectContext;
-import org.apache.cayenne.project.DataNodeDescriptor;
+import org.apache.cayenne.project.DatabaseDescriptor;
 import org.apache.cayenne.datasource.CayenneDataSource;
 import org.apache.cayenne.docs.persistent.Artist;
 import org.apache.cayenne.docs.persistent.Gallery;
@@ -55,7 +55,7 @@ public abstract class BaseTest {
     public static void startRuntime() {
         DataSource dataSource = CayenneDataSource.of("jdbc:hsqldb:mem:docs").pool(1, 3).build();
 
-        DataNodeDescriptor dataNode = DataNodeDescriptor.of("docs")
+        DatabaseDescriptor database = DatabaseDescriptor.of("docs")
                 .dataSource(dataSource)
                 .createSchemaIfNeeded()
                 .build();
@@ -65,7 +65,7 @@ public abstract class BaseTest {
         runtime = CayenneRuntime.of()
                 .disableModulesAutoLoading()
                 .addProject("cayenne-project.xml")
-                .defaultDataNode(dataNode)
+                .defaultDatabase(database)
                 .build();
     }
 

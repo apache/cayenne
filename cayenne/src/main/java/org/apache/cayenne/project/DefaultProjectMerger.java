@@ -38,8 +38,8 @@ import org.slf4j.LoggerFactory;
  * <li>If there are two or more DataMaps with the same name, only one DataMap is placed in
  * the merged project, the rest are discarded. DataMap with highest index in the
  * project array is chosen per precedence rule above.</li>
- * <li>If there are two or more DataNodes with the same name, only one DataNodes is placed
- * in the merged project, the rest are discarded. DataNodes with highest index in the
+ * <li>If there are two or more Databases with the same name, only one Databases is placed
+ * in the merged project, the rest are discarded. Databases with highest index in the
  * project array is chosen per precedence rule above.</li>
  * </ul>
  * 

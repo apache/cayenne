@@ -68,7 +68,7 @@ public class CayenneTransaction extends BaseTransaction {
             // some DBs are very particular about that, (e.g. Informix SE 7.0 per CAY-179), so do a try-catch and
             // ignore exception
 
-            // TODO: maybe allow adapter to provide transaction instance?
+            // TODO: maybe allow Database to provide transaction instance?
             try {
                 connection.setAutoCommit(false);
             } catch (SQLException cay179Ex) {

@@ -19,10 +19,8 @@
 package org.apache.cayenne.dbsync.reverse.dbimport;
 
 import org.apache.cayenne.CayenneRuntimeException;
-import org.apache.cayenne.project.Project;
-import org.apache.cayenne.project.ProjectLoader;
-import org.apache.cayenne.dbsync.reverse.configuration.DbAdapterFactory;
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
+import org.apache.cayenne.db.DatabaseFactory;
 import org.apache.cayenne.dbsync.DbSyncModule;
 import org.apache.cayenne.dbsync.merge.builders.DataMapBuilder;
 import org.apache.cayenne.dbsync.merge.factory.DefaultMergerTokenFactory;
@@ -32,24 +30,26 @@ import org.apache.cayenne.dbsync.merge.token.db.CreateTableToDb;
 import org.apache.cayenne.dbsync.merge.token.model.AddColumnToModel;
 import org.apache.cayenne.dbsync.merge.token.model.AddRelationshipToModel;
 import org.apache.cayenne.dbsync.merge.token.model.CreateTableToModel;
-import org.apache.cayenne.dbsync.naming.ObjectNameGenerator;
 import org.apache.cayenne.dbsync.naming.DefaultObjectNameGenerator;
+import org.apache.cayenne.dbsync.naming.ObjectNameGenerator;
 import org.apache.cayenne.dbsync.reverse.configuration.ToolsModule;
 import org.apache.cayenne.dbsync.reverse.dbload.DbLoader;
 import org.apache.cayenne.dbsync.reverse.dbload.DbLoaderDelegate;
+import org.apache.cayenne.dbsync.reverse.dbload.DefaultDbLoaderDelegate;
 import org.apache.cayenne.di.DIBootstrap;
 import org.apache.cayenne.di.Injector;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.DbEntity;
-import org.apache.cayenne.projecttools.FileProjectSaver;
-import org.apache.cayenne.project.dbimport.ExcludeTable;
+import org.apache.cayenne.project.Project;
+import org.apache.cayenne.project.ProjectLoader;
 import org.apache.cayenne.project.dbimport.DbImport;
+import org.apache.cayenne.project.dbimport.ExcludeTable;
 import org.apache.cayenne.project.dbimport.Schema;
-import org.apache.cayenne.util.Util;
-import org.apache.cayenne.unit.TestAdapters;
+import org.apache.cayenne.projecttools.FileProjectSaver;
+import org.apache.cayenne.unit.db.TestDatabase;
 import org.apache.cayenne.unit.jdbc.TestConnection;
 import org.apache.cayenne.unit.jdbc.TestDataSource;
-import org.apache.cayenne.dbsync.reverse.dbload.DefaultDbLoaderDelegate;
+import org.apache.cayenne.util.Util;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -92,7 +92,7 @@ public class DefaultDbImportActionTest {
     @TempDir
     public File tempDir;
 
-    private DbAdapter adapter;
+    private Database database;
     private Connection connection;
     private DbLoaderDelegate loaderDelegate;
     private ObjectNameGenerator nameGenerator;
@@ -100,7 +100,7 @@ public class DefaultDbImportActionTest {
 
     @BeforeEach
     public void before() {
-        adapter = TestAdapters.jdbc();
+        database = TestDatabase.genericDatabase();
         logger = new RecordingLogger();
         connection = new TestConnection();
         loaderDelegate = new DefaultDbLoaderDelegate();
@@ -114,7 +114,7 @@ public class DefaultDbImportActionTest {
         config.setCayenneProject(new File(tempDir, "cayenne-xyz.xml"));
         config.setDataMapName("xyz");
 
-        DbLoader dbLoader = new DbLoader(adapter, connection, config.getDbLoaderConfig(), loaderDelegate,
+        DbLoader dbLoader = new DbLoader(database, connection, config.getDbLoaderConfig(), loaderDelegate,
                 nameGenerator) {
             @Override
             public DataMap load() {
@@ -149,7 +149,7 @@ public class DefaultDbImportActionTest {
         DbImportConfiguration config = new TestDbImportConfiguration();
         config.setCayenneProject(FILE_STUB);
 
-        DbLoader dbLoader = new DbLoader(adapter, connection, config.getDbLoaderConfig(), loaderDelegate,
+        DbLoader dbLoader = new DbLoader(database, connection, config.getDbLoaderConfig(), loaderDelegate,
                 nameGenerator) {
             @Override
             public DataMap load() {
@@ -212,7 +212,7 @@ public class DefaultDbImportActionTest {
         DbImportConfiguration config = new TestDbImportConfiguration();
         config.setCayenneProject(FILE_STUB);
 
-        DbLoader dbLoader = new DbLoader(adapter, connection, config.getDbLoaderConfig(), loaderDelegate,
+        DbLoader dbLoader = new DbLoader(database, connection, config.getDbLoaderConfig(), loaderDelegate,
                 nameGenerator) {
             @Override
             public DataMap load() {
@@ -252,7 +252,7 @@ public class DefaultDbImportActionTest {
         params.setCayenneProject(new File(tempDir, "cayenne-xyz.xml"));
         params.setDataMapName("xyz");
 
-        DbLoader dbLoader = new DbLoader(adapter, connection, params.getDbLoaderConfig(), loaderDelegate,
+        DbLoader dbLoader = new DbLoader(database, connection, params.getDbLoaderConfig(), loaderDelegate,
                 nameGenerator) {
             @Override
             public DataMap load() throws SQLException {
@@ -401,7 +401,6 @@ public class DefaultDbImportActionTest {
     private DefaultDbImportAction buildDbImportAction(FileProjectSaver projectSaver, ProjectLoader projectLoader,
                                                       DbLoader dbLoader) {
 
-        DbAdapterFactory adapterFactory = (adapterType, dataSource) -> adapter;
         MergerTokenFactoryProvider mergerTokenFactoryProvider =
                 new MergerTokenFactoryProvider(Map.of(), new DefaultMergerTokenFactory());
 
@@ -410,9 +409,15 @@ public class DefaultDbImportActionTest {
             throw new UnsupportedOperationException("Unexpected project load: " + source);
         };
 
-        return new DefaultDbImportAction(logger, projectSaver, adapterFactory, mergerTokenFactoryProvider, loader) {
+        DatabaseFactory databaseFactory = new DatabaseFactory(Map.of(), Map.of());
+        return new DefaultDbImportAction(logger, projectSaver, databaseFactory, mergerTokenFactoryProvider, loader) {
 
-            protected DbLoader createDbLoader(DbAdapter adapter,
+            @Override
+            protected Database database(String dialect, DataSource dataSource) {
+                return database;
+            }
+
+            protected DbLoader createDbLoader(Database database,
                                                Connection connection,
                                                DbImportConfiguration config) {
                 return dbLoader;

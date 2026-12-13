@@ -30,7 +30,7 @@ import org.apache.cayenne.access.DataContext;
 import org.apache.cayenne.query.ObjectSelect;
 import org.apache.cayenne.CayenneRuntime;
 import org.apache.cayenne.testdo.testmap.Artist;
-import org.apache.cayenne.unit.dba.TestDbAdapter;
+import org.apache.cayenne.unit.db.TestDatabase;
 import org.apache.cayenne.unit.CayenneProjects;
 import org.apache.cayenne.unit.CayenneTestsEnv;
 import org.junit.jupiter.api.BeforeEach;
@@ -50,7 +50,7 @@ public class TransactionIsolationIT {
 
     DataContext context;
     CayenneRuntime runtime;
-    TestDbAdapter testDbAdapter;
+    TestDatabase testDatabase;
 
     TransactionManager manager;
 
@@ -58,7 +58,7 @@ public class TransactionIsolationIT {
     public void initTransactionManager() {
         context = env.context();
         runtime = env.runtime();
-        testDbAdapter = env.testDbAdapter();
+        testDatabase = env.testDatabase();
         // no binding in test container, get it from runtime
         manager = runtime.getInjector().getInstance(TransactionManager.class);
     }
@@ -66,7 +66,7 @@ public class TransactionIsolationIT {
     @Test
     public void isolationLevel() throws Exception {
 
-        if(!testDbAdapter.supportsSerializableTransactionIsolation()) {
+        if(!testDatabase.supportsSerializableTransactionIsolation()) {
             return;
         }
 

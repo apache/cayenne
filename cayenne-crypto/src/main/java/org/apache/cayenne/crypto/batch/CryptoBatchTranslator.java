@@ -22,7 +22,7 @@ import org.apache.cayenne.access.translator.BatchTranslator;
 import org.apache.cayenne.access.translator.TranslatedBatch;
 import org.apache.cayenne.crypto.transformer.BindingsTransformer;
 import org.apache.cayenne.crypto.transformer.TransformerFactory;
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.di.Inject;
 import org.apache.cayenne.query.resolved.ResolvedBatch;
 
@@ -43,8 +43,8 @@ public class CryptoBatchTranslator<T extends ResolvedBatch> implements BatchTran
     }
 
     @Override
-    public TranslatedBatch translate(T query, DbAdapter adapter) {
-        TranslatedBatch translated = delegate.translate(query, adapter);
+    public TranslatedBatch translate(T query, Database database) {
+        TranslatedBatch translated = delegate.translate(query, database);
         BindingsTransformer encryptor = transformerFactory.encryptor(translated.bindings());
 
         return encryptor != null

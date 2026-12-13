@@ -53,7 +53,7 @@ class SerializableTypeFactory implements ExtendedTypeFactory {
 
 			// using a binary stream delegate instead of byte[] may actually
 			// speed up things in some dbs, but at least byte[] type works consistently
-			// across adapters...
+			// across Databases...
 
 			// note - can't use "getRegisteredType" as it causes infinite recursion
 			@SuppressWarnings("unchecked")

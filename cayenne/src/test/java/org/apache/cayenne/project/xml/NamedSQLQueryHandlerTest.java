@@ -65,7 +65,7 @@ public class NamedSQLQueryHandlerTest extends BaseHandlerTest {
                 <sqlQuery name="q" cacheStrategy="LOCAL_CACHE" dataRows="true" pageSize="5" statementFetchSize="7"
                           columnNameCapitalization="lower">
                     <sql>select * from ARTIST</sql>
-                    <sql adapterClass="org.apache.cayenne.dba.postgres.PostgresAdapter">select * from ARTIST_PG</sql>
+                    <sql dialect="postgres">select * from ARTIST_PG</sql>
                     <cacheGroup>g</cacheGroup>
                     <prefetch type="joint">paintings</prefetch>
                     <prefetch type="disjoint"> paintings.gallery </prefetch>
@@ -85,8 +85,7 @@ public class NamedSQLQueryHandlerTest extends BaseHandlerTest {
         assertEquals(CapsStrategy.LOWER, namedQuery.getColumnNamesCapitalization());
 
         assertEquals("select * from ARTIST", namedQuery.getSql());
-        assertEquals(Map.of("org.apache.cayenne.dba.postgres.PostgresAdapter", "select * from ARTIST_PG"),
-                namedQuery.getAdapterSql());
+        assertEquals(Map.of("postgres", "select * from ARTIST_PG"), namedQuery.getDialectSql());
         assertEquals(Map.of(
                         "paintings", PrefetchTreeNode.JOINT_PREFETCH_SEMANTICS,
                         "paintings.gallery", PrefetchTreeNode.DISJOINT_PREFETCH_SEMANTICS,
@@ -103,7 +102,7 @@ public class NamedSQLQueryHandlerTest extends BaseHandlerTest {
 
         assertSame(map, namedQuery.getRoot());
         assertNull(namedQuery.getSql());
-        assertTrue(namedQuery.getAdapterSql().isEmpty());
+        assertTrue(namedQuery.getDialectSql().isEmpty());
         assertTrue(namedQuery.getPrefetchesMap().isEmpty());
         assertNull(namedQuery.getColumnNamesCapitalization());
     }

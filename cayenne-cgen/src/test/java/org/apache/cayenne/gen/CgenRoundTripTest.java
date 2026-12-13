@@ -26,7 +26,10 @@ import org.apache.cayenne.project.Project;
 import org.apache.cayenne.project.ProjectLoader;
 import org.apache.cayenne.projecttools.ProjectSaver;
 import org.apache.cayenne.projecttools.ProjectToolsModule;
-import org.apache.cayenne.tools.ToolsInjectorBuilder;
+import org.apache.cayenne.di.DIBootstrap;
+import org.apache.cayenne.di.spi.ModuleLoader;
+import org.apache.cayenne.tools.CayenneToolsModuleProvider;
+import org.apache.cayenne.di.Module;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.slf4j.helpers.NOPLogger;
@@ -35,6 +38,8 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -194,10 +199,11 @@ public class CgenRoundTripTest {
     }
 
     private static Injector injector() {
-        return new ToolsInjectorBuilder()
-                .addModule(new ToolsModule(NOPLogger.NOP_LOGGER))
-                .addModule(new ProjectToolsModule())
-                .create();
+        List<Module> modules = new ArrayList<>(
+                new ModuleLoader().load(CayenneToolsModuleProvider.class, CgenRoundTripTest.class.getClassLoader()));
+        modules.add(new ToolsModule(NOPLogger.NOP_LOGGER));
+        modules.add(new ProjectToolsModule());
+        return DIBootstrap.createInjector(modules);
     }
 
     private static DataMap load(Injector injector, Path mapFile) throws Exception {

@@ -20,11 +20,8 @@
 package org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.action;
 
 import org.apache.cayenne.CayenneRuntimeException;
-import org.apache.cayenne.dbsync.DbSyncModule;
-import org.apache.cayenne.dbsync.reverse.configuration.ToolsModule;
 import org.apache.cayenne.dbsync.reverse.dbimport.DbImportAction;
 import org.apache.cayenne.dbsync.reverse.dbimport.DbImportModule;
-import org.apache.cayenne.di.DIBootstrap;
 import org.apache.cayenne.di.Injector;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.modeler.Application;
@@ -251,8 +248,7 @@ public class ModelerDbImportAction extends DBConnectionAwareAction {
         private void doExec() {
             context.setStatusNote("Preparing...");
 
-            Injector injector = DIBootstrap.createInjector(new DbSyncModule(),
-                    new ToolsModule(LOGGER),
+            Injector injector = application.createToolsInjector(
                     new DbImportModule(),
                     new ModelerDbImportModule(context));
 

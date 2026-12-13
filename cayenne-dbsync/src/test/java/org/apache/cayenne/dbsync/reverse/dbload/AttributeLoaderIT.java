@@ -22,7 +22,7 @@ package org.apache.cayenne.dbsync.reverse.dbload;
 import java.sql.DatabaseMetaData;
 import java.sql.Types;
 
-import org.apache.cayenne.dba.TypesMapping;
+import org.apache.cayenne.db.TypesMapping;
 import org.apache.cayenne.map.DbAttribute;
 import org.apache.cayenne.map.DbEntity;
 import org.junit.jupiter.api.Test;
@@ -38,13 +38,13 @@ public class AttributeLoaderIT extends BaseLoaderIT {
     public void attributeLoad() throws Exception {
         createDbEntities();
 
-        AttributeLoader loader = new AttributeLoader(adapter, EMPTY_CONFIG, new DefaultDbLoaderDelegate());
+        AttributeLoader loader = new AttributeLoader(database, EMPTY_CONFIG, new DefaultDbLoaderDelegate());
         loader.load(connection.getMetaData(), store);
 
         DbEntity artist = getDbEntity("ARTIST");
         DbAttribute a = getDbAttribute(artist, "ARTIST_ID");
         assertNotNull(a);
-        if (accessStackAdapter.onlyGenericNumberType()) {
+        if (testDatabase.onlyGenericNumberType()) {
             // All integer types are mapped to NUMERIC in Oracle DB.
             assertEquals(Types.NUMERIC, a.getType());
         } else {
@@ -61,18 +61,18 @@ public class AttributeLoaderIT extends BaseLoaderIT {
 
         a = getDbAttribute(artist, "DATE_OF_BIRTH");
         assertNotNull(a);
-        if(accessStackAdapter.onlyGenericDateType()) {
+        if(testDatabase.onlyGenericDateType()) {
             assertTrue(Types.DATE == a.getType() || Types.TIMESTAMP == a.getType());
         } else {
             assertEquals(Types.DATE, a.getType());
         }
         assertFalse(a.isMandatory());
 
-        if(accessStackAdapter.supportsLobs()) {
+        if(testDatabase.supportsLobs()) {
             assertLobDbEntities();
         }
 
-        if (adapter.supportsGeneratedKeys()) {
+        if (database.supportsGeneratedKeys()) {
             assertGenerated();
         }
     }
@@ -83,8 +83,8 @@ public class AttributeLoaderIT extends BaseLoaderIT {
         DbLoaderDelegate delegate = new DefaultDbLoaderDelegate();
 
         // We need all data to check relationships, so simply load it all
-        EntityLoader entityLoader = new EntityLoader(adapter, EMPTY_CONFIG, delegate);
-        AttributeLoader attributeLoader = new AttributeLoader(adapter, EMPTY_CONFIG, delegate);
+        EntityLoader entityLoader = new EntityLoader(database, EMPTY_CONFIG, delegate);
+        AttributeLoader attributeLoader = new AttributeLoader(database, EMPTY_CONFIG, delegate);
 
         entityLoader.load(metaData, store);
         attributeLoader.load(metaData, store);
@@ -109,7 +109,7 @@ public class AttributeLoaderIT extends BaseLoaderIT {
 
         // check integer
         // All integer types are mapped to NUMERIC in Oracle DB.
-        if (accessStackAdapter.onlyGenericNumberType()) {
+        if (testDatabase.onlyGenericNumberType()) {
             assertEquals(Types.NUMERIC, integerAttr.getType(), msgForTypeMismatch(Types.NUMERIC, integerAttr));
         } else {
             assertEquals(Types.INTEGER, integerAttr.getType(), msgForTypeMismatch(Types.INTEGER, integerAttr));
@@ -121,7 +121,7 @@ public class AttributeLoaderIT extends BaseLoaderIT {
 
         // check smallint
         // All integer types are mapped to NUMERIC in Oracle DB.
-        if (accessStackAdapter.onlyGenericNumberType()) {
+        if (testDatabase.onlyGenericNumberType()) {
             assertEquals(Types.NUMERIC, smallintAttr.getType(), msgForTypeMismatch(Types.NUMERIC, smallintAttr));
         } else {
             assertTrue(Types.SMALLINT == smallintAttr.getType() || Types.INTEGER == smallintAttr.getType(),

@@ -23,18 +23,18 @@ import java.sql.DatabaseMetaData;
 import java.sql.SQLException;
 import java.util.Objects;
 
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
 
 public abstract class AbstractLoader {
 
     static final String WILDCARD = "%";
 
-    protected DbAdapter adapter;
+    protected Database database;
     protected DbLoaderConfiguration config;
     protected DbLoaderDelegate delegate;
 
-    AbstractLoader(DbAdapter adapter, DbLoaderConfiguration config, DbLoaderDelegate delegate) {
-        this.adapter = adapter;
+    AbstractLoader(Database database, DbLoaderConfiguration config, DbLoaderDelegate delegate) {
+        this.database = database;
         this.config = Objects.requireNonNull(config);
         this.delegate = Objects.requireNonNull(delegate);
     }

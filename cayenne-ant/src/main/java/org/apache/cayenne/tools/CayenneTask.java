@@ -19,8 +19,8 @@
 
 package org.apache.cayenne.tools;
 
-import org.apache.cayenne.dbsync.reverse.configuration.DbAdapterFactory;
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.DatabaseFactory;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.di.Injector;
 import org.apache.tools.ant.BuildException;
 import org.apache.tools.ant.Task;
@@ -38,7 +38,7 @@ import java.io.File;
 public abstract class CayenneTask extends Task {
     protected Path classpath;
 
-    protected String adapter;
+    protected String dialect;
     protected File cayenneProject;
     protected String dataMap;
     protected String driver;
@@ -93,6 +93,12 @@ public abstract class CayenneTask extends Task {
         this.dataMap = dataMap;
     }
 
+    // fails on the "adapter" attribute of the build files written before 6.0
+    static BuildException renamedAdapterAttribute() {
+        return new BuildException("'adapter' attribute is no longer supported since 6.0. Use 'dialect' with the "
+                + "dialect name of the database (e.g. 'postgres') instead.");
+    }
+
     /**
      * Not supported since 6.0, as the DataMaps are stored in the project file. Use "cayenneProject" and "dataMap".
      *
@@ -110,10 +116,23 @@ public abstract class CayenneTask extends Task {
     }
 
     /**
-     * Sets the db adapter.
+     * Sets the SQL dialect name of the database, e.g. "postgres" or "mysql". Optional. When it is not set, Cayenne
+     * detects the DB type and picks the dialect accordingly.
+     *
+     * @since 6.0
      */
+    public void setDialect(String dialect) {
+        this.dialect = dialect;
+    }
+
+    /**
+     * Not supported since 6.0, replaced with "dialect".
+     *
+     * @deprecated since 6.0
+     */
+    @Deprecated(since = "6.0")
     public void setAdapter(String adapter) {
-        this.adapter = adapter;
+        throw renamedAdapterAttribute();
     }
 
     /**
@@ -144,8 +163,8 @@ public abstract class CayenneTask extends Task {
         this.password = password;
     }
 
-    protected DbAdapter getAdapter(Injector injector, DataSource dataSource) {
+    protected Database getDatabase(Injector injector, DataSource dataSource) {
 
-        return injector.getInstance(DbAdapterFactory.class).createAdapter(adapter, dataSource);
+        return injector.getInstance(DatabaseFactory.class).database(dialect, null, dataSource, null);
     }
 }

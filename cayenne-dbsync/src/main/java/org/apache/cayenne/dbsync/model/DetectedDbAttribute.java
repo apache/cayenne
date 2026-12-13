@@ -30,15 +30,8 @@ public class DetectedDbAttribute extends DbAttribute {
 
     private String jdbcTypeName;
 
-    public DetectedDbAttribute(DbAttribute attr) {
-        setName(attr.getName());
-        setType(attr.getType());
-        setMandatory(attr.isMandatory());
-        setMaxLength(attr.getMaxLength());
-        setScale(attr.getScale());
-        setAttributePrecision(attr.getAttributePrecision());
-        setPrimaryKey(attr.isPrimaryKey());
-        setGenerated(attr.isGenerated());
+    public DetectedDbAttribute(String name) {
+        super(name);
     }
 
     public void setJdbcTypeName(String jdbcTypeName) {

@@ -252,7 +252,7 @@ of `<objectQuery>`: `cacheStrategy`, `dataRows`, `pageSize`, `statementFetchSize
 ```xml
 <sqlQuery name="LowercasedArtists" root="dataMap" rootName="testmap" columnNameCapitalization="LOWER">
     <sql><![CDATA[select * from ARTIST]]></sql>
-    <sql adapterClass="org.apache.cayenne.dba.postgres.PostgresAdapter"><![CDATA[select * from artist]]></sql>
+    <sql dialect="postgres"><![CDATA[select * from artist]]></sql>
 </sqlQuery>
 ```
 
@@ -261,7 +261,8 @@ The optional settings are attributes of `<sqlQuery>`: `cacheStrategy`, `dataRows
 settings, those must be a part of the SQL. An optional `<cacheGroup><![CDATA[name]]></cacheGroup>` element follows the `<sql>`
 elements. A `<procedureQuery>` takes the same attributes and `<cacheGroup>`, plus `fetchLimit` and `fetchOffset`.
 
-Use a second `<sql>` with `adapterClass=` to vary by DB adapter. SQL query templates use a Velocity-like syntax — `#bind($paramName)` for parameters.
+Use a second `<sql>` with `dialect=` to vary by database. The dialect is a name like `postgres`, `mysql` (also MariaDB),
+`oracle`, `sqlserver`, `h2`, `hsqldb`, `derby`, `db2` (see `org.apache.cayenne.db.Dialects`). SQL query templates use a Velocity-like syntax — `#bind($paramName)` for parameters.
 
 ### `<procedureQuery>`
 

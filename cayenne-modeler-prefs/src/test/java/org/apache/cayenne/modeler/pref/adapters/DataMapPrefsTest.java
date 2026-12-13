@@ -64,7 +64,7 @@ public class DataMapPrefsTest {
         c.setUserName("sa");
         c.setPassword("secret");
         c.setJdbcDriver("org.h2.Driver");
-        c.setDbAdapter("org.apache.cayenne.dba.h2.H2Adapter");
+        c.setDialect("h2");
         prefs.setConnector(c);
 
         DBConnector loaded = prefs.getConnector();
@@ -73,7 +73,7 @@ public class DataMapPrefsTest {
         assertEquals("sa", loaded.getUserName());
         assertEquals("secret", loaded.getPassword());
         assertEquals("org.h2.Driver", loaded.getJdbcDriver());
-        assertEquals("org.apache.cayenne.dba.h2.H2Adapter", loaded.getDbAdapter());
+        assertEquals("h2", loaded.getDialect());
     }
 
     @Test
@@ -90,16 +90,24 @@ public class DataMapPrefsTest {
         assertNull(root.get(DBConnector.USER_NAME_PROPERTY, null));
     }
 
-    // --- hasDbAdapter ---
+    // --- hasDialect ---
 
     @Test
-    public void hasDbAdapterFalseWhenNotSet() {
-        assertFalse(prefs.hasDbAdapter());
+    public void hasDialectFalseWhenNotSet() {
+        assertFalse(prefs.hasDialect());
     }
 
     @Test
-    public void hasDbAdapterTrueWhenSet() {
-        root.put(DBConnector.DB_ADAPTER_PROPERTY, "org.apache.cayenne.dba.h2.H2Adapter");
-        assertTrue(prefs.hasDbAdapter());
+    public void hasDialectTrueWhenSet() {
+        root.put(DBConnector.DIALECT_PROPERTY, "h2");
+        assertTrue(prefs.hasDialect());
+    }
+
+    @Test
+    public void hasDialectTrueWhenLegacyAdapterSet() {
+        root.put(DBConnector.URL_PROPERTY, "jdbc:h2:mem");
+        root.put(DBConnector.LEGACY_DB_ADAPTER_PROPERTY, "org.apache.cayenne.dba.h2.H2Adapter");
+        assertTrue(prefs.hasDialect());
+        assertEquals("h2", prefs.getConnector().getDialect());
     }
 }

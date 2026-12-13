@@ -19,10 +19,11 @@
 
 package org.apache.cayenne.access;
 
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.Cayenne;
 import org.apache.cayenne.ObjectContext;
 import org.apache.cayenne.PersistenceState;
-import org.apache.cayenne.access.translator.select.DbAdapterDelegatedSelectTranslator;
+import org.apache.cayenne.access.translator.select.DatabaseDelegatedSelectTranslator;
 import org.apache.cayenne.access.translator.TranslatedSelect;
 import org.apache.cayenne.query.EntityResultSegment;
 import org.apache.cayenne.query.ObjectSelect;
@@ -201,9 +202,9 @@ public class DataContextFlattenedAttributesIT {
         ObjectSelect<Object[]> originalQuery = ObjectSelect.of(CompoundPaintingLongNames.class)
                 .columns(CompoundPaintingLongNames.SELF);
 
-        DataNode dataNode = context.getChannel().getRuntime().getDataNodes().iterator().next();
+        Database database = context.getChannel().getRuntime().getDefaultDatabase();
         TranslatedSelect translator =
-                new DbAdapterDelegatedSelectTranslator().translate(originalQuery.resolve(context.getMapping()), dataNode.getAdapter(), context.getMapping());
+                new DatabaseDelegatedSelectTranslator().translate(originalQuery.resolve(context.getMapping()), database, context.getMapping());
 
         EntityResultSegment segment = (EntityResultSegment) translator.resultSetMapping().segments().get(0);
 

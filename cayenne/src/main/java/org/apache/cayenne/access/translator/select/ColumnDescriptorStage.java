@@ -47,7 +47,7 @@ class ColumnDescriptorStage implements TranslationStage {
                 name = "__c" + i++;
             }
 
-            ExtendedType type = context.getAdapter().getExtendedTypes().getRegisteredType(resultNode.getJavaType());
+            ExtendedType type = context.getDatabase().getExtendedTypes().getRegisteredType(resultNode.getJavaType());
             RSColumn descriptor = new RSColumn(
                     name, resultNode.getJdbcType(), resultNode.getDataRowKey(), type, column);
 

@@ -20,14 +20,14 @@
 package org.apache.cayenne.velocity;
 
 import org.apache.cayenne.CayenneRuntimeException;
-import org.apache.cayenne.access.jdbc.RSColumn;
-import org.apache.cayenne.access.translator.TranslatedSQL;
-import org.apache.cayenne.access.translator.SQLTemplateTranslator;
 import org.apache.cayenne.access.jdbc.PSParameter;
-import org.apache.cayenne.dba.DbAdapter;
-import org.apache.cayenne.query.resolved.ResolvedSQL;
+import org.apache.cayenne.access.jdbc.RSColumn;
+import org.apache.cayenne.access.translator.SQLTranslator;
+import org.apache.cayenne.access.translator.TranslatedSQL;
+import org.apache.cayenne.access.translator.sql.SQLTemplateRenderingUtils;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.exp.ExpressionException;
-import org.apache.cayenne.access.translator.sqltemplate.SQLTemplateRenderingUtils;
+import org.apache.cayenne.query.resolved.ResolvedSQL;
 import org.apache.velocity.Template;
 import org.apache.velocity.VelocityContext;
 import org.apache.velocity.context.InternalContextAdapterImpl;
@@ -50,7 +50,7 @@ import java.util.Map;
  * @see org.apache.cayenne.query.SQLQuery
  * @since 4.0
  */
-public class VelocitySQLTemplateTranslator implements SQLTemplateTranslator {
+public class VelocitySQLTemplateTranslator implements SQLTranslator {
 
 	private static final class PositionalParamMapper extends StandardParserDefaultVisitor {
 
@@ -126,11 +126,11 @@ public class VelocitySQLTemplateTranslator implements SQLTemplateTranslator {
 	 * as a "helper" variable and SQLStatement object as "statement" variable.
 	 */
 	@Override
-	public TranslatedSQL translate(ResolvedSQL query, DbAdapter adapter) {
-		String template = query.template(adapter);
+	public TranslatedSQL translate(ResolvedSQL query, Database database) {
+		String template = query.template(database);
 		if (template == null) {
-			throw new CayenneRuntimeException("No template string configured for adapter %s",
-					adapter.getClass().getName());
+			throw new CayenneRuntimeException("No template string configured for dialect '%s'",
+					database.getDialect());
 		}
 
 		SimpleNode parsedTemplate = parse(template);
@@ -146,17 +146,17 @@ public class VelocitySQLTemplateTranslator implements SQLTemplateTranslator {
 			visitor.onFinish();
 		}
 
-		return translate(query, template, parsedTemplate, internalParameters, adapter);
+		return translate(query, template, parsedTemplate, internalParameters, database);
 	}
 
 	TranslatedSQL translate(ResolvedSQL query, String template, SimpleNode parsedTemplate, Map<String, Object> parameters,
-							DbAdapter adapter) {
+							Database database) {
 		List<PSParameter> bindings = new ArrayList<>();
 		List<RSColumn> results = new ArrayList<>();
 		parameters.put(BINDINGS_LIST_KEY, bindings);
 		parameters.put(RESULT_COLUMNS_LIST_KEY, results);
 		parameters.put(HELPER_KEY, renderingUtils);
-		parameters.put(ADAPTER_KEY, adapter);
+		parameters.put(ADAPTER_KEY, database);
 
 		String sql;
 		try {

@@ -31,6 +31,7 @@ import org.apache.cayenne.modeler.service.classloader.ModelerClassLoader;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.util.Util;
+import org.apache.cayenne.db.DatabaseFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -141,7 +142,7 @@ public class ModelerDbLoaderContext {
 
     private void fillConfig(DbImportConfiguration config, DBConnector connectionInfo,
                             DbImport dbImport) {
-        config.setAdapter(connectionInfo.getDbAdapter());
+        config.setDialect(connectionInfo.getDialect());
         config.setUsername(connectionInfo.getUserName());
         config.setPassword(connectionInfo.getPassword());
         config.setDriver(connectionInfo.getJdbcDriver());
@@ -149,9 +150,10 @@ public class ModelerDbLoaderContext {
 
         try {
             ModelerClassLoader classLoader = application.getClassLoader();
+            DatabaseFactory dialects = application.createToolsInjector().getInstance(DatabaseFactory.class);
             config.getDbLoaderConfig().setFiltersConfig(new FiltersConfigBuilder(dbImport)
                     .dataSource(new DBConnectorFactory(classLoader).makeDataSource(connectionInfo))
-                    .dbAdapter(new DBConnectorFactory(classLoader).makeAdapter(connectionInfo, application.getDbAdapterFactory()))
+                    .database(new DBConnectorFactory(classLoader).makeDatabase(connectionInfo, dialects))
                     .build());
         } catch (Exception e) {
             processException(e, "Fail while building configs.");

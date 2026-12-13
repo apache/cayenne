@@ -33,6 +33,7 @@ import org.apache.cayenne.project.dbimport.Catalog;
 import org.apache.cayenne.project.dbimport.IncludeTable;
 import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.project.dbimport.Schema;
+import org.apache.cayenne.db.DatabaseFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -114,9 +115,14 @@ public class LoadDbSchemaAction extends DBConnectionAwareAction {
         thread.start();
     }
 
+    // created per load, to use the dialects found on the current Modeler classpath
+    private DatabaseSchemaLoader schemaLoader() {
+        return new DatabaseSchemaLoader(app.createToolsInjector().getInstance(DatabaseFactory.class));
+    }
+
     private void loadDataBase(DBConnector connectionInfo) throws Exception {
         DBSchemaPanel sourceTargetPanel = view.getDraggableTreePanel();
-        DbImport dbImportFromDatabase = new DatabaseSchemaLoader(app.getDbAdapterFactory())
+        DbImport dbImportFromDatabase = schemaLoader()
                 .load(connectionInfo, app.getClassLoader());
         sourceTargetPanel.getSourceTree()
                 .setEnabled(true);
@@ -129,7 +135,7 @@ public class LoadDbSchemaAction extends DBConnectionAwareAction {
 
     private void loadTables(DBConnector connectionInfo, TreePath tablePath) throws Exception {
         DBSchemaPanel sourceTargetPanel = view.getDraggableTreePanel();
-        DbImport dbImportFromDatabase = new DatabaseSchemaLoader(app.getDbAdapterFactory())
+        DbImport dbImportFromDatabase = schemaLoader()
                 .loadTables(connectionInfo,
                         app.getClassLoader(),
                         tablePath,
@@ -141,7 +147,7 @@ public class LoadDbSchemaAction extends DBConnectionAwareAction {
 
     private void loadColumns(DBConnector connectionInfo, TreePath tablePath) throws SQLException {
         DBSchemaPanel sourceTargetPanel = view.getDraggableTreePanel();
-        DbImport dbImportFromDatabase = new DatabaseSchemaLoader(app.getDbAdapterFactory())
+        DbImport dbImportFromDatabase = schemaLoader()
                 .loadColumns(connectionInfo, app.getClassLoader(), tablePath);
         sourceTargetPanel.getSourceTree()
                 .update(dbImportFromDatabase,

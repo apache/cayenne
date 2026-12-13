@@ -19,9 +19,11 @@
 
 package org.apache.cayenne.access.translator.select;
 
-import org.apache.cayenne.access.sqlbuilder.SQLGenerationVisitor;
 import org.apache.cayenne.access.sqlbuilder.DefaultSQLAppendable;
+import org.apache.cayenne.access.sqlbuilder.SQLGenerationVisitor;
 import org.apache.cayenne.access.sqlbuilder.sqltree.Node;
+import org.apache.cayenne.db.IdentifierQuotes;
+import org.apache.cayenne.map.compiled.CompiledDataMap;
 
 /**
  * @since 4.2
@@ -36,10 +38,13 @@ class SQLGenerationStage implements TranslationStage {
         // Build final SQL tree
         Node node = context.getSelectBuilder().build();
         // convert to database flavour
-        node = context.getAdapter().getSqlTreeProcessor().process(node);
+        node = context.getDatabase().getSqlTreeProcessor().process(node);
         // generate SQL
-        DefaultSQLAppendable buffer = new DefaultSQLAppendable(
-                context.getAdapter().getQuotingStrategy(context.getRootDbEntity()));
+        CompiledDataMap dataMap = context.getSelect().dataMap();
+        IdentifierQuotes quotes = dataMap != null && dataMap.quotingSQLIdentifiers()
+                ? context.getDatabase().getIdentifierQuotes()
+                : IdentifierQuotes.NONE;
+        DefaultSQLAppendable buffer = new DefaultSQLAppendable(quotes);
         SQLGenerationVisitor visitor = new SQLGenerationVisitor(buffer, context);
         node.visit(visitor);
         context.setFinalSQL(visitor.getSQLString());

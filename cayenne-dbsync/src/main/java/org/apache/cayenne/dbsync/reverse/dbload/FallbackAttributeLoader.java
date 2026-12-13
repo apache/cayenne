@@ -19,7 +19,7 @@
 
 package org.apache.cayenne.dbsync.reverse.dbload;
 
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.dbsync.reverse.filters.PatternFilter;
 import org.apache.cayenne.map.DbEntity;
 
@@ -36,9 +36,9 @@ class FallbackAttributeLoader extends PerEntityLoader {
 
     private final AttributeProcessor attributeProcessor;
 
-    FallbackAttributeLoader(DbAdapter adapter, DbLoaderConfiguration config, DbLoaderDelegate delegate) {
-        super(adapter, config, delegate);
-        this.attributeProcessor = new AttributeProcessor(adapter);
+    FallbackAttributeLoader(Database database, DbLoaderConfiguration config, DbLoaderDelegate delegate) {
+        super(database, config, delegate);
+        this.attributeProcessor = new AttributeProcessor(database.getDbImportHints());
     }
 
     @Override

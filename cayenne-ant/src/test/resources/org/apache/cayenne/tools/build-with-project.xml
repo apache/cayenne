@@ -25,7 +25,7 @@
     <target name="dist">
         <cdbimport cayenneProject="${context.dir}/WEB-INF/cayenne-project.xml"
                    dataMap="DefaultMap"
-                   adapter="org.apache.cayenne.dba.hsqldb.HSQLDBAdapter"
+                   dialect="hsqldb"
                    driver="org.hsqldb.jdbcDriver"
                    url="jdbc:hsqldb:hsql://localhost/bookmarker"
                    username="sa">

@@ -26,7 +26,6 @@ import java.time.temporal.ChronoUnit;
 
 import org.apache.cayenne.access.DataContext;
 import org.apache.cayenne.query.SQLQuery;
-import org.apache.cayenne.query.SQLQuery;
 import org.apache.cayenne.testdo.datetime.LocalDateTestEntity;
 import org.apache.cayenne.testdo.datetime.LocalDateTimeTestEntity;
 import org.apache.cayenne.testdo.datetime.LocalTimeTestEntity;
@@ -41,7 +40,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * Binds java.time values as untyped {@code #bind($x)} parameters in raw SQL. With no explicit JDBC type the
  * directive guesses one from the Java class of the value, so these tests cover the java.time entries in
- * {@link org.apache.cayenne.dba.TypesMapping}.
+ * {@link org.apache.cayenne.db.TypesMapping}.
  */
 public class DateTimeTypesSQLTemplateIT {
 

@@ -28,7 +28,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * A mutable class loader for the Modeler to dynamically access adapters, drivers and other classes and resources.
+ * A mutable class loader for the Modeler to dynamically access Databases, drivers and other classes and resources.
  */
 public class ModelerClassLoader {
 

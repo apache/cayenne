@@ -119,7 +119,7 @@ public class ExpressionIT {
             artists = ObjectSelect.of(Artist.class)
                     .where(Artist.ARTIST_NAME.lt((String) null)).select(env.context());
         } catch (CayenneRuntimeException ex) {
-		    if(env.testDbAdapter().supportsNullComparison()) {
+		    if(env.testDatabase().supportsNullComparison()) {
 		        throw ex;
             } else {
 		        return;
@@ -140,7 +140,7 @@ public class ExpressionIT {
             artists = ObjectSelect.of(Artist.class)
                     .where(Artist.ARTIST_NAME.in("Picasso", (String) null)).select(env.context());
         } catch (CayenneRuntimeException ex) {
-            if(env.testDbAdapter().supportsNullComparison()) {
+            if(env.testDatabase().supportsNullComparison()) {
                 throw ex;
             } else {
                 return;
@@ -189,7 +189,7 @@ public class ExpressionIT {
 	 */
 	@Test
 	public void selectWithScalarAsWhereCondition() {
-		if (env.testDbAdapter().supportScalarAsExpression()){
+		if (env.testDatabase().supportScalarAsExpression()){
 			return;
 		}
 		ObjectSelect<Artist> objectSelect = ObjectSelect.of(Artist.class).where(ExpressionFactory.wrapScalarValue("abc"));

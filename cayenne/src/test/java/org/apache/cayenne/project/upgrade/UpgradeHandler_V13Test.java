@@ -84,7 +84,7 @@ public class UpgradeHandler_V13Test extends BaseUpgradeHandlerTest {
 
         // the details keep the node settings, that are no longer in the project
         assertEquals(List.of(
-                "adapter: org.example.test.Adapter",
+                "custom DbAdapter: org.example.test.Adapter",
                 "DataSource factory: org.apache.cayenne.configuration.runtime.XMLPoolingDataSourceFactory",
                 "DataMap: map1",
                 "JDBC driver: org.hsqldb.jdbcDriver",

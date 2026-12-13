@@ -23,9 +23,8 @@ import org.apache.cayenne.project.ProjectLoader;
 import org.apache.cayenne.projecttools.DataMapSelector;
 import org.apache.cayenne.access.DbGenerator;
 import org.apache.cayenne.datasource.CayenneDataSource;
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.dbsync.DbSyncModule;
-import org.apache.cayenne.di.DIBootstrap;
 import org.apache.cayenne.di.Injector;
 import org.apache.cayenne.log.NoopSQLLogger;
 import org.apache.cayenne.map.DataMap;
@@ -33,11 +32,16 @@ import org.apache.cayenne.dbsync.reverse.configuration.ToolsModule;
 import org.apache.cayenne.map.compiled.CompiledSchema;
 import org.apache.cayenne.map.compiled.SchemaCompiler;
 import org.apache.cayenne.util.Util;
+import org.apache.cayenne.di.DIBootstrap;
+import org.apache.cayenne.di.Module;
+import org.apache.cayenne.di.spi.ModuleLoader;
 import org.slf4j.Logger;
 import org.apache.tools.ant.BuildException;
 import org.apache.tools.ant.Project;
 
 import javax.sql.DataSource;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * An Ant Task that is a frontend to Cayenne DbGenerator allowing schema
@@ -71,7 +75,11 @@ public class DbGeneratorTask extends CayenneTask {
 		validateAttributes();
 
 		ClassLoader loader = null;
-		Injector injector = DIBootstrap.createInjector(new DbSyncModule(), new ToolsModule(logger));
+		List<Module> modules = new ArrayList<>(
+				new ModuleLoader().load(CayenneToolsModuleProvider.class, DbGeneratorTask.class.getClassLoader()));
+		modules.add(new DbSyncModule());
+		modules.add(new ToolsModule(logger));
+		Injector injector = DIBootstrap.createInjector(modules);
 		try {
 			loader = Thread.currentThread().getContextClassLoader();
 			Thread.currentThread().setContextClassLoader(DbGeneratorTask.class.getClassLoader());
@@ -88,10 +96,10 @@ public class DbGeneratorTask extends CayenneTask {
 					.password(password)
 					.build();
 
-			DbAdapter adapter = getAdapter(injector, dataSource);
+			Database database = getDatabase(injector, dataSource);
 
 			CompiledSchema schema = SchemaCompiler.compile(dataMap.getProject().getDataMaps());
-			DbGenerator generator = new DbGenerator(adapter, schema, dataMap.getName(), NoopSQLLogger.getInstance());
+			DbGenerator generator = new DbGenerator(database, schema, dataMap.getName(), NoopSQLLogger.getInstance());
 			generator.setShouldCreateFKConstraints(createFK);
 			generator.setShouldCreatePKSupport(createPK);
 			generator.setShouldCreateTables(createTables);
@@ -132,7 +140,7 @@ public class DbGeneratorTask extends CayenneTask {
 		}
 
 		if (url == null) {
-			error.append("The 'adapter' attribute must be set.\n");
+			error.append("The 'url' attribute must be set.\n");
 		}
 
 		if (error.length() > 0) {

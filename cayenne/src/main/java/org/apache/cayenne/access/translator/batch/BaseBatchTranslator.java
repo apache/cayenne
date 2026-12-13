@@ -20,17 +20,19 @@
 package org.apache.cayenne.access.translator.batch;
 
 import org.apache.cayenne.access.jdbc.PSBatchParameter;
+import org.apache.cayenne.access.jdbc.PSParameter;
+import org.apache.cayenne.access.sqlbuilder.DefaultSQLAppendable;
 import org.apache.cayenne.access.sqlbuilder.ExpressionNodeBuilder;
 import org.apache.cayenne.access.sqlbuilder.NodeBuilder;
 import org.apache.cayenne.access.sqlbuilder.SQLBuilder;
 import org.apache.cayenne.access.sqlbuilder.SQLGenerationVisitor;
-import org.apache.cayenne.access.sqlbuilder.DefaultSQLAppendable;
 import org.apache.cayenne.access.sqlbuilder.sqltree.Node;
-import org.apache.cayenne.access.jdbc.PSParameter;
 import org.apache.cayenne.access.translator.BatchTranslator;
 import org.apache.cayenne.access.translator.TranslatedBatch;
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
+import org.apache.cayenne.db.IdentifierQuotes;
 import org.apache.cayenne.map.compiled.CompiledColumn;
+import org.apache.cayenne.map.compiled.CompiledDataMap;
 import org.apache.cayenne.query.resolved.BatchRow;
 import org.apache.cayenne.query.resolved.ResolvedBatch;
 
@@ -43,8 +45,8 @@ import java.util.List;
 public abstract class BaseBatchTranslator<T extends ResolvedBatch> implements BatchTranslator<T> {
 
     @Override
-    public TranslatedBatch translate(T batch, DbAdapter adapter) {
-        BatchTranslatorContext<T> context = new BatchTranslatorContext<>(batch, adapter);
+    public TranslatedBatch translate(T batch, Database database) {
+        BatchTranslatorContext<T> context = new BatchTranslatorContext<>(batch, database);
 
         String sql = createSql(context);
         PSBatchParameter[] bindings = createBindings(context);
@@ -79,10 +81,13 @@ public abstract class BaseBatchTranslator<T extends ResolvedBatch> implements Ba
     protected abstract int[] createRowValueIndexes(BatchTranslatorContext<T> context);
 
     protected String doTranslate(BatchTranslatorContext<T> context, NodeBuilder nodeBuilder) {
-        Node node = context.getAdapter().getSqlTreeProcessor().process(nodeBuilder.build());
+        Node node = context.getDatabase().getSqlTreeProcessor().process(nodeBuilder.build());
 
-        DefaultSQLAppendable buffer = new DefaultSQLAppendable(
-                context.getAdapter().getQuotingStrategy(context.getRootDbEntity()));
+        CompiledDataMap dataMap = context.getQuery().dataMap();
+        IdentifierQuotes quotes = dataMap != null && dataMap.quotingSQLIdentifiers()
+                ? context.getDatabase().getIdentifierQuotes()
+                : IdentifierQuotes.NONE;
+        DefaultSQLAppendable buffer = new DefaultSQLAppendable(quotes);
         SQLGenerationVisitor visitor = new SQLGenerationVisitor(buffer, context);
         node.visit(visitor);
 

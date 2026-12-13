@@ -110,7 +110,7 @@ The user now has the Modeler open. Give them the exact GUI sequence:
    - **JDBC Driver** — e.g., `org.postgresql.Driver`
    - **DB URL** — full JDBC URL
    - **User Name / Password** — credentials
-   - **Cayenne Adapter** (optional, autodetected for known DBs)
+   - **Dialect** (optional, autodetected for known DBs)
    - Click **Test Connection**, then **Continue**.
 3. **Configure** screen — set table/column/procedure filters:
    - Include/exclude regex patterns under the relevant catalog/schema.

@@ -19,9 +19,9 @@
 
 package org.apache.cayenne;
 
+import org.apache.cayenne.access.flush.operation.ConditionalSoftDeleteDbRowOpFactory;
 import org.apache.cayenne.access.flush.operation.DeleteDbRowOpFactory;
 import org.apache.cayenne.access.lifecycle.LifecycleEventsManager;
-import org.apache.cayenne.access.flush.operation.ConditionalSoftDeleteDbRowOpFactory;
 import org.apache.cayenne.access.types.ExtendedType;
 import org.apache.cayenne.access.types.ExtendedTypeFactory;
 import org.apache.cayenne.access.types.ValueObjectType;
@@ -29,7 +29,23 @@ import org.apache.cayenne.commitlog.CommitLogFilter;
 import org.apache.cayenne.commitlog.CommitLogListener;
 import org.apache.cayenne.commitlog.meta.AnnotationCommitLogEntityFactory;
 import org.apache.cayenne.commitlog.meta.CommitLogEntityFactory;
-import org.apache.cayenne.dba.DbAdapterDetector;
+import org.apache.cayenne.db.Database;
+import org.apache.cayenne.db.DatabaseDetector;
+import org.apache.cayenne.db.Dialects;
+import org.apache.cayenne.db.db2.DB2Detector;
+import org.apache.cayenne.db.derby.DerbyDetector;
+import org.apache.cayenne.db.firebird.FirebirdDetector;
+import org.apache.cayenne.db.frontbase.FrontBaseDetector;
+import org.apache.cayenne.db.generic.GenericDetector;
+import org.apache.cayenne.db.h2.H2Detector;
+import org.apache.cayenne.db.hsqldb.HSQLDBDetector;
+import org.apache.cayenne.db.ingres.IngresDetector;
+import org.apache.cayenne.db.mysql.MySQLDetector;
+import org.apache.cayenne.db.oracle.OracleDetector;
+import org.apache.cayenne.db.postgres.PostgresDetector;
+import org.apache.cayenne.db.sqlite.SQLiteDetector;
+import org.apache.cayenne.db.sqlserver.SQLServerDetector;
+import org.apache.cayenne.db.sybase.SybaseDetector;
 import org.apache.cayenne.di.Binder;
 import org.apache.cayenne.di.ListBuilder;
 import org.apache.cayenne.di.MapBuilder;
@@ -50,7 +66,8 @@ public class CoreModuleExtender {
     private final Binder binder;
 
     private MapBuilder<String> properties;
-    private ListBuilder<DbAdapterDetector> adapterDetectors;
+    private MapBuilder<DatabaseDetector> builtInDatabaseDetectors;
+    private MapBuilder<DatabaseDetector> adapterDetectors;
     private ListBuilder<DataChannelQueryFilter> queryFilters;
     private ListBuilder<DataChannelSyncFilter> syncFilters;
     private ListBuilder<Consumer<LifecycleEventsManager>> listeners;
@@ -67,7 +84,8 @@ public class CoreModuleExtender {
 
     protected CoreModuleExtender initAllExtensions() {
         contributeProperties();
-        contributeAdapterDetectors();
+        contributeBuiltInDatabaseDetectors();
+        contributeDatabaseDetectors();
         contributeQueryFilters();
         contributeSyncFilters();
         contributeListeners();
@@ -343,23 +361,55 @@ public class CoreModuleExtender {
     }
 
     /**
-     * Adds a custom DbAdapterDetector
+     * Registers a DatabaseDetector for a SQL dialect. The detector creates the Database when the dialect is
+     * configured explicitly, and recognizes the databases of the dialect when it is not. A detector registered under
+     * the name of a built-in dialect replaces the built-in detector. The Databases created by the detector must
+     * report the same name from {@link Database#getDialect()}.
+     *
+     * @see org.apache.cayenne.db.Dialects
+     * @since 6.0
      */
-    public CoreModuleExtender addAdapterDetector(DbAdapterDetector adapterDetector) {
-        contributeAdapterDetectors().add(adapterDetector);
+    public CoreModuleExtender addDatabaseDetector(String dialect, DatabaseDetector detector) {
+        contributeDatabaseDetectors().put(Dialects.checkName(dialect), detector);
         return this;
     }
 
     /**
-     * Adds a custom DbAdapterDetector
+     * Registers a DatabaseDetector for a SQL dialect. The detector creates the Database when the dialect is
+     * configured explicitly, and recognizes the databases of the dialect when it is not. A detector registered under
+     * the name of a built-in dialect replaces the built-in detector. The Databases created by the detector must
+     * report the same name from {@link Database#getDialect()}.
+     *
+     * @see org.apache.cayenne.db.Dialects
+     * @since 6.0
      */
-    public CoreModuleExtender addAdapterDetector(Class<? extends DbAdapterDetector> adapterDetectorType) {
-        contributeAdapterDetectors().add(adapterDetectorType);
+    public CoreModuleExtender addDatabaseDetector(String dialect, Class<? extends DatabaseDetector> detectorType) {
+        contributeDatabaseDetectors().put(Dialects.checkName(dialect), detectorType);
+        return this;
+    }
+
+    // the detectors of the dialects built into Cayenne. Kept apart from the user detectors, that take precedence
+    protected CoreModuleExtender addBuiltInDatabaseDetectors() {
+        contributeBuiltInDatabaseDetectors()
+                .put(Dialects.GENERIC, GenericDetector.class)
+                .put(Dialects.DB2, DB2Detector.class)
+                .put(Dialects.DERBY, DerbyDetector.class)
+                .put(Dialects.FIREBIRD, FirebirdDetector.class)
+                .put(Dialects.FRONTBASE, FrontBaseDetector.class)
+                .put(Dialects.H2, H2Detector.class)
+                .put(Dialects.HSQLDB, HSQLDBDetector.class)
+                .put(Dialects.INGRES, IngresDetector.class)
+                .put(Dialects.MYSQL, MySQLDetector.class)
+                .put(Dialects.ORACLE, OracleDetector.class)
+                .put(Dialects.POSTGRES, PostgresDetector.class)
+                .put(Dialects.SQLITE, SQLiteDetector.class)
+                .put(Dialects.SQLSERVER, SQLServerDetector.class)
+                .put(Dialects.SYBASE, SybaseDetector.class);
         return this;
     }
 
     /**
-     * Adds a default adapter-agnostic ExtendedType. "Default" types are loaded before adapter-provided or "user"
+     * Adds a default Database-agnostic ExtendedType. "Default" types are loaded before database-provided or "user"
      * types, so they may be overridden by those.
      */
     public CoreModuleExtender addDefaultExtendedType(ExtendedType<?> type) {
@@ -368,7 +418,7 @@ public class CoreModuleExtender {
     }
 
     /**
-     * Adds a default adapter-agnostic ExtendedType. "Default" types are loaded before adapter-provided or "user"
+     * Adds a default Database-agnostic ExtendedType. "Default" types are loaded before database-provided or "user"
      * types, so they may be overridden by those.
      */
     public CoreModuleExtender addDefaultExtendedType(Class<? extends ExtendedType<?>> type) {
@@ -377,7 +427,7 @@ public class CoreModuleExtender {
     }
 
     /**
-     * Adds an adapter-agnostic ExtendedType. "User" types are loaded after default and adapter-provided types and
+     * Adds a Database-agnostic ExtendedType. "User" types are loaded after default and database-provided types and
      * can override those.
      */
     public CoreModuleExtender addUserExtendedType(ExtendedType<?> type) {
@@ -386,7 +436,7 @@ public class CoreModuleExtender {
     }
 
     /**
-     * Adds an adapter-agnostic ExtendedType. "User" types are loaded after default and adapter-provided types and
+     * Adds a Database-agnostic ExtendedType. "User" types are loaded after default and database-provided types and
      * can override those.
      */
     public CoreModuleExtender addUserExtendedType(Class<? extends ExtendedType<?>> type) {
@@ -535,10 +585,17 @@ public class CoreModuleExtender {
         return listeners;
     }
 
-    private ListBuilder<DbAdapterDetector> contributeAdapterDetectors() {
+    private MapBuilder<DatabaseDetector> contributeBuiltInDatabaseDetectors() {
+        if (builtInDatabaseDetectors == null) {
+            builtInDatabaseDetectors = binder.bindMap(DatabaseDetector.class,
+                    CoreModule.BUILT_IN_DATABASE_DETECTORS_MAP);
+        }
+        return builtInDatabaseDetectors;
+    }
+
+    private MapBuilder<DatabaseDetector> contributeDatabaseDetectors() {
         if (adapterDetectors == null) {
-            adapterDetectors = binder.bindList(DbAdapterDetector.class,
-                                               CoreModule.ADAPTER_DETECTORS_LIST);
+            adapterDetectors = binder.bindMap(DatabaseDetector.class, CoreModule.DATABASE_DETECTORS_MAP);
         }
         return adapterDetectors;
     }

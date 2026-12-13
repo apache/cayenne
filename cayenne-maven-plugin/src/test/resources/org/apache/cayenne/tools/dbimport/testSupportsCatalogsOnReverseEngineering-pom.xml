@@ -40,7 +40,7 @@
                         <url>jdbc:derby:memory:DbImporterMojoTest;create=true</url>
                     </dataSource>
 
-                    <adapter>org.apache.cayenne.dba.postgres.PostgresAdapter</adapter>
+                    <dialect>postgres</dialect>
 
                     <dbimport>
                         <catalog>DbImporterMojoTest1</catalog>

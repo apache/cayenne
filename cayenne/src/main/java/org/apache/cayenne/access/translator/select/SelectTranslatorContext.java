@@ -26,7 +26,7 @@ import org.apache.cayenne.access.sqlbuilder.SQLGenerationContext;
 import org.apache.cayenne.access.sqlbuilder.SelectBuilder;
 import org.apache.cayenne.access.sqlbuilder.sqltree.Node;
 import org.apache.cayenne.access.translator.TranslatedSelect;
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.exp.AggregateFunctionCallExp;
 import org.apache.cayenne.exp.path.CayennePath;
 import org.apache.cayenne.exp.property.Property;
@@ -101,7 +101,7 @@ class SelectTranslatorContext implements SQLGenerationContext {
     private final boolean needsResultSetMapping;
 
     private final CompiledMapping mapping;
-    private final DbAdapter adapter;
+    private final Database database;
 
     // Select builder that builds final SQL tree
     private final SelectBuilder selectBuilder;
@@ -135,10 +135,10 @@ class SelectTranslatorContext implements SQLGenerationContext {
     // result set mapping resolved against the translated columns, null unless the query selects a custom column set
     private ResultSegments resultSetMapping;
 
-    SelectTranslatorContext(ResolvedSelect select, DbAdapter adapter, CompiledMapping mapping,
+    SelectTranslatorContext(ResolvedSelect select, Database database, CompiledMapping mapping,
                             SelectTranslatorContext parentContext) {
         this.select = select;
-        this.adapter = adapter;
+        this.database = database;
         this.mapping = mapping;
         this.parentContext = parentContext;
         this.tableTree = new TableTree(select.table(), parentContext == null ? null : parentContext.getTableTree());
@@ -235,8 +235,8 @@ class SelectTranslatorContext implements SQLGenerationContext {
     }
 
     @Override
-    public DbAdapter getAdapter() {
-        return adapter;
+    public Database getDatabase() {
+        return database;
     }
 
     @Override

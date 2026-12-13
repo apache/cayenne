@@ -19,14 +19,14 @@
 
 package org.apache.cayenne.query.resolved;
 
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.map.compiled.CompiledDataMap;
-import org.apache.cayenne.map.compiled.CompiledTable;
 import org.apache.cayenne.map.compiled.CompiledEntity;
+import org.apache.cayenne.map.compiled.CompiledTable;
 import org.apache.cayenne.query.CapsStrategy;
 import org.apache.cayenne.query.PrefetchTreeNode;
 import org.apache.cayenne.query.Query;
-import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
 import org.apache.cayenne.query.QueryCacheStrategy;
 import org.apache.cayenne.query.ResultSegments;
 import org.apache.cayenne.util.Util;
@@ -35,10 +35,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * A resolved raw SQL statement. The SQL is a template (with optional per-adapter dialects) rendered by the DataNode's
- * {@link org.apache.cayenne.access.translator.SQLTemplateTranslator} with either named or positional parameters. The
+ * A resolved raw SQL statement. The SQL is a template (with optional per-dialect variants, keyed by the dialect name) rendered by the Database's
+ * {@link org.apache.cayenne.access.translator.SQLTranslator} with either named or positional parameters. The
  * statement is routed by its DataMap when it has a root (a persistent type, an entity name or a DataMap name), and by
- * its {@link #dataNodeName()} otherwise.
+ * its {@link #databaseName()} otherwise.
  *
  * @since 6.0
  */
@@ -47,7 +47,7 @@ public record ResolvedSQL(
         CompiledEntity entity,
         CompiledTable table,
         CompiledDataMap dataMap,
-        String dataNodeName,
+        String databaseName,
         String defaultTemplate,
         Map<String, String> templates,
         Map<String, ?> params,
@@ -86,13 +86,14 @@ public record ResolvedSQL(
     }
 
     /**
-     * Returns the SQL template for a given adapter: the dialect registered for the adapter class, or the default
-     * template. Line breaks are replaced with spaces, as some databases (DB2) can't run statements with breaks, and
-     * the rest are affected by CAY-726.
+     * Returns the SQL template for a given Database: the SQL set for the dialect of the Database, or the default
+     * template. Line breaks are replaced with spaces, as some databases (DB2) can't run statements with
+     * breaks, and the rest are affected by CAY-726.
      */
-    public String template(DbAdapter adapter) {
-        String dialect = templates.get(adapter.getClass().getName());
-        String sql = dialect != null ? dialect : defaultTemplate;
+    public String template(Database database) {
+        String dialect = database.getDialect();
+        String dialectSql = dialect != null ? templates.get(dialect) : null;
+        String sql = dialectSql != null ? dialectSql : defaultTemplate;
         return sql != null ? Util.stripLineBreaks(sql, ' ') : null;
     }
 }

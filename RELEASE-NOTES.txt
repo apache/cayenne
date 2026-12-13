@@ -40,6 +40,7 @@ CAY-3087 MCP Tool to create new projects
 CAY-3088 Single-file projects
 CAY-3089 Remove unused "superclassPackage" Modeler preference
 CAY-3090 Remove Resource abstraction
+CAY-3094 Merge DataNode and DbAdapter into a single "Database" class
 CAY-3096 DB import: remove obsolete per-database column type corrections
 
 Bug fixes:

@@ -25,7 +25,7 @@ import java.util.List;
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.query.ObjectSelect;
 import org.apache.cayenne.testdo.legacy_datetime.DateTestEntity;
-import org.apache.cayenne.unit.dba.TestDbAdapter;
+import org.apache.cayenne.unit.db.TestDatabase;
 import org.apache.cayenne.unit.CayenneProjects;
 import org.apache.cayenne.unit.CayenneTestsEnv;
 import org.junit.jupiter.api.BeforeEach;
@@ -40,11 +40,11 @@ public class ExtractExpIT {
     @RegisterExtension
     static final CayenneTestsEnv env = CayenneTestsEnv.forProject(CayenneProjects.LEGACY_DATE_TIME_PROJECT);
 
-    private TestDbAdapter testDbAdapter;
+    private TestDatabase testDatabase;
 
     @BeforeEach
     public void createDataSet() throws Exception {
-        testDbAdapter = env.testDbAdapter();
+        testDatabase = env.testDatabase();
         Calendar cal = Calendar.getInstance();
         cal.set(Calendar.MILLISECOND, 0);
 
@@ -83,7 +83,7 @@ public class ExtractExpIT {
             long res = ObjectSelect.of(DateTestEntity.class).where(exp).selectCount(env.context());
             assertEquals(1, res);
         } catch (CayenneRuntimeException e) {
-            if(testDbAdapter.supportsExtractPart(ExtractExp.DateTimePart.YEAR)) {
+            if(testDatabase.supportsExtractPart(ExtractExp.DateTimePart.YEAR)) {
                 throw e;
             } // else ok
         }
@@ -97,7 +97,7 @@ public class ExtractExpIT {
             long res = ObjectSelect.of(DateTestEntity.class).where(exp).selectCount(env.context());
             assertEquals(1, res);
         } catch (CayenneRuntimeException e) {
-            if(testDbAdapter.supportsExtractPart(ExtractExp.DateTimePart.MONTH)) {
+            if(testDatabase.supportsExtractPart(ExtractExp.DateTimePart.MONTH)) {
                 throw e;
             } // else ok
         }
@@ -111,7 +111,7 @@ public class ExtractExpIT {
             long res = ObjectSelect.of(DateTestEntity.class).where(exp).selectCount(env.context());
             assertEquals(1, res);
         } catch (CayenneRuntimeException e) {
-            if(testDbAdapter.supportsExtractPart(ExtractExp.DateTimePart.WEEK)) {
+            if(testDatabase.supportsExtractPart(ExtractExp.DateTimePart.WEEK)) {
                 throw e;
             } // else ok
         }
@@ -125,7 +125,7 @@ public class ExtractExpIT {
             long res = ObjectSelect.of(DateTestEntity.class).where(exp).selectCount(env.context());
             assertEquals(1, res);
         } catch (CayenneRuntimeException e) {
-            if(testDbAdapter.supportsExtractPart(ExtractExp.DateTimePart.DAY_OF_YEAR)) {
+            if(testDatabase.supportsExtractPart(ExtractExp.DateTimePart.DAY_OF_YEAR)) {
                 throw e;
             } // else ok
         }
@@ -140,7 +140,7 @@ public class ExtractExpIT {
             assertTrue(res.contains(59));
             assertTrue(res.contains(89));
         } catch (CayenneRuntimeException e) {
-            if(testDbAdapter.supportsExtractPart(ExtractExp.DateTimePart.DAY_OF_YEAR)) {
+            if(testDatabase.supportsExtractPart(ExtractExp.DateTimePart.DAY_OF_YEAR)) {
                 throw e;
             } // else ok
         }
@@ -153,7 +153,7 @@ public class ExtractExpIT {
             long res = ObjectSelect.of(DateTestEntity.class).where(exp).selectCount(env.context());
             assertEquals(1, res);
         } catch (CayenneRuntimeException e) {
-            if(testDbAdapter.supportsExtractPart(ExtractExp.DateTimePart.DAY)) {
+            if(testDatabase.supportsExtractPart(ExtractExp.DateTimePart.DAY)) {
                 throw e;
             } // else ok
         }
@@ -166,7 +166,7 @@ public class ExtractExpIT {
             long res = ObjectSelect.of(DateTestEntity.class).where(exp).selectCount(env.context());
             assertEquals(1, res);
         } catch (CayenneRuntimeException e) {
-            if(testDbAdapter.supportsExtractPart(ExtractExp.DateTimePart.DAY_OF_MONTH)) {
+            if(testDatabase.supportsExtractPart(ExtractExp.DateTimePart.DAY_OF_MONTH)) {
                 throw e;
             } // else ok
         }
@@ -179,7 +179,7 @@ public class ExtractExpIT {
             long res = ObjectSelect.of(DateTestEntity.class).where(exp).selectCount(env.context());
             assertEquals(1, res);
         } catch (CayenneRuntimeException e) {
-            if(testDbAdapter.supportsExtractPart(ExtractExp.DateTimePart.DAY_OF_WEEK)) {
+            if(testDatabase.supportsExtractPart(ExtractExp.DateTimePart.DAY_OF_WEEK)) {
                 throw e;
             }
         }
@@ -192,7 +192,7 @@ public class ExtractExpIT {
             long res = ObjectSelect.of(DateTestEntity.class).where(exp).selectCount(env.context());
             assertEquals(1, res);
         } catch (CayenneRuntimeException e) {
-            if(testDbAdapter.supportsExtractPart(ExtractExp.DateTimePart.HOUR)) {
+            if(testDatabase.supportsExtractPart(ExtractExp.DateTimePart.HOUR)) {
                 throw e;
             } // else ok
         }
@@ -205,7 +205,7 @@ public class ExtractExpIT {
             long res = ObjectSelect.of(DateTestEntity.class).where(exp).selectCount(env.context());
             assertEquals(1, res);
         } catch (CayenneRuntimeException e) {
-            if(testDbAdapter.supportsExtractPart(ExtractExp.DateTimePart.MINUTE)) {
+            if(testDatabase.supportsExtractPart(ExtractExp.DateTimePart.MINUTE)) {
                 throw e;
             }
         }
@@ -218,7 +218,7 @@ public class ExtractExpIT {
             long res = ObjectSelect.of(DateTestEntity.class).where(exp).selectCount(env.context());
             assertEquals(1, res);
         } catch (CayenneRuntimeException e) {
-            if(testDbAdapter.supportsExtractPart(ExtractExp.DateTimePart.SECOND)) {
+            if(testDatabase.supportsExtractPart(ExtractExp.DateTimePart.SECOND)) {
                 throw e;
             }
         }

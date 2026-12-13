@@ -19,6 +19,7 @@
 
 package org.apache.cayenne.access;
 
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.CayenneRuntime;
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.DataRow;
@@ -26,14 +27,8 @@ import org.apache.cayenne.DataRowLayout;
 import org.apache.cayenne.ObjectId;
 import org.apache.cayenne.PersistenceState;
 import org.apache.cayenne.Persistent;
-import org.apache.cayenne.access.translator.BatchTranslator;
-import org.apache.cayenne.access.translator.ProcedureTranslator;
-import org.apache.cayenne.access.translator.SQLTemplateTranslator;
-import org.apache.cayenne.access.translator.SelectTranslator;
-import org.apache.cayenne.dba.JdbcPkGenerator;
-import org.apache.cayenne.di.Injector;
-import org.apache.cayenne.di.Key;
-import org.apache.cayenne.dba.PkGenerator;
+import org.apache.cayenne.db.JdbcPkGenerator;
+import org.apache.cayenne.db.PkGenerator;
 import org.apache.cayenne.map.compiled.CompiledColumn;
 import org.apache.cayenne.map.compiled.CompiledDataMap;
 import org.apache.cayenne.query.ObjectSelect;
@@ -41,6 +36,7 @@ import org.apache.cayenne.query.SQLQuery;
 import org.apache.cayenne.test.jdbc.TableHelper;
 import org.apache.cayenne.testdo.testmap.Artist;
 import org.apache.cayenne.testdo.testmap.Painting;
+import org.apache.cayenne.unit.DelegatingDatabase;
 import org.apache.cayenne.unit.CayenneProjects;
 import org.apache.cayenne.unit.CayenneTestsEnv;
 import org.junit.jupiter.api.BeforeEach;
@@ -256,35 +252,28 @@ public class DataContextExtrasIT {
         PkGenerator newGenerator = new JdbcPkGenerator() {
 
             @Override
-            public Object generatePk(DataNode node, CompiledColumn pk) {
+            public Object generatePk(Database database, CompiledColumn pk) {
                 throw new CayenneRuntimeException("Intentional");
             }
         };
 
-        // a node is immutable, so to install the generator, replace the node with a copy that has it
-        DataNode node = domain.getDefaultNode();
-        Injector injector = env.runtime().getInjector();
+        // a Database is immutable, so to install the generator, replace the Database with a wrapper that has it
+        Database database = domain.getDefaultDatabase();
         List<String> maps = domain.getMapping().schema().maps().stream()
                 .map(CompiledDataMap::name)
-                .filter(m -> domain.lookupDataNode(m) == node)
+                .filter(m -> domain.lookupDatabase(m) == database)
                 .toList();
 
-        DataNode replacement = new DataNode(
-                node.getName(),
-                node.getDataSource(),
-                node::getAdapter,
-                newGenerator,
-                node.getSqlLogger(),
-                injector.getInstance(SelectTranslator.class),
-                injector.getInstance(ProcedureTranslator.class),
-                injector.getInstance(SQLTemplateTranslator.class),
-                injector.getInstance(Key.get(BatchTranslator.class, BatchTranslator.INSERT)),
-                injector.getInstance(Key.get(BatchTranslator.class, BatchTranslator.UPDATE)),
-                injector.getInstance(Key.get(BatchTranslator.class, BatchTranslator.DELETE)));
+        Database replacement = new DelegatingDatabase(database) {
+            @Override
+            public PkGenerator getPkGenerator() {
+                return newGenerator;
+            }
+        };
 
-        domain.removeDataNode(node.getName());
-        domain.addNode(replacement, maps);
-        domain.setDefaultNode(replacement);
+        domain.removeDatabase(database.getName());
+        domain.addDatabase(replacement, maps);
+        domain.setDefaultDatabaseName(replacement.getName());
         try {
             assertThrows(CayenneRuntimeException.class, () -> {
                 Artist newArtist = context.newObject(Artist.class);
@@ -292,9 +281,9 @@ public class DataContextExtrasIT {
                 context.commitChanges();
             });
         } finally {
-            domain.removeDataNode(node.getName());
-            domain.addNode(node, maps);
-            domain.setDefaultNode(node);
+            domain.removeDatabase(database.getName());
+            domain.addDatabase(database, maps);
+            domain.setDefaultDatabaseName(database.getName());
         }
     }
 

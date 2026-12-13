@@ -19,6 +19,7 @@
 
 package org.apache.cayenne.access;
 
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.DataRow;
 import org.apache.cayenne.QueryResult;
 import org.apache.cayenne.SelectResult;
@@ -32,7 +33,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * The context of a single statement run by a DataNode: the {@link ResolvedQuery resolved query} behind it (a user
+ * The context of a single statement run by a Database: the {@link ResolvedQuery resolved query} behind it (a user
  * query, one of its prefetch selects, or a flush batch), its translation once the node has translated it, and the
  * results the SQL action reports.
  *
@@ -124,7 +125,7 @@ public final class StatementContext {
     }
 
     /**
-     * Logs an auxiliary message related to the statement, such as an extra SQL command an adapter runs around it.
+     * Logs an auxiliary message related to the statement, such as an extra SQL command a Database runs around it.
      */
     public void logMessage(String message) {
         if (log != null) {

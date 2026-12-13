@@ -23,7 +23,7 @@ import org.apache.cayenne.DataRow;
 import org.apache.cayenne.DataRowLayout;
 import org.apache.cayenne.OutParametersResult;
 import org.apache.cayenne.QueryResult;
-import org.apache.cayenne.dba.TypesMapping;
+import org.apache.cayenne.db.TypesMapping;
 import org.apache.cayenne.log.NoopSQLLogger;
 import org.apache.cayenne.query.CapsStrategy;
 import org.apache.cayenne.query.ObjectSelect;
@@ -59,7 +59,7 @@ public class DataContextProcedureQueryIT  {
 
     @Test
     public void update() throws Exception {
-        if (!env.testDbAdapter().supportsStoredProcedures()) {
+        if (!env.testDatabase().supportsStoredProcedures()) {
             return;
         }
 
@@ -96,7 +96,7 @@ public class DataContextProcedureQueryIT  {
 
     @Test
     public void updateNoParam() throws Exception {
-        if (!env.testDbAdapter().supportsStoredProcedures()) {
+        if (!env.testDatabase().supportsStoredProcedures()) {
             return;
         }
 
@@ -132,7 +132,7 @@ public class DataContextProcedureQueryIT  {
 
     @Test
     public void select1() throws Exception {
-        if (!env.testDbAdapter().supportsStoredProcedures()) {
+        if (!env.testDatabase().supportsStoredProcedures()) {
             return;
         }
 
@@ -158,7 +158,7 @@ public class DataContextProcedureQueryIT  {
 
     @Test
     public void select2() throws Exception {
-        if (!env.testDbAdapter().supportsStoredProcedures()) {
+        if (!env.testDatabase().supportsStoredProcedures()) {
             return;
         }
 
@@ -185,7 +185,7 @@ public class DataContextProcedureQueryIT  {
 
     @Test
     public void select3() throws Exception {
-        if (!env.testDbAdapter().supportsStoredProcedures()) {
+        if (!env.testDatabase().supportsStoredProcedures()) {
             return;
         }
 
@@ -212,7 +212,7 @@ public class DataContextProcedureQueryIT  {
 
     @Test
     public void fetchLimit() throws Exception {
-        if (!env.testDbAdapter().supportsStoredProcedures()) {
+        if (!env.testDatabase().supportsStoredProcedures()) {
             return;
         }
 
@@ -232,7 +232,7 @@ public class DataContextProcedureQueryIT  {
 
     @Test
     public void fetchOffset() throws Exception {
-        if (!env.testDbAdapter().supportsStoredProcedures()) {
+        if (!env.testDatabase().supportsStoredProcedures()) {
             return;
         }
 
@@ -252,7 +252,7 @@ public class DataContextProcedureQueryIT  {
 
     @Test
     public void columnNameCapitalization() throws Exception {
-        if (!env.testDbAdapter().supportsStoredProcedures()) {
+        if (!env.testDatabase().supportsStoredProcedures()) {
             return;
         }
 
@@ -278,7 +278,7 @@ public class DataContextProcedureQueryIT  {
 
     @Test
     public void outParams() throws Exception {
-        if (!env.testDbAdapter().supportsStoredProcedures()) {
+        if (!env.testDatabase().supportsStoredProcedures()) {
             return;
         }
 
@@ -302,11 +302,11 @@ public class DataContextProcedureQueryIT  {
 
     @Test
     public void selectPersistentObject() throws Exception {
-        if (!env.testDbAdapter().supportsStoredProcedures()) {
+        if (!env.testDatabase().supportsStoredProcedures()) {
             return;
         }
 
-        if (!env.testDbAdapter().canMakeObjectsOutOfProcedures()) {
+        if (!env.testDatabase().canMakeObjectsOutOfProcedures()) {
             return;
         }
 
@@ -332,7 +332,7 @@ public class DataContextProcedureQueryIT  {
     @Test
     public void selectWithRowDescriptor() throws Exception {
 
-        if (!env.testDbAdapter().supportsStoredProcedures()) {
+        if (!env.testDatabase().supportsStoredProcedures()) {
             return;
         }
 

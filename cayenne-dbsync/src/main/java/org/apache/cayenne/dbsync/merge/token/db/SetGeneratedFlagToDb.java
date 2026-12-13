@@ -19,16 +19,15 @@
 
 package org.apache.cayenne.dbsync.merge.token.db;
 
-import java.util.Collections;
-import java.util.List;
-
-import org.apache.cayenne.access.DataNode;
-import org.apache.cayenne.dba.DbAdapter;
-import org.apache.cayenne.dba.QuotingStrategy;
+import org.apache.cayenne.db.Database;
+import org.apache.cayenne.dbsync.merge.context.MergerContext;
 import org.apache.cayenne.dbsync.merge.factory.MergerTokenFactory;
 import org.apache.cayenne.dbsync.merge.token.MergerToken;
 import org.apache.cayenne.map.DbAttribute;
 import org.apache.cayenne.map.DbEntity;
+import org.apache.cayenne.validation.SimpleValidationFailure;
+
+import java.util.List;
 
 /**
  * @since 4.0
@@ -49,52 +48,28 @@ public class SetGeneratedFlagToDb extends AbstractToDbToken.EntityAndColumn {
     }
 
     @Override
-    public boolean isEmpty() {
-        return true;
+    public void execute(MergerContext context) {
+        List<String> sql = createSql(context.getDatabase());
+
+        // the database supports generated columns, but can't change an existing one
+        if (sql.isEmpty() && context.getDatabase().supportsGeneratedKeys()) {
+            context.getValidationResult().addFailure(new SimpleValidationFailure(
+                    this,
+                    "The database can't change the generated flag of an existing column, change it manually"));
+            return;
+        }
+
+        for (String statement : sql) {
+            executeSql(context, statement);
+        }
     }
 
-    protected void appendAutoIncrement(DbAdapter adapter, StringBuffer builder) {
-        throw new UnsupportedOperationException("Not supported on generic DB");
-    }
-
-    protected void appendDropAutoIncrement(DbAdapter adapter, StringBuffer builder) {
-        throw new UnsupportedOperationException("Not supported on generic DB");
-    }
-
-    protected void appendAlterColumnClause(DbAdapter adapter, StringBuffer builder) {
-        QuotingStrategy quotes = resolveQuotes(adapter);
-        builder.append(" ALTER COLUMN ");
-        quotes.appendStart(builder);
-        builder.append(getColumn().getName());
-        quotes.appendEnd(builder);
-        builder.append(" ");
-    }
-
-    private QuotingStrategy resolveQuotes(DbAdapter adapter) {
-        return adapter.getQuotingStrategy(CompiledModel.table(getEntity()));
-    }
-
-    @SuppressWarnings("unchecked")
     @Override
-    public List<String> createSql(DataNode node) {
-        DbAdapter adapter = node.getAdapter();
-
-        if(!adapter.supportsGeneratedKeys()) {
-            return (List<String>)Collections.EMPTY_LIST;
+    public List<String> createSql(Database database) {
+        if (!database.supportsGeneratedKeys()) {
+            return List.of();
         }
 
-        QuotingStrategy quotes = resolveQuotes(adapter);
-
-        StringBuffer builder = new StringBuffer();
-        builder.append("ALTER TABLE ");
-        quotes.appendFQN(builder, getEntity().getCatalog(), getEntity().getSchema(), getEntity().getName());
-        appendAlterColumnClause(adapter, builder);
-        if(isGenerated) {
-            appendAutoIncrement(adapter, builder);
-        } else {
-            appendDropAutoIncrement(adapter, builder);
-        }
-
-        return Collections.singletonList(builder.toString());
+        return database.getDDLGenerator().modifyColumnGenerated(CompiledModel.column(getColumn()));
     }
 }

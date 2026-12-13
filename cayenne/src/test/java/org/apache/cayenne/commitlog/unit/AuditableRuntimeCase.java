@@ -18,7 +18,7 @@
  ****************************************************************/
 package org.apache.cayenne.commitlog.unit;
 
-import org.apache.cayenne.project.DataNodeDescriptor;
+import org.apache.cayenne.project.DatabaseDescriptor;
 import org.apache.cayenne.datasource.CayenneDataSource;
 import org.apache.cayenne.CayenneRuntime;
 import org.apache.cayenne.CayenneRuntimeBuilder;
@@ -97,14 +97,14 @@ public abstract class AuditableRuntimeCase {
 				.userName("sa")
 				.build();
 
-		DataNodeDescriptor dataNode = DataNodeDescriptor.of("node1")
+		DatabaseDescriptor database = DatabaseDescriptor.of("node1")
 				.dataSource(dataSource)
 				.createSchemaIfNeeded()
 				.build();
 
 		return CayenneRuntime.of()
 				.addProject("cayenne-lifecycle.xml")
-				.defaultDataNode(dataNode);
+				.defaultDatabase(database);
 	}
 
 	@AfterEach

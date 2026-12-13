@@ -25,7 +25,7 @@ import org.apache.cayenne.ObjectId;
 import org.apache.cayenne.access.DataContext;
 import org.apache.cayenne.access.ObjectDiff;
 import org.apache.cayenne.access.DataContextObjectStore;
-import org.apache.cayenne.access.DataNode;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.access.ObjectStoreGraphDiff;
 import org.apache.cayenne.access.StatementContext;
 import org.apache.cayenne.access.flush.operation.DbRowOp;
@@ -199,13 +199,13 @@ public class DefaultRuntimeFlushAction implements RuntimeFlushAction {
      */
     protected void executeQueries(List<ResolvedBatch> batches) {
         CompiledMapping mapping = runtime.getMapping();
-        Map<DataNode, List<StatementContext>> statementsByNode = new LinkedHashMap<>();
+        Map<Database, List<StatementContext>> statementsByDatabase = new LinkedHashMap<>();
         for (ResolvedBatch batch : batches) {
-            statementsByNode.computeIfAbsent(runtime.lookupDataNode(batch), n -> new ArrayList<>())
+            statementsByDatabase.computeIfAbsent(runtime.lookupDatabase(batch), n -> new ArrayList<>())
                     .add(new StatementContext(batch, mapping));
         }
 
-        statementsByNode.forEach(DataNode::execute);
+        statementsByDatabase.forEach(Database::execute);
     }
 
     /**

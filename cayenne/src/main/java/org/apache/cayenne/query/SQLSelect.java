@@ -19,7 +19,6 @@
 package org.apache.cayenne.query;
 
 import org.apache.cayenne.DataRow;
-import org.apache.cayenne.dba.DbAdapter;
 
 import java.util.List;
 import java.util.Map;
@@ -194,18 +193,6 @@ public class SQLSelect<T> extends SQLQuery<T> {
     }
 
     @Override
-    public SQLSelect<T> dialect(Class<? extends DbAdapter> adapterType, String sql) {
-        super.dialect(adapterType, sql);
-        return this;
-    }
-
-    @Override
-    public SQLSelect<T> dialectAppend(Class<? extends DbAdapter> adapterType, String sqlChunk) {
-        super.dialectAppend(adapterType, sqlChunk);
-        return this;
-    }
-
-    @Override
     public SQLSelect<T> param(String name, Object value) {
         super.param(name, value);
         return this;
@@ -290,8 +277,8 @@ public class SQLSelect<T> extends SQLQuery<T> {
     }
 
     @Override
-    public SQLSelect<T> dataNode(String dataNodeName) {
-        super.dataNode(dataNodeName);
+    public SQLSelect<T> database(String databaseName) {
+        super.database(databaseName);
         return this;
     }
 

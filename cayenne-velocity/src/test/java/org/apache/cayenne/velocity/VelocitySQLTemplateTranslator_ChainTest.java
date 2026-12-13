@@ -19,32 +19,31 @@
 
 package org.apache.cayenne.velocity;
 
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.Map;
-
 import org.apache.cayenne.access.translator.TranslatedSQL;
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.map.compiled.CompiledMapping;
 import org.apache.cayenne.map.compiled.TestMappings;
 import org.apache.cayenne.query.SQLQuery;
-import org.apache.cayenne.unit.TestAdapters;
+import org.apache.cayenne.unit.db.TestDatabase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class VelocitySQLTemplateTranslator_ChainTest {
 
 	private VelocitySQLTemplateTranslator processor;
-	private DbAdapter adapter;
+	private Database database;
 
 	@BeforeEach
 	public void before() {
 		processor = new VelocitySQLTemplateTranslator();
-		adapter = TestAdapters.jdbc();
+		database = TestDatabase.genericDatabase();
 	}
 
 	@Test
@@ -192,11 +191,11 @@ public class VelocitySQLTemplateTranslator_ChainTest {
 	private TranslatedSQL translate(String template, Map<?, ?> params) {
 		Map<String, Object> named = new HashMap<>();
 		params.forEach((k, v) -> named.put(String.valueOf(k), v));
-		return processor.translate(SQLQuery.of(template).params(named).resolve(emptyMapping()), adapter);
+		return processor.translate(SQLQuery.of(template).params(named).resolve(emptyMapping()), database);
 	}
 
 	private TranslatedSQL translate(String template, List<Object> params) {
-		return processor.translate(SQLQuery.of(template).paramsList(params).resolve(emptyMapping()), adapter);
+		return processor.translate(SQLQuery.of(template).paramsList(params).resolve(emptyMapping()), database);
 	}
 
 	private static CompiledMapping emptyMapping() {

@@ -19,7 +19,7 @@
 
 package org.apache.cayenne.dbsync.reverse.configuration;
 
-import org.apache.cayenne.dba.hsqldb.HSQLDBAdapter;
+import org.apache.cayenne.db.hsqldb.HSQLDBDatabase;
 import org.apache.cayenne.di.AdhocObjectFactory;
 import org.apache.cayenne.di.DIBootstrap;
 import org.apache.cayenne.di.Injector;
@@ -27,6 +27,7 @@ import org.apache.cayenne.di.spi.DefaultAdhocObjectFactory;
 import org.apache.cayenne.unit.jdbc.TestConnection;
 import org.apache.cayenne.unit.jdbc.TestDataSource;
 import org.apache.cayenne.project.ProjectLoadingMode;
+import org.apache.cayenne.db.DatabaseFactory;
 import org.slf4j.Logger;
 import org.slf4j.helpers.NOPLogger;
 import org.junit.jupiter.api.Test;
@@ -34,6 +35,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class ToolsModuleTest {
@@ -46,7 +48,6 @@ public class ToolsModuleTest {
 
         assertSame(log, i.getInstance(Logger.class));
         assertTrue(i.getInstance(AdhocObjectFactory.class) instanceof DefaultAdhocObjectFactory);
-        assertTrue(i.getInstance(DbAdapterFactory.class) instanceof DefaultDbAdapterFactory);
         assertEquals(ProjectLoadingMode.FULL, i.getInstance(ProjectLoadingMode.class));
     }
 
@@ -55,12 +56,12 @@ public class ToolsModuleTest {
         Logger log = NOPLogger.NOP_LOGGER;
         Injector i = DIBootstrap.createInjector(new ToolsModule(log));
 
-        DbAdapterFactory factory = i.getInstance(DbAdapterFactory.class);
+        DatabaseFactory registry = i.getInstance(DatabaseFactory.class);
 
         TestDataSource dataSource = new TestDataSource();
         dataSource.setupConnection(new TestConnection().databaseProductName("HSQL Database Engine"));
 
-        // no explicit adapter type - must detect the adapter off the DataSource
-        assertTrue(factory.createAdapter(null, dataSource) instanceof HSQLDBAdapter);
+        // no explicit dialect - must detect the Database off the DataSource
+        assertInstanceOf(HSQLDBDatabase.class, registry.database(null, "db", dataSource, null));
     }
 }

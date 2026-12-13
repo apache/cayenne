@@ -20,7 +20,7 @@
 package org.apache.cayenne;
 
 import org.apache.cayenne.access.DataContext;
-import org.apache.cayenne.access.DataNode;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.map.compiled.CompiledTable;
 import org.apache.cayenne.testdo.testmap.Artist;
 import org.apache.cayenne.unit.CayenneProjects;
@@ -72,10 +72,10 @@ public class PregeneratedPKIT {
 
     void updateId(DataContext context, ObjectId id) throws Exception {
         CompiledTable table = context.getMapping().schema().table("ARTIST");
-        DataNode node = context.getChannel().getRuntime().lookupDataNode(table.map());
+        Database database = context.getChannel().getRuntime().lookupDatabase(table.map());
 
-        Object pk = node.getPkGenerator().generatePk(
-                node,
+        Object pk = database.getPkGenerator().generatePk(
+                database,
                 table.primaryKey().iterator().next());
 
         id.getReplacementIdMap().put(Artist.ARTIST_ID_PK_COLUMN, pk);

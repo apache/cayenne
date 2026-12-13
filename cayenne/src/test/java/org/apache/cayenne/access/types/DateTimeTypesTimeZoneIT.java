@@ -26,7 +26,7 @@ import org.apache.cayenne.testdo.datetime.LocalDateTimeTestEntity;
 import org.apache.cayenne.testdo.datetime.LocalTimeTestEntity;
 import org.apache.cayenne.unit.CayenneProjects;
 import org.apache.cayenne.unit.CayenneTestsEnv;
-import org.apache.cayenne.unit.dba.TestDbAdapter;
+import org.apache.cayenne.unit.db.TestDatabase;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -173,7 +173,7 @@ public class DateTimeTypesTimeZoneIT {
         assumeRepresentable(zone, value);
         inZone(zone, () -> {
             insertLiteral("LOCAL_DATETIME_TEST", "TimestampField",
-                    env.testDbAdapter().timestampLiteral(DATE_TIME_LITERAL.format(value)));
+                    env.testDatabase().timestampLiteral(DATE_TIME_LITERAL.format(value)));
 
             LocalDateTimeTestEntity o = ObjectSelect.of(LocalDateTimeTestEntity.class).selectOne(context);
             assertEquals(value, o.getTimestamp());
@@ -191,7 +191,7 @@ public class DateTimeTypesTimeZoneIT {
         assumeRepresentable(zone, value);
         inZone(zone, () -> {
             insertLiteral("LOCAL_DATETIME_TEST", "TimestampField",
-                    env.testDbAdapter().timestampLiteral(DATE_TIME_LITERAL.format(value)));
+                    env.testDatabase().timestampLiteral(DATE_TIME_LITERAL.format(value)));
 
             LocalDateTimeTestEntity o = ObjectSelect.of(LocalDateTimeTestEntity.class)
                     .where(LocalDateTimeTestEntity.TIMESTAMP.eq(value))
@@ -219,7 +219,7 @@ public class DateTimeTypesTimeZoneIT {
     @MethodSource("dateCases")
     public void localDate_read(String zone, LocalDate value) throws Exception {
         inZone(zone, () -> {
-            insertLiteral("LOCAL_DATE_TEST", "DateField", env.testDbAdapter().dateLiteral(value.toString()));
+            insertLiteral("LOCAL_DATE_TEST", "DateField", env.testDatabase().dateLiteral(value.toString()));
 
             LocalDateTestEntity o = ObjectSelect.of(LocalDateTestEntity.class).selectOne(context);
             assertEquals(value, o.getDate());
@@ -235,7 +235,7 @@ public class DateTimeTypesTimeZoneIT {
     @MethodSource("dateCases")
     public void localDate_whereBinding(String zone, LocalDate value) throws Exception {
         inZone(zone, () -> {
-            insertLiteral("LOCAL_DATE_TEST", "DateField", env.testDbAdapter().dateLiteral(value.toString()));
+            insertLiteral("LOCAL_DATE_TEST", "DateField", env.testDatabase().dateLiteral(value.toString()));
 
             LocalDateTestEntity o = ObjectSelect.of(LocalDateTestEntity.class)
                     .where(LocalDateTestEntity.DATE.eq(value))
@@ -263,7 +263,7 @@ public class DateTimeTypesTimeZoneIT {
     @MethodSource("timeCases")
     public void localTime_read(String zone, LocalTime value) throws Exception {
         inZone(zone, () -> {
-            insertLiteral("LOCAL_TIME_TEST", "TimeField", env.testDbAdapter().timeLiteral(timeLiteral(value)));
+            insertLiteral("LOCAL_TIME_TEST", "TimeField", env.testDatabase().timeLiteral(timeLiteral(value)));
 
             LocalTimeTestEntity o = ObjectSelect.of(LocalTimeTestEntity.class).selectOne(context);
             assertEquals(expectedTime(value), o.getTime());
@@ -279,7 +279,7 @@ public class DateTimeTypesTimeZoneIT {
     @MethodSource("timeCases")
     public void localTime_whereBinding(String zone, LocalTime value) throws Exception {
         inZone(zone, () -> {
-            insertLiteral("LOCAL_TIME_TEST", "TimeField", env.testDbAdapter().timeLiteral(timeLiteral(value)));
+            insertLiteral("LOCAL_TIME_TEST", "TimeField", env.testDatabase().timeLiteral(timeLiteral(value)));
 
             LocalTimeTestEntity o = ObjectSelect.of(LocalTimeTestEntity.class)
                     .where(LocalTimeTestEntity.TIME.eq(expectedTime(value)))
@@ -291,23 +291,23 @@ public class DateTimeTypesTimeZoneIT {
     // ---- helpers
 
     /**
-     * Skips the cases that the DB can't satisfy by design (see {@link TestDbAdapter#timestampIsInstant()} and
-     * {@link TestDbAdapter#supportsDstGapTimestamps()}).
+     * Skips the cases that the DB can't satisfy by design (see {@link TestDatabase#timestampIsInstant()} and
+     * {@link TestDatabase#supportsDstGapTimestamps()}).
      */
     private static void assumeRepresentable(String zone, LocalDateTime value) {
-        TestDbAdapter adapter = env.testDbAdapter();
+        TestDatabase database = env.testDatabase();
 
         // an instant column is interpreted in the session zone, fixed at connect time, so only the JVM zone applies
-        Assumptions.assumeTrue(!adapter.timestampIsInstant() || zone.equals(DEFAULT_ZONE),
+        Assumptions.assumeTrue(!database.timestampIsInstant() || zone.equals(DEFAULT_ZONE),
                 "TIMESTAMP is an instant on this DB, zone switched after connect is not applicable");
 
         boolean inGap = ZoneId.of(zone).getRules().getValidOffsets(value).isEmpty();
-        Assumptions.assumeTrue(!inGap || adapter.supportsDstGapTimestamps(),
+        Assumptions.assumeTrue(!inGap || database.supportsDstGapTimestamps(),
                 "DST gap value not representable on this DB");
     }
 
     private LocalTime expectedTime(LocalTime value) {
-        return env.testDbAdapter().supportsPreciseTime() ? value : value.truncatedTo(ChronoUnit.SECONDS);
+        return env.testDatabase().supportsPreciseTime() ? value : value.truncatedTo(ChronoUnit.SECONDS);
     }
 
     /**
@@ -344,7 +344,7 @@ public class DateTimeTypesTimeZoneIT {
      * Reads the single value of a query as the driver's own string form, bypassing all Cayenne type conversion.
      */
     private String dbString(String sql) throws SQLException {
-        try (Connection c = env.dataNode().getDataSource().getConnection();
+        try (Connection c = env.database().getDataSource().getConnection();
              Statement st = c.createStatement();
              ResultSet rs = st.executeQuery(sql)) {
             rs.next();

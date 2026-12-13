@@ -49,11 +49,11 @@ public class DataContextClobIT {
     }
 
     private boolean skipTests() {
-        return !env.testDbAdapter().supportsLobs();
+        return !env.testDatabase().supportsLobs();
     }
 
     private boolean skipEmptyLOBTests() {
-        return !env.testDbAdapter().handlesNullVsEmptyLOBs();
+        return !env.testDatabase().handlesNullVsEmptyLOBs();
     }
 
     @Test

@@ -23,7 +23,7 @@ import org.apache.cayenne.access.jdbc.CSParameter;
 import org.apache.cayenne.access.translator.ProcedureTranslator;
 import org.apache.cayenne.access.translator.TranslatedProcedure;
 import org.apache.cayenne.access.types.ExtendedType;
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.map.compiled.CompiledProcedure;
 import org.apache.cayenne.map.compiled.CompiledProcedureParameter;
 import org.apache.cayenne.query.resolved.ResolvedProcedure;
@@ -31,7 +31,7 @@ import org.apache.cayenne.query.resolved.ResolvedProcedure;
 import java.util.Map;
 
 /**
- * A {@link ProcedureTranslator} returned by the base {@link org.apache.cayenne.dba.JdbcAdapter}. Adapters may subclass
+ * A {@link ProcedureTranslator} returned by the base {@link org.apache.cayenne.db.Database}. Adapters may subclass
  * it to customize the generated call string.
  *
  * @since 5.0
@@ -58,7 +58,7 @@ public class DefaultProcedureTranslator implements ProcedureTranslator {
     private static final NotInParam OUT_PARAM = new NotInParam("[OUT]");
 
     @Override
-    public TranslatedProcedure translate(ResolvedProcedure query, DbAdapter adapter) {
+    public TranslatedProcedure translate(ResolvedProcedure query, Database database) {
 
         CompiledProcedure procedure = query.procedure();
         CompiledProcedureParameter[] callParams = procedure.parameters().toArray(new CompiledProcedureParameter[0]);
@@ -66,7 +66,7 @@ public class DefaultProcedureTranslator implements ProcedureTranslator {
 
         CSParameter<?>[] params = new CSParameter[callParams.length];
         for (int i = 0; i < callParams.length; i++) {
-            params[i] = createBinding(adapter, callParams[i], queryValues, i + 1);
+            params[i] = createBinding(database, callParams[i], queryValues, i + 1);
         }
 
         String sql = createSqlString(procedure, callParams.length);
@@ -77,7 +77,7 @@ public class DefaultProcedureTranslator implements ProcedureTranslator {
      * Builds a {@link CSParameter} for a single call parameter. IN (and INOUT) parameters carry the actual value
      * and its {@link ExtendedType}; pure OUT parameters carry an "[OUT]" marker value so that logging renders nicely.
      */
-    protected CSParameter<?> createBinding(DbAdapter adapter, CompiledProcedureParameter param,
+    protected CSParameter<?> createBinding(Database database, CompiledProcedureParameter param,
                                         Map<String, ?> queryValues, int position) {
 
         // match values with parameters in the correct order, assuming a missing value is NULL
@@ -87,11 +87,11 @@ public class DefaultProcedureTranslator implements ProcedureTranslator {
 
         Object value = queryValues.get(param.name());
         ExtendedType extendedType = value != null
-                ? adapter.getExtendedTypes().getRegisteredType(value.getClass())
-                : adapter.getExtendedTypes().getDefaultType();
+                ? database.getExtendedTypes().getRegisteredType(value.getClass())
+                : database.getExtendedTypes().getDefaultType();
 
         return new CSParameter<>(
-                value, position, adapter.preferredBindingType(param.jdbcType()), param.precision(), extendedType,
+                value, position, database.preferredBindingType(param.jdbcType()), param.precision(), extendedType,
                 param);
     }
 

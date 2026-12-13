@@ -71,15 +71,15 @@ public sealed interface ResolvedQuery permits ResolvedSelect, ResolvedSQL, Resol
 
     /**
      * Returns the DataMap the statement is routed on, or null for a raw SQL statement without a root, that is routed
-     * by its {@link #dataNodeName() DataNode name}.
+     * by its {@link #databaseName() Database name}.
      */
     CompiledDataMap dataMap();
 
     /**
-     * Returns the name of the DataNode the query is explicitly routed to, or null when it is routed by its DataMap or
+     * Returns the name of the Database the query is explicitly routed to, or null when it is routed by its DataMap or
      * runs on the default node. Only a raw SQL statement without a root names its node.
      */
-    default String dataNodeName() {
+    default String databaseName() {
         return null;
     }
 

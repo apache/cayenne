@@ -48,7 +48,7 @@ public interface Transaction {
      * Retrieves a connection for the given symbolic name. If it does not exists, creates a new connection using
      * provided DataSource, and registers it internally.
      *
-     * @param connectionName a symbolic name of the connection. Cayenne DataNodes generate a name in the form of
+     * @param connectionName a symbolic name of the connection. Cayenne Databases generate a name in the form of
      *                       "DataNode.Connection.nodename".
      * @param dataSource     DataSource that provides new connections.
      * @return a connection that participates in the current transaction.

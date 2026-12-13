@@ -900,7 +900,7 @@
                 <artifactId>maven-failsafe-plugin</artifactId>
                 <configuration>
                     <argLine>
-                        -Dhsqldb.method_class_names=org.apache.cayenne.unit.dba.HSQLProcedures.*
+                        -Dhsqldb.method_class_names=org.apache.cayenne.unit.db.HSQLProcedures.*
                     </argLine>
                     <systemPropertyVariables>
                         <org.slf4j.simpleLogger.defaultLogLevel>${cayenneLogLevel}

@@ -60,7 +60,7 @@ public class DbImportTaskTest {
         // configure task
         task.setCayenneProject(projectFile);
         task.setDataMap("map");
-        task.setAdapter("org.apache.cayenne.test.adapter");
+        task.setDialect("test");
         task.dataSource(new Closure<DataSourceConfig>(task, task) {
             DataSourceConfig doCall(DataSourceConfig dataSourceConfig) {
                 assertNotNull(dataSourceConfig);
@@ -96,7 +96,7 @@ public class DbImportTaskTest {
         DbImportConfiguration dbImportConfiguration = task.createConfig();
 
         // Check that all values in end configuration is properly set
-        assertEquals("org.apache.cayenne.test.adapter", dbImportConfiguration.getAdapter());
+        assertEquals("test", dbImportConfiguration.getDialect());
 
         assertEquals("test://url", dbImportConfiguration.getUrl());
         assertEquals("org.apache.cayenne.test.driver", dbImportConfiguration.getDriver());

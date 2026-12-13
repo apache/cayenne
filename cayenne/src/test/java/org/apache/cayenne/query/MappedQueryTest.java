@@ -394,13 +394,13 @@ public class MappedQueryTest {
     }
 
     @Test
-    public void sqlAdapterSql() {
+    public void sqlDialectSql() {
         NamedSQLQuery namedQuery = new NamedSQLQuery();
-        namedQuery.getAdapterSql().put("adapter", "abc");
+        namedQuery.getDialectSql().put("mysql", "abc");
 
         ResolvedSQL resolved = (ResolvedSQL) build(namedQuery).resolve(mapping());
         assertNull(resolved.defaultTemplate());
-        assertEquals("abc", resolved.templates().get("adapter"));
+        assertEquals("abc", resolved.templates().get("mysql"));
     }
 
     @Test

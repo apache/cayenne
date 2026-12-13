@@ -18,12 +18,12 @@
  ****************************************************************/
 package org.apache.cayenne.mcp.tools.dbimport;
 
-import org.apache.cayenne.dba.hsqldb.HSQLDBAdapter;
 import org.apache.cayenne.mcp.tools.dbimport.protocol.DbImportRunResult;
 import org.apache.cayenne.modeler.pref.PreferenceNodeIds;
 import org.apache.cayenne.modeler.pref.PrefsLocator;
 import org.apache.cayenne.modeler.pref.adapters.DataMapPrefs;
 import org.apache.cayenne.modeler.pref.dbconnector.DBConnector;
+import org.apache.cayenne.db.Dialects;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -42,7 +42,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class DbImportRunIT {
 
-    private static final String HSQL_ADAPTER = HSQLDBAdapter.class.getName();
+    private static final String HSQL_DIALECT = Dialects.HSQLDB;
     private static final String HSQL_DRIVER = "org.hsqldb.jdbc.JDBCDriver";
 
     @TempDir
@@ -84,7 +84,7 @@ public class DbImportRunIT {
         projectFile = DbImportRunValidationTest.copyFixture("with-dbimport", tempDir);
 
         // Store connector in prefs
-        storeConnector(dbUrl, "SA", "", HSQL_DRIVER, HSQL_ADAPTER);
+        storeConnector(dbUrl, "SA", "", HSQL_DRIVER, HSQL_DIALECT);
     }
 
     @AfterEach
@@ -180,14 +180,14 @@ public class DbImportRunIT {
             String user,
             String password,
             String driver,
-            String adapter) {
+            String dialect) {
 
         DBConnector c = new DBConnector();
         c.setUrl(url);
         c.setUserName(user);
         c.setPassword(password);
         c.setJdbcDriver(driver);
-        c.setDbAdapter(adapter);
+        c.setDialect(dialect);
 
         String projectId = PreferenceNodeIds.idForPath(projectFile.toUri().getRawPath());
         Preferences mapPrefs = prefsLocator.dataMapNode(projectId, "TestMap");

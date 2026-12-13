@@ -21,10 +21,12 @@ package org.apache.cayenne.tools;
 
 import javax.sql.DataSource;
 import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
 
 import groovy.lang.Closure;
-import org.apache.cayenne.dbsync.reverse.configuration.DbAdapterFactory;
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.DatabaseFactory;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.dbsync.DbSyncModule;
 import org.apache.cayenne.dbsync.reverse.configuration.ToolsModule;
 import org.apache.cayenne.dbsync.reverse.dbimport.DbImportAction;
@@ -33,7 +35,6 @@ import org.apache.cayenne.dbsync.reverse.dbimport.DbImportConfigurationValidator
 import org.apache.cayenne.dbsync.reverse.dbimport.DbImportModule;
 import org.apache.cayenne.dbsync.reverse.filters.FiltersConfigBuilder;
 import org.apache.cayenne.di.ClassLoaderManager;
-import org.apache.cayenne.di.DIBootstrap;
 import org.apache.cayenne.di.Injector;
 import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.tools.model.DataSourceConfig;
@@ -46,6 +47,9 @@ import org.gradle.api.tasks.OutputFile;
 import org.gradle.api.tasks.TaskAction;
 import org.gradle.api.tasks.TaskExecutionException;
 import org.apache.cayenne.di.spi.DefaultClassLoaderManager;
+import org.apache.cayenne.di.DIBootstrap;
+import org.apache.cayenne.di.Module;
+import org.apache.cayenne.di.spi.ModuleLoader;
 
 /**
  * @since 4.0
@@ -53,13 +57,14 @@ import org.apache.cayenne.di.spi.DefaultClassLoaderManager;
 public class DbImportTask extends BaseCayenneTask {
 
     /**
-     * Java class implementing org.apache.cayenne.dba.DbAdapter. This attribute
-     * is optional. When it is not set, Cayenne detects the DB type and picks
-     * the adapter accordingly.
+     * The SQL dialect name of the database, e.g. "postgres" or "mysql". This property is optional. When it is not
+     * set, Cayenne detects the DB type and picks the dialect accordingly.
+     *
+     * @since 6.0
      */
     @Input
     @Optional
-    private String adapter;
+    private String dialect;
 
     /**
      * Connection properties.
@@ -88,18 +93,23 @@ public class DbImportTask extends BaseCayenneTask {
         // check missing data source parameters
         dataSource.validate();
 
-        final Injector injector = DIBootstrap.createInjector(new DbSyncModule(), new ToolsModule(getLogger()), new DbImportModule(),
-                binder -> binder.bind(ClassLoaderManager.class).toInstance(new DefaultClassLoaderManager()));
+        List<Module> modules = new ArrayList<>(
+                new ModuleLoader().load(CayenneToolsModuleProvider.class, DbImportTask.class.getClassLoader()));
+        modules.add(new DbSyncModule());
+        modules.add(new ToolsModule(getLogger()));
+        modules.add(new DbImportModule());
+        modules.add(binder -> binder.bind(ClassLoaderManager.class).toInstance(new DefaultClassLoaderManager()));
+        Injector injector = DIBootstrap.createInjector(modules);
 
         final DbImportConfiguration config = createConfig();
 
-        DbAdapterFactory dbAdapterFactory = injector.getInstance(DbAdapterFactory.class);
+        DatabaseFactory databaseFactory = injector.getInstance(DatabaseFactory.class);
         try {
             DataSource dataSource = config.createDataSource();
-            DbAdapter dbAdapter = dbAdapterFactory.createAdapter(config.getAdapter(), dataSource);
+            Database database = databaseFactory.database(config.getDialect(), null, dataSource, null);
             config.setFiltersConfig(new FiltersConfigBuilder(dbImport)
                     .dataSource(dataSource)
-                    .dbAdapter(dbAdapter)
+                    .database(database)
                     .build());
         } catch (Exception e) {
             throw new TaskExecutionException(this, e);
@@ -136,7 +146,7 @@ public class DbImportTask extends BaseCayenneTask {
         if (dbImport.getCatalogs().size() == 0 && dbImport.isEmptyContainer()) {
             config.setUseDataMapDbImport(true);
         }
-        config.setAdapter(adapter);
+        config.setDialect(dialect);
         config.setDriver(dataSource.getDriver());
         config.setLogger(getLogger());
         config.setPassword(dataSource.getPassword());
@@ -183,15 +193,42 @@ public class DbImportTask extends BaseCayenneTask {
         return config;
     }
 
-    public String getAdapter() {
-        return adapter;
+    /**
+     * @since 6.0
+     */
+    public String getDialect() {
+        return dialect;
     }
 
-    public void setAdapter(final String adapter) {
-        this.adapter = adapter;
+    /**
+     * @since 6.0
+     */
+    public void setDialect(String dialect) {
+        this.dialect = dialect;
     }
 
-    public void adapter(final String adapter) {
+    /**
+     * @since 6.0
+     */
+    public void dialect(String dialect) {
+        setDialect(dialect);
+    }
+
+    /**
+     * Not supported since 6.0, replaced with "dialect".
+     *
+     * @deprecated since 6.0
+     */
+    @Deprecated(since = "6.0")
+    public void setAdapter(String adapter) {
+        throw renamedAdapterProperty();
+    }
+
+    /**
+     * @deprecated since 6.0
+     */
+    @Deprecated(since = "6.0")
+    public void adapter(String adapter) {
         setAdapter(adapter);
     }
 

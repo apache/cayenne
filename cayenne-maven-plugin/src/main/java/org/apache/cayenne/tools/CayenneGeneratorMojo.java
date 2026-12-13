@@ -30,6 +30,9 @@ import org.apache.cayenne.gen.ClassGenerationAction;
 import org.apache.cayenne.gen.ClassGenerationActionFactory;
 import org.apache.cayenne.gen.TemplateType;
 import org.apache.cayenne.map.DataMap;
+import org.apache.cayenne.di.DIBootstrap;
+import org.apache.cayenne.di.spi.ModuleLoader;
+import org.apache.cayenne.di.Module;
 import org.apache.maven.plugin.AbstractMojo;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
@@ -275,9 +278,10 @@ public class CayenneGeneratorMojo extends AbstractMojo {
         // TODO: (KJM 11/2/06) The destDir really should be added as a
         // compilation resource for maven.
 
-        injector = new ToolsInjectorBuilder()
-                .addModule(new ToolsModule(LoggerFactory.getLogger(CayenneGeneratorMojo.class)))
-                .create();
+        List<Module> modules = new ArrayList<>(
+                new ModuleLoader().load(CayenneToolsModuleProvider.class, CayenneGeneratorMojo.class.getClassLoader()));
+        modules.add(new ToolsModule(LoggerFactory.getLogger(CayenneGeneratorMojo.class)));
+        injector = DIBootstrap.createInjector(modules);
 
         DbImporterMojo.checkRemovedParameter(map, "map", "'cayenneProject' and 'dataMap'");
         DbImporterMojo.checkRemovedParameter(additionalMaps, "additionalMaps", "'additionalProjects'");

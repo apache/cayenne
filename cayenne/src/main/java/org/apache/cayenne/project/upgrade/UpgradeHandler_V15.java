@@ -32,8 +32,10 @@ import javax.xml.xpath.XPathFactory;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -46,6 +48,30 @@ import java.util.regex.Pattern;
  * @since 6.0
  */
 public final class UpgradeHandler_V15 implements UpgradeHandler {
+
+    // the dialect names of the DbAdapters that keyed the per-database SQL of the queries, including the adapters
+    // removed earlier
+    private static final Map<String, String> ADAPTER_DIALECTS = Map.ofEntries(
+            Map.entry("org.apache.cayenne.dba.JdbcAdapter", "generic"),
+            Map.entry("org.apache.cayenne.dba.db2.DB2Adapter", "db2"),
+            Map.entry("org.apache.cayenne.dba.derby.DerbyAdapter", "derby"),
+            Map.entry("org.apache.cayenne.dba.firebird.FirebirdAdapter", "firebird"),
+            Map.entry("org.apache.cayenne.dba.frontbase.FrontBaseAdapter", "frontbase"),
+            Map.entry("org.apache.cayenne.dba.h2.H2Adapter", "h2"),
+            Map.entry("org.apache.cayenne.dba.hsqldb.HSQLDBAdapter", "hsqldb"),
+            Map.entry("org.apache.cayenne.dba.hsqldb.HSQLDBNoSchemaAdapter", "hsqldb"),
+            Map.entry("org.apache.cayenne.dba.ingres.IngresAdapter", "ingres"),
+            Map.entry("org.apache.cayenne.dba.mysql.MySQLAdapter", "mysql"),
+            Map.entry("org.apache.cayenne.dba.oracle.OracleAdapter", "oracle"),
+            Map.entry("org.apache.cayenne.dba.oracle.Oracle8Adapter", "oracle"),
+            Map.entry("org.apache.cayenne.dba.postgres.PostgresAdapter", "postgres"),
+            Map.entry("org.apache.cayenne.dba.sqlite.SQLiteAdapter", "sqlite"),
+            Map.entry("org.apache.cayenne.dba.sqlserver.SQLServerAdapter", "sqlserver"),
+            Map.entry("org.apache.cayenne.dba.sybase.SybaseAdapter", "sybase"));
+
+    private static final Set<String> REMOVED_ADAPTERS = Set.of(
+            "org.apache.cayenne.dba.hsqldb.HSQLDBNoSchemaAdapter",
+            "org.apache.cayenne.dba.oracle.Oracle8Adapter");
 
     private static final Pattern INFO_NAMESPACE = Pattern.compile("http://cayenne\\.apache\\.org/schema/\\d+/info");
     private static final Pattern DBIMPORT_NAMESPACE =
@@ -73,6 +99,7 @@ public final class UpgradeHandler_V15 implements UpgradeHandler {
         convertInfoProperties(context);
         convertForeignKeys(context);
         dropSqlQueryDbRoots(context);
+        convertSqlDialects(context);
         dropEntityCallbacks(context);
     }
 
@@ -270,8 +297,8 @@ public final class UpgradeHandler_V15 implements UpgradeHandler {
     }
 
     /**
-     * Removes the "dbEntity" and "procedure" roots of "sqlQuery", that only routed the query to the DataNode of its
-     * DataMap. A SQL query root is now an ObjEntity or the DataMap, and a query without a root is run on the DataNode
+     * Removes the "dbEntity" and "procedure" roots of "sqlQuery", that only routed the query to the Database of its
+     * DataMap. A SQL query root is now an ObjEntity or the DataMap, and a query without a root is run on the Database
      * of its DataMap.
      */
     private void dropSqlQueryDbRoots(UpgradeContext upgradeUnit) {
@@ -280,6 +307,58 @@ public final class UpgradeHandler_V15 implements UpgradeHandler {
             query.removeAttribute("root");
             query.removeAttribute("rootName");
         }
+    }
+
+    /**
+     * Replaces the "adapterClass" of the per-database SQL of "sqlQuery" with the "dialect" name of the adapter. The
+     * SQL of an adapter unknown to Cayenne (a custom one) keeps the class name as its dialect, and is recorded as a
+     * change affecting the runtime, as the user has to register a dialect for the adapter. The SQL of a removed
+     * adapter whose dialect has SQL of the current adapter already (e.g. "Oracle8Adapter" and "OracleAdapter") is
+     * removed.
+     */
+    private void convertSqlDialects(UpgradeContext upgradeUnit) {
+        for (Element query : elements(upgradeUnit, "/dataMap/*[local-name()='sqlQuery']")) {
+
+            // the current adapters go first, so that they win over the removed ones mapped to the same dialect
+            List<Element> sqls = childElements(query).stream()
+                    .filter(e -> localName(e).equals("sql") && e.hasAttribute("adapterClass"))
+                    .sorted(Comparator.comparing(e -> REMOVED_ADAPTERS.contains(e.getAttribute("adapterClass"))))
+                    .toList();
+
+            Set<String> dialects = new HashSet<>();
+            for (Element sql : sqls) {
+                String adapter = sql.getAttribute("adapterClass");
+                String dialect = ADAPTER_DIALECTS.get(adapter);
+                if (dialect == null) {
+                    setDialect(sql, adapter);
+                    upgradeUnit.recordChange(("The SQL of SQL query '%s' for the custom DbAdapter '%s' is kept "
+                            + "under the adapter class name, which is not a valid dialect name. Register a "
+                            + "DbAdapterDetector for a dialect name with CoreModuleExtender.addAdapterDetector(..), "
+                            + "and change the 'dialect' of the SQL to that name").formatted(query.getAttribute("name"), adapter),
+                            List.of(), true);
+                } else if (dialects.add(dialect)) {
+                    setDialect(sql, dialect);
+                } else {
+                    query.removeChild(sql);
+                    upgradeUnit.recordChange(("The SQL of SQL query '%s' for the removed DbAdapter '%s' was "
+                            + "removed, as the query has SQL for its dialect '%s' already")
+                            .formatted(query.getAttribute("name"), adapter, dialect), List.of(), false);
+                }
+            }
+        }
+    }
+
+    /**
+     * Returns the dialect name of a DbAdapter class name that identified a database before 6.0, or null if the
+     * adapter is not known to Cayenne. Also used to convert the DbAdapters stored in the Modeler preferences.
+     */
+    public static String dialectForAdapter(String adapterClass) {
+        return ADAPTER_DIALECTS.get(adapterClass);
+    }
+
+    private static void setDialect(Element sql, String dialect) {
+        sql.removeAttribute("adapterClass");
+        sql.setAttribute("dialect", dialect);
     }
 
     /**

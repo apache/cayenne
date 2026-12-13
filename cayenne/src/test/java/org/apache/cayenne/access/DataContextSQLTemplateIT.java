@@ -75,16 +75,16 @@ public class DataContextSQLTemplateIT {
 	}
 
 	@Test
-	public void rootless_DataNodeName() throws Exception {
+	public void rootless_DatabaseName() throws Exception {
 		createFourArtists();
 
 		SQLQuery<DataRow> query = SQLQuery.of("SELECT * FROM ARTIST")
-				.dataNode(env.dataNode().getName());
+				.database(env.database().getName());
 		assertEquals(4, context.select(query).size());
 	}
 
 	@Test
-	public void rootless_DefaultDataNode() throws Exception {
+	public void rootless_DefaultDatabase() throws Exception {
 		createFourArtists();
 		SQLQuery<DataRow> query = SQLQuery.of("SELECT * FROM ARTIST");
 		assertEquals(4, context.select(query).size());

@@ -24,8 +24,8 @@ import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.Map;
 
-import org.apache.cayenne.dba.DbAdapter;
-import org.apache.cayenne.dba.hsqldb.HSQLDBAdapter;
+import org.apache.cayenne.db.Database;
+import org.apache.cayenne.db.hsqldb.HSQLDBDatabase;
 
 /**
  * A helper class that handles postprocessing after the schema generation
@@ -39,13 +39,13 @@ class DbGeneratorPostprocessor {
 
 	static {
 		postprocessors = new HashMap<>();
-		postprocessors.put(HSQLDBAdapter.class.getName(), new HSQLDBPostprocessor());
+		postprocessors.put(HSQLDBDatabase.class.getName(), new HSQLDBPostprocessor());
 	}
 
-	void execute(Connection connection, DbAdapter adapter) throws SQLException {
+	void execute(Connection connection, Database database) throws SQLException {
 
-		if (adapter != null) {
-			Postprocessor postprocessor = postprocessors.get(adapter.getClass().getName());
+		if (database != null) {
+			Postprocessor postprocessor = postprocessors.get(database.getClass().getName());
 			if (postprocessor != null) {
 				postprocessor.execute(connection);
 			}

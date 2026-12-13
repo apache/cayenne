@@ -417,7 +417,7 @@ public class ColumnViewPanel extends JPanel {
 
     // ====================================================
     // Represents a browser column list model. This is an
-    // adapter on top of the TreeModel node, showing the branch
+    // Database on top of the TreeModel node, showing the branch
     // containing node children
     // ====================================================
     final class ColumnListModel extends AbstractListModel {

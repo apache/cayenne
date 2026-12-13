@@ -23,7 +23,7 @@ import java.util.Date;
 
 import org.apache.cayenne.query.ObjectSelect;
 import org.apache.cayenne.testdo.testmap.Artist;
-import org.apache.cayenne.unit.dba.OracleTestDbAdapter;
+import org.apache.cayenne.unit.db.OracleTestDatabase;
 import org.apache.cayenne.unit.CayenneProjects;
 import org.apache.cayenne.unit.CayenneTestsEnv;
 import org.junit.jupiter.api.Test;
@@ -59,7 +59,7 @@ public class FunctionCallStringExpIT {
         // TODO: This will fail for Oracle, so skip for now.
         //       It is necessary to provide connection with "fixedString=true" property somehow.
         //       Also see CAY-1470.
-        assumeFalse(env.testDbAdapter() instanceof OracleTestDbAdapter);
+        assumeFalse(env.testDatabase() instanceof OracleTestDatabase);
         Artist a1 = createArtist("name");
         Artist a2 = ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_NAME.upper().eq("NAME")).selectOne(env.context());
@@ -71,7 +71,7 @@ public class FunctionCallStringExpIT {
         // TODO: This will fail for Oracle, so skip for now.
         //       It is necessary to provide connection with "fixedString=true" property somehow.
         //       Also see CAY-1470.
-        assumeFalse(env.testDbAdapter() instanceof OracleTestDbAdapter);
+        assumeFalse(env.testDatabase() instanceof OracleTestDatabase);
         Artist a1 = createArtist("NAME");
         Artist a2 = ObjectSelect.of(Artist.class)
                 .where(Artist.ARTIST_NAME.lower().eq("name")).selectOne(env.context());

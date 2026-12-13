@@ -69,8 +69,8 @@ public class InsertBatchTranslator extends BaseBatchTranslator<InsertBatch> {
     protected boolean excludeInBatch(BatchTranslatorContext<InsertBatch> context, CompiledColumn column) {
         // attribute inclusion rule - one of the rules below must be true:
         //  (1) attribute not generated
-        //  (2) attribute is generated and PK and adapter does not support generated keys
-        return column.isGenerated() && (!column.isPrimaryKey() || context.getAdapter().supportsGeneratedKeys());
+        //  (2) attribute is generated and PK and Database does not support generated keys
+        return column.isGenerated() && (!column.isPrimaryKey() || context.getDatabase().supportsGeneratedKeys());
     }
 
     @Override

@@ -8,13 +8,25 @@ description: cayenne core module architecture, conventions, and test infrastruct
 
 ### Core Abstractions
 
-- **`CayenneRuntime`** — Entry point and the root `DataChannel`: holds the compiled mapping and the DataNodes, routes
+- **`CayenneRuntime`** — Entry point and the root `DataChannel`: holds the compiled mapping and the Databases, routes
   queries and commits, manages caching. Assembled by `CayenneRuntimeBuilder` from the `cayenne-di` services (DI holds
   services only). `DataDomain` is a deprecated subclass kept for compatibility
 - **`ObjectContext`** — Primary user-facing API for CRUD operations; tracks object changes and commits transactions
 - **`DataChannel`** — Sits between `ObjectContext` and the database; `CayenneRuntime` and parent contexts implement it
-- **`DataNode`** — Represents a physical database connection (datasource + adapter)
-- **`DbAdapter`** — Database-specific SQL generation; implementations in `org.apache.cayenne.dba.*` (MySQL, PostgreSQL, Oracle, etc.)
+- **`Database`** (`org.apache.cayenne.db`) — A named DataSource together with the database-specific behavior (dialect
+  name via `getDialect()`, query SQL: SQL tree processor, identifier quoting, select/procedure translators; query
+  execution, types, reverse engineering). An interface; `GenericDatabase` (in `db.generic`) is the generic
+  implementation, and the per-DB subclasses of it live in `org.apache.cayenne.db.*` (`PostgresDatabase`,
+  `MySQLDatabase`, etc.). A `DatabaseDetector` per dialect creates it, along with its `ExtendedTypeMap`, and the
+  runtime creates each Database on first access, so startup doesn't connect to the DB
+- **`DDLGenerator`** (`org.apache.cayenne.db`) — The DDL of a `Database` (`getDDLGenerator()`): native column types,
+  table / column / constraint statements, used only by the schema tools (DbGenerator, dbsync). `GenericDDLGenerator`
+  plus per-DB subclasses (`PostgresDDLGenerator`, …), immutable, created by the Database on each
+  `getDDLGenerator()` call (not cached, as it is lightweight and the runtime rarely needs the DDL)
+- **`DbImportHints`** (`org.apache.cayenne.db`) — How to read the JDBC metadata of a `Database` for DB import
+  (`getDbImportHints()`): catalog support, table / view type names, system catalogs / schemas, and the correction
+  of the column types the driver reports (`translateColumnType(JdbcColumnType)`). `GenericDbImportHints` plus
+  per-DB subclasses (`PostgresDbImportHints`, …), created on each call
 
 ### Query API
 
@@ -35,11 +47,11 @@ description: cayenne core module architecture, conventions, and test infrastruct
 
 | Package          | Purpose                                                             |
 |------------------|---------------------------------------------------------------------|
-| `access/`        | Database access layer, `DataContext`, `DataNode`                    |
+| `access/`        | Database access layer, `DataContext`, query execution               |
 | `configuration/` | Runtime bootstrap, XML config loading                               |
 | `query/`         | All query types                                                     |
 | `exp/`           | Expression/criteria parsing and evaluation                          |
-| `dba/`           | Per-database SQL dialects and adapters                              |
+| `db/`            | `Database`, its per-DB subclasses and detectors, `DatabaseFactory`  |
 | `map/`           | ORM mapping metadata (`DataMap`, `ObjEntity`, etc.)                 |
 | `project/`       | Project model, XML loading and upgrades, cgen / DB import settings  |
 | `runtime/`       | `CayenneRuntime`, DI module wiring                                  |
@@ -53,4 +65,4 @@ description: cayenne core module architecture, conventions, and test infrastruct
 
 ## Test Infrastructure
 
-Tests use a shared set of test mapping files and database scripts in `cayenne/src/test/resources/`. The `DBHelper` and `UnitDbAdapter` utilities handle database-specific test setup.
+Tests use a shared set of test mapping files and database scripts in `cayenne/src/test/resources/`. The `DBHelper` and `TestDatabase` utilities handle database-specific test setup.

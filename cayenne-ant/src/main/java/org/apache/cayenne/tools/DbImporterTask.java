@@ -24,8 +24,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.apache.cayenne.project.DataSourceDescriptor;
-import org.apache.cayenne.dbsync.reverse.configuration.DbAdapterFactory;
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.DatabaseFactory;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.dbsync.DbSyncModule;
 import org.apache.cayenne.dbsync.naming.DefaultObjectNameGenerator;
 import org.apache.cayenne.dbsync.reverse.configuration.ToolsModule;
@@ -34,7 +34,6 @@ import org.apache.cayenne.dbsync.reverse.dbimport.DbImportConfiguration;
 import org.apache.cayenne.dbsync.reverse.dbimport.DbImportConfigurationValidator;
 import org.apache.cayenne.dbsync.reverse.dbimport.DbImportModule;
 import org.apache.cayenne.dbsync.reverse.filters.FiltersConfigBuilder;
-import org.apache.cayenne.di.DIBootstrap;
 import org.apache.cayenne.di.Injector;
 import org.apache.cayenne.project.dbimport.Catalog;
 import org.apache.cayenne.project.dbimport.DbImport;
@@ -44,6 +43,9 @@ import org.apache.cayenne.tools.dbimport.AntPatternParam;
 import org.apache.cayenne.tools.dbimport.AntSchemaContainer;
 import org.apache.cayenne.tools.dbimport.AntTextElement;
 import org.apache.cayenne.util.Util;
+import org.apache.cayenne.di.DIBootstrap;
+import org.apache.cayenne.di.Module;
+import org.apache.cayenne.di.spi.ModuleLoader;
 import org.apache.tools.ant.BuildException;
 import org.apache.tools.ant.Project;
 import org.apache.tools.ant.Task;
@@ -125,7 +127,12 @@ public class DbImporterTask extends Task {
     public void execute() {
         Logger logger = new AntLogger(this);
         DbImport dbImport = getDbImport();
-        final Injector injector = DIBootstrap.createInjector(new DbSyncModule(), new ToolsModule(logger), new DbImportModule());
+        List<Module> modules = new ArrayList<>(
+                new ModuleLoader().load(CayenneToolsModuleProvider.class, DbImporterTask.class.getClassLoader()));
+        modules.add(new DbSyncModule());
+        modules.add(new ToolsModule(logger));
+        modules.add(new DbImportModule());
+        Injector injector = DIBootstrap.createInjector(modules);
 
         if (dbImport.getCatalogs().size() == 0 && dbImport.isEmptyContainer()) {
             config.setUseDataMapDbImport(true);
@@ -133,11 +140,11 @@ public class DbImporterTask extends Task {
 
         try {
             DataSource dataSource = config.createDataSource();
-            DbAdapter dbAdapter = injector.getInstance(DbAdapterFactory.class)
-                    .createAdapter(config.getAdapter(), dataSource);
+            Database database = injector.getInstance(DatabaseFactory.class)
+                    .database(config.getDialect(), null, dataSource, null);
             config.setFiltersConfig(new FiltersConfigBuilder(dbImport)
                     .dataSource(dataSource)
-                    .dbAdapter(dbAdapter)
+                    .database(database)
                     .build());
         } catch (Exception e) {
             throw new BuildException("Error getting dataSource", e);
@@ -225,8 +232,24 @@ public class DbImporterTask extends Task {
         config.setStripFromTableNames(pattern);
     }
 
+    /**
+     * Sets the SQL dialect name of the database, e.g. "postgres" or "mysql". Optional. When it is not set, Cayenne
+     * detects the DB type and picks the dialect accordingly.
+     *
+     * @since 6.0
+     */
+    public void setDialect(String dialect) {
+        config.setDialect(dialect);
+    }
+
+    /**
+     * Not supported since 6.0, replaced with "dialect".
+     *
+     * @deprecated since 6.0
+     */
+    @Deprecated(since = "6.0")
     public void setAdapter(String adapter) {
-        config.setAdapter(adapter);
+        throw CayenneTask.renamedAdapterAttribute();
     }
 
     public void setDriver(String driver) {

@@ -163,10 +163,10 @@ Example - a typical class generation scenario, where pairs of classes are genera
 .^|No
 .^|The name of the project DataMap which is the destination of the schema import. Can be omitted if the project has a single DataMap. If the project has no DataMap with this name, it is created when cdbimport is executed.
 
-.^|adapter
+.^|dialect
 .^|String
 .^|No
-.^|A Java class name implementing org.apache.cayenne.dba.DbAdapter. This attribute is optional. If not specified, Cayenne detects the DB type and picks the adapter accordingly.
+.^|The SQL dialect name of the database, e.g. "postgres" or "mysql" (see `org.apache.cayenne.db.Dialects`). This attribute is optional. If not specified, Cayenne detects the DB type and picks the dialect accordingly.
 
 .^|dataSource
 .^|XML
@@ -384,9 +384,9 @@ ${project.basedir}/src/main/resources/cayenne-project.xml
 .^|String
 .^|The name of the project DataMap to generate the schema for. Can be omitted if the project has a single DataMap.
 
-.^|adapter
+.^|dialect
 .^|String
-.^|Java class name implementing org.apache.cayenne.dba.DbAdapter. While this attribute is optional (a generic JdbcAdapter is used if not set), it is highly recommended to specify correct target adapter.
+.^|The SQL dialect name of the database, e.g. "postgres" or "mysql" (see `org.apache.cayenne.db.Dialects`). This attribute is optional. If not specified, Cayenne detects the DB type and picks the dialect accordingly.
 
 
 .^|createFK
@@ -422,7 +422,7 @@ Example - creating a DB schema on a local HSQLDB database:
         <execution>
             <configuration>
                 <cayenneProject>${project.basedir}/src/main/resources/cayenne-project.xml</cayenneProject>
-                <adapter>org.apache.cayenne.dba.hsqldb.HSQLDBAdapter</adapter>
+                <dialect>hsqldb</dialect>
                 <dataSource>
                     <url>jdbc:hsqldb:hsql://localhost/testdb</url>
                     <driver>org.hsqldb.jdbcDriver</driver>

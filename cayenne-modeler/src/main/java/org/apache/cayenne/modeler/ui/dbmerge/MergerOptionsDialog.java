@@ -24,8 +24,8 @@ import com.jgoodies.forms.factories.Borders;
 import com.jgoodies.forms.layout.CellConstraints;
 import com.jgoodies.forms.layout.FormLayout;
 import org.apache.cayenne.CayenneRuntimeException;
-import org.apache.cayenne.access.DataNode;
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
+import org.apache.cayenne.db.DatabaseFactory;
 import org.apache.cayenne.dbsync.merge.DataMapMerger;
 import org.apache.cayenne.dbsync.merge.context.MergeDirection;
 import org.apache.cayenne.dbsync.merge.context.MergerContext;
@@ -91,7 +91,7 @@ public class MergerOptionsDialog extends ProjectDialog {
     private final JButton cancelButton;
     private final JButton saveSqlButton;
 
-    private DbAdapter adapter;
+    private Database database;
     private String textForSQL;
 
     public MergerOptionsDialog(ProjectSession session, Window owner,
@@ -181,9 +181,10 @@ public class MergerOptionsDialog extends ProjectDialog {
 
     private void prepareMigrator() {
         try {
-            adapter = new DBConnectorFactory(app.getClassLoader()).makeAdapter(connectionInfo, app.getDbAdapterFactory());
+            DatabaseFactory dialects = app.createToolsInjector().getInstance(DatabaseFactory.class);
+            database = new DBConnectorFactory(app.getClassLoader()).makeDatabase(connectionInfo, dialects);
 
-            MergerTokenFactory mergerTokenFactory = mergerTokenFactoryProvider.get(adapter);
+            MergerTokenFactory mergerTokenFactory = mergerTokenFactoryProvider.get(database);
             tokens.setMergerTokenFactory(mergerTokenFactory);
 
             FiltersConfig filters = FiltersConfig.create(defaultCatalog, defaultSchema, TableFilter.everything(),
@@ -200,7 +201,7 @@ public class MergerOptionsDialog extends ProjectDialog {
 
             DataMap dbImport;
             try (Connection conn = dataSource.getConnection()) {
-                dbImport = new DbLoader(adapter, conn,
+                dbImport = new DbLoader(database, conn,
                         config,
                         new LoggingDbLoaderDelegate(LoggerFactory.getLogger(DbLoader.class)),
                         new DefaultObjectNameGenerator())
@@ -211,7 +212,7 @@ public class MergerOptionsDialog extends ProjectDialog {
 
             tokens.setTokens(merger.createMergeTokens(dataMap, dbImport));
         } catch (Exception ex) {
-            reportError("Error loading adapter", ex);
+            reportError("Error loading the database", ex);
         }
     }
 
@@ -219,16 +220,13 @@ public class MergerOptionsDialog extends ProjectDialog {
         StringBuilder buf = new StringBuilder();
 
         Iterator<MergerToken> it = tokens.getSelectedTokens().iterator();
-        String batchTerminator = adapter.getBatchTerminator();
+        String batchTerminator = database.getDDLGenerator().batchTerminator();
         String lineEnd = batchTerminator != null ? "\n" + batchTerminator + "\n\n" : "\n\n";
-
-        // tokens generate SQL in the context of a DataNode. No DataSource is needed, as nothing is executed here
-        DataNode node = new DataNode(null, null, () -> adapter, null, null, null, null, null, null, null, null);
 
         while (it.hasNext()) {
             MergerToken token = it.next();
             if (token instanceof AbstractToDbToken tdb) {
-                for (String sql : tdb.createSql(node)) {
+                for (String sql : tdb.createSql(database)) {
                     buf.append(sql);
                     buf.append(lineEnd);
                 }
@@ -252,18 +250,10 @@ public class MergerOptionsDialog extends ProjectDialog {
             return;
         }
 
-        DataSource dataSource;
-        try {
-            dataSource = new DBConnectorFactory(app.getClassLoader()).makeDataSource(connectionInfo);
-        } catch (SQLException ex) {
-            reportError("Migration Error", ex);
-            return;
-        }
-
         Collection<ObjEntity> loadedObjEntities = new LinkedList<>();
 
         MergerContext mergerContext = MergerContext.builder(dataMap)
-                .syntheticDataNode(dataSource, adapter)
+                .database(database)
                 .delegate(createDelegate(loadedObjEntities))
                 .build();
 

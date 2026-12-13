@@ -19,6 +19,7 @@
 
 package org.apache.cayenne.access;
 
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.ObjectContext;
 import org.apache.cayenne.query.Query;
 import org.apache.cayenne.query.resolved.ResolvedQuery;
@@ -32,7 +33,7 @@ import java.util.Objects;
 /**
  * The context of a single query operation, passed down the channel chain from the ObjectContext that started it. It
  * holds the user's query and its {@link ResolvedQuery resolved form} (the query is resolved once, when the context is
- * created), and collects the statements the operation runs, grouped by DataNode.
+ * created), and collects the statements the operation runs, grouped by Database.
  *
  * @since 6.0
  */
@@ -44,7 +45,7 @@ public final class QueryContext {
     private final boolean iteratedResult;
 
     private boolean exclusiveConnection;
-    private final Map<DataNode, List<StatementContext>> statementContexts;
+    private final Map<Database, List<StatementContext>> statementContexts;
 
     public QueryContext(ObjectContext context, Query<?> query, ResolvedQuery resolvedQuery, boolean iteratedResult) {
         this.context = context;
@@ -105,22 +106,22 @@ public final class QueryContext {
     }
 
     /**
-     * Adds a statement to run on a given node. The statement inherits the iterated and exclusive-connection flags of
-     * the operation.
+     * Adds a statement to run on a given database. The statement inherits the iterated and exclusive-connection flags
+     * of the operation.
      */
-    public void addStatementContext(DataNode node, StatementContext statementContext) {
-        Objects.requireNonNull(node, "Null node");
+    public void addStatementContext(Database database, StatementContext statementContext) {
+        Objects.requireNonNull(database, "Null database");
         Objects.requireNonNull(statementContext, "Null statementContext");
 
         statementContext.setIteratedResult(iteratedResult);
         statementContext.setExclusiveConnection(exclusiveConnection);
-        statementContexts.computeIfAbsent(node, n -> new ArrayList<>(1)).add(statementContext);
+        statementContexts.computeIfAbsent(database, n -> new ArrayList<>(1)).add(statementContext);
     }
 
     /**
-     * Returns the statements of the operation grouped by node, in the order they were added.
+     * Returns the statements of the operation grouped by database, in the order they were added.
      */
-    public Map<DataNode, List<StatementContext>> getStatementContexts() {
+    public Map<Database, List<StatementContext>> getStatementContexts() {
         return statementContexts;
     }
 

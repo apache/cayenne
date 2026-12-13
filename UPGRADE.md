@@ -182,16 +182,17 @@
    * `Query.resolve(..)` takes the `CompiledMapping`, and the `ResolvedQuery` records refer to the compiled entities,
      tables and procedures; `ResolvedQuery.classDescriptor()` is removed in favor of `entity()`.
      `EntityResultSegment` holds the `CompiledEntity`, `EmbeddableResultSegment` a `CompiledEmbeddable`.
-   * The DDL methods of `DbAdapter` (`createTable`, `dropTableStatements`, `createUniqueConstraint`,
-     `createFkConstraint`, `createTableAppendColumn`, `getQuotingStrategy`, `preferredNativeColumnType`) and
-     `PkGenerator` take `CompiledTable` / `CompiledColumn`; tools compile the schema of their DataMaps with
-     `SchemaCompiler.compile(maps)`, which needs neither the persistent classes nor a DI container, before generating
-     DDL. `DbGenerator` is constructed with the `CompiledSchema` and the name of the map to generate, excludes tables by
-     name, and takes the names of the maps on the same database in place of a `DataDomain` to tell the foreign keys
-     that cross databases. `SchemaUpdateStrategy.updateSchema(..)` and `DataNodeFactory.createDataNode(..)` take
-     the `CompiledSchema` of the domain and the names of the node's maps instead of the authored DataMaps, and the
-     strategy no longer receives the `SQLLogger`: a strategy is created through DI and injects the services it
-     needs. A `CompiledSchema` is the DB half of a `CompiledMapping`, available as `mapping.schema()`.
+   * The schema-level APIs work with the compiled tables and columns (`CompiledTable` / `CompiledColumn`) instead of
+     `DbEntity` / `DbAttribute`. A `CompiledSchema` holds them: it is the DB half of a `CompiledMapping`, available
+     as `mapping.schema()`, or compiled straight from the DataMaps with `SchemaCompiler.compile(maps)` (it needs
+     neither the persistent classes nor a runtime). This affects:
+     * `DbGenerator`, which is created with the `CompiledSchema` and the name of the DataMap to generate:
+       `new DbGenerator(database, SchemaCompiler.compile(maps), "map1", logger)`.
+     * A custom `PkGenerator`, whose methods take `CompiledTable` / `CompiledColumn`.
+     * A custom `SchemaUpdateStrategy`. `updateSchema(..)` takes the `CompiledSchema` and the names of the DataMaps
+       of the database instead of the DataMaps. It no longer receives the `SQLLogger`: the strategy is created by DI,
+       and injects the services it needs.
+     * The DDL methods of a custom adapter (now in `DDLGenerator`, see CAY-3094 below).
    * `EntitySorter`, `EntitySorterFactory`, `AshwoodEntitySorter` and `WeightedAshwoodEntitySorter` are removed, and
      so is the Ashwood graph library (`org.apache.cayenne.ashwood.graph`). The dependency order of the tables is a
      fact of the mapping: sort tables by `CompiledTable.dependencyIndex()` for the insert order and reverse it for
@@ -296,7 +297,7 @@
    * `DataDomain` is no longer bound in DI, and `DataDomainProvider` is removed. A service that injected
      `DataDomain` or `Provider<DataDomain>` must get it from the runtime or the context it works with instead, e.g.
      `context.getMapping()` for the mapping. The runtime is assembled by `CayenneRuntimeBuilder.build()` from the
-     DI services (`ProjectLoader`, `ResourceLocator`, `DataNodeFactory`, `DataRowStoreFactory`, the filters and
+     DI services (`ProjectLoader`, `ResourceLocator`, `DatabaseFactory`, `DataRowStoreFactory`, the filters and
      listeners, etc.) that remain customizable. The projects are loaded by `build()`, so a missing or invalid
      project XML fails there, and not on the first use of the runtime.
    * `CoreModuleExtender.addProject(..)` / `addProjectLocation(..)` and `CoreModule.PROJECT_LOCATIONS_LIST` are
@@ -321,15 +322,93 @@
    * The `cayenne.domain.name` property (`RuntimeProperties.DOMAIN_NAME_PROPERTY`) is removed. Remove it from your
      config.
    * `CayenneRuntime.of(String name)` is removed, use `CayenneRuntime.of()`. `CayenneRuntime.getName()` is removed.
-     The DataNodes created from a bare `DataSource` are named `cayenne-0`, `cayenne-1`, etc., regardless of the
+     The Databases created from a bare `DataSource` are named `cayenne-0`, `cayenne-1`, etc., regardless of the
      former builder name.
    * `Project.getName()` / `setName(..)`, `ProjectNameMapper` and `DefaultProjectNameMapper` are removed. The project
      file name is no longer derived from a project name: `ProjectSaver.save(..)` writes to the project location, and
      `saveAs(..)` takes the target file. The `PROJECT_NO_NAME` inspection is removed, and its exclusion is dropped
      from the project XML on upgrade.
-   * The SPIs lose the name parameter: `DataNodeFactory.createDataNode(DataNodeDescriptor, CompiledSchema,
-     String...)`, `DataRowStoreFactory.createDataRowStore()` and `new DataRowStore(maxSize, eventManager)`.
-     `DataRowStore.getName()` / `setName(..)` are removed.
+
+*  Per [CAY-3094](https://issues.apache.org/jira/browse/CAY-3094) `DataNode` and `DbAdapter` are merged into a single
+   interface, `org.apache.cayenne.db.Database`: a named DataSource together with the database-specific behavior. A 
+   database dialect is identified by a short
+   lowercase name ("postgres", "mysql", "hsqldb", ...) instead of a `DbAdapter` class name. The built-in names are
+   the constants of `org.apache.cayenne.db.Dialects`.
+
+   * The runtime bootstrap API follows the rename. `DataNodeDescriptor` becomes `DatabaseDescriptor`, and the adapter
+     class is replaced with the dialect name:
+
+     ```java
+     // 5.0
+     CayenneRuntime.builder()
+             .addDataNode(DataNodeDescriptor.of("node1").dataSource(ds).adapter(PostgresAdapter.class).build())
+             .defaultDataNode(ds2)
+             .build();
+
+     // 6.0
+     CayenneRuntime.of()
+             .addDatabase(DatabaseDescriptor.of("node1").dataSource(ds).dialect(Dialects.POSTGRES).build())
+             .defaultDatabase(ds2)
+             .build();
+     ```
+   * The runtime (formerly `DataDomain`) methods are renamed: `getDataNode(..)` to `getDatabase(..)`,
+     `getDataNodes()` to `getDatabaseNames()`, `getDefaultNode()` to `getDefaultDatabase()`, `lookupDataNode(..)` to
+     `lookupDatabase(..)`, `addNode(..)` to `addDatabase(..)` and `removeDataNode(..)` to `removeDatabase(..)`.
+     `getDataNode(..)`, `getDataNodes()` and `getDefaultNode()` remain as deprecated aliases returning the `Database`.
+     Code that called `node.getAdapter()` uses the `Database` directly. A Database connects to the DB to detect its
+     type on the first access to it, not at startup.
+   * Raw SQL for a specific database is keyed by the dialect name. A 5.0 `SQLTemplate` with per-adapter templates,
+     `setTemplate(PostgresAdapter.class.getName(), sql)`, becomes `SQLSelect` / `SQLExec` with
+     `.dialect(Dialects.POSTGRES, sql)`, and `setDataNodeName(name)` becomes `.database(name)`. In the project XML
+     `<sql adapterClass="...">` of an SQL query becomes `<sql dialect="...">`. This is a part of project version 15;
+     projects are upgraded automatically, except those with SQL for a custom adapter. The upgrade can't know the
+     dialect name of a custom adapter, so the runtime fails to load such a project, asking to upgrade the project
+     files instead. That upgrade (CayenneModeler or the MCP server) keeps the adapter class name in `dialect`, and
+     flags it for review: change it to the name your detector is registered under (see below). Until you do, the
+     query runs its default SQL on that database.
+   * The Maven, Gradle and Ant `adapter` parameter of the DB import and DB generation tasks is renamed to `dialect`
+     and takes a dialect name: `<dialect>postgres</dialect>`. The old parameter fails the build with an error.
+     `DbImportConfiguration.getAdapter()` / `setAdapter(..)` are renamed to `getDialect()` / `setDialect(..)`.
+   * Custom adapters. `DbAdapterDetector` is renamed `DatabaseDetector`, and is registered under a dialect name with
+     `CoreModuleExtender.addDatabaseDetector(String, ..)`, replacing `addAdapterDetector(..)`. A detector registered
+     under a built-in name replaces the built-in one. Its `database(String name, DataSource, PkGenerator,
+     DatabaseMetaData)` replaces `createAdapter(DatabaseMetaData)`. `JdbcAdapter` becomes
+     `org.apache.cayenne.db.generic.GenericDatabase`, and each built-in adapter is renamed after it
+     (`PostgresAdapter` to `PostgresDatabase`, etc.), as are the detectors (`GenericAdapterDetector` to
+     `GenericDetector`). The adapter API is split three ways:
+     * `Database` keeps the runtime behavior: query SQL (`getSqlTreeProcessor()`, `getSelectTranslator(..)`,
+       `getProcedureTranslator(..)`), identifier quotes, the dialect name (`getDialect()`) and value binding.
+     * The DDL methods move to `org.apache.cayenne.db.DDLGenerator` (`Database.getDDLGenerator()`), which return the
+       list of statements to run, empty where the database doesn't support the operation. Several are renamed (e.g.
+       `dropTableStatements(..)` to `dropTable(..)`, `createFkConstraint(..)` to `modifyTableAddFkConstraint(..)`).
+     * The DB import methods move to `org.apache.cayenne.db.DbImportHints` (`Database.getDbImportHints()`), and
+       `buildAttribute(..)` is replaced with `translateColumnType(JdbcColumnType)`.
+
+     Quoting uses the `IdentifierQuotes` record in place of `QuotingStrategy`. The database-specific
+     `ExtendedType`s are passed by the detector to the Database constructor, instead of being installed by overriding
+     `configureExtendedTypes(..)`. The recommended way to customize a built-in database is to subclass both its
+     Database (and, as needed, its `DDLGenerator` / `DbImportHints`) and its detector, and register the detector under
+     the built-in name. See `PostgresDetector` and `PostgresDatabase` for an example.
+   * The DB import and DB generation tools (Maven, Gradle, Ant, CayenneModeler and the MCP server) no longer take a
+     custom adapter class name. They auto-load the DI modules declared in
+     `META-INF/services/org.apache.cayenne.tools.CayenneToolsModuleProvider`, so a module registering the detector of
+     a custom dialect makes that dialect available to them. Put the jar with the module on the tool classpath: a
+     project (Maven) or plugin dependency, the buildscript classpath (Gradle), the `taskdef` classpath (Ant), or
+     "Preferences > Classpath" (CayenneModeler and the MCP server). The tools don't load the
+     `CayenneRuntimeModuleProvider` modules, so a module used by both needs both declarations. A custom adapter class
+     stored in the CayenneModeler preferences is reset to "Automatic".
+   * `DataNodeFactory` (runtime) and `DbAdapterFactory` (dbsync) are replaced with
+     `org.apache.cayenne.db.DatabaseFactory`. Instead of a custom `DataNodeFactory`, pass a ready DataSource and the
+     schema update strategy in the `DatabaseDescriptor`, or override `DatabaseFactory.database(..)`.
+     `ToolsInjectorBuilder` is removed: pass the modules loaded with
+     `new ModuleLoader().load(CayenneToolsModuleProvider.class, classLoader)` to `DIBootstrap.createInjector(..)`.
+   * `cayenne-dbsync`: `MergerContext.Builder.dataNode(..)` and `FiltersConfigBuilder.dbAdapter(..)` are renamed
+     `database(..)`, and `syntheticDataNode(..)` is removed. The merger token factories contributed with
+     `DbSyncModule.contributeMergerTokenFactories(..)` are keyed by dialect name instead of adapter class name. The
+     per-database token factories are removed (except `MySQLMergerTokenFactory`), as the SQL of the tokens is now
+     generated by the `DDLGenerator`: a custom factory that changed that SQL overrides the `DDLGenerator` instead.
+   * `SQLTemplateTranslator` is renamed `SQLTranslator`, and the `org.apache.cayenne.access.translator.sqltemplate`
+     package `org.apache.cayenne.access.translator.sql`. Update custom translator bindings.
 
 *  Per [CAY-3096](https://issues.apache.org/jira/browse/CAY-3096) the DB import from Oracle maps integer `NUMBER`
    columns to integer types, as it was meant to: `NUMBER(p)` with a precision of up to 9 becomes `INTEGER`, and up to

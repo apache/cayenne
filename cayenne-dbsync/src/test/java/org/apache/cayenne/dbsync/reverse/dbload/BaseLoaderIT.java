@@ -19,12 +19,12 @@
 
 package org.apache.cayenne.dbsync.reverse.dbload;
 
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.dbsync.model.DetectedDbEntity;
 import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.CayenneRuntime;
 import org.apache.cayenne.unit.CayenneTestsEnv;
-import org.apache.cayenne.unit.dba.TestDbAdapter;
+import org.apache.cayenne.unit.db.TestDatabase;
 import org.apache.cayenne.unit.CayenneProjects;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -41,9 +41,9 @@ public class BaseLoaderIT {
 
     static final DbLoaderConfiguration EMPTY_CONFIG = new DbLoaderConfiguration();
 
-    protected DbAdapter adapter;
+    protected Database database;
     protected CayenneRuntime runtime;
-    protected TestDbAdapter accessStackAdapter;
+    protected TestDatabase testDatabase;
 
     Connection connection;
 
@@ -51,9 +51,9 @@ public class BaseLoaderIT {
 
     @BeforeEach
     public void before() throws Exception {
-        adapter = env.dataNode().getAdapter();
+        database = env.database();
         runtime = env.runtime();
-        accessStackAdapter = env.testDbAdapter();
+        testDatabase = env.testDatabase();
         store = new DbLoadDataStore();
         assertTrue(store.getDbEntities().isEmpty(), "Store is not empty");
         this.connection = CayenneTestsEnv.COMMON_SCHEMA.dataSource().getConnection();
@@ -85,7 +85,7 @@ public class BaseLoaderIT {
     }
 
     String nameForDb(String name) {
-        if(accessStackAdapter.isLowerCaseNames()) {
+        if(testDatabase.isLowerCaseNames()) {
             return name.toLowerCase();
         } else {
             return name.toUpperCase();

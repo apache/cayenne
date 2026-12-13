@@ -26,7 +26,7 @@ import org.apache.cayenne.access.sqlbuilder.SQLAppendable;
 import org.apache.cayenne.access.sqlbuilder.SQLGenerationContext;
 import org.apache.cayenne.access.jdbc.PSParameter;
 import org.apache.cayenne.access.types.ExtendedType;
-import org.apache.cayenne.dba.TypesMapping;
+import org.apache.cayenne.db.TypesMapping;
 import org.apache.cayenne.map.compiled.CompiledColumn;
 
 import java.util.Objects;
@@ -134,15 +134,15 @@ public class ValueNode extends Node {
     protected void addValueBinding(SQLGenerationContext context, Object value) {
         // value can't be null here
         // allow translation in out-of-context scope, to be able to use as a standalone SQL generator
-        ExtendedType<?> extendedType = context.getAdapter().getExtendedTypes().getRegisteredType(value.getClass());
+        ExtendedType<?> extendedType = context.getDatabase().getExtendedTypes().getRegisteredType(value.getClass());
 
         // 'attribute' is only a type hint and may be absent (e.g. function arguments and other
         // literals not bound to a column); fall back to deriving the JDBC type from the value
         int statementPosition = context.getBindings().size() + 1;
         PSParameter binding = (column != null)
-                ? new PSParameter(value, statementPosition, context.getAdapter().preferredBindingType(column.jdbcType()),
+                ? new PSParameter(value, statementPosition, context.getDatabase().preferredBindingType(column.jdbcType()),
                         column.scale(), extendedType, column)
-                : new PSParameter(value, statementPosition, context.getAdapter().preferredBindingType(TypesMapping.getSqlTypeByJava(value.getClass())),
+                : new PSParameter(value, statementPosition, context.getDatabase().preferredBindingType(TypesMapping.getSqlTypeByJava(value.getClass())),
                         -1, extendedType, null);
 
         context.getBindings().add(binding);

@@ -19,8 +19,8 @@
 
 package org.apache.cayenne.dbsync.reverse.dbimport;
 
-import org.apache.cayenne.dba.DbAdapter;
-import org.apache.cayenne.dbsync.reverse.configuration.DbAdapterFactory;
+import org.apache.cayenne.db.Database;
+import org.apache.cayenne.db.DatabaseFactory;
 import org.apache.cayenne.di.Injector;
 import org.apache.cayenne.project.dbimport.Catalog;
 import org.apache.cayenne.project.dbimport.DbImport;
@@ -43,16 +43,19 @@ public class DbImportConfigurationValidator implements Cloneable {
     }
 
     public void validate() throws Exception {
-        DbAdapter adapter;
+        Database database;
 
         try {
             DataSource dataSource = config.createDataSource();
-            adapter = injector.getInstance(DbAdapterFactory.class).createAdapter(config.getAdapter(), dataSource);
+            database = injector.getInstance(DatabaseFactory.class)
+                    .database(config.getDialect(), null, dataSource, null);
         } catch (Exception ex) {
-            throw new Exception("Error creating DataSource or DbAdapter for URL (" + config.getUrl() + ")", ex);
+            throw new Exception("Error creating DataSource or Database for URL (" + config.getUrl() + ")", ex);
         }
 
-        if (adapter != null && !adapter.supportsCatalogsOnReverseEngineering() && !isDbImportCatalogsEmpty()) {
+        if (database != null
+                && !database.getDbImportHints().supportsCrossCatalogAccess()
+                && !isDbImportCatalogsEmpty()) {
             String message = "Your database does not support catalogs on reverse engineering. " +
                     "It allows to connect to only one at the moment. " +
                     "Please don't note catalogs in <dbimport> configuration.";

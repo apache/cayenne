@@ -19,13 +19,14 @@
 package org.apache.cayenne.docs;
 
 import org.apache.cayenne.RuntimeProperties;
-import org.apache.cayenne.project.DataNodeDescriptor;
+import org.apache.cayenne.project.DatabaseDescriptor;
 import org.apache.cayenne.CoreModule;
 import org.apache.cayenne.datasource.CayenneDataSource;
 import org.apache.cayenne.di.Module;
 import org.apache.cayenne.docs.persistent.Artist;
 import org.apache.cayenne.query.ObjectSelect;
 import org.apache.cayenne.CayenneRuntime;
+import org.apache.cayenne.db.Dialects;
 import org.junit.jupiter.api.Test;
 
 import javax.sql.DataSource;
@@ -91,49 +92,50 @@ public class StartingTest {
 
         CayenneRuntime runtime = CayenneRuntime.of()
                 .addProject("cayenne-project.xml")
-                .defaultDataNode(dataSource)
+                .defaultDatabase(dataSource)
                 .build();
         // end::dataSource[]
 
-        assertEquals(1, runtime.getDataNodes().size());
+        assertEquals(1, runtime.getDatabaseNames().size());
         runtime.shutdown();
     }
 
     @Test
-    public void dataNodeDescriptor() {
+    public void databaseDescriptor() {
         DataSource dataSource = CayenneDataSource.of("jdbc:hsqldb:mem:starting").build();
 
-        // tag::dataNodeDescriptor[]
-        DataNodeDescriptor node = DataNodeDescriptor.of("node1")
+        // tag::databaseDescriptor[]
+        DatabaseDescriptor node = DatabaseDescriptor.of("node1")
                 .dataSource(dataSource)
+                .dialect(Dialects.HSQLDB) // optional, detected from the DB if not set
                 .createSchemaIfNeeded()
                 .build();
 
         CayenneRuntime runtime = CayenneRuntime.of()
                 .addProject("cayenne-project.xml")
-                .defaultDataNode(node)
+                .defaultDatabase(node)
                 .build();
-        // end::dataNodeDescriptor[]
+        // end::databaseDescriptor[]
 
-        assertNotNull(runtime.getDataNode("node1"));
+        assertNotNull(runtime.getDatabase("node1"));
         assertEquals(0, ObjectSelect.of(Artist.class).selectCount(runtime.newContext()));
         runtime.shutdown();
     }
 
     @Test
-    public void multipleDataNodes() {
+    public void multipleDatabases() {
         DataSource ds1 = CayenneDataSource.of("jdbc:hsqldb:mem:starting1").build();
         DataSource ds2 = CayenneDataSource.of("jdbc:hsqldb:mem:starting2").build();
 
-        // tag::multipleDataNodes[]
+        // tag::multipleDatabases[]
         CayenneRuntime runtime = CayenneRuntime.of()
                 .addProject("cayenne-project.xml")
-                .addDataNode(ds1, "docs")
-                .defaultDataNode(ds2)
+                .addDatabase(ds1, "docs")
+                .defaultDatabase(ds2)
                 .build();
-        // end::multipleDataNodes[]
+        // end::multipleDatabases[]
 
-        assertEquals(2, runtime.getDataNodes().size());
+        assertEquals(2, runtime.getDatabaseNames().size());
         runtime.shutdown();
     }
 }

@@ -20,9 +20,9 @@
 package org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.runner;
 
 import org.apache.cayenne.CayenneRuntimeException;
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.project.ProjectLoader;
-import org.apache.cayenne.dbsync.reverse.configuration.DbAdapterFactory;
+import org.apache.cayenne.db.DatabaseFactory;
 import org.apache.cayenne.dbsync.merge.factory.MergerTokenFactoryProvider;
 import org.apache.cayenne.dbsync.merge.token.MergerToken;
 import org.apache.cayenne.dbsync.reverse.dbimport.DbImportConfiguration;
@@ -53,14 +53,14 @@ public class ModelerDbImportAction extends DefaultDbImportAction {
             @Inject Application application,
             @Inject Logger logger,
             @Inject ProjectSaver projectSaver,
-            @Inject DbAdapterFactory adapterFactory,
+            @Inject DatabaseFactory databaseFactory,
             @Inject MergerTokenFactoryProvider mergerTokenFactoryProvider,
             @Inject ProjectLoader projectLoader) {
 
         super(
                 logger,
                 projectSaver,
-                adapterFactory,
+                databaseFactory,
                 mergerTokenFactoryProvider,
                 projectLoader);
 
@@ -141,7 +141,7 @@ public class ModelerDbImportAction extends DefaultDbImportAction {
 
     @Override
     protected void applyDataMapDbImport(DataMap targetDataMap, DbImportConfiguration configuration,
-                                                  DataSource dataSource, DbAdapter adapter) {
+                                                  DataSource dataSource, Database database) {
         // the configuration is built from these settings already (see ModelerDbLoaderContext)
     }
 }

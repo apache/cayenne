@@ -52,7 +52,7 @@ public class DataContextBinaryPKPrefetchIT {
     static final CayenneTestsEnv env = CayenneTestsEnv.forProject(CayenneProjects.BINARY_PK_PROJECT);
 
     private static boolean supported() {
-        return env.testDbAdapter().supportsBinaryPK();
+        return env.testDatabase().supportsBinaryPK();
     }
 
     @BeforeEach

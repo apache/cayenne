@@ -21,7 +21,7 @@ package org.apache.cayenne.access.types;
 
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.ExtendedEnumeration;
-import org.apache.cayenne.dba.TypesMapping;
+import org.apache.cayenne.db.TypesMapping;
 
 import java.lang.reflect.Method;
 import java.sql.CallableStatement;

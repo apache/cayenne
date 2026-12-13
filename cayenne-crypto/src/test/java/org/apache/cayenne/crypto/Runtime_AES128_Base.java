@@ -18,7 +18,7 @@
  ****************************************************************/
 package org.apache.cayenne.crypto;
 
-import org.apache.cayenne.project.DataNodeDescriptor;
+import org.apache.cayenne.project.DatabaseDescriptor;
 import org.apache.cayenne.crypto.key.JceksKeySourceTest;
 import org.apache.cayenne.datasource.CayenneDataSource;
 import org.apache.cayenne.di.Module;
@@ -70,7 +70,7 @@ public class Runtime_AES128_Base {
                 .pool(1, 1)
                 .build();
 
-        DataNodeDescriptor dataNode = DataNodeDescriptor.of("crypto")
+        DatabaseDescriptor database = DatabaseDescriptor.of("crypto")
                 .dataSource(dataSource)
                 .createSchemaIfNeeded()
                 .build();
@@ -78,7 +78,7 @@ public class Runtime_AES128_Base {
         return CayenneRuntime.of()
                 .addProject("cayenne-crypto.xml")
                 .addModule(crypto)
-                .defaultDataNode(dataNode)
+                .defaultDatabase(database)
                 .build();
     }
 

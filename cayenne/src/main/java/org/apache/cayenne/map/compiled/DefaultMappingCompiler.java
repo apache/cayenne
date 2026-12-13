@@ -874,7 +874,7 @@ public class DefaultMappingCompiler implements MappingCompiler {
                         },
                         sql.getRoot() instanceof DataMap rootMap ? rootMap.getName() : null,
                         sql.getSql(),
-                        adapterSql(sql),
+                        dialectSql(sql),
                         Map.copyOf(sql.getPrefetchesMap()),
                         sql.getColumnNamesCapitalization());
                 case NamedProcedureQuery procedure -> new CompiledProcedureQuery(
@@ -897,12 +897,12 @@ public class DefaultMappingCompiler implements MappingCompiler {
             };
         }
 
-        // the authored map may hold half-edited entries with no adapter or no SQL, which are skipped
-        private static Map<String, String> adapterSql(NamedSQLQuery query) {
+        // the authored map may hold half-edited entries with no dialect or no SQL, which are skipped
+        private static Map<String, String> dialectSql(NamedSQLQuery query) {
             Map<String, String> result = new HashMap<>();
-            query.getAdapterSql().forEach((adapter, sql) -> {
-                if (adapter != null && sql != null) {
-                    result.put(adapter, sql);
+            query.getDialectSql().forEach((dialect, sql) -> {
+                if (dialect != null && sql != null) {
+                    result.put(dialect, sql);
                 }
             });
             return result;

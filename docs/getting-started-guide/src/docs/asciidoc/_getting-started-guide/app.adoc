@@ -57,7 +57,7 @@ In the console you'll see output similar to this, indicating that Cayenne stack 
 [main] INFO org.apache.cayenne.datasource.DriverDataSource - +++ Connecting: SUCCESS.
 [main] INFO org.apache.cayenne.project.xml.XMLProjectLoader - Loading
     project XML from file:/.../cayenne-project.xml
-[main] INFO org.apache.cayenne.CayenneRuntimeBuilder - setting DataNode
+[main] INFO org.apache.cayenne.CayenneRuntimeBuilder - setting Database
     'cayenne-0' as default, used by all unlinked DataMaps
 ----
 
@@ -100,8 +100,8 @@ Run the application again. The new output will show a few actual DB operations:
 
 ----
 ...
-[main] INFO org.apache.cayenne.dba.DbAdapterDetector - Detected database 'MySQL', installed adapter:
-    org.apache.cayenne.dba.mysql.MySQLAdapter
+[main] INFO org.apache.cayenne.db.DatabaseFactory - Detected database 'MySQL', created
+    org.apache.cayenne.db.mysql.MySQLDatabase
 [main] INFO cayenne-sql - tx started
 [main] INFO cayenne-sql - INSERT INTO cayenne_demo.artist(DATE_OF_BIRTH, NAME) VALUES(?, ?)
     | bind:[DATE_OF_BIRTH:'1881-10-25',NAME:'Pablo Picasso'] updated:1

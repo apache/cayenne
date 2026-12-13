@@ -67,15 +67,17 @@ This path is preferred in production — your existing DI framework manages the 
 
 ### 3. Customized or multiple DataNodes
 
-Use `org.apache.cayenne.project.DataNodeDescriptor` to name a node, pin its adapter, or set the schema update
+Use `org.apache.cayenne.project.DataNodeDescriptor` to name a node, pin its SQL dialect, or set the schema update
 strategy. Link a node to its DataMaps by name with `addDataNode(..)`; the default node picks up every DataMap not
 linked explicitly:
 
 ```java
+import org.apache.cayenne.db.Dialects;
 import org.apache.cayenne.project.DataNodeDescriptor;
 
 DataNodeDescriptor node = DataNodeDescriptor.of("main")
         .dataSource(dataSource)
+        .dialect(Dialects.POSTGRES)  // optional, detected from the DB if not set
         .createSchemaIfNeeded()   // create tables on first connection if the schema is missing
         .build();
 
@@ -103,7 +105,8 @@ From `cayenne/src/main/java/org/apache/cayenne/CayenneRuntimeBuilder.java`:
 | `disableModulesAutoLoading()` | Skip the `META-INF/services/CayenneRuntimeModuleProvider` auto-load — for tightly-controlled DI. |
 | `build()` | Construct the `CayenneRuntime`. |
 
-`DataNodeDescriptor.Builder` settings: `dataSource(DataSource)`, `adapter(Class<? extends DbAdapter>)`,
+`DataNodeDescriptor.Builder` settings: `dataSource(DataSource)`, `dialect(String)` (a name from
+`org.apache.cayenne.db.Dialects`, e.g. `"postgres"`),
 `schemaUpdateStrategy(Class)`, `createSchemaIfNeeded()`, `throwOnPartialSchema()`, `pkGenerator(PkGenerator)`.
 
 ## Lifecycle

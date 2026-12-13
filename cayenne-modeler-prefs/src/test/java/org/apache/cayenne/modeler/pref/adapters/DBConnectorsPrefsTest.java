@@ -58,7 +58,7 @@ public class DBConnectorsPrefsTest {
         n.put("userName", "sa");
         n.put("password", "secret");
         n.put("jdbcDriver", "org.h2.Driver");
-        n.put("dbAdapter", "org.apache.cayenne.dba.h2.H2Adapter");
+        n.put("dialect", "h2");
         root.flush();
 
         DBConnectors registry = prefs.getConnectors();
@@ -68,7 +68,35 @@ public class DBConnectorsPrefsTest {
         assertEquals("sa", loaded.getUserName());
         assertEquals("secret", loaded.getPassword());
         assertEquals("org.h2.Driver", loaded.getJdbcDriver());
-        assertEquals("org.apache.cayenne.dba.h2.H2Adapter", loaded.getDbAdapter());
+        assertEquals("h2", loaded.getDialect());
+    }
+
+    @Test
+    public void loadsLegacyAdapterAsDialect() throws BackingStoreException {
+        root.node("legacy").put("dbAdapter", "org.apache.cayenne.dba.h2.H2Adapter");
+        root.node("custom").put("dbAdapter", "com.example.MyAdapter");
+        root.flush();
+
+        DBConnectors registry = prefs.getConnectors();
+        assertEquals("h2", registry.get("legacy").getDialect());
+
+        // a custom adapter has no dialect name, so the dialect is detected
+        assertNull(registry.get("custom").getDialect());
+    }
+
+    @Test
+    public void storedDialectHidesLegacyAdapter() throws BackingStoreException {
+        root.node("c").put("dbAdapter", "org.apache.cayenne.dba.h2.H2Adapter");
+        root.flush();
+
+        DBConnectors registry = prefs.getConnectors();
+        DBConnector connector = registry.get("c");
+        connector.setDialect(null);
+        registry.put("c", connector);
+
+        // the legacy adapter is kept for the older Modeler versions, but no longer read
+        assertEquals("org.apache.cayenne.dba.h2.H2Adapter", root.node("c").get("dbAdapter", null));
+        assertNull(new DBConnectorsPrefs(root).getConnectors().get("c").getDialect());
     }
 
     @Test
@@ -93,7 +121,7 @@ public class DBConnectorsPrefsTest {
         assertNull(loaded.getUserName());
         assertNull(loaded.getPassword());
         assertNull(loaded.getJdbcDriver());
-        assertNull(loaded.getDbAdapter());
+        assertNull(loaded.getDialect());
     }
 
     @Test

@@ -19,6 +19,7 @@
 
 package org.apache.cayenne.access;
 
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.Cayenne;
 import org.apache.cayenne.ObjectId;
 import org.apache.cayenne.Persistent;
@@ -49,12 +50,12 @@ public class IdentityColumnsIT {
     @RegisterExtension
     static final CayenneTestsEnv env = CayenneTestsEnv.forProject(CayenneProjects.GENERATED_PROJECT);
 
-    private DataNode node;
+    private Database database;
     private TableHelper joinTable;
     
     @BeforeEach
     public void setUp() throws Exception {
-        node = env.dataNode();
+        database = env.database();
         joinTable = env.table("GENERATED_JOIN");
     }
 
@@ -115,7 +116,7 @@ public class IdentityColumnsIT {
         CompiledTable joinTableEntity = env.context().getMapping().schema().table(joinTable.getTableName());
         CompiledColumn pkColumn = joinTableEntity.column("ID");
 
-        Number pk = (Number) node.getPkGenerator().generatePk(node, pkColumn);
+        Number pk = (Number) database.getPkGenerator().generatePk(database, pkColumn);
 
         GeneratedF1 f1 = env.context().newObject(GeneratedF1.class);
         GeneratedF2 f2 = env.context().newObject(GeneratedF2.class);
@@ -130,7 +131,7 @@ public class IdentityColumnsIT {
         // PkGenertor provided ids... This sorta works though if pk generator
         // has a 200
         // base value
-        if (node.getAdapter().supportsGeneratedKeys()) {
+        if (database.supportsGeneratedKeys()) {
             assertFalse(id == pk.intValue() + 1, "Looks like auto-increment wasn't used for the join table. ID: " + id);
         } else {
             assertEquals(id, pk.intValue() + 1);
@@ -212,7 +213,7 @@ public class IdentityColumnsIT {
 
     @Test
     public void compoundPKWithGeneratedColumn() throws Exception {
-        if (node.getAdapter().supportsGeneratedKeys()) {
+        if (database.supportsGeneratedKeys()) {
             // only works for generated keys, as the entity tested has one
             // Cayenne
             // auto-pk and one generated key

@@ -20,7 +20,7 @@ package org.apache.cayenne.access.dbsync;
 
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.access.DbGenerator;
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.di.Inject;
 import org.apache.cayenne.log.SQLLogger;
 import org.apache.cayenne.map.compiled.CompiledSchema;
@@ -50,10 +50,10 @@ public class CreateIfNoSchemaStrategy implements SchemaUpdateStrategy {
     }
 
     @Override
-    public void updateSchema(DbAdapter adapter, DataSource dataSource, CompiledSchema schema, String... dataMaps)
+    public void updateSchema(Database database, DataSource dataSource, CompiledSchema schema, String... dataMaps)
             throws SQLException {
 
-        Set<String> tablesInDB = tablesInDB(adapter, dataSource);
+        Set<String> tablesInDB = tablesInDB(database, dataSource);
         boolean generate = true;
         for (CompiledTable table : ThrowOnPartialSchemaStrategy.tablesOf(schema, dataMaps)) {
             if (isInDB(tablesInDB, table)) {
@@ -64,15 +64,15 @@ public class CreateIfNoSchemaStrategy implements SchemaUpdateStrategy {
 
         if (generate) {
             LOGGER.info("No schema detected, will create mapped tables");
-            generate(adapter, dataSource, schema, dataMaps);
+            generate(database, dataSource, schema, dataMaps);
         } else {
             LOGGER.info("Full or partial schema detected, skipping tables creation");
         }
     }
 
-    private void generate(DbAdapter adapter, DataSource dataSource, CompiledSchema schema, String... dataMaps) {
+    private void generate(Database database, DataSource dataSource, CompiledSchema schema, String... dataMaps) {
         for (String map : dataMaps) {
-            DbGenerator gen = new DbGenerator(adapter, schema, map, List.of(), List.of(dataMaps), sqlLogger);
+            DbGenerator gen = new DbGenerator(database, schema, map, List.of(), List.of(dataMaps), sqlLogger);
             gen.setShouldCreateTables(true);
             gen.setShouldDropTables(false);
             gen.setShouldCreateFKConstraints(true);
@@ -101,8 +101,8 @@ public class CreateIfNoSchemaStrategy implements SchemaUpdateStrategy {
     /**
      * Returns all the table names in database.
      */
-    protected Set<String> tablesInDB(DbAdapter adapter, DataSource dataSource) throws SQLException {
-        String tableLabel = adapter.tableTypeForTable();
+    protected Set<String> tablesInDB(Database database, DataSource dataSource) throws SQLException {
+        String tableLabel = database.getDbImportHints().tableType();
         Set<String> tables = new HashSet<>();
 
         try (Connection con = dataSource.getConnection()) {

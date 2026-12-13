@@ -18,7 +18,7 @@
  ****************************************************************/
 package org.apache.cayenne.cache.invalidation;
 
-import org.apache.cayenne.project.DataNodeDescriptor;
+import org.apache.cayenne.project.DatabaseDescriptor;
 import org.apache.cayenne.datasource.CayenneDataSource;
 import org.apache.cayenne.di.Module;
 import org.apache.cayenne.CayenneRuntime;
@@ -67,7 +67,7 @@ public abstract class CacheInvalidationCase {
                 .pool(1, 1)
                 .build();
 
-        DataNodeDescriptor dataNode = DataNodeDescriptor.of("lifecycle")
+        DatabaseDescriptor database = DatabaseDescriptor.of("lifecycle")
                 .dataSource(dataSource)
                 .createSchemaIfNeeded()
                 .build();
@@ -76,7 +76,7 @@ public abstract class CacheInvalidationCase {
                 .addModule(b -> extend(CacheInvalidationModule.extend(b)))
                 .addModule(buildCustomModule())
                 .addProject("cayenne-lifecycle.xml")
-                .defaultDataNode(dataNode);
+                .defaultDatabase(database);
     }
 
     @AfterEach

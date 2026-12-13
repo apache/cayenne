@@ -25,11 +25,12 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.apache.cayenne.dba.DbAdapter;
+import org.apache.cayenne.db.Database;
+import org.apache.cayenne.db.DbImportHints;
+import org.apache.cayenne.dbsync.model.DetectedDbEntity;
 import org.apache.cayenne.dbsync.reverse.filters.CatalogFilter;
 import org.apache.cayenne.dbsync.reverse.filters.SchemaFilter;
 import org.apache.cayenne.map.DbEntity;
-import org.apache.cayenne.dbsync.model.DetectedDbEntity;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -39,8 +40,8 @@ class EntityLoader extends PerCatalogAndSchemaLoader {
 
     private final String[] types;
 
-    EntityLoader(DbAdapter adapter, DbLoaderConfiguration config, DbLoaderDelegate delegate) {
-        super(adapter, config, delegate);
+    EntityLoader(Database database, DbLoaderConfiguration config, DbLoaderDelegate delegate) {
+        super(database, config, delegate);
         types = getTableTypes();
     }
 
@@ -90,8 +91,9 @@ class EntityLoader extends PerCatalogAndSchemaLoader {
 
     private String[] getTableTypes() {
         String[] configTypes = config.getTableTypes();
-        String viewType = adapter.tableTypeForView();
-        String tableType = adapter.tableTypeForTable();
+        DbImportHints hints = database.getDbImportHints();
+        String viewType = hints.viewType();
+        String tableType = hints.tableType();
 
         List<String> resultTableTypes = new ArrayList<>();
         if(configTypes == null || configTypes.length == 0) {

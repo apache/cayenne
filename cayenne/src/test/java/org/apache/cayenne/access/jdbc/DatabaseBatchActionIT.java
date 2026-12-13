@@ -1,0 +1,75 @@
+/*****************************************************************
+ *   Licensed to the Apache Software Foundation (ASF) under one
+ *  or more contributor license agreements.  See the NOTICE file
+ *  distributed with this work for additional information
+ *  regarding copyright ownership.  The ASF licenses this file
+ *  to you under the Apache License, Version 2.0 (the
+ *  "License"); you may not use this file except in compliance
+ *  with the License.  You may obtain a copy of the License at
+ *
+ *    https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing,
+ *  software distributed under the License is distributed on an
+ *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ *  KIND, either express or implied.  See the License for the
+ *  specific language governing permissions and limitations
+ *  under the License.
+ ****************************************************************/
+
+package org.apache.cayenne.access.jdbc;
+
+import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
+import org.apache.cayenne.access.translator.TranslatedBatch;
+import org.apache.cayenne.access.translator.batch.InsertBatchTranslator;
+import org.apache.cayenne.db.Database;
+import org.apache.cayenne.map.compiled.CompiledMapping;
+import org.apache.cayenne.query.resolved.InsertBatch;
+import org.apache.cayenne.testdo.testmap.Artist;
+import org.apache.cayenne.unit.CayenneProjects;
+import org.apache.cayenne.unit.CayenneTestsEnv;
+import org.apache.cayenne.unit.db.TestDatabase;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+
+public class DatabaseBatchActionIT {
+
+    @RegisterExtension
+    static final CayenneTestsEnv env = CayenneTestsEnv.forProject(CayenneProjects.TESTMAP_PROJECT);
+
+    @Test
+    public void hasGeneratedKeys1() throws Exception {
+        CompiledMapping mapping = env.runtime().getMapping();
+
+        // test with Database that supports keys
+        Database database = TestDatabase.withGeneratedKeys(env.database(), true);
+
+        InsertBatch batch2 = new InsertBatch(mapping.entity(Artist.class).table(), List.of());
+        TranslatedBatch translated = new InsertBatchTranslator().translate(batch2, database);
+        DatabaseBatchAction action = new DatabaseBatchAction(translated, database, rowReaderFactory(),
+                false);
+        assertFalse(action.hasGeneratedKeys());
+    }
+
+    @Test
+    public void hasGeneratedKeys2() throws Exception {
+        CompiledMapping mapping = env.runtime().getMapping();
+
+        // test with Database that does not support keys...
+        Database database = TestDatabase.withGeneratedKeys(env.database(), false);
+
+        InsertBatch batch2 = new InsertBatch(mapping.entity(Artist.class).table(), List.of());
+        TranslatedBatch translated = new InsertBatchTranslator().translate(batch2, database);
+        DatabaseBatchAction action = new DatabaseBatchAction(translated, database, rowReaderFactory(),
+                false);
+        assertFalse(action.hasGeneratedKeys());
+    }
+
+    private RowReaderFactory rowReaderFactory() {
+        return env.runtime().getInjector().getInstance(RowReaderFactory.class);
+    }
+}

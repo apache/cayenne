@@ -19,7 +19,7 @@
 
 package org.apache.cayenne.dbsync.merge.token.db;
 
-import org.apache.cayenne.access.DataNode;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.dbsync.merge.context.MergeDirection;
 import org.apache.cayenne.dbsync.merge.context.MergerContext;
 import org.apache.cayenne.dbsync.merge.token.AbstractMergerToken;
@@ -46,16 +46,16 @@ public abstract class AbstractToDbToken extends AbstractMergerToken {
 
 	@Override
 	public void execute(MergerContext mergerContext) {
-		for (String sql : createSql(mergerContext.getDataNode())) {
+		for (String sql : createSql(mergerContext.getDatabase())) {
 			executeSql(mergerContext, sql);
 		}
 	}
 
 	void executeSql(MergerContext mergerContext, String sql) {
-		SQLLogger logger = mergerContext.getDataNode().getSqlLogger();
+		SQLLogger logger = mergerContext.getDatabase().getSqlLogger();
 		logger.logMessage(sql);
 
-		try (Connection conn = mergerContext.getDataNode().getDataSource().getConnection()) {
+		try (Connection conn = mergerContext.getDatabase().getDataSource().getConnection()) {
 			try (Statement st = conn.createStatement()) {
 				st.execute(sql);
 			}
@@ -64,7 +64,7 @@ public abstract class AbstractToDbToken extends AbstractMergerToken {
 		}
 	}
 
-	public abstract List<String> createSql(DataNode node);
+	public abstract List<String> createSql(Database database);
 
 	@Override
 	public final MergeDirection getDirection() {

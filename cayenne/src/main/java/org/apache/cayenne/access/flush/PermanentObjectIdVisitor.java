@@ -22,13 +22,13 @@ package org.apache.cayenne.access.flush;
 import org.apache.cayenne.CayenneRuntime;
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.ObjectId;
-import org.apache.cayenne.access.DataNode;
+import org.apache.cayenne.db.Database;
 import org.apache.cayenne.access.flush.operation.DbRowOpVisitor;
 import org.apache.cayenne.access.flush.operation.DeleteDbRowOp;
 import org.apache.cayenne.access.flush.operation.InsertDbRowOp;
 import org.apache.cayenne.access.types.ValueObjectType;
 import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
-import org.apache.cayenne.dba.PkGenerator;
+import org.apache.cayenne.db.PkGenerator;
 import org.apache.cayenne.exp.DbPathExp;
 import org.apache.cayenne.map.compiled.CompiledColumn;
 import org.apache.cayenne.map.compiled.CompiledTable;
@@ -51,7 +51,7 @@ class PermanentObjectIdVisitor implements DbRowOpVisitor<Void> {
 
     private CompiledEntity lastEntity;
     private CompiledTable lastTable;
-    private DataNode lastNode;
+    private Database lastDatabase;
     private String lastEntityName;
 
     PermanentObjectIdVisitor(CayenneRuntime runtime, ValueObjectTypeRegistry valueObjectTypeRegistry) {
@@ -72,11 +72,11 @@ class PermanentObjectIdVisitor implements DbRowOpVisitor<Void> {
             if (lastEntityName.startsWith(DbPathExp.DB_PREFIX)) {
                 lastTable = mapping.schema().table(lastEntityName.substring(DbPathExp.DB_PREFIX.length()));
                 lastEntity = null;
-                lastNode = runtime.lookupDataNode(lastTable.map());
+                lastDatabase = runtime.lookupDatabase(lastTable.map());
             } else {
                 lastEntity = mapping.entity(id.getEntityName());
                 lastTable = lastEntity.table();
-                lastNode = runtime.lookupDataNode(lastEntity.map());
+                lastDatabase = runtime.lookupDatabase(lastEntity.map());
             }
         }
 
@@ -95,8 +95,8 @@ class PermanentObjectIdVisitor implements DbRowOpVisitor<Void> {
 
     private void createPermanentId(InsertDbRowOp dbRow) {
         ObjectId id = dbRow.getChangeId();
-        boolean supportsGeneratedKeys = lastNode.getAdapter().supportsGeneratedKeys();
-        PkGenerator pkGenerator = lastNode.getPkGenerator();
+        boolean supportsGeneratedKeys = lastDatabase.supportsGeneratedKeys();
+        PkGenerator pkGenerator = lastDatabase.getPkGenerator();
 
         // modify replacement id directly...
         Map<String, Object> idMap = id.getReplacementIdMap();
@@ -139,7 +139,7 @@ class PermanentObjectIdVisitor implements DbRowOpVisitor<Void> {
 
             // finally, use database generation mechanism
             try {
-                Object pkValue = pkGenerator.generatePk(lastNode, column);
+                Object pkValue = pkGenerator.generatePk(lastDatabase, column);
                 idMap.put(dbAttrName, attribute != null ? toAttributeType(pkValue, attribute.valueClass()) : pkValue);
                 autoPkDone = true;
             } catch (Exception ex) {

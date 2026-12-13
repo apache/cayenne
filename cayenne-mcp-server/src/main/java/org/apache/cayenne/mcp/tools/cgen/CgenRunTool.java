@@ -39,7 +39,10 @@ import org.apache.cayenne.mcp.tools.cgen.protocol.CgenRunResult;
 import org.apache.cayenne.mcp.tools.cgen.protocol.CgenSummary;
 import org.apache.cayenne.mcp.tools.cgen.protocol.CgenValidation;
 import org.apache.cayenne.projecttools.ProjectToolsModule;
-import org.apache.cayenne.tools.ToolsInjectorBuilder;
+import org.apache.cayenne.di.DIBootstrap;
+import org.apache.cayenne.di.spi.ModuleLoader;
+import org.apache.cayenne.tools.CayenneToolsModuleProvider;
+import org.apache.cayenne.di.Module;
 import org.slf4j.helpers.NOPLogger;
 
 import java.io.IOException;
@@ -49,6 +52,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.ArrayList;
 
 /**
  * MCP tool that runs Cayenne class generation (cgen) for a single DataMap inside
@@ -64,10 +68,11 @@ public class CgenRunTool {
     private final Injector injector;
 
     public CgenRunTool() {
-        this.injector = new ToolsInjectorBuilder()
-                .addModule(new ProjectToolsModule())
-                .addModule(new McpProjectLoaderModule())
-                .create();
+        List<Module> modules = new ArrayList<>(
+                new ModuleLoader().load(CayenneToolsModuleProvider.class, CgenRunTool.class.getClassLoader()));
+        modules.add(new ProjectToolsModule());
+        modules.add(new McpProjectLoaderModule());
+        this.injector = DIBootstrap.createInjector(modules);
     }
 
     public static McpServerFeatures.SyncToolSpecification spec(McpJsonMapper jsonMapper) {

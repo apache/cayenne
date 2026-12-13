@@ -108,7 +108,12 @@ public enum Inspection {
     PROCEDURE_QUERY_INVALID_ROOT(Group.PROCEDURE_QUERY, "Invalid procedure query root"),
 
     SQL_TEMPLATE_NO_ROOT(Group.SQL_TEMPLATE, "Empty SQL template query root"),
-    SQL_TEMPLATE_NO_DEFAULT_SQL(Group.SQL_TEMPLATE, "SQL template query has no default SQL template");
+    SQL_TEMPLATE_NO_DEFAULT_SQL(Group.SQL_TEMPLATE, "SQL template query has no default SQL template"),
+
+    /**
+     * @since 6.0
+     */
+    SQL_TEMPLATE_INVALID_DIALECT(Group.SQL_TEMPLATE, "SQL template query has SQL for an invalid dialect name");
 
     private final Group group;
     private final String readableName;

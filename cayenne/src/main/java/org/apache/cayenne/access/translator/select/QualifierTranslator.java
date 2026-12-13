@@ -375,7 +375,7 @@ class QualifierTranslator implements TraversalHandler {
                     resolvedSubquery = singleColumnSubquery(resolvedSubquery, parentNode, context.getMapping());
                 }
                 SelectTranslatorContext subContext = new SelectTranslatorContext(
-                        resolvedSubquery, context.getAdapter(), context.getMapping(), context);
+                        resolvedSubquery, context.getDatabase(), context.getMapping(), context);
                 // skip SQL translation stage for nested translators, it should be performed by root context only
                 subContext.setSkipSQLGeneration(true);
                 subContext.translate();

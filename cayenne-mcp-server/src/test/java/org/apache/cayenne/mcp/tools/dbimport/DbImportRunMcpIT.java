@@ -18,12 +18,12 @@
  ****************************************************************/
 package org.apache.cayenne.mcp.tools.dbimport;
 
-import org.apache.cayenne.dba.hsqldb.HSQLDBAdapter;
 import org.apache.cayenne.mcp.TestMcpClient;
 import org.apache.cayenne.modeler.pref.PreferenceNodeIds;
 import org.apache.cayenne.modeler.pref.PrefsLocator;
 import org.apache.cayenne.modeler.pref.adapters.DataMapPrefs;
 import org.apache.cayenne.modeler.pref.dbconnector.DBConnector;
+import org.apache.cayenne.db.Dialects;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -47,7 +47,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 public class DbImportRunMcpIT {
 
-    private static final String HSQL_ADAPTER = HSQLDBAdapter.class.getName();
+    private static final String HSQL_DIALECT = Dialects.HSQLDB;
     private static final String HSQL_DRIVER = "org.hsqldb.jdbc.JDBCDriver";
 
     @RegisterExtension
@@ -93,7 +93,7 @@ public class DbImportRunMcpIT {
         connector.setUserName("SA");
         connector.setPassword("");
         connector.setJdbcDriver(HSQL_DRIVER);
-        connector.setDbAdapter(HSQL_ADAPTER);
+        connector.setDialect(HSQL_DIALECT);
         new DataMapPrefs(dataMapPrefsNode).setConnector(connector);
     }
 
@@ -175,7 +175,7 @@ public class DbImportRunMcpIT {
                     "projectFile" : "%s",
                     "jdbcUrl" : "%s",
                     "jdbcDriver" : "%s",
-                    "dbAdapter" : "%s"
+                    "dialect" : "%s"
                   },
                   "warnings" : [ "Can't find ObjEntity for PAINTING" ],
                   "validation" : {
@@ -186,7 +186,7 @@ public class DbImportRunMcpIT {
                     "jdbcConnectionOpened" : true
                   },
                   "error" : null
-                }""".formatted(projectPath, escapedDbUrl, HSQL_DRIVER, HSQL_ADAPTER),
+                }""".formatted(projectPath, escapedDbUrl, HSQL_DRIVER, HSQL_DIALECT),
                 client.readLineAsJson(30_000));
     }
 
@@ -215,7 +215,7 @@ public class DbImportRunMcpIT {
                     "projectFile" : "%s",
                     "jdbcUrl" : "%s",
                     "jdbcDriver" : "%s",
-                    "dbAdapter" : "%s"
+                    "dialect" : "%s"
                   },
                   "warnings" : [ ],
                   "validation" : {
@@ -226,7 +226,7 @@ public class DbImportRunMcpIT {
                     "jdbcConnectionOpened" : true
                   },
                   "error" : null
-                }""".formatted(projectPath, escapedDbUrl, HSQL_DRIVER, HSQL_ADAPTER),
+                }""".formatted(projectPath, escapedDbUrl, HSQL_DRIVER, HSQL_DIALECT),
                 client.readLineAsJson(30_000));
     }
 }
