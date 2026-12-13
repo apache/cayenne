@@ -48,7 +48,7 @@ import org.apache.cayenne.cache.QueryCache;
 import org.apache.cayenne.commitlog.CommitLogFilter;
 import org.apache.cayenne.commitlog.meta.CommitLogEntityFactory;
 import org.apache.cayenne.commitlog.meta.IncludeAllCommitLogEntityFactory;
-import org.apache.cayenne.db.DatabaseFactory;
+import org.apache.cayenne.db.DatabaseFactories;
 import org.apache.cayenne.di.AdhocObjectFactory;
 import org.apache.cayenne.di.Binder;
 import org.apache.cayenne.di.ClassLoaderManager;
@@ -97,21 +97,21 @@ public class CoreModule implements Module {
     public static final String PROPERTIES_MAP = "cayenne.properties";
 
     /**
-     * A DI container key for the Map&lt;String, DatabaseDetector&gt; of the detectors of the built-in SQL dialects,
+     * A DI container key for the Map&lt;String, DatabaseFactory&gt; of the factories of the built-in SQL dialects,
      * keyed by the dialect name.
      *
      * @since 6.0
      */
-    public static final String BUILT_IN_DATABASE_DETECTORS_MAP = "cayenne.built_in_database_detectors";
+    public static final String BUILT_IN_DATABASE_FACTORIES_MAP = "cayenne.built_in_database_factories";
 
     /**
-     * A DI container key for the Map&lt;String, DatabaseDetector&gt; of the user-provided detectors of SQL dialects,
+     * A DI container key for the Map&lt;String, DatabaseFactory&gt; of the user-provided factories of SQL dialects,
      * keyed by the dialect name. They take precedence over the built-in ones.
      *
-     * @see CoreModuleExtender#addDatabaseDetector(String, Class)
+     * @see CoreModuleExtender#addDatabaseFactory(String, Class)
      * @since 6.0
      */
-    public static final String DATABASE_DETECTORS_MAP = "cayenne.database_detectors";
+    public static final String DATABASE_FACTORIES_MAP = "cayenne.database_factories";
 
     /**
      * A DI container key for the List&lt;Consumer&lt;LifecycleEventsManager&gt;&gt; of lifecycle event listener
@@ -164,7 +164,7 @@ public class CoreModule implements Module {
                 .setProperty(RuntimeProperties.MAX_ID_QUALIFIER_SIZE_PROPERTY, DEFAULT_MAX_ID_QUALIFIER_SIZE)
                 .setProperty(RuntimeProperties.CONTEXTS_SYNC_PROPERTY, "false")
 
-                .addBuiltInDatabaseDetectors()
+                .addBuiltInDatabaseFactories()
 
                 .addSyncFilter(TransactionFilter.class)
 
@@ -189,7 +189,7 @@ public class CoreModule implements Module {
         binder.bind(QueryCache.class).toProvider(MapQueryCacheProvider.class);
         binder.bind(DataRowStoreFactory.class).to(DefaultDataRowStoreFactory.class);
 
-        binder.bind(DatabaseFactory.class).to(DatabaseFactory.class);
+        binder.bind(DatabaseFactories.class).to(DatabaseFactories.class);
 
         binder.bind(ObjectContextFactoryFactory.class).to(DataContextFactoryFactory.class);
         binder.bind(TransactionFactory.class).to(DefaultTransactionFactory.class);

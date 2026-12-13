@@ -26,7 +26,7 @@ import java.util.regex.Pattern;
  * Names of the SQL dialects of the databases supported by Cayenne. A dialect name identifies a database type wherever
  * it has to be named: when configuring a Database, in the per-database SQL of a query, in the tools configuration.
  * The names listed here are those of the built-in dialects. Custom dialects can be registered with
- * {@link org.apache.cayenne.CoreModuleExtender#addDatabaseDetector(String, Class)}.
+ * {@link org.apache.cayenne.CoreModuleExtender#addDatabaseFactory(String, Class)}.
  *
  * @since 6.0
  */

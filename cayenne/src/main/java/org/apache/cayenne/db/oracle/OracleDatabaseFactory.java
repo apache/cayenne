@@ -17,7 +17,7 @@
  *  under the License.
  ****************************************************************/
 
-package org.apache.cayenne.db.frontbase;
+package org.apache.cayenne.db.oracle;
 
 import org.apache.cayenne.CoreModule;
 import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
@@ -25,10 +25,13 @@ import org.apache.cayenne.access.translator.BatchTranslator;
 import org.apache.cayenne.access.translator.ProcedureTranslator;
 import org.apache.cayenne.access.translator.SQLTranslator;
 import org.apache.cayenne.access.translator.SelectTranslator;
+import org.apache.cayenne.access.types.ByteType;
 import org.apache.cayenne.access.types.ExtendedType;
 import org.apache.cayenne.access.types.ExtendedTypeFactory;
+import org.apache.cayenne.access.types.JsonType;
+import org.apache.cayenne.access.types.ShortType;
 import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
-import org.apache.cayenne.db.BaseDetector;
+import org.apache.cayenne.db.BaseDatabaseFactory;
 import org.apache.cayenne.db.PkGenerator;
 import org.apache.cayenne.di.Inject;
 import org.apache.cayenne.log.SQLLogger;
@@ -44,9 +47,9 @@ import java.util.List;
 /**
  * @since 1.2
  */
-public class FrontBaseDetector extends BaseDetector {
+public class OracleDatabaseFactory extends BaseDatabaseFactory {
 
-    public FrontBaseDetector(
+    public OracleDatabaseFactory(
             @Inject SQLLogger sqlLogger,
             @Inject SelectTranslator selectTranslator,
             @Inject ProcedureTranslator procedureTranslator,
@@ -76,17 +79,17 @@ public class FrontBaseDetector extends BaseDetector {
     @Override
     public boolean supportsDatabase(DatabaseMetaData md) throws SQLException {
         String dbName = md.getDatabaseProductName();
-        return dbName != null && dbName.toUpperCase().contains("FRONTBASE");
+        return dbName != null && dbName.toUpperCase().contains("ORACLE");
     }
 
     @Override
-    public FrontBaseDatabase database(
+    public OracleDatabase database(
             String name,
             DataSource dataSource,
             PkGenerator pkGenerator,
             DatabaseMetaData md) throws SQLException {
 
-        return new FrontBaseDatabase(
+        return new OracleDatabase(
                 name,
                 dataSource,
                 pkGenerator,
@@ -105,8 +108,18 @@ public class FrontBaseDetector extends BaseDetector {
     protected void appendExtendedTypes(List<ExtendedType> types) {
         super.appendExtendedTypes(types);
 
-        types.add(new FrontBaseByteArrayType());
-        types.add(new FrontBaseBooleanType());
-        types.add(new FrontBaseCharType());
+        // specially configured CharType handler
+        OracleCharType charType = new OracleCharType();
+        types.add(charType);
+        types.add(new OracleByteArrayType());
+        // Oracle date handlers replacing the default ones
+        types.add(new OracleUtilDateType());
+        types.add(new OracleLocalDateType());
+        types.add(new OracleLocalDateTimeType());
+        // at least on MacOS X, driver does not handle Short and Byte properly
+        types.add(new ShortType(true));
+        types.add(new ByteType(true));
+        types.add(new OracleBooleanType());
+        types.add(new JsonType(charType, true));
     }
 }

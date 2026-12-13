@@ -27,7 +27,7 @@ import org.apache.cayenne.di.spi.DefaultAdhocObjectFactory;
 import org.apache.cayenne.unit.jdbc.TestConnection;
 import org.apache.cayenne.unit.jdbc.TestDataSource;
 import org.apache.cayenne.project.ProjectLoadingMode;
-import org.apache.cayenne.db.DatabaseFactory;
+import org.apache.cayenne.db.DatabaseFactories;
 import org.slf4j.Logger;
 import org.slf4j.helpers.NOPLogger;
 import org.junit.jupiter.api.Test;
@@ -56,7 +56,7 @@ public class ToolsModuleTest {
         Logger log = NOPLogger.NOP_LOGGER;
         Injector i = DIBootstrap.createInjector(new ToolsModule(log));
 
-        DatabaseFactory registry = i.getInstance(DatabaseFactory.class);
+        DatabaseFactories registry = i.getInstance(DatabaseFactories.class);
 
         TestDataSource dataSource = new TestDataSource();
         dataSource.setupConnection(new TestConnection().databaseProductName("HSQL Database Engine"));

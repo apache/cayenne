@@ -17,7 +17,7 @@
  *  under the License.
  ****************************************************************/
 
-package org.apache.cayenne.db.oracle;
+package org.apache.cayenne.db.derby;
 
 import org.apache.cayenne.CoreModule;
 import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
@@ -26,12 +26,13 @@ import org.apache.cayenne.access.translator.ProcedureTranslator;
 import org.apache.cayenne.access.translator.SQLTranslator;
 import org.apache.cayenne.access.translator.SelectTranslator;
 import org.apache.cayenne.access.types.ByteType;
+import org.apache.cayenne.access.types.CharType;
 import org.apache.cayenne.access.types.ExtendedType;
 import org.apache.cayenne.access.types.ExtendedTypeFactory;
 import org.apache.cayenne.access.types.JsonType;
 import org.apache.cayenne.access.types.ShortType;
 import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
-import org.apache.cayenne.db.BaseDetector;
+import org.apache.cayenne.db.BaseDatabaseFactory;
 import org.apache.cayenne.db.PkGenerator;
 import org.apache.cayenne.di.Inject;
 import org.apache.cayenne.log.SQLLogger;
@@ -45,11 +46,13 @@ import java.sql.SQLException;
 import java.util.List;
 
 /**
+ * Creates a DerbyDatabase if Apache Derby database is detected.
+ *
  * @since 1.2
  */
-public class OracleDetector extends BaseDetector {
+public class DerbyDatabaseFactory extends BaseDatabaseFactory {
 
-    public OracleDetector(
+    public DerbyDatabaseFactory(
             @Inject SQLLogger sqlLogger,
             @Inject SelectTranslator selectTranslator,
             @Inject ProcedureTranslator procedureTranslator,
@@ -79,17 +82,17 @@ public class OracleDetector extends BaseDetector {
     @Override
     public boolean supportsDatabase(DatabaseMetaData md) throws SQLException {
         String dbName = md.getDatabaseProductName();
-        return dbName != null && dbName.toUpperCase().contains("ORACLE");
+        return dbName != null && dbName.toUpperCase().contains("APACHE DERBY");
     }
 
     @Override
-    public OracleDatabase database(
+    public DerbyDatabase database(
             String name,
             DataSource dataSource,
             PkGenerator pkGenerator,
             DatabaseMetaData md) throws SQLException {
 
-        return new OracleDatabase(
+        return new DerbyDatabase(
                 name,
                 dataSource,
                 pkGenerator,
@@ -109,17 +112,15 @@ public class OracleDetector extends BaseDetector {
         super.appendExtendedTypes(types);
 
         // specially configured CharType handler
-        OracleCharType charType = new OracleCharType();
+        CharType charType = new CharType(true, true);
         types.add(charType);
-        types.add(new OracleByteArrayType());
-        // Oracle date handlers replacing the default ones
-        types.add(new OracleUtilDateType());
-        types.add(new OracleLocalDateType());
-        types.add(new OracleLocalDateTimeType());
-        // at least on MacOS X, driver does not handle Short and Byte properly
+        // address Derby driver inability to handle java.lang.Short and java.lang.Byte
         types.add(new ShortType(true));
         types.add(new ByteType(true));
-        types.add(new OracleBooleanType());
         types.add(new JsonType(charType, true));
+        // Derby driver has no java.time support in getObject/setObject
+        types.add(new DerbyLocalDateType());
+        types.add(new DerbyLocalTimeType());
+        types.add(new DerbyLocalDateTimeType());
     }
 }

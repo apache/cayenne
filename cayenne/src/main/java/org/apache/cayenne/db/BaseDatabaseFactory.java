@@ -62,13 +62,13 @@ import java.util.GregorianCalendar;
 import java.util.List;
 
 /**
- * A superclass of the detectors, that holds the runtime services passed to the constructors of the Databases, and
- * creates the ExtendedTypes of the Databases. The subclasses are created by DI, so they inject the services in their
- * own constructors.
+ * A superclass of the database factories, that holds the runtime services passed to the constructors of the Databases,
+ * and creates the ExtendedTypes of the Databases. The subclasses are created by DI, so they inject the services in
+ * their own constructors.
  *
  * @since 6.0
  */
-public abstract class BaseDetector implements DatabaseDetector {
+public abstract class BaseDatabaseFactory implements DatabaseFactory {
 
     protected final SQLLogger sqlLogger;
     protected final SelectTranslator selectTranslator;
@@ -82,7 +82,7 @@ public abstract class BaseDetector implements DatabaseDetector {
     private final List<ExtendedTypeFactory> extendedTypeFactories;
     private final ValueObjectTypeRegistry valueObjectTypeRegistry;
 
-    protected BaseDetector(
+    protected BaseDatabaseFactory(
             SQLLogger sqlLogger,
             SelectTranslator selectTranslator,
             ProcedureTranslator procedureTranslator,
@@ -124,10 +124,10 @@ public abstract class BaseDetector implements DatabaseDetector {
     }
 
     /**
-     * Appends the ExtendedTypes of the Database to the list. These are the types of a generic database, followed by
-     * the types that a detector of a specific database appends in its override of this method, replacing the
-     * generic ones registered for the same Java classes. A subclass of a detector may override this method to append
-     * more types, calling the super method first.
+     * Appends the ExtendedTypes of the Database to the list. These are the types of a generic database, followed by the
+     * types that a database factory of a specific database appends in its override of this method, replacing the
+     * generic ones registered for the same Java classes. A subclass of a database factory may override this method to
+     * append more types, calling the super method first.
      */
     protected void appendExtendedTypes(List<ExtendedType> types) {
         types.add(new VoidType());

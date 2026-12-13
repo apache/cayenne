@@ -22,7 +22,7 @@ package org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.runner;
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.db.Database;
 import org.apache.cayenne.project.ProjectLoader;
-import org.apache.cayenne.db.DatabaseFactory;
+import org.apache.cayenne.db.DatabaseFactories;
 import org.apache.cayenne.dbsync.merge.factory.MergerTokenFactoryProvider;
 import org.apache.cayenne.dbsync.merge.token.MergerToken;
 import org.apache.cayenne.dbsync.reverse.dbimport.DbImportConfiguration;
@@ -53,14 +53,14 @@ public class ModelerDbImportAction extends DefaultDbImportAction {
             @Inject Application application,
             @Inject Logger logger,
             @Inject ProjectSaver projectSaver,
-            @Inject DatabaseFactory databaseFactory,
+            @Inject DatabaseFactories databaseFactories,
             @Inject MergerTokenFactoryProvider mergerTokenFactoryProvider,
             @Inject ProjectLoader projectLoader) {
 
         super(
                 logger,
                 projectSaver,
-                databaseFactory,
+                databaseFactories,
                 mergerTokenFactoryProvider,
                 projectLoader);
 

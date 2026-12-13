@@ -37,7 +37,7 @@ import org.apache.cayenne.project.ProjectLoader;
 import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.db.Database;
 import org.apache.cayenne.dbsync.merge.DataMapMerger;
-import org.apache.cayenne.db.DatabaseFactory;
+import org.apache.cayenne.db.DatabaseFactories;
 import org.apache.cayenne.dbsync.merge.context.MergerContext;
 import org.apache.cayenne.dbsync.merge.factory.MergerTokenFactory;
 import org.apache.cayenne.dbsync.merge.factory.MergerTokenFactoryProvider;
@@ -75,7 +75,7 @@ public class DefaultDbImportAction implements DbImportAction {
 
     private final ProjectSaver projectSaver;
     protected final Logger logger;
-    private final DatabaseFactory databaseFactory;
+    private final DatabaseFactories databaseFactories;
     private final MergerTokenFactoryProvider mergerTokenFactoryProvider;
     private final ProjectLoader projectLoader;
     private boolean hasChanges;
@@ -84,12 +84,12 @@ public class DefaultDbImportAction implements DbImportAction {
 
     public DefaultDbImportAction(@Inject Logger logger,
                                  @Inject ProjectSaver projectSaver,
-                                 @Inject DatabaseFactory databaseFactory,
+                                 @Inject DatabaseFactories databaseFactories,
                                  @Inject MergerTokenFactoryProvider mergerTokenFactoryProvider,
                                  @Inject ProjectLoader projectLoader) {
         this.logger = logger;
         this.projectSaver = projectSaver;
-        this.databaseFactory = databaseFactory;
+        this.databaseFactories = databaseFactories;
         this.mergerTokenFactoryProvider = mergerTokenFactoryProvider;
         this.projectLoader = projectLoader;
     }
@@ -131,7 +131,7 @@ public class DefaultDbImportAction implements DbImportAction {
     }
 
     protected Database database(String dialect, DataSource dataSource) throws Exception {
-        return databaseFactory.database(dialect, null, dataSource, null);
+        return databaseFactories.database(dialect, null, dataSource, null);
     }
 
     protected void commit(DbImportConfiguration config, DataMap sourceDataMap) throws Exception {

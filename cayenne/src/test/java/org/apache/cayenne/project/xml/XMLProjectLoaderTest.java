@@ -193,7 +193,7 @@ public class XMLProjectLoaderTest {
         URL url = getClass().getResource("cayenne-testConfigCustomAdapterSql.xml");
         ConfigurationException e = assertThrows(ConfigurationException.class, () -> loader.load(url));
         assertTrue(e.getMessage().contains("org.example.CustomAdapter"), e.getMessage());
-        assertTrue(e.getMessage().contains("addDatabaseDetector"), e.getMessage());
+        assertTrue(e.getMessage().contains("addDatabaseFactory"), e.getMessage());
         assertFalse(e.getMessage().contains("PostgresAdapter"), e.getMessage());
     }
 

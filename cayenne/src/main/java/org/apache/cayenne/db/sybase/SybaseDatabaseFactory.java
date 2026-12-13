@@ -17,7 +17,7 @@
  *  under the License.
  ****************************************************************/
 
-package org.apache.cayenne.db.postgres;
+package org.apache.cayenne.db.sybase;
 
 import org.apache.cayenne.CoreModule;
 import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
@@ -25,12 +25,14 @@ import org.apache.cayenne.access.translator.BatchTranslator;
 import org.apache.cayenne.access.translator.ProcedureTranslator;
 import org.apache.cayenne.access.translator.SQLTranslator;
 import org.apache.cayenne.access.translator.SelectTranslator;
+import org.apache.cayenne.access.types.ByteArrayType;
+import org.apache.cayenne.access.types.ByteType;
 import org.apache.cayenne.access.types.CharType;
 import org.apache.cayenne.access.types.ExtendedType;
 import org.apache.cayenne.access.types.ExtendedTypeFactory;
-import org.apache.cayenne.access.types.JsonType;
+import org.apache.cayenne.access.types.ShortType;
 import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
-import org.apache.cayenne.db.BaseDetector;
+import org.apache.cayenne.db.BaseDatabaseFactory;
 import org.apache.cayenne.db.PkGenerator;
 import org.apache.cayenne.di.Inject;
 import org.apache.cayenne.log.SQLLogger;
@@ -44,11 +46,13 @@ import java.sql.SQLException;
 import java.util.List;
 
 /**
+ * Detects Sybase database from JDBC metadata.
+ *
  * @since 1.2
  */
-public class PostgresDetector extends BaseDetector {
+public class SybaseDatabaseFactory extends BaseDatabaseFactory {
 
-    public PostgresDetector(
+    public SybaseDatabaseFactory(
             @Inject SQLLogger sqlLogger,
             @Inject SelectTranslator selectTranslator,
             @Inject ProcedureTranslator procedureTranslator,
@@ -77,18 +81,25 @@ public class PostgresDetector extends BaseDetector {
 
     @Override
     public boolean supportsDatabase(DatabaseMetaData md) throws SQLException {
-        String dbName = md.getDatabaseProductName();
-        return dbName != null && dbName.toUpperCase().contains("POSTGRESQL");
+        // JTDS driver returns "sql server" for Sybase, so need to handle it differently
+        String driver = md.getDriverName();
+        if (driver != null && driver.toLowerCase().startsWith("jtds")) {
+            String url = md.getURL();
+            return url != null && url.toLowerCase().startsWith("jdbc:jtds:sybase:");
+        } else {
+            String dbName = md.getDatabaseProductName();
+            return dbName != null && dbName.toUpperCase().contains("ADAPTIVE SERVER");
+        }
     }
 
     @Override
-    public PostgresDatabase database(
+    public SybaseDatabase database(
             String name,
             DataSource dataSource,
             PkGenerator pkGenerator,
             DatabaseMetaData md) throws SQLException {
 
-        return new PostgresDatabase(
+        return new SybaseDatabase(
                 name,
                 dataSource,
                 pkGenerator,
@@ -107,10 +118,10 @@ public class PostgresDetector extends BaseDetector {
     protected void appendExtendedTypes(List<ExtendedType> types) {
         super.appendExtendedTypes(types);
 
-        CharType charType = new CharType(true, false);
-        types.add(charType);
-        types.add(new PostgresByteArrayType(true, true));
-        types.add(new JsonType(charType, false));
-        types.add(new PostgresTimestampTzType());
+        types.add(new CharType(true, false));
+        types.add(new ByteArrayType(true, false));
+        // address Sybase driver inability to handle java.lang.Short and java.lang.Byte
+        types.add(new ShortType(true));
+        types.add(new ByteType(true));
     }
 }

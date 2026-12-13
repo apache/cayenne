@@ -19,7 +19,7 @@
 
 package org.apache.cayenne.db.sqlserver;
 
-import org.apache.cayenne.db.DatabaseDetector;
+import org.apache.cayenne.db.DatabaseFactory;
 import org.apache.cayenne.unit.db.SQLServerTestDatabase;
 import org.apache.cayenne.unit.CayenneProjects;
 import org.apache.cayenne.unit.CayenneTestsEnv;
@@ -32,7 +32,7 @@ import java.sql.Connection;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
-public class SQLServerDetectorIT {
+public class SQLServerDatabaseFactoryIT {
 
 	@RegisterExtension
 	static final CayenneTestsEnv env = CayenneTestsEnv.forProject(CayenneProjects.TESTMAP_PROJECT);
@@ -40,26 +40,26 @@ public class SQLServerDetectorIT {
 	@Test
 	public void supportsDatabase() throws Exception {
 
-		DatabaseDetector detector = detector();
+		DatabaseFactory factory = factory();
 
 		try (Connection c = CayenneTestsEnv.COMMON_SCHEMA.dataSource().getConnection()) {
-			assertEquals(env.testDatabase() instanceof SQLServerTestDatabase, detector.supportsDatabase(c.getMetaData()));
+			assertEquals(env.testDatabase() instanceof SQLServerTestDatabase, factory.supportsDatabase(c.getMetaData()));
 		}
 	}
 
 	@Test
 	public void database() throws Exception {
 
-		DatabaseDetector detector = detector();
+		DatabaseFactory factory = factory();
 
 		// the Database is created whatever the database is
 		DataSource dataSource = CayenneTestsEnv.COMMON_SCHEMA.dataSource();
 		try (Connection c = dataSource.getConnection()) {
-			assertInstanceOf(SQLServerDatabase.class, detector.database("db", dataSource, null, c.getMetaData()));
+			assertInstanceOf(SQLServerDatabase.class, factory.database("db", dataSource, null, c.getMetaData()));
 		}
 	}
 
-	private static DatabaseDetector detector() {
-		return env.adhocObjectFactory().newInstance(DatabaseDetector.class, SQLServerDetector.class.getName());
+	private static DatabaseFactory factory() {
+		return env.adhocObjectFactory().newInstance(DatabaseFactory.class, SQLServerDatabaseFactory.class.getName());
 	}
 }

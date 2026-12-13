@@ -26,11 +26,11 @@ Note that the collection keys below are defined as constants in `org.apache.caye
 .^|`Map<String,String>`
 .^|Properties used by built-in Cayenne services. The keys in this map are the property names from the table in Appendix A.
 
-.^|`cayenne.database_detectors`
-.^|`Map<String,DatabaseDetector>`
+.^|`cayenne.database_factories`
+.^|`Map<String,DatabaseFactory>`
 .^|User-provided objects creating the Database of a SQL dialect, keyed by the dialect name. They replace the built-in
-detectors of the same dialect and are tried first when detecting the database. Contribute to it with
-`CoreModuleExtender.addDatabaseDetector(..)`.
+database factories of the same dialect and are tried first when detecting the database. Contribute to it with
+`CoreModuleExtender.addDatabaseFactory(..)`.
 
 .^|`cayenne.domain_listeners`
 .^|`List<Object>`

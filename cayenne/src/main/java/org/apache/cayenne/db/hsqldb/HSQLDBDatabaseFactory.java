@@ -17,7 +17,7 @@
  *  under the License.
  ****************************************************************/
 
-package org.apache.cayenne.db.h2;
+package org.apache.cayenne.db.hsqldb;
 
 import org.apache.cayenne.CoreModule;
 import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
@@ -25,11 +25,12 @@ import org.apache.cayenne.access.translator.BatchTranslator;
 import org.apache.cayenne.access.translator.ProcedureTranslator;
 import org.apache.cayenne.access.translator.SQLTranslator;
 import org.apache.cayenne.access.translator.SelectTranslator;
+import org.apache.cayenne.access.types.CharType;
 import org.apache.cayenne.access.types.ExtendedType;
 import org.apache.cayenne.access.types.ExtendedTypeFactory;
 import org.apache.cayenne.access.types.JsonType;
 import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
-import org.apache.cayenne.db.BaseDetector;
+import org.apache.cayenne.db.BaseDatabaseFactory;
 import org.apache.cayenne.db.PkGenerator;
 import org.apache.cayenne.di.Inject;
 import org.apache.cayenne.log.SQLLogger;
@@ -43,11 +44,13 @@ import java.sql.SQLException;
 import java.util.List;
 
 /**
- * @since 3.0
+ * Detects HSQLDB database from JDBC metadata.
+ *
+ * @since 1.2
  */
-public class H2Detector extends BaseDetector {
+public class HSQLDBDatabaseFactory extends BaseDatabaseFactory {
 
-    public H2Detector(
+    public HSQLDBDatabaseFactory(
             @Inject SQLLogger sqlLogger,
             @Inject SelectTranslator selectTranslator,
             @Inject ProcedureTranslator procedureTranslator,
@@ -77,17 +80,17 @@ public class H2Detector extends BaseDetector {
     @Override
     public boolean supportsDatabase(DatabaseMetaData md) throws SQLException {
         String dbName = md.getDatabaseProductName();
-        return dbName != null && dbName.toUpperCase().contains("H2");
+        return dbName != null && dbName.toUpperCase().contains("HSQL");
     }
 
     @Override
-    public H2Database database(
+    public HSQLDBDatabase database(
             String name,
             DataSource dataSource,
             PkGenerator pkGenerator,
             DatabaseMetaData md) throws SQLException {
 
-        return new H2Database(
+        return new HSQLDBDatabase(
                 name,
                 dataSource,
                 pkGenerator,
@@ -107,8 +110,8 @@ public class H2Detector extends BaseDetector {
         super.appendExtendedTypes(types);
 
         // specially configured CharType handler
-        H2CharType charType = new H2CharType();
+        CharType charType = new CharType(true, true);
         types.add(charType);
-        types.add(new JsonType(charType, false));
+        types.add(new JsonType(charType, true));
     }
 }

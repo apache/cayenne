@@ -26,7 +26,7 @@ import org.apache.cayenne.di.Key;
 import org.apache.cayenne.di.Module;
 import org.apache.cayenne.docs.customize.DoubleArrayType;
 import org.apache.cayenne.docs.customize.MoneyValueObjectType;
-import org.apache.cayenne.docs.customize.MyDatabaseDetector;
+import org.apache.cayenne.docs.customize.MyDatabaseFactory;
 import org.apache.cayenne.docs.customize.MyExtensionsModule;
 import org.apache.cayenne.docs.di.Module1;
 import org.apache.cayenne.docs.di.Service1;
@@ -127,20 +127,20 @@ public class CustomizeTest {
     }
 
     @Test
-    public void databaseDetector() {
+    public void databaseFactory() {
         CayenneRuntime runtime = CayenneRuntime.of()
                 .addProject("cayenne-project.xml")
-                .addModule(this::databaseDetector)
+                .addModule(this::databaseFactory)
                 .build();
         assertNotNull(runtime.getMapping());
         runtime.shutdown();
     }
 
-    private void databaseDetector(Binder binder) {
-        // tag::databaseDetector[]
+    private void databaseFactory(Binder binder) {
+        // tag::databaseFactory[]
         CoreModule.extend(binder)
-                .addDatabaseDetector(Dialects.POSTGRES, MyDatabaseDetector.class);
-        // end::databaseDetector[]
+                .addDatabaseFactory(Dialects.POSTGRES, MyDatabaseFactory.class);
+        // end::databaseFactory[]
     }
 
     @Test

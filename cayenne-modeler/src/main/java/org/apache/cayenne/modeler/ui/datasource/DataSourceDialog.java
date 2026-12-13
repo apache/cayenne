@@ -34,7 +34,7 @@ import org.apache.cayenne.modeler.toolkit.buttons.CMButtonPanel;
 import org.apache.cayenne.modeler.ui.preferences.PreferenceDialog;
 import org.apache.cayenne.modeler.ui.preferences.dbconnector.DBConnectorEditor;
 import org.apache.cayenne.modeler.project.ProjectSession;
-import org.apache.cayenne.db.DatabaseFactory;
+import org.apache.cayenne.db.DatabaseFactories;
 
 import javax.sql.DataSource;
 import javax.swing.DefaultComboBoxModel;
@@ -172,7 +172,7 @@ public class DataSourceDialog extends ProjectDialog {
         try {
             try {
                 DBConnectorFactory factory = new DBConnectorFactory(classLoader);
-                DatabaseFactory dialects = app.createToolsInjector().getInstance(DatabaseFactory.class);
+                DatabaseFactories dialects = app.createToolsInjector().getInstance(DatabaseFactories.class);
                 this.database = factory.makeDatabase(info, dialects);
                 this.dataSource = factory.makeDataSource(info);
             } catch (SQLException ignore) {

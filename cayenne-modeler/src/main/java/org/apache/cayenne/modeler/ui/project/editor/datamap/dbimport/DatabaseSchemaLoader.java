@@ -30,7 +30,7 @@ import java.util.List;
 
 import org.apache.cayenne.db.Database;
 import org.apache.cayenne.db.IntrospectionHints;
-import org.apache.cayenne.db.DatabaseFactory;
+import org.apache.cayenne.db.DatabaseFactories;
 import org.apache.cayenne.modeler.dbconnector.DBConnectorFactory;
 import org.apache.cayenne.modeler.pref.dbconnector.DBConnector;
 import org.apache.cayenne.modeler.service.classloader.ModelerClassLoader;
@@ -50,16 +50,16 @@ public class DatabaseSchemaLoader {
     private static final String INCLUDE_ALL_PATTERN = "%";
 
     private final DbImport dbImportFromDatabase;
-    private final DatabaseFactory databaseFactory;
+    private final DatabaseFactories databaseFactories;
 
-    public DatabaseSchemaLoader(DatabaseFactory databaseFactory) {
-        this.databaseFactory = databaseFactory;
+    public DatabaseSchemaLoader(DatabaseFactories databaseFactories) {
+        this.databaseFactories = databaseFactories;
         this.dbImportFromDatabase = new DbImport();
     }
 
     public DbImport load(DBConnector connectionInfo,
                                    ModelerClassLoader loadingService) throws Exception {
-        Database database = new DBConnectorFactory(loadingService).makeDatabase(connectionInfo, databaseFactory);
+        Database database = new DBConnectorFactory(loadingService).makeDatabase(connectionInfo, databaseFactories);
         try (Connection connection = new DBConnectorFactory(loadingService).makeDataSource(connectionInfo).getConnection()) {
             processCatalogs(connection, database.getIntrospectionHints());
         }
@@ -134,7 +134,7 @@ public class DatabaseSchemaLoader {
                                          String[] tableTypesFromConfig) throws Exception {
         int pathIndex = 1;
         String catalogName = null, schemaName = null;
-        Database database = new DBConnectorFactory(loadingService).makeDatabase(connectionInfo, databaseFactory);
+        Database database = new DBConnectorFactory(loadingService).makeDatabase(connectionInfo, databaseFactories);
 
         Object userObject = getUserObjectOrNull(path, pathIndex);
         if (userObject != null) {

@@ -30,22 +30,22 @@ import org.apache.cayenne.commitlog.CommitLogListener;
 import org.apache.cayenne.commitlog.meta.AnnotationCommitLogEntityFactory;
 import org.apache.cayenne.commitlog.meta.CommitLogEntityFactory;
 import org.apache.cayenne.db.Database;
-import org.apache.cayenne.db.DatabaseDetector;
+import org.apache.cayenne.db.DatabaseFactory;
 import org.apache.cayenne.db.Dialects;
-import org.apache.cayenne.db.db2.DB2Detector;
-import org.apache.cayenne.db.derby.DerbyDetector;
-import org.apache.cayenne.db.firebird.FirebirdDetector;
-import org.apache.cayenne.db.frontbase.FrontBaseDetector;
-import org.apache.cayenne.db.generic.GenericDetector;
-import org.apache.cayenne.db.h2.H2Detector;
-import org.apache.cayenne.db.hsqldb.HSQLDBDetector;
-import org.apache.cayenne.db.ingres.IngresDetector;
-import org.apache.cayenne.db.mysql.MySQLDetector;
-import org.apache.cayenne.db.oracle.OracleDetector;
-import org.apache.cayenne.db.postgres.PostgresDetector;
-import org.apache.cayenne.db.sqlite.SQLiteDetector;
-import org.apache.cayenne.db.sqlserver.SQLServerDetector;
-import org.apache.cayenne.db.sybase.SybaseDetector;
+import org.apache.cayenne.db.db2.DB2DatabaseFactory;
+import org.apache.cayenne.db.derby.DerbyDatabaseFactory;
+import org.apache.cayenne.db.firebird.FirebirdDatabaseFactory;
+import org.apache.cayenne.db.frontbase.FrontBaseDatabaseFactory;
+import org.apache.cayenne.db.generic.GenericDatabaseFactory;
+import org.apache.cayenne.db.h2.H2DatabaseFactory;
+import org.apache.cayenne.db.hsqldb.HSQLDBDatabaseFactory;
+import org.apache.cayenne.db.ingres.IngresDatabaseFactory;
+import org.apache.cayenne.db.mysql.MySQLDatabaseFactory;
+import org.apache.cayenne.db.oracle.OracleDatabaseFactory;
+import org.apache.cayenne.db.postgres.PostgresDatabaseFactory;
+import org.apache.cayenne.db.sqlite.SQLiteDatabaseFactory;
+import org.apache.cayenne.db.sqlserver.SQLServerDatabaseFactory;
+import org.apache.cayenne.db.sybase.SybaseDatabaseFactory;
 import org.apache.cayenne.di.Binder;
 import org.apache.cayenne.di.ListBuilder;
 import org.apache.cayenne.di.MapBuilder;
@@ -66,8 +66,8 @@ public class CoreModuleExtender {
     private final Binder binder;
 
     private MapBuilder<String> properties;
-    private MapBuilder<DatabaseDetector> builtInDatabaseDetectors;
-    private MapBuilder<DatabaseDetector> adapterDetectors;
+    private MapBuilder<DatabaseFactory> builtInDatabaseFactories;
+    private MapBuilder<DatabaseFactory> databaseFactories;
     private ListBuilder<DataChannelQueryFilter> queryFilters;
     private ListBuilder<DataChannelSyncFilter> syncFilters;
     private ListBuilder<Consumer<LifecycleEventsManager>> listeners;
@@ -83,8 +83,8 @@ public class CoreModuleExtender {
 
     protected CoreModuleExtender initAllExtensions() {
         contributeProperties();
-        contributeBuiltInDatabaseDetectors();
-        contributeDatabaseDetectors();
+        contributeBuiltInDatabaseFactories();
+        contributeDatabaseFactories();
         contributeQueryFilters();
         contributeSyncFilters();
         contributeListeners();
@@ -359,50 +359,50 @@ public class CoreModuleExtender {
     }
 
     /**
-     * Registers a DatabaseDetector for a SQL dialect. The detector creates the Database when the dialect is
-     * configured explicitly, and recognizes the databases of the dialect when it is not. A detector registered under
-     * the name of a built-in dialect replaces the built-in detector. The Databases created by the detector must
-     * report the same name from {@link Database#getDialect()}.
+     * Registers a DatabaseFactory for a SQL dialect. The factory creates the Database when the dialect is configured
+     * explicitly, and recognizes the databases of the dialect when it is not. A factory registered under the name of a
+     * built-in dialect replaces the built-in factory. The Databases created by the factory must report the same name
+     * from {@link Database#getDialect()}.
      *
      * @see org.apache.cayenne.db.Dialects
      * @since 6.0
      */
-    public CoreModuleExtender addDatabaseDetector(String dialect, DatabaseDetector detector) {
-        contributeDatabaseDetectors().put(Dialects.checkName(dialect), detector);
+    public CoreModuleExtender addDatabaseFactory(String dialect, DatabaseFactory factory) {
+        contributeDatabaseFactories().put(Dialects.checkName(dialect), factory);
         return this;
     }
 
     /**
-     * Registers a DatabaseDetector for a SQL dialect. The detector creates the Database when the dialect is
-     * configured explicitly, and recognizes the databases of the dialect when it is not. A detector registered under
-     * the name of a built-in dialect replaces the built-in detector. The Databases created by the detector must
-     * report the same name from {@link Database#getDialect()}.
+     * Registers a DatabaseFactory for a SQL dialect. The factory creates the Database when the dialect is configured
+     * explicitly, and recognizes the databases of the dialect when it is not. A factory registered under the name of a
+     * built-in dialect replaces the built-in factory. The Databases created by the factory must report the same name
+     * from {@link Database#getDialect()}.
      *
      * @see org.apache.cayenne.db.Dialects
      * @since 6.0
      */
-    public CoreModuleExtender addDatabaseDetector(String dialect, Class<? extends DatabaseDetector> detectorType) {
-        contributeDatabaseDetectors().put(Dialects.checkName(dialect), detectorType);
+    public CoreModuleExtender addDatabaseFactory(String dialect, Class<? extends DatabaseFactory> factoryType) {
+        contributeDatabaseFactories().put(Dialects.checkName(dialect), factoryType);
         return this;
     }
 
-    // the detectors of the dialects built into Cayenne. Kept apart from the user detectors, that take precedence
-    protected CoreModuleExtender addBuiltInDatabaseDetectors() {
-        contributeBuiltInDatabaseDetectors()
-                .put(Dialects.GENERIC, GenericDetector.class)
-                .put(Dialects.DB2, DB2Detector.class)
-                .put(Dialects.DERBY, DerbyDetector.class)
-                .put(Dialects.FIREBIRD, FirebirdDetector.class)
-                .put(Dialects.FRONTBASE, FrontBaseDetector.class)
-                .put(Dialects.H2, H2Detector.class)
-                .put(Dialects.HSQLDB, HSQLDBDetector.class)
-                .put(Dialects.INGRES, IngresDetector.class)
-                .put(Dialects.MYSQL, MySQLDetector.class)
-                .put(Dialects.ORACLE, OracleDetector.class)
-                .put(Dialects.POSTGRES, PostgresDetector.class)
-                .put(Dialects.SQLITE, SQLiteDetector.class)
-                .put(Dialects.SQLSERVER, SQLServerDetector.class)
-                .put(Dialects.SYBASE, SybaseDetector.class);
+    // the factories of the dialects built into Cayenne. Kept apart from the user factories, that take precedence
+    protected CoreModuleExtender addBuiltInDatabaseFactories() {
+        contributeBuiltInDatabaseFactories()
+                .put(Dialects.GENERIC, GenericDatabaseFactory.class)
+                .put(Dialects.DB2, DB2DatabaseFactory.class)
+                .put(Dialects.DERBY, DerbyDatabaseFactory.class)
+                .put(Dialects.FIREBIRD, FirebirdDatabaseFactory.class)
+                .put(Dialects.FRONTBASE, FrontBaseDatabaseFactory.class)
+                .put(Dialects.H2, H2DatabaseFactory.class)
+                .put(Dialects.HSQLDB, HSQLDBDatabaseFactory.class)
+                .put(Dialects.INGRES, IngresDatabaseFactory.class)
+                .put(Dialects.MYSQL, MySQLDatabaseFactory.class)
+                .put(Dialects.ORACLE, OracleDatabaseFactory.class)
+                .put(Dialects.POSTGRES, PostgresDatabaseFactory.class)
+                .put(Dialects.SQLITE, SQLiteDatabaseFactory.class)
+                .put(Dialects.SQLSERVER, SQLServerDatabaseFactory.class)
+                .put(Dialects.SYBASE, SybaseDatabaseFactory.class);
         return this;
     }
 
@@ -583,19 +583,19 @@ public class CoreModuleExtender {
         return listeners;
     }
 
-    private MapBuilder<DatabaseDetector> contributeBuiltInDatabaseDetectors() {
-        if (builtInDatabaseDetectors == null) {
-            builtInDatabaseDetectors = binder.bindMap(DatabaseDetector.class,
-                    CoreModule.BUILT_IN_DATABASE_DETECTORS_MAP);
+    private MapBuilder<DatabaseFactory> contributeBuiltInDatabaseFactories() {
+        if (builtInDatabaseFactories == null) {
+            builtInDatabaseFactories = binder.bindMap(DatabaseFactory.class,
+                    CoreModule.BUILT_IN_DATABASE_FACTORIES_MAP);
         }
-        return builtInDatabaseDetectors;
+        return builtInDatabaseFactories;
     }
 
-    private MapBuilder<DatabaseDetector> contributeDatabaseDetectors() {
-        if (adapterDetectors == null) {
-            adapterDetectors = binder.bindMap(DatabaseDetector.class, CoreModule.DATABASE_DETECTORS_MAP);
+    private MapBuilder<DatabaseFactory> contributeDatabaseFactories() {
+        if (databaseFactories == null) {
+            databaseFactories = binder.bindMap(DatabaseFactory.class, CoreModule.DATABASE_FACTORIES_MAP);
         }
-        return adapterDetectors;
+        return databaseFactories;
     }
 
     private ListBuilder<ExtendedType> contributeExtendedTypes() {

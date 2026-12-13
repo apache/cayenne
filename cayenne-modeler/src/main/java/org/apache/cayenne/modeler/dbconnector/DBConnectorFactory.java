@@ -19,7 +19,7 @@
 
 package org.apache.cayenne.modeler.dbconnector;
 
-import org.apache.cayenne.db.DatabaseFactory;
+import org.apache.cayenne.db.DatabaseFactories;
 import org.apache.cayenne.datasource.CayenneDataSource;
 import org.apache.cayenne.db.Database;
 import org.apache.cayenne.modeler.pref.dbconnector.DBConnector;
@@ -42,8 +42,8 @@ public class DBConnectorFactory {
         this.classLoader = classLoader;
     }
 
-    public Database makeDatabase(DBConnector connector, DatabaseFactory databaseFactory) throws Exception {
-        return databaseFactory.database(connector.getDialect(), null, makeDataSource(connector), null);
+    public Database makeDatabase(DBConnector connector, DatabaseFactories databaseFactories) throws Exception {
+        return databaseFactories.database(connector.getDialect(), null, makeDataSource(connector), null);
     }
 
     public DataSource makeDataSource(DBConnector connector) throws SQLException {

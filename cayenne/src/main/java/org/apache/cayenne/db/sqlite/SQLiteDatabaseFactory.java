@@ -16,27 +16,18 @@
  *  specific language governing permissions and limitations
  *  under the License.
  ****************************************************************/
-
-package org.apache.cayenne.db.mysql;
+package org.apache.cayenne.db.sqlite;
 
 import org.apache.cayenne.CoreModule;
-import org.apache.cayenne.RuntimeProperties;
 import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.BatchTranslator;
 import org.apache.cayenne.access.translator.ProcedureTranslator;
 import org.apache.cayenne.access.translator.SQLTranslator;
 import org.apache.cayenne.access.translator.SelectTranslator;
-import org.apache.cayenne.access.types.ByteArrayType;
-import org.apache.cayenne.access.types.CharType;
-import org.apache.cayenne.access.types.DateType;
 import org.apache.cayenne.access.types.ExtendedType;
 import org.apache.cayenne.access.types.ExtendedTypeFactory;
-import org.apache.cayenne.access.types.JsonType;
-import org.apache.cayenne.access.types.TimeType;
-import org.apache.cayenne.access.types.TimestampType;
-import org.apache.cayenne.access.types.UtilDateType;
 import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
-import org.apache.cayenne.db.BaseDetector;
+import org.apache.cayenne.db.BaseDatabaseFactory;
 import org.apache.cayenne.db.PkGenerator;
 import org.apache.cayenne.di.Inject;
 import org.apache.cayenne.log.SQLLogger;
@@ -47,18 +38,18 @@ import org.apache.cayenne.query.resolved.UpdateBatch;
 import javax.sql.DataSource;
 import java.sql.DatabaseMetaData;
 import java.sql.SQLException;
+import java.util.Calendar;
+import java.util.GregorianCalendar;
 import java.util.List;
 
 /**
- * Detects MySQL database from JDBC metadata.
+ * Detects SQLite database from JDBC metadata.
  * 
- * @since 1.2
+ * @since 3.0
  */
-public class MySQLDetector extends BaseDetector {
+public class SQLiteDatabaseFactory extends BaseDatabaseFactory {
 
-    protected final RuntimeProperties runtimeProperties;
-
-    public MySQLDetector(
+    public SQLiteDatabaseFactory(
             @Inject SQLLogger sqlLogger,
             @Inject SelectTranslator selectTranslator,
             @Inject ProcedureTranslator procedureTranslator,
@@ -66,7 +57,6 @@ public class MySQLDetector extends BaseDetector {
             @Inject(BatchTranslator.INSERT) BatchTranslator<InsertBatch> insertBatchTranslator,
             @Inject(BatchTranslator.UPDATE) BatchTranslator<UpdateBatch> updateBatchTranslator,
             @Inject(BatchTranslator.DELETE) BatchTranslator<DeleteBatch> deleteBatchTranslator,
-            @Inject RuntimeProperties runtimeProperties,
             @Inject(CoreModule.USER_TYPES_LIST) List<ExtendedType> userExtendedTypes,
             @Inject(CoreModule.TYPE_FACTORIES_LIST) List<ExtendedTypeFactory> extendedTypeFactories,
             @Inject ValueObjectTypeRegistry valueObjectTypeRegistry,
@@ -84,30 +74,22 @@ public class MySQLDetector extends BaseDetector {
                 extendedTypeFactories,
                 valueObjectTypeRegistry,
                 rowReaderFactory);
-
-        this.runtimeProperties = runtimeProperties;
     }
 
     @Override
     public boolean supportsDatabase(DatabaseMetaData md) throws SQLException {
         String dbName = md.getDatabaseProductName();
-        if (dbName == null) {
-            return false;
-        }
-
-        // MariaDB is handled as MySQL. Its own driver reports "MariaDB", while the MySQL driver reports "MySQL" for it
-        String upper = dbName.toUpperCase();
-        return upper.contains("MYSQL") || upper.contains("MARIADB");
+        return dbName != null && dbName.toUpperCase().contains("SQLITE");
     }
 
     @Override
-    public MySQLDatabase database(
+    public SQLiteDatabase database(
             String name,
             DataSource dataSource,
             PkGenerator pkGenerator,
             DatabaseMetaData md) throws SQLException {
 
-        return new MySQLDatabase(
+        return new SQLiteDatabase(
                 name,
                 dataSource,
                 pkGenerator,
@@ -119,24 +101,21 @@ public class MySQLDetector extends BaseDetector {
                 updateBatchTranslator,
                 deleteBatchTranslator,
                 createExtendedTypes(),
-                rowReaderFactory,
-                runtimeProperties.getBoolean(RuntimeProperties.CI_PROPERTY, false));
+                rowReaderFactory);
     }
 
     @Override
     protected void appendExtendedTypes(List<ExtendedType> types) {
         super.appendExtendedTypes(types);
 
-        // must handle CLOBs as strings, otherwise there are problems with NULL clobs that are treated as empty
-        // strings... somehow this doesn't happen for BLOBs (ConnectorJ v. 3.0.9)
-        CharType charType = new CharType(false, false);
-        types.add(charType);
-        types.add(new ByteArrayType(false, false));
-        types.add(new JsonType(charType, true));
-        // non-default types for the dates, see CAY-2691
-        types.add(new DateType(true));
-        types.add(new TimeType(true));
-        types.add(new TimestampType(true));
-        types.add(new UtilDateType(true));
+        types.add(new SQLiteDateType());
+        types.add(new SQLiteBigDecimalType());
+        types.add(new SQLiteFloatType());
+        types.add(new SQLiteByteArrayType());
+        types.add(new SQLiteCalendarType<>(GregorianCalendar.class));
+        types.add(new SQLiteCalendarType<>(Calendar.class));
+        types.add(new SQLiteLocalDateType());
+        types.add(new SQLiteLocalTimeType());
+        types.add(new SQLiteLocalDateTimeType());
     }
 }

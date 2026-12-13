@@ -32,7 +32,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
-public class GenericDetectorTest {
+public class GenericDatabaseFactoryTest {
 
     @Test
     public void identifierQuotesFromMetaData() throws SQLException {
@@ -46,7 +46,7 @@ public class GenericDetectorTest {
     }
 
     private static Database database(String identifierQuoteString) throws SQLException {
-        GenericDetector detector = new GenericDetector(
+        GenericDatabaseFactory factory = new GenericDatabaseFactory(
                 null,
                 null,
                 null,
@@ -59,12 +59,12 @@ public class GenericDetectorTest {
                 new DefaultValueObjectTypeRegistry(List.of()),
                 new DefaultRowReaderFactory());
 
-        return detector.database("test", null, null, metaData(identifierQuoteString));
+        return factory.database("test", null, null, metaData(identifierQuoteString));
     }
 
     private static DatabaseMetaData metaData(String identifierQuoteString) {
         return (DatabaseMetaData) Proxy.newProxyInstance(
-                GenericDetectorTest.class.getClassLoader(),
+                GenericDatabaseFactoryTest.class.getClassLoader(),
                 new Class<?>[]{DatabaseMetaData.class},
                 (proxy, method, args) -> {
                     if (method.getName().equals("getIdentifierQuoteString")) {

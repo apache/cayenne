@@ -46,8 +46,8 @@ import java.util.List;
  * <p>
  * A Database has a name, unique within a runtime, under which the DataMaps are linked to it, and a dialect
  * ({@link #getDialect()}), e.g. "postgres", that selects its behavior. The runtime creates a Database from a
- * {@link org.apache.cayenne.project.DatabaseDescriptor} or a bare DataSource, via {@link DatabaseFactory}, on the
- * first access to it. The {@link DatabaseDetector} of the configured dialect, or of the dialect detected from the
+ * {@link org.apache.cayenne.project.DatabaseDescriptor} or a bare DataSource, via {@link DatabaseFactories}, on the
+ * first access to it. The {@link DatabaseFactory} of the configured dialect, or of the dialect detected from the
  * JDBC metadata, creates the Database instance.
  * <p>
  * {@link GenericDatabase} is the implementation of the "generic" dialect, and the superclass of the
@@ -65,7 +65,7 @@ public interface Database {
 
     /**
      * Returns the name of the SQL dialect of the database, e.g. "postgres". It selects the database-specific SQL of
-     * the queries, and must be the name the detector of the Database is registered under.
+     * the queries, and must be the name the database factory of the Database is registered under.
      *
      * @see Dialects
      */

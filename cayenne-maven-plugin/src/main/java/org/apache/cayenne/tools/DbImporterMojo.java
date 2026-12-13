@@ -20,7 +20,7 @@ package org.apache.cayenne.tools;
 
 import org.apache.cayenne.db.Database;
 import org.apache.cayenne.dbsync.DbSyncModule;
-import org.apache.cayenne.db.DatabaseFactory;
+import org.apache.cayenne.db.DatabaseFactories;
 import org.apache.cayenne.dbsync.reverse.configuration.ToolsModule;
 import org.apache.cayenne.dbsync.reverse.dbimport.DbImportAction;
 import org.apache.cayenne.dbsync.reverse.dbimport.DbImportConfiguration;
@@ -142,10 +142,10 @@ public class DbImporterMojo extends AbstractMojo {
         DbImport dbImport = getDbImport();
         final DbImportConfiguration config = createConfig(dbImport, logger);
 
-        DatabaseFactory databaseFactory = injector.getInstance(DatabaseFactory.class);
+        DatabaseFactories databaseFactories = injector.getInstance(DatabaseFactories.class);
         try {
             DataSource dataSource = config.createDataSource();
-            Database database = databaseFactory.database(config.getDialect(), null, dataSource, null);
+            Database database = databaseFactories.database(config.getDialect(), null, dataSource, null);
             config.setFiltersConfig(new FiltersConfigBuilder(dbImport)
                     .dataSource(dataSource)
                     .database(database)

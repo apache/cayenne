@@ -27,8 +27,8 @@ import org.apache.cayenne.Persistent;
 import org.apache.cayenne.SelectResult;
 import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
 import org.apache.cayenne.db.Database;
-import org.apache.cayenne.db.DatabaseDetector;
 import org.apache.cayenne.db.DatabaseFactory;
+import org.apache.cayenne.db.DatabaseFactories;
 import org.apache.cayenne.db.PkGenerator;
 import org.apache.cayenne.di.Inject;
 import org.apache.cayenne.query.ObjectSelect;
@@ -64,7 +64,7 @@ public class DataContextQueryCaching_CannedResultsIT {
         runtime = CayenneRuntime.of()
                 .addProject(CayenneProjects.TESTMAP_PROJECT)
                 .defaultDatabase(CayenneTestsEnv.COMMON_SCHEMA.dataSource())
-                .addModule(b -> b.bind(DatabaseFactory.class).to(CannedResultsDatabaseFactory.class))
+                .addModule(b -> b.bind(DatabaseFactories.class).to(CannedResultsDatabaseFactories.class))
                 .build();
         context = (DataContext) runtime.newContext();
         database = (CannedResultsDatabase) runtime.getDefaultDatabase();
@@ -181,12 +181,12 @@ public class DataContextQueryCaching_CannedResultsIT {
         return resolved.cacheKey(runtime.getInjector().getInstance(ValueObjectTypeRegistry.class));
     }
 
-    public static class CannedResultsDatabaseFactory extends DatabaseFactory {
+    public static class CannedResultsDatabaseFactories extends DatabaseFactories {
 
-        public CannedResultsDatabaseFactory(
-                @Inject(CoreModule.BUILT_IN_DATABASE_DETECTORS_MAP) Map<String, DatabaseDetector> builtInDetectors,
-                @Inject(CoreModule.DATABASE_DETECTORS_MAP) Map<String, DatabaseDetector> userDetectors) {
-            super(builtInDetectors, userDetectors);
+        public CannedResultsDatabaseFactories(
+                @Inject(CoreModule.BUILT_IN_DATABASE_FACTORIES_MAP) Map<String, DatabaseFactory> builtInFactories,
+                @Inject(CoreModule.DATABASE_FACTORIES_MAP) Map<String, DatabaseFactory> userFactories) {
+            super(builtInFactories, userFactories);
         }
 
         @Override

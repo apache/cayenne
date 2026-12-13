@@ -24,7 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.apache.cayenne.project.DataSourceDescriptor;
-import org.apache.cayenne.db.DatabaseFactory;
+import org.apache.cayenne.db.DatabaseFactories;
 import org.apache.cayenne.db.Database;
 import org.apache.cayenne.dbsync.DbSyncModule;
 import org.apache.cayenne.dbsync.naming.DefaultObjectNameGenerator;
@@ -140,7 +140,7 @@ public class DbImporterTask extends Task {
 
         try {
             DataSource dataSource = config.createDataSource();
-            Database database = injector.getInstance(DatabaseFactory.class)
+            Database database = injector.getInstance(DatabaseFactories.class)
                     .database(config.getDialect(), null, dataSource, null);
             config.setFiltersConfig(new FiltersConfigBuilder(dbImport)
                     .dataSource(dataSource)

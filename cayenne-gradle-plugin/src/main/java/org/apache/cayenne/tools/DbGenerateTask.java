@@ -27,7 +27,7 @@ import groovy.lang.Closure;
 import org.apache.cayenne.access.DbGenerator;
 import org.apache.cayenne.map.compiled.CompiledSchema;
 import org.apache.cayenne.map.compiled.SchemaCompiler;
-import org.apache.cayenne.db.DatabaseFactory;
+import org.apache.cayenne.db.DatabaseFactories;
 import org.apache.cayenne.datasource.CayenneDataSource;
 import org.apache.cayenne.db.Database;
 import org.apache.cayenne.dbsync.DbSyncModule;
@@ -167,7 +167,7 @@ public class DbGenerateTask extends BaseCayenneTask {
     }
 
     Database database(Injector injector, DataSource realDataSource) throws Exception {
-        return injector.getInstance(DatabaseFactory.class).database(dialect, null, realDataSource, null);
+        return injector.getInstance(DatabaseFactories.class).database(dialect, null, realDataSource, null);
     }
 
     DataSource createDataSource() {

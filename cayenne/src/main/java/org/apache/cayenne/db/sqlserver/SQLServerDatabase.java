@@ -173,7 +173,7 @@ public class SQLServerDatabase extends GenericDatabase {
         return select.orderings().isEmpty() || version == null || version < 12;
     }
 
-    // overridden to make it accessible to the detector
+    // overridden to make it accessible to the database factory
     @Override
     protected void setSupportsGeneratedKeys(boolean flag) {
         super.setSupportsGeneratedKeys(flag);

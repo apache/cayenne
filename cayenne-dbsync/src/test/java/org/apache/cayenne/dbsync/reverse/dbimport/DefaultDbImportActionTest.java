@@ -20,7 +20,7 @@ package org.apache.cayenne.dbsync.reverse.dbimport;
 
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.db.Database;
-import org.apache.cayenne.db.DatabaseFactory;
+import org.apache.cayenne.db.DatabaseFactories;
 import org.apache.cayenne.dbsync.DbSyncModule;
 import org.apache.cayenne.dbsync.merge.builders.DataMapBuilder;
 import org.apache.cayenne.dbsync.merge.factory.DefaultMergerTokenFactory;
@@ -409,8 +409,8 @@ public class DefaultDbImportActionTest {
             throw new UnsupportedOperationException("Unexpected project load: " + source);
         };
 
-        DatabaseFactory databaseFactory = new DatabaseFactory(Map.of(), Map.of());
-        return new DefaultDbImportAction(logger, projectSaver, databaseFactory, mergerTokenFactoryProvider, loader) {
+        DatabaseFactories databaseFactories = new DatabaseFactories(Map.of(), Map.of());
+        return new DefaultDbImportAction(logger, projectSaver, databaseFactories, mergerTokenFactoryProvider, loader) {
 
             @Override
             protected Database database(String dialect, DataSource dataSource) {

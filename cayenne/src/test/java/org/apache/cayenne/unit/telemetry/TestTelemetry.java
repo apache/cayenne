@@ -41,8 +41,8 @@ public class TestTelemetry {
     }
 
     public static int runWithQueryCounter(CayenneRuntime runtime, Runnable task) {
-        TelemetricDatabaseFactory.TelemetricDatabase database =
-                (TelemetricDatabaseFactory.TelemetricDatabase) databases(runtime).iterator().next();
+        TelemetricDatabaseFactories.TelemetricDatabase database =
+                (TelemetricDatabaseFactories.TelemetricDatabase) databases(runtime).iterator().next();
 
         int start = database.getQueriesCount();
         int end;
@@ -71,13 +71,13 @@ public class TestTelemetry {
 
     private static void setBatchRecorder(Collection<Database> databases, List<ResolvedBatch> batches) {
         for (Database database : databases) {
-            ((TelemetricDatabaseFactory.TelemetricDatabase) database).setBatchRecorder(batches);
+            ((TelemetricDatabaseFactories.TelemetricDatabase) database).setBatchRecorder(batches);
         }
     }
 
     private static void setBlockingQueries(Collection<Database> databases, boolean blocking) {
         for (Database database : databases) {
-            ((TelemetricDatabaseFactory.TelemetricDatabase) database).setBlockingQueries(blocking);
+            ((TelemetricDatabaseFactories.TelemetricDatabase) database).setBlockingQueries(blocking);
         }
     }
 

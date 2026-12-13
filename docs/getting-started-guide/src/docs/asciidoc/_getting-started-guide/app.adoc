@@ -100,7 +100,7 @@ Run the application again. The new output will show a few actual DB operations:
 
 ----
 ...
-[main] INFO org.apache.cayenne.db.DatabaseFactory - Detected database 'MySQL', created
+[main] INFO org.apache.cayenne.db.DatabaseFactories - Detected database 'MySQL', created
     org.apache.cayenne.db.mysql.MySQLDatabase
 [main] INFO cayenne-sql - tx started
 [main] INFO cayenne-sql - INSERT INTO cayenne_demo.artist(DATE_OF_BIRTH, NAME) VALUES(?, ?)

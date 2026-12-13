@@ -21,8 +21,8 @@ package org.apache.cayenne.unit.telemetry;
 import org.apache.cayenne.access.StatementContext;
 import org.apache.cayenne.CoreModule;
 import org.apache.cayenne.db.Database;
-import org.apache.cayenne.db.DatabaseDetector;
 import org.apache.cayenne.db.DatabaseFactory;
+import org.apache.cayenne.db.DatabaseFactories;
 import org.apache.cayenne.db.PkGenerator;
 import org.apache.cayenne.di.Inject;
 import org.apache.cayenne.query.resolved.ResolvedBatch;
@@ -34,12 +34,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
-public class TelemetricDatabaseFactory extends DatabaseFactory {
+public class TelemetricDatabaseFactories extends DatabaseFactories {
 
-    public TelemetricDatabaseFactory(
-            @Inject(CoreModule.BUILT_IN_DATABASE_DETECTORS_MAP) Map<String, DatabaseDetector> builtInDetectors,
-            @Inject(CoreModule.DATABASE_DETECTORS_MAP) Map<String, DatabaseDetector> userDetectors) {
-        super(builtInDetectors, userDetectors);
+    public TelemetricDatabaseFactories(
+            @Inject(CoreModule.BUILT_IN_DATABASE_FACTORIES_MAP) Map<String, DatabaseFactory> builtInFactories,
+            @Inject(CoreModule.DATABASE_FACTORIES_MAP) Map<String, DatabaseFactory> userFactories) {
+        super(builtInFactories, userFactories);
     }
 
     @Override

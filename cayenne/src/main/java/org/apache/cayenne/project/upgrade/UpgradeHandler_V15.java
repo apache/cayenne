@@ -333,8 +333,8 @@ public final class UpgradeHandler_V15 implements UpgradeHandler {
                     setDialect(sql, adapter);
                     upgradeUnit.recordChange(("The SQL of SQL query '%s' for the custom DbAdapter '%s' is kept "
                             + "under the adapter class name, which is not a valid dialect name. Register a "
-                            + "DatabaseDetector for a dialect name with "
-                            + "CoreModuleExtender.addDatabaseDetector(String, ..), and change the 'dialect' of the "
+                            + "DatabaseFactory for a dialect name with "
+                            + "CoreModuleExtender.addDatabaseFactory(String, ..), and change the 'dialect' of the "
                             + "SQL to that name").formatted(query.getAttribute("name"), adapter),
                             List.of(), true);
                 } else if (dialects.add(dialect)) {

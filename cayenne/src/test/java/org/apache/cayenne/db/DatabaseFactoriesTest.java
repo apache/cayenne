@@ -37,13 +37,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class DatabaseFactoryTest {
+public class DatabaseFactoriesTest {
 
     @Test
     public void checkRegistered() {
-        DatabaseFactory registry = new DatabaseFactory(
-                Map.of("b", new Detector("b", "B"), "a", new Detector("a", "A")),
-                Map.of("c", new Detector("c", "C"), "a", new Detector("a", "A")));
+        DatabaseFactories registry = new DatabaseFactories(
+                Map.of("b", new TestFactory("b", "B"), "a", new TestFactory("a", "A")),
+                Map.of("c", new TestFactory("c", "C"), "a", new TestFactory("a", "A")));
 
         registry.checkRegistered("a");
         registry.checkRegistered("c");
@@ -55,39 +55,42 @@ public class DatabaseFactoryTest {
 
     @Test
     public void createAdapter_Explicit() {
-        DatabaseFactory registry = new DatabaseFactory(
-                Map.of("a", new Detector("a", "A"), "b", new Detector("b", "B")),
+        DatabaseFactories registry = new DatabaseFactories(
+                Map.of("a", new TestFactory("a", "A"), "b", new TestFactory("b", "B")),
                 Map.of());
 
-        // an explicit dialect is created even for a database its detector doesn't support
+        // an explicit dialect is created even for a database its factory doesn't support
         assertEquals("a", registry.database("a", null, dataSource("B"), null).getDialect());
     }
 
     @Test
-    public void createAdapter_Explicit_UserDetectorReplacesBuiltIn() {
-        Detector builtIn = new Detector("a", "A");
-        Detector user = new Detector("a", "A");
-        DatabaseFactory registry = new DatabaseFactory(Map.of("a", builtIn), Map.of("a", user));
+    public void createAdapter_Explicit_UserFactoryReplacesBuiltIn() {
+        TestFactory builtIn = new TestFactory("a", "A");
+        TestFactory user = new TestFactory("a", "A");
+        DatabaseFactories registry = new DatabaseFactories(Map.of("a", builtIn), Map.of("a", user));
 
         assertTrue(user.created(registry.database("a", null, dataSource("A"), null)));
     }
 
     @Test
     public void createAdapter_Explicit_Unknown() {
-        DatabaseFactory registry = new DatabaseFactory(Map.of("a", new Detector("a", "A")), Map.of());
+        DatabaseFactories registry = new DatabaseFactories(Map.of("a", new TestFactory("a", "A")), Map.of());
         assertThrows(CayenneRuntimeException.class, () -> registry.database("b", null, dataSource("A"), null));
     }
 
     @Test
     public void createAdapter_Explicit_DialectMismatch() {
-        DatabaseFactory registry = new DatabaseFactory(Map.of("a", new Detector("b", "A")), Map.of());
+        DatabaseFactories registry = new DatabaseFactories(Map.of("a", new TestFactory("b", "A")), Map.of());
         assertThrows(CayenneRuntimeException.class, () -> registry.database("a", null, dataSource("A"), null));
     }
 
     @Test
     public void createAdapter_Detected() {
-        DatabaseFactory registry = new DatabaseFactory(
-                Map.of("a", new Detector("a", "A"), "b", new Detector("b", "B"), Dialects.GENERIC, new Fallback()),
+        DatabaseFactories registry = new DatabaseFactories(
+                Map.of(
+                        "a", new TestFactory("a", "A"),
+                        "b", new TestFactory("b", "B"),
+                        Dialects.GENERIC, new Fallback()),
                 Map.of());
 
         assertEquals("b", registry.database(null, null, dataSource("B"), null).getDialect());
@@ -96,10 +99,10 @@ public class DatabaseFactoryTest {
     }
 
     @Test
-    public void createAdapter_Detected_UserDetectorsFirst() {
-        Detector builtIn = new Detector("a", "A");
-        Detector user = new Detector("u", "A");
-        DatabaseFactory registry = new DatabaseFactory(
+    public void createAdapter_Detected_UserFactoriesFirst() {
+        TestFactory builtIn = new TestFactory("a", "A");
+        TestFactory user = new TestFactory("u", "A");
+        DatabaseFactories registry = new DatabaseFactories(
                 Map.of("a", builtIn, Dialects.GENERIC, new Fallback()),
                 Map.of("u", user));
 
@@ -108,33 +111,33 @@ public class DatabaseFactoryTest {
 
     @Test
     public void createAdapter_Detected_ReplacedBuiltInSkipped() {
-        Detector builtIn = new Detector("a", "A");
-        Detector user = new Detector("a", "Z");
-        DatabaseFactory registry = new DatabaseFactory(
+        TestFactory builtIn = new TestFactory("a", "A");
+        TestFactory user = new TestFactory("a", "Z");
+        DatabaseFactories registry = new DatabaseFactories(
                 Map.of("a", builtIn, Dialects.GENERIC, new Fallback()),
                 Map.of("a", user));
 
-        // the database the built-in detector would support goes to the fallback, as the user detector replaced it
+        // the database the built-in factory would support goes to the fallback, as the user factory replaced it
         assertEquals(Dialects.GENERIC,
                 registry.database(null, null, dataSource("A"), null).getDialect());
     }
 
     @Test
     public void createAdapter_Detected_NoFallback() {
-        DatabaseFactory registry = new DatabaseFactory(Map.of("a", new Detector("a", "A")), Map.of());
+        DatabaseFactories registry = new DatabaseFactories(Map.of("a", new TestFactory("a", "A")), Map.of());
         assertThrows(CayenneRuntimeException.class, () -> registry.database(null, null, dataSource("X"), null));
     }
 
     @Test
     public void createAdapter_Detected_MetadataError() {
-        DatabaseDetector failing = new Detector("a", "A") {
+        DatabaseFactory failing = new TestFactory("a", "A") {
             @Override
             public boolean supportsDatabase(DatabaseMetaData md) throws SQLException {
                 throw new SQLException("bad metadata");
             }
         };
 
-        DatabaseFactory registry = new DatabaseFactory(Map.of("a", failing), Map.of());
+        DatabaseFactories registry = new DatabaseFactories(Map.of("a", failing), Map.of());
         assertThrows(CayenneRuntimeException.class, () -> registry.database(null, null, dataSource("A"), null));
     }
 
@@ -155,13 +158,13 @@ public class DatabaseFactoryTest {
     }
 
     // supports the databases with the given product name, creating Databases of the given dialect
-    private static class Detector implements DatabaseDetector {
+    private static class TestFactory implements DatabaseFactory {
 
         private final String dialect;
         private final String productName;
         private final Set<Database> created = Collections.newSetFromMap(new IdentityHashMap<>());
 
-        Detector(String dialect, String productName) {
+        TestFactory(String dialect, String productName) {
             this.dialect = dialect;
             this.productName = productName;
         }
@@ -183,7 +186,7 @@ public class DatabaseFactoryTest {
         }
     }
 
-    private static class Fallback implements DatabaseDetector {
+    private static class Fallback implements DatabaseFactory {
 
         @Override
         public boolean supportsDatabase(DatabaseMetaData md) {

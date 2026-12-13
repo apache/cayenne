@@ -306,7 +306,7 @@
    * `DataDomain` is no longer bound in DI, and `DataDomainProvider` is removed. A service that injected
      `DataDomain` or `Provider<DataDomain>` must get it from the runtime or the context it works with instead, e.g.
      `context.getMapping()` for the mapping. The runtime is assembled by `CayenneRuntimeBuilder.build()` from the
-     DI services (`ProjectLoader`, `ResourceLocator`, `DatabaseFactory`, `DataRowStoreFactory`, the filters and
+     DI services (`ProjectLoader`, `ResourceLocator`, `DatabaseFactories`, `DataRowStoreFactory`, the filters and
      listeners, etc.) that remain customizable. The projects are loaded by `build()`, so a missing or invalid
      project XML fails there, and not on the first use of the runtime.
    * `CoreModuleExtender.addProject(..)` / `addProjectLocation(..)` and `CoreModule.PROJECT_LOCATIONS_LIST` are
@@ -376,18 +376,18 @@
      projects are upgraded automatically, except those with SQL for a custom adapter. The upgrade can't know the
      dialect name of a custom adapter, so the runtime fails to load such a project, asking to upgrade the project
      files instead. That upgrade (CayenneModeler or the MCP server) keeps the adapter class name in `dialect`, and
-     flags it for review: change it to the name your detector is registered under (see below). Until you do, the
+     flags it for review: change it to the name your database factory is registered under (see below). Until you do, the
      query runs its default SQL on that database.
    * The Maven, Gradle and Ant `adapter` parameter of the DB import and DB generation tasks is renamed to `dialect`
      and takes a dialect name: `<dialect>postgres</dialect>`. The old parameter fails the build with an error.
      `DbImportConfiguration.getAdapter()` / `setAdapter(..)` are renamed to `getDialect()` / `setDialect(..)`.
-   * Custom adapters. `DbAdapterDetector` is renamed `DatabaseDetector`, and is registered under a dialect name with
-     `CoreModuleExtender.addDatabaseDetector(String, ..)`, replacing `addAdapterDetector(..)`. A detector registered
-     under a built-in name replaces the built-in one. Its `database(String name, DataSource, PkGenerator,
+   * Custom adapters. `DbAdapterDetector` is renamed `DatabaseFactory`, and is registered under a dialect name with
+     `CoreModuleExtender.addDatabaseFactory(String, ..)`, replacing `addAdapterDetector(..)`. A database factory
+     registered under a built-in name replaces the built-in one. Its `database(String name, DataSource, PkGenerator,
      DatabaseMetaData)` replaces `createAdapter(DatabaseMetaData)`. `JdbcAdapter` becomes
-     `org.apache.cayenne.db.generic.GenericDatabase`, and each built-in adapter is renamed after it
-     (`PostgresAdapter` to `PostgresDatabase`, etc.), as are the detectors (`GenericAdapterDetector` to
-     `GenericDetector`). The adapter API is split three ways:
+     `org.apache.cayenne.db.generic.GenericDatabase`, and each built-in adapter is renamed after it (`PostgresAdapter`
+     to `PostgresDatabase`, etc.), as are the database factories (`GenericAdapterDetector` to `GenericDatabaseFactory`).
+     The adapter API is split three ways:
      * `Database` keeps the runtime behavior: query SQL (`getSqlTreeProcessor()`, `getSelectTranslator(..)`,
        `getProcedureTranslator(..)`), identifier quotes, the dialect name (`getDialect()`) and value binding.
      * The DDL methods move to `org.apache.cayenne.db.DDLGenerator` (`Database.getDDLGenerator()`), which return the
@@ -399,22 +399,22 @@
        `translateColumnType(JdbcColumnType)`, and `supportsCatalogsOnReverseEngineering()` is renamed
        `supportsCrossCatalogAccess()`.
 
-     Quoting uses the `IdentifierQuotes` record in place of `QuotingStrategy`. The database-specific
-     `ExtendedType`s are passed by the detector to the Database constructor, instead of being installed by overriding
-     `configureExtendedTypes(..)`. The recommended way to customize a built-in database is to subclass both its
-     Database (and, as needed, its `DDLGenerator` / `IntrospectionHints`) and its detector, and register the
-     detector under the built-in name. See `PostgresDetector` and `PostgresDatabase` for an example.
+     Quoting uses the `IdentifierQuotes` record in place of `QuotingStrategy`. The database-specific `ExtendedType`s are
+     passed by the database factory to the Database constructor, instead of being installed by overriding
+     `configureExtendedTypes(..)`. The recommended way to customize a built-in database is to subclass both its Database
+     (and, as needed, its `DDLGenerator` / `IntrospectionHints`) and its database factory, and register the database
+     factory under the built-in name. See `PostgresDatabaseFactory` and `PostgresDatabase` for an example.
    * The DB import and DB generation tools (Maven, Gradle, Ant, CayenneModeler and the MCP server) no longer take a
      custom adapter class name. They auto-load the DI modules declared in
-     `META-INF/services/org.apache.cayenne.tools.CayenneToolsModuleProvider`, so a module registering the detector of
-     a custom dialect makes that dialect available to them. Put the jar with the module on the tool classpath: a
-     project (Maven) or plugin dependency, the buildscript classpath (Gradle), the `taskdef` classpath (Ant), or
-     "Preferences > Classpath" (CayenneModeler and the MCP server). The tools don't load the
+     `META-INF/services/org.apache.cayenne.tools.CayenneToolsModuleProvider`, so a module registering the database
+     factory of a custom dialect makes that dialect available to them. Put the jar with the module on the tool
+     classpath: a project (Maven) or plugin dependency, the buildscript classpath (Gradle), the `taskdef` classpath
+     (Ant), or "Preferences > Classpath" (CayenneModeler and the MCP server). The tools don't load the
      `CayenneRuntimeModuleProvider` modules, so a module used by both needs both declarations. A custom adapter class
      stored in the CayenneModeler preferences is reset to "Automatic".
    * `DataNodeFactory` (runtime) and `DbAdapterFactory` (dbsync) are replaced with
-     `org.apache.cayenne.db.DatabaseFactory`. Instead of a custom `DataNodeFactory`, pass a ready DataSource and the
-     schema update strategy in the `DatabaseDescriptor`, or override `DatabaseFactory.database(..)`.
+     `org.apache.cayenne.db.DatabaseFactories`. Instead of a custom `DataNodeFactory`, pass a ready DataSource and the
+     schema update strategy in the `DatabaseDescriptor`, or override `DatabaseFactories.database(..)`.
      `ToolsInjectorBuilder` is removed: pass the modules loaded with
      `new ModuleLoader().load(CayenneToolsModuleProvider.class, classLoader)` to `DIBootstrap.createInjector(..)`.
    * `cayenne-dbsync`: `MergerContext.Builder.dataNode(..)` and `FiltersConfigBuilder.dbAdapter(..)` are renamed
@@ -458,16 +458,16 @@
      (`CoreModule.extend(b).syncContexts()`). Otherwise, only the cache is updated, and the live contexts keep the
      objects they have.
 
-*  The default ExtendedTypes are no longer registered in DI. Each Database defines all its types: the detectors
-   collect them in `BaseDetector.appendExtendedTypes(List)`, which replaces `extendedTypeOverrides()`. It appends
-   the types of a generic database, and the detector of each database overrides it to append the types replacing
+*  The default ExtendedTypes are no longer registered in DI. Each Database defines all its types: the database factories
+   collect them in `BaseDatabaseFactory.appendExtendedTypes(List)`, which replaces `extendedTypeOverrides()`. It appends
+   the types of a generic database, and the database factory of each database overrides it to append the types replacing
    the generic ones. Changes to make:
    * `CoreModuleExtender.addDefaultExtendedType(..)` is removed, and `addUserExtendedType(..)` is deprecated in favor
      of `addExtendedType(..)`. A type added with `addExtendedType(..)` overrides the type of the Database for the
      same Java class. To add a type that a Database may replace instead, override `appendExtendedTypes(List)` in a
-     custom detector.
-   * `CoreModule.DEFAULT_TYPES_LIST` is removed. A custom detector drops the `List<ExtendedType>` injected with it
-     from its constructor and from the `super(..)` call. A detector that overrode `extendedTypeOverrides()`
+     custom database factory.
+   * `CoreModule.DEFAULT_TYPES_LIST` is removed. A custom database factory drops the `List<ExtendedType>` injected with
+     it from its constructor and from the `super(..)` call. A database factory that overrode `extendedTypeOverrides()`
      overrides `appendExtendedTypes(List)` instead, appending its types after calling the super method.
    * `ExtendedTypeMap.of(..)` takes a single list of types, registered in the list order, so a later type replaces
      an earlier one for the same Java class. Pass the Database types followed by the user types.

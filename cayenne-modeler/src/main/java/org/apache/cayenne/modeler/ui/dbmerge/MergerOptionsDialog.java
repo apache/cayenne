@@ -25,7 +25,7 @@ import com.jgoodies.forms.layout.CellConstraints;
 import com.jgoodies.forms.layout.FormLayout;
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.db.Database;
-import org.apache.cayenne.db.DatabaseFactory;
+import org.apache.cayenne.db.DatabaseFactories;
 import org.apache.cayenne.dbsync.merge.DataMapMerger;
 import org.apache.cayenne.dbsync.merge.context.MergeDirection;
 import org.apache.cayenne.dbsync.merge.context.MergerContext;
@@ -181,7 +181,7 @@ public class MergerOptionsDialog extends ProjectDialog {
 
     private void prepareMigrator() {
         try {
-            DatabaseFactory dialects = app.createToolsInjector().getInstance(DatabaseFactory.class);
+            DatabaseFactories dialects = app.createToolsInjector().getInstance(DatabaseFactories.class);
             database = new DBConnectorFactory(app.getClassLoader()).makeDatabase(connectionInfo, dialects);
 
             MergerTokenFactory mergerTokenFactory = mergerTokenFactoryProvider.get(database);

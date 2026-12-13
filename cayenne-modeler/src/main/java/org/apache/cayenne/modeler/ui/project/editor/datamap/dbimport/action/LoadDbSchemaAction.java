@@ -33,7 +33,7 @@ import org.apache.cayenne.project.dbimport.Catalog;
 import org.apache.cayenne.project.dbimport.IncludeTable;
 import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.project.dbimport.Schema;
-import org.apache.cayenne.db.DatabaseFactory;
+import org.apache.cayenne.db.DatabaseFactories;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -117,7 +117,7 @@ public class LoadDbSchemaAction extends DBConnectionAwareAction {
 
     // created per load, to use the dialects found on the current Modeler classpath
     private DatabaseSchemaLoader schemaLoader() {
-        return new DatabaseSchemaLoader(app.createToolsInjector().getInstance(DatabaseFactory.class));
+        return new DatabaseSchemaLoader(app.createToolsInjector().getInstance(DatabaseFactories.class));
     }
 
     private void loadDataBase(DBConnector connectionInfo) throws Exception {

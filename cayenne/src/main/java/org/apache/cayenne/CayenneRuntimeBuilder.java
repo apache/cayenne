@@ -29,7 +29,7 @@ import org.apache.cayenne.access.dbsync.SkipSchemaUpdateStrategy;
 import org.apache.cayenne.access.lifecycle.LifecycleEventManager;
 import org.apache.cayenne.access.lifecycle.LifecycleEventsManager;
 import org.apache.cayenne.datasource.CayenneDataSource;
-import org.apache.cayenne.db.DatabaseFactory;
+import org.apache.cayenne.db.DatabaseFactories;
 import org.apache.cayenne.di.AdhocObjectFactory;
 import org.apache.cayenne.di.DIBootstrap;
 import org.apache.cayenne.di.Injector;
@@ -372,10 +372,10 @@ public class CayenneRuntimeBuilder {
             CompiledSchema schema,
             List<String> maps) {
 
-        DatabaseFactory databaseFactory = injector.getInstance(DatabaseFactory.class);
+        DatabaseFactories databaseFactories = injector.getInstance(DatabaseFactories.class);
         String dialect = descriptor.dialect();
         if (dialect != null) {
-            databaseFactory.checkRegistered(dialect);
+            databaseFactories.checkRegistered(dialect);
         }
 
         // a DataSource created here (and pooled if so configured) is owned by the slot, and is closed on shutdown
@@ -390,7 +390,7 @@ public class CayenneRuntimeBuilder {
         return new DatabaseHolder(descriptor.name(), () -> {
             Database database;
             try {
-                database = databaseFactory.database(dialect, descriptor.name(), dataSource, descriptor.pkGenerator());
+                database = databaseFactories.database(dialect, descriptor.name(), dataSource, descriptor.pkGenerator());
             } catch (CayenneRuntimeException e) {
                 throw new CayenneRuntimeException("Error creating Database '%s': %s", e, descriptor.name(),
                         e.getUnlabeledMessage());

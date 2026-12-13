@@ -43,7 +43,7 @@ import org.apache.cayenne.access.translator.sql.DefaultTemplateContextFactory;
 import org.apache.cayenne.access.translator.sql.TemplateContextFactory;
 import org.apache.cayenne.access.types.DefaultValueObjectTypeRegistry;
 import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
-import org.apache.cayenne.db.DatabaseFactory;
+import org.apache.cayenne.db.DatabaseFactories;
 import org.apache.cayenne.di.AdhocObjectFactory;
 import org.apache.cayenne.di.Binder;
 import org.apache.cayenne.di.ClassLoaderManager;
@@ -83,7 +83,7 @@ public class ToolsModule implements Module {
 
         ToolsCoreModuleExtender extender = new ToolsCoreModuleExtender(binder);
         extender.initAllExtensions();
-        extender.addBuiltInDatabaseDetectors();
+        extender.addBuiltInDatabaseFactories();
 
         // the tools read and save the tool-only parts of the project
         extender.loadFullProjectModel();
@@ -108,7 +108,7 @@ public class ToolsModule implements Module {
         binder.bind(SQLTranslator.class).to(DefaultSQLTranslator.class);
         binder.bind(TemplateContextFactory.class).to(DefaultTemplateContextFactory.class);
 
-        binder.bind(DatabaseFactory.class).to(DatabaseFactory.class);
+        binder.bind(DatabaseFactories.class).to(DatabaseFactories.class);
 
         binder.bind(ProjectFileUpgrader.class).to(ProjectFileUpgrader.class);
         binder.bind(ProjectLoader.class).to(XMLProjectLoader.class);

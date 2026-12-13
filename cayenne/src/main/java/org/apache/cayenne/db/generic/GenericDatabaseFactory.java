@@ -16,8 +16,7 @@
  *  specific language governing permissions and limitations
  *  under the License.
  ****************************************************************/
-
-package org.apache.cayenne.db.derby;
+package org.apache.cayenne.db.generic;
 
 import org.apache.cayenne.CoreModule;
 import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
@@ -25,14 +24,12 @@ import org.apache.cayenne.access.translator.BatchTranslator;
 import org.apache.cayenne.access.translator.ProcedureTranslator;
 import org.apache.cayenne.access.translator.SQLTranslator;
 import org.apache.cayenne.access.translator.SelectTranslator;
-import org.apache.cayenne.access.types.ByteType;
-import org.apache.cayenne.access.types.CharType;
 import org.apache.cayenne.access.types.ExtendedType;
 import org.apache.cayenne.access.types.ExtendedTypeFactory;
-import org.apache.cayenne.access.types.JsonType;
-import org.apache.cayenne.access.types.ShortType;
 import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
-import org.apache.cayenne.db.BaseDetector;
+import org.apache.cayenne.db.Database;
+import org.apache.cayenne.db.BaseDatabaseFactory;
+import org.apache.cayenne.db.IdentifierQuotes;
 import org.apache.cayenne.db.PkGenerator;
 import org.apache.cayenne.di.Inject;
 import org.apache.cayenne.log.SQLLogger;
@@ -46,13 +43,14 @@ import java.sql.SQLException;
 import java.util.List;
 
 /**
- * Creates a DerbyDatabase if Apache Derby database is detected.
+ * A fallback factory that matches any database, producing the generic {@link Database}. Registered for the "generic"
+ * dialect, that is detected last, when no DB-specific factory matches the database.
  *
- * @since 1.2
+ * @since 6.0
  */
-public class DerbyDetector extends BaseDetector {
+public class GenericDatabaseFactory extends BaseDatabaseFactory {
 
-    public DerbyDetector(
+    public GenericDatabaseFactory(
             @Inject SQLLogger sqlLogger,
             @Inject SelectTranslator selectTranslator,
             @Inject ProcedureTranslator procedureTranslator,
@@ -80,19 +78,18 @@ public class DerbyDetector extends BaseDetector {
     }
 
     @Override
-    public boolean supportsDatabase(DatabaseMetaData md) throws SQLException {
-        String dbName = md.getDatabaseProductName();
-        return dbName != null && dbName.toUpperCase().contains("APACHE DERBY");
+    public boolean supportsDatabase(DatabaseMetaData md) {
+        return true;
     }
 
     @Override
-    public DerbyDatabase database(
+    public Database database(
             String name,
             DataSource dataSource,
             PkGenerator pkGenerator,
             DatabaseMetaData md) throws SQLException {
 
-        return new DerbyDatabase(
+        return new GenericDatabase(
                 name,
                 dataSource,
                 pkGenerator,
@@ -104,23 +101,15 @@ public class DerbyDetector extends BaseDetector {
                 updateBatchTranslator,
                 deleteBatchTranslator,
                 createExtendedTypes(),
-                rowReaderFactory);
+                rowReaderFactory,
+                identifierQuotes(md));
     }
 
-    @Override
-    protected void appendExtendedTypes(List<ExtendedType> types) {
-        super.appendExtendedTypes(types);
-
-        // specially configured CharType handler
-        CharType charType = new CharType(true, true);
-        types.add(charType);
-        // address Derby driver inability to handle java.lang.Short and java.lang.Byte
-        types.add(new ShortType(true));
-        types.add(new ByteType(true));
-        types.add(new JsonType(charType, true));
-        // Derby driver has no java.time support in getObject/setObject
-        types.add(new DerbyLocalDateType());
-        types.add(new DerbyLocalTimeType());
-        types.add(new DerbyLocalDateTimeType());
+    protected static IdentifierQuotes identifierQuotes(DatabaseMetaData md) throws SQLException {
+        // the driver reports a space if the database doesn't support quoted identifiers
+        String quote = md.getIdentifierQuoteString();
+        return quote == null || quote.isBlank()
+                ? IdentifierQuotes.NONE
+                : new IdentifierQuotes(quote, quote);
     }
 }

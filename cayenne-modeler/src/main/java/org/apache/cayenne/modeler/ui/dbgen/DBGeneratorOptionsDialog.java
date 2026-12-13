@@ -25,7 +25,7 @@ import com.jgoodies.forms.layout.CellConstraints;
 import com.jgoodies.forms.layout.FormLayout;
 import org.apache.cayenne.access.DbGenerator;
 import org.apache.cayenne.db.Database;
-import org.apache.cayenne.db.DatabaseFactory;
+import org.apache.cayenne.db.DatabaseFactories;
 import org.apache.cayenne.db.Dialects;
 import org.apache.cayenne.log.NoopSQLLogger;
 import org.apache.cayenne.map.DataMap;
@@ -266,7 +266,7 @@ public class DBGeneratorOptionsDialog extends ProjectDialog {
 
     private void prepareGenerator() {
         try {
-            DatabaseFactory dialects = app.createToolsInjector().getInstance(DatabaseFactory.class);
+            DatabaseFactories dialects = app.createToolsInjector().getInstance(DatabaseFactories.class);
             Database database = new DBConnectorFactory(app.getClassLoader()).makeDatabase(connector, dialects);
             generators = new ArrayList<>();
             // the maps are compiled together, so that the constraints between their tables are generated

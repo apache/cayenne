@@ -19,7 +19,7 @@
 
 package org.apache.cayenne.tools;
 
-import org.apache.cayenne.db.DatabaseFactory;
+import org.apache.cayenne.db.DatabaseFactories;
 import org.apache.cayenne.db.Database;
 import org.apache.cayenne.di.Injector;
 import org.apache.tools.ant.BuildException;
@@ -165,6 +165,6 @@ public abstract class CayenneTask extends Task {
 
     protected Database getDatabase(Injector injector, DataSource dataSource) {
 
-        return injector.getInstance(DatabaseFactory.class).database(dialect, null, dataSource, null);
+        return injector.getInstance(DatabaseFactories.class).database(dialect, null, dataSource, null);
     }
 }

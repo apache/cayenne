@@ -17,7 +17,7 @@
  *  under the License.
  ****************************************************************/
 
-package org.apache.cayenne.db.sqlserver;
+package org.apache.cayenne.db.h2;
 
 import org.apache.cayenne.CoreModule;
 import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
@@ -25,15 +25,11 @@ import org.apache.cayenne.access.translator.BatchTranslator;
 import org.apache.cayenne.access.translator.ProcedureTranslator;
 import org.apache.cayenne.access.translator.SQLTranslator;
 import org.apache.cayenne.access.translator.SelectTranslator;
-import org.apache.cayenne.access.types.ByteArrayType;
-import org.apache.cayenne.access.types.ByteType;
-import org.apache.cayenne.access.types.CharType;
 import org.apache.cayenne.access.types.ExtendedType;
 import org.apache.cayenne.access.types.ExtendedTypeFactory;
 import org.apache.cayenne.access.types.JsonType;
-import org.apache.cayenne.access.types.ShortType;
 import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
-import org.apache.cayenne.db.BaseDetector;
+import org.apache.cayenne.db.BaseDatabaseFactory;
 import org.apache.cayenne.db.PkGenerator;
 import org.apache.cayenne.di.Inject;
 import org.apache.cayenne.log.SQLLogger;
@@ -47,13 +43,11 @@ import java.sql.SQLException;
 import java.util.List;
 
 /**
- * Detects SQLServer database from JDBC metadata.
- *
- * @since 1.2
+ * @since 3.0
  */
-public class SQLServerDetector extends BaseDetector {
+public class H2DatabaseFactory extends BaseDatabaseFactory {
 
-    public SQLServerDetector(
+    public H2DatabaseFactory(
             @Inject SQLLogger sqlLogger,
             @Inject SelectTranslator selectTranslator,
             @Inject ProcedureTranslator procedureTranslator,
@@ -83,17 +77,17 @@ public class SQLServerDetector extends BaseDetector {
     @Override
     public boolean supportsDatabase(DatabaseMetaData md) throws SQLException {
         String dbName = md.getDatabaseProductName();
-        return dbName != null && dbName.toUpperCase().contains("MICROSOFT SQL SERVER");
+        return dbName != null && dbName.toUpperCase().contains("H2");
     }
 
     @Override
-    public SQLServerDatabase database(
+    public H2Database database(
             String name,
             DataSource dataSource,
             PkGenerator pkGenerator,
             DatabaseMetaData md) throws SQLException {
 
-        SQLServerDatabase database = new SQLServerDatabase(
+        return new H2Database(
                 name,
                 dataSource,
                 pkGenerator,
@@ -105,33 +99,16 @@ public class SQLServerDetector extends BaseDetector {
                 updateBatchTranslator,
                 deleteBatchTranslator,
                 createExtendedTypes(),
-                rowReaderFactory,
-                md.getDatabaseMajorVersion());
-
-        // detect whether generated keys are supported
-        boolean generatedKeys = false;
-
-        try {
-            generatedKeys = md.supportsGetGeneratedKeys();
-        } catch (Throwable th) {
-            // catch exceptions resulting from incomplete JDBC3 implementation
-            // ** we have to catch Throwable, as unimplemented methods would result in
-            // "AbstractMethodError".
-        }
-        database.setSupportsGeneratedKeys(generatedKeys);
-        return database;
+                rowReaderFactory);
     }
 
     @Override
     protected void appendExtendedTypes(List<ExtendedType> types) {
         super.appendExtendedTypes(types);
 
-        CharType charType = new CharType(true, false);
+        // specially configured CharType handler
+        H2CharType charType = new H2CharType();
         types.add(charType);
-        types.add(new ByteArrayType(true, false));
-        // address driver inability to handle java.lang.Short and java.lang.Byte
-        types.add(new ShortType(true));
-        types.add(new ByteType(true));
-        types.add(new JsonType(charType, true));
+        types.add(new JsonType(charType, false));
     }
 }

@@ -25,7 +25,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import groovy.lang.Closure;
-import org.apache.cayenne.db.DatabaseFactory;
+import org.apache.cayenne.db.DatabaseFactories;
 import org.apache.cayenne.db.Database;
 import org.apache.cayenne.dbsync.DbSyncModule;
 import org.apache.cayenne.dbsync.reverse.configuration.ToolsModule;
@@ -103,10 +103,10 @@ public class DbImportTask extends BaseCayenneTask {
 
         final DbImportConfiguration config = createConfig();
 
-        DatabaseFactory databaseFactory = injector.getInstance(DatabaseFactory.class);
+        DatabaseFactories databaseFactories = injector.getInstance(DatabaseFactories.class);
         try {
             DataSource dataSource = config.createDataSource();
-            Database database = databaseFactory.database(config.getDialect(), null, dataSource, null);
+            Database database = databaseFactories.database(config.getDialect(), null, dataSource, null);
             config.setFiltersConfig(new FiltersConfigBuilder(dbImport)
                     .dataSource(dataSource)
                     .database(database)

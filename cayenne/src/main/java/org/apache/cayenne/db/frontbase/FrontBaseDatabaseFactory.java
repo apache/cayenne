@@ -17,7 +17,7 @@
  *  under the License.
  ****************************************************************/
 
-package org.apache.cayenne.db.firebird;
+package org.apache.cayenne.db.frontbase;
 
 import org.apache.cayenne.CoreModule;
 import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
@@ -25,12 +25,10 @@ import org.apache.cayenne.access.translator.BatchTranslator;
 import org.apache.cayenne.access.translator.ProcedureTranslator;
 import org.apache.cayenne.access.translator.SQLTranslator;
 import org.apache.cayenne.access.translator.SelectTranslator;
-import org.apache.cayenne.access.types.ByteArrayType;
-import org.apache.cayenne.access.types.CharType;
 import org.apache.cayenne.access.types.ExtendedType;
 import org.apache.cayenne.access.types.ExtendedTypeFactory;
 import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
-import org.apache.cayenne.db.BaseDetector;
+import org.apache.cayenne.db.BaseDatabaseFactory;
 import org.apache.cayenne.db.PkGenerator;
 import org.apache.cayenne.di.Inject;
 import org.apache.cayenne.log.SQLLogger;
@@ -43,9 +41,12 @@ import java.sql.DatabaseMetaData;
 import java.sql.SQLException;
 import java.util.List;
 
-public class FirebirdDetector extends BaseDetector {
+/**
+ * @since 1.2
+ */
+public class FrontBaseDatabaseFactory extends BaseDatabaseFactory {
 
-    public FirebirdDetector(
+    public FrontBaseDatabaseFactory(
             @Inject SQLLogger sqlLogger,
             @Inject SelectTranslator selectTranslator,
             @Inject ProcedureTranslator procedureTranslator,
@@ -75,17 +76,17 @@ public class FirebirdDetector extends BaseDetector {
     @Override
     public boolean supportsDatabase(DatabaseMetaData md) throws SQLException {
         String dbName = md.getDatabaseProductName();
-        return dbName != null && dbName.toUpperCase().contains("FIREBIRD");
+        return dbName != null && dbName.toUpperCase().contains("FRONTBASE");
     }
 
     @Override
-    public FirebirdDatabase database(
+    public FrontBaseDatabase database(
             String name,
             DataSource dataSource,
             PkGenerator pkGenerator,
             DatabaseMetaData md) throws SQLException {
 
-        return new FirebirdDatabase(
+        return new FrontBaseDatabase(
                 name,
                 dataSource,
                 pkGenerator,
@@ -104,9 +105,8 @@ public class FirebirdDetector extends BaseDetector {
     protected void appendExtendedTypes(List<ExtendedType> types) {
         super.appendExtendedTypes(types);
 
-        // handling binary types as blobs or clobs generates exceptions: Blob.length() and
-        // Clob.length() methods are optional, and the Firebird driver doesn't support them
-        types.add(new ByteArrayType(true, false));
-        types.add(new CharType(true, false));
+        types.add(new FrontBaseByteArrayType());
+        types.add(new FrontBaseBooleanType());
+        types.add(new FrontBaseCharType());
     }
 }

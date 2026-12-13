@@ -17,7 +17,7 @@
  *  under the License.
  ****************************************************************/
 
-package org.apache.cayenne.db.hsqldb;
+package org.apache.cayenne.db.db2;
 
 import org.apache.cayenne.CoreModule;
 import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
@@ -25,12 +25,13 @@ import org.apache.cayenne.access.translator.BatchTranslator;
 import org.apache.cayenne.access.translator.ProcedureTranslator;
 import org.apache.cayenne.access.translator.SQLTranslator;
 import org.apache.cayenne.access.translator.SelectTranslator;
+import org.apache.cayenne.access.types.ByteArrayType;
 import org.apache.cayenne.access.types.CharType;
 import org.apache.cayenne.access.types.ExtendedType;
 import org.apache.cayenne.access.types.ExtendedTypeFactory;
 import org.apache.cayenne.access.types.JsonType;
 import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
-import org.apache.cayenne.db.BaseDetector;
+import org.apache.cayenne.db.BaseDatabaseFactory;
 import org.apache.cayenne.db.PkGenerator;
 import org.apache.cayenne.di.Inject;
 import org.apache.cayenne.log.SQLLogger;
@@ -44,13 +45,11 @@ import java.sql.SQLException;
 import java.util.List;
 
 /**
- * Detects HSQLDB database from JDBC metadata.
- *
  * @since 1.2
  */
-public class HSQLDBDetector extends BaseDetector {
+public class DB2DatabaseFactory extends BaseDatabaseFactory {
 
-    public HSQLDBDetector(
+    public DB2DatabaseFactory(
             @Inject SQLLogger sqlLogger,
             @Inject SelectTranslator selectTranslator,
             @Inject ProcedureTranslator procedureTranslator,
@@ -80,17 +79,17 @@ public class HSQLDBDetector extends BaseDetector {
     @Override
     public boolean supportsDatabase(DatabaseMetaData md) throws SQLException {
         String dbName = md.getDatabaseProductName();
-        return dbName != null && dbName.toUpperCase().contains("HSQL");
+        return dbName != null && dbName.toUpperCase().contains("DB2");
     }
 
     @Override
-    public HSQLDBDatabase database(
+    public DB2Database database(
             String name,
             DataSource dataSource,
             PkGenerator pkGenerator,
             DatabaseMetaData md) throws SQLException {
 
-        return new HSQLDBDatabase(
+        return new DB2Database(
                 name,
                 dataSource,
                 pkGenerator,
@@ -112,6 +111,9 @@ public class HSQLDBDetector extends BaseDetector {
         // specially configured CharType handler
         CharType charType = new CharType(true, true);
         types.add(charType);
+        // boolean type working with numeric columns
+        types.add(new DB2BooleanType());
+        types.add(new ByteArrayType(false, false));
         types.add(new JsonType(charType, true));
     }
 }

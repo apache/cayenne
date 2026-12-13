@@ -30,7 +30,7 @@ import org.apache.cayenne.access.translator.SelectTranslator;
 import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
 import org.apache.cayenne.datasource.CayenneDataSource;
 import org.apache.cayenne.db.Database;
-import org.apache.cayenne.db.DatabaseFactory;
+import org.apache.cayenne.db.DatabaseFactories;
 import org.apache.cayenne.db.IdentifierQuotes;
 import org.apache.cayenne.db.generic.GenericDatabase;
 import org.apache.cayenne.di.AdhocObjectFactory;
@@ -50,7 +50,7 @@ import org.apache.cayenne.test.jdbc.DbHelper;
 import org.apache.cayenne.test.jdbc.TableHelper;
 import org.apache.cayenne.unit.datasource.DataSourceConfigLoader;
 import org.apache.cayenne.unit.db.TestDatabase;
-import org.apache.cayenne.unit.telemetry.TelemetricDatabaseFactory;
+import org.apache.cayenne.unit.telemetry.TelemetricDatabaseFactories;
 import org.apache.cayenne.unit.telemetry.TestTelemetry;
 import org.junit.jupiter.api.extension.AfterEachCallback;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
@@ -176,7 +176,7 @@ public class CayenneTestsEnv implements BeforeEachCallback, AfterEachCallback {
         List<Module> modules = new ArrayList<>();
         modules.add(b -> CoreModule.extend(b)
                 .setProperty(RuntimeProperties.OBJECT_RETAIN_STRATEGY_PROPERTY, retainStrategy));
-        modules.add(b -> b.bind(DatabaseFactory.class).to(TelemetricDatabaseFactory.class));
+        modules.add(b -> b.bind(DatabaseFactories.class).to(TelemetricDatabaseFactories.class));
         modules.add(TestProject.module(project));
         Collections.addAll(modules, extraModules);
 

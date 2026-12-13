@@ -16,7 +16,8 @@
  *  specific language governing permissions and limitations
  *  under the License.
  ****************************************************************/
-package org.apache.cayenne.db.generic;
+
+package org.apache.cayenne.db.postgres;
 
 import org.apache.cayenne.CoreModule;
 import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
@@ -24,12 +25,12 @@ import org.apache.cayenne.access.translator.BatchTranslator;
 import org.apache.cayenne.access.translator.ProcedureTranslator;
 import org.apache.cayenne.access.translator.SQLTranslator;
 import org.apache.cayenne.access.translator.SelectTranslator;
+import org.apache.cayenne.access.types.CharType;
 import org.apache.cayenne.access.types.ExtendedType;
 import org.apache.cayenne.access.types.ExtendedTypeFactory;
+import org.apache.cayenne.access.types.JsonType;
 import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
-import org.apache.cayenne.db.Database;
-import org.apache.cayenne.db.BaseDetector;
-import org.apache.cayenne.db.IdentifierQuotes;
+import org.apache.cayenne.db.BaseDatabaseFactory;
 import org.apache.cayenne.db.PkGenerator;
 import org.apache.cayenne.di.Inject;
 import org.apache.cayenne.log.SQLLogger;
@@ -43,14 +44,11 @@ import java.sql.SQLException;
 import java.util.List;
 
 /**
- * A fallback detector that matches any database, producing the generic {@link Database}. Registered for the "generic"
- * dialect, that is detected last, when no DB-specific detector matches the database.
- *
- * @since 6.0
+ * @since 1.2
  */
-public class GenericDetector extends BaseDetector {
+public class PostgresDatabaseFactory extends BaseDatabaseFactory {
 
-    public GenericDetector(
+    public PostgresDatabaseFactory(
             @Inject SQLLogger sqlLogger,
             @Inject SelectTranslator selectTranslator,
             @Inject ProcedureTranslator procedureTranslator,
@@ -78,18 +76,19 @@ public class GenericDetector extends BaseDetector {
     }
 
     @Override
-    public boolean supportsDatabase(DatabaseMetaData md) {
-        return true;
+    public boolean supportsDatabase(DatabaseMetaData md) throws SQLException {
+        String dbName = md.getDatabaseProductName();
+        return dbName != null && dbName.toUpperCase().contains("POSTGRESQL");
     }
 
     @Override
-    public Database database(
+    public PostgresDatabase database(
             String name,
             DataSource dataSource,
             PkGenerator pkGenerator,
             DatabaseMetaData md) throws SQLException {
 
-        return new GenericDatabase(
+        return new PostgresDatabase(
                 name,
                 dataSource,
                 pkGenerator,
@@ -101,15 +100,17 @@ public class GenericDetector extends BaseDetector {
                 updateBatchTranslator,
                 deleteBatchTranslator,
                 createExtendedTypes(),
-                rowReaderFactory,
-                identifierQuotes(md));
+                rowReaderFactory);
     }
 
-    protected static IdentifierQuotes identifierQuotes(DatabaseMetaData md) throws SQLException {
-        // the driver reports a space if the database doesn't support quoted identifiers
-        String quote = md.getIdentifierQuoteString();
-        return quote == null || quote.isBlank()
-                ? IdentifierQuotes.NONE
-                : new IdentifierQuotes(quote, quote);
+    @Override
+    protected void appendExtendedTypes(List<ExtendedType> types) {
+        super.appendExtendedTypes(types);
+
+        CharType charType = new CharType(true, false);
+        types.add(charType);
+        types.add(new PostgresByteArrayType(true, true));
+        types.add(new JsonType(charType, false));
+        types.add(new PostgresTimestampTzType());
     }
 }

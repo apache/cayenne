@@ -17,7 +17,7 @@
  *  under the License.
  ****************************************************************/
 
-package org.apache.cayenne.db.sybase;
+package org.apache.cayenne.db.sqlserver;
 
 import org.apache.cayenne.CoreModule;
 import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
@@ -30,9 +30,10 @@ import org.apache.cayenne.access.types.ByteType;
 import org.apache.cayenne.access.types.CharType;
 import org.apache.cayenne.access.types.ExtendedType;
 import org.apache.cayenne.access.types.ExtendedTypeFactory;
+import org.apache.cayenne.access.types.JsonType;
 import org.apache.cayenne.access.types.ShortType;
 import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
-import org.apache.cayenne.db.BaseDetector;
+import org.apache.cayenne.db.BaseDatabaseFactory;
 import org.apache.cayenne.db.PkGenerator;
 import org.apache.cayenne.di.Inject;
 import org.apache.cayenne.log.SQLLogger;
@@ -46,13 +47,13 @@ import java.sql.SQLException;
 import java.util.List;
 
 /**
- * Detects Sybase database from JDBC metadata.
+ * Detects SQLServer database from JDBC metadata.
  *
  * @since 1.2
  */
-public class SybaseDetector extends BaseDetector {
+public class SQLServerDatabaseFactory extends BaseDatabaseFactory {
 
-    public SybaseDetector(
+    public SQLServerDatabaseFactory(
             @Inject SQLLogger sqlLogger,
             @Inject SelectTranslator selectTranslator,
             @Inject ProcedureTranslator procedureTranslator,
@@ -81,25 +82,18 @@ public class SybaseDetector extends BaseDetector {
 
     @Override
     public boolean supportsDatabase(DatabaseMetaData md) throws SQLException {
-        // JTDS driver returns "sql server" for Sybase, so need to handle it differently
-        String driver = md.getDriverName();
-        if (driver != null && driver.toLowerCase().startsWith("jtds")) {
-            String url = md.getURL();
-            return url != null && url.toLowerCase().startsWith("jdbc:jtds:sybase:");
-        } else {
-            String dbName = md.getDatabaseProductName();
-            return dbName != null && dbName.toUpperCase().contains("ADAPTIVE SERVER");
-        }
+        String dbName = md.getDatabaseProductName();
+        return dbName != null && dbName.toUpperCase().contains("MICROSOFT SQL SERVER");
     }
 
     @Override
-    public SybaseDatabase database(
+    public SQLServerDatabase database(
             String name,
             DataSource dataSource,
             PkGenerator pkGenerator,
             DatabaseMetaData md) throws SQLException {
 
-        return new SybaseDatabase(
+        SQLServerDatabase database = new SQLServerDatabase(
                 name,
                 dataSource,
                 pkGenerator,
@@ -111,17 +105,33 @@ public class SybaseDetector extends BaseDetector {
                 updateBatchTranslator,
                 deleteBatchTranslator,
                 createExtendedTypes(),
-                rowReaderFactory);
+                rowReaderFactory,
+                md.getDatabaseMajorVersion());
+
+        // detect whether generated keys are supported
+        boolean generatedKeys = false;
+
+        try {
+            generatedKeys = md.supportsGetGeneratedKeys();
+        } catch (Throwable th) {
+            // catch exceptions resulting from incomplete JDBC3 implementation
+            // ** we have to catch Throwable, as unimplemented methods would result in
+            // "AbstractMethodError".
+        }
+        database.setSupportsGeneratedKeys(generatedKeys);
+        return database;
     }
 
     @Override
     protected void appendExtendedTypes(List<ExtendedType> types) {
         super.appendExtendedTypes(types);
 
-        types.add(new CharType(true, false));
+        CharType charType = new CharType(true, false);
+        types.add(charType);
         types.add(new ByteArrayType(true, false));
-        // address Sybase driver inability to handle java.lang.Short and java.lang.Byte
+        // address driver inability to handle java.lang.Short and java.lang.Byte
         types.add(new ShortType(true));
         types.add(new ByteType(true));
+        types.add(new JsonType(charType, true));
     }
 }

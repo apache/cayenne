@@ -17,7 +17,7 @@ description: cayenne core module architecture, conventions, and test infrastruct
   name via `getDialect()`, query SQL: SQL tree processor, identifier quoting, select/procedure translators; query
   execution, types, reverse engineering). An interface; `GenericDatabase` (in `db.generic`) is the generic
   implementation, and the per-DB subclasses of it live in `org.apache.cayenne.db.*` (`PostgresDatabase`,
-  `MySQLDatabase`, etc.). A `DatabaseDetector` per dialect creates it, along with its `ExtendedTypeMap`, and the
+  `MySQLDatabase`, etc.). A `DatabaseFactory` per dialect creates it, along with its `ExtendedTypeMap`, and the
   runtime creates each Database on first access, so startup doesn't connect to the DB
 - **`DDLGenerator`** (`org.apache.cayenne.db`) — The DDL of a `Database` (`getDDLGenerator()`): native column types,
   table / column / constraint statements, used only by the schema tools (DbGenerator, dbsync). `GenericDDLGenerator`
@@ -53,7 +53,7 @@ description: cayenne core module architecture, conventions, and test infrastruct
 | `configuration/` | Runtime bootstrap, XML config loading                               |
 | `query/`         | All query types                                                     |
 | `exp/`           | Expression/criteria parsing and evaluation                          |
-| `db/`            | `Database`, its per-DB subclasses and detectors, `DatabaseFactory`  |
+| `db/`            | `Database`, per-DB subclasses and factories, `DatabaseFactories`    |
 | `map/`           | ORM mapping metadata (`DataMap`, `ObjEntity`, etc.)                 |
 | `project/`       | Project model, XML loading and upgrades, cgen / DB import settings  |
 | `runtime/`       | `CayenneRuntime`, DI module wiring                                  |

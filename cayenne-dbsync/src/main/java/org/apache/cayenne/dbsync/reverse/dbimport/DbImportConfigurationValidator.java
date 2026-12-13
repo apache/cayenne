@@ -20,7 +20,7 @@
 package org.apache.cayenne.dbsync.reverse.dbimport;
 
 import org.apache.cayenne.db.Database;
-import org.apache.cayenne.db.DatabaseFactory;
+import org.apache.cayenne.db.DatabaseFactories;
 import org.apache.cayenne.di.Injector;
 import org.apache.cayenne.project.dbimport.Catalog;
 import org.apache.cayenne.project.dbimport.DbImport;
@@ -47,7 +47,7 @@ public class DbImportConfigurationValidator implements Cloneable {
 
         try {
             DataSource dataSource = config.createDataSource();
-            database = injector.getInstance(DatabaseFactory.class)
+            database = injector.getInstance(DatabaseFactories.class)
                     .database(config.getDialect(), null, dataSource, null);
         } catch (Exception ex) {
             throw new Exception("Error creating DataSource or Database for URL (" + config.getUrl() + ")", ex);

@@ -28,7 +28,7 @@ import org.apache.cayenne.project.Project;
 import org.apache.cayenne.datasource.CayenneDataSource;
 import org.apache.cayenne.db.Database;
 import org.apache.cayenne.dbsync.DbSyncModule;
-import org.apache.cayenne.db.DatabaseFactory;
+import org.apache.cayenne.db.DatabaseFactories;
 import org.apache.cayenne.dbsync.reverse.configuration.ToolsModule;
 import org.apache.cayenne.di.ClassLoaderManager;
 import org.apache.cayenne.di.Injector;
@@ -205,7 +205,7 @@ public class DbGeneratorMojo extends AbstractMojo {
     }
 
     private Database database(Injector injector, DataSource dataSource) {
-        return injector.getInstance(DatabaseFactory.class).database(dialect, null, dataSource, null);
+        return injector.getInstance(DatabaseFactories.class).database(dialect, null, dataSource, null);
     }
 
 }

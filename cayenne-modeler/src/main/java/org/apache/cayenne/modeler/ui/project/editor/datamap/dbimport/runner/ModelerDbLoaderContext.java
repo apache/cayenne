@@ -31,7 +31,7 @@ import org.apache.cayenne.modeler.service.classloader.ModelerClassLoader;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.util.Util;
-import org.apache.cayenne.db.DatabaseFactory;
+import org.apache.cayenne.db.DatabaseFactories;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -150,7 +150,7 @@ public class ModelerDbLoaderContext {
 
         try {
             ModelerClassLoader classLoader = application.getClassLoader();
-            DatabaseFactory dialects = application.createToolsInjector().getInstance(DatabaseFactory.class);
+            DatabaseFactories dialects = application.createToolsInjector().getInstance(DatabaseFactories.class);
             config.getDbLoaderConfig().setFiltersConfig(new FiltersConfigBuilder(dbImport)
                     .dataSource(new DBConnectorFactory(classLoader).makeDataSource(connectionInfo))
                     .database(new DBConnectorFactory(classLoader).makeDatabase(connectionInfo, dialects))
