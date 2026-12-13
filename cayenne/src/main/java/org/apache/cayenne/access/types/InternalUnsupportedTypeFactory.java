@@ -19,11 +19,11 @@
 
 package org.apache.cayenne.access.types;
 
+import org.apache.cayenne.CayenneRuntimeException;
+
 import java.sql.CallableStatement;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-
-import org.apache.cayenne.CayenneRuntimeException;
 
 /**
  * Extended type factory that produces types for Cayenne internal value types that could potentially make it to the DB.
@@ -35,7 +35,7 @@ public class InternalUnsupportedTypeFactory implements ExtendedTypeFactory {
 
     @Override
     public ExtendedType<?> getType(Class<?> objectClass) {
-        if(Marker.class.isAssignableFrom(objectClass)) {
+        if (Marker.class.isAssignableFrom(objectClass)) {
             return new ExtendedType<Marker>() {
                 @Override
                 public String getClassName() {
@@ -73,7 +73,7 @@ public class InternalUnsupportedTypeFactory implements ExtendedTypeFactory {
      */
     public interface Marker {
         /**
-         *  Error message in case this object made it to the DB
+         * Error message in case this object made it to the DB
          */
         default String errorMessage() {
             return "Trying to use internal type in the query.";

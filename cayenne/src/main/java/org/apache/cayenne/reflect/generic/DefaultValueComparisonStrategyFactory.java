@@ -20,7 +20,7 @@
 package org.apache.cayenne.reflect.generic;
 
 import org.apache.cayenne.access.types.ValueObjectType;
-import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
+import org.apache.cayenne.access.types.ValueObjectTypes;
 import org.apache.cayenne.di.Inject;
 import org.apache.cayenne.util.IdValues;
 
@@ -31,15 +31,15 @@ public class DefaultValueComparisonStrategyFactory implements ValueComparisonStr
 
     private static final ValueComparisonStrategy<Object> DEFAULT_STRATEGY = new DefaultValueComparisonStrategy();
 
-    private final ValueObjectTypeRegistry valueObjectTypeRegistry;
+    private final ValueObjectTypes valueObjectTypes;
 
-    public DefaultValueComparisonStrategyFactory(@Inject ValueObjectTypeRegistry valueObjectTypeRegistry) {
-        this.valueObjectTypeRegistry = valueObjectTypeRegistry;
+    public DefaultValueComparisonStrategyFactory(@Inject ValueObjectTypes valueObjectTypes) {
+        this.valueObjectTypes = valueObjectTypes;
     }
 
     @Override
     public ValueComparisonStrategy<Object> getStrategy(Class<?> valueType) {
-        ValueObjectType<?, ?> valueObjectType = valueObjectTypeRegistry.getValueType(valueType);
+        ValueObjectType<?, ?> valueObjectType = valueObjectTypes.getType(valueType);
         if(valueObjectType == null) {
             return DEFAULT_STRATEGY;
         } else {

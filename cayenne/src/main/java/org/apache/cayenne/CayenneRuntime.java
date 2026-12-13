@@ -31,7 +31,7 @@ import org.apache.cayenne.access.QueryContext;
 import org.apache.cayenne.access.flush.RuntimeFlushAction;
 import org.apache.cayenne.access.flush.RuntimeFlushActionFactory;
 import org.apache.cayenne.access.lifecycle.LifecycleEventsManager;
-import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
+import org.apache.cayenne.access.types.ValueObjectTypes;
 import org.apache.cayenne.cache.NestedQueryCache;
 import org.apache.cayenne.cache.QueryCache;
 import org.apache.cayenne.di.Injector;
@@ -89,7 +89,7 @@ public class CayenneRuntime implements DataChannel {
     private final RuntimeFlushAction flushAction;
     private final EventManager eventManager;
     private final QueryCache queryCache;
-    private final ValueObjectTypeRegistry valueObjectTypeRegistry;
+    private final ValueObjectTypes valueObjectTypes;
     private final LifecycleEventsManager lifecycleEventsManager;
 
     private final CompiledMapping mapping;
@@ -134,7 +134,7 @@ public class CayenneRuntime implements DataChannel {
         this.transactionFactory = injector.getInstance(TransactionFactory.class);
         this.eventManager = injector.getInstance(EventManager.class);
         this.queryCache = new NestedQueryCache(injector.getInstance(QueryCache.class));
-        this.valueObjectTypeRegistry = injector.getInstance(ValueObjectTypeRegistry.class);
+        this.valueObjectTypes = injector.getInstance(ValueObjectTypes.class);
         this.lifecycleEventsManager = new LifecycleEventsManager();
 
         this.databases = new HashMap<>();
@@ -573,7 +573,7 @@ public class CayenneRuntime implements DataChannel {
     private List<QueryResult> onQueryNoFilters(QueryContext context) {
         // transaction note: we don't wrap this code in transaction to reduce transaction scope to just the DB
         // operation for better performance ... query action will start a transaction itself when and if needed
-        return new RuntimeQueryAction(this, transactionManager, transactionFactory, valueObjectTypeRegistry, context)
+        return new RuntimeQueryAction(this, transactionManager, transactionFactory, valueObjectTypes, context)
                 .execute();
     }
 

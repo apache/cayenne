@@ -22,7 +22,7 @@ package org.apache.cayenne.query.resolved;
 import org.apache.cayenne.ObjectId;
 import org.apache.cayenne.Persistent;
 import org.apache.cayenne.access.types.ValueObjectType;
-import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
+import org.apache.cayenne.access.types.ValueObjectTypes;
 import org.apache.cayenne.exp.Expression;
 import org.apache.cayenne.query.ObjectSelect;
 import org.apache.cayenne.exp.TraversalHandler;
@@ -38,28 +38,28 @@ import java.util.function.Function;
  * {@link Expression#appendAsString(Appendable)} where previously used for that,
  * but it can't handle custom value objects properly (see CAY-2210).
  *
- * @see ValueObjectTypeRegistry
+ * @see ValueObjectTypes
  * @since 4.2
  */
 class ToCacheKeyTraversalHandler implements TraversalHandler {
 
-    private ValueObjectTypeRegistry registry;
+    private ValueObjectTypes valueObjectTypes;
     private StringBuilder out;
     private Function<ObjectSelect<?>, String> subqueryKeyBuilder;
 
-    ToCacheKeyTraversalHandler(ValueObjectTypeRegistry registry, StringBuilder out) {
-        this(registry, out, null);
+    ToCacheKeyTraversalHandler(ValueObjectTypes valueObjectTypes, StringBuilder out) {
+        this(valueObjectTypes, out, null);
     }
 
     /**
      * @param subqueryKeyBuilder a function that builds the cache keys of the subqueries found in the expression
      */
     ToCacheKeyTraversalHandler(
-            ValueObjectTypeRegistry registry,
+            ValueObjectTypes valueObjectTypes,
             StringBuilder out,
             Function<ObjectSelect<?>, String> subqueryKeyBuilder) {
         this.subqueryKeyBuilder = subqueryKeyBuilder;
-        this.registry = registry;
+        this.valueObjectTypes = valueObjectTypes;
         this.out = out;
     }
 
@@ -119,8 +119,8 @@ class ToCacheKeyTraversalHandler implements TraversalHandler {
             Enum<?> e = (Enum<?>) leaf;
             out.append("e:").append(leaf.getClass().getName()).append(':').append(e.ordinal());
         } else {
-            ValueObjectType<Object, ?> valueObjectType;
-            if (registry == null || (valueObjectType = registry.getValueType(leaf.getClass())) == null) {
+            ValueObjectType<Object, ?> valueObjectType = valueObjectTypes.getType(leaf.getClass());
+            if (valueObjectType == null) {
                 IdValues.appendCacheKeyValue(out, leaf);
             } else {
                 out.append(valueObjectType.toCacheKey(leaf));

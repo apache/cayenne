@@ -22,6 +22,7 @@ import org.apache.cayenne.ConfigurationException;
 import org.apache.cayenne.ObjectId;
 import org.apache.cayenne.Persistent;
 import org.apache.cayenne.RuntimeProperties;
+import org.apache.cayenne.access.types.ValueObjectTypes;
 import org.apache.cayenne.cache.QueryCache;
 import org.apache.cayenne.di.Inject;
 import org.apache.cayenne.project.Project;
@@ -32,9 +33,7 @@ import java.util.function.Supplier;
 
 /**
  * Creates a {@link DataContextFactory}, resolving its settings from the project and {@link RuntimeProperties}.
- * Subclass it and override
- * {@link #createFactory(DataRowStoreFactory, QueryCache, Supplier, DataRowStore, boolean, boolean, int)} to install a
- * custom factory.
+ * Subclass it and override {@link #create(Project, DataRowStore)} to install a custom factory.
  *
  * @since 6.0
  */
@@ -43,44 +42,30 @@ public class DataContextFactoryFactory implements ObjectContextFactoryFactory {
     protected final RuntimeProperties properties;
     protected final DataRowStoreFactory dataRowStoreFactory;
     protected final QueryCache queryCache;
+    protected final ValueObjectTypes valueObjectTypes;
 
     public DataContextFactoryFactory(
             @Inject RuntimeProperties properties,
             @Inject DataRowStoreFactory dataRowStoreFactory,
-            @Inject QueryCache queryCache) {
+            @Inject QueryCache queryCache,
+            @Inject ValueObjectTypes valueObjectTypes) {
         this.properties = properties;
         this.dataRowStoreFactory = dataRowStoreFactory;
         this.queryCache = queryCache;
+        this.valueObjectTypes = valueObjectTypes;
     }
 
     @Override
     public ObjectContextFactory create(Project project, DataRowStore snapshotCache) {
-        return createFactory(
+        return new DataContextFactory(
                 dataRowStoreFactory,
                 queryCache,
+                valueObjectTypes,
                 objectMapFactory(),
                 snapshotCache,
                 project.isValidatingObjectsOnCommit(),
                 properties.getBoolean(RuntimeProperties.CONTEXTS_SYNC_PROPERTY, false),
                 properties.getInt(RuntimeProperties.MAX_ID_QUALIFIER_SIZE_PROPERTY, -1));
-    }
-
-    protected DataContextFactory createFactory(
-            DataRowStoreFactory dataRowStoreFactory,
-            QueryCache queryCache,
-            Supplier<Map<ObjectId, Persistent>> objectMapFactory,
-            DataRowStore snapshotCache,
-            boolean validatingObjectsOnCommit,
-            boolean syncWithSnapshotCache,
-            int maxIdQualifierSize) {
-        return new DataContextFactory(
-                dataRowStoreFactory,
-                queryCache,
-                objectMapFactory,
-                snapshotCache,
-                validatingObjectsOnCommit,
-                syncWithSnapshotCache,
-                maxIdQualifierSize);
     }
 
     /**

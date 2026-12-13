@@ -32,6 +32,7 @@ import org.apache.cayenne.QueryResult;
 import org.apache.cayenne.ResultBatchIterator;
 import org.apache.cayenne.ResultIterator;
 import org.apache.cayenne.ResultIteratorCallback;
+import org.apache.cayenne.access.types.ValueObjectTypes;
 import org.apache.cayenne.cache.QueryCache;
 import org.apache.cayenne.event.EventManager;
 import org.apache.cayenne.graph.ArcId;
@@ -39,8 +40,8 @@ import org.apache.cayenne.graph.CompoundDiff;
 import org.apache.cayenne.graph.GraphDiff;
 import org.apache.cayenne.graph.GraphEvent;
 import org.apache.cayenne.map.compiled.CompiledEmbeddedAttribute;
-import org.apache.cayenne.map.compiled.CompiledMapping;
 import org.apache.cayenne.map.compiled.CompiledEntity;
+import org.apache.cayenne.map.compiled.CompiledMapping;
 import org.apache.cayenne.map.compiled.CompiledProperty;
 import org.apache.cayenne.map.compiled.CompiledRelationship;
 import org.apache.cayenne.map.compiled.CompiledToManyRelationship;
@@ -66,6 +67,7 @@ public class DataContext implements ObjectContext {
     protected final DataChannel channel;
     protected final DataContextObjectStore objectStore;
     protected final QueryCache queryCache;
+    protected final ValueObjectTypes valueObjectTypes;
     protected final boolean validatingObjectsOnCommit;
     protected final boolean usingSharedSnapshotCache;
     protected final int maxIdQualifierSize;
@@ -105,13 +107,15 @@ public class DataContext implements ObjectContext {
             boolean usingSharedSnapshotCache,
             boolean validatingObjectsOnCommit,
             int maxIdQualifierSize,
-            QueryCache queryCache) {
+            QueryCache queryCache,
+            ValueObjectTypes valueObjectTypes) {
 
         this.channel = Objects.requireNonNull(channel);
         this.usingSharedSnapshotCache = usingSharedSnapshotCache;
         this.validatingObjectsOnCommit = validatingObjectsOnCommit;
         this.maxIdQualifierSize = maxIdQualifierSize;
         this.queryCache = queryCache;
+        this.valueObjectTypes = Objects.requireNonNull(valueObjectTypes);
         this.graphAction = new DataContextGraphAction(this);
 
         // "this" escapes to the ObjectStore before the constructor completes. This is safe as long as the store
@@ -854,7 +858,7 @@ public class DataContext implements ObjectContext {
     }
 
     List<QueryResult> onQuery(QueryContext context, boolean ignoreLocalCache) {
-        return new DataContextQueryAction(this, context, ignoreLocalCache).execute();
+        return new DataContextQueryAction(this, context, ignoreLocalCache, valueObjectTypes).execute();
     }
 
     /**
@@ -996,6 +1000,7 @@ public class DataContext implements ObjectContext {
         private boolean validatingObjectsOnCommit = true;
         private int maxIdQualifierSize = 10000;
         private QueryCache queryCache;
+        private ValueObjectTypes valueObjectTypes;
 
         protected Builder(DataChannel channel) {
             this.channel = Objects.requireNonNull(channel);
@@ -1067,6 +1072,17 @@ public class DataContext implements ObjectContext {
             return this;
         }
 
+        /**
+         * Sets the value object types, used to build the cache keys of the queries. If not set, only the standard
+         * value object types are known to the context.
+         *
+         * @since 6.0
+         */
+        public Builder valueObjectTypes(ValueObjectTypes valueObjectTypes) {
+            this.valueObjectTypes = valueObjectTypes;
+            return this;
+        }
+
         public DataContext build() {
             return new DataContext(
                     channel,
@@ -1076,7 +1092,8 @@ public class DataContext implements ObjectContext {
                     usingSharedSnapshotCache,
                     validatingObjectsOnCommit,
                     maxIdQualifierSize,
-                    queryCache);
+                    queryCache,
+                    valueObjectTypes != null ? valueObjectTypes : new ValueObjectTypes(List.of()));
         }
     }
 }

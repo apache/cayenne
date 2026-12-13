@@ -24,7 +24,7 @@ import org.apache.cayenne.map.compiled.CompiledTable;
 import org.apache.cayenne.map.compiled.CompiledEntity;
 import org.apache.cayenne.query.PrefetchTreeNode;
 import org.apache.cayenne.query.Query;
-import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
+import org.apache.cayenne.access.types.ValueObjectTypes;
 import org.apache.cayenne.query.QueryCacheStrategy;
 import org.apache.cayenne.query.ResultSegments;
 
@@ -106,7 +106,7 @@ public sealed interface ResolvedQuery permits ResolvedSelect, ResolvedSQL, Resol
      * @param valueObjectTypes the registry rendering the values of value object types found in the query into the
      *                         key, or null to render them with their own String form
      */
-    default String cacheKey(ValueObjectTypeRegistry valueObjectTypes) {
+    default String cacheKey(ValueObjectTypes valueObjectTypes) {
         return null;
     }
 

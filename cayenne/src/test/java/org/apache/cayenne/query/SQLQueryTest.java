@@ -19,6 +19,7 @@
 package org.apache.cayenne.query;
 
 import org.apache.cayenne.DataRow;
+import org.apache.cayenne.access.types.ValueObjectTypes;
 import org.apache.cayenne.db.Dialects;
 import org.apache.cayenne.map.compiled.CompiledMapping;
 import org.apache.cayenne.map.compiled.TestMappings;
@@ -26,6 +27,8 @@ import org.apache.cayenne.query.resolved.ResolvedQuery;
 import org.apache.cayenne.query.resolved.ResolvedSQL;
 import org.apache.cayenne.unit.db.TestDatabase;
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -130,20 +133,21 @@ public class SQLQueryTest {
 	public void getMetadata_ParamsArray_Multiple_Cache() {
 
 		CompiledMapping mapping = TestMappings.empty();
+		ValueObjectTypes valueObjectTypes = new ValueObjectTypes(List.of());
 		ResolvedQuery md0 = SQLQuery.of("bla").localCache().resolve(mapping);
 		ResolvedQuery md1 = SQLQuery.of("bla").localCache().paramsArray("a").resolve(mapping);
 		ResolvedQuery md2 = SQLQuery.of("bla").localCache().paramsArray("a", "b").resolve(mapping);
 		ResolvedQuery md3 = SQLQuery.of("bla").localCache().paramsArray(null, "b").resolve(mapping);
 
-		assertNotNull(md0.cacheKey(null));
-		assertNotNull(md1.cacheKey(null));
-		assertNotNull(md2.cacheKey(null));
-		assertNotNull(md3.cacheKey(null));
+		assertNotNull(md0.cacheKey(valueObjectTypes));
+		assertNotNull(md1.cacheKey(valueObjectTypes));
+		assertNotNull(md2.cacheKey(valueObjectTypes));
+		assertNotNull(md3.cacheKey(valueObjectTypes));
 		
-		assertNotEquals(md0.cacheKey(null), md1.cacheKey(null));
-		assertNotEquals(md0.cacheKey(null), md2.cacheKey(null));
-		assertNotEquals(md1.cacheKey(null), md2.cacheKey(null));
-		assertNotEquals(md3.cacheKey(null), md2.cacheKey(null));
+		assertNotEquals(md0.cacheKey(valueObjectTypes), md1.cacheKey(valueObjectTypes));
+		assertNotEquals(md0.cacheKey(valueObjectTypes), md2.cacheKey(valueObjectTypes));
+		assertNotEquals(md1.cacheKey(valueObjectTypes), md2.cacheKey(valueObjectTypes));
+		assertNotEquals(md3.cacheKey(valueObjectTypes), md2.cacheKey(valueObjectTypes));
 	}
 
 	@Test

@@ -18,9 +18,9 @@
  ****************************************************************/
 package org.apache.cayenne.map.compiled;
 
-import org.apache.cayenne.access.types.DefaultValueObjectTypeRegistry;
+import org.apache.cayenne.access.types.ValueObjectTypes;
 import org.apache.cayenne.access.types.ValueObjectType;
-import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
+import org.apache.cayenne.access.types.ValueObjectTypes;
 import org.apache.cayenne.di.AdhocObjectFactory;
 import org.apache.cayenne.di.ClassLoaderManager;
 import org.apache.cayenne.di.DIBootstrap;
@@ -45,7 +45,7 @@ public final class TestMappings {
     // the collaborators of the compiler, as a DI container with the core bindings and no value object types
     private static final Injector INJECTOR = DIBootstrap.createInjector(binder -> {
         binder.bindList(ValueObjectType.class);
-        binder.bind(ValueObjectTypeRegistry.class).to(DefaultValueObjectTypeRegistry.class);
+        binder.bind(ValueObjectTypes.class).to(ValueObjectTypes.class);
         binder.bind(ValueComparisonStrategyFactory.class).to(DefaultValueComparisonStrategyFactory.class);
         binder.bind(ClassLoaderManager.class).to(DefaultClassLoaderManager.class);
         binder.bind(AdhocObjectFactory.class).to(DefaultAdhocObjectFactory.class);

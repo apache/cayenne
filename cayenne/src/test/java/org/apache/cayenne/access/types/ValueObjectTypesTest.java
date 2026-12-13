@@ -19,6 +19,9 @@
 
 package org.apache.cayenne.access.types;
 
+import java.math.BigDecimal;
+import java.math.BigInteger;
+import java.time.Period;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -27,13 +30,13 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class DefaultValueObjectTypeRegistryTest {
+public class ValueObjectTypesTest {
 
-    DefaultValueObjectTypeRegistry registry;
+    ValueObjectTypes valueObjectTypes;
     ValueObjectType valueObjectType1, valueObjectType2;
 
     @BeforeEach
-    public void setUpRegistry() {
+    public void setUp() {
         valueObjectType1 = new StubValueObjectType<>(Integer.class, Integer.class);
         valueObjectType2 = new StubValueObjectType<>(Number.class, Integer.class);
 
@@ -41,32 +44,30 @@ public class DefaultValueObjectTypeRegistryTest {
         list.add(valueObjectType1);
         list.add(valueObjectType2);
 
-        registry = new DefaultValueObjectTypeRegistry(list);
+        valueObjectTypes = new ValueObjectTypes(list);
     }
 
     @Test
-    public void initialState() {
-        assertEquals(2, registry.typeCache.size());
-        assertTrue(registry.typeCache.containsKey(Integer.class.getName()));
-        assertTrue(registry.typeCache.containsKey(Number.class.getName()));
-        assertFalse(registry.typeCache.containsKey(String.class.getName()));
-        assertFalse(registry.typeCache.containsKey(Float.class.getName()));
+    public void getType() {
+        assertSame(valueObjectType1, valueObjectTypes.getType(Integer.class));
+        assertSame(valueObjectType2, valueObjectTypes.getType(Number.class));
+        assertNull(valueObjectTypes.getType(Float.class));
+        assertNull(valueObjectTypes.getType(String.class));
     }
 
     @Test
-    public void getValueType() throws Exception {
-        ValueObjectType<?,?> valueObjectType = registry.getValueType(Integer.class);
-        assertSame(valueObjectType1, valueObjectType);
+    public void standardTypes() {
+        assertInstanceOf(BigIntegerValueType.class, valueObjectTypes.getType(BigInteger.class));
+        assertInstanceOf(BigDecimalValueType.class, valueObjectTypes.getType(BigDecimal.class));
+        assertInstanceOf(PeriodValueType.class, valueObjectTypes.getType(Period.class));
+        assertInstanceOf(CharacterValueType.class, valueObjectTypes.getType(Character.class));
+    }
 
-        valueObjectType = registry.getValueType(Float.class);
-        assertNull(valueObjectType);
-
-        valueObjectType = registry.getValueType(String.class);
-        assertNull(valueObjectType);
-
-        assertEquals(2, registry.typeCache.size());
-        assertFalse(registry.typeCache.containsKey(String.class.getName()));
-        assertFalse(registry.typeCache.containsKey(Float.class.getName()));
+    @Test
+    public void standardTypes_Replaced() {
+        ValueObjectType<Period, String> periodType = new StubValueObjectType<>(Period.class, String.class);
+        ValueObjectTypes valueObjectTypes = new ValueObjectTypes(List.of(periodType));
+        assertSame(periodType, valueObjectTypes.getType(Period.class));
     }
 
 }

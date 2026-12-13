@@ -19,7 +19,7 @@
 package org.apache.cayenne.db.generic;
 
 import org.apache.cayenne.access.jdbc.reader.DefaultRowReaderFactory;
-import org.apache.cayenne.access.types.DefaultValueObjectTypeRegistry;
+import org.apache.cayenne.access.types.ValueObjectTypes;
 import org.apache.cayenne.db.Database;
 import org.apache.cayenne.db.IdentifierQuotes;
 import org.junit.jupiter.api.Test;
@@ -56,7 +56,7 @@ public class GenericDatabaseFactoryTest {
                 null,
                 List.of(),
                 List.of(),
-                new DefaultValueObjectTypeRegistry(List.of()),
+                new ValueObjectTypes(List.of()),
                 new DefaultRowReaderFactory());
 
         return factory.database("test", null, null, metaData(identifierQuoteString));

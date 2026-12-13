@@ -19,7 +19,7 @@
 
 package org.apache.cayenne.query.resolved;
 
-import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
+import org.apache.cayenne.access.types.ValueObjectTypes;
 import org.apache.cayenne.db.Database;
 import org.apache.cayenne.map.compiled.CompiledDataMap;
 import org.apache.cayenne.map.compiled.CompiledEntity;
@@ -70,7 +70,7 @@ public record ResolvedSQL(
 
     // the key has no value object types to render, so it is computed by the query
     @Override
-    public String cacheKey(ValueObjectTypeRegistry valueObjectTypes) {
+    public String cacheKey(ValueObjectTypes valueObjectTypes) {
         return cacheKey;
     }
 

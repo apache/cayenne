@@ -23,6 +23,7 @@ import org.apache.cayenne.DataChannel;
 import org.apache.cayenne.ObjectContext;
 import org.apache.cayenne.ObjectId;
 import org.apache.cayenne.Persistent;
+import org.apache.cayenne.access.types.ValueObjectTypes;
 import org.apache.cayenne.cache.NestedQueryCache;
 import org.apache.cayenne.cache.QueryCache;
 
@@ -39,6 +40,7 @@ public class DataContextFactory implements ObjectContextFactory {
 
     protected final DataRowStoreFactory dataRowStoreFactory;
     protected final QueryCache queryCache;
+    protected final ValueObjectTypes valueObjectTypes;
     protected final Supplier<Map<ObjectId, Persistent>> objectMapFactory;
     protected final DataRowStore sharedSnapshotCache;
     protected final boolean validatingObjectsOnCommit;
@@ -59,6 +61,7 @@ public class DataContextFactory implements ObjectContextFactory {
     public DataContextFactory(
             DataRowStoreFactory dataRowStoreFactory,
             QueryCache queryCache,
+            ValueObjectTypes valueObjectTypes,
             Supplier<Map<ObjectId, Persistent>> objectMapFactory,
             DataRowStore sharedSnapshotCache,
             boolean validatingObjectsOnCommit,
@@ -67,6 +70,7 @@ public class DataContextFactory implements ObjectContextFactory {
 
         this.dataRowStoreFactory = dataRowStoreFactory;
         this.queryCache = queryCache;
+        this.valueObjectTypes = valueObjectTypes;
         this.objectMapFactory = objectMapFactory;
         this.sharedSnapshotCache = sharedSnapshotCache;
         this.validatingObjectsOnCommit = validatingObjectsOnCommit;
@@ -121,6 +125,7 @@ public class DataContextFactory implements ObjectContextFactory {
                 .objectMap(objectMapFactory.get())
                 .syncWithSnapshotCache(syncWithSnapshotCache)
                 .maxIdQualifierSize(maxIdQualifierSize)
-                .queryCache(new NestedQueryCache(queryCache));
+                .queryCache(new NestedQueryCache(queryCache))
+                .valueObjectTypes(valueObjectTypes);
     }
 }

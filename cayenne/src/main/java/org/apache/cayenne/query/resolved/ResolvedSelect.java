@@ -22,7 +22,7 @@ package org.apache.cayenne.query.resolved;
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.EmbeddableObject;
 import org.apache.cayenne.Persistent;
-import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
+import org.apache.cayenne.access.types.ValueObjectTypes;
 import org.apache.cayenne.exp.AggregateFunctionCallExp;
 import org.apache.cayenne.exp.ConcatExp;
 import org.apache.cayenne.exp.CountExp;
@@ -125,7 +125,7 @@ public record ResolvedSelect(
      * entity, the columns, the qualifier, the orderings, the fetch range and the prefetches.
      */
     @Override
-    public String cacheKey(ValueObjectTypeRegistry valueObjectTypes) {
+    public String cacheKey(ValueObjectTypes valueObjectTypes) {
         return cacheStrategy != QueryCacheStrategy.NO_CACHE ? cacheKey(this, valueObjectTypes) : null;
     }
 
@@ -133,7 +133,7 @@ public record ResolvedSelect(
      * Computes the cache key of a select regardless of its cache strategy (a subquery is keyed whether or not it
      * caches).
      */
-    private static String cacheKey(ResolvedSelect select, ValueObjectTypeRegistry valueObjectTypes) {
+    private static String cacheKey(ResolvedSelect select, ValueObjectTypes valueObjectTypes) {
         StringBuilder key = new StringBuilder();
         CompiledMapping mapping = select.mapping;
 

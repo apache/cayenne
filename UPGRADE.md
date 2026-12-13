@@ -478,10 +478,20 @@
      `registerType(..)`, `unregisterType(..)`, `addFactory(..)` and `removeFactory(..)` are removed. Instead of
      changing the types of a Database at runtime, add them with `CoreModuleExtender.addExtendedType(..)` and
      `addExtendedTypeFactory(..)`, or override `appendExtendedTypes(List)` in a custom database factory.
-   * The built-in type factories (of value objects, enums, byte and char arrays, Serializable objects) are no longer
-     created by `ExtendedTypes`. The database factory appends them after the user factories, in
+   * The built-in type factories (of enums and Serializable objects) are no longer created by `ExtendedTypes`. The
+     database factory appends them after the user factories, in
      `BaseDatabaseFactory.appendExtendedTypeFactories(List, Map)`. `BaseDatabaseFactory.createExtendedTypes()`
      assembles the types and the factories: a custom database factory that doesn't extend it does the same.
+   * The `ValueObjectTypeRegistry` interface and its `DefaultValueObjectTypeRegistry` implementation are merged into
+     the `ValueObjectTypes` class, and `getValueType(Class)` is renamed to `getType(Class)`. Inject `ValueObjectTypes`
+     instead of the registry. It includes the standard value object types (of `BigInteger`, `BigDecimal`, `Period`
+     and `Character`), so a custom registry binding is no longer needed to replace one: add the replacement with
+     `CoreModuleExtender.addValueObjectType(..)`.
+   * `ValueObjectTypeFactory` is removed. The database factory creates upfront the ExtendedType of each value object
+     type, as a `ValueObjectExtendedType` over the type of its target class, and the types of `char[]`, `Character[]`
+     and `Byte[]`. So these types now take precedence over a user `ExtendedTypeFactory` (but not over an ExtendedType
+     registered for the class), and a value object type whose target class has no ExtendedType fails the creation of
+     the Database.
 
 ## Upgrading from 4.2 to 5.0
 
@@ -1169,7 +1179,7 @@ application can skip it.
    public constructors. Subclass `DataContext` through its protected constructor, extend `DataContextFactory` and
    override `newBuilder(DataChannel)` to produce your subclass. `DataContextFactory` is no longer injected, it takes
    its settings in the constructor, so create it in a subclass of `DataContextFactoryFactory` overriding
-   `createFactory(..)`, and bind the provider:
+   `create(..)`, and bind the provider:
    ```java
    CayenneRuntime.of()
            .addProject("cayenne-project.xml")

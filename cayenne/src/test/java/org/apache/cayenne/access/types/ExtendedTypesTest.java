@@ -104,31 +104,29 @@ public class ExtendedTypesTest {
 
     @Test
     public void delegatesRequired() {
-        CharType stringType = new CharType(false, true);
-        ByteArrayType bytesType = new ByteArrayType(false, true);
-
-        assertThrows(NullPointerException.class, () -> new ByteOrCharArrayFactory(null, bytesType));
-        assertThrows(NullPointerException.class, () -> new ByteOrCharArrayFactory(stringType, null));
         assertThrows(NullPointerException.class, () -> new SerializableTypeFactory(null));
     }
 
     @Test
-    public void builtInFactories() {
+    public void derivedTypes() {
         ExtendedTypes types = TestExtendedTypes.of();
-        assertInstanceOf(ByteOrCharArrayFactory.CharacterType.class, types.getType(Character.class));
-        assertInstanceOf(ByteOrCharArrayFactory.ByteWrapperArrayType.class, types.getType(Byte[].class));
+        assertInstanceOf(ValueObjectExtendedType.class, types.getType(Character.class));
+        assertInstanceOf(CharArrayType.class, types.getType(char[].class));
+        assertInstanceOf(CharacterArrayType.class, types.getType(Character[].class));
+        assertInstanceOf(ByteWrapperArrayType.class, types.getType(Byte[].class));
     }
 
     @Test
     public void userFactoriesFirst() {
-        ExtendedType tstType = new MockExtendedType(Character.class);
-        ExtendedTypeFactory factory = c -> c == Character.class ? tstType : null;
+        // an enum would otherwise be handled by a built-in factory
+        ExtendedType tstType = new MockExtendedType(MockEnum.class);
+        ExtendedTypeFactory factory = c -> c == MockEnum.class ? tstType : null;
 
         ExtendedTypes types = TestExtendedTypes.of(
-                new DefaultValueObjectTypeRegistry(List.of()),
+                new ValueObjectTypes(List.of()),
                 List.of(factory));
 
-        assertSame(tstType, types.getType(Character.class));
+        assertSame(tstType, types.getType(MockEnum.class));
     }
 
     static class SerializableValue implements Serializable {

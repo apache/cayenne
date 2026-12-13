@@ -41,8 +41,7 @@ import org.apache.cayenne.access.translator.select.DatabaseDelegatedSelectTransl
 import org.apache.cayenne.access.translator.sql.DefaultSQLTranslator;
 import org.apache.cayenne.access.translator.sql.DefaultTemplateContextFactory;
 import org.apache.cayenne.access.translator.sql.TemplateContextFactory;
-import org.apache.cayenne.access.types.DefaultValueObjectTypeRegistry;
-import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
+import org.apache.cayenne.access.types.ValueObjectTypes;
 import org.apache.cayenne.db.DatabaseFactories;
 import org.apache.cayenne.di.AdhocObjectFactory;
 import org.apache.cayenne.di.Binder;
@@ -90,7 +89,7 @@ public class ToolsModule implements Module {
 
         binder.bind(Logger.class).toInstance(logger);
 
-        binder.bind(ValueObjectTypeRegistry.class).to(DefaultValueObjectTypeRegistry.class);
+        binder.bind(ValueObjectTypes.class).to(ValueObjectTypes.class);
         binder.bind(ValueComparisonStrategyFactory.class).to(DefaultValueComparisonStrategyFactory.class);
 
         binder.bind(ClassLoaderManager.class).to(DefaultClassLoaderManager.class);

@@ -19,7 +19,7 @@
 package org.apache.cayenne.access;
 
 import org.apache.cayenne.CayenneRuntime;
-import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
+import org.apache.cayenne.access.types.ValueObjectTypes;
 import org.apache.cayenne.cache.MockQueryCache;
 import org.apache.cayenne.cache.QueryCache;
 import org.apache.cayenne.cache.QueryCacheEntryFactory;
@@ -78,7 +78,7 @@ public class RuntimeQueryActionIT {
                 domain,
                 domain.getInjector().getInstance(TransactionManager.class),
                 domain.getInjector().getInstance(TransactionFactory.class),
-                domain.getInjector().getInstance(ValueObjectTypeRegistry.class),
+                domain.getInjector().getInstance(ValueObjectTypes.class),
                 context).execute();
     }
 

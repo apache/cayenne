@@ -22,14 +22,14 @@ package org.apache.cayenne.query.resolved;
 import org.apache.cayenne.ObjectId;
 import org.apache.cayenne.Persistent;
 import org.apache.cayenne.access.types.ValueObjectType;
-import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
+import org.apache.cayenne.access.types.ValueObjectTypes;
 import org.apache.cayenne.exp.ExpressionFactory;
 import org.apache.cayenne.exp.TraversalHandler;
 import org.apache.cayenne.testdo.testmap.Artist;
 import org.apache.cayenne.testdo.testmap.Painting;
 import org.apache.cayenne.query.PrefetchProcessor;
 import org.apache.cayenne.query.PrefetchTreeNode;
-import org.apache.cayenne.access.types.DefaultValueObjectTypeRegistry;
+import org.apache.cayenne.access.types.ValueObjectTypes;
 import org.apache.cayenne.unit.TestObjects;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -42,12 +42,12 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class ToCacheKeyTraversalHandlerTest {
 
-    private ValueObjectTypeRegistry registry;
+    private ValueObjectTypes valueObjectTypes;
     private StringBuilder cacheKey;
 
     @BeforeEach
     public void createObjects() {
-        registry = new DefaultValueObjectTypeRegistry(List.of(new PlaceholderDoubleType(), new TestValueType()));
+        valueObjectTypes = new ValueObjectTypes(List.of(new PlaceholderDoubleType(), new TestValueType()));
     }
 
     /**
@@ -313,7 +313,7 @@ public class ToCacheKeyTraversalHandlerTest {
     }
 
     private TraversalHandler newHandler() {
-        return new ToCacheKeyTraversalHandler(registry, cacheKey = new StringBuilder());
+        return new ToCacheKeyTraversalHandler(valueObjectTypes, cacheKey = new StringBuilder());
     }
 
     private PrefetchProcessor newPrefetchProcessor() {

@@ -19,6 +19,7 @@
 
 package org.apache.cayenne.db;
 
+import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.access.jdbc.reader.RowReaderFactory;
 import org.apache.cayenne.access.translator.BatchTranslator;
 import org.apache.cayenne.access.translator.ProcedureTranslator;
@@ -27,10 +28,12 @@ import org.apache.cayenne.access.translator.SelectTranslator;
 import org.apache.cayenne.access.types.BigDecimalType;
 import org.apache.cayenne.access.types.BooleanType;
 import org.apache.cayenne.access.types.ByteArrayType;
-import org.apache.cayenne.access.types.ByteOrCharArrayFactory;
 import org.apache.cayenne.access.types.ByteType;
+import org.apache.cayenne.access.types.ByteWrapperArrayType;
 import org.apache.cayenne.access.types.CalendarType;
+import org.apache.cayenne.access.types.CharArrayType;
 import org.apache.cayenne.access.types.CharType;
+import org.apache.cayenne.access.types.CharacterArrayType;
 import org.apache.cayenne.access.types.DateType;
 import org.apache.cayenne.access.types.DoubleType;
 import org.apache.cayenne.access.types.DurationType;
@@ -52,8 +55,9 @@ import org.apache.cayenne.access.types.TimeType;
 import org.apache.cayenne.access.types.TimestampType;
 import org.apache.cayenne.access.types.UUIDType;
 import org.apache.cayenne.access.types.UtilDateType;
-import org.apache.cayenne.access.types.ValueObjectTypeFactory;
-import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
+import org.apache.cayenne.access.types.ValueObjectExtendedType;
+import org.apache.cayenne.access.types.ValueObjectType;
+import org.apache.cayenne.access.types.ValueObjectTypes;
 import org.apache.cayenne.access.types.VoidType;
 import org.apache.cayenne.access.types.WktType;
 import org.apache.cayenne.log.SQLLogger;
@@ -87,7 +91,7 @@ public abstract class BaseDatabaseFactory implements DatabaseFactory {
     protected final RowReaderFactory rowReaderFactory;
     private final List<ExtendedType> userExtendedTypes;
     private final List<ExtendedTypeFactory> extendedTypeFactories;
-    private final ValueObjectTypeRegistry valueObjectTypeRegistry;
+    private final ValueObjectTypes valueObjectTypes;
 
     protected BaseDatabaseFactory(
             SQLLogger sqlLogger,
@@ -99,7 +103,7 @@ public abstract class BaseDatabaseFactory implements DatabaseFactory {
             BatchTranslator<DeleteBatch> deleteBatchTranslator,
             List<ExtendedType> userExtendedTypes,
             List<ExtendedTypeFactory> extendedTypeFactories,
-            ValueObjectTypeRegistry valueObjectTypeRegistry,
+            ValueObjectTypes valueObjectTypes,
             RowReaderFactory rowReaderFactory) {
 
         this.sqlLogger = sqlLogger;
@@ -111,15 +115,18 @@ public abstract class BaseDatabaseFactory implements DatabaseFactory {
         this.deleteBatchTranslator = deleteBatchTranslator;
         this.userExtendedTypes = userExtendedTypes;
         this.extendedTypeFactories = extendedTypeFactories;
-        this.valueObjectTypeRegistry = valueObjectTypeRegistry;
+        this.valueObjectTypes = valueObjectTypes;
         this.rowReaderFactory = rowReaderFactory;
     }
 
     /**
      * Creates the ExtendedTypes of the Database. Its types are those of the Database (see
-     * {@link #appendExtendedTypes(List)}), overridden by the user types. Its type factories are the user factories,
-     * followed by those of the Database (see {@link #appendExtendedTypeFactories(List, Map)}).
+     * {@link #appendExtendedTypes(List)}), overridden by the user types, and the types derived from them for the
+     * classes with no other type: of the value objects, converted to and from their target classes, and of char[],
+     * Character[] and Byte[], stored as String and byte[]. Its type factories are the user factories, followed by
+     * those of the Database (see {@link #appendExtendedTypeFactories(List, Map)}).
      */
+    @SuppressWarnings("unchecked")
     protected ExtendedTypes createExtendedTypes() {
         List<ExtendedType<?>> databaseTypes = new ArrayList<>();
         appendExtendedTypes(databaseTypes);
@@ -129,10 +136,40 @@ public abstract class BaseDatabaseFactory implements DatabaseFactory {
         databaseTypes.forEach(t -> types.put(t.getClassName(), t));
         userExtendedTypes.forEach(t -> types.put(t.getClassName(), t));
 
+        // the types derived from the other types are created once all of those are known, and added after, so that
+        // a derived type can't be derived from another one. A type registered for the same class takes precedence
+        ExtendedType<String> stringType = (ExtendedType<String>) types.get(String.class.getName());
+        ExtendedType<byte[]> bytesType = (ExtendedType<byte[]>) types.get("byte[]");
+
+        Map<String, ExtendedType<?>> derivedTypes = new HashMap<>();
+        for (ValueObjectType<?, ?> type : valueObjectTypes.getTypes()) {
+            derivedTypes.put(type.getValueType().getCanonicalName(), valueObjectExtendedType(type, types));
+        }
+        derivedTypes.putIfAbsent("char[]", new CharArrayType(stringType));
+        derivedTypes.putIfAbsent("java.lang.Character[]", new CharacterArrayType(stringType));
+        derivedTypes.putIfAbsent("java.lang.Byte[]", new ByteWrapperArrayType(bytesType));
+        derivedTypes.forEach(types::putIfAbsent);
+
         List<ExtendedTypeFactory> factories = new ArrayList<>(extendedTypeFactories);
         appendExtendedTypeFactories(factories, types);
 
         return new ExtendedTypes(types, factories);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T, E> ExtendedType<T> valueObjectExtendedType(
+            ValueObjectType<T, E> type,
+            Map<String, ExtendedType<?>> types) {
+
+        ExtendedType<E> targetType = (ExtendedType<E>) types.get(type.getTargetType().getCanonicalName());
+        if (targetType == null) {
+            throw new CayenneRuntimeException(
+                    "No ExtendedType for %s, the target class of the value object type of %s",
+                    type.getTargetType().getName(),
+                    type.getValueType().getName());
+        }
+
+        return new ValueObjectExtendedType<>(targetType, type);
     }
 
     /**
@@ -172,9 +209,8 @@ public abstract class BaseDatabaseFactory implements DatabaseFactory {
     /**
      * Appends the ExtendedTypeFactories of the Database to the list. They are consulted in the list order for a Java
      * class with no ExtendedType, after the user factories. These are the factories of a generic database: of the
-     * internal Cayenne values, value objects, enums, byte and char arrays and, as the last resort, Serializable
-     * objects. A subclass of a database factory may override this method to add the factories that precede the
-     * generic ones, before calling the super method.
+     * internal Cayenne values, enums and, as the last resort, Serializable objects. A subclass of a database factory
+     * may override this method to add the factories that precede the generic ones, before calling the super method.
      *
      * @param types the ExtendedTypes of the Database, that the created types may delegate to
      */
@@ -183,14 +219,8 @@ public abstract class BaseDatabaseFactory implements DatabaseFactory {
             List<ExtendedTypeFactory> factories,
             Map<String, ExtendedType<?>> types) {
 
-        // the types are keyed by their Java class name
-        ExtendedType<String> stringType = (ExtendedType<String>) types.get(String.class.getName());
-        ExtendedType<byte[]> bytesType = (ExtendedType<byte[]>) types.get("byte[]");
-
         factories.add(new InternalUnsupportedTypeFactory());
-        factories.add(new ValueObjectTypeFactory(types, valueObjectTypeRegistry));
         factories.add(new EnumTypeFactory());
-        factories.add(new ByteOrCharArrayFactory(stringType, bytesType));
-        factories.add(new SerializableTypeFactory(bytesType));
+        factories.add(new SerializableTypeFactory((ExtendedType<byte[]>) types.get("byte[]")));
     }
 }

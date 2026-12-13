@@ -166,15 +166,9 @@ public class CoreModule implements Module {
 
                 .addBuiltInDatabaseFactories()
 
-                .addSyncFilter(TransactionFilter.class)
+                .addSyncFilter(TransactionFilter.class);
 
-                // ValueObjectTypes
-                .addValueObjectType(BigIntegerValueType.class)
-                .addValueObjectType(BigDecimalValueType.class)
-                .addValueObjectType(PeriodValueType.class)
-                .addValueObjectType(CharacterValueType.class);
-
-        binder.bind(ValueObjectTypeRegistry.class).to(DefaultValueObjectTypeRegistry.class);
+        binder.bind(ValueObjectTypes.class).to(ValueObjectTypes.class);
         binder.bind(ValueComparisonStrategyFactory.class).to(DefaultValueComparisonStrategyFactory.class);
 
         binder.bind(SQLLogger.class).to(Slf4jSQLLogger.class);

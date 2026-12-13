@@ -35,7 +35,7 @@ import org.apache.cayenne.access.types.JsonType;
 import org.apache.cayenne.access.types.TimeType;
 import org.apache.cayenne.access.types.TimestampType;
 import org.apache.cayenne.access.types.UtilDateType;
-import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
+import org.apache.cayenne.access.types.ValueObjectTypes;
 import org.apache.cayenne.db.BaseDatabaseFactory;
 import org.apache.cayenne.db.PkGenerator;
 import org.apache.cayenne.di.Inject;
@@ -69,7 +69,7 @@ public class MySQLDatabaseFactory extends BaseDatabaseFactory {
             @Inject RuntimeProperties runtimeProperties,
             @Inject(CoreModule.USER_TYPES_LIST) List<ExtendedType> userExtendedTypes,
             @Inject(CoreModule.TYPE_FACTORIES_LIST) List<ExtendedTypeFactory> extendedTypeFactories,
-            @Inject ValueObjectTypeRegistry valueObjectTypeRegistry,
+            @Inject ValueObjectTypes valueObjectTypes,
             @Inject RowReaderFactory rowReaderFactory) {
 
         super(
@@ -82,7 +82,7 @@ public class MySQLDatabaseFactory extends BaseDatabaseFactory {
                 deleteBatchTranslator,
                 userExtendedTypes,
                 extendedTypeFactories,
-                valueObjectTypeRegistry,
+                valueObjectTypes,
                 rowReaderFactory);
 
         this.runtimeProperties = runtimeProperties;

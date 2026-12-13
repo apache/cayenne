@@ -29,7 +29,7 @@ import org.apache.cayenne.access.types.ByteArrayType;
 import org.apache.cayenne.access.types.CharType;
 import org.apache.cayenne.access.types.ExtendedType;
 import org.apache.cayenne.access.types.ExtendedTypeFactory;
-import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
+import org.apache.cayenne.access.types.ValueObjectTypes;
 import org.apache.cayenne.db.BaseDatabaseFactory;
 import org.apache.cayenne.db.PkGenerator;
 import org.apache.cayenne.di.Inject;
@@ -55,7 +55,7 @@ public class FirebirdDatabaseFactory extends BaseDatabaseFactory {
             @Inject(BatchTranslator.DELETE) BatchTranslator<DeleteBatch> deleteBatchTranslator,
             @Inject(CoreModule.USER_TYPES_LIST) List<ExtendedType> userExtendedTypes,
             @Inject(CoreModule.TYPE_FACTORIES_LIST) List<ExtendedTypeFactory> extendedTypeFactories,
-            @Inject ValueObjectTypeRegistry valueObjectTypeRegistry,
+            @Inject ValueObjectTypes valueObjectTypes,
             @Inject RowReaderFactory rowReaderFactory) {
 
         super(
@@ -68,7 +68,7 @@ public class FirebirdDatabaseFactory extends BaseDatabaseFactory {
                 deleteBatchTranslator,
                 userExtendedTypes,
                 extendedTypeFactories,
-                valueObjectTypeRegistry,
+                valueObjectTypes,
                 rowReaderFactory);
     }
 

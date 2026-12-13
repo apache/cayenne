@@ -19,10 +19,9 @@
 
 package org.apache.cayenne.access;
 
-import org.apache.cayenne.CayenneRuntime;
 import org.apache.cayenne.QueryResult;
 import org.apache.cayenne.SelectResult;
-import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
+import org.apache.cayenne.access.types.ValueObjectTypes;
 import org.apache.cayenne.cache.QueryCache;
 import org.apache.cayenne.cache.QueryCacheEntryFactory;
 import org.apache.cayenne.map.compiled.CompiledTable;
@@ -43,13 +42,20 @@ class DataContextQueryAction {
     private final QueryContext execContext;
     private final ResolvedQuery resolved;
     private final boolean ignoreLocalCache;
+    private final ValueObjectTypes valueObjectTypes;
     private List<QueryResult> response;
 
-    public DataContextQueryAction(DataContext context, QueryContext execContext, boolean ignoreLocalCache) {
+    public DataContextQueryAction(
+            DataContext context,
+            QueryContext execContext,
+            boolean ignoreLocalCache,
+            ValueObjectTypes valueObjectTypes) {
+
         this.context = context;
         this.execContext = execContext;
         this.resolved = execContext.getResolvedQuery();
         this.ignoreLocalCache = ignoreLocalCache;
+        this.valueObjectTypes = valueObjectTypes;
     }
 
     /**
@@ -129,7 +135,7 @@ class DataContextQueryAction {
             return !DONE;
         }
 
-        String cacheKey = resolved.cacheKey(valueObjectTypes());
+        String cacheKey = resolved.cacheKey(valueObjectTypes);
         if (cacheKey == null) {
             return !DONE;
         }
@@ -161,12 +167,6 @@ class DataContextQueryAction {
         }
 
         return DONE;
-    }
-
-    // a context not rooted in a CayenneRuntime (as in some tests) has no value object types to render into the key
-    private ValueObjectTypeRegistry valueObjectTypes() {
-        CayenneRuntime runtime = context.getChannel().getRuntime();
-        return runtime != null ? runtime.getInjector().getInstance(ValueObjectTypeRegistry.class) : null;
     }
 
     protected QueryCache getQueryCache() {

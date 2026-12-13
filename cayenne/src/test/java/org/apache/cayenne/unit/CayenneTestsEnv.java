@@ -27,7 +27,7 @@ import org.apache.cayenne.access.translator.BatchTranslator;
 import org.apache.cayenne.access.translator.ProcedureTranslator;
 import org.apache.cayenne.access.translator.SQLTranslator;
 import org.apache.cayenne.access.translator.SelectTranslator;
-import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
+import org.apache.cayenne.access.types.ValueObjectTypes;
 import org.apache.cayenne.datasource.CayenneDataSource;
 import org.apache.cayenne.db.Database;
 import org.apache.cayenne.db.DatabaseFactories;
@@ -241,8 +241,8 @@ public class CayenneTestsEnv implements BeforeEachCallback, AfterEachCallback {
     /**
      * Returns the value object types of the test runtime, needed to compute the cache key of a resolved query.
      */
-    public ValueObjectTypeRegistry valueObjectTypes() {
-        return scope.runtime().getInjector().getInstance(ValueObjectTypeRegistry.class);
+    public ValueObjectTypes valueObjectTypes() {
+        return scope.runtime().getInjector().getInstance(ValueObjectTypes.class);
     }
 
     public Database database() {

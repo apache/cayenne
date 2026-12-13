@@ -21,6 +21,7 @@ package org.apache.cayenne.query;
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.DataRow;
 import org.apache.cayenne.GenericPersistentObject;
+import org.apache.cayenne.access.types.ValueObjectTypes;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.map.ObjEntity;
@@ -168,9 +169,10 @@ public class ProcedureQueryTest {
     @Test
     public void resolveReflectsLaterChanges() {
         ProcedureQuery<DataRow> query = ProcedureQuery.of("SomeProcedure").localCache();
-        String key1 = query.resolve(mapping).cacheKey(null);
+        ValueObjectTypes valueObjectTypes = new ValueObjectTypes(List.of());
+        String key1 = query.resolve(mapping).cacheKey(valueObjectTypes);
         query.param("a", 1);
-        String key2 = query.resolve(mapping).cacheKey(null);
+        String key2 = query.resolve(mapping).cacheKey(valueObjectTypes);
         assertFalse(key1.equals(key2), "parameters added after the first resolve must change the cache key");
     }
 }

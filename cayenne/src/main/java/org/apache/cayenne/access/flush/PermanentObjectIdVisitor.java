@@ -27,7 +27,7 @@ import org.apache.cayenne.access.flush.operation.DbRowOpVisitor;
 import org.apache.cayenne.access.flush.operation.DeleteDbRowOp;
 import org.apache.cayenne.access.flush.operation.InsertDbRowOp;
 import org.apache.cayenne.access.types.ValueObjectType;
-import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
+import org.apache.cayenne.access.types.ValueObjectTypes;
 import org.apache.cayenne.db.PkGenerator;
 import org.apache.cayenne.exp.DbPathExp;
 import org.apache.cayenne.map.compiled.CompiledColumn;
@@ -47,17 +47,17 @@ class PermanentObjectIdVisitor implements DbRowOpVisitor<Void> {
 
     private final CayenneRuntime runtime;
     private final CompiledMapping mapping;
-    private final ValueObjectTypeRegistry valueObjectTypeRegistry;
+    private final ValueObjectTypes valueObjectTypes;
 
     private CompiledEntity lastEntity;
     private CompiledTable lastTable;
     private Database lastDatabase;
     private String lastEntityName;
 
-    PermanentObjectIdVisitor(CayenneRuntime runtime, ValueObjectTypeRegistry valueObjectTypeRegistry) {
+    PermanentObjectIdVisitor(CayenneRuntime runtime, ValueObjectTypes valueObjectTypes) {
         this.runtime = runtime;
         this.mapping = runtime.getMapping();
-        this.valueObjectTypeRegistry = valueObjectTypeRegistry;
+        this.valueObjectTypes = valueObjectTypes;
     }
 
     @Override
@@ -155,11 +155,7 @@ class PermanentObjectIdVisitor implements DbRowOpVisitor<Void> {
      */
     @SuppressWarnings("unchecked")
     private Object toAttributeType(Object pkValue, Class<?> javaType) {
-        if (valueObjectTypeRegistry == null) {
-            return pkValue;
-        }
-
-        ValueObjectType<Object, Object> converter = (ValueObjectType<Object, Object>) valueObjectTypeRegistry.getValueType(javaType);
+        ValueObjectType<Object, Object> converter = (ValueObjectType<Object, Object>) valueObjectTypes.getType(javaType);
         if (converter == null) {
             return pkValue;
         }

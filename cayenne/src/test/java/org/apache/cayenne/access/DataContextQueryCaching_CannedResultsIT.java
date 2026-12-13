@@ -25,7 +25,7 @@ import org.apache.cayenne.DataRow;
 import org.apache.cayenne.DataRowLayout;
 import org.apache.cayenne.Persistent;
 import org.apache.cayenne.SelectResult;
-import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
+import org.apache.cayenne.access.types.ValueObjectTypes;
 import org.apache.cayenne.db.Database;
 import org.apache.cayenne.db.DatabaseFactory;
 import org.apache.cayenne.db.DatabaseFactories;
@@ -178,7 +178,7 @@ public class DataContextQueryCaching_CannedResultsIT {
     }
 
     private String cacheKey(ResolvedQuery resolved) {
-        return resolved.cacheKey(runtime.getInjector().getInstance(ValueObjectTypeRegistry.class));
+        return resolved.cacheKey(runtime.getInjector().getInstance(ValueObjectTypes.class));
     }
 
     public static class CannedResultsDatabaseFactories extends DatabaseFactories {

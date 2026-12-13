@@ -25,43 +25,60 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Creates the ExtendedTypeMaps of the tests, with the String and byte[] types that the generic type factories
- * delegate to, followed by the types of the test, and with the generic type factories, as in
- * BaseDatabaseFactory.
+ * Creates the ExtendedTypes of the tests, with the types that the generic type factories and the standard value object
+ * types delegate to (of String, byte[], Long and BigDecimal), replaced by the types of the test, and with the generic
+ * type factories, as in BaseDatabaseFactory.
  */
 public class TestExtendedTypes {
 
     public static ExtendedTypes of(ExtendedType<?>... types) {
-        return of(new DefaultValueObjectTypeRegistry(List.of()), types);
+        return of(new ValueObjectTypes(List.of()), types);
     }
 
-    public static ExtendedTypes of(ValueObjectTypeRegistry valueObjectTypes, ExtendedType<?>... types) {
+    public static ExtendedTypes of(ValueObjectTypes valueObjectTypes, ExtendedType<?>... types) {
         return of(valueObjectTypes, List.of(), types);
     }
 
+    @SuppressWarnings("unchecked")
     public static ExtendedTypes of(
-            ValueObjectTypeRegistry valueObjectTypes,
+            ValueObjectTypes valueObjectTypes,
             List<ExtendedTypeFactory> userFactories,
             ExtendedType<?>... types) {
 
-        CharType stringType = new CharType(false, true);
-        ByteArrayType bytesType = new ByteArrayType(false, true);
-
-        List<ExtendedType<?>> all = new ArrayList<>();
-        all.add(stringType);
-        all.add(bytesType);
-        all.addAll(List.of(types));
-
         Map<String, ExtendedType<?>> byClassName = new HashMap<>();
-        all.forEach(t -> byClassName.put(t.getClassName(), t));
+        add(byClassName, new CharType(false, true));
+        add(byClassName, new ByteArrayType(false, true));
+        add(byClassName, new LongType());
+        add(byClassName, new BigDecimalType());
+        for (ExtendedType<?> type : types) {
+            add(byClassName, type);
+        }
+
+        // as in BaseDatabaseFactory, the derived types are added after all the other types are known
+        ExtendedType<String> finalStringType = (ExtendedType<String>) byClassName.get(String.class.getName());
+        ExtendedType<byte[]> finalBytesType = (ExtendedType<byte[]>) byClassName.get("byte[]");
+
+        Map<String, ExtendedType<?>> derivedTypes = new HashMap<>();
+        for (ValueObjectType valueObjectType : valueObjectTypes.getTypes()) {
+            ExtendedType<?> targetType = byClassName.get(valueObjectType.getTargetType().getCanonicalName());
+            derivedTypes.put(
+                    valueObjectType.getValueType().getCanonicalName(),
+                    new ValueObjectExtendedType(targetType, valueObjectType));
+        }
+        derivedTypes.putIfAbsent("char[]", new CharArrayType(finalStringType));
+        derivedTypes.putIfAbsent("java.lang.Character[]", new CharacterArrayType(finalStringType));
+        derivedTypes.putIfAbsent("java.lang.Byte[]", new ByteWrapperArrayType(finalBytesType));
+        derivedTypes.forEach(byClassName::putIfAbsent);
 
         List<ExtendedTypeFactory> factories = new ArrayList<>(userFactories);
         factories.add(new InternalUnsupportedTypeFactory());
-        factories.add(new ValueObjectTypeFactory(byClassName, valueObjectTypes));
         factories.add(new EnumTypeFactory());
-        factories.add(new ByteOrCharArrayFactory(stringType, bytesType));
-        factories.add(new SerializableTypeFactory(bytesType));
+        factories.add(new SerializableTypeFactory(finalBytesType));
 
         return new ExtendedTypes(byClassName, factories);
+    }
+
+    private static void add(Map<String, ExtendedType<?>> byClassName, ExtendedType<?> type) {
+        byClassName.put(type.getClassName(), type);
     }
 }

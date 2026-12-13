@@ -16,37 +16,46 @@
  *  specific language governing permissions and limitations
  *  under the License.
  ****************************************************************/
-
 package org.apache.cayenne.access.types;
 
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import org.apache.cayenne.util.ArrayUtil;
 
-import org.apache.cayenne.di.Inject;
+import java.util.Objects;
 
 /**
- * Default implementation of {@link ValueObjectTypeRegistry}
- * @since 4.0
+ * An ExtendedType of char[], stored as a String by the String type of the Database.
+ *
+ * @since 6.0
  */
-public class DefaultValueObjectTypeRegistry implements ValueObjectTypeRegistry {
+public class CharArrayType extends ExtendedTypeDecorator<char[], String> {
 
-    final Map<String, ValueObjectType> typeCache;
-
-    public DefaultValueObjectTypeRegistry(@Inject List<ValueObjectType<?, ?>> valueObjectTypeList) {
-        typeCache = new ConcurrentHashMap<>();
-        buildTypeCache(valueObjectTypeList);
+    public CharArrayType(ExtendedType<String> stringType) {
+        super(Objects.requireNonNull(stringType, "No ExtendedType of String"));
     }
 
-    private void buildTypeCache(List<ValueObjectType<?, ?>> valueObjectTypeList) {
-        for(ValueObjectType<?, ?> valueObjectType : valueObjectTypeList) {
-            typeCache.put(valueObjectType.getValueType().getName(), valueObjectType);
-        }
-    }
-    
-    @SuppressWarnings("unchecked")
     @Override
-    public <T> ValueObjectType<T, ?> getValueType(Class<? extends T> valueClass) {
-        return typeCache.get(valueClass.getName());
+    public String getClassName() {
+        return "char[]";
+    }
+
+    @Override
+    String fromJavaObject(char[] object) {
+        return object != null ? new String(object) : null;
+    }
+
+    @Override
+    char[] toJavaObject(String object) {
+        return object != null ? object.toCharArray() : null;
+    }
+
+    @Override
+    public String toString(char[] value) {
+        if (value == null) {
+            return "NULL";
+        }
+
+        StringBuilder buffer = new StringBuilder();
+        ArrayUtil.appendTruncated(buffer, value);
+        return buffer.toString();
     }
 }
