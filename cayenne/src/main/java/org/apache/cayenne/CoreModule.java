@@ -80,8 +80,6 @@ import org.apache.cayenne.tx.TransactionFilter;
 import org.apache.cayenne.tx.TransactionManager;
 import org.xml.sax.XMLReader;
 
-import java.util.Calendar;
-import java.util.GregorianCalendar;
 import java.util.function.Consumer;
 
 /**
@@ -124,16 +122,10 @@ public class CoreModule implements Module {
     public static final String DOMAIN_LISTENERS_LIST = "cayenne.domain_listeners";
 
     /**
-     * A DI container key for the List&lt;ExtendedType&gt; storing default Database-agnostic ExtendedTypes.
+     * A DI container key for the List&lt;ExtendedType&gt; storing the user-provided ExtendedTypes, that override the
+     * types of the Databases.
      *
-     * @see CoreModuleExtender#addDefaultExtendedType(ExtendedType)
-     */
-    public static final String DEFAULT_TYPES_LIST = "cayenne.default_types";
-
-    /**
-     * A DI container key for the List&lt;ExtendedType&gt; storing a user-provided ExtendedTypes.
-     *
-     * @see CoreModuleExtender#addUserExtendedType(ExtendedType)
+     * @see CoreModuleExtender#addExtendedType(ExtendedType)
      */
     public static final String USER_TYPES_LIST = "cayenne.user_types";
 
@@ -176,33 +168,7 @@ public class CoreModule implements Module {
 
                 .addSyncFilter(TransactionFilter.class)
 
-                // ExtendedTypes
-                .addDefaultExtendedType(new VoidType())
-                .addDefaultExtendedType(new BigDecimalType())
-                .addDefaultExtendedType(new BooleanType())
-                .addDefaultExtendedType(new ByteType(false))
-                .addDefaultExtendedType(new CharType(false, true))
-                .addDefaultExtendedType(new DoubleType())
-                .addDefaultExtendedType(new FloatType())
-                .addDefaultExtendedType(new IntegerType())
-                .addDefaultExtendedType(new LongType())
-                .addDefaultExtendedType(new ShortType(false))
-                .addDefaultExtendedType(new ByteArrayType(false, true))
-                .addDefaultExtendedType(new DateType())
-                .addDefaultExtendedType(new TimeType())
-                .addDefaultExtendedType(new TimestampType())
-                .addDefaultExtendedType(new DurationType())
-                .addDefaultExtendedType(new LocalDateType())
-                .addDefaultExtendedType(new LocalTimeType())
-                .addDefaultExtendedType(new LocalDateTimeType())
-                // TODO: this one should be converted from ExtendedType to ValueType
-                .addDefaultExtendedType(new UtilDateType())
-                .addDefaultExtendedType(new CalendarType<>(GregorianCalendar.class))
-                .addDefaultExtendedType(new CalendarType<>(Calendar.class))
-                .addDefaultExtendedType(new UUIDType())
-                .addDefaultExtendedType(new GeoJsonType())
-                .addDefaultExtendedType(new WktType())
-
+                // ExtendedTypeFactories
                 .addExtendedTypeFactory(new InternalUnsupportedTypeFactory())
 
                 // ValueObjectTypes

@@ -24,15 +24,41 @@ import org.apache.cayenne.access.translator.BatchTranslator;
 import org.apache.cayenne.access.translator.ProcedureTranslator;
 import org.apache.cayenne.access.translator.SQLTranslator;
 import org.apache.cayenne.access.translator.SelectTranslator;
+import org.apache.cayenne.access.types.BigDecimalType;
+import org.apache.cayenne.access.types.BooleanType;
+import org.apache.cayenne.access.types.ByteArrayType;
+import org.apache.cayenne.access.types.ByteType;
+import org.apache.cayenne.access.types.CalendarType;
+import org.apache.cayenne.access.types.CharType;
+import org.apache.cayenne.access.types.DateType;
+import org.apache.cayenne.access.types.DoubleType;
+import org.apache.cayenne.access.types.DurationType;
 import org.apache.cayenne.access.types.ExtendedType;
 import org.apache.cayenne.access.types.ExtendedTypeFactory;
 import org.apache.cayenne.access.types.ExtendedTypeMap;
+import org.apache.cayenne.access.types.FloatType;
+import org.apache.cayenne.access.types.GeoJsonType;
+import org.apache.cayenne.access.types.IntegerType;
+import org.apache.cayenne.access.types.LocalDateTimeType;
+import org.apache.cayenne.access.types.LocalDateType;
+import org.apache.cayenne.access.types.LocalTimeType;
+import org.apache.cayenne.access.types.LongType;
+import org.apache.cayenne.access.types.ShortType;
+import org.apache.cayenne.access.types.TimeType;
+import org.apache.cayenne.access.types.TimestampType;
+import org.apache.cayenne.access.types.UUIDType;
+import org.apache.cayenne.access.types.UtilDateType;
 import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
+import org.apache.cayenne.access.types.VoidType;
+import org.apache.cayenne.access.types.WktType;
 import org.apache.cayenne.log.SQLLogger;
 import org.apache.cayenne.query.resolved.DeleteBatch;
 import org.apache.cayenne.query.resolved.InsertBatch;
 import org.apache.cayenne.query.resolved.UpdateBatch;
 
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.GregorianCalendar;
 import java.util.List;
 
 /**
@@ -52,7 +78,6 @@ public abstract class BaseDetector implements DatabaseDetector {
     protected final BatchTranslator<UpdateBatch> updateBatchTranslator;
     protected final BatchTranslator<DeleteBatch> deleteBatchTranslator;
     protected final RowReaderFactory rowReaderFactory;
-    private final List<ExtendedType> defaultExtendedTypes;
     private final List<ExtendedType> userExtendedTypes;
     private final List<ExtendedTypeFactory> extendedTypeFactories;
     private final ValueObjectTypeRegistry valueObjectTypeRegistry;
@@ -65,7 +90,6 @@ public abstract class BaseDetector implements DatabaseDetector {
             BatchTranslator<InsertBatch> insertBatchTranslator,
             BatchTranslator<UpdateBatch> updateBatchTranslator,
             BatchTranslator<DeleteBatch> deleteBatchTranslator,
-            List<ExtendedType> defaultExtendedTypes,
             List<ExtendedType> userExtendedTypes,
             List<ExtendedTypeFactory> extendedTypeFactories,
             ValueObjectTypeRegistry valueObjectTypeRegistry,
@@ -78,7 +102,6 @@ public abstract class BaseDetector implements DatabaseDetector {
         this.insertBatchTranslator = insertBatchTranslator;
         this.updateBatchTranslator = updateBatchTranslator;
         this.deleteBatchTranslator = deleteBatchTranslator;
-        this.defaultExtendedTypes = defaultExtendedTypes;
         this.userExtendedTypes = userExtendedTypes;
         this.extendedTypeFactories = extendedTypeFactories;
         this.valueObjectTypeRegistry = valueObjectTypeRegistry;
@@ -86,24 +109,51 @@ public abstract class BaseDetector implements DatabaseDetector {
     }
 
     /**
-     * Creates the ExtendedTypeMap of the Database: the default types, overridden by the database-specific
-     * {@link #extendedTypeOverrides()}, overridden by the user types.
+     * Creates the ExtendedTypeMap of the Database: the types of the Database (see
+     * {@link #appendExtendedTypes(List)}), overridden by the user types.
      */
     protected ExtendedTypeMap createExtendedTypes() {
+        List<ExtendedType> types = new ArrayList<>();
+        appendExtendedTypes(types);
+        types.addAll(userExtendedTypes);
+
         return ExtendedTypeMap.of(
-                defaultExtendedTypes,
-                extendedTypeOverrides(),
-                userExtendedTypes,
+                types,
                 extendedTypeFactories,
                 valueObjectTypeRegistry);
     }
 
     /**
-     * Returns the database-specific ExtendedTypes, that override the default types of the same Java classes, and are
-     * overridden by the user types. There are none by default. A subclass of the detector may override this method
-     * to add or replace types.
+     * Appends the ExtendedTypes of the Database to the list. These are the types of a generic database, followed by
+     * the types that a detector of a specific database appends in its override of this method, replacing the
+     * generic ones registered for the same Java classes. A subclass of a detector may override this method to append
+     * more types, calling the super method first.
      */
-    protected List<ExtendedType> extendedTypeOverrides() {
-        return List.of();
+    protected void appendExtendedTypes(List<ExtendedType> types) {
+        types.add(new VoidType());
+        types.add(new BigDecimalType());
+        types.add(new BooleanType());
+        types.add(new ByteType(false));
+        types.add(new CharType(false, true));
+        types.add(new DoubleType());
+        types.add(new FloatType());
+        types.add(new IntegerType());
+        types.add(new LongType());
+        types.add(new ShortType(false));
+        types.add(new ByteArrayType(false, true));
+        types.add(new DateType());
+        types.add(new TimeType());
+        types.add(new TimestampType());
+        types.add(new DurationType());
+        types.add(new LocalDateType());
+        types.add(new LocalTimeType());
+        types.add(new LocalDateTimeType());
+        // TODO: this one should be converted from ExtendedType to ValueType
+        types.add(new UtilDateType());
+        types.add(new CalendarType<>(GregorianCalendar.class));
+        types.add(new CalendarType<>(Calendar.class));
+        types.add(new UUIDType());
+        types.add(new GeoJsonType());
+        types.add(new WktType());
     }
 }

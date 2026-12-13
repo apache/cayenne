@@ -458,6 +458,20 @@
      (`CoreModule.extend(b).syncContexts()`). Otherwise, only the cache is updated, and the live contexts keep the
      objects they have.
 
+*  The default ExtendedTypes are no longer registered in DI. Each Database defines all its types: the detectors
+   collect them in `BaseDetector.appendExtendedTypes(List)`, which replaces `extendedTypeOverrides()`. It appends
+   the types of a generic database, and the detector of each database overrides it to append the types replacing
+   the generic ones. Changes to make:
+   * `CoreModuleExtender.addDefaultExtendedType(..)` is removed, and `addUserExtendedType(..)` is deprecated in favor
+     of `addExtendedType(..)`. A type added with `addExtendedType(..)` overrides the type of the Database for the
+     same Java class. To add a type that a Database may replace instead, override `appendExtendedTypes(List)` in a
+     custom detector.
+   * `CoreModule.DEFAULT_TYPES_LIST` is removed. A custom detector drops the `List<ExtendedType>` injected with it
+     from its constructor and from the `super(..)` call. A detector that overrode `extendedTypeOverrides()`
+     overrides `appendExtendedTypes(List)` instead, appending its types after calling the super method.
+   * `ExtendedTypeMap.of(..)` takes a single list of types, registered in the list order, so a later type replaces
+     an earlier one for the same Java class. Pass the Database types followed by the user types.
+
 ## Upgrading from 4.2 to 5.0
 
 Cayenne 5.0 removes a lot of legacy API and changes the project structure. Read (or, more likely, feed the notes below 

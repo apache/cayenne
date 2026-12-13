@@ -53,7 +53,6 @@ public class FirebirdDetector extends BaseDetector {
             @Inject(BatchTranslator.INSERT) BatchTranslator<InsertBatch> insertBatchTranslator,
             @Inject(BatchTranslator.UPDATE) BatchTranslator<UpdateBatch> updateBatchTranslator,
             @Inject(BatchTranslator.DELETE) BatchTranslator<DeleteBatch> deleteBatchTranslator,
-            @Inject(CoreModule.DEFAULT_TYPES_LIST) List<ExtendedType> defaultExtendedTypes,
             @Inject(CoreModule.USER_TYPES_LIST) List<ExtendedType> userExtendedTypes,
             @Inject(CoreModule.TYPE_FACTORIES_LIST) List<ExtendedTypeFactory> extendedTypeFactories,
             @Inject ValueObjectTypeRegistry valueObjectTypeRegistry,
@@ -67,7 +66,6 @@ public class FirebirdDetector extends BaseDetector {
                 insertBatchTranslator,
                 updateBatchTranslator,
                 deleteBatchTranslator,
-                defaultExtendedTypes,
                 userExtendedTypes,
                 extendedTypeFactories,
                 valueObjectTypeRegistry,
@@ -102,17 +100,13 @@ public class FirebirdDetector extends BaseDetector {
                 rowReaderFactory);
     }
 
-    /**
-     * Returns the database-specific ExtendedTypes, that override the default types of the same Java classes, and are
-     * overridden by the user types. A subclass of the detector may override this method to add or replace types.
-     *
-     * @since 6.0
-     */
-    protected List<ExtendedType> extendedTypeOverrides() {
-        return List.of(
-                // handling binary types as blobs or clobs generates exceptions: Blob.length() and
-                // Clob.length() methods are optional, and the Firebird driver doesn't support them
-                new ByteArrayType(true, false),
-                new CharType(true, false));
+    @Override
+    protected void appendExtendedTypes(List<ExtendedType> types) {
+        super.appendExtendedTypes(types);
+
+        // handling binary types as blobs or clobs generates exceptions: Blob.length() and
+        // Clob.length() methods are optional, and the Firebird driver doesn't support them
+        types.add(new ByteArrayType(true, false));
+        types.add(new CharType(true, false));
     }
 }

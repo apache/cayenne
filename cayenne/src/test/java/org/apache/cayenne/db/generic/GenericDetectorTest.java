@@ -56,7 +56,6 @@ public class GenericDetectorTest {
                 null,
                 List.of(),
                 List.of(),
-                List.of(),
                 new DefaultValueObjectTypeRegistry(List.of()),
                 new DefaultRowReaderFactory());
 

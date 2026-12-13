@@ -61,7 +61,6 @@ public class SQLServerDetector extends BaseDetector {
             @Inject(BatchTranslator.INSERT) BatchTranslator<InsertBatch> insertBatchTranslator,
             @Inject(BatchTranslator.UPDATE) BatchTranslator<UpdateBatch> updateBatchTranslator,
             @Inject(BatchTranslator.DELETE) BatchTranslator<DeleteBatch> deleteBatchTranslator,
-            @Inject(CoreModule.DEFAULT_TYPES_LIST) List<ExtendedType> defaultExtendedTypes,
             @Inject(CoreModule.USER_TYPES_LIST) List<ExtendedType> userExtendedTypes,
             @Inject(CoreModule.TYPE_FACTORIES_LIST) List<ExtendedTypeFactory> extendedTypeFactories,
             @Inject ValueObjectTypeRegistry valueObjectTypeRegistry,
@@ -75,7 +74,6 @@ public class SQLServerDetector extends BaseDetector {
                 insertBatchTranslator,
                 updateBatchTranslator,
                 deleteBatchTranslator,
-                defaultExtendedTypes,
                 userExtendedTypes,
                 extendedTypeFactories,
                 valueObjectTypeRegistry,
@@ -124,20 +122,16 @@ public class SQLServerDetector extends BaseDetector {
         return database;
     }
 
-    /**
-     * Returns the database-specific ExtendedTypes, that override the default types of the same Java classes, and are
-     * overridden by the user types. A subclass of the detector may override this method to add or replace types.
-     *
-     * @since 6.0
-     */
-    protected List<ExtendedType> extendedTypeOverrides() {
+    @Override
+    protected void appendExtendedTypes(List<ExtendedType> types) {
+        super.appendExtendedTypes(types);
+
         CharType charType = new CharType(true, false);
-        return List.of(
-                charType,
-                new ByteArrayType(true, false),
-                // address driver inability to handle java.lang.Short and java.lang.Byte
-                new ShortType(true),
-                new ByteType(true),
-                new JsonType(charType, true));
+        types.add(charType);
+        types.add(new ByteArrayType(true, false));
+        // address driver inability to handle java.lang.Short and java.lang.Byte
+        types.add(new ShortType(true));
+        types.add(new ByteType(true));
+        types.add(new JsonType(charType, true));
     }
 }

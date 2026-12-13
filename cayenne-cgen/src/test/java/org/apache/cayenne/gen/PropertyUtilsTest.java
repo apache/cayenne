@@ -68,7 +68,7 @@ public class PropertyUtilsTest {
         propertyUtils = DIBootstrap.createInjector(
                         new CgenCaseModule(testScope),
                         new CgenModule(),
-                        binder -> CoreModule.extend(binder).addUserExtendedType(new TimestampType()))
+                        binder -> CoreModule.extend(binder).addExtendedType(new TimestampType()))
                 .getInstance(ToolsUtilsFactory.class)
                 .createPropertyUtils(logger, importUtils);
     }

@@ -166,7 +166,7 @@ public class CustomizeTest {
                 .addProject("cayenne-project.xml")
                 .addModule(binder ->
                         CoreModule.extend(binder)
-                                .addUserExtendedType(new DoubleArrayType()))
+                                .addExtendedType(new DoubleArrayType()))
                 .build();
         // end::extendedType[]
 

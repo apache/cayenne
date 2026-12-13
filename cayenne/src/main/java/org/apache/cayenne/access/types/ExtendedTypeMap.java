@@ -61,23 +61,19 @@ public class ExtendedTypeMap {
 	Collection<ExtendedTypeFactory> internalTypeFactories;
 
 	/**
-	 * Creates the ExtendedTypeMap of a database. The types are registered in the order of precedence, as a type
-	 * replaces an earlier one registered for the same Java class: the default types, the database-specific types,
-	 * the user types. Then the user type factories and the value object type factory are added.
+	 * Creates the ExtendedTypeMap of a database. The types are registered in the list order, so a type replaces an
+	 * earlier one registered for the same Java class. Then the user type factories and the value object type factory
+	 * are added.
 	 *
 	 * @since 6.0
 	 */
 	public static ExtendedTypeMap of(
-			List<ExtendedType> defaultTypes,
-			List<ExtendedType> databaseTypes,
-			List<ExtendedType> userTypes,
+			List<ExtendedType> types,
 			List<ExtendedTypeFactory> typeFactories,
 			ValueObjectTypeRegistry valueObjectTypeRegistry) {
 
 		ExtendedTypeMap map = new ExtendedTypeMap();
-		defaultTypes.forEach(map::registerType);
-		databaseTypes.forEach(map::registerType);
-		userTypes.forEach(map::registerType);
+		types.forEach(map::registerType);
 		typeFactories.forEach(map::addFactory);
 		map.addFactory(new ValueObjectTypeFactory(map, valueObjectTypeRegistry));
 		return map;

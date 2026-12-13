@@ -89,7 +89,7 @@ public class DatabaseQueryExceptionsIT {
                 null,
                 null,
                 null,
-                ExtendedTypeMap.of(List.of(), List.of(), List.of(), List.of(),
+                ExtendedTypeMap.of(List.of(), List.of(),
                         new DefaultValueObjectTypeRegistry(List.of())),
                 null,
                 new IdentifierQuotes("\"", "\""));

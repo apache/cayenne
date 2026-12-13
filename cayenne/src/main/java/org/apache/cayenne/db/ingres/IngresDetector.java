@@ -56,7 +56,6 @@ public class IngresDetector extends BaseDetector {
             @Inject(BatchTranslator.INSERT) BatchTranslator<InsertBatch> insertBatchTranslator,
             @Inject(BatchTranslator.UPDATE) BatchTranslator<UpdateBatch> updateBatchTranslator,
             @Inject(BatchTranslator.DELETE) BatchTranslator<DeleteBatch> deleteBatchTranslator,
-            @Inject(CoreModule.DEFAULT_TYPES_LIST) List<ExtendedType> defaultExtendedTypes,
             @Inject(CoreModule.USER_TYPES_LIST) List<ExtendedType> userExtendedTypes,
             @Inject(CoreModule.TYPE_FACTORIES_LIST) List<ExtendedTypeFactory> extendedTypeFactories,
             @Inject ValueObjectTypeRegistry valueObjectTypeRegistry,
@@ -70,7 +69,6 @@ public class IngresDetector extends BaseDetector {
                 insertBatchTranslator,
                 updateBatchTranslator,
                 deleteBatchTranslator,
-                defaultExtendedTypes,
                 userExtendedTypes,
                 extendedTypeFactories,
                 valueObjectTypeRegistry,
@@ -105,16 +103,12 @@ public class IngresDetector extends BaseDetector {
                 rowReaderFactory);
     }
 
-    /**
-     * Returns the database-specific ExtendedTypes, that override the default types of the same Java classes, and are
-     * overridden by the user types. A subclass of the detector may override this method to add or replace types.
-     *
-     * @since 6.0
-     */
-    protected List<ExtendedType> extendedTypeOverrides() {
-        return List.of(
-                new IngresCharType(),
-                // boolean type working with numeric columns
-                new IngresBooleanType());
+    @Override
+    protected void appendExtendedTypes(List<ExtendedType> types) {
+        super.appendExtendedTypes(types);
+
+        types.add(new IngresCharType());
+        // boolean type working with numeric columns
+        types.add(new IngresBooleanType());
     }
 }

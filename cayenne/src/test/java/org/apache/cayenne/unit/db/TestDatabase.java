@@ -120,7 +120,7 @@ public abstract class TestDatabase {
                 null,
                 null,
                 null,
-                ExtendedTypeMap.of(List.of(), List.of(), List.of(), List.of(),
+                ExtendedTypeMap.of(List.of(), List.of(),
                         new DefaultValueObjectTypeRegistry(List.of())),
                 new DefaultRowReaderFactory(),
                 new IdentifierQuotes("\"", "\""));

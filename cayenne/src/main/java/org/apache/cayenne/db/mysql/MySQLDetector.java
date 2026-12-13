@@ -67,7 +67,6 @@ public class MySQLDetector extends BaseDetector {
             @Inject(BatchTranslator.UPDATE) BatchTranslator<UpdateBatch> updateBatchTranslator,
             @Inject(BatchTranslator.DELETE) BatchTranslator<DeleteBatch> deleteBatchTranslator,
             @Inject RuntimeProperties runtimeProperties,
-            @Inject(CoreModule.DEFAULT_TYPES_LIST) List<ExtendedType> defaultExtendedTypes,
             @Inject(CoreModule.USER_TYPES_LIST) List<ExtendedType> userExtendedTypes,
             @Inject(CoreModule.TYPE_FACTORIES_LIST) List<ExtendedTypeFactory> extendedTypeFactories,
             @Inject ValueObjectTypeRegistry valueObjectTypeRegistry,
@@ -81,7 +80,6 @@ public class MySQLDetector extends BaseDetector {
                 insertBatchTranslator,
                 updateBatchTranslator,
                 deleteBatchTranslator,
-                defaultExtendedTypes,
                 userExtendedTypes,
                 extendedTypeFactories,
                 valueObjectTypeRegistry,
@@ -125,24 +123,20 @@ public class MySQLDetector extends BaseDetector {
                 runtimeProperties.getBoolean(RuntimeProperties.CI_PROPERTY, false));
     }
 
-    /**
-     * Returns the database-specific ExtendedTypes, that override the default types of the same Java classes, and are
-     * overridden by the user types. A subclass of the detector may override this method to add or replace types.
-     *
-     * @since 6.0
-     */
-    protected List<ExtendedType> extendedTypeOverrides() {
+    @Override
+    protected void appendExtendedTypes(List<ExtendedType> types) {
+        super.appendExtendedTypes(types);
+
         // must handle CLOBs as strings, otherwise there are problems with NULL clobs that are treated as empty
         // strings... somehow this doesn't happen for BLOBs (ConnectorJ v. 3.0.9)
         CharType charType = new CharType(false, false);
-        return List.of(
-                charType,
-                new ByteArrayType(false, false),
-                new JsonType(charType, true),
-                // non-default types for the dates, see CAY-2691
-                new DateType(true),
-                new TimeType(true),
-                new TimestampType(true),
-                new UtilDateType(true));
+        types.add(charType);
+        types.add(new ByteArrayType(false, false));
+        types.add(new JsonType(charType, true));
+        // non-default types for the dates, see CAY-2691
+        types.add(new DateType(true));
+        types.add(new TimeType(true));
+        types.add(new TimestampType(true));
+        types.add(new UtilDateType(true));
     }
 }

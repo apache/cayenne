@@ -60,7 +60,6 @@ public class DerbyDetector extends BaseDetector {
             @Inject(BatchTranslator.INSERT) BatchTranslator<InsertBatch> insertBatchTranslator,
             @Inject(BatchTranslator.UPDATE) BatchTranslator<UpdateBatch> updateBatchTranslator,
             @Inject(BatchTranslator.DELETE) BatchTranslator<DeleteBatch> deleteBatchTranslator,
-            @Inject(CoreModule.DEFAULT_TYPES_LIST) List<ExtendedType> defaultExtendedTypes,
             @Inject(CoreModule.USER_TYPES_LIST) List<ExtendedType> userExtendedTypes,
             @Inject(CoreModule.TYPE_FACTORIES_LIST) List<ExtendedTypeFactory> extendedTypeFactories,
             @Inject ValueObjectTypeRegistry valueObjectTypeRegistry,
@@ -74,7 +73,6 @@ public class DerbyDetector extends BaseDetector {
                 insertBatchTranslator,
                 updateBatchTranslator,
                 deleteBatchTranslator,
-                defaultExtendedTypes,
                 userExtendedTypes,
                 extendedTypeFactories,
                 valueObjectTypeRegistry,
@@ -109,24 +107,20 @@ public class DerbyDetector extends BaseDetector {
                 rowReaderFactory);
     }
 
-    /**
-     * Returns the database-specific ExtendedTypes, that override the default types of the same Java classes, and are
-     * overridden by the user types. A subclass of the detector may override this method to add or replace types.
-     *
-     * @since 6.0
-     */
-    protected List<ExtendedType> extendedTypeOverrides() {
+    @Override
+    protected void appendExtendedTypes(List<ExtendedType> types) {
+        super.appendExtendedTypes(types);
+
         // specially configured CharType handler
         CharType charType = new CharType(true, true);
-        return List.of(
-                charType,
-                // address Derby driver inability to handle java.lang.Short and java.lang.Byte
-                new ShortType(true),
-                new ByteType(true),
-                new JsonType(charType, true),
-                // Derby driver has no java.time support in getObject/setObject
-                new DerbyLocalDateType(),
-                new DerbyLocalTimeType(),
-                new DerbyLocalDateTimeType());
+        types.add(charType);
+        // address Derby driver inability to handle java.lang.Short and java.lang.Byte
+        types.add(new ShortType(true));
+        types.add(new ByteType(true));
+        types.add(new JsonType(charType, true));
+        // Derby driver has no java.time support in getObject/setObject
+        types.add(new DerbyLocalDateType());
+        types.add(new DerbyLocalTimeType());
+        types.add(new DerbyLocalDateTimeType());
     }
 }

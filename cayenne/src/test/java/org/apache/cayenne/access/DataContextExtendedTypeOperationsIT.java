@@ -40,7 +40,7 @@ public class DataContextExtendedTypeOperationsIT {
     @RegisterExtension
     static final CayenneTestsEnv env = CayenneTestsEnv
             .forProject(CayenneProjects.EXTENDED_TYPE_PROJECT)
-            .withExtraModules(b ->  CoreModule.extend(b).addUserExtendedType(StringET1ExtendedType.class));
+            .withExtraModules(b ->  CoreModule.extend(b).addExtendedType(StringET1ExtendedType.class));
 
     @Test
     public void storeExtendedType() {

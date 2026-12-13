@@ -27,9 +27,6 @@ import org.apache.cayenne.access.translator.BatchTranslator;
 import org.apache.cayenne.access.translator.ProcedureTranslator;
 import org.apache.cayenne.access.translator.SQLTranslator;
 import org.apache.cayenne.access.translator.SelectTranslator;
-import org.apache.cayenne.access.types.ExtendedType;
-import org.apache.cayenne.access.types.ExtendedTypeFactory;
-import org.apache.cayenne.access.types.ExtendedTypeMap;
 import org.apache.cayenne.access.types.ValueObjectTypeRegistry;
 import org.apache.cayenne.datasource.CayenneDataSource;
 import org.apache.cayenne.db.Database;
@@ -272,7 +269,7 @@ public class CayenneTestsEnv implements BeforeEachCallback, AfterEachCallback {
 
     /**
      * Creates a Database of the given type with no DataSource, wired with the services of the test runtime. Its
-     * ExtendedTypeMap has the default and the user types only, without the database-specific types of a detector.
+     * ExtendedTypeMap is that of the default Database of the test runtime.
      *
      * @param dialectArgs the trailing database-specific arguments of the full constructor of the type, e.g. the
      *                    IdentifierQuotes of a GenericDatabase
@@ -290,12 +287,7 @@ public class CayenneTestsEnv implements BeforeEachCallback, AfterEachCallback {
                 injector.getInstance(Key.get(BatchTranslator.class, BatchTranslator.INSERT)),
                 injector.getInstance(Key.get(BatchTranslator.class, BatchTranslator.UPDATE)),
                 injector.getInstance(Key.get(BatchTranslator.class, BatchTranslator.DELETE)),
-                ExtendedTypeMap.of(
-                        injector.getInstance(Key.getListOf(ExtendedType.class, CoreModule.DEFAULT_TYPES_LIST)),
-                        List.of(),
-                        injector.getInstance(Key.getListOf(ExtendedType.class, CoreModule.USER_TYPES_LIST)),
-                        injector.getInstance(Key.getListOf(ExtendedTypeFactory.class, CoreModule.TYPE_FACTORIES_LIST)),
-                        injector.getInstance(ValueObjectTypeRegistry.class)),
+                scope.runtime().getDefaultDatabase().getExtendedTypes(),
                 injector.getInstance(RowReaderFactory.class)));
 
         // no DataSource and no custom PkGenerator (List.of(..) doesn't take nulls)

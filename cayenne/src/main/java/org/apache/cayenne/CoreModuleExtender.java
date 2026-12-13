@@ -71,8 +71,7 @@ public class CoreModuleExtender {
     private ListBuilder<DataChannelQueryFilter> queryFilters;
     private ListBuilder<DataChannelSyncFilter> syncFilters;
     private ListBuilder<Consumer<LifecycleEventsManager>> listeners;
-    private ListBuilder<ExtendedType> defaultExtendedTypes;
-    private ListBuilder<ExtendedType> userExtendedTypes;
+    private ListBuilder<ExtendedType> extendedTypes;
     private ListBuilder<ExtendedTypeFactory> extendedTypeFactories;
     private ListBuilder<ValueObjectType> valueObjectTypes;
     private ListBuilder<CommitLogListener> commitLogListeners;
@@ -89,8 +88,7 @@ public class CoreModuleExtender {
         contributeQueryFilters();
         contributeSyncFilters();
         contributeListeners();
-        contributeDefaultExtendedTypes();
-        contributeUserExtendedTypes();
+        contributeExtendedTypes();
         contributeExtendedTypeFactories();
         contributeValueObjectTypes();
         contributeCommitLogListeners();
@@ -409,39 +407,39 @@ public class CoreModuleExtender {
     }
 
     /**
-     * Adds a default Database-agnostic ExtendedType. "Default" types are loaded before database-provided or "user"
-     * types, so they may be overridden by those.
+     * Adds an ExtendedType. It overrides the type that a Database provides for the same Java class.
+     *
+     * @since 6.0
      */
-    public CoreModuleExtender addDefaultExtendedType(ExtendedType<?> type) {
-        contributeDefaultExtendedTypes().add(type);
+    public CoreModuleExtender addExtendedType(ExtendedType<?> type) {
+        contributeExtendedTypes().add(type);
         return this;
     }
 
     /**
-     * Adds a default Database-agnostic ExtendedType. "Default" types are loaded before database-provided or "user"
-     * types, so they may be overridden by those.
+     * Adds an ExtendedType. It overrides the type that a Database provides for the same Java class.
+     *
+     * @since 6.0
      */
-    public CoreModuleExtender addDefaultExtendedType(Class<? extends ExtendedType<?>> type) {
-        contributeDefaultExtendedTypes().add(type);
+    public CoreModuleExtender addExtendedType(Class<? extends ExtendedType<?>> type) {
+        contributeExtendedTypes().add(type);
         return this;
     }
 
     /**
-     * Adds a Database-agnostic ExtendedType. "User" types are loaded after default and database-provided types and
-     * can override those.
+     * @deprecated in favor of {@link #addExtendedType(ExtendedType)}
      */
+    @Deprecated(since = "6.0", forRemoval = true)
     public CoreModuleExtender addUserExtendedType(ExtendedType<?> type) {
-        contributeUserExtendedTypes().add(type);
-        return this;
+        return addExtendedType(type);
     }
 
     /**
-     * Adds a Database-agnostic ExtendedType. "User" types are loaded after default and database-provided types and
-     * can override those.
+     * @deprecated in favor of {@link #addExtendedType(Class)}
      */
+    @Deprecated(since = "6.0", forRemoval = true)
     public CoreModuleExtender addUserExtendedType(Class<? extends ExtendedType<?>> type) {
-        contributeUserExtendedTypes().add(type);
-        return this;
+        return addExtendedType(type);
     }
 
     /**
@@ -600,20 +598,11 @@ public class CoreModuleExtender {
         return adapterDetectors;
     }
 
-    private ListBuilder<ExtendedType> contributeDefaultExtendedTypes() {
-        if (defaultExtendedTypes == null) {
-            defaultExtendedTypes = binder.bindList(ExtendedType.class,
-                                                   CoreModule.DEFAULT_TYPES_LIST);
+    private ListBuilder<ExtendedType> contributeExtendedTypes() {
+        if (extendedTypes == null) {
+            extendedTypes = binder.bindList(ExtendedType.class, CoreModule.USER_TYPES_LIST);
         }
-        return defaultExtendedTypes;
-    }
-
-    private ListBuilder<ExtendedType> contributeUserExtendedTypes() {
-        if (userExtendedTypes == null) {
-            userExtendedTypes = binder.bindList(ExtendedType.class,
-                                                CoreModule.USER_TYPES_LIST);
-        }
-        return userExtendedTypes;
+        return extendedTypes;
     }
 
     private ListBuilder<ExtendedTypeFactory> contributeExtendedTypeFactories() {

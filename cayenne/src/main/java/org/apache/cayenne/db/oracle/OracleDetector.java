@@ -57,7 +57,6 @@ public class OracleDetector extends BaseDetector {
             @Inject(BatchTranslator.INSERT) BatchTranslator<InsertBatch> insertBatchTranslator,
             @Inject(BatchTranslator.UPDATE) BatchTranslator<UpdateBatch> updateBatchTranslator,
             @Inject(BatchTranslator.DELETE) BatchTranslator<DeleteBatch> deleteBatchTranslator,
-            @Inject(CoreModule.DEFAULT_TYPES_LIST) List<ExtendedType> defaultExtendedTypes,
             @Inject(CoreModule.USER_TYPES_LIST) List<ExtendedType> userExtendedTypes,
             @Inject(CoreModule.TYPE_FACTORIES_LIST) List<ExtendedTypeFactory> extendedTypeFactories,
             @Inject ValueObjectTypeRegistry valueObjectTypeRegistry,
@@ -71,7 +70,6 @@ public class OracleDetector extends BaseDetector {
                 insertBatchTranslator,
                 updateBatchTranslator,
                 deleteBatchTranslator,
-                defaultExtendedTypes,
                 userExtendedTypes,
                 extendedTypeFactories,
                 valueObjectTypeRegistry,
@@ -106,26 +104,22 @@ public class OracleDetector extends BaseDetector {
                 rowReaderFactory);
     }
 
-    /**
-     * Returns the database-specific ExtendedTypes, that override the default types of the same Java classes, and are
-     * overridden by the user types. A subclass of the detector may override this method to add or replace types.
-     *
-     * @since 6.0
-     */
-    protected List<ExtendedType> extendedTypeOverrides() {
+    @Override
+    protected void appendExtendedTypes(List<ExtendedType> types) {
+        super.appendExtendedTypes(types);
+
         // specially configured CharType handler
         OracleCharType charType = new OracleCharType();
-        return List.of(
-                charType,
-                new OracleByteArrayType(),
-                // Oracle date handlers replacing the default ones
-                new OracleUtilDateType(),
-                new OracleLocalDateType(),
-                new OracleLocalDateTimeType(),
-                // at least on MacOS X, driver does not handle Short and Byte properly
-                new ShortType(true),
-                new ByteType(true),
-                new OracleBooleanType(),
-                new JsonType(charType, true));
+        types.add(charType);
+        types.add(new OracleByteArrayType());
+        // Oracle date handlers replacing the default ones
+        types.add(new OracleUtilDateType());
+        types.add(new OracleLocalDateType());
+        types.add(new OracleLocalDateTimeType());
+        // at least on MacOS X, driver does not handle Short and Byte properly
+        types.add(new ShortType(true));
+        types.add(new ByteType(true));
+        types.add(new OracleBooleanType());
+        types.add(new JsonType(charType, true));
     }
 }
