@@ -19,14 +19,12 @@
 package org.apache.cayenne.map;
 
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.ObjectId;
 import org.apache.cayenne.Persistent;
-import org.apache.cayenne.util.commons.CompositeCollection;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -210,114 +208,26 @@ class MappingCache implements MappingNamespace {
         return objEntities.get(name);
     }
 
+    // The methods below are not using the cached maps, as some downstream code (like Modeler and merge framework) expects
+    // the result to reflect the current state of the DataMaps, that may have changed since the cache was built
+
     public Collection<DbEntity> getDbEntities() {
-        // TODO: LEGACY SUPPORT:
-        // some downstream code (like Modeler and merge framework) expect
-        // always fresh list here, so instead of doing the right thing of
-        // refreshing the cache and returning cache.entries(), we are scanning
-        // the list of DataMaps.
-
-        if (maps.size() == 0) {
-            return Collections.emptyList();
-        }
-        
-        if (maps.size() == 1) {
-            return maps.iterator().next().getDbEntities();
-        }
-
-        CompositeCollection<DbEntity> c = new CompositeCollection<>();
-        for (DataMap map : maps) {
-            c.addComposited(map.getDbEntities());
-        }
-
-        return c;
+        return maps.stream().flatMap(m -> m.getDbEntities().stream()).toList();
     }
 
     public Collection<Procedure> getProcedures() {
-        // TODO: LEGACY SUPPORT:
-        // some downstream code (like Modeler and merge framework) expect
-        // always fresh list here, so instead of doing the right thing of
-        // refreshing the cache and returning cache.entries(), we are scanning
-        // the list of DataMaps.
-        if (maps.size() == 0) {
-            return Collections.emptyList();
-        }
-        
-        if (maps.size() == 1) {
-            return maps.iterator().next().getProcedures();
-        }
-        
-        CompositeCollection<Procedure> c = new CompositeCollection<>();
-        for (DataMap map : maps) {
-            c.addComposited(map.getProcedures());
-        }
-
-        return c;
+        return maps.stream().flatMap(m -> m.getProcedures().stream()).toList();
     }
 
     public Collection<NamedQuery> getNamedQueries() {
-        // TODO: LEGACY SUPPORT:
-        // some downstream code (like Modeler and merge framework) expect
-        // always fresh list here, so instead of doing the right thing of
-        // refreshing the cache and returning cache.entries(), we are scanning
-        // the list of DataMaps.
-        if (maps.size() == 0) {
-            return Collections.emptyList();
-        }
-
-        if (maps.size() == 1) {
-            return maps.iterator().next().getNamedQueries();
-        }
-
-        CompositeCollection<NamedQuery> c = new CompositeCollection<>();
-        for (DataMap map : maps) {
-            c.addComposited(map.getNamedQueries());
-        }
-
-        return c;
+        return maps.stream().flatMap(m -> m.getNamedQueries().stream()).toList();
     }
 
     public Collection<ObjEntity> getObjEntities() {
-        // TODO: LEGACY SUPPORT:
-        // some downstream code (like Modeler and merge framework) expect
-        // always fresh list here, so instead of doing the right thing of
-        // refreshing the cache and returning cache.entries(), we are scanning
-        // the list of DataMaps.
-        if (maps.size() == 0) {
-            return Collections.emptyList();
-        }
-        
-        if (maps.size() == 1) {
-            return maps.iterator().next().getObjEntities();
-        }
-        
-        CompositeCollection<ObjEntity> c = new CompositeCollection<>();
-        for (DataMap map : maps) {
-            c.addComposited(map.getObjEntities());
-        }
-
-        return c;
+        return maps.stream().flatMap(m -> m.getObjEntities().stream()).toList();
     }
 
     public Collection<Embeddable> getEmbeddables() {
-        // TODO: LEGACY SUPPORT:
-        // some downstream code (like Modeler and merge framework) expect
-        // always fresh list here, so instead of doing the right thing of
-        // refreshing the cache and returning cache.entries(), we are scanning
-        // the list of DataMaps.
-        if (maps.size() == 0) {
-            return Collections.emptyList();
-        }
-        
-        if (maps.size() == 1) {
-            return maps.iterator().next().getEmbeddables();
-        }
-        
-        CompositeCollection<Embeddable> c = new CompositeCollection<>();
-        for (DataMap map : maps) {
-            c.addComposited(map.getEmbeddables());
-        }
-
-        return c;
+        return maps.stream().flatMap(m -> m.getEmbeddables().stream()).toList();
     }
 }
