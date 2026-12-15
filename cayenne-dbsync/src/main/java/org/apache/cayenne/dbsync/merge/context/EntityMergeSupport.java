@@ -29,11 +29,10 @@ import org.apache.cayenne.map.DbAttribute;
 import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.map.DbJoin;
 import org.apache.cayenne.map.DbRelationship;
+import org.apache.cayenne.map.DeleteRule;
 import org.apache.cayenne.map.ObjAttribute;
 import org.apache.cayenne.map.ObjEntity;
 import org.apache.cayenne.map.ObjRelationship;
-import org.apache.cayenne.util.DeleteRuleUpdater;
-import org.apache.cayenne.util.EntityMergeListener;
 import org.apache.cayenne.value.Json;
 import org.apache.cayenne.value.Wkt;
 import org.slf4j.Logger;
@@ -87,7 +86,6 @@ public class EntityMergeSupport {
     }
 
     private final ObjectNameGenerator nameGenerator;
-    private final List<EntityMergeListener> listeners;
     private final boolean removingMeaningfulFKs;
     private final NameFilter meaningfulPKsFilter;
     private final boolean usingJava7Types;
@@ -98,21 +96,20 @@ public class EntityMergeSupport {
             boolean removingMeaningfulFKs,
             boolean usingJava7Types) {
 
-        this.listeners = new ArrayList<>();
         this.nameGenerator = nameGenerator;
         this.removingMeaningfulFKs = removingMeaningfulFKs;
         this.meaningfulPKsFilter = meaningfulPKsFilter;
         this.usingJava7Types = usingJava7Types;
-
-        // will ensure that all created ObjRelationships would have
-        // default delete rule
-        addEntityMergeListener(DeleteRuleUpdater.getEntityMergeListener());
     }
 
-    public boolean isRemovingMeaningfulFKs() {
-        return removingMeaningfulFKs;
+    /**
+     * Returns the delete rule given to a newly created relationship, that depends on its multiplicity.
+     *
+     * @since 6.0
+     */
+    public static DeleteRule defaultDeleteRule(ObjRelationship relationship) {
+        return relationship.isToMany() ? DeleteRule.DENY : DeleteRule.NULLIFY;
     }
-
 
     /**
      * Updates each one of the collection of ObjEntities, adding attributes and
@@ -123,7 +120,7 @@ public class EntityMergeSupport {
     public boolean synchronizeWithDbEntities(Iterable<ObjEntity> objEntities) {
         boolean changed = false;
         for (ObjEntity nextEntity : objEntities) {
-            if (synchronizeWithDbEntity(nextEntity)) {
+            if (synchronizeWithDbEntity(nextEntity).hasChanges()) {
                 changed = true;
             }
         }
@@ -135,29 +132,29 @@ public class EntityMergeSupport {
      * Updates ObjEntity attributes and relationships based on the current state
      * of its DbEntity.
      *
-     * @return true if the ObjEntity has changed as a result of synchronization.
+     * @return the changes made to the ObjEntity, empty if it was in sync already or has no DbEntity
      */
-    public boolean synchronizeWithDbEntity(ObjEntity entity) {
+    public EntityMergeResult synchronizeWithDbEntity(ObjEntity entity) {
 
-        if (entity == null) {
-            return false;
+        EntityMergeResult result = result();
+
+        if (entity == null || entity.getDbEntity() == null) {
+            return result;
         }
-
-        DbEntity dbEntity = entity.getDbEntity();
-        if (dbEntity == null) {
-            return false;
-        }
-
-        boolean changed = false;
 
         if (removingMeaningfulFKs) {
-            changed = getRidOfAttributesThatAreNowSrcAttributesForRelationships(entity);
+            removeMeaningfulFKs(entity, result);
         }
 
-        changed |= addMissingAttributes(entity);
-        changed |= addMissingRelationships(entity);
+        for (DbAttribute da : getAttributesToAdd(entity)) {
+            addMissingAttribute(entity, da, result);
+        }
 
-        return changed;
+        for (DbRelationship dr : getRelationshipsToAdd(entity)) {
+            addMissingRelationship(entity, dr, result);
+        }
+
+        return result;
     }
 
     /**
@@ -167,7 +164,7 @@ public class EntityMergeSupport {
 
         Collection<DbRelationship> incomingRels = getIncomingRelationships(dbAttribute.getEntity());
         if (shouldAddToObjEntity(entity, dbAttribute, incomingRels)) {
-            addMissingAttribute(entity, dbAttribute);
+            addMissingAttribute(entity, dbAttribute, result());
             return true;
         }
 
@@ -180,35 +177,33 @@ public class EntityMergeSupport {
     public boolean synchronizeOnDbRelationshipAdded(ObjEntity entity, DbRelationship dbRelationship) {
 
         if (shouldAddToObjEntity(entity, dbRelationship)) {
-            addMissingRelationship(entity, dbRelationship);
+            EntityMergeResult result = result();
+            addMissingRelationship(entity, dbRelationship, result);
             if (removingMeaningfulFKs) {
-                getRidOfAttributesThatAreNowSrcAttributesForRelationships(entity);
+                removeMeaningfulFKs(entity, result);
             }
         }
 
         return true;
     }
 
-    private boolean addMissingRelationships(ObjEntity entity) {
-        List<DbRelationship> relationshipsToAdd = getRelationshipsToAdd(entity);
-        if (relationshipsToAdd.isEmpty()) {
-            return false;
-        }
-
-        for (DbRelationship dr : relationshipsToAdd) {
-            addMissingRelationship(entity, dr);
-        }
-
-        return true;
+    private static EntityMergeResult result() {
+        return new EntityMergeResult(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
     }
 
-    private boolean createObjRelationship(ObjEntity entity, DbRelationship dr, String targetEntityName) {
+    private boolean createObjRelationship(
+            ObjEntity entity,
+            DbRelationship dr,
+            String targetEntityName,
+            EntityMergeResult result) {
+
         ObjRelationship or = new ObjRelationship();
         or.setName(NameBuilder.of(or, entity)
                 .preferredName(nameGenerator.objRelationshipName(dr))
                 .build());
 
         or.addDbRelationship(dr);
+        or.setDeleteRule(defaultDeleteRule(or));
         Map<String, ObjEntity> objEntities = entity.getDataMap().getSubclassesForObjEntity(entity);
 
         boolean needGeneratedEntity = !objEntities.containsKey(targetEntityName);
@@ -227,23 +222,13 @@ public class EntityMergeSupport {
             }
 
             entity.addRelationship(or);
-            fireRelationshipAdded(or);
+            result.addedRelationships().add(or);
         }
 
         return needGeneratedEntity;
     }
 
-    private boolean addMissingAttributes(ObjEntity entity) {
-        boolean changed = false;
-
-        for (DbAttribute da : getAttributesToAdd(entity)) {
-            addMissingAttribute(entity, da);
-            changed = true;
-        }
-        return changed;
-    }
-
-    private void addMissingRelationship(ObjEntity entity, DbRelationship dbRelationship) {
+    private void addMissingRelationship(ObjEntity entity, DbRelationship dbRelationship, EntityMergeResult result) {
 
         // getting DataMap from DbRelationship's source entity. This is the only object in our arguments that
         // is guaranteed to be a part of the map....
@@ -257,26 +242,27 @@ public class EntityMergeSupport {
             }
 
             if (dbRelationship.getTargetEntityName() != null) {
-                boolean needGeneratedEntity = createObjRelationship(entity, dbRelationship, nameGenerator.objEntityName(targetEntity));
+                boolean needGeneratedEntity = createObjRelationship(entity, dbRelationship,
+                        nameGenerator.objEntityName(targetEntity), result);
                 if (needGeneratedEntity) {
                     LOGGER.warn("Can't find ObjEntity for {}", dbRelationship.getTargetEntityName());
                 }
             }
         } else {
             for (ObjEntity mappedTarget : mappedObjEntities) {
-                createObjRelationship(entity, dbRelationship, mappedTarget.getName());
+                createObjRelationship(entity, dbRelationship, mappedTarget.getName(), result);
             }
         }
     }
 
-    private void addMissingAttribute(ObjEntity entity, DbAttribute da) {
+    private void addMissingAttribute(ObjEntity entity, DbAttribute da, EntityMergeResult result) {
         ObjAttribute oa = new ObjAttribute();
         oa.setName(NameBuilder.of(oa, entity).preferredName(nameGenerator.objAttributeName(da)).build());
         oa.setEntity(entity);
         oa.setType(getTypeForObjAttribute(da));
         oa.setDbAttributePath(da.getName());
         entity.addAttribute(oa);
-        fireAttributeAdded(oa);
+        result.addedAttributes().add(oa);
     }
 
     private String getTypeForObjAttribute(DbAttribute dbAttribute) {
@@ -305,18 +291,15 @@ public class EntityMergeSupport {
         return type;
     }
 
-    private boolean getRidOfAttributesThatAreNowSrcAttributesForRelationships(ObjEntity entity) {
-        boolean changed = false;
+    private void removeMeaningfulFKs(ObjEntity entity, EntityMergeResult result) {
         for (DbAttribute da : getMeaningfulFKs(entity)) {
             ObjAttribute oa = entity.getAttributeForDbAttribute(da);
             while (oa != null) {
-                String attrName = oa.getName();
-                entity.removeAttribute(attrName);
-                changed = true;
+                entity.removeAttribute(oa.getName());
+                result.removedAttributes().add(oa);
                 oa = entity.getAttributeForDbAttribute(da);
             }
         }
-        return changed;
     }
 
     /**
@@ -504,37 +487,5 @@ public class EntityMergeSupport {
         }
 
         return missing;
-    }
-
-    /**
-     * Registers new EntityMergeListener
-     */
-    public void addEntityMergeListener(EntityMergeListener listener) {
-        listeners.add(listener);
-    }
-
-    /**
-     * Unregisters an EntityMergeListener
-     */
-    public void removeEntityMergeListener(EntityMergeListener listener) {
-        listeners.remove(listener);
-    }
-
-    /**
-     * Notifies all listeners that an ObjAttribute was added
-     */
-    private void fireAttributeAdded(ObjAttribute attr) {
-        for (EntityMergeListener listener : listeners) {
-            listener.objAttributeAdded(attr);
-        }
-    }
-
-    /**
-     * Notifies all listeners that an ObjRelationship was added
-     */
-    private void fireRelationshipAdded(ObjRelationship rel) {
-        for (EntityMergeListener listener : listeners) {
-            listener.objRelationshipAdded(rel);
-        }
     }
 }

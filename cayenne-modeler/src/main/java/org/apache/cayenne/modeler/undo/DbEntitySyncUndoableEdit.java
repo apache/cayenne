@@ -18,17 +18,15 @@
  ****************************************************************/
 package org.apache.cayenne.modeler.undo;
 
+import org.apache.cayenne.dbsync.merge.context.EntityMergeResult;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.map.DataMap;
-import org.apache.cayenne.map.DbAttribute;
 import org.apache.cayenne.map.ObjAttribute;
 import org.apache.cayenne.map.ObjEntity;
 import org.apache.cayenne.map.ObjRelationship;
 import org.apache.cayenne.modeler.project.ProjectSession;
-import org.apache.cayenne.util.EntityMergeListener;
 
 import javax.swing.undo.CompoundEdit;
-import java.util.Collection;
 
 public class DbEntitySyncUndoableEdit extends CompoundEdit {
 
@@ -53,42 +51,22 @@ public class DbEntitySyncUndoableEdit extends CompoundEdit {
         this.map = map;
     }
 
-    public class EntitySyncUndoableListener implements EntityMergeListener {
+    /**
+     * Records the changes made to the entity by the sync, in the order they were made.
+     */
+    public void addEntityChanges(ObjEntity entity, EntityMergeResult changes) {
 
-        private final ObjEntity entity;
-
-        public EntitySyncUndoableListener(ObjEntity entity) {
-            this.entity = entity;
+        if (!changes.removedAttributes().isEmpty()) {
+            ObjAttribute[] removed = changes.removedAttributes().toArray(ObjAttribute[]::new);
+            addEdit(new RemoveObjAttributeUndoableEdit(session, entity, removed));
         }
 
-        public void objRelationshipAdded(ObjRelationship rel) {
-            addEdit(new CreateObjRelationshipUndoableEdit(session, entity, new ObjRelationship[] {rel}));
+        for (ObjAttribute attribute : changes.addedAttributes()) {
+            addEdit(new CreateObjAttributeUndoableEdit(session, project, map, entity, attribute));
         }
 
-        public void objAttributeAdded(ObjAttribute attr) {
-            addEdit(new CreateObjAttributeUndoableEdit(session, project, map, entity, attr));
-        }
-    }
-
-    public class MeaningfulFKsUndoableEdit extends CompoundEdit {
-
-        @Override
-        public boolean isInProgress() {
-            return false;
-        }
-
-        @Override
-        public boolean canUndo() {
-            return !edits.isEmpty();
-        }
-
-        public MeaningfulFKsUndoableEdit(ObjEntity entity, Collection<DbAttribute> dbAttrs) {
-            for (DbAttribute da : dbAttrs) {
-                ObjAttribute oa = entity.getAttributeForDbAttribute(da);
-                if (oa != null) {
-                    addEdit(new RemoveObjAttributeUndoableEdit(session, entity, new ObjAttribute[] {oa}));
-                }
-            }
+        for (ObjRelationship relationship : changes.addedRelationships()) {
+            addEdit(new CreateObjRelationshipUndoableEdit(session, entity, new ObjRelationship[]{relationship}));
         }
     }
 

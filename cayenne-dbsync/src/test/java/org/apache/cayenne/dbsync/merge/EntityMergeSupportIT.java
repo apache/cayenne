@@ -98,8 +98,8 @@ public class EntityMergeSupportIT extends MergeCase {
 		assertNotNull(objEntity1.getRelationship("rel1To2"));
 		assertNotNull(objEntity2.getRelationship("rel2To1"));
 
-		assertEquals(DeleteRule.DEFAULT_DELETE_RULE_TO_MANY, objEntity1.getRelationship("rel1To2").getDeleteRule());
-		assertEquals(DeleteRule.DEFAULT_DELETE_RULE_TO_ONE, objEntity2.getRelationship("rel2To1").getDeleteRule());
+		assertEquals(DeleteRule.DENY, objEntity1.getRelationship("rel1To2").getDeleteRule());
+		assertEquals(DeleteRule.NULLIFY, objEntity2.getRelationship("rel2To1").getDeleteRule());
 
 		map.removeObjEntity(objEntity2.getName());
 		map.removeObjEntity(objEntity1.getName());

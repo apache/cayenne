@@ -21,6 +21,7 @@ package org.apache.cayenne.modeler.ui.project.editor.objentity.relinfo;
 import com.jgoodies.forms.builder.PanelBuilder;
 import com.jgoodies.forms.layout.CellConstraints;
 import com.jgoodies.forms.layout.FormLayout;
+import org.apache.cayenne.dbsync.merge.context.EntityMergeSupport;
 import org.apache.cayenne.dbsync.naming.NameBuilder;
 import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.map.DbRelationship;
@@ -41,7 +42,6 @@ import org.apache.cayenne.modeler.toolkit.tree.EntityTreeRelationshipFilter;
 import org.apache.cayenne.modeler.ui.dbrelationship.DbRelationshipDialog;
 import org.apache.cayenne.modeler.undo.CreateObjRelationshipUndoableEdit;
 import org.apache.cayenne.modeler.undo.ObjRelationshipUndoableEdit;
-import org.apache.cayenne.util.DeleteRuleUpdater;
 
 import javax.swing.*;
 import javax.swing.event.TreeSelectionEvent;
@@ -139,7 +139,7 @@ public class ObjRelationshipInfoDialog extends ProjectDialog implements TreeSele
         ObjRelationship rel = new ObjRelationship();
         rel.setName(NameBuilder.of(rel, objEntity).build());
         rel.setSourceEntity(objEntity);
-        DeleteRuleUpdater.updateObjRelationship(rel);
+        rel.setDeleteRule(EntityMergeSupport.defaultDeleteRule(rel));
         isCreate = true;
         return modifyRelationship(rel);
     }
@@ -534,7 +534,7 @@ public class ObjRelationshipInfoDialog extends ProjectDialog implements TreeSele
 
         // CAY-436: if to-many flipped during edit, reset delete rule to default
         if (oldPathNotEmpty && hasChanges && relationship.isToMany() != oldToMany) {
-            DeleteRuleUpdater.updateObjRelationship(relationship);
+            relationship.setDeleteRule(EntityMergeSupport.defaultDeleteRule(relationship));
         }
 
         return hasChanges;

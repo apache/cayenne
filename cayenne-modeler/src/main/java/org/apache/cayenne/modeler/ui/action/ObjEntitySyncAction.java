@@ -77,7 +77,7 @@ public class ObjEntitySyncAction extends AppAction {
                 return;
             }
 
-            if (merger.synchronizeWithDbEntity(entity)) {
+            if (merger.synchronizeWithDbEntity(entity).hasChanges()) {
                 session
                         .fireObjEntityEvent(ObjEntityEvent.ofChange(this, entity));
                 session.displayObjEntity(new ObjEntityDisplayEvent(

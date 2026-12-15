@@ -16,24 +16,26 @@
  *  specific language governing permissions and limitations
  *  under the License.
  ****************************************************************/
-package org.apache.cayenne.util;
+
+package org.apache.cayenne.dbsync.merge.context;
 
 import org.apache.cayenne.map.ObjAttribute;
 import org.apache.cayenne.map.ObjRelationship;
 
+import java.util.List;
+
 /**
- * EntityMergeListener interface defines API useful for listening to
- * EntityMergeSupport processing.
- *  
+ * The changes made to an ObjEntity when it was synchronized with its DbEntity, in the order they were made: first the
+ * attributes are removed, then the missing attributes are added, and then the missing relationships.
+ *
+ * @since 6.0
  */
-public interface EntityMergeListener {
-    /**
-     * Invoked when a missing attribute in ObjEntity is completed from DbEntity
-     */
-    public void objAttributeAdded(ObjAttribute attr);
-    
-    /**
-     * Invoked when a missing relationship in ObjEntity is completed from DbEntity
-     */
-    public void objRelationshipAdded(ObjRelationship rel);
+public record EntityMergeResult(
+        List<ObjAttribute> removedAttributes,
+        List<ObjAttribute> addedAttributes,
+        List<ObjRelationship> addedRelationships) {
+
+    public boolean hasChanges() {
+        return !removedAttributes.isEmpty() || !addedAttributes.isEmpty() || !addedRelationships.isEmpty();
+    }
 }

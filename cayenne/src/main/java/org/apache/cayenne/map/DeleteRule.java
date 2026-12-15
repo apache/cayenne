@@ -40,17 +40,5 @@ public enum DeleteRule {
      * If the relationship has any objects (toOne or toMany), deny the delete. (Destination objects would therefore
      * have to be deleted manually first)
      */
-    DENY;
-
-    /**
-     * Default delete rule for one-to-many relationships. It is used when new rels are created via modeler, or when
-     * synchrozining Obj- and DbEntities
-     */
-    public static final DeleteRule DEFAULT_DELETE_RULE_TO_MANY = DENY;
-
-    /**
-     * Default delete rule for many-to-one relationships. It is used when new rels are created via modeler, or when
-     * synchrozining Obj- and DbEntities
-     */
-    public static final DeleteRule DEFAULT_DELETE_RULE_TO_ONE = NULLIFY;
+    DENY
 }

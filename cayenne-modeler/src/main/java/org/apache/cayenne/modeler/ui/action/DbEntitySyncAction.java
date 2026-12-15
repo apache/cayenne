@@ -19,8 +19,8 @@
 
 package org.apache.cayenne.modeler.ui.action;
 
+import org.apache.cayenne.dbsync.merge.context.EntityMergeResult;
 import org.apache.cayenne.dbsync.merge.context.EntityMergeSupport;
-import org.apache.cayenne.map.DbAttribute;
 import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.map.ObjEntity;
 import org.apache.cayenne.modeler.Application;
@@ -84,26 +84,12 @@ public class DbEntitySyncAction extends AppAction {
 
             boolean hasChanges = false;
             for (ObjEntity entity : entities) {
-
-                DbEntitySyncUndoableEdit.EntitySyncUndoableListener listener = undoableEdit.new EntitySyncUndoableListener(entity);
-
-                merger.addEntityMergeListener(listener);
-
-                Collection<DbAttribute> meaningfulFKs = merger.getMeaningfulFKs(entity);
-
-                // TODO: addition or removal of model objects should be reflected in listener callbacks...
-                //  we should not be trying to introspect the merger
-                if (merger.isRemovingMeaningfulFKs() && !meaningfulFKs.isEmpty()) {
-                    undoableEdit.addEdit(undoableEdit.new MeaningfulFKsUndoableEdit(entity, meaningfulFKs));
-                    hasChanges = true;
-                }
-
-                if (merger.synchronizeWithDbEntity(entity)) {
+                EntityMergeResult result = merger.synchronizeWithDbEntity(entity);
+                if (result.hasChanges()) {
+                    undoableEdit.addEntityChanges(entity, result);
                     session.fireObjEntityEvent(ObjEntityEvent.ofChange(this, entity));
                     hasChanges = true;
                 }
-
-                merger.removeEntityMergeListener(listener);
             }
 
             if (hasChanges) {

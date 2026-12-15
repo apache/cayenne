@@ -19,6 +19,7 @@
 
 package org.apache.cayenne.modeler.ui.action;
 
+import org.apache.cayenne.dbsync.merge.context.EntityMergeSupport;
 import org.apache.cayenne.project.ProjectNode;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.map.DbEntity;
@@ -36,7 +37,6 @@ import org.apache.cayenne.modeler.ui.dbrelationship.DbRelationshipDialog;
 import org.apache.cayenne.modeler.ui.project.editor.objentity.relinfo.ObjRelationshipInfoDialog;
 import org.apache.cayenne.modeler.event.display.DbRelationshipDisplayEvent;
 import org.apache.cayenne.modeler.event.display.ObjRelationshipDisplayEvent;
-import org.apache.cayenne.util.DeleteRuleUpdater;
 
 import java.awt.event.ActionEvent;
 
@@ -105,7 +105,7 @@ public class CreateRelationshipAction extends AppAction {
         ProjectSession session = getProjectSession();
 
         rel.setSourceEntity(objEntity);
-        DeleteRuleUpdater.updateObjRelationship(rel);
+        rel.setDeleteRule(EntityMergeSupport.defaultDeleteRule(rel));
 
         objEntity.addRelationship(rel);
         fireObjRelationshipEvent(this, session, objEntity, rel);

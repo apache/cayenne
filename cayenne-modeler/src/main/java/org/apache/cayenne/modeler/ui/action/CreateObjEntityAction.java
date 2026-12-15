@@ -32,7 +32,6 @@ import org.apache.cayenne.modeler.event.model.ObjEntityEvent;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.toolkit.AppAction;
 import org.apache.cayenne.modeler.undo.CreateObjEntityUndoableEdit;
-import org.apache.cayenne.util.DeleteRuleUpdater;
 
 import java.awt.event.ActionEvent;
 
@@ -102,7 +101,6 @@ public class CreateObjEntityAction extends AppAction {
                 true,
                 false);
 
-        merger.addEntityMergeListener(DeleteRuleUpdater.getEntityMergeListener());
         merger.synchronizeWithDbEntity(entity);
 
         onObjEntityCreated(this, session, dataMap, entity);
