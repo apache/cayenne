@@ -20,6 +20,7 @@
 package org.apache.cayenne.db.derby;
 
 import org.apache.cayenne.CayenneRuntimeException;
+import org.apache.cayenne.access.sqlbuilder.sqltree.CastingValueNode;
 import org.apache.cayenne.access.sqlbuilder.sqltree.ColumnNode;
 import org.apache.cayenne.access.sqlbuilder.sqltree.FunctionNode;
 import org.apache.cayenne.access.sqlbuilder.sqltree.LimitOffsetNode;
@@ -29,7 +30,6 @@ import org.apache.cayenne.access.sqlbuilder.sqltree.OpExpressionNode;
 import org.apache.cayenne.access.sqlbuilder.sqltree.TrimmingColumnNode;
 import org.apache.cayenne.access.sqlbuilder.sqltree.ValueNode;
 import org.apache.cayenne.access.translator.select.BaseSQLTreeProcessor;
-import org.apache.cayenne.db.derby.sqltree.DerbyValueNode;
 
 /**
  * @since 4.2
@@ -48,7 +48,8 @@ public class DerbySQLTreeProcessor extends BaseSQLTreeProcessor {
 
     @Override
     protected void onValueNode(Node parent, ValueNode child, int index) {
-        replaceChild(parent, index, new DerbyValueNode(child.getValue(), child.isArray(), child.getAttribute(), child.isNeedBinding()));
+        replaceChild(parent, index, new CastingValueNode(child.getValue(), child.isArray(), child.getAttribute(),
+                child.isNeedBinding()));
     }
 
     @Override

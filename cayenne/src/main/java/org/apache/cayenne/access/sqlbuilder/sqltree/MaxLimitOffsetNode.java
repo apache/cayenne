@@ -17,24 +17,22 @@
  *  under the License.
  ****************************************************************/
 
-package org.apache.cayenne.db.mysql.sqltree;
-
-import org.apache.cayenne.access.sqlbuilder.sqltree.LimitOffsetNode;
-import org.apache.cayenne.access.sqlbuilder.sqltree.Node;
+package org.apache.cayenne.access.sqlbuilder.sqltree;
 
 /**
- * @since 4.2
+ * A "LIMIT .. OFFSET .." node for the databases that can't express an offset without a limit, and would treat
+ * "LIMIT 0" literally, returning no rows. If there's an offset, but no limit, renders the maximum integer as the limit.
+ *
+ * @since 6.0
  */
-public class MySQLLimitOffsetNode extends LimitOffsetNode {
+public class MaxLimitOffsetNode extends LimitOffsetNode {
 
-    public MySQLLimitOffsetNode(int limit, int offset) {
-        // Per MySQL documentation: "To retrieve all rows from a certain offset up to the end of the result set,
-        // you can use some large number for the second parameter."
+    public MaxLimitOffsetNode(int limit, int offset) {
         super(limit == 0 && offset > 0 ? Integer.MAX_VALUE : limit, offset);
     }
 
     @Override
     public Node copy() {
-        return new MySQLLimitOffsetNode(limit, offset);
+        return new MaxLimitOffsetNode(limit, offset);
     }
 }

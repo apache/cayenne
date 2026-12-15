@@ -19,16 +19,16 @@
 
 package org.apache.cayenne.db.db2;
 
+import org.apache.cayenne.access.sqlbuilder.sqltree.CastingValueNode;
 import org.apache.cayenne.access.sqlbuilder.sqltree.ColumnNode;
 import org.apache.cayenne.access.sqlbuilder.sqltree.FunctionNode;
 import org.apache.cayenne.access.sqlbuilder.sqltree.LimitOffsetNode;
+import org.apache.cayenne.access.sqlbuilder.sqltree.MaxLimitOffsetNode;
 import org.apache.cayenne.access.sqlbuilder.sqltree.Node;
 import org.apache.cayenne.access.sqlbuilder.sqltree.OpExpressionNode;
 import org.apache.cayenne.access.sqlbuilder.sqltree.TrimmingColumnNode;
 import org.apache.cayenne.access.sqlbuilder.sqltree.ValueNode;
 import org.apache.cayenne.access.translator.select.BaseSQLTreeProcessor;
-import org.apache.cayenne.db.derby.sqltree.DerbyValueNode;
-import org.apache.cayenne.db.mysql.sqltree.MySQLLimitOffsetNode;
 
 /**
  * @since 4.2
@@ -38,7 +38,7 @@ public class DB2SQLTreeProcessor extends BaseSQLTreeProcessor {
 
     @Override
     protected void onLimitOffsetNode(Node parent, LimitOffsetNode child, int index) {
-        Node replacement = new MySQLLimitOffsetNode(child.getLimit(), child.getOffset());
+        Node replacement = new MaxLimitOffsetNode(child.getLimit(), child.getOffset());
         replaceChild(parent, index, replacement, false);
     }
 
@@ -50,7 +50,8 @@ public class DB2SQLTreeProcessor extends BaseSQLTreeProcessor {
 
     @Override
     protected void onValueNode(Node parent, ValueNode child, int index) {
-        Node replacement = new DerbyValueNode(child.getValue(), child.isArray(), child.getAttribute(), child.isNeedBinding());
+        Node replacement = new CastingValueNode(child.getValue(), child.isArray(), child.getAttribute(),
+                child.isNeedBinding());
         replaceChild(parent, index, replacement, false);
     }
 

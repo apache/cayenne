@@ -17,22 +17,24 @@
  *  under the License.
  ****************************************************************/
 
-package org.apache.cayenne.db.derby.sqltree;
+package org.apache.cayenne.access.sqlbuilder.sqltree;
 
 import org.apache.cayenne.access.sqlbuilder.SQLAppendable;
 import org.apache.cayenne.access.sqlbuilder.SQLGenerationContext;
-import org.apache.cayenne.access.sqlbuilder.sqltree.Node;
-import org.apache.cayenne.access.sqlbuilder.sqltree.ValueNode;
 import org.apache.cayenne.map.compiled.CompiledColumn;
 
 import java.sql.Types;
 
 /**
- * @since 4.2
+ * A value node for the databases that can't always infer the type of String parameter from its context, or compare it
+ * with a CLOB. Renders String values as "CAST(? AS VARCHAR(n))" if there's no column to take the type from, or if the
+ * column is a CLOB.
+ *
+ * @since 6.0
  */
-public class DerbyValueNode extends ValueNode {
+public class CastingValueNode extends ValueNode {
 
-    public DerbyValueNode(Object value, boolean isArray, CompiledColumn column, boolean needBinding) {
+    public CastingValueNode(Object value, boolean isArray, CompiledColumn column, boolean needBinding) {
         super(value, isArray, column, needBinding);
     }
 
@@ -48,6 +50,6 @@ public class DerbyValueNode extends ValueNode {
 
     @Override
     public Node copy() {
-        return new DerbyValueNode(getValue(), isArray(), getAttribute(), isNeedBinding());
+        return new CastingValueNode(getValue(), isArray(), getAttribute(), isNeedBinding());
     }
 }
