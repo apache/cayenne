@@ -16,28 +16,25 @@
  *  specific language governing permissions and limitations
  *  under the License.
  ****************************************************************/
-package org.apache.cayenne.unit.datasource;
 
-import org.apache.cayenne.project.DataSourceDescriptor;
-import org.testcontainers.containers.JdbcDatabaseContainer;
-import org.testcontainers.containers.MSSQLServerContainer;
-import org.testcontainers.utility.DockerImageName;
+package org.apache.cayenne.db.mysql.sqltree;
 
-public class SqlServerDataSource extends TestContainersDataSource {
+import org.apache.cayenne.access.sqlbuilder.sqltree.LimitOffsetNode;
+import org.apache.cayenne.access.sqlbuilder.sqltree.Node;
 
-    public static DataSourceDescriptor start() {
-        return TestContainersDataSource.start(new SqlServerDataSource());
+/**
+ * @since 4.2
+ */
+public class MySQLLimitOffsetNode extends LimitOffsetNode {
+
+    public MySQLLimitOffsetNode(int limit, int offset) {
+        // Per MySQL documentation: "To retrieve all rows from a certain offset up to the end of the result set,
+        // you can use some large number for the second parameter."
+        super(limit == 0 && offset > 0 ? Integer.MAX_VALUE : limit, offset);
     }
 
     @Override
-    protected JdbcDatabaseContainer<?> createContainer(DockerImageName dockerImageName) {
-        return new MSSQLServerContainer<>(dockerImageName)
-                .withUrlParam("sendTimeAsDatetime", "false")
-                .acceptLicense();
-    }
-
-    @Override
-    protected String dockerImage() {
-        return "mcr.microsoft.com/mssql/server";
+    public Node copy() {
+        return new MySQLLimitOffsetNode(limit, offset);
     }
 }

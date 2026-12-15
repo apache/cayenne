@@ -28,7 +28,7 @@ import org.apache.cayenne.access.sqlbuilder.sqltree.TrimmingColumnNode;
 import org.apache.cayenne.access.sqlbuilder.sqltree.ValueNode;
 import org.apache.cayenne.access.translator.select.BaseSQLTreeProcessor;
 import org.apache.cayenne.db.derby.sqltree.DerbyValueNode;
-import org.apache.cayenne.db.mysql.sqltree.MysqlLimitOffsetNode;
+import org.apache.cayenne.db.mysql.sqltree.MySQLLimitOffsetNode;
 
 /**
  * @since 4.2
@@ -38,7 +38,7 @@ public class DB2SQLTreeProcessor extends BaseSQLTreeProcessor {
 
     @Override
     protected void onLimitOffsetNode(Node parent, LimitOffsetNode child, int index) {
-        Node replacement = new MysqlLimitOffsetNode(child.getLimit(), child.getOffset());
+        Node replacement = new MySQLLimitOffsetNode(child.getLimit(), child.getOffset());
         replaceChild(parent, index, replacement, false);
     }
 

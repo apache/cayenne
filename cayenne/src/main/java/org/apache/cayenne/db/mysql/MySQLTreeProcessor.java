@@ -26,8 +26,8 @@ import org.apache.cayenne.access.sqlbuilder.sqltree.LimitOffsetNode;
 import org.apache.cayenne.access.sqlbuilder.sqltree.Node;
 import org.apache.cayenne.access.sqlbuilder.sqltree.NodeType;
 import org.apache.cayenne.access.translator.select.TypeAwareSQLTreeProcessor;
-import org.apache.cayenne.db.mysql.sqltree.MysqlLikeNode;
-import org.apache.cayenne.db.mysql.sqltree.MysqlLimitOffsetNode;
+import org.apache.cayenne.db.mysql.sqltree.MySQLLikeNode;
+import org.apache.cayenne.db.mysql.sqltree.MySQLLimitOffsetNode;
 import org.apache.cayenne.value.GeoJson;
 import org.apache.cayenne.value.Wkt;
 
@@ -66,13 +66,13 @@ public class MySQLTreeProcessor extends TypeAwareSQLTreeProcessor {
 
     protected Optional<Node> onLikeNode(Node parent, LikeNode child, int index) {
         if(!child.isIgnoreCase()) {
-            return Optional.of(new MysqlLikeNode(child.isNot(), child.getEscape()));
+            return Optional.of(new MySQLLikeNode(child.isNot(), child.getEscape()));
         }
         return Optional.empty();
     }
 
     protected Optional<Node> onLimitOffsetNode(Node parent, LimitOffsetNode child, int index) {
-        return Optional.of(new MysqlLimitOffsetNode(child.getLimit(), child.getOffset()));
+        return Optional.of(new MySQLLimitOffsetNode(child.getLimit(), child.getOffset()));
     }
 
     protected Optional<Node> onFunctionNode(Node parent, FunctionNode child, int index) {

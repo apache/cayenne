@@ -20,7 +20,7 @@ package org.apache.cayenne.unit.datasource;
 
 import org.apache.cayenne.project.DataSourceDescriptor;
 
-public class HsqlDataSource {
+public class HSQLDBDataSource {
 
     public static DataSourceDescriptor start() {
         return DataSourceDescriptorFactory.create(

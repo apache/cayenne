@@ -16,31 +16,28 @@
  *  specific language governing permissions and limitations
  *  under the License.
  ****************************************************************/
+package org.apache.cayenne.unit.datasource;
 
-package org.apache.cayenne.db.mysql.sqltree;
+import org.apache.cayenne.project.DataSourceDescriptor;
+import org.testcontainers.containers.JdbcDatabaseContainer;
+import org.testcontainers.containers.MSSQLServerContainer;
+import org.testcontainers.utility.DockerImageName;
 
-import org.apache.cayenne.access.sqlbuilder.SQLAppendable;
-import org.apache.cayenne.access.sqlbuilder.sqltree.LikeNode;
-import org.apache.cayenne.access.sqlbuilder.sqltree.Node;
+public class SQLServerDataSource extends TestContainersDataSource {
 
-/**
- * @since 4.2
- */
-public class MysqlLikeNode extends LikeNode {
-    public MysqlLikeNode(boolean isNot, char escape) {
-        super(false, isNot, escape);
+    public static DataSourceDescriptor start() {
+        return TestContainersDataSource.start(new SQLServerDataSource());
     }
 
     @Override
-    public void appendChildrenSeparator(SQLAppendable buffer, int childIdx) {
-        if (not) {
-            buffer.append(" NOT");
-        }
-        buffer.append(" LIKE BINARY");
+    protected JdbcDatabaseContainer<?> createContainer(DockerImageName dockerImageName) {
+        return new MSSQLServerContainer<>(dockerImageName)
+                .withUrlParam("sendTimeAsDatetime", "false")
+                .acceptLicense();
     }
 
     @Override
-    public Node copy() {
-        return new MysqlLikeNode(isNot(), getEscape());
+    protected String dockerImage() {
+        return "mcr.microsoft.com/mssql/server";
     }
 }

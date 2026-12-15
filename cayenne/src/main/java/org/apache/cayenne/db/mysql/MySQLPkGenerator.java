@@ -63,7 +63,7 @@ public class MySQLPkGenerator extends JdbcPkGenerator {
         // See https://issues.apache.org/jira/browse/CAY-2186 for details.
         Transaction transaction = BaseTransaction.getThreadTransaction();
         if (transaction != null && transaction.isExternal()) {
-            LOGGER.warn("Using MysqlPkGenerator with external transaction manager may lead to inconsistent state.");
+            LOGGER.warn("Using MySQLPkGenerator with external transaction manager may lead to inconsistent state.");
         }
         BaseTransaction.bindThreadTransaction(null);
 

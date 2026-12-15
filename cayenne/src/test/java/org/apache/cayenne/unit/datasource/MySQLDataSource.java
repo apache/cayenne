@@ -25,10 +25,10 @@ import org.testcontainers.utility.DockerImageName;
 
 import java.util.Calendar;
 
-public class MysqlDataSource extends TestContainersDataSource {
+public class MySQLDataSource extends TestContainersDataSource {
 
     public static DataSourceDescriptor start() {
-        return TestContainersDataSource.start(new MysqlDataSource());
+        return TestContainersDataSource.start(new MySQLDataSource());
     }
 
     @Override

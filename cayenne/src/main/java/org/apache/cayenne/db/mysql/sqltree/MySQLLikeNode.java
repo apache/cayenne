@@ -16,26 +16,31 @@
  *  specific language governing permissions and limitations
  *  under the License.
  ****************************************************************/
-package org.apache.cayenne.unit.datasource;
 
-import org.apache.cayenne.project.DataSourceDescriptor;
-import org.testcontainers.containers.JdbcDatabaseContainer;
-import org.testcontainers.containers.MariaDBContainer;
-import org.testcontainers.utility.DockerImageName;
+package org.apache.cayenne.db.mysql.sqltree;
 
-public class MariaDbDataSource extends TestContainersDataSource {
+import org.apache.cayenne.access.sqlbuilder.SQLAppendable;
+import org.apache.cayenne.access.sqlbuilder.sqltree.LikeNode;
+import org.apache.cayenne.access.sqlbuilder.sqltree.Node;
 
-    public static DataSourceDescriptor start() {
-        return TestContainersDataSource.start(new MariaDbDataSource());
+/**
+ * @since 4.2
+ */
+public class MySQLLikeNode extends LikeNode {
+    public MySQLLikeNode(boolean isNot, char escape) {
+        super(false, isNot, escape);
     }
 
     @Override
-    protected JdbcDatabaseContainer<?> createContainer(DockerImageName dockerImageName) {
-        return new MariaDBContainer<>(dockerImageName);
+    public void appendChildrenSeparator(SQLAppendable buffer, int childIdx) {
+        if (not) {
+            buffer.append(" NOT");
+        }
+        buffer.append(" LIKE BINARY");
     }
 
     @Override
-    protected String dockerImage() {
-        return "mariadb:10.3";
+    public Node copy() {
+        return new MySQLLikeNode(isNot(), getEscape());
     }
 }

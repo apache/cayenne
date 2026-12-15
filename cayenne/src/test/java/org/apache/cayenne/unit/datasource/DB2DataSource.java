@@ -25,10 +25,10 @@ import org.testcontainers.utility.DockerImageName;
 
 import java.time.Duration;
 
-public class Db2DataSource extends TestContainersDataSource {
+public class DB2DataSource extends TestContainersDataSource {
 
     public static DataSourceDescriptor start() {
-        return TestContainersDataSource.start(new Db2DataSource());
+        return TestContainersDataSource.start(new DB2DataSource());
     }
 
     @Override

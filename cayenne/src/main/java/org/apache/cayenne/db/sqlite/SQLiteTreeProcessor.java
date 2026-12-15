@@ -25,7 +25,7 @@ import org.apache.cayenne.access.sqlbuilder.sqltree.Node;
 import org.apache.cayenne.access.sqlbuilder.sqltree.OpExpressionNode;
 import org.apache.cayenne.access.sqlbuilder.sqltree.TextNode;
 import org.apache.cayenne.access.translator.select.BaseSQLTreeProcessor;
-import org.apache.cayenne.db.mysql.sqltree.MysqlLimitOffsetNode;
+import org.apache.cayenne.db.mysql.sqltree.MySQLLimitOffsetNode;
 
 /**
  * @since 4.2
@@ -34,7 +34,7 @@ public class SQLiteTreeProcessor extends BaseSQLTreeProcessor {
 
     @Override
     protected void onLimitOffsetNode(Node parent, LimitOffsetNode child, int index) {
-        replaceChild(parent, index, new MysqlLimitOffsetNode(child.getLimit(), child.getOffset()), false);
+        replaceChild(parent, index, new MySQLLimitOffsetNode(child.getLimit(), child.getOffset()), false);
     }
 
     @Override

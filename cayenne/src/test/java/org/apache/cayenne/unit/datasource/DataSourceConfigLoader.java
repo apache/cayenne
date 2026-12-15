@@ -47,16 +47,16 @@ public class DataSourceConfigLoader {
 
         if (descriptor == null) {
             descriptor = switch (connectionName) {
-                case "hsql" -> HsqlDataSource.start();
+                case "hsql" -> HSQLDBDataSource.start();
                 case "h2" -> H2DataSource.start();
                 case "derby" -> DerbyDataSource.start();
                 case "sqlite" -> SQLiteDataSource.start();
-                case "mysql" -> MysqlDataSource.start();
-                case "mariadb" -> MariaDbDataSource.start();
+                case "mysql" -> MySQLDataSource.start();
+                case "mariadb" -> MariaDBDataSource.start();
                 case "postgres" -> PostgresDataSource.start();
-                case "sqlserver" -> SqlServerDataSource.start();
+                case "sqlserver" -> SQLServerDataSource.start();
                 case "oracle" -> OracleDataSource.start();
-                case "db2" -> Db2DataSource.start();
+                case "db2" -> DB2DataSource.start();
                 default -> null;
             };
         }

@@ -16,25 +16,26 @@
  *  specific language governing permissions and limitations
  *  under the License.
  ****************************************************************/
+package org.apache.cayenne.unit.datasource;
 
-package org.apache.cayenne.db.mysql.sqltree;
+import org.apache.cayenne.project.DataSourceDescriptor;
+import org.testcontainers.containers.JdbcDatabaseContainer;
+import org.testcontainers.containers.MariaDBContainer;
+import org.testcontainers.utility.DockerImageName;
 
-import org.apache.cayenne.access.sqlbuilder.sqltree.LimitOffsetNode;
-import org.apache.cayenne.access.sqlbuilder.sqltree.Node;
+public class MariaDBDataSource extends TestContainersDataSource {
 
-/**
- * @since 4.2
- */
-public class MysqlLimitOffsetNode extends LimitOffsetNode {
-
-    public MysqlLimitOffsetNode(int limit, int offset) {
-        // Per MySQL documentation: "To retrieve all rows from a certain offset up to the end of the result set,
-        // you can use some large number for the second parameter."
-        super(limit == 0 && offset > 0 ? Integer.MAX_VALUE : limit, offset);
+    public static DataSourceDescriptor start() {
+        return TestContainersDataSource.start(new MariaDBDataSource());
     }
 
     @Override
-    public Node copy() {
-        return new MysqlLimitOffsetNode(limit, offset);
+    protected JdbcDatabaseContainer<?> createContainer(DockerImageName dockerImageName) {
+        return new MariaDBContainer<>(dockerImageName);
+    }
+
+    @Override
+    protected String dockerImage() {
+        return "mariadb:10.3";
     }
 }
