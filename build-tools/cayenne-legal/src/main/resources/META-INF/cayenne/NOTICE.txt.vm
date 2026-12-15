@@ -1,5 +1,5 @@
 Apache Cayenne
-Copyright 2001-2022 The Apache Software Foundation
+Copyright 2001-2026 The Apache Software Foundation
 
 This product includes software developed at
 The Apache Software Foundation (http://www.apache.org/).
@@ -12,17 +12,11 @@ RUNTIME FRAMEWORK
 originally developed at The ObjectStyle Group and donated to the ASF by its authors
 (http://objectstyle.org)
 
-* This software includes Ashwood graph library developed by Andriy Shapochka.
-(http://objectstyle.org/ashwood/)
-
 #if($binary == "true")
 GUI TOOLS
 
 * CayenneModeler includes JGoodies library developed by Karsten Lentzsch.
 (http://www.jgoodies.com/)
-
-* CayenneModeler includes JGraph library developed by JGraph Ltd
-(http://www.jgraph.com)
 
 * CayenneModeler includes FlatLaf library developed by FormDev Software GmbH.
 (https://www.formdev.com/flatlaf/)
