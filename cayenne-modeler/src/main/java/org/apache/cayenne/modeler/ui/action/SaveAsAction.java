@@ -50,7 +50,7 @@ public class SaveAsAction extends AppAction {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SaveAsAction.class);
 
-    private static final String DEFAULT_FILE_NAME = "cayenne-project.xml";
+    private static final String DEFAULT_FILE_NAME = "cayenne.xml";
 
     public SaveAsAction(Application application) {
         this("Save As...", application);

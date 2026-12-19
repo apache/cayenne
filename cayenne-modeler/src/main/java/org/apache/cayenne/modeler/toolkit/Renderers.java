@@ -38,7 +38,6 @@ import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeCellRenderer;
 import javax.swing.tree.TreeCellRenderer;
 import java.awt.*;
-import java.net.URL;
 
 /**
  * Utility class that serves as a factory for various project renderers.
@@ -124,21 +123,8 @@ public final class Renderers {
     }
 
     /**
-     * Returns the label of a project: the name of its file, or "project" if the project was never saved.
-     */
-    public static String projectLabel(Project project) {
-        URL location = project.getLocation();
-        if (location == null) {
-            return "project";
-        }
-
-        String path = location.getPath();
-        return path.substring(path.lastIndexOf('/') + 1);
-    }
-
-    /**
-     * Returns the name of a mapping node: an entity, attribute, relationship, procedure or procedure parameter, or the
-     * label of a project. Returns null for anything else.
+     * Returns the name of a mapping node: an entity, attribute, relationship, procedure or procedure parameter, or
+     * "project" for a project. Returns null for anything else.
      */
     private static String mapNodeName(Object object) {
         return switch (object) {
@@ -147,7 +133,7 @@ public final class Renderers {
             case Relationship<?, ?, ?> r -> r.getName();
             case Procedure p -> p.getName();
             case ProcedureParameter p -> p.getName();
-            case Project p -> projectLabel(p);
+            case Project p -> "project";
             case null, default -> null;
         };
     }

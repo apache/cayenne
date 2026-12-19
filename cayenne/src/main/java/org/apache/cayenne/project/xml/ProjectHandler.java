@@ -19,7 +19,9 @@
 
 package org.apache.cayenne.project.xml;
 
+import org.apache.cayenne.ConfigurationException;
 import org.apache.cayenne.project.Project;
+import org.apache.cayenne.project.upgrade.ProjectFileUpgrader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.xml.sax.Attributes;
@@ -45,6 +47,11 @@ public final class ProjectHandler extends VersionAwareHandler {
 
     @Override
     protected boolean processElement(String namespaceURI, String localName, Attributes attributes) throws SAXException {
+        // any XML file may be passed to the loader, so check that it is ours before reading the version
+        if (!ProjectFileUpgrader.isCayenneDocument(namespaceURI, attributes)) {
+            throw new ConfigurationException("%s is not a Cayenne project", locator.getSystemId());
+        }
+
         // the name of the root tag before version 14
         if ("domain".equals(localName)) {
             validateVersion(namespaceURI, attributes);

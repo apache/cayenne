@@ -34,7 +34,7 @@ import org.gradle.api.tasks.Optional;
 public class BaseCayenneTask extends DefaultTask {
 
     /**
-     * Cayenne project file ({@code cayenne-*.xml}) with the DataMap to use.
+     * Cayenne project file with the DataMap to use.
      */
     private File cayenneProject;
 

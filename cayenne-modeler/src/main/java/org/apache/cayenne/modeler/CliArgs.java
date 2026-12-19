@@ -66,9 +66,7 @@ public record CliArgs(File initialProject, String mcpHandshakeNonce, String[] ra
 
     private static File validProjectFile(String pathArg) {
         File f = new File(pathArg);
-        if (f.isFile()
-                && f.getName().startsWith("cayenne")
-                && f.getName().endsWith(".xml")) {
+        if (f.isFile() && f.getName().endsWith(".xml")) {
             return f;
         }
         return null;

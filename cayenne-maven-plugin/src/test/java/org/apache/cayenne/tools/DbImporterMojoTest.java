@@ -477,7 +477,6 @@ public class DbImporterMojoTest {
 
     private void test(DbImporterMojo cdbImport, String name) throws Exception {
         File projectFile = cdbImport.getCayenneProject();
-        // the copy is a "cayenne-*.xml" file too, as the file name of a saved project follows its name
         File projectFileCopy = new File(projectFile.getParentFile(),
                 projectFile.getName().replaceFirst("^cayenne-", "cayenne-copy-"));
         if (projectFile.exists()) {

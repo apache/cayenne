@@ -91,7 +91,21 @@ public class ProjectFileUpgrader {
     }
 
     /**
+     * Returns whether an XML document with the given root tag namespace and attributes is a Cayenne project or DataMap
+     * of any version: its root tag is in a Cayenne schema namespace, or, as in the older documents that may have no
+     * namespace, has a "project-version" attribute.
+     *
+     * @since 6.0
+     */
+    public static boolean isCayenneDocument(String rootNamespace, Attributes rootAttributes) {
+        return (rootNamespace != null && rootNamespace.startsWith("http://cayenne.apache.org/schema/"))
+                || rootAttributes.getValue("", "project-version") != null;
+    }
+
+    /**
      * Reads the version from the root tag of a project or DataMap XML, without reading the rest of the document.
+     *
+     * @throws ConfigurationException if the URL is not a Cayenne project or DataMap XML
      */
     public String readVersion(URL url) {
         RootTagHandler rootHandler = new RootTagHandler();
@@ -104,6 +118,11 @@ public class ProjectFileUpgrader {
             // expected... handler will terminate as soon as it finds a root tag.
         } catch (Exception e) {
             throw new ConfigurationException("Error reading project XML from %s", e, url);
+        }
+
+        // also true for the documents that are not XML at all, as the parser fails before reaching the root tag
+        if (!rootHandler.cayenneDocument) {
+            throw new ConfigurationException("%s is not a Cayenne project", url);
         }
 
         return rootHandler.projectVersion != null ? rootHandler.projectVersion : UpgradeHandler.UNKNOWN_VERSION;
@@ -234,11 +253,13 @@ public class ProjectFileUpgrader {
     static class RootTagHandler extends DefaultHandler {
 
         private String projectVersion;
+        private boolean cayenneDocument;
 
         @Override
         public void startElement(String uri, String localName, String qName, Attributes attributes)
                 throws SAXException {
             this.projectVersion = projectVersion(uri, attributes);
+            this.cayenneDocument = isCayenneDocument(uri, attributes);
 
             // bail right away - we are not interested in reading this to the end
             throw new SAXException("finished");

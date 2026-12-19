@@ -16,7 +16,7 @@
 
 === Cayenne Project
 
-A Cayenne project is an XML representation of a model connecting database schema with Java classes. A project is normally created and manipulated via CayenneModeler GUI and then used to initialize Cayenne runtime. A project is a single file, called the project descriptor. It is normally called cayenne-xyz.xml, where "xyz" is the name of the project.
+A Cayenne project is an XML representation of a model connecting database schema with Java classes. A project is normally created and manipulated via CayenneModeler GUI and then used to initialize Cayenne runtime. A project is a single XML file, called the project descriptor. The file can have any name (CayenneModeler suggests `cayenne.xml` for a new project).
 
 The project descriptor contains one or more DataMaps, each stored as a `<dataMap>` element identified by its name:
 

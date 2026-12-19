@@ -241,7 +241,7 @@
    Cayenne no longer uses it: use `java.util.UUID` for unique ids and `java.util.HexFormat` for hex formatting.
 
 *  Per [CAY-3088](https://issues.apache.org/jira/browse/CAY-3088) a project is a single file: the DataMaps are stored
-   in the project descriptor (`cayenne-*.xml`) as `<dataMap name="...">` elements, and there are no more `*.map.xml`
+   in the project descriptor as `<dataMap name="...">` elements, and there are no more `*.map.xml`
    files. Projects of the older versions with DataMap files are still loaded by the runtime. CayenneModeler and the
    `upgrade_project` MCP tool merge the DataMap files into the project descriptor and delete them.
 

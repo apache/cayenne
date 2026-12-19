@@ -20,7 +20,6 @@
 package org.apache.cayenne.modeler.util;
 
 import org.apache.cayenne.modeler.toolkit.filechooser.FileFilters;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import javax.swing.filechooser.FileFilter;
@@ -32,30 +31,23 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class ApplicationFileFilterTest {
 
-    protected FileFilter filter;
-
-    @BeforeEach
-    public void setUp() throws Exception {
-        filter = FileFilters.getApplicationFilter();
-    }
+    private final FileFilter filter = FileFilters.getApplicationFilter();
 
     @Test
-    public void testAcceptDir() throws Exception {
+    public void acceptDir() {
         assertTrue(filter.accept(new File(".")));
     }
 
     @Test
-    public void testAcceptCayenneXml() throws Exception {
+    public void acceptAnyXml() {
         assertTrue(filter.accept(new File("cayenne.xml")));
+        assertTrue(filter.accept(new File("cayenne-project.xml")));
+        assertTrue(filter.accept(new File("my-model.xml")));
     }
 
     @Test
-    public void testRejectOther() throws Exception {
+    public void rejectOther() {
         assertFalse(filter.accept(new File("somefile.txt")));
-    }
-
-    @Test
-    public void testRejectBadCayenneXml() throws Exception {
-        assertFalse(filter.accept(new File("bad_cayenne.xml")));
+        assertFalse(filter.accept(new File("cayenne.xml.bak")));
     }
 }

@@ -63,7 +63,7 @@ import java.util.List;
 public class DbGeneratorMojo extends AbstractMojo {
 
     /**
-     * Cayenne project file ({@code cayenne-*.xml}) with the DataMap to use.
+     * Cayenne project file with the DataMap to use.
      *
      * @since 6.0
      */

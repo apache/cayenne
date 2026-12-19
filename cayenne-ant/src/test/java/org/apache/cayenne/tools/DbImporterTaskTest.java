@@ -133,7 +133,6 @@ public class DbImporterTaskTest {
         Files.copy(resultUrl.openStream(),
                 new File(projectFile.getParentFile(), projectFile.getName() + "-result").toPath());
 
-        // the copy is a "cayenne-*.xml" file too, as the file name of a saved project follows its name
         File projectFileCopy = distDir(projectFile.getName().replaceFirst("^cayenne-", "cayenne-copy-"));
         if (projectFile.exists()) {
             FileUtils.getFileUtils().copyFile(projectFile, projectFileCopy);

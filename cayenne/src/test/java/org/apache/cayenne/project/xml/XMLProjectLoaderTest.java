@@ -35,6 +35,8 @@ import org.apache.cayenne.map.NamedSelectQuery;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.w3c.dom.Element;
 import org.xml.sax.XMLReader;
 
@@ -232,6 +234,56 @@ public class XMLProjectLoaderTest {
 
         URL url = getClass().getResource("cayenne-testConfig5.xml");
         assertThrows(CayenneRuntimeException.class, () -> loader.load(url));
+    }
+
+    @Test
+    public void loadAnyFileName() throws Exception {
+        XMLProjectLoader loader = new XMLProjectLoader();
+        injector.injectMembers(loader);
+
+        File file = new File(tempDir, "model.xml");
+        try (InputStream in = getClass().getResourceAsStream("cayenne-testConfig1.xml")) {
+            Files.copy(in, file.toPath());
+        }
+
+        assertNotNull(loader.load(file.toURI().toURL()));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            // a Maven POM has a "project" root tag too
+            """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion></project>""",
+            """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <project><name>x</name></project>""",
+            """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <beans xmlns="http://www.springframework.org/schema/beans"/>"""
+    })
+    public void loadNotAProject(String xml) throws Exception {
+        XMLProjectLoader loader = new XMLProjectLoader();
+        injector.injectMembers(loader);
+
+        File file = new File(tempDir, "other.xml");
+        Files.writeString(file.toPath(), xml);
+        URL url = file.toURI().toURL();
+
+        ConfigurationException e = assertThrows(ConfigurationException.class, () -> loader.load(url));
+        ConfigurationException cause = assertInstanceOf(ConfigurationException.class, e.getCause());
+        assertEquals(url + " is not a Cayenne project", cause.getUnlabeledMessage());
+    }
+
+    @Test
+    public void loadNotXml() throws Exception {
+        XMLProjectLoader loader = new XMLProjectLoader();
+        injector.injectMembers(loader);
+
+        File file = new File(tempDir, "other.xml");
+        Files.writeString(file.toPath(), "not XML");
+
+        assertThrows(ConfigurationException.class, () -> loader.load(file.toURI().toURL()));
     }
 
     @Test

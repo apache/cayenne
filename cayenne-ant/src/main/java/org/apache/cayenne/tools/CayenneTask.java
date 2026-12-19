@@ -76,7 +76,7 @@ public abstract class CayenneTask extends Task {
     }
 
     /**
-     * Sets the Cayenne project file ({@code cayenne-*.xml}) with the DataMap to use.
+     * Sets the Cayenne project file with the DataMap to use.
      *
      * @since 6.0
      */

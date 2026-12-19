@@ -62,10 +62,10 @@ public class CliArgsTest {
     }
 
     @Test
-    public void positionalPathRejectedWhenNotCayenneXml() throws IOException {
-        File f = Files.createFile(tmp.resolve("not-a-cayenne-project.xml")).toFile();
-        CliArgs cli = CliArgs.parse(new String[]{f.getAbsolutePath()});
-        assertNull(cli.initialProject());
+    public void positionalProjectPathAnyXmlName() throws IOException {
+        File project = makeCayenneFile("my-model.xml");
+        CliArgs cli = CliArgs.parse(new String[]{project.getAbsolutePath()});
+        assertEquals(project, cli.initialProject());
     }
 
     @Test

@@ -143,7 +143,7 @@ public class FileProjectSaver implements ProjectSaver {
 
         String name = targetFile.getName();
         if (name.length() < 3) {
-            name = "cayenne-project";
+            name = "cayenne";
         }
 
         File tempFile;
@@ -192,6 +192,4 @@ public class FileProjectSaver implements ProjectSaver {
             throw new CayenneRuntimeException("Malformed URL for file '%s'", e, targetFile.getAbsolutePath());
         }
     }
-
-    // deletes the old file of a renamed project
 }

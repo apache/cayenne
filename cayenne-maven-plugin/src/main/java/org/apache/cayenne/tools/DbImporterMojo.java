@@ -84,7 +84,7 @@ public class DbImporterMojo extends AbstractMojo {
     private DbImportDataSourceConfig dataSource = new DbImportDataSourceConfig();
 
     /**
-     * Cayenne project file ({@code cayenne-*.xml}) to import into. Created if it does not exist.
+     * Cayenne project file to import into. Created if it does not exist.
      *
      * @since 4.1
      */

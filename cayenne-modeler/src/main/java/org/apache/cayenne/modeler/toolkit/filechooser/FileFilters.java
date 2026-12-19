@@ -30,7 +30,8 @@ public class FileFilters {
     protected static final FileFilter applicationFilter = new ApplicationFileFilter();
 
     /**
-     * Returns a FileFilter used to select Cayenne Application project files.
+     * Returns a FileFilter used to select Cayenne project files. As a project file can have any name, accepts any XML
+     * file.
      */
     public static FileFilter getApplicationFilter() {
         return applicationFilter;
@@ -46,18 +47,17 @@ public class FileFilters {
     static final class ApplicationFileFilter extends FileFilter {
 
         /**
-         * Accepts all directories and all cayenne.xml files.
+         * Accepts all directories and all XML files.
          */
         public boolean accept(File f) {
-            return f.isDirectory()
-                    || (f.getName().startsWith("cayenne") && f.getName().endsWith(".xml"));
+            return f.isDirectory() || f.getName().endsWith(".xml");
         }
 
         /**
          * Returns description of this filter.
          */
         public String getDescription() {
-            return "Cayenne Applications (" + "cayenne*.xml" + ")";
+            return "Cayenne Projects (*.xml)";
         }
     }
 

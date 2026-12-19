@@ -19,6 +19,7 @@
 
 package org.apache.cayenne.modeler.ui.action;
 
+import org.apache.cayenne.ConfigurationException;
 import org.apache.cayenne.modeler.Application;
 import org.apache.cayenne.modeler.pref.adapters.RecentProjectsPrefs;
 import org.apache.cayenne.modeler.toolkit.AppAction;
@@ -129,13 +130,25 @@ public class OpenProjectAction extends AppAction {
                 return;
             }
 
+            ProjectUpgrader projectUpgrader = app.getUpgradeService();
+            PreUpgradeState metaData;
+            try {
+                metaData = projectUpgrader.checkUpgradeNeeded(file);
+            } catch (ConfigurationException ex) {
+                // e.g. not a Cayenne project, as any XML file can be selected
+                JOptionPane.showMessageDialog(
+                        app.getFrame(),
+                        "Can't open project - " + ex.getUnlabeledMessage(),
+                        "Can't Open Project",
+                        JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
             MainFrame controller = app.getFrame();
             controller.addToLastProjListAction(file);
 
             List<UpgradeChange> upgradeChanges = List.of();
 
-            ProjectUpgrader projectUpgrader = app.getUpgradeService();
-            PreUpgradeState metaData = projectUpgrader.checkUpgradeNeeded(file);
             switch (metaData.requiredUpgrade()) {
                 case INTERMEDIATE_UPGRADE_NEEDED:
                     String release = metaData.intermediateUpgradeRelease();

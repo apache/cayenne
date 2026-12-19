@@ -19,23 +19,31 @@
 
 package org.apache.cayenne.project.upgrade;
 
+import org.apache.cayenne.ConfigurationException;
 import org.apache.cayenne.project.xml.XMLReaderProvider;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 
+import java.io.File;
 import java.net.URL;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class ProjectFileUpgraderTest {
+
+    @TempDir
+    public File tempDir;
 
     ProjectFileUpgrader upgrader;
 
@@ -91,6 +99,23 @@ public class ProjectFileUpgraderTest {
         assertEquals("15", upgrader.readVersion(getResourceForVersion("15")));
         assertEquals("16", upgrader.readVersion(getResourceForVersion("16")));
         assertEquals("6", upgrader.readVersion(getClass().getResource("test-map-v6.map.xml")));
+    }
+
+    @Test
+    public void readVersion_NotAProject() throws Exception {
+        File pom = new File(tempDir, "pom.xml");
+        Files.writeString(pom.toPath(), """
+                <?xml version="1.0" encoding="UTF-8"?>
+                <project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion></project>""");
+        URL pomUrl = pom.toURI().toURL();
+        ConfigurationException e = assertThrows(ConfigurationException.class, () -> upgrader.readVersion(pomUrl));
+        assertEquals(pomUrl + " is not a Cayenne project", e.getUnlabeledMessage());
+
+        File text = new File(tempDir, "text.xml");
+        Files.writeString(text.toPath(), "not XML");
+        URL textUrl = text.toURI().toURL();
+        e = assertThrows(ConfigurationException.class, () -> upgrader.readVersion(textUrl));
+        assertEquals(textUrl + " is not a Cayenne project", e.getUnlabeledMessage());
     }
 
     @ParameterizedTest
