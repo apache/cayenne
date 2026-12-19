@@ -39,7 +39,7 @@ public class CreateQueryAction extends AppAction {
 
     @Override
     public String getIconName() {
-        return "icon-new_query.png";
+        return "icon-query.png";
     }
 
     @Override

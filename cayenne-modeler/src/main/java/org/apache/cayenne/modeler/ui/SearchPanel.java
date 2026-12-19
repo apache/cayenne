@@ -19,15 +19,17 @@
 
 package org.apache.cayenne.modeler.ui;
 
+import com.formdev.flatlaf.FlatClientProperties;
+import com.formdev.flatlaf.icons.FlatSearchIcon;
 import org.apache.cayenne.modeler.Application;
 import org.apache.cayenne.modeler.toolkit.AppPanel;
-import org.apache.cayenne.modeler.toolkit.icon.IconFactory;
 import org.apache.cayenne.modeler.ui.action.FindAction;
 
 import javax.swing.*;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import java.awt.*;
 import java.awt.event.KeyEvent;
-import java.awt.event.KeyListener;
 
 public class SearchPanel extends AppPanel {
 
@@ -36,18 +38,21 @@ public class SearchPanel extends AppPanel {
     public SearchPanel(Application app) {
         super(app);
 
-        this.findField = new JTextField(10);
+        this.findField = new JTextField();
 
         initLayout();
         initBindings();
     }
 
     private void initLayout() {
-        setLayout(new FlowLayout());
+        setLayout(new BorderLayout());
+        setOpaque(false);
+        setBorder(BorderFactory.createEmptyBorder(0, 8, 0, 8));
 
-        findField.putClientProperty("JTextField.leadingIcon", IconFactory.buildIcon("icon-query.png"));
-        findField.setPreferredSize(new Dimension(150, 22));
-        add(findField);
+        findField.putClientProperty(FlatClientProperties.TEXT_FIELD_LEADING_ICON, new FlatSearchIcon(true));
+        findField.putClientProperty(FlatClientProperties.TEXT_FIELD_SHOW_CLEAR_BUTTON, true);
+        findField.setPreferredSize(new Dimension(200, 26));
+        add(findField, BorderLayout.CENTER);
     }
 
     @Override
@@ -56,17 +61,18 @@ public class SearchPanel extends AppPanel {
     }
 
     private void initBindings() {
-        findField.addKeyListener(new KeyListener() {
-            public void keyPressed(KeyEvent e) {
-                if (e.getKeyCode() != KeyEvent.VK_ENTER) {
-                    findField.setBackground(Color.white);
-                }
+
+        // clear the "not found" outline set by FindAction as soon as the search text changes
+        findField.getDocument().addDocumentListener(new DocumentListener() {
+            public void insertUpdate(DocumentEvent e) {
+                clearOutline();
             }
 
-            public void keyReleased(KeyEvent e) {
+            public void removeUpdate(DocumentEvent e) {
+                clearOutline();
             }
 
-            public void keyTyped(KeyEvent e) {
+            public void changedUpdate(DocumentEvent e) {
             }
         });
         findField.setAction(app.getActionManager().getAction(FindAction.class));
@@ -81,4 +87,7 @@ public class SearchPanel extends AppPanel {
         }, AWTEvent.KEY_EVENT_MASK);
     }
 
+    private void clearOutline() {
+        findField.putClientProperty(FlatClientProperties.OUTLINE, null);
+    }
 }

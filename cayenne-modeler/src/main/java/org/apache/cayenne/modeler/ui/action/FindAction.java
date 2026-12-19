@@ -18,6 +18,7 @@
  ****************************************************************/
 package org.apache.cayenne.modeler.ui.action;
 
+import com.formdev.flatlaf.FlatClientProperties;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.dbsync.model.DetectedDbEntity;
 import org.apache.cayenne.dbsync.reverse.dbload.DbRelationshipDetected;
@@ -127,7 +128,7 @@ public class FindAction extends AppAction {
     }
 
     private void markEmptySearch(JTextField source) {
-        source.setBackground(Color.pink);
+        source.putClientProperty(FlatClientProperties.OUTLINE, FlatClientProperties.OUTLINE_ERROR);
     }
 
     /**

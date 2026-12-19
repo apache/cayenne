@@ -19,6 +19,7 @@
 
 package org.apache.cayenne.modeler.ui.project.editor.datamap.cgen.templateeditor;
 
+import com.formdev.flatlaf.icons.FlatSearchIcon;
 import com.jgoodies.forms.builder.PanelBuilder;
 import com.jgoodies.forms.layout.CellConstraints;
 import com.jgoodies.forms.layout.FormLayout;
@@ -54,7 +55,7 @@ public class TemplateEditor extends AppFrame {
     private static final String VELOCITY_KEY = "text/velocity";
     private static final Icon saveIcon = IconFactory.buildIcon("icon-save.png");
     private static final Icon resetToDefaultIcon = IconFactory.buildIcon("icon-undo.png");
-    private static final Icon findIcon = IconFactory.buildIcon("icon-query.png");
+    private static final Icon findIcon = new FlatSearchIcon();
     private static final Icon findAndReplaceIcon = IconFactory.buildIcon("icon-find_and_replace.png");
     private static final Icon previewIcon = IconFactory.buildIcon("icon-edit.png");
 
