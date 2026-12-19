@@ -32,10 +32,10 @@ public class ValidationConfigTest {
     @Test
     public void fromProject() {
         Project project = new Project();
-        project.setDisabledInspections(List.of("SQL_TEMPLATE_NO_ROOT", "DATA_MAP_NO_NAME"));
+        project.setDisabledInspections(List.of("SQL_QUERY_NO_ROOT", "DATA_MAP_NO_NAME"));
 
         ValidationConfig config = ValidationConfig.fromProject(project);
-        assertEquals(EnumSet.complementOf(EnumSet.of(Inspection.SQL_TEMPLATE_NO_ROOT, Inspection.DATA_MAP_NO_NAME)),
+        assertEquals(EnumSet.complementOf(EnumSet.of(Inspection.SQL_QUERY_NO_ROOT, Inspection.DATA_MAP_NO_NAME)),
                 config.getEnabledInspections());
     }
 
@@ -60,10 +60,10 @@ public class ValidationConfigTest {
         project.setDisabledInspections(List.of("NO_SUCH_INSPECTION"));
 
         ValidationConfig config = new ValidationConfig(
-                EnumSet.complementOf(EnumSet.of(Inspection.SQL_TEMPLATE_NO_ROOT, Inspection.DATA_MAP_NO_NAME)));
+                EnumSet.complementOf(EnumSet.of(Inspection.SQL_QUERY_NO_ROOT, Inspection.DATA_MAP_NO_NAME)));
         config.applyTo(project);
 
-        assertEquals(List.of("DATA_MAP_NO_NAME", "SQL_TEMPLATE_NO_ROOT"),
+        assertEquals(List.of("DATA_MAP_NO_NAME", "SQL_QUERY_NO_ROOT"),
                 List.copyOf(project.getDisabledInspections()));
     }
 

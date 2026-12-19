@@ -73,6 +73,16 @@ public final class UpgradeHandler_V15 implements UpgradeHandler {
             "org.apache.cayenne.dba.hsqldb.HSQLDBNoSchemaAdapter",
             "org.apache.cayenne.dba.oracle.Oracle8Adapter");
 
+    private static final Map<String, String> INSPECTION_RENAMES = Map.of(
+            "DB_RELATIONSHIP_GENERATED_WITH_DEPENDENT_PK", "DB_RELATIONSHIP_FOREIGN_KEY_IN_GENERATED_PK",
+            "SELECT_QUERY_NO_ROOT", "OBJECT_SELECT_NO_ROOT",
+            "SELECT_QUERY_INVALID_QL", "OBJECT_SELECT_INVALID_QL",
+            "SELECT_QUERY_INVALID_QUALIFIER", "OBJECT_SELECT_INVALID_QUALIFIER",
+            "SELECT_QUERY_INVALID_ORDERING_PATH", "OBJECT_SELECT_INVALID_ORDERING_PATH",
+            "SELECT_QUERY_INVALID_PREFETCH_PATH", "OBJECT_SELECT_INVALID_PREFETCH_PATH",
+            "SQL_TEMPLATE_NO_ROOT", "SQL_QUERY_NO_ROOT",
+            "SQL_TEMPLATE_NO_DEFAULT_SQL", "SQL_QUERY_NO_DEFAULT_SQL");
+
     private static final Pattern INFO_NAMESPACE = Pattern.compile("http://cayenne\\.apache\\.org/schema/\\d+/info");
     private static final Pattern DBIMPORT_NAMESPACE =
             Pattern.compile("http://cayenne\\.apache\\.org/schema/\\d+/dbimport");
@@ -86,7 +96,7 @@ public final class UpgradeHandler_V15 implements UpgradeHandler {
     public void upgradeProjectDOM(ProjectUpgradeContext context) {
         updateProjectSchema(context);
         convertValidationExtension(context);
-        renameInspection(context);
+        renameInspections(context);
         removeProjectNameInspection(context);
         inlineDataMaps(context);
     }
@@ -274,14 +284,16 @@ public final class UpgradeHandler_V15 implements UpgradeHandler {
     }
 
     /**
-     * Renames the "DB_RELATIONSHIP_GENERATED_WITH_DEPENDENT_PK" inspection to
-     * "DB_RELATIONSHIP_FOREIGN_KEY_IN_GENERATED_PK".
+     * Renames the inspections whose names changed: "DB_RELATIONSHIP_GENERATED_WITH_DEPENDENT_PK" and the query
+     * inspections named after the query classes removed in 6.0 ("SELECT_QUERY_*" and "SQL_TEMPLATE_*").
      */
-    private void renameInspection(UpgradeContext upgradeUnit) {
-        String path = "/project/*[local-name()='validation']/*[local-name()='exclude']"
-                + "[normalize-space(text())='DB_RELATIONSHIP_GENERATED_WITH_DEPENDENT_PK']";
+    private void renameInspections(UpgradeContext upgradeUnit) {
+        String path = "/project/*[local-name()='validation']/*[local-name()='exclude']";
         for (Element exclude : elements(upgradeUnit, path)) {
-            exclude.setTextContent("DB_RELATIONSHIP_FOREIGN_KEY_IN_GENERATED_PK");
+            String newName = INSPECTION_RENAMES.get(exclude.getTextContent().trim());
+            if (newName != null) {
+                exclude.setTextContent(newName);
+            }
         }
     }
 

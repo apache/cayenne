@@ -8,5 +8,7 @@
 		<exclude>PROJECT_NO_NAME</exclude>
 		<exclude>DB_RELATIONSHIP_GENERATED_WITH_DEPENDENT_PK</exclude>
 		<exclude>SQL_TEMPLATE_NO_ROOT</exclude>
+		<exclude>SELECT_QUERY_INVALID_QL</exclude>
+		<exclude>NO_SUCH_INSPECTION</exclude>
 	</validation>
 </project>

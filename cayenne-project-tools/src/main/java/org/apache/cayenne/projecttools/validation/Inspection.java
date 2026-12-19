@@ -99,24 +99,24 @@ public enum Inspection {
     QUERY_NAME_DUPLICATE(Group.QUERY, "Duplicate of a Query name"),
     QUERY_MULTI_CACHE_GROUP(Group.QUERY, "Query has several cache groups"),
 
-    SELECT_QUERY_NO_ROOT(Group.SELECT_QUERY, "Empty ObjectSelect root",
+    OBJECT_SELECT_NO_ROOT(Group.OBJECT_SELECT, "Empty ObjectSelect root",
             "ObjectSelect is empty, or its root entity is not mapped"),
-    SELECT_QUERY_INVALID_QL(Group.SELECT_QUERY, "Invalid ObjectSelect syntax"),
-    SELECT_QUERY_INVALID_QUALIFIER(Group.SELECT_QUERY, "Invalid ObjectSelect qualifier",
+    OBJECT_SELECT_INVALID_QL(Group.OBJECT_SELECT, "Invalid ObjectSelect syntax"),
+    OBJECT_SELECT_INVALID_QUALIFIER(Group.OBJECT_SELECT, "Invalid ObjectSelect qualifier",
             "Invalid paths in the 'select', 'where' or 'having' clauses of an ObjectSelect"),
-    SELECT_QUERY_INVALID_ORDERING_PATH(Group.SELECT_QUERY, "Invalid ObjectSelect ordering path"),
-    SELECT_QUERY_INVALID_PREFETCH_PATH(Group.SELECT_QUERY, "Invalid ObjectSelect prefetch path"),
+    OBJECT_SELECT_INVALID_ORDERING_PATH(Group.OBJECT_SELECT, "Invalid ObjectSelect ordering path"),
+    OBJECT_SELECT_INVALID_PREFETCH_PATH(Group.OBJECT_SELECT, "Invalid ObjectSelect prefetch path"),
 
     PROCEDURE_QUERY_NO_ROOT(Group.PROCEDURE_QUERY, "Empty ProcedureQuery root"),
     PROCEDURE_QUERY_INVALID_ROOT(Group.PROCEDURE_QUERY, "Invalid ProcedureQuery root"),
 
-    SQL_TEMPLATE_NO_ROOT(Group.SQL_TEMPLATE, "Empty SQLQuery root"),
-    SQL_TEMPLATE_NO_DEFAULT_SQL(Group.SQL_TEMPLATE, "SQLQuery has no default SQL"),
+    SQL_QUERY_NO_ROOT(Group.SQL_QUERY, "Empty SQLQuery root"),
+    SQL_QUERY_NO_DEFAULT_SQL(Group.SQL_QUERY, "SQLQuery has no default SQL"),
 
     /**
      * @since 6.0
      */
-    SQL_TEMPLATE_INVALID_DIALECT(Group.SQL_TEMPLATE, "SQLQuery has SQL for an invalid dialect name");
+    SQL_QUERY_INVALID_DIALECT(Group.SQL_QUERY, "SQLQuery has SQL for an invalid dialect name");
 
     private final Group group;
     private final String readableName;
@@ -186,9 +186,9 @@ public enum Inspection {
         PROCEDURE("Procedure"),
         PROCEDURE_PARAMETER("ProcedureParameter"),
         QUERY("Query"),
-        SELECT_QUERY("ObjectSelect"),
+        OBJECT_SELECT("ObjectSelect"),
         PROCEDURE_QUERY("ProcedureQuery"),
-        SQL_TEMPLATE("SQLQuery");
+        SQL_QUERY("SQLQuery");
 
         private final String readableName;
 

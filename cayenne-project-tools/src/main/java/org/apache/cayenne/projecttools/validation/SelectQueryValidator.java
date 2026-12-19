@@ -42,13 +42,13 @@ class SelectQueryValidator extends BaseQueryValidator<NamedSelectQuery> {
 
         SelectQueryInfo info = SelectQueryInfo.parse(node);
         if (info.isEmpty()) {
-            performer.performIfEnabled(Inspection.SELECT_QUERY_NO_ROOT,
+            performer.performIfEnabled(Inspection.OBJECT_SELECT_NO_ROOT,
                     () -> addFailure(validationResult, node, "Query '%s' is empty", node.getName()));
             return;
         }
 
         if (!info.isValid()) {
-            performer.performIfEnabled(Inspection.SELECT_QUERY_INVALID_QL,
+            performer.performIfEnabled(Inspection.OBJECT_SELECT_INVALID_QL,
                     () -> addFailure(validationResult, node, "Query '%s' can't be parsed: %s", node.getName(),
                             info.error().getUnlabeledMessage()));
             return;
@@ -57,10 +57,10 @@ class SelectQueryValidator extends BaseQueryValidator<NamedSelectQuery> {
         List<SelectQueryPaths.Problem> problems = SelectQueryPaths.check(info);
         for (SelectQueryPaths.Problem problem : problems) {
             Inspection inspection = switch (problem.clause()) {
-                case FROM -> Inspection.SELECT_QUERY_NO_ROOT;
-                case SELECT, WHERE, HAVING -> Inspection.SELECT_QUERY_INVALID_QUALIFIER;
-                case ORDER_BY -> Inspection.SELECT_QUERY_INVALID_ORDERING_PATH;
-                case PREFETCH -> Inspection.SELECT_QUERY_INVALID_PREFETCH_PATH;
+                case FROM -> Inspection.OBJECT_SELECT_NO_ROOT;
+                case SELECT, WHERE, HAVING -> Inspection.OBJECT_SELECT_INVALID_QUALIFIER;
+                case ORDER_BY -> Inspection.OBJECT_SELECT_INVALID_ORDERING_PATH;
+                case PREFETCH -> Inspection.OBJECT_SELECT_INVALID_PREFETCH_PATH;
             };
             performer.performIfEnabled(inspection, () -> addFailure(validationResult, node, "Query '%s': %s",
                     node.getName(), problem.message()));

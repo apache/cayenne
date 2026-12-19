@@ -42,9 +42,9 @@ class SQLQueryValidator extends BaseQueryValidator<NamedSQLQuery> {
     protected ProjectNodeValidator<NamedSQLQuery>.Performer<NamedSQLQuery> validateQuery(
             NamedSQLQuery query, ValidationResult validationResult) {
         return super.validateQuery(query, validationResult)
-                .performIfEnabled(Inspection.SQL_TEMPLATE_NO_ROOT, this::checkForRoot)
-                .performIfEnabled(Inspection.SQL_TEMPLATE_NO_DEFAULT_SQL, this::checkForDefaultSQL)
-                .performIfEnabled(Inspection.SQL_TEMPLATE_INVALID_DIALECT, this::checkDialects);
+                .performIfEnabled(Inspection.SQL_QUERY_NO_ROOT, this::checkForRoot)
+                .performIfEnabled(Inspection.SQL_QUERY_NO_DEFAULT_SQL, this::checkForDefaultSQL)
+                .performIfEnabled(Inspection.SQL_QUERY_INVALID_DIALECT, this::checkDialects);
     }
 
     private void checkForRoot(NamedSQLQuery query, ValidationResult validationResult) {
