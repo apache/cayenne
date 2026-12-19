@@ -21,9 +21,11 @@ package org.apache.cayenne.modeler.ui;
 
 import com.formdev.flatlaf.FlatClientProperties;
 import com.formdev.flatlaf.icons.FlatSearchIcon;
+import com.formdev.flatlaf.util.ColorFunctions;
 import org.apache.cayenne.modeler.Application;
 import org.apache.cayenne.modeler.toolkit.AppPanel;
 import org.apache.cayenne.modeler.ui.action.FindAction;
+import org.apache.cayenne.modeler.ui.project.ProjectView;
 
 import javax.swing.*;
 import javax.swing.event.DocumentEvent;
@@ -41,7 +43,7 @@ public class SearchPanel extends AppPanel {
         super(app);
 
         this.findField = new JTextField();
-        this.searchIcon = new DarkSearchIcon();
+        this.searchIcon = new PlaceholderSearchIcon();
 
         initLayout();
         initBindings();
@@ -93,11 +95,11 @@ public class SearchPanel extends AppPanel {
         findField.setToolTipText(null);
 
         KeyStroke esc = KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0);
-        findField.getInputMap(JComponent.WHEN_FOCUSED).put(esc, "clearSearch");
-        findField.getActionMap().put("clearSearch", new AbstractAction() {
+        findField.getInputMap(JComponent.WHEN_FOCUSED).put(esc, "escape");
+        findField.getActionMap().put("escape", new AbstractAction() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                findField.setText("");
+                onEscape();
             }
         });
 
@@ -111,6 +113,21 @@ public class SearchPanel extends AppPanel {
         }, AWTEvent.KEY_EVENT_MASK);
     }
 
+    // the first ESC clears the text, the second one leaves the field
+    private void onEscape() {
+        if (findField.getDocument().getLength() > 0) {
+            findField.setText("");
+            return;
+        }
+
+        ProjectView projectView = app.getFrame().getProjectView();
+        if (projectView != null) {
+            projectView.getProjectTreeView().requestFocusInWindow();
+        } else {
+            KeyboardFocusManager.getCurrentKeyboardFocusManager().clearFocusOwner();
+        }
+    }
+
     private void onTextChanged() {
         findField.putClientProperty(FlatClientProperties.OUTLINE, null);
 
@@ -119,17 +136,17 @@ public class SearchPanel extends AppPanel {
         findField.putClientProperty(FlatClientProperties.TEXT_FIELD_TRAILING_ICON, icon);
     }
 
-    // a magnifier drawn in the text color instead of the default muted gray; the color is read on every paint to
-    // follow theme changes
-    private static class DarkSearchIcon extends FlatSearchIcon {
+    // a magnifier drawn in the placeholder text color (keep in sync with "placeholderForeground" in the field style);
+    // the color is read on every paint to follow theme changes
+    private static class PlaceholderSearchIcon extends FlatSearchIcon {
 
-        DarkSearchIcon() {
+        PlaceholderSearchIcon() {
             super(true);
         }
 
         @Override
         protected void paintIcon(Component c, Graphics2D g) {
-            searchIconColor = UIManager.getColor("TextField.foreground");
+            searchIconColor = ColorFunctions.fade(UIManager.getColor("TextField.placeholderForeground"), 0.6f);
             super.paintIcon(c, g);
         }
     }
