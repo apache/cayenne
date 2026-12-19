@@ -66,7 +66,7 @@ Filter out `target/`, `build/`, and any test-resource paths unless the user is e
 
 If there is no project yet, create it with the `create_project` MCP tool (see `mcp-tools.md`), usually in
 `src/main/resources/`. Don't write a new descriptor by hand. Use the file name the user asks for; if they don't care,
-`cayenne-project.xml` is a good default.
+use `cayenne.xml`, the default of CayenneModeler.
 
 ## Identifying the active project
 
@@ -74,7 +74,7 @@ If multiple project descriptors exist, identify the one the application actually
 
 - Search the Java code for `CayenneRuntime.of().addProject("...")` (or the deprecated `addConfig("...")`) — the string argument is the descriptor file name (e.g. `"cayenne-mydb.xml"`).
 - Or look for `addProjects("...")` (or the deprecated `addConfigs("...")`) for multi-project setups.
-- If none is found, the runtime may rely on auto-loading (`cayenne-project.xml` is *not* a Cayenne convention — Cayenne does not auto-load by a default name).
+- If none is found, the location may come from the configuration of a framework integration (e.g. Bootique YAML): search the config files for the descriptor file name. Cayenne itself has no default project name and loads nothing that isn't passed to it.
 
 When ambiguous, ask the user which project they mean. Cache the answer for the rest of the session.
 

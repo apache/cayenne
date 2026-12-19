@@ -80,7 +80,7 @@ public class CreateProjectTool {
                                                 "type", "string",
                                                 "description", """
                                                         Absolute path of the project descriptor to create, an \
-                                                        ".xml" file, e.g. ".../cayenne-project.xml". Missing parent \
+                                                        ".xml" file, e.g. ".../cayenne.xml". Missing parent \
                                                         directories are created"""),
                                         "dataMap", Map.of(
                                                 "type", "string",

@@ -190,7 +190,7 @@ Upgrades a project saved by an older Cayenne version to the current format: rewr
 | Error code | Meaning | Remediation |
 |---|---|---|
 | `project_not_found` | `projectPath` not readable | Verify path. |
-| `project_parse_failed` | The project version can't be read | Confirm the file is a Cayenne project descriptor (has the project namespace, see `project-layout.md`). |
+| `project_parse_failed` | Not a Cayenne project, or its version can't be read | Confirm the file is a Cayenne project descriptor (has the project namespace, see `project-layout.md`). |
 | `intermediate_upgrade_needed` | The project is too old to upgrade directly | The message names the older Cayenne release whose Modeler must upgrade it first. |
 | `downgrade_needed` | The project was saved by a newer Cayenne | Use a newer CayenneModeler / MCP server. |
 | `upgrade_failed` | The upgrade threw | Relay the message. |
@@ -208,7 +208,7 @@ existing files.
 
 | Name | Type | Required | Description |
 |---|---|---|---|
-| `projectPath` | string | yes | Absolute path of the project descriptor to create. Any `.xml` file name; use the one the user asks for, or `cayenne-project.xml` by default. Missing parent directories are created. |
+| `projectPath` | string | yes | Absolute path of the project descriptor to create. Any `.xml` file name; use the one the user asks for, or `cayenne.xml` by default. Missing parent directories are created. |
 | `dataMap` | string | yes | Name of the DataMap to create. Saved as `<dataMap name="...">` inside the descriptor. |
 | `defaultPackage` | string | no | Java package of the classes generated for the DataMap entities, e.g. `com.example.model`. Pass it when the user's code base makes the package obvious (or ask); omit or `null` for none. |
 
@@ -221,7 +221,7 @@ Ask the user for the DataMap name if the request doesn't make it obvious.
 {
   "status": "created | error",
   "version": "15",
-  "projectPath": "/abs/path/src/main/resources/cayenne-project.xml",
+  "projectPath": "/abs/path/src/main/resources/cayenne.xml",
   "error": null
 }
 ```
