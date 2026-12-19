@@ -56,6 +56,7 @@ CAY-3081 incorrect handling of byte[] values
 CAY-3095 Firebird: dbsync fails to change column nullability
 CAY-3097 Oracle: CHAR column comparisons in EXISTS / ANY / ALL subqueries never match
 CAY-3099 CayenneModeler: "Configure Connection" for a DataMap fails unless the database is reachable
+CAY-3100 CayenneModeler: connection dialog preselects the last-used DataSource, not the DataMap's own
 
 ----------------------------------
 Release: 5.0-RC1

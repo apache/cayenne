@@ -48,6 +48,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.Arrays;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * Modal dialog for selecting/editing a saved DB Connector and testing the resulting
@@ -95,14 +96,12 @@ public class DataSourceDialog extends ProjectDialog {
         initBindings();
 
         refreshDataSources();
-        initFavouriteDataSource();
 
-        if (dataMap != null) {
-            DataMapPrefs dataMapPrefs = new DataMapPrefs(app.getPrefsManager().dataMapPref(dataMap, null));
-            DBConnector saved = dataMapPrefs.getConnector();
-            if (dataMapPrefs.hasDialect() && saved != null) {
-                saved.copyTo(connector);
-            }
+        DBConnector saved = dataMap != null ? savedConnector(dataMap) : null;
+        if (saved != null) {
+            initSavedDataSource(saved);
+        } else {
+            initFavouriteDataSource();
         }
 
         editor.setConnector(connector);
@@ -166,6 +165,27 @@ public class DataSourceDialog extends ProjectDialog {
         editor.setConnector(connector);
     }
 
+    private DBConnector savedConnector(DataMap dataMap) {
+        DataMapPrefs dataMapPrefs = new DataMapPrefs(app.getPrefsManager().dataMapPref(dataMap, null));
+        return dataMapPrefs.hasDialect() ? dataMapPrefs.getConnector() : null;
+    }
+
+    // The DataMap preferences store the connection values, not the DataSource name. So preselect a DataSource
+    // pointing to the same DB as the DataMap connection, or none, and show the DataMap connection values.
+    private void initSavedDataSource(DBConnector saved) {
+        String match = null;
+        for (Map.Entry<String, DBConnector> e : connectors.entrySet()) {
+            DBConnector c = e.getValue();
+            if (Objects.equals(c.getUrl(), saved.getUrl()) && Objects.equals(c.getUserName(), saved.getUserName())) {
+                match = e.getKey();
+                break;
+            }
+        }
+
+        dataSources.setSelectedItem(match);
+        saved.copyTo(connector);
+    }
+
     private void initFavouriteDataSource() {
         String favourite = new GeneralPrefs(app.getPrefsLocator().appNode(GeneralPrefs.NODE)).getFavouriteDataSource();
         if (favourite != null && connectors.containsKey(favourite)) {
@@ -209,7 +229,7 @@ public class DataSourceDialog extends ProjectDialog {
     private void onClose(boolean canceled) {
         this.canceled = canceled;
         dispose();
-        if (!canceled) {
+        if (!canceled && dataSourceKey != null) {
             new GeneralPrefs(app.getPrefsLocator().appNode(GeneralPrefs.NODE)).setFavouriteDataSource(dataSourceKey);
         }
     }
