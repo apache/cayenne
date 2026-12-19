@@ -16,7 +16,7 @@
  *  specific language governing permissions and limitations
  *  under the License.
  ****************************************************************/
-package org.apache.cayenne.modeler.ui.project.editor.project.validation;
+package org.apache.cayenne.modeler.ui.project.editor.project.inspections;
 
 import org.apache.cayenne.projecttools.validation.Inspection;
 import org.apache.cayenne.modeler.toolkit.tree.ChangeOptimizingTreeModel;

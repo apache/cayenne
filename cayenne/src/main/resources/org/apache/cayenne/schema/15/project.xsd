@@ -29,16 +29,6 @@
                 <xs:element minOccurs="0" maxOccurs="unbounded" ref="cay:dataMap"/>
                 <xs:element minOccurs="0" ref="cay:validation"/>
             </xs:sequence>
-            <xs:attribute name="sharedCache" type="xs:boolean" default="true">
-                <xs:annotation>
-                    <xs:documentation>Defines whether the object snapshots are cached in a cache shared between all ObjectContexts.</xs:documentation>
-                </xs:annotation>
-            </xs:attribute>
-            <xs:attribute name="validateOnCommit" type="xs:boolean" default="true">
-                <xs:annotation>
-                    <xs:documentation>Defines whether the objects are validated before they are committed.</xs:documentation>
-                </xs:annotation>
-            </xs:attribute>
         </xs:complexType>
     </xs:element>
 

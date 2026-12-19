@@ -25,15 +25,14 @@ import org.apache.cayenne.RuntimeProperties;
 import org.apache.cayenne.access.types.ValueObjectTypes;
 import org.apache.cayenne.cache.QueryCache;
 import org.apache.cayenne.di.Inject;
-import org.apache.cayenne.project.Project;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
 /**
- * Creates a {@link DataContextFactory}, resolving its settings from the project and {@link RuntimeProperties}.
- * Subclass it and override {@link #create(Project, DataRowStore)} to install a custom factory.
+ * Creates a {@link DataContextFactory}, resolving its settings from the runtime builder and {@link RuntimeProperties}.
+ * Subclass it and override {@link #create(DataRowStore, boolean)} to install a custom factory.
  *
  * @since 6.0
  */
@@ -56,14 +55,14 @@ public class DataContextFactoryFactory implements ObjectContextFactoryFactory {
     }
 
     @Override
-    public ObjectContextFactory create(Project project, DataRowStore snapshotCache) {
+    public ObjectContextFactory create(DataRowStore snapshotCache, boolean validatingObjectsOnCommit) {
         return new DataContextFactory(
                 dataRowStoreFactory,
                 queryCache,
                 valueObjectTypes,
                 objectMapFactory(),
                 snapshotCache,
-                project.isValidatingObjectsOnCommit(),
+                validatingObjectsOnCommit,
                 properties.getBoolean(RuntimeProperties.CONTEXTS_SYNC_PROPERTY, false),
                 properties.getInt(RuntimeProperties.MAX_ID_QUALIFIER_SIZE_PROPERTY, -1));
     }

@@ -18,9 +18,25 @@
  ****************************************************************/
 package org.apache.cayenne.modeler.event.display;
 
-import java.util.EventListener;
+import org.apache.cayenne.project.Project;
+import org.apache.cayenne.projecttools.validation.Inspection;
 
-public interface ValidationConfigDisplayListener extends EventListener {
+public class InspectionDisplayEvent extends DisplayEvent {
 
-    void validationOptionChanged(ValidationConfigDisplayEvent event);
+    private final Project project;
+    private final Inspection inspection;
+
+    public InspectionDisplayEvent(Object src, Project project, Inspection inspection) {
+        super(src);
+        this.project = project;
+        this.inspection = inspection;
+    }
+
+    public Project getProject() {
+        return project;
+    }
+
+    public Inspection getInspection() {
+        return inspection;
+    }
 }

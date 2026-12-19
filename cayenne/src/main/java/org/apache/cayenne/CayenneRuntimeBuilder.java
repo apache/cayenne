@@ -81,6 +81,8 @@ public class CayenneRuntimeBuilder {
     private final Collection<String> projectLocations;
     private final List<Module> modules;
     private boolean autoLoadModules;
+    private boolean sharedCache;
+    private boolean validatingOnCommit;
 
     private int autoNodeSuffix;
     private Database.Builder defaultDatabase;
@@ -93,6 +95,8 @@ public class CayenneRuntimeBuilder {
         this.projectLocations = new LinkedHashSet<>();
         this.modules = new ArrayList<>();
         this.autoLoadModules = true;
+        this.sharedCache = true;
+        this.validatingOnCommit = true;
         this.mapsByDatabase = new LinkedHashMap<>();
     }
 
@@ -102,6 +106,28 @@ public class CayenneRuntimeBuilder {
      */
     public CayenneRuntimeBuilder disableModulesAutoLoading() {
         this.autoLoadModules = false;
+        return this;
+    }
+
+    /**
+     * Turns off the snapshot cache shared by all ObjectContexts of the runtime, so that each context caches the
+     * snapshots of its objects on its own. The shared cache is on by default.
+     *
+     * @since 6.0
+     */
+    public CayenneRuntimeBuilder disableSharedCache() {
+        this.sharedCache = false;
+        return this;
+    }
+
+    /**
+     * Turns off the validation of the objects by the ObjectContexts of the runtime before commit. The validation is
+     * on by default.
+     *
+     * @since 6.0
+     */
+    public CayenneRuntimeBuilder disableValidationOnCommit() {
+        this.validatingOnCommit = false;
         return this;
     }
 
@@ -253,7 +279,7 @@ public class CayenneRuntimeBuilder {
         Map<String, String> databaseNamesByDataMapName = new HashMap<>();
         String defaultDatabaseName = addDatabases(injector, mapping.schema(), databases, databaseNamesByDataMapName);
 
-        DataRowStore snapshotCache = project.isSharedCacheEnabled()
+        DataRowStore snapshotCache = sharedCache
                 ? injector.getInstance(DataRowStoreFactory.class).createDataRowStore()
                 : null;
 
@@ -265,7 +291,7 @@ public class CayenneRuntimeBuilder {
                 databaseNamesByDataMapName,
                 defaultDatabaseName,
                 snapshotCache,
-                injector.getInstance(ObjectContextFactoryFactory.class).create(project, snapshotCache));
+                injector.getInstance(ObjectContextFactoryFactory.class).create(snapshotCache, validatingOnCommit));
 
         registerEntityCallbacks(runtime.getLifecycleEventsManager(), mapping);
 

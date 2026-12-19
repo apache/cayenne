@@ -19,7 +19,7 @@
   -->
 
 <!-- Validation settings, with an inspection name padded with whitespace, a blank name and an unknown name -->
-<project xmlns="http://cayenne.apache.org/schema/15/project" validateOnCommit="false">
+<project xmlns="http://cayenne.apache.org/schema/15/project">
 	<dataMap name="testConfigMap2">
 	</dataMap>
 	<validation>

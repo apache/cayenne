@@ -56,6 +56,7 @@ public class CayenneRuntimeAssemblyIT {
 
     @RegisterExtension
     static final CayenneTestsEnv env = CayenneTestsEnv.forProject(CayenneProjects.DOMAIN_PROVIDER_PROJECT)
+            .withBuilder(CayenneRuntimeBuilder::disableValidationOnCommit)
             .withExtraModules(b -> CoreModule.extend(b)
                     .addPostLoadListener(LISTENER::postLoadCallback)
                     .addPostAddListener(LISTENER::postAddCallback, CrossdbM1E1.class)
@@ -179,8 +180,7 @@ public class CayenneRuntimeAssemblyIT {
     public void domainProperties() {
         DataContext context = (DataContext) env.runtime().newContext();
 
-        // "validatingObjectsOnCommit" is turned off by a <property> in the project file, shared cache is left at its
-        // default
+        // "validatingObjectsOnCommit" is turned off by the builder, shared cache is left at its default
         assertFalse(context.isValidatingObjectsOnCommit());
         assertTrue(context.isUsingSharedSnapshotCache());
         assertNotNull(context.getObjectStore().getDataRowCache());

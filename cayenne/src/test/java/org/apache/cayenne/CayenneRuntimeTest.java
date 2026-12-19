@@ -72,7 +72,7 @@ public class CayenneRuntimeTest {
             }
         };
 
-        Module module = binder -> binder.bind(ObjectContextFactoryFactory.class).toInstance((project, cache) -> factory);
+        Module module = binder -> binder.bind(ObjectContextFactoryFactory.class).toInstance((cache, validating) -> factory);
 
         CayenneRuntime runtime = CayenneRuntime.of().addModule(module).build();
         try {

@@ -16,26 +16,11 @@
  *  specific language governing permissions and limitations
  *  under the License.
  ****************************************************************/
-package org.apache.cayenne.modeler.ui.action;
+package org.apache.cayenne.modeler.event.display;
 
-import org.apache.cayenne.project.Project;
-import org.apache.cayenne.modeler.Application;
-import org.apache.cayenne.modeler.project.ProjectSession;
-import org.apache.cayenne.modeler.event.display.ProjectDisplayEvent;
-import org.apache.cayenne.modeler.toolkit.AppAction;
+import java.util.EventListener;
 
-import java.awt.event.ActionEvent;
+public interface InspectionDisplayListener extends EventListener {
 
-public class ShowValidationConfigAction extends AppAction {
-
-    public ShowValidationConfigAction(Application application) {
-        super(application, "Show validation config");
-    }
-
-    @Override
-    public void performAction(ActionEvent e) {
-        ProjectSession session = getProjectSession();
-        Project project = session.project();
-        session.displayProject(new ProjectDisplayEvent(this, project));
-    }
+    void inspectionSelected(InspectionDisplayEvent event);
 }

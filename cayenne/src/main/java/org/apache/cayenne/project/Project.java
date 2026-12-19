@@ -44,8 +44,6 @@ public class Project implements ProjectNode, XMLSerializable {
 	public static final String SCHEMA_XSD = "http://cayenne.apache.org/schema/15/project";
 	public static final String SCHEMA_XSD_LOCATION = "https://cayenne.apache.org/schema/15/project.xsd";
 
-	protected boolean sharedCacheEnabled;
-	protected boolean validatingObjectsOnCommit;
 	protected Collection<DataMap> dataMaps;
 	protected URL location;
 
@@ -55,8 +53,6 @@ public class Project implements ProjectNode, XMLSerializable {
 	protected Set<String> disabledInspections;
 
 	public Project() {
-		sharedCacheEnabled = true;
-		validatingObjectsOnCommit = true;
 		dataMaps = new ArrayList<>(5);
 		disabledInspections = new LinkedHashSet<>();
 	}
@@ -67,10 +63,7 @@ public class Project implements ProjectNode, XMLSerializable {
 		encoder.start("project")
 				.attribute("xmlns", SCHEMA_XSD)
 				.attribute("xmlns:xsi", "http://www.w3.org/2001/XMLSchema-instance", true)
-				.attribute("xsi:schemaLocation", SCHEMA_XSD + " " + SCHEMA_XSD_LOCATION, true)
-				// both are true by default
-				.attribute("sharedCache", sharedCacheEnabled ? null : "false", true)
-				.attribute("validateOnCommit", validatingObjectsOnCommit ? null : "false", true);
+				.attribute("xsi:schemaLocation", SCHEMA_XSD + " " + SCHEMA_XSD_LOCATION, true);
 
 		if (!dataMaps.isEmpty()) {
 			List<DataMap> maps = new ArrayList<>(this.dataMaps);
@@ -95,28 +88,6 @@ public class Project implements ProjectNode, XMLSerializable {
 	@Override
 	public <T> T acceptVisitor(ProjectNodeVisitor<T> visitor) {
 		return visitor.visitProject(this);
-	}
-
-	/**
-	 * Returns whether the object snapshots are cached in a cache shared between all ObjectContexts. True by default.
-	 */
-	public boolean isSharedCacheEnabled() {
-		return sharedCacheEnabled;
-	}
-
-	public void setSharedCacheEnabled(boolean sharedCacheEnabled) {
-		this.sharedCacheEnabled = sharedCacheEnabled;
-	}
-
-	/**
-	 * Returns whether the objects are validated before they are committed. True by default.
-	 */
-	public boolean isValidatingObjectsOnCommit() {
-		return validatingObjectsOnCommit;
-	}
-
-	public void setValidatingObjectsOnCommit(boolean validatingObjectsOnCommit) {
-		this.validatingObjectsOnCommit = validatingObjectsOnCommit;
 	}
 
 	/**

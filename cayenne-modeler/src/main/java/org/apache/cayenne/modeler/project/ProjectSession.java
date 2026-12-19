@@ -308,12 +308,12 @@ public class ProjectSession {
         listeners.remove(ProjectListener.class, listener);
     }
 
-    public void addValidationConfigDisplayListener(ValidationConfigDisplayListener listener) {
-        listeners.add(ValidationConfigDisplayListener.class, listener);
+    public void addInspectionDisplayListener(InspectionDisplayListener listener) {
+        listeners.add(InspectionDisplayListener.class, listener);
     }
 
-    public void removeValidationConfigDisplayListener(ValidationConfigDisplayListener listener) {
-        listeners.remove(ValidationConfigDisplayListener.class, listener);
+    public void removeInspectionDisplayListener(InspectionDisplayListener listener) {
+        listeners.remove(InspectionDisplayListener.class, listener);
     }
 
     public void addDataMapDisplayListener(DataMapDisplayListener listener) {
@@ -992,9 +992,9 @@ public class ProjectSession {
         }
     }
 
-    public void displayValidationConfig(ValidationConfigDisplayEvent event) {
-        for (ValidationConfigDisplayListener l : listeners.getListeners(ValidationConfigDisplayListener.class)) {
-            l.validationOptionChanged(event);
+    public void displayInspection(InspectionDisplayEvent event) {
+        for (InspectionDisplayListener l : listeners.getListeners(InspectionDisplayListener.class)) {
+            l.inspectionSelected(event);
         }
     }
 

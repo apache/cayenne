@@ -21,16 +21,16 @@ package org.apache.cayenne.modeler.ui.action;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.modeler.Application;
 import org.apache.cayenne.modeler.project.ProjectSession;
-import org.apache.cayenne.modeler.event.display.ValidationConfigDisplayEvent;
+import org.apache.cayenne.modeler.event.display.InspectionDisplayEvent;
 import org.apache.cayenne.projecttools.validation.Inspection;
 
 import java.awt.event.ActionEvent;
 
-public class ShowValidationOptionAction extends ShowValidationConfigAction {
+public class ShowInspectionAction extends ShowInspectionsAction {
 
     private static final String INSPECTION_PARAM = "inspection";
 
-    public ShowValidationOptionAction(Application application) {
+    public ShowInspectionAction(Application application) {
         super(application);
     }
 
@@ -40,10 +40,10 @@ public class ShowValidationOptionAction extends ShowValidationConfigAction {
         Inspection inspection = (Inspection) getValue(INSPECTION_PARAM);
         ProjectSession session = getProjectSession();
         Project project = session.project();
-        session.displayValidationConfig(new ValidationConfigDisplayEvent(this, project, inspection));
+        session.displayInspection(new InspectionDisplayEvent(this, project, inspection));
     }
 
-    public ShowValidationConfigAction putInspection(Inspection inspection) {
+    public ShowInspectionsAction putInspection(Inspection inspection) {
         putValue(INSPECTION_PARAM, inspection);
         return this;
     }

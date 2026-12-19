@@ -21,28 +21,27 @@ package org.apache.cayenne.modeler.ui.project.editor.project;
 import org.apache.cayenne.modeler.event.display.ProjectDisplayEvent;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.toolkit.ProjectTabbedPane;
-import org.apache.cayenne.modeler.ui.action.ShowValidationConfigAction;
+import org.apache.cayenne.modeler.ui.action.ShowInspectionsAction;
 import org.apache.cayenne.modeler.ui.project.editor.project.main.ProjectMainView;
-import org.apache.cayenne.modeler.ui.project.editor.project.validation.ValidationTab;
+import org.apache.cayenne.modeler.ui.project.editor.project.inspections.InspectionsTab;
 
-import javax.swing.JScrollPane;
 import javax.swing.JTabbedPane;
 
 public class ProjectEditorView extends ProjectTabbedPane {
 
-    private final ValidationTab validationTab;
+    private final InspectionsTab inspectionsTab;
 
     public ProjectEditorView(ProjectSession session) {
         super(session);
-        this.validationTab = new ValidationTab(session);
+        this.inspectionsTab = new InspectionsTab(session);
         initLayout();
         initBindings();
     }
 
     private void initLayout() {
         setTabPlacement(JTabbedPane.TOP);
-        addTab("Project", new JScrollPane(new ProjectMainView(session)));
-        addTab("Validation", validationTab);
+        addTab("Project", new ProjectMainView(session));
+        addTab("Inspections", inspectionsTab);
     }
 
     private void initBindings() {
@@ -50,8 +49,8 @@ public class ProjectEditorView extends ProjectTabbedPane {
     }
 
     private void currentProjectChanged(ProjectDisplayEvent e) {
-        if (e.getSource() instanceof ShowValidationConfigAction) {
-            setSelectedComponent(validationTab);
+        if (e.getSource() instanceof ShowInspectionsAction) {
+            setSelectedComponent(inspectionsTab);
         }
     }
 }

@@ -16,13 +16,13 @@
  *  specific language governing permissions and limitations
  *  under the License.
  ****************************************************************/
-package org.apache.cayenne.modeler.ui.project.editor.project.validation;
+package org.apache.cayenne.modeler.ui.project.editor.project.inspections;
 
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.modeler.event.display.ProjectDisplayEvent;
 import org.apache.cayenne.modeler.event.display.ProjectDisplayListener;
-import org.apache.cayenne.modeler.event.display.ValidationConfigDisplayEvent;
-import org.apache.cayenne.modeler.event.display.ValidationConfigDisplayListener;
+import org.apache.cayenne.modeler.event.display.InspectionDisplayEvent;
+import org.apache.cayenne.modeler.event.display.InspectionDisplayListener;
 import org.apache.cayenne.modeler.event.model.ProjectEvent;
 import org.apache.cayenne.modeler.event.model.ProjectListener;
 import org.apache.cayenne.modeler.project.ProjectSession;
@@ -40,15 +40,15 @@ import java.awt.*;
 import java.util.EnumSet;
 import java.util.Set;
 
-public class ValidationTab extends ProjectPanel
-        implements ProjectDisplayListener, ProjectListener, ValidationConfigDisplayListener {
+public class InspectionsTab extends ProjectPanel
+        implements ProjectDisplayListener, ProjectListener, InspectionDisplayListener {
 
     private final InspectionCheckBoxTree inspectionTree;
     private final InspectionTreeModelListener inspectionTreeModelListener;
 
     private Set<Inspection> enabledInspections;
 
-    public ValidationTab(ProjectSession session) {
+    public InspectionsTab(ProjectSession session) {
         super(session);
         this.inspectionTree = InspectionCheckBoxTree.build();
         this.inspectionTreeModelListener = new InspectionTreeModelListener();
@@ -68,7 +68,7 @@ public class ValidationTab extends ProjectPanel
     private void initBindings() {
         session.addProjectDisplayListener(this);
         session.addProjectListener(this);
-        session.addValidationConfigDisplayListener(this);
+        session.addInspectionDisplayListener(this);
         refreshFromProject(session.getSelectedProject());
         inspectionTree.getModel().addTreeModelListener(inspectionTreeModelListener);
     }
@@ -95,7 +95,7 @@ public class ValidationTab extends ProjectPanel
     }
 
     @Override
-    public void validationOptionChanged(ValidationConfigDisplayEvent event) {
+    public void inspectionSelected(InspectionDisplayEvent event) {
         Inspection inspection = event.getInspection();
         if (inspection != null) {
             inspectionTree.selectInspection(inspection);

@@ -46,20 +46,16 @@ writing the descriptor and the DataMap by hand.
 
 ## Contents
 
-The descriptor is a list of inline DataMaps, two project-wide switches and the validation inspections disabled in
-CayenneModeler. That is all the schema allows.
+The descriptor is a list of inline DataMaps and the validation inspections disabled in CayenneModeler. That is all
+the schema allows.
 
 | Element/attribute | Meaning |
 |---|---|
 | `<dataMap name="...">` | A DataMap, stored inline. `name` is required and is the DataMap name (the `dataMap` argument of the MCP tools). Its attributes and contents are described in `datamap-schema.md`. A descriptor may have any number of DataMaps. |
-| `sharedCache="false"` | Attribute of `<project>`. Turns off the snapshot cache shared between all `ObjectContext`s. Default `true`. |
-| `validateOnCommit="false"` | Attribute of `<project>`. Turns off object validation before commit. Default `true`. |
 | `<validation>` | Optional, after the `<dataMap>` elements. One `<exclude>` per validation inspection disabled in CayenneModeler, e.g. `<exclude>OBJ_ENTITY_NO_NAME</exclude>`. Ignored by the runtime. |
 
 ```xml
-<project xmlns="http://cayenne.apache.org/schema/15/project" ...
-         sharedCache="true"
-         validateOnCommit="true">
+<project xmlns="http://cayenne.apache.org/schema/15/project" ...>
     <dataMap name="customers">
         ...
     </dataMap>

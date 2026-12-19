@@ -28,7 +28,7 @@ import org.apache.cayenne.modeler.service.action.GlobalActions;
 import org.apache.cayenne.modeler.toolkit.ProjectDialog;
 import org.apache.cayenne.modeler.toolkit.buttons.CMButtonPanel;
 import org.apache.cayenne.modeler.ui.action.DisableValidationInspectionAction;
-import org.apache.cayenne.modeler.ui.action.ShowValidationOptionAction;
+import org.apache.cayenne.modeler.ui.action.ShowInspectionAction;
 import org.apache.cayenne.modeler.ui.action.ValidateAction;
 import org.apache.cayenne.projecttools.validation.Inspection;
 import org.apache.cayenne.projecttools.validation.ProjectValidationFailure;
@@ -86,7 +86,7 @@ public class ProjectValidatorDialog extends ProjectDialog {
 
         GlobalActions globalActions = app.getActionManager();
         JPopupMenu popup = new JPopupMenu();
-        popup.add(globalActions.getAction(ShowValidationOptionAction.class).buildMenu());
+        popup.add(globalActions.getAction(ShowInspectionAction.class).buildMenu());
         popup.add(globalActions.getAction(DisableValidationInspectionAction.class).buildMenu());
         TablePopupHandler.install(problemsTable, popup);
 
@@ -131,7 +131,7 @@ public class ProjectValidatorDialog extends ProjectDialog {
         globalActions.getAction(DisableValidationInspectionAction.class)
                 .putInspection(inspection)
                 .setEnabled(inspection != null);
-        globalActions.getAction(ShowValidationOptionAction.class)
+        globalActions.getAction(ShowInspectionAction.class)
                 .putInspection(inspection);
     }
 

@@ -300,7 +300,7 @@
      `getQueryFilters()` and `getSyncFilters()` also remain only on `DataDomain`, as the filter chain is internal to
      the runtime.
    * `ObjectContextFactory` is no longer bound in DI. The runtime owns its context factory, created when the runtime is
-     built by the `ObjectContextFactoryFactory` service from the project settings. Replace a custom
+     built by the `ObjectContextFactoryFactory` service from the runtime builder settings. Replace a custom
      `bind(ObjectContextFactory.class)` with `bind(ObjectContextFactoryFactory.class)` returning the custom factory.
      A `DataContext` created with `DataContext.builder(..)` reports `isUsingSharedSnapshotCache()` as `false`,
      unless `usingSharedSnapshotCache(true)` is set on the builder.
@@ -493,6 +493,23 @@
      and `Byte[]`. So these types now take precedence over a user `ExtendedTypeFactory` (but not over an ExtendedType
      registered for the class), and a value object type whose target class has no ExtendedType fails the creation of
      the Database.
+
+*  Per [CAY-3101](https://issues.apache.org/jira/browse/CAY-3101) the "Shared Cache" and "Object Validation"
+   settings are removed from the project (the `sharedCache` and `validateOnCommit` attributes of `<project>`, and the
+   matching CayenneModeler checkboxes). Both are on by default, and are now turned off when creating the runtime. If
+   your project had either one turned off, the project upgrade reports it, and you need to call the builder instead:
+
+   ```java
+   CayenneRuntime runtime = CayenneRuntime.of()
+           .addProject("cayenne-project.xml")
+           .disableSharedCache()
+           .disableValidationOnCommit()
+           .build();
+   ```
+
+   `Project.isSharedCacheEnabled()` / `isValidatingObjectsOnCommit()` and their setters are removed, and
+   `ObjectContextFactoryFactory.create(Project, DataRowStore)` is replaced with
+   `create(DataRowStore, boolean validatingObjectsOnCommit)`.
 
 ## Upgrading from 4.2 to 5.0
 

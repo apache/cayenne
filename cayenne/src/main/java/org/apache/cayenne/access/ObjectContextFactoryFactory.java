@@ -20,20 +20,22 @@
 package org.apache.cayenne.access;
 
 import org.apache.cayenne.CayenneRuntimeBuilder;
-import org.apache.cayenne.project.Project;
 
 /**
- * Creates the {@link ObjectContextFactory} of a runtime. Called by {@link CayenneRuntimeBuilder} once the project is
- * loaded, so that the factory is created with the project settings of the contexts. Bind a custom implementation in
- * DI to customize the contexts of the runtime.
+ * Creates the {@link ObjectContextFactory} of a runtime. Called by {@link CayenneRuntimeBuilder}, so that the factory
+ * is created with the builder settings of the contexts. Bind a custom implementation in DI to customize the contexts
+ * of the runtime.
  *
  * @since 6.0
  */
 public interface ObjectContextFactoryFactory {
 
     /**
-     * @param snapshotCache the snapshot cache shared by the contexts, or null if the project has the shared cache
-     *                      turned off. The cache is owned by the runtime
+     * @param snapshotCache             the snapshot cache shared by the contexts, or null if the shared cache is
+     *                                  turned off via {@link CayenneRuntimeBuilder#disableSharedCache()}. The cache is
+     *                                  owned by the runtime
+     * @param validatingObjectsOnCommit whether the contexts validate objects before commit, false if turned off via
+     *                                  {@link CayenneRuntimeBuilder#disableValidationOnCommit()}
      */
-    ObjectContextFactory create(Project project, DataRowStore snapshotCache);
+    ObjectContextFactory create(DataRowStore snapshotCache, boolean validatingObjectsOnCommit);
 }

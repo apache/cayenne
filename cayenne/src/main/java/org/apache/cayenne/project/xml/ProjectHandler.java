@@ -50,12 +50,6 @@ public final class ProjectHandler extends VersionAwareHandler {
             validateVersion(namespaceURI, attributes);
         }
 
-        // both settings are true by default
-        if (PROJECT_TAG.equals(localName)) {
-            project.setSharedCacheEnabled(!"false".equals(attributes.getValue("sharedCache")));
-            project.setValidatingObjectsOnCommit(!"false".equals(attributes.getValue("validateOnCommit")));
-        }
-
         return super.processElement(namespaceURI, localName, attributes);
     }
 

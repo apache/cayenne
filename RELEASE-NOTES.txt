@@ -45,6 +45,7 @@ CAY-3092 Remove "name" property for CayenneRuntime (ex. DataDomain)
 CAY-3094 Merge DataNode and DbAdapter into a single "Database" class
 CAY-3096 DB import: remove obsolete per-database column type corrections
 CAY-3098 Replace project level cgen/dbimport with a right click tree action
+CAY-3101 Move "Shared Cache" and "Object Validation" settings from the project to CayenneRuntimeBuilder
 
 Bug fixes:
 

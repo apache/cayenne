@@ -30,7 +30,6 @@ import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.map.compiled.CompiledMapping;
 import org.apache.cayenne.map.compiled.TestMappings;
-import org.apache.cayenne.project.Project;
 import org.apache.cayenne.query.SQLQuery;
 import org.apache.cayenne.query.resolved.ResolvedQueries;
 import org.apache.cayenne.query.resolved.ResolvedSQL;
@@ -67,7 +66,7 @@ public class CayenneRuntimeDatabasesIT {
                 databaseNamesByDataMapName,
                 defaultDatabaseName,
                 null,
-                injector.getInstance(ObjectContextFactoryFactory.class).create(new Project(), null)) {
+                injector.getInstance(ObjectContextFactoryFactory.class).create(null, true)) {
         };
     }
 

@@ -95,6 +95,7 @@ public final class UpgradeHandler_V15 implements UpgradeHandler {
     @Override
     public void upgradeProjectDOM(ProjectUpgradeContext context) {
         updateProjectSchema(context);
+        removeRuntimeSettings(context);
         convertValidationExtension(context);
         renameInspections(context);
         removeProjectNameInspection(context);
@@ -118,6 +119,31 @@ public final class UpgradeHandler_V15 implements UpgradeHandler {
         project.setAttribute("xmlns", "http://cayenne.apache.org/schema/15/project");
         project.setAttribute("xsi:schemaLocation", "http://cayenne.apache.org/schema/15/project "
                 + "https://cayenne.apache.org/schema/15/project.xsd");
+    }
+
+    /**
+     * Removes the "sharedCache" and "validateOnCommit" attributes of the project, as these runtime settings are now
+     * made via CayenneRuntimeBuilder. Turning either off is recorded as a change affecting the runtime, as the user has
+     * to turn it off in the builder.
+     */
+    private void removeRuntimeSettings(UpgradeContext upgradeUnit) {
+        Element project = upgradeUnit.getDocument().getDocumentElement();
+        removeRuntimeSetting(upgradeUnit, project, "sharedCache", "disableSharedCache()");
+        removeRuntimeSetting(upgradeUnit, project, "validateOnCommit", "disableValidationOnCommit()");
+    }
+
+    private void removeRuntimeSetting(UpgradeContext upgradeUnit, Element project, String attribute, String method) {
+        if (!project.hasAttribute(attribute)) {
+            return;
+        }
+
+        boolean off = "false".equals(project.getAttribute(attribute).trim());
+        project.removeAttribute(attribute);
+        if (off) {
+            upgradeUnit.recordChange(("The project setting '%s=\"false\"' was removed, as the runtime settings are "
+                    + "no longer stored in the project. To keep it, call 'CayenneRuntimeBuilder.%s' when creating "
+                    + "the runtime").formatted(attribute, method), List.of(), true);
+        }
     }
 
     // replaces the links to the DataMap files with the upgraded DataMaps

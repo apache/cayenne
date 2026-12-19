@@ -18,6 +18,7 @@
  ****************************************************************/
 package org.apache.cayenne.access;
 
+import org.apache.cayenne.CayenneRuntimeBuilder;
 import org.apache.cayenne.unit.CayenneProjects;
 import org.apache.cayenne.unit.CayenneTestsEnv;
 import org.junit.jupiter.api.Nested;
@@ -28,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * "validatingObjectsOnCommit" is immutable and comes from the project descriptor, so each of its values needs its own
+ * "validatingObjectsOnCommit" is immutable and comes from the runtime builder, so each of its values needs its own
  * stack.
  */
 public class DataContextFactory_ValidationIT {
@@ -53,9 +54,9 @@ public class DataContextFactory_ValidationIT {
     @Nested
     public class NotValidatingOnCommit {
 
-        // the project turns validation on commit off
         @RegisterExtension
-        final CayenneTestsEnv env = CayenneTestsEnv.forProject(CayenneProjects.NO_VALIDATION_PROJECT);
+        final CayenneTestsEnv env = CayenneTestsEnv.forProject(CayenneProjects.MULTI_TIER_PROJECT)
+                .withBuilder(CayenneRuntimeBuilder::disableValidationOnCommit);
 
         @Test
         public void createDataContext() {

@@ -63,8 +63,6 @@ public class DefaultProjectMerger implements ProjectMerger {
 
         // merge into a new project; do not alter source descriptors
         Project merged = new Project();
-        merged.setSharedCacheEnabled(projects[len - 1].isSharedCacheEnabled());
-        merged.setValidatingObjectsOnCommit(projects[len - 1].isValidatingObjectsOnCommit());
         merged.setDisabledInspections(projects[len - 1].getDisabledInspections());
 
         // iterate in reverse order to reduce add/remove operations

@@ -50,14 +50,25 @@ public class UpgradeHandler_V15Test extends BaseUpgradeHandlerTest {
 
     @Test
     public void projectDomUpgrade() throws Exception {
-        Document document = upgradeProjectDOM("v15/cayenne-project1.xml");
+        ProjectUpgradeContext unit = projectContext("v15/cayenne-project1.xml");
+        handler.upgradeProjectDOM(unit);
+        Document document = unit.getDocument();
 
         Element root = document.getDocumentElement();
         assertEquals("project", root.getNodeName());
         assertEquals("http://cayenne.apache.org/schema/15/project", root.getAttribute("xmlns"));
         assertEquals("http://cayenne.apache.org/schema/15/project https://cayenne.apache.org/schema/15/project.xsd",
                 root.getAttribute("xsi:schemaLocation"));
-        assertEquals("false", root.getAttribute("validateOnCommit"));
+
+        // the runtime settings are removed, and turning one off is a change affecting the runtime
+        assertFalse(root.hasAttribute("sharedCache"));
+        assertFalse(root.hasAttribute("validateOnCommit"));
+        List<UpgradeChange> settingChanges = unit.getChanges().stream()
+                .filter(c -> c.message().contains("project setting"))
+                .toList();
+        assertEquals(1, settingChanges.size(), settingChanges.toString());
+        assertTrue(settingChanges.get(0).message().contains("disableValidationOnCommit()"), settingChanges.toString());
+        assertTrue(settingChanges.get(0).affectsRuntime());
 
         // the "validation" extension moves to the project namespace
         List<Element> validation = elements(document, "/project/validation");

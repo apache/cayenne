@@ -41,19 +41,15 @@ public class DefaultProjectMergerTest {
     @Test
     public void merged_Settings() {
         Project d1 = new Project();
-        d1.setSharedCacheEnabled(false);
         d1.setDisabledInspections(List.of("A", "B"));
 
         Project d2 = new Project();
-        d2.setValidatingObjectsOnCommit(false);
         d2.setDisabledInspections(List.of("C"));
 
         DefaultProjectMerger merger = new DefaultProjectMerger();
 
         // the settings of the last project win
         Project merged = merger.merge(d1, d2);
-        assertTrue(merged.isSharedCacheEnabled());
-        assertFalse(merged.isValidatingObjectsOnCommit());
         assertEquals(Set.of("C"), merged.getDisabledInspections());
     }
 

@@ -16,102 +16,112 @@
  *  specific language governing permissions and limitations
  *  under the License.
  ****************************************************************/
-
 package org.apache.cayenne.modeler.ui.project.editor.project.main;
 
-import com.jgoodies.forms.builder.PanelBuilder;
-import com.jgoodies.forms.layout.CellConstraints;
-import com.jgoodies.forms.layout.FormLayout;
-import org.apache.cayenne.project.Project;
 import org.apache.cayenne.modeler.event.display.ProjectDisplayEvent;
 import org.apache.cayenne.modeler.event.display.ProjectDisplayListener;
-import org.apache.cayenne.modeler.event.model.ProjectEvent;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.toolkit.ProjectPanel;
-import org.apache.cayenne.modeler.toolkit.checkbox.CMCheckBox;
-import org.apache.cayenne.modeler.ui.project.editor.EditorForm;
+import org.apache.cayenne.project.Project;
+import org.apache.cayenne.util.Util;
 
-import javax.swing.*;
-import java.awt.*;
+import javax.swing.JLabel;
+import javax.swing.SwingConstants;
+import javax.swing.UIManager;
+import java.awt.BorderLayout;
+import java.awt.Dimension;
+import java.awt.FontMetrics;
+import java.awt.Insets;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
+import java.io.File;
+import java.net.URL;
 
 /**
- * Panel for editing the project settings.
+ * The main tab of the project editor. The project has no settings of its own, so the tab only shows where the project
+ * is stored: its file path, trimmed to fit the tab, or a note that the project was never saved.
  */
 public class ProjectMainView extends ProjectPanel implements ProjectDisplayListener {
 
-    protected JCheckBox objectValidation;
-    protected JCheckBox sharedCache;
+    private static final String ELLIPSIS = "…";
+
+    private final JLabel location;
+
+    // the untrimmed text of the location label
+    private String fullText;
 
     public ProjectMainView(ProjectSession session) {
         super(session);
 
-        // Create and layout components
-        initView();
+        this.location = new JLabel("", SwingConstants.CENTER);
+        location.setForeground(UIManager.getColor("Label.disabledForeground"));
 
-        // hook up listeners to widgets
-        initController();
-    }
+        // the text is trimmed to the width of the tab, so the path length must not widen the tab
+        location.setMinimumSize(new Dimension(0, 0));
 
-    protected void initView() {
+        setLayout(new BorderLayout());
+        add(location, BorderLayout.CENTER);
 
-        // create widgets
-        this.objectValidation = new CMCheckBox(app.getUndoManager());
-        this.sharedCache = new CMCheckBox(app.getUndoManager());
-
-        // assemble
-        CellConstraints cc = new CellConstraints();
-        FormLayout layout = new FormLayout(
-                EditorForm.LABEL_COLUMN + ", $lcgap, fill:50dlu, $lcgap, fill:47dlu, $lcgap, fill:100",
-                "p, $rgap, p");
-
-        PanelBuilder builder = new PanelBuilder(layout);
-        builder.setDefaultDialogBorder();
-
-        builder.addLabel("Object Validation:", cc.xy(1, 1));
-        builder.add(objectValidation, cc.xy(3, 1));
-
-        builder.addLabel("Shared Cache:", cc.xy(1, 3));
-        builder.add(sharedCache, cc.xy(3, 3));
-
-        this.setLayout(new BorderLayout());
-        this.add(EditorForm.toolBarSpacer(), BorderLayout.NORTH);
-        this.add(builder.getPanel(), BorderLayout.CENTER);
-    }
-
-    protected void initController() {
         session.addProjectDisplayListener(this);
-
-        // add item listener to checkboxes
-        objectValidation.addItemListener(e -> {
-            Project project = session.project();
-            if (project != null && project.isValidatingObjectsOnCommit() != objectValidation.isSelected()) {
-                project.setValidatingObjectsOnCommit(objectValidation.isSelected());
-                session.fireProjectEvent(ProjectEvent.ofChange(this, project));
+        session.addProjectSavedListener(e -> showLocation(session.project()));
+        addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent e) {
+                fitText();
             }
         });
-
-        sharedCache.addItemListener(e -> {
-            Project project = session.project();
-            if (project != null && project.isSharedCacheEnabled() != sharedCache.isSelected()) {
-                project.setSharedCacheEnabled(sharedCache.isSelected());
-                session.fireProjectEvent(ProjectEvent.ofChange(this, project));
-            }
-        });
-
     }
 
-    /**
-     * Invoked on project selection event. Updates view with the values from the currently
-     * selected project.
-     */
+    @Override
     public void projectSelected(ProjectDisplayEvent e) {
-        Project project = e.getProject();
-        if (null == project) {
+        showLocation(e.getProject());
+    }
+
+    private void showLocation(Project project) {
+        if (project == null) {
             return;
         }
 
-        // extract values from the new project object
-        objectValidation.setSelected(project.isValidatingObjectsOnCommit());
-        sharedCache.setSelected(project.isSharedCacheEnabled());
+        URL url = project.getLocation();
+        fullText = url != null ? displayPath(Util.toFile(url)) : "New unsaved project";
+        location.setToolTipText(url != null ? Util.toFile(url).getPath() : null);
+        fitText();
+    }
+
+    // the absolute path, with the user home replaced by "~"
+    private static String displayPath(File file) {
+        String path = file.getAbsolutePath();
+        String home = System.getProperty("user.home");
+        return home != null && !home.isEmpty() && path.startsWith(home + File.separator)
+                ? "~" + path.substring(home.length())
+                : path;
+    }
+
+    // drops the leading path elements that don't fit the width of the tab, keeping the file name and as many of its
+    // parent directories as possible
+    private void fitText() {
+        if (fullText == null) {
+            return;
+        }
+
+        Insets insets = getInsets();
+        int width = getWidth() - insets.left - insets.right - 20;
+        FontMetrics metrics = location.getFontMetrics(location.getFont());
+
+        String text = fullText;
+        if (width > 0 && metrics.stringWidth(text) > width) {
+            String tail = text;
+            int separator;
+            do {
+                separator = tail.indexOf(File.separatorChar, 1);
+                if (separator < 0) {
+                    break;
+                }
+                tail = tail.substring(separator);
+                text = ELLIPSIS + tail;
+            } while (metrics.stringWidth(text) > width);
+        }
+
+        location.setText(text);
     }
 }

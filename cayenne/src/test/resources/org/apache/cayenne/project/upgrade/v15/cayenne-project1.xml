@@ -2,6 +2,7 @@
 <project xmlns="http://cayenne.apache.org/schema/14/project"
 	 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	 xsi:schemaLocation="http://cayenne.apache.org/schema/14/project https://cayenne.apache.org/schema/14/project.xsd"
+	 sharedCache="true"
 	 validateOnCommit="false">
 	<map name="map1"/>
 	<validation xmlns="http://cayenne.apache.org/schema/14/validation">

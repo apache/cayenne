@@ -37,7 +37,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 public class HybridPersistentObjectIT {
 
     @RegisterExtension
-    static final CayenneTestsEnv env = CayenneTestsEnv.forProject(CayenneProjects.HYBRID_DATA_OBJECT_PROJECT);
+    static final CayenneTestsEnv env = CayenneTestsEnv.forProject(CayenneProjects.HYBRID_DATA_OBJECT_PROJECT)
+            .withBuilder(CayenneRuntimeBuilder::disableSharedCache);
 
     @Test
     public void testCreateNew() {

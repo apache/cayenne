@@ -18,6 +18,7 @@
  ****************************************************************/
 package org.apache.cayenne.access;
 
+import org.apache.cayenne.CayenneRuntimeBuilder;
 import org.apache.cayenne.unit.CayenneProjects;
 import org.apache.cayenne.unit.CayenneTestsEnv;
 import org.junit.jupiter.api.Test;
@@ -27,9 +28,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class DataContextFactory_DedicatedCacheIT {
 
-    // the project turns the shared snapshot cache off, so each DataContext gets a cache of its own
+    // the shared snapshot cache is turned off, so each DataContext gets a cache of its own
     @RegisterExtension
-    static final CayenneTestsEnv env = CayenneTestsEnv.forProject(CayenneProjects.DEDICATED_CACHE_PROJECT);
+    static final CayenneTestsEnv env = CayenneTestsEnv.forProject(CayenneProjects.MULTI_TIER_PROJECT)
+            .withBuilder(CayenneRuntimeBuilder::disableSharedCache);
 
     @Test
     public void createDataContextWithDedicatedCache() {

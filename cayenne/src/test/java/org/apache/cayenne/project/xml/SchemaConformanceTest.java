@@ -88,8 +88,6 @@ public class SchemaConformanceTest {
     @Test
     public void projectMatchesSchema() throws Exception {
         Project project = new Project();
-        project.setSharedCacheEnabled(false);
-        project.setValidatingObjectsOnCommit(false);
         project.getDataMaps().add(createDataMap());
         project.getDataMaps().add(new DataMap("map2"));
         project.setDisabledInspections(List.of("PROJECT_NO_NAME", "DB_ENTITY_NO_PK"));

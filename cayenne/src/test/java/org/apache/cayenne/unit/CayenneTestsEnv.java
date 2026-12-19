@@ -19,6 +19,7 @@
 package org.apache.cayenne.unit;
 
 import org.apache.cayenne.CayenneRuntime;
+import org.apache.cayenne.CayenneRuntimeBuilder;
 import org.apache.cayenne.CoreModule;
 import org.apache.cayenne.RuntimeProperties;
 import org.apache.cayenne.access.DataContext;
@@ -63,6 +64,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 /**
@@ -94,34 +96,48 @@ public class CayenneTestsEnv implements BeforeEachCallback, AfterEachCallback {
 
     public static CayenneTestsEnv forProjects(String... projects) {
         // Soft refs by default instead of weak — avoids GC-sensitive test flakiness.
-        return new CayenneTestsEnv(projects, new Module[0], true, "soft");
+        return new CayenneTestsEnv(projects, new Module[0], b -> {}, true, "soft");
     }
 
     private final String[] projects;
     private final Module[] extraModules;
+    private final Consumer<CayenneRuntimeBuilder> builderConfig;
     private final boolean autoClean;
     private final String retainStrategy;
 
     // created in beforeEach, discarded in afterEach
     private TestScope scope;
 
-    private CayenneTestsEnv(String[] projects, Module[] extraModules, boolean autoClean, String retainStrategy) {
+    private CayenneTestsEnv(
+            String[] projects,
+            Module[] extraModules,
+            Consumer<CayenneRuntimeBuilder> builderConfig,
+            boolean autoClean,
+            String retainStrategy) {
         this.projects = Objects.requireNonNull(projects);
         this.extraModules = extraModules;
+        this.builderConfig = builderConfig;
         this.autoClean = autoClean;
         this.retainStrategy = retainStrategy;
     }
     
     public CayenneTestsEnv withExtraModules(Module... modules) {
-        return new CayenneTestsEnv(projects, modules, autoClean, retainStrategy);
+        return new CayenneTestsEnv(projects, modules, builderConfig, autoClean, retainStrategy);
+    }
+
+    /**
+     * Applies extra settings to the runtime builder, e.g. {@link CayenneRuntimeBuilder#disableSharedCache()}.
+     */
+    public CayenneTestsEnv withBuilder(Consumer<CayenneRuntimeBuilder> builderConfig) {
+        return new CayenneTestsEnv(projects, extraModules, builderConfig, autoClean, retainStrategy);
     }
 
     public CayenneTestsEnv withoutAutoClean() {
-        return new CayenneTestsEnv(projects, extraModules, false, retainStrategy);
+        return new CayenneTestsEnv(projects, extraModules, builderConfig, false, retainStrategy);
     }
 
     public CayenneTestsEnv withWeakReferences() {
-        return new CayenneTestsEnv(projects, extraModules, autoClean, "weak");
+        return new CayenneTestsEnv(projects, extraModules, builderConfig, autoClean, "weak");
     }
 
     /**
@@ -129,7 +145,7 @@ public class CayenneTestsEnv implements BeforeEachCallback, AfterEachCallback {
      * reference to, e.g. phantom prefetch results.
      */
     public CayenneTestsEnv withHardReferences() {
-        return new CayenneTestsEnv(projects, extraModules, autoClean, "hard");
+        return new CayenneTestsEnv(projects, extraModules, builderConfig, autoClean, "hard");
     }
 
     @Override
@@ -180,11 +196,12 @@ public class CayenneTestsEnv implements BeforeEachCallback, AfterEachCallback {
         modules.add(TestProject.module(project));
         Collections.addAll(modules, extraModules);
 
-        return CayenneRuntime.of()
+        CayenneRuntimeBuilder builder = CayenneRuntime.of()
                 .addProjects(projects)
                 .addModules(modules)
-                .defaultDatabase(COMMON_SCHEMA.dataSource())
-                .build();
+                .defaultDatabase(COMMON_SCHEMA.dataSource());
+        builderConfig.accept(builder);
+        return builder.build();
     }
 
     private static void tweakProcedures(Project project) {

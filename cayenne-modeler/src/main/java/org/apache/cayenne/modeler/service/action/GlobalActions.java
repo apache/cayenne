@@ -84,8 +84,8 @@ public class GlobalActions {
                 ImportEOModelAction.class.getName(),
                 GenerateDBAction.class.getName(),
                 PasteAction.class.getName(),
-                ShowValidationConfigAction.class.getName(),
-                ShowValidationOptionAction.class.getName(),
+                ShowInspectionsAction.class.getName(),
+                ShowInspectionAction.class.getName(),
                 UpdateValidationConfigAction.class.getName(),
                 DisableValidationInspectionAction.class.getName()
         ));
@@ -209,8 +209,8 @@ public class GlobalActions {
         registerAction(new FilterAction(application));
 
 
-        registerAction(new ShowValidationConfigAction(application));
-        registerAction(new ShowValidationOptionAction(application));
+        registerAction(new ShowInspectionsAction(application));
+        registerAction(new ShowInspectionAction(application));
         registerAction(new UpdateValidationConfigAction(application));
         registerAction(new DisableValidationInspectionAction(application));
     }
