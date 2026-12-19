@@ -29,16 +29,19 @@ import javax.swing.*;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import java.awt.*;
+import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 
 public class SearchPanel extends AppPanel {
 
     private final JTextField findField;
+    private final Icon searchIcon;
 
     public SearchPanel(Application app) {
         super(app);
 
         this.findField = new JTextField();
+        this.searchIcon = new DarkSearchIcon();
 
         initLayout();
         initBindings();
@@ -49,9 +52,17 @@ public class SearchPanel extends AppPanel {
         setOpaque(false);
         setBorder(BorderFactory.createEmptyBorder(0, 8, 0, 8));
 
-        findField.putClientProperty(FlatClientProperties.TEXT_FIELD_LEADING_ICON, new FlatSearchIcon(true));
+        findField.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Search");
+        findField.putClientProperty(FlatClientProperties.TEXT_FIELD_TRAILING_ICON, searchIcon);
         findField.putClientProperty(FlatClientProperties.TEXT_FIELD_SHOW_CLEAR_BUTTON, true);
-        findField.setPreferredSize(new Dimension(200, 26));
+
+        // borderless and rounded: the outline only appears on focus (or on "not found"), so it doesn't add another line
+        // next to the toolbar edges
+        findField.putClientProperty(FlatClientProperties.STYLE, """
+                arc: 12; focusWidth: 0;
+                borderColor: $TextField.background; disabledBorderColor: $TextField.background;
+                placeholderForeground: fade($TextField.placeholderForeground, 60%)""");
+        findField.setPreferredSize(new Dimension(200, 24));
         add(findField, BorderLayout.CENTER);
     }
 
@@ -65,17 +76,30 @@ public class SearchPanel extends AppPanel {
         // clear the "not found" outline set by FindAction as soon as the search text changes
         findField.getDocument().addDocumentListener(new DocumentListener() {
             public void insertUpdate(DocumentEvent e) {
-                clearOutline();
+                onTextChanged();
             }
 
             public void removeUpdate(DocumentEvent e) {
-                clearOutline();
+                onTextChanged();
             }
 
             public void changedUpdate(DocumentEvent e) {
             }
         });
         findField.setAction(app.getActionManager().getAction(FindAction.class));
+
+        // drop the "Find" tooltip that comes with the action: when it is showing, ToolTipManager consumes the first
+        // ESC to hide it, so clearing the field would take two presses
+        findField.setToolTipText(null);
+
+        KeyStroke esc = KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0);
+        findField.getInputMap(JComponent.WHEN_FOCUSED).put(esc, "clearSearch");
+        findField.getActionMap().put("clearSearch", new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                findField.setText("");
+            }
+        });
 
         Toolkit.getDefaultToolkit().addAWTEventListener(event -> {
             if (event instanceof KeyEvent) {
@@ -87,7 +111,26 @@ public class SearchPanel extends AppPanel {
         }, AWTEvent.KEY_EVENT_MASK);
     }
 
-    private void clearOutline() {
+    private void onTextChanged() {
         findField.putClientProperty(FlatClientProperties.OUTLINE, null);
+
+        // the magnifier gives way to the clear button once there is text, so that the clear button doesn't push it
+        Icon icon = findField.getDocument().getLength() == 0 ? searchIcon : null;
+        findField.putClientProperty(FlatClientProperties.TEXT_FIELD_TRAILING_ICON, icon);
+    }
+
+    // a magnifier drawn in the text color instead of the default muted gray; the color is read on every paint to
+    // follow theme changes
+    private static class DarkSearchIcon extends FlatSearchIcon {
+
+        DarkSearchIcon() {
+            super(true);
+        }
+
+        @Override
+        protected void paintIcon(Component c, Graphics2D g) {
+            searchIconColor = UIManager.getColor("TextField.foreground");
+            super.paintIcon(c, g);
+        }
     }
 }

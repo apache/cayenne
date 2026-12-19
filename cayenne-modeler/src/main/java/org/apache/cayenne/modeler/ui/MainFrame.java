@@ -284,6 +284,9 @@ public class MainFrame extends AppFrame {
         app.getActionManager().projectOpened();
         session.restoreSelectionFromPrefs();
 
+        // otherwise the focus lands on the first focusable component in the window, which is the toolbar search field
+        projectView.getProjectTreeView().requestFocusInWindow();
+
         // do status update AFTER the project is actually opened...
         if (project.getLocation() == null) {
             updateStatus("New project created...");
