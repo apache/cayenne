@@ -18,6 +18,8 @@
 Alternative approach to using <<build_tools,build tools>> is doing reverse engineering from CayenneModeler.
 
 You can find the reverse engineering tool on the *DB Import* tab of a DataMap.
+To import several DataMaps at once with their saved settings, select them (or the project, for all its DataMaps) in the
+project tree, right-click and choose *Run DB Import*.
 
 ==== Reverse engineering options
 

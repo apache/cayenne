@@ -46,8 +46,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.EventListener;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 
 
@@ -217,6 +219,30 @@ public class ProjectSession {
         return state.dataMap;
     }
 
+    /**
+     * Returns the DataMaps covered by the project tree selection: the selected DataMaps, and all DataMaps of a selected
+     * project. Other selected nodes are ignored.
+     */
+    public List<DataMap> getSelectedDataMaps() {
+        if (state.paths == null) {
+            return switch (getSelectedObject()) {
+                case DataMap dataMap -> List.of(dataMap);
+                case Project selectedProject -> new ArrayList<>(selectedProject.getDataMaps());
+                case null, default -> List.of();
+            };
+        }
+
+        Set<DataMap> dataMaps = new LinkedHashSet<>();
+        for (ProjectNode node : state.paths) {
+            switch (node) {
+                case DataMap dataMap -> dataMaps.add(dataMap);
+                case Project selectedProject -> dataMaps.addAll(selectedProject.getDataMaps());
+                default -> {
+                }
+            }
+        }
+        return new ArrayList<>(dataMaps);
+    }
 
     public ObjEntity getSelectedObjEntity() {
         return state.objEntity;

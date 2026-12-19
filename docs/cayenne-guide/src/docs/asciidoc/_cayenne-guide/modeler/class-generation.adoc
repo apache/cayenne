@@ -17,6 +17,8 @@
 Before using Cayenne in you code you need to generate java source code for persistent objects. This can be done with Modeler GUI or via <<cgen>> maven/ant plugin.
 
 To generate classes in the Modeler select a DataMap, go to the *Class Generation* tab and click *Generate*.
+To generate classes for several DataMaps at once with their saved settings, select them (or the project, for all its
+DataMaps) in the project tree, right-click and choose *Generate Classes*.
 
 The default settings are suitable for almost all cases. Change them only if you know what exactly you need to customize.
 The "Advanced options" and "Templates options" on the same tab let you control almost all aspects of code generation,

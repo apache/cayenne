@@ -65,7 +65,11 @@ public class GlobalActions {
                 RedoAction.class.getName()));
 
         projectActions = new HashSet<>();
+        // DB import and class generation are run from the project tree popup, that shows them only for DataMaps and
+        // projects, so they are enabled as long as there's an open project
         projectActions.addAll(Arrays.asList(
+                RunDbImportAction.class.getName(),
+                RunCgenAction.class.getName(),
                 RevertAction.class.getName(),
                 CloseProjectAction.class.getName(),
                 ValidateAction.class.getName(),
@@ -166,6 +170,8 @@ public class GlobalActions {
         registerAction(new ImportEOModelAction(application));
         registerAction(new GenerateDBAction(application));
         registerAction(new MigrateAction(application));
+        registerAction(new RunDbImportAction(application));
+        registerAction(new RunCgenAction(application));
         registerAction(new AboutAction(application)).setAlwaysOn(true);
         registerAction(new DocumentationAction(application)).setAlwaysOn(true);
         registerAction(new ConfigurePreferencesAction(application)).setAlwaysOn(true);

@@ -73,6 +73,8 @@ import org.apache.cayenne.modeler.toolkit.AppAction;
 import org.apache.cayenne.modeler.ui.action.ObjEntitySyncAction;
 import org.apache.cayenne.modeler.ui.action.PasteAction;
 import org.apache.cayenne.modeler.ui.action.RemoveAction;
+import org.apache.cayenne.modeler.ui.action.RunCgenAction;
+import org.apache.cayenne.modeler.ui.action.RunDbImportAction;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.project.ProjectComparators;
 import org.apache.cayenne.reflect.PropertyUtils;
@@ -83,7 +85,6 @@ import javax.swing.Action;
 import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
 import javax.swing.JTree;
-import javax.swing.MenuElement;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import javax.swing.event.TreeExpansionEvent;
@@ -95,6 +96,7 @@ import javax.swing.tree.MutableTreeNode;
 import javax.swing.tree.TreePath;
 import javax.swing.tree.TreeSelectionModel;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Graphics;
 import java.awt.Rectangle;
 import java.awt.Toolkit;
@@ -833,6 +835,8 @@ public class ProjectTree extends JTree
         popup.addSeparator();
         popup.add(buildMenu(ObjEntitySyncAction.class));
         popup.add(buildMenu(DbEntitySyncAction.class));
+        popup.add(buildMenu(RunDbImportAction.class));
+        popup.add(buildMenu(RunCgenAction.class));
         popup.add(buildMenu(RemoveAction.class));
         popup.add(buildMenu(CutAction.class));
         popup.add(buildMenu(CopyAction.class));
@@ -851,16 +855,31 @@ public class ProjectTree extends JTree
         return action.buildMenu();
     }
 
-    // Filter all disabled actions in popupMenu, but skip Cut-Copy-Paste block. It should always exist.
+    // Filter all disabled actions in popupMenu, but skip Cut-Copy-Paste block. It should always exist. DataMap tools
+    // are shown for any DataMap selection, even if disabled (e.g. class generation in an unsaved project). A separator
+    // is shown only if there are visible items above it.
     private void popupMenuFilter() {
         Action cutAction = session.app().getActionManager().getAction(CutAction.class);
-        for (MenuElement element : popup.getSubElements()) {
-            JMenuItem item = (JMenuItem) element;
-            if (!item.getAction().equals(cutAction)) {
-                item.setVisible(item.isEnabled());
-            } else {
+        boolean dataMapsSelected = !session.getSelectedDataMaps().isEmpty();
+        boolean itemsAbove = false;
+        for (Component c : popup.getComponents()) {
+            if (c instanceof JPopupMenu.Separator separator) {
+                separator.setVisible(itemsAbove);
+                continue;
+            }
+
+            JMenuItem item = (JMenuItem) c;
+            Action action = item.getAction();
+            if (action.equals(cutAction)) {
                 break;
             }
+
+            // an action may depend on more than the selection, e.g. on the project being saved
+            item.setEnabled(action.isEnabled());
+
+            boolean dataMapTool = action instanceof RunDbImportAction || action instanceof RunCgenAction;
+            item.setVisible(dataMapTool ? dataMapsSelected : item.isEnabled());
+            itemsAbove |= item.isVisible();
         }
     }
 
