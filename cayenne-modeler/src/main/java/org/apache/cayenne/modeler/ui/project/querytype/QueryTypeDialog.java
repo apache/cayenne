@@ -63,7 +63,7 @@ public class QueryTypeDialog extends ProjectDialog {
         this.project = session.project();
 
         this.objectSelect = new JRadioButton("ObjectSelect");
-        this.sqlSelect = new JRadioButton("SQL Query");
+        this.sqlSelect = new JRadioButton("SQLQuery");
         this.procedureSelect = new JRadioButton("ProcedureQuery");
         objectSelect.setSelected(true);
 

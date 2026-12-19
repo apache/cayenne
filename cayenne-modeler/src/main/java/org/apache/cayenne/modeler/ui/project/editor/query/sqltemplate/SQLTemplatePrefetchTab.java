@@ -118,7 +118,7 @@ public class SQLTemplatePrefetchTab extends ProjectPanel {
         }
 
         if (!(sqlQuery.getRoot() instanceof Entity<?, ?, ?> root)) {
-            processInvalidModel("SQLTemplate has no root set.");
+            processInvalidModel("SQLQuery has no root set.");
             return;
         }
 

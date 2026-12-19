@@ -47,7 +47,7 @@ public class SQLTemplateTabbedView extends ProjectTabbedPane {
         setTabPlacement(JTabbedPane.TOP);
 
         // not in a scroll pane, so that the SQL editor takes all the height of the tab
-        addTab("SQLTemplate", mainTab);
+        addTab("SQLQuery", mainTab);
         addTab("Prefetches", prefetchTab);
     }
 

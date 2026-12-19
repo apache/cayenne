@@ -88,7 +88,7 @@ public abstract class BaseQueryMainTab extends ProjectPanel {
         }
 
         if (newName == null) {
-            throw new ValidationException("SelectQuery name is required.");
+            throw new ValidationException("Query name is required.");
         }
 
         DataMap map = session.getSelectedDataMap();

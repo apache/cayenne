@@ -50,7 +50,7 @@ class SQLQueryValidator extends BaseQueryValidator<NamedSQLQuery> {
     private void checkForRoot(NamedSQLQuery query, ValidationResult validationResult) {
         DataMap map = query.getDataMap();
         if (query.getRoot() == null && map != null) {
-            addFailure(validationResult, query, "SQLTemplate query '%s' has no root", query.getName());
+            addFailure(validationResult, query, "SQLQuery '%s' has no root", query.getName());
         }
     }
 
@@ -64,7 +64,7 @@ class SQLQueryValidator extends BaseQueryValidator<NamedSQLQuery> {
                 return;
             }
         }
-        addFailure(validationResult, query, "SQLTemplate query '%s' has no default SQL template", query.getName());
+        addFailure(validationResult, query, "SQLQuery '%s' has no default SQL", query.getName());
     }
 
     // the dialect names are checked for the format only, as the dialects of the runtime are not known here
@@ -73,7 +73,7 @@ class SQLQueryValidator extends BaseQueryValidator<NamedSQLQuery> {
             try {
                 Dialects.checkName(dialect);
             } catch (CayenneRuntimeException e) {
-                addFailure(validationResult, query, "SQLTemplate query '%s' has SQL for an invalid dialect name '%s'",
+                addFailure(validationResult, query, "SQLQuery '%s' has SQL for an invalid dialect name '%s'",
                         query.getName(), dialect);
             }
         }
