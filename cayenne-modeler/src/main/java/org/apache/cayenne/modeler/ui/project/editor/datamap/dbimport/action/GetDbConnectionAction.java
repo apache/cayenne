@@ -19,6 +19,7 @@
 
 package org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.action;
 
+import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.modeler.Application;
 import org.apache.cayenne.modeler.ui.action.DBConnectionAwareAction;
 import org.apache.cayenne.modeler.ui.datasource.DataSourceDialog;
@@ -42,12 +43,12 @@ public class GetDbConnectionAction extends DBConnectionAwareAction {
 
     @Override
     public void performAction(ActionEvent e) {
-        DataSourceDialog connectWizard = getDataSourceController(DIALOG_TITLE);
+        DataMap dataMap = getProjectSession().getSelectedDataMap();
+        // only stores the connector for the DataMap, so the DB need not be reachable
+        DataSourceDialog connectWizard = getDataSourceController(DIALOG_TITLE, dataMap, false);
         if (connectWizard == null) {
             return;
         }
-        saveConnector(
-                app.getFrame().getProjectSession().getSelectedDataMap(),
-                connectWizard);
+        saveConnector(dataMap, connectWizard);
     }
 }

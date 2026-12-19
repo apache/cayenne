@@ -55,6 +55,7 @@ CAY-3080 ObjectId.toString() prints binary key values as object identity
 CAY-3081 incorrect handling of byte[] values
 CAY-3095 Firebird: dbsync fails to change column nullability
 CAY-3097 Oracle: CHAR column comparisons in EXISTS / ANY / ALL subqueries never match
+CAY-3099 CayenneModeler: "Configure Connection" for a DataMap fails unless the database is reachable
 
 ----------------------------------
 Release: 5.0-RC1

@@ -23,6 +23,7 @@ import com.jgoodies.forms.builder.PanelBuilder;
 import com.jgoodies.forms.layout.CellConstraints;
 import com.jgoodies.forms.layout.FormLayout;
 import org.apache.cayenne.db.Database;
+import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.modeler.pref.dbconnector.DBConnector;
 import org.apache.cayenne.modeler.dbconnector.DBConnectorFactory;
 import org.apache.cayenne.modeler.pref.dbconnector.DBConnectors;
@@ -60,6 +61,7 @@ public class DataSourceDialog extends ProjectDialog {
     private final JButton configButton;
     private final JButton okButton;
     private final JButton cancelButton;
+    private final boolean testConnection;
 
     private Map<String, DBConnector> connectors;
     private String dataSourceKey;
@@ -69,8 +71,19 @@ public class DataSourceDialog extends ProjectDialog {
     private DataSource dataSource;
     private boolean canceled;
 
-    public DataSourceDialog(ProjectSession session, Window owner, String title) {
+    /**
+     * @param dataMap        the DataMap whose saved connection preselects the dialog values; may be null
+     * @param testConnection whether to connect to the DB before closing the dialog. False when the connector is only
+     *                       configured, and no DB operation follows.
+     */
+    public DataSourceDialog(
+            ProjectSession session,
+            Window owner,
+            String title,
+            DataMap dataMap,
+            boolean testConnection) {
         super(session, owner, title, ModalityType.APPLICATION_MODAL);
+        this.testConnection = testConnection;
         this.editor = new DBConnectorEditor();
         this.dataSources = new JComboBox<>();
         this.configButton = new JButton("...");
@@ -84,9 +97,12 @@ public class DataSourceDialog extends ProjectDialog {
         refreshDataSources();
         initFavouriteDataSource();
 
-        DataMapPrefs dataMapPrefs = new DataMapPrefs(app.getPrefsManager().dataMapPref(session.getSelectedDataMap(), null));
-        if (dataMapPrefs.hasDialect()) {
-            getConnectionInfoFromPreferences().copyTo(connector);
+        if (dataMap != null) {
+            DataMapPrefs dataMapPrefs = new DataMapPrefs(app.getPrefsManager().dataMapPref(dataMap, null));
+            DBConnector saved = dataMapPrefs.getConnector();
+            if (dataMapPrefs.hasDialect() && saved != null) {
+                saved.copyTo(connector);
+            }
         }
 
         editor.setConnector(connector);
@@ -158,13 +174,12 @@ public class DataSourceDialog extends ProjectDialog {
         }
     }
 
-    private DBConnector getConnectionInfoFromPreferences() {
-        DataMapPrefs dataMapPrefs = new DataMapPrefs(app.getPrefsManager().dataMapPref(session.getSelectedDataMap(), null));
-        DBConnector c = dataMapPrefs.getConnector();
-        return c != null ? c : new DBConnector();
-    }
-
     private void okClicked() {
+        if (!testConnection) {
+            onClose(false);
+            return;
+        }
+
         DBConnector info = getConnector();
         ModelerClassLoader classLoader = app.getClassLoader();
 

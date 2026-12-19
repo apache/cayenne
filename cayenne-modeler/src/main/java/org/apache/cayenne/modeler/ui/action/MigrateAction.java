@@ -55,14 +55,14 @@ public class MigrateAction extends DBConnectionAwareAction {
 
     public void performAction(ActionEvent e) {
 
-        DataSourceDialog connectWizard = getDataSourceController("Migrate DB Schema: Connect to Database");
-        if(connectWizard == null) {
-            return;
-        }
-
         DataMap map = getProjectSession().getSelectedDataMap();
         if (map == null) {
             throw new IllegalStateException("No current DataMap selected.");
+        }
+
+        DataSourceDialog connectWizard = getDataSourceController("Migrate DB Schema: Connect to Database", map, true);
+        if(connectWizard == null) {
+            return;
         }
 
         dialogShown = false;

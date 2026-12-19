@@ -40,7 +40,7 @@ public abstract class DBConnectionAwareAction extends AppAction {
 
         DBConnector connector = getConnectionInfoFromPreferences(dataMap);
         if (connector == null) {
-            DataSourceDialog controller = getDataSourceController(title);
+            DataSourceDialog controller = getDataSourceController(title, dataMap, true);
             if (controller == null) {
                 return null;
             }
@@ -51,11 +51,13 @@ public abstract class DBConnectionAwareAction extends AppAction {
         return connector;
     }
 
-    protected DataSourceDialog getDataSourceController(String title) {
+    protected DataSourceDialog getDataSourceController(String title, DataMap dataMap, boolean testConnection) {
         DataSourceDialog connectWizard = new DataSourceDialog(
                 getProjectSession(),
                 app.getFrame(),
-                title);
+                title,
+                dataMap,
+                testConnection);
         connectWizard.open();
         if (connectWizard.isCanceled()) {
             return null;

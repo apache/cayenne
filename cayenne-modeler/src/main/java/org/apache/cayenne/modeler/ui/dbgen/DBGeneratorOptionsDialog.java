@@ -324,7 +324,9 @@ public class DBGeneratorOptionsDialog extends ProjectDialog {
         DataSourceDialog connectWizard = new DataSourceDialog(
                 session,
                 app.getFrame(),
-                "Generate DB Schema: Connect to Database");
+                "Generate DB Schema: Connect to Database",
+                session.getSelectedDataMap(),
+                true);
         connectWizard.open();
         if (connectWizard.isCanceled()) {
             return;
