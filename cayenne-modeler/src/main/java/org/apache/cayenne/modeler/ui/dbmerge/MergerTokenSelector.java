@@ -234,7 +234,7 @@ public class MergerTokenSelector extends JPanel {
                                                            boolean isSelected, boolean hasFocus, int row, int column) {
                 super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
                 setHorizontalTextPosition(SwingConstants.LEFT);
-                setIcon(IconFactory.buildIcon("icon-arrow-open.png"));
+                setIcon(IconFactory.expandedArrowIcon());
                 return this;
             }
         });

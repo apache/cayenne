@@ -39,8 +39,6 @@ import java.util.List;
  */
 public class ColumnViewPanel extends JPanel {
 
-    protected static final ImageIcon rightArrow = IconFactory.buildIcon("icon-arrow-closed.png");
-
     public static final int DEFAULT_MIN_COLUMNS_COUNT = 3;
 
     protected int minColumns;
@@ -504,7 +502,7 @@ public class ColumnViewPanel extends JPanel {
 
             nonLeafPanel = new JPanel();
             nonLeafPanel.setLayout(new BorderLayout());
-            nonLeafPanel.add(new JLabel(rightArrow), BorderLayout.EAST);
+            nonLeafPanel.add(new JLabel(IconFactory.collapsedArrowIcon()), BorderLayout.EAST);
             nonLeafPanel.add((Component) nonLeafTextRenderer, BorderLayout.WEST);
         }
 

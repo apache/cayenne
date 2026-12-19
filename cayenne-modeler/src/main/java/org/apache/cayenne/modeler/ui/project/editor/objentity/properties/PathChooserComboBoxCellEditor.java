@@ -239,7 +239,7 @@ abstract class PathChooserComboBoxCellEditor<T extends CMTableModel<?>> extends 
 
     private final class PathChooserComboBoxCellRenderer extends DefaultListCellRenderer {
 
-        private final ImageIcon rightArrow = IconFactory.buildIcon("icon-arrow-closed.png");
+        private final Icon rightArrow = IconFactory.collapsedArrowIcon();
 
         @Override
         public Component getListCellRendererComponent(

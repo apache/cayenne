@@ -20,7 +20,6 @@ package org.apache.cayenne.modeler.platform;
 
 import com.formdev.flatlaf.FlatLightLaf;
 import com.jgoodies.forms.util.LayoutStyle;
-import org.apache.cayenne.modeler.toolkit.icon.IconFactory;
 
 import javax.swing.*;
 import java.awt.*;
@@ -57,9 +56,7 @@ public class GenericUIInitializer implements UIInitializer {
         UIManager.put("Table.showHorizontalLines", Boolean.TRUE);
         UIManager.put("Table.showVerticalLines", Boolean.TRUE);
         UIManager.put("ToolBar.buttonMargin", new Insets(4, 8, 4, 8));
-        UIManager.put("Tree.collapsedIcon", IconFactory.buildIcon("icon-arrow-closed.png"));
         UIManager.put("Tree.drawDashedFocusIndicator", Boolean.FALSE);
-        UIManager.put("Tree.expandedIcon", IconFactory.buildIcon("icon-arrow-open.png"));
         UIManager.put("Tree.paintLines", Boolean.FALSE);
         UIManager.put("Tree.selectionBackground", darkGrey);
         UIManager.put("Tree.selectionBorderColor", UIManager.get("Tree.selectionBackground"));

@@ -40,8 +40,6 @@ import java.awt.event.ActionEvent;
 public class DbImportView extends ProjectPanel {
 
     private static final int ALL_LINE_SPAN = 5;
-    private static final ImageIcon rightArrow = IconFactory.buildIcon("icon-arrow-closed.png");
-    private static final ImageIcon downArrow = IconFactory.buildIcon("icon-arrow-open.png");
 
     private final ReverseEngineeringTreePanel configTree;
     private final ConfigToolbar configToolbar;
@@ -154,7 +152,9 @@ public class DbImportView extends ProjectPanel {
         JPanel advancedOptionsPanel = new JPanel();
         advancedOptionsPanel.setLayout(new FlowLayout(FlowLayout.LEFT));
         JButton hideButton = new JButton("Advanced Options");
-        hideButton.setIcon(configPanel.isVisible() ? downArrow : rightArrow);
+        hideButton.setIcon(configPanel.isVisible()
+                ? IconFactory.expandedArrowIcon()
+                : IconFactory.collapsedArrowIcon());
         hideButton.setBorderPainted(false);
         hideButton.setContentAreaFilled(false);
         hideButton.setFocusPainted(false);
@@ -163,7 +163,9 @@ public class DbImportView extends ProjectPanel {
             @Override
             public void actionPerformed(ActionEvent e) {
                 configPanel.setVisible(!configPanel.isVisible());
-                hideButton.setIcon(configPanel.isVisible() ? downArrow : rightArrow);
+                hideButton.setIcon(configPanel.isVisible()
+                        ? IconFactory.expandedArrowIcon()
+                        : IconFactory.collapsedArrowIcon());
             }
         });
         advancedOptionsPanel.add(hideButton);

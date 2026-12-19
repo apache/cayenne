@@ -91,6 +91,26 @@ public class IconFactory {
         return new ImageIcon(url);
     }
 
+    /**
+     * Returns the "collapsed" arrow of the current look and feel trees, for use anywhere an arrow points to hidden
+     * content.
+     *
+     * @since 6.0
+     */
+    public static Icon collapsedArrowIcon() {
+        return UIManager.getIcon("Tree.collapsedIcon");
+    }
+
+    /**
+     * Returns the "expanded" arrow of the current look and feel trees, for use anywhere an arrow points to shown
+     * content.
+     *
+     * @since 6.0
+     */
+    public static Icon expandedArrowIcon() {
+        return UIManager.getIcon("Tree.expandedIcon");
+    }
+
     public static Icon iconForObject(Object object) {
         if (object == null) {
             return null;
