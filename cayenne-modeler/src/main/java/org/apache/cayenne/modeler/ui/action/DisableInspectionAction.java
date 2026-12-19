@@ -26,12 +26,12 @@ import org.apache.cayenne.projecttools.validation.ValidationConfig;
 import java.awt.event.ActionEvent;
 import java.util.EnumSet;
 
-public class DisableValidationInspectionAction extends UpdateValidationConfigAction {
+public class DisableInspectionAction extends UpdateInspectionsAction {
 
     private static final String ACTION_NAME = "Disable inspection";
     private static final String INSPECTION_PARAM = "inspection";
 
-    public DisableValidationInspectionAction(Application application) {
+    public DisableInspectionAction(Application application) {
         super(ACTION_NAME, application);
         setUndoable(false);
     }
@@ -50,7 +50,7 @@ public class DisableValidationInspectionAction extends UpdateValidationConfigAct
         app.getActionManager().getAction(ValidateAction.class).performAction(e);
     }
 
-    public DisableValidationInspectionAction putInspection(Inspection inspection) {
+    public DisableInspectionAction putInspection(Inspection inspection) {
         putValue(INSPECTION_PARAM, inspection);
         return this;
     }

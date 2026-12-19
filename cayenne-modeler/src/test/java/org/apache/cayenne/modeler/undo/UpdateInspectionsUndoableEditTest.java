@@ -24,7 +24,7 @@ import org.apache.cayenne.modeler.CliArgs;
 import org.apache.cayenne.modeler.event.model.ProjectEvent;
 import org.apache.cayenne.modeler.platform.UIInitializer;
 import org.apache.cayenne.modeler.project.ProjectSession;
-import org.apache.cayenne.modeler.ui.action.UpdateValidationConfigAction;
+import org.apache.cayenne.modeler.ui.action.UpdateInspectionsAction;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.projecttools.validation.Inspection;
 import org.apache.cayenne.projecttools.validation.ValidationConfig;
@@ -38,12 +38,12 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class UpdateValidationConfigUndoableEditTest {
+public class UpdateInspectionsUndoableEditTest {
 
     private Project project;
     private TestSession session;
     private RecordingUndoManager undoManager;
-    private UpdateValidationConfigAction action;
+    private UpdateInspectionsAction action;
 
     @BeforeEach
     public void setUp() {
@@ -53,7 +53,7 @@ public class UpdateValidationConfigUndoableEditTest {
         TestApplication application = new TestApplication();
         undoManager = application.undoManager;
         session = new TestSession(application, project);
-        action = new UpdateValidationConfigAction(application) {
+        action = new UpdateInspectionsAction(application) {
             @Override
             public ProjectSession getProjectSession() {
                 return session;

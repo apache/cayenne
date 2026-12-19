@@ -86,8 +86,8 @@ public class GlobalActions {
                 PasteAction.class.getName(),
                 ShowInspectionsAction.class.getName(),
                 ShowInspectionAction.class.getName(),
-                UpdateValidationConfigAction.class.getName(),
-                DisableValidationInspectionAction.class.getName()
+                UpdateInspectionsAction.class.getName(),
+                DisableInspectionAction.class.getName()
         ));
 
         dataMapActions = new HashSet<>(projectRootActions);
@@ -211,8 +211,8 @@ public class GlobalActions {
 
         registerAction(new ShowInspectionsAction(application));
         registerAction(new ShowInspectionAction(application));
-        registerAction(new UpdateValidationConfigAction(application));
-        registerAction(new DisableValidationInspectionAction(application));
+        registerAction(new UpdateInspectionsAction(application));
+        registerAction(new DisableInspectionAction(application));
     }
 
     private AppAction registerAction(AppAction action) {

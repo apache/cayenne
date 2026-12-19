@@ -24,27 +24,27 @@ import org.apache.cayenne.modeler.event.model.ProjectEvent;
 import org.apache.cayenne.modeler.Application;
 import org.apache.cayenne.modeler.toolkit.AppAction;
 import org.apache.cayenne.modeler.undo.CayenneUndoManager;
-import org.apache.cayenne.modeler.undo.UpdateValidationConfigUndoableEdit;
+import org.apache.cayenne.modeler.undo.UpdateInspectionsUndoableEdit;
 import org.apache.cayenne.projecttools.validation.ValidationConfig;
 
 import java.awt.event.ActionEvent;
 import java.util.List;
 
 /**
- * Requires config provided with {@link UpdateValidationConfigAction#putConfig(ValidationConfig)}.
+ * Requires config provided with {@link UpdateInspectionsAction#putConfig(ValidationConfig)}.
  */
-public class UpdateValidationConfigAction extends AppAction {
+public class UpdateInspectionsAction extends AppAction {
 
     private static final String CONFIG_PARAM = "config";
 
     private boolean undoable;
 
-    public UpdateValidationConfigAction(Application application) {
-        super(application, "Update ValidationConfig");
+    public UpdateInspectionsAction(Application application) {
+        super(application, "Update Inspections");
         this.undoable = true;
     }
 
-    protected UpdateValidationConfigAction(String name, Application application) {
+    protected UpdateInspectionsAction(String name, Application application) {
         super(application, name);
     }
 
@@ -61,18 +61,18 @@ public class UpdateValidationConfigAction extends AppAction {
 
         if (undoable) {
             CayenneUndoManager undoManager = app.getUndoManager();
-            undoManager.addEdit(new UpdateValidationConfigUndoableEdit(getProjectSession(), oldDisabledInspections,
+            undoManager.addEdit(new UpdateInspectionsUndoableEdit(getProjectSession(), oldDisabledInspections,
                     config));
         }
         getProjectSession().fireProjectEvent(ProjectEvent.ofChange(e.getSource(), project));
     }
 
-    public UpdateValidationConfigAction putConfig(ValidationConfig config) {
+    public UpdateInspectionsAction putConfig(ValidationConfig config) {
         putValue(CONFIG_PARAM, config);
         return this;
     }
 
-    public UpdateValidationConfigAction setUndoable(boolean undoable) {
+    public UpdateInspectionsAction setUndoable(boolean undoable) {
         this.undoable = undoable;
         return this;
     }

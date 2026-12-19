@@ -26,7 +26,7 @@ import org.apache.cayenne.modeler.event.model.ProjectEvent;
 import org.apache.cayenne.modeler.event.model.ProjectListener;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.toolkit.ProjectPanel;
-import org.apache.cayenne.modeler.ui.action.UpdateValidationConfigAction;
+import org.apache.cayenne.modeler.ui.action.UpdateInspectionsAction;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.projecttools.validation.Inspection;
 import org.apache.cayenne.projecttools.validation.ValidationConfig;
@@ -216,7 +216,7 @@ public class InspectionsTab extends ProjectPanel
 
         // the project change event refreshes the checkboxes
         app.getActionManager()
-                .getAction(UpdateValidationConfigAction.class)
+                .getAction(UpdateInspectionsAction.class)
                 .putConfig(new ValidationConfig(updated))
                 .setUndoable(true)
                 .performAction(this);

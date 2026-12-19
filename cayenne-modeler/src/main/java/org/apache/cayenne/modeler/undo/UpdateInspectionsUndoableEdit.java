@@ -27,7 +27,7 @@ import javax.swing.undo.CannotRedoException;
 import javax.swing.undo.CannotUndoException;
 import java.util.List;
 
-public class UpdateValidationConfigUndoableEdit extends CayenneUndoableEdit {
+public class UpdateInspectionsUndoableEdit extends CayenneUndoableEdit {
 
     private final List<String> oldDisabledInspections;
     private final ValidationConfig newConfig;
@@ -35,7 +35,7 @@ public class UpdateValidationConfigUndoableEdit extends CayenneUndoableEdit {
     /**
      * @param oldDisabledInspections restored as is on undo, including the names unknown to {@link ValidationConfig}
      */
-    public UpdateValidationConfigUndoableEdit(ProjectSession session, List<String> oldDisabledInspections,
+    public UpdateInspectionsUndoableEdit(ProjectSession session, List<String> oldDisabledInspections,
                                               ValidationConfig newConfig) {
         super(session);
         this.oldDisabledInspections = oldDisabledInspections;
@@ -44,7 +44,7 @@ public class UpdateValidationConfigUndoableEdit extends CayenneUndoableEdit {
 
     @Override
     public String getPresentationName() {
-        return "Update ValidationConfig";
+        return "Update Inspections";
     }
 
     @Override
