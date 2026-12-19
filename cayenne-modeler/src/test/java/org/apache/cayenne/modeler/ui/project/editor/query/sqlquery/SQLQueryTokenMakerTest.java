@@ -16,7 +16,7 @@
  *  specific language governing permissions and limitations
  *  under the License.
  ****************************************************************/
-package org.apache.cayenne.modeler.ui.project.editor.query.sqltemplate;
+package org.apache.cayenne.modeler.ui.project.editor.query.sqlquery;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,7 +28,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class SQLTemplateTokenMakerTest {
+public class SQLQueryTokenMakerTest {
 
     @Test
     public void directivesAndVariables() {
@@ -124,7 +124,7 @@ public class SQLTemplateTokenMakerTest {
         // the line is placed in the middle of a larger array, like in a document
         char[] array = ("##" + line + "##").toCharArray();
         Segment segment = new Segment(array, 2, line.length());
-        return new SQLTemplateTokenMaker().getTokenList(segment, initialTokenType, 100);
+        return new SQLQueryTokenMaker().getTokenList(segment, initialTokenType, 100);
     }
 
     private static List<String> lexemes(Token first) {

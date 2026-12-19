@@ -16,7 +16,7 @@
  *  specific language governing permissions and limitations
  *  under the License.
  ****************************************************************/
-package org.apache.cayenne.modeler.ui.project.editor.query.sqltemplate;
+package org.apache.cayenne.modeler.ui.project.editor.query.sqlquery;
 
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JComboBox;
@@ -35,14 +35,14 @@ import com.jgoodies.forms.layout.CellConstraints;
 import com.jgoodies.forms.layout.RowSpec;
 
 /**
- * The properties of a SQLTemplate that are not a part of its SQL: caching, the result objects, the page size and the
+ * The properties of a SQLQuery that are not a part of its SQL: caching, the result objects, the page size and the
  * capitalization of the result column labels.
  */
-class SQLTemplatePropertiesPanel extends RawQueryPropertiesPanel<NamedSQLQuery> {
+class SQLQueryPropertiesPanel extends RawQueryPropertiesPanel<NamedSQLQuery> {
 
     private JComboBox<CapsStrategy> labelCase;
 
-    SQLTemplatePropertiesPanel(ProjectSession session) {
+    SQLQueryPropertiesPanel(ProjectSession session) {
         super(session, NamedSQLQuery.class);
     }
 

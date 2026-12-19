@@ -16,7 +16,7 @@
  *  specific language governing permissions and limitations
  *  under the License.
  ****************************************************************/
-package org.apache.cayenne.modeler.ui.project.editor.query.sqltemplate;
+package org.apache.cayenne.modeler.ui.project.editor.query.sqlquery;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,7 +24,7 @@ import java.util.Set;
 
 import javax.swing.text.BadLocationException;
 
-import org.apache.cayenne.modeler.ui.project.editor.query.sqltemplate.SQLTemplateEditorParser.Check;
+import org.apache.cayenne.modeler.ui.project.editor.query.sqlquery.SQLQueryEditorParser.Check;
 import org.fife.ui.rsyntaxtextarea.RSyntaxDocument;
 import org.fife.ui.rsyntaxtextarea.parser.ParseResult;
 import org.fife.ui.rsyntaxtextarea.parser.ParserNotice;
@@ -32,10 +32,10 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class SQLTemplateEditorParserTest {
+public class SQLQueryEditorParserTest {
 
     private final List<Check> checks = new ArrayList<>();
-    private final SQLTemplateEditorParser parser = new SQLTemplateEditorParser(checks::add);
+    private final SQLQueryEditorParser parser = new SQLQueryEditorParser(checks::add);
 
     @Test
     public void valid() throws Exception {
@@ -130,10 +130,10 @@ public class SQLTemplateEditorParserTest {
     }
 
     private ParseResult parse(String sql) throws BadLocationException {
-        RSyntaxDocument doc = new RSyntaxDocument(null, SQLTemplateTokenMaker.SYNTAX_STYLE);
-        doc.setSyntaxStyle(new SQLTemplateTokenMaker());
+        RSyntaxDocument doc = new RSyntaxDocument(null, SQLQueryTokenMaker.SYNTAX_STYLE);
+        doc.setSyntaxStyle(new SQLQueryTokenMaker());
         doc.insertString(0, sql, null);
-        return parser.parse(doc, SQLTemplateTokenMaker.SYNTAX_STYLE);
+        return parser.parse(doc, SQLQueryTokenMaker.SYNTAX_STYLE);
     }
 
     private static List<String> notices(ParseResult result) {

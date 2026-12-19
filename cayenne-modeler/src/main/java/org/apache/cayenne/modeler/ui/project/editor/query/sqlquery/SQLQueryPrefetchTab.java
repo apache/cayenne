@@ -17,7 +17,7 @@
  *  under the License.
  ****************************************************************/
 
-package org.apache.cayenne.modeler.ui.project.editor.query.sqltemplate;
+package org.apache.cayenne.modeler.ui.project.editor.query.sqlquery;
 
 import org.apache.cayenne.modeler.ui.project.editor.query.PrefetchModel;
 import org.apache.cayenne.modeler.event.model.QueryEvent;
@@ -59,7 +59,7 @@ import java.awt.Dimension;
 /**
  * Class configured to work with prefetches.
  */
-public class SQLTemplatePrefetchTab extends ProjectPanel {
+public class SQLQueryPrefetchTab extends ProjectPanel {
 
     private static final Dimension BROWSER_CELL_DIM = new Dimension(150, 100);
     private static final Dimension TABLE_DIM = new Dimension(460, 60);
@@ -67,7 +67,7 @@ public class SQLTemplatePrefetchTab extends ProjectPanel {
     private static final String REAL_PANEL = "real";
     private static final String PLACEHOLDER_PANEL = "placeholder";
 
-    protected NamedSQLQuery sqlTemplate;
+    protected NamedSQLQuery sqlQuery;
 
     protected ColumnViewPanel browser;
     protected CMTable table;
@@ -75,7 +75,7 @@ public class SQLTemplatePrefetchTab extends ProjectPanel {
     protected CardLayout cardLayout;
     protected JPanel messagePanel;
 
-    public SQLTemplatePrefetchTab(ProjectSession session) {
+    public SQLQueryPrefetchTab(ProjectSession session) {
         super(session);
 
         initView();
@@ -122,7 +122,7 @@ public class SQLTemplatePrefetchTab extends ProjectPanel {
             return;
         }
 
-        this.sqlTemplate = sqlQuery;
+        this.sqlQuery = sqlQuery;
         browser.setModel(createBrowserModel(root));
 
         table.setModel(createTableModel());
@@ -207,7 +207,7 @@ public class SQLTemplatePrefetchTab extends ProjectPanel {
 
             addPrefetch(prefetch);
 
-            app.getUndoManager().addEdit(new AddPrefetchUndoableEditForSqlTemplate(prefetch, SQLTemplatePrefetchTab.this));
+            app.getUndoManager().addEdit(new AddPrefetchUndoableEditForSqlQuery(prefetch, SQLQueryPrefetchTab.this));
         });
 
         JButton remove = new AppAction.CayenneToolbarButton(null, 3);
@@ -253,35 +253,35 @@ public class SQLTemplatePrefetchTab extends ProjectPanel {
     }
 
     protected TableModel createTableModel() {
-        return new PrefetchModel(sqlTemplate.getPrefetchesMap(), sqlTemplate.getRoot());
+        return new PrefetchModel(sqlQuery.getPrefetchesMap(), sqlQuery.getRoot());
     }
 
     public void addPrefetch(String prefetch) {
 
         // check if such prefetch already exists
-        if (!sqlTemplate.getPrefetchesMap().isEmpty() && sqlTemplate.getPrefetchesMap().containsKey(prefetch)) {
+        if (!sqlQuery.getPrefetchesMap().isEmpty() && sqlQuery.getPrefetchesMap().containsKey(prefetch)) {
             return;
         }
 
         //default value is joint
-        sqlTemplate.addPrefetch(prefetch,
+        sqlQuery.addPrefetch(prefetch,
                 PrefetchModel.getPrefetchType(PrefetchModel.DISJOINT_BY_ID_PREFETCH_SEMANTICS));
 
         // reset the model, since it is immutable
         table.setModel(createTableModel());
         setUpPrefetchBox(table.getColumnModel().getColumn(2));
 
-        session.fireQueryEvent(QueryEvent.ofChange(this, sqlTemplate));
+        session.fireQueryEvent(QueryEvent.ofChange(this, sqlQuery));
     }
 
     public void removePrefetch(String prefetch) {
-        sqlTemplate.removePrefetch(prefetch);
+        sqlQuery.removePrefetch(prefetch);
 
         // reset the model, since it is immutable
         table.setModel(createTableModel());
         setUpPrefetchBox(table.getColumnModel().getColumn(2));
 
-        session.fireQueryEvent(QueryEvent.ofChange(this, sqlTemplate));
+        session.fireQueryEvent(QueryEvent.ofChange(this, sqlQuery));
     }
 
 }

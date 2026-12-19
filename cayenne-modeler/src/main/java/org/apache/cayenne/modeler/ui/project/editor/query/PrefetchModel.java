@@ -117,7 +117,7 @@ public class PrefetchModel extends AbstractTableModel {
 
     public static int getPrefetchType(String semantics) {
 
-        //case 2: disjoint isn't use for SQLTemplate prefetch
+        //case 2: disjoint isn't use for SQLQuery prefetch
         return switch (semantics) {
             case "Joint" -> 1;
             case "Disjoint" -> 2;

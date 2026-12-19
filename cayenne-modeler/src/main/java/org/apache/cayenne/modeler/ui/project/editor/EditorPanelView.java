@@ -30,8 +30,8 @@ import org.apache.cayenne.modeler.ui.project.editor.embeddable.EmbeddableView;
 import org.apache.cayenne.modeler.ui.project.editor.objentity.ObjEntityView;
 import org.apache.cayenne.modeler.ui.project.editor.procedure.ProcedureQueryTabbedView;
 import org.apache.cayenne.modeler.ui.project.editor.procedure.ProcedureTabbedView;
-import org.apache.cayenne.modeler.ui.project.editor.query.selectquery.ObjectSelectTabbedView;
-import org.apache.cayenne.modeler.ui.project.editor.query.sqltemplate.SQLTemplateTabbedView;
+import org.apache.cayenne.modeler.ui.project.editor.query.objectselect.ObjectSelectTabbedView;
+import org.apache.cayenne.modeler.ui.project.editor.query.sqlquery.SQLQueryTabbedView;
 
 import javax.swing.*;
 import java.awt.*;
@@ -51,8 +51,8 @@ public class EditorPanelView extends ProjectPanel {
     private static final String DB_VIEW = "DbView";
     private static final String EMBEDDABLE_VIEW = "EmbeddableView";
     private static final String PROCEDURE_VIEW = "ProcedureView";
-    private static final String SELECT_QUERY_VIEW = "SelectQueryView";
-    private static final String SQL_TEMPLATE_VIEW = "SQLTemplateView";
+    private static final String OBJECT_SELECT_VIEW = "ObjectSelectView";
+    private static final String SQL_QUERY_VIEW = "SQLQueryView";
     private static final String PROCEDURE_QUERY_VIEW = "ProcedureQueryView";
 
     private final CardLayout detailLayout;
@@ -63,8 +63,8 @@ public class EditorPanelView extends ProjectPanel {
     private final ProjectEditorView projectEditorView;
     private final DataMapView dataMapView;
     private final ProcedureTabbedView procedureView;
-    private final ObjectSelectTabbedView selectQueryView;
-    private final SQLTemplateTabbedView sqlTemplateView;
+    private final ObjectSelectTabbedView objectSelectView;
+    private final SQLQueryTabbedView sqlQueryView;
 
     public EditorPanelView(ProjectSession session) {
         super(session);
@@ -73,8 +73,8 @@ public class EditorPanelView extends ProjectPanel {
         this.projectEditorView = new ProjectEditorView(session);
         this.dataMapView = new DataMapView(session);
         this.procedureView = new ProcedureTabbedView(session);
-        this.selectQueryView = new ObjectSelectTabbedView(session);
-        this.sqlTemplateView = new SQLTemplateTabbedView(session);
+        this.objectSelectView = new ObjectSelectTabbedView(session);
+        this.sqlQueryView = new SQLQueryTabbedView(session);
         this.embeddableView = new EmbeddableView(session);
         this.objDetailView = new ObjEntityView(session);
         this.dbDetailView = new DbEntityView(session);
@@ -93,8 +93,8 @@ public class EditorPanelView extends ProjectPanel {
         add(projectEditorView, PROJECT_VIEW);
         add(dataMapView, DATA_MAP_VIEW);
         add(procedureView, PROCEDURE_VIEW);
-        add(selectQueryView, SELECT_QUERY_VIEW);
-        add(sqlTemplateView, SQL_TEMPLATE_VIEW);
+        add(objectSelectView, OBJECT_SELECT_VIEW);
+        add(sqlQueryView, SQL_QUERY_VIEW);
         add(new ProcedureQueryTabbedView(session), PROCEDURE_QUERY_VIEW);
         add(embeddableView, EMBEDDABLE_VIEW);
         add(objDetailView, OBJ_VIEW);
@@ -112,12 +112,12 @@ public class EditorPanelView extends ProjectPanel {
         session.addEmbeddableDisplayListener(e -> detailLayout.show(this, e.getEmbeddable() == null ? EMPTY_VIEW : EMBEDDABLE_VIEW));
     }
 
-    public ObjectSelectTabbedView getSelectQueryView() {
-        return selectQueryView;
+    public ObjectSelectTabbedView getObjectSelectView() {
+        return objectSelectView;
     }
 
-    public SQLTemplateTabbedView getSqlTemplateView() {
-        return sqlTemplateView;
+    public SQLQueryTabbedView getSqlQueryView() {
+        return sqlQueryView;
     }
 
     public ProcedureTabbedView getProcedureView() {
@@ -148,8 +148,8 @@ public class EditorPanelView extends ProjectPanel {
         NamedQuery query = e.getQuery();
 
         switch (query) {
-            case NamedSelectQuery ignored -> detailLayout.show(this, SELECT_QUERY_VIEW);
-            case NamedSQLQuery ignored -> detailLayout.show(this, SQL_TEMPLATE_VIEW);
+            case NamedSelectQuery ignored -> detailLayout.show(this, OBJECT_SELECT_VIEW);
+            case NamedSQLQuery ignored -> detailLayout.show(this, SQL_QUERY_VIEW);
             case NamedProcedureQuery ignored -> detailLayout.show(this, PROCEDURE_QUERY_VIEW);
             default -> detailLayout.show(this, EMPTY_VIEW);
         }

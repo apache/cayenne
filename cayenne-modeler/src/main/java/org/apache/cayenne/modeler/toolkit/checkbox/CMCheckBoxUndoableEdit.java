@@ -79,7 +79,7 @@ public class CMCheckBoxUndoableEdit extends AbstractUndoableEdit {
         }
 
         if (targetObject instanceof NamedSQLQuery) {
-            tabbedPane = editor.getSqlTemplateView();
+            tabbedPane = editor.getSqlQueryView();
         }
 
         if (tabbedPane != null) {

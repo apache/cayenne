@@ -16,7 +16,7 @@
  *  specific language governing permissions and limitations
  *  under the License.
  ****************************************************************/
-package org.apache.cayenne.modeler.ui.project.editor.query.sqltemplate;
+package org.apache.cayenne.modeler.ui.project.editor.query.sqlquery;
 
 import java.util.List;
 
@@ -27,15 +27,15 @@ import org.fife.ui.rsyntaxtextarea.Token;
 import org.fife.ui.rsyntaxtextarea.TokenMap;
 
 /**
- * Splits the lines of a SQLTemplate into tokens for highlighting: the SQL, plus the template directives
+ * Splits the lines of a SQLQuery into tokens for highlighting: the SQL, plus the template directives
  * ("#bind(...)", "#if", "#end", etc.), the variables ("$name") and the template comments ("## ...").
  */
-public class SQLTemplateTokenMaker extends AbstractTokenMaker {
+public class SQLQueryTokenMaker extends AbstractTokenMaker {
 
     /**
      * The syntax style key of the language, to register this token maker in RSyntaxTextArea.
      */
-    public static final String SYNTAX_STYLE = "text/cayenne-sqltemplate";
+    public static final String SYNTAX_STYLE = "text/cayenne-sqlquery";
 
     static final List<String> KEYWORDS = List.of("select", "distinct", "from", "where", "group", "by", "having",
             "order", "asc", "desc", "limit", "offset", "fetch", "first", "next", "rows", "row", "only", "top", "as",

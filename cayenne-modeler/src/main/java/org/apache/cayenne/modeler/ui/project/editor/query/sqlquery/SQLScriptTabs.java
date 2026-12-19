@@ -16,7 +16,7 @@
  *  specific language governing permissions and limitations
  *  under the License.
  ****************************************************************/
-package org.apache.cayenne.modeler.ui.project.editor.query.sqltemplate;
+package org.apache.cayenne.modeler.ui.project.editor.query.sqlquery;
 
 import java.awt.BorderLayout;
 import java.util.ArrayList;
@@ -41,10 +41,10 @@ import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.toolkit.ProjectPanel;
 import org.apache.cayenne.modeler.toolkit.icon.IconFactory;
 import org.apache.cayenne.modeler.toolkit.text.QueryTextEditor;
-import org.apache.cayenne.modeler.ui.project.editor.query.sqltemplate.SQLTemplateEditorParser.Check;
+import org.apache.cayenne.modeler.ui.project.editor.query.sqlquery.SQLQueryEditorParser.Check;
 
 /**
- * The SQL scripts of a SQLTemplate, as tabs above the editor: the default script, used with any database, and the
+ * The SQL scripts of a SQLQuery, as tabs above the editor: the default script, used with any database, and the
  * scripts for specific dialects, if there are any. A script is added with the button at the end of the tabs, and
  * removed by closing its tab.
  */
@@ -56,7 +56,7 @@ class SQLScriptTabs extends ProjectPanel {
     static final String DEFAULT_SCRIPT = "Default";
 
     static {
-        QueryTextEditor.registerTokenMaker(SQLTemplateTokenMaker.SYNTAX_STYLE, SQLTemplateTokenMaker.class);
+        QueryTextEditor.registerTokenMaker(SQLQueryTokenMaker.SYNTAX_STYLE, SQLQueryTokenMaker.class);
     }
 
     private final JTabbedPane tabs;
@@ -196,8 +196,8 @@ class SQLScriptTabs extends ProjectPanel {
     }
 
     private QueryTextEditor createEditor(String key) {
-        QueryTextEditor editor = new QueryTextEditor(app.getUndoManager(), SQLTemplateTokenMaker.SYNTAX_STYLE,
-                new SQLTemplateEditorParser(check -> checkListener.accept(key, check)));
+        QueryTextEditor editor = new QueryTextEditor(app.getUndoManager(), SQLQueryTokenMaker.SYNTAX_STYLE,
+                new SQLQueryEditorParser(check -> checkListener.accept(key, check)));
         editor.setName(key);
         editor.setChangeListener(text -> scriptEdited(key, text));
         return editor;

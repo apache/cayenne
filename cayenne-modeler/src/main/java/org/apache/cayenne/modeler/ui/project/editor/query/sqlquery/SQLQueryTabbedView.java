@@ -17,7 +17,7 @@
  *  under the License.
  ****************************************************************/
 
-package org.apache.cayenne.modeler.ui.project.editor.query.sqltemplate;
+package org.apache.cayenne.modeler.ui.project.editor.query.sqlquery;
 
 import javax.swing.JTabbedPane;
 import javax.swing.event.ChangeEvent;
@@ -26,19 +26,19 @@ import org.apache.cayenne.map.NamedSQLQuery;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.toolkit.ProjectTabbedPane;
 
-public class SQLTemplateTabbedView extends ProjectTabbedPane {
+public class SQLQueryTabbedView extends ProjectTabbedPane {
 
     private static final int MAIN_TAB = 0;
     private static final int PREFETCH_TAB = 1;
 
-    private final SQLTemplateView mainTab;
-    private final SQLTemplatePrefetchTab prefetchTab;
+    private final SQLQueryView mainTab;
+    private final SQLQueryPrefetchTab prefetchTab;
     private int lastSelectionIndex;
 
-    public SQLTemplateTabbedView(ProjectSession session) {
+    public SQLQueryTabbedView(ProjectSession session) {
         super(session);
-        this.mainTab = new SQLTemplateView(session);
-        this.prefetchTab = new SQLTemplatePrefetchTab(session);
+        this.mainTab = new SQLQueryView(session);
+        this.prefetchTab = new SQLQueryPrefetchTab(session);
         initLayout();
         initBindings();
     }

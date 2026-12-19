@@ -16,7 +16,7 @@
  *  specific language governing permissions and limitations
  *  under the License.
  ****************************************************************/
-package org.apache.cayenne.modeler.ui.project.editor.query.sqltemplate;
+package org.apache.cayenne.modeler.ui.project.editor.query.sqlquery;
 
 import java.io.Reader;
 import java.io.StringReader;
@@ -50,11 +50,11 @@ import org.fife.ui.rsyntaxtextarea.parser.ParseResult;
 import org.fife.ui.rsyntaxtextarea.parser.ParserNotice;
 
 /**
- * Checks the SQL of a SQLTemplate in the editor with the template parser of Cayenne: marks a syntax error of the
+ * Checks the SQL of a SQLQuery in the editor with the template parser of Cayenne: marks a syntax error of the
  * template and the unknown directives, and reports the found problems and the template parameters to a listener. The
  * SQL itself is not checked. Runs on the event dispatch thread, after a delay since the last edit.
  */
-public class SQLTemplateEditorParser extends AbstractParser {
+public class SQLQueryEditorParser extends AbstractParser {
 
     /**
      * The directives of the Cayenne template engine.
@@ -82,7 +82,7 @@ public class SQLTemplateEditorParser extends AbstractParser {
     /**
      * @param checkListener receives the result of each check of the text
      */
-    public SQLTemplateEditorParser(Consumer<Check> checkListener) {
+    public SQLQueryEditorParser(Consumer<Check> checkListener) {
         this.checkListener = checkListener;
     }
 

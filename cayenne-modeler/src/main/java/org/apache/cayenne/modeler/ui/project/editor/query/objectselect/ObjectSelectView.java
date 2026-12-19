@@ -16,7 +16,7 @@
  *  specific language governing permissions and limitations
  *  under the License.
  ****************************************************************/
-package org.apache.cayenne.modeler.ui.project.editor.query.selectquery;
+package org.apache.cayenne.modeler.ui.project.editor.query.objectselect;
 
 import java.util.List;
 import java.util.regex.Matcher;

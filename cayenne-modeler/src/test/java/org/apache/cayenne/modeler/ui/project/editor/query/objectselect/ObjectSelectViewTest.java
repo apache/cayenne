@@ -16,9 +16,9 @@
  *  specific language governing permissions and limitations
  *  under the License.
  ****************************************************************/
-package org.apache.cayenne.modeler.ui.project.editor.query.selectquery;
+package org.apache.cayenne.modeler.ui.project.editor.query.objectselect;
 
-import org.apache.cayenne.modeler.ui.project.editor.query.selectquery.ObjectSelectView.RootRef;
+import org.apache.cayenne.modeler.ui.project.editor.query.objectselect.ObjectSelectView.RootRef;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

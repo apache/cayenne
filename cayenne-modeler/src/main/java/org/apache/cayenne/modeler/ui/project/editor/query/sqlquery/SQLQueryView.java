@@ -16,7 +16,7 @@
  *  specific language governing permissions and limitations
  *  under the License.
  ****************************************************************/
-package org.apache.cayenne.modeler.ui.project.editor.query.sqltemplate;
+package org.apache.cayenne.modeler.ui.project.editor.query.sqlquery;
 
 import java.awt.BorderLayout;
 import java.util.ArrayList;
@@ -35,27 +35,27 @@ import org.apache.cayenne.modeler.toolkit.text.QueryStatusLine;
 import org.apache.cayenne.modeler.toolkit.text.QueryTextEditor;
 import org.apache.cayenne.modeler.ui.project.editor.EditorForm;
 import org.apache.cayenne.modeler.ui.project.editor.query.TextQueryView;
-import org.apache.cayenne.modeler.ui.project.editor.query.sqltemplate.SQLTemplateEditorParser.Check;
+import org.apache.cayenne.modeler.ui.project.editor.query.sqlquery.SQLQueryEditorParser.Check;
 
 import com.jgoodies.forms.builder.PanelBuilder;
 import com.jgoodies.forms.layout.CellConstraints;
 import com.jgoodies.forms.layout.FormLayout;
 
 /**
- * An editor of a SQLTemplate query: its name, its SQL scripts, and the properties that are not a part of the SQL.
+ * An editor of a SQLQuery query: its name, its SQL scripts, and the properties that are not a part of the SQL.
  */
-public class SQLTemplateView extends TextQueryView<NamedSQLQuery> {
+public class SQLQueryView extends TextQueryView<NamedSQLQuery> {
 
     private final SQLScriptTabs scripts;
     private final QueryStatusLine statusLine;
-    private final SQLTemplatePropertiesPanel properties;
+    private final SQLQueryPropertiesPanel properties;
 
-    public SQLTemplateView(ProjectSession session) {
+    public SQLQueryView(ProjectSession session) {
         super(session);
         initQueryRoot();
         this.scripts = new SQLScriptTabs(session, this::scriptChecked);
         this.statusLine = new QueryStatusLine();
-        this.properties = new SQLTemplatePropertiesPanel(session);
+        this.properties = new SQLQueryPropertiesPanel(session);
         initLayout(scripts, statusLine, null, null, propertiesPanel());
         initBindings();
     }

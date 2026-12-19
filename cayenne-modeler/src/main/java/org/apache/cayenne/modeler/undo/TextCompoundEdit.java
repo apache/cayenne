@@ -27,7 +27,7 @@ import org.apache.cayenne.map.NamedSQLQuery;
 import org.apache.cayenne.map.NamedSelectQuery;
 import org.apache.cayenne.modeler.ui.project.ProjectView;
 import org.apache.cayenne.modeler.ui.project.editor.EditorPanelView;
-import org.apache.cayenne.modeler.ui.project.editor.query.sqltemplate.SQLTemplateTabbedView;
+import org.apache.cayenne.modeler.ui.project.editor.query.sqlquery.SQLQueryTabbedView;
 
 import javax.swing.*;
 import javax.swing.event.UndoableEditListener;
@@ -53,7 +53,7 @@ public class TextCompoundEdit extends CompoundEdit {
 
     private final TreePath treePath;
     private int selectedTabIndex;
-    // the SQL script of a SQLTemplate that was edited
+    // the SQL script of a SQLQuery that was edited
     private String selectedScript;
     private JTabbedPane tabbedPane;
 
@@ -102,14 +102,14 @@ public class TextCompoundEdit extends CompoundEdit {
         }
 
         if (targetObject instanceof NamedSelectQuery) {
-            tabbedPane = editorPanel.getSelectQueryView();
+            tabbedPane = editorPanel.getObjectSelectView();
         }
 
         if (targetObject instanceof NamedSQLQuery) {
-            tabbedPane = editorPanel.getSqlTemplateView();
+            tabbedPane = editorPanel.getSqlQueryView();
 
             if (tabbedPane != null) {
-                selectedScript = ((SQLTemplateTabbedView) tabbedPane).getSelectedScript();
+                selectedScript = ((SQLQueryTabbedView) tabbedPane).getSelectedScript();
             }
         }
 
@@ -138,8 +138,8 @@ public class TextCompoundEdit extends CompoundEdit {
         if (tabbedPane != null) {
             tabbedPane.setSelectedIndex(selectedTabIndex);
 
-            if (tabbedPane instanceof SQLTemplateTabbedView sqlTemplateView && selectedScript != null) {
-                sqlTemplateView.showScript(selectedScript);
+            if (tabbedPane instanceof SQLQueryTabbedView sqlQueryView && selectedScript != null) {
+                sqlQueryView.showScript(selectedScript);
             }
         }
     }

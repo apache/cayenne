@@ -16,45 +16,35 @@
  *  specific language governing permissions and limitations
  *  under the License.
  ****************************************************************/
-package org.apache.cayenne.modeler.ui.project.editor.query.sqltemplate;
+
+package org.apache.cayenne.modeler.ui.project.editor.query.sqlquery;
 
 import javax.swing.undo.AbstractUndoableEdit;
 import javax.swing.undo.CannotRedoException;
 import javax.swing.undo.CannotUndoException;
 
-import org.apache.cayenne.map.NamedSQLQuery;
+class AddPrefetchUndoableEditForSqlQuery extends AbstractUndoableEdit {
 
-/**
- * A removal of a dialect-specific script of a SQLTemplate.
- */
-class RemoveSQLScriptUndoableEdit extends AbstractUndoableEdit {
+    private final String prefetch;
+    private final SQLQueryPrefetchTab tab;
 
-    private final SQLScriptTabs tabs;
-    private final NamedSQLQuery query;
-    private final String key;
-    private final String text;
-
-    RemoveSQLScriptUndoableEdit(SQLScriptTabs tabs, NamedSQLQuery query, String key, String text) {
-        this.tabs = tabs;
-        this.query = query;
-        this.key = key;
-        this.text = text;
+    public AddPrefetchUndoableEditForSqlQuery(String prefetch, SQLQueryPrefetchTab tab) {
+        this.prefetch = prefetch;
+        this.tab = tab;
     }
 
     @Override
     public String getPresentationName() {
-        return "Remove " + SQLScriptTabs.label(key) + " Script";
-    }
-
-    @Override
-    public void undo() throws CannotUndoException {
-        super.undo();
-        tabs.restoreScript(query, key, text);
+        return "Add Prefetch";
     }
 
     @Override
     public void redo() throws CannotRedoException {
-        super.redo();
-        tabs.removeScript(query, key);
+        tab.addPrefetch(prefetch);
+    }
+
+    @Override
+    public void undo() throws CannotUndoException {
+        tab.removePrefetch(prefetch);
     }
 }
