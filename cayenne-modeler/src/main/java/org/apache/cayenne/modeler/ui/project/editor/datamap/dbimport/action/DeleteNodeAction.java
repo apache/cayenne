@@ -154,7 +154,7 @@ public class DeleteNodeAction extends TreeManipulationAction {
                 updateParentChilds();
             }
             putDbImportToUndoManager(dbImportOldCopy);
-            view.getLoadDbSchemaButton().setEnabled(true);
+            view.refreshConnectionState();
             view.getReverseEngineeringProgress().setVisible(false);
         }
     }

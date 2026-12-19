@@ -108,7 +108,7 @@ public class LoadDbSchemaAction extends DBConnectionAwareAction {
                         JOptionPane.ERROR_MESSAGE);
                 LOGGER.warn("Error loading db schema", ex);
             } finally {
-                view.getLoadDbSchemaButton().setEnabled(true);
+                view.refreshConnectionState();
                 view.getLoadDbSchemaProgress().setVisible(false);
             }
         });

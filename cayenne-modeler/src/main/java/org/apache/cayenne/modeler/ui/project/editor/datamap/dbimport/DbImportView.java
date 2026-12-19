@@ -21,6 +21,8 @@ package org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport;
 import com.jgoodies.forms.builder.DefaultFormBuilder;
 import com.jgoodies.forms.layout.FormLayout;
 import org.apache.cayenne.map.DataMap;
+import org.apache.cayenne.modeler.pref.adapters.DataMapPrefs;
+import org.apache.cayenne.modeler.pref.dbconnector.DBConnector;
 import org.apache.cayenne.modeler.toolkit.icon.IconFactory;
 import org.apache.cayenne.modeler.toolkit.ProjectPanel;
 import org.apache.cayenne.modeler.project.ProjectSession;
@@ -196,6 +198,7 @@ public class DbImportView extends ProjectPanel {
             dbSchemaPanel.updateTree(session.getSelectedDataMap());
             dbSchemaPanel.getMoveButton().setEnabled(false);
             dbSchemaPanel.getMoveInvertButton().setEnabled(false);
+            refreshConnectionState();
         }
         initFromModel = false;
     }
@@ -214,6 +217,18 @@ public class DbImportView extends ProjectPanel {
 
     public JProgressBar getReverseEngineeringProgress() {
         return reverseEngineeringProgress;
+    }
+
+    /**
+     * Updates the toolbar for the DB connection of the current DataMap. Called when the DataMap is shown, and when the
+     * connection may have changed.
+     */
+    public void refreshConnectionState() {
+        DataMap map = session.getSelectedDataMap();
+        DBConnector connector = map != null
+                ? new DataMapPrefs(app.getPrefsManager().dataMapPref(map, null)).getConnector()
+                : null;
+        dbSchemaToolbar.showConnector(connector);
     }
 
     public JButton getLoadDbSchemaButton() {

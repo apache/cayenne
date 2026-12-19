@@ -77,7 +77,7 @@ public class DbImportActions {
         this.editNode = enabled(new EditNodeAction(application, targetTree));
         this.deleteNode = enabled(new DeleteNodeAction(application, view, targetTree));
         this.sortNodes = enabled(new SortNodesAction(application, targetTree));
-        this.getDbConnection = enabled(new GetDbConnectionAction(application));
+        this.getDbConnection = enabled(new GetDbConnectionAction(application, view));
         this.loadDbSchema = enabled(new LoadDbSchemaAction(application, view));
         this.moveImportNode = enabled(new MoveImportNodeAction(application, view, sourceTree, targetTree));
         this.moveInvertNode = enabled(new MoveInvertNodeAction(application, view, sourceTree, targetTree));

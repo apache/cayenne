@@ -89,7 +89,8 @@ public class DataSourceDialog extends ProjectDialog {
         this.dataSources = new JComboBox<>();
         this.configButton = new JButton("...");
         this.configButton.setToolTipText("configure local DataSource");
-        this.okButton = new JButton("Continue");
+        // without the connection test, the dialog only selects the DB, and no DB operation follows
+        this.okButton = new JButton(testConnection ? "Continue" : "Select");
         this.cancelButton = new JButton("Cancel");
 
         initLayout();

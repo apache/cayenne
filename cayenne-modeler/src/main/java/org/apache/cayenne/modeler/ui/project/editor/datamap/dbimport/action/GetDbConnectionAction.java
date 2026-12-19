@@ -23,6 +23,7 @@ import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.modeler.Application;
 import org.apache.cayenne.modeler.ui.action.DBConnectionAwareAction;
 import org.apache.cayenne.modeler.ui.datasource.DataSourceDialog;
+import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.DbImportView;
 
 import java.awt.event.ActionEvent;
 
@@ -32,8 +33,11 @@ public class GetDbConnectionAction extends DBConnectionAwareAction {
     private static final String ACTION_NAME = "Configure Connection";
     private static final String ICON_NAME = "icon-dbi-config.png";
 
-    public GetDbConnectionAction(Application application) {
+    private final DbImportView view;
+
+    public GetDbConnectionAction(Application application, DbImportView view) {
         super(ACTION_NAME, application);
+        this.view = view;
     }
 
     @Override
@@ -50,5 +54,6 @@ public class GetDbConnectionAction extends DBConnectionAwareAction {
             return;
         }
         saveConnector(dataMap, connectWizard);
+        view.refreshConnectionState();
     }
 }
