@@ -63,18 +63,21 @@ class ProblemsGroupRow extends ProblemsRow {
         this.head = new JPanel();
 
         // only the arrow collapses the group, the rest of the row goes to the object. The arrow has a listener of its
-        // own, so its clicks don't reach the row
-        // the arrows of the trees
-        JLabel toggle = new JLabel(UIManager.getIcon(collapsed ? "Tree.collapsedIcon" : "Tree.expandedIcon"));
-        toggle.setToolTipText(collapsed ? "Expand" : "Collapse");
+        // own, so its clicks don't reach the row. The arrows are those of the trees. A group with nothing under its
+        // header, as its only problem is on the header, has an empty space in place of the arrow
+        JLabel toggle = new JLabel();
         fixSize(toggle, TOGGLE_WIDTH);
-        toggle.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mousePressed(MouseEvent e) {
-                panel.highlight(ProblemsGroupRow.this);
-                panel.toggle(key);
-            }
-        });
+        if (count > (failure != null ? 1 : 0)) {
+            toggle.setIcon(UIManager.getIcon(collapsed ? "Tree.collapsedIcon" : "Tree.expandedIcon"));
+            toggle.setToolTipText(collapsed ? "Expand" : "Collapse");
+            toggle.addMouseListener(new MouseAdapter() {
+                @Override
+                public void mousePressed(MouseEvent e) {
+                    panel.highlight(ProblemsGroupRow.this);
+                    panel.toggle(key);
+                }
+            });
+        }
 
         JLabel nameLabel = new JLabel(name, icon, JLabel.LEFT);
         nameLabel.setFont(Fonts.monospacedBeside(nameLabel, Font.PLAIN));
