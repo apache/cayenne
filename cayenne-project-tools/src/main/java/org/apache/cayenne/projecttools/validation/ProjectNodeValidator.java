@@ -23,10 +23,8 @@ import org.apache.cayenne.validation.SimpleValidationFailure;
 import org.apache.cayenne.validation.ValidationFailure;
 import org.apache.cayenne.validation.ValidationResult;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
-import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
@@ -89,11 +87,15 @@ public abstract class ProjectNodeValidator<T extends ProjectNode> {
         }
 
         private void performAndMarkFailures(Inspection inspection, Runnable action) {
-            List<ValidationFailure> failuresBefore = new ArrayList<>(validationResult.getFailures());
+
+            // the result keeps the failures in the order they were added, so the new ones are past the old size
+            int sizeBefore = validationResult.getFailures().size();
             action.run();
-            validationResult.getFailures().stream()
-                    .filter(Predicate.not(failuresBefore::contains))
-                    .forEach(failure -> ((ProjectValidationFailure) failure).setInspection(inspection));
+
+            List<ValidationFailure> failures = validationResult.getFailures();
+            for (int i = sizeBefore; i < failures.size(); i++) {
+                ((ProjectValidationFailure) failures.get(i)).setInspection(inspection);
+            }
         }
     }
 }

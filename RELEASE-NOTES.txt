@@ -62,6 +62,24 @@ CAY-3099 CayenneModeler: "Configure Connection" for a DataMap fails unless the d
 CAY-3100 CayenneModeler: connection dialog preselects the last-used DataSource, not the DataMap's own
 
 ----------------------------------
+Release: 5.0-RC2
+Date:
+----------------------------------
+Changes/New Features:
+
+CAY-3089 Remove unused "superclassPackage" Modeler preference
+
+Bug Fixes:
+
+CAY-3071 DataNodeSQLAction could lose update count info
+CAY-3073 AI plugin / MCP db import schema description inconsistencies
+CAY-3078 Disjoint to-one prefetch doesn't attach parents over binary keys
+CAY-3080 ObjectId.toString() prints binary key values as object identity
+CAY-3079 IN qualifier binds each byte of a binary value as a separate parameter
+CAY-3081 incorrect handling of byte[] values
+CAY-3104 Modeler: project validation is quadratic in the number of failures
+
+----------------------------------
 Release: 5.0-RC1
 Date: Oct 30, 2026
 ----------------------------------
