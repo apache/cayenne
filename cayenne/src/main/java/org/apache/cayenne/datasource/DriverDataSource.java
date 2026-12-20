@@ -102,11 +102,11 @@ public class DriverDataSource implements DataSource {
                 throw new SQLException("Can't establish connection: " + connectionUrl);
             }
 
-            LOGGER.info("+++ Connecting: SUCCESS.");
+            LOGGER.info("Connected.");
 
             return c;
         } catch (SQLException ex) {
-            LOGGER.info("*** Connecting: FAILURE.", ex);
+            LOGGER.warn("Connection failed.", ex);
             throw ex;
         }
     }

@@ -231,8 +231,7 @@ public class DefaultDbImportAction implements DbImportAction {
         config.setTableTypes(dbImport.getTableTypes());
         config.setMeaningfulPkTables(dbImport.getMeaningfulPkTables());
         config.setNamingStrategy(dbImport.getNamingStrategy());
-        config.setFiltersConfig(new FiltersConfigBuilder(
-                new DbImport(dbImport))
+        config.setFiltersConfig(new FiltersConfigBuilder(dbImport)
                 .dataSource(dataSource)
                 .database(database)
                 .build());

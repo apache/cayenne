@@ -139,6 +139,29 @@ public class PrefsManager {
     }
 
     /**
+     * Clears the preferences of a new DataMap, that may be left from a deleted DataMap with the same name. The node
+     * stays in place, empty, so that the Modeler 5.0 preferences of a DataMap with this name are not imported either.
+     */
+    public void clearDataMapPrefs(DataMap map) {
+        Preferences node = dataMapPref(map, null);
+
+        // a pending rename to this name was of a deleted DataMap
+        Staging projectStaging = staging.get(map.getProject());
+        if (projectStaging != null) {
+            projectStaging.dataMapRenames.remove(map.getName());
+        }
+
+        try {
+            node.clear();
+            for (String child : node.childrenNames()) {
+                node.node(child).removeNode();
+            }
+        } catch (BackingStoreException e) {
+            LOGGER.warn("Failed to clear the preferences of DataMap '{}'", map.getName(), e);
+        }
+    }
+
+    /**
      * Reconciles preferences after a project save.
      */
     public void commitProject(Project project) {

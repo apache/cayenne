@@ -35,7 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class FiltersConfigBuilderTest {
 
     @Test
-    public void compact_01() {
+    public void flatten_01() {
         DbImport engineering = new DbImport();
         engineering.addIncludeTable(new IncludeTable("table1"));
         engineering.addIncludeTable(new IncludeTable("table2"));
@@ -43,8 +43,7 @@ public class FiltersConfigBuilderTest {
 
         engineering.addIncludeColumn(new IncludeColumn("includeColumn"));
 
-        FiltersConfigBuilder builder = new FiltersConfigBuilder(engineering);
-        builder.compact();
+        FiltersConfigBuilder.flatten(engineering);
         assertEquals(
                 "DbImport: \n" +
                 "  Catalog: null\n" +
@@ -58,7 +57,7 @@ public class FiltersConfigBuilderTest {
     }
 
     @Test
-    public void compact_02() {
+    public void flatten_02() {
         DbImport engineering = new DbImport();
         engineering.addCatalog(new Catalog("catalogName"));
         engineering.addSchema(new Schema("schemaName01"));
@@ -69,8 +68,7 @@ public class FiltersConfigBuilderTest {
 
         engineering.addIncludeColumn(new IncludeColumn("includeColumn"));
 
-        FiltersConfigBuilder builder = new FiltersConfigBuilder(engineering);
-        builder.compact();
+        FiltersConfigBuilder.flatten(engineering);
         assertEquals(
                 "DbImport: \n" +
                 "  Catalog: catalogName\n" +
@@ -85,7 +83,7 @@ public class FiltersConfigBuilderTest {
     }
 
     @Test
-    public void compact_03() {
+    public void flatten_03() {
         DbImport engineering = new DbImport();
         engineering.addCatalog(new Catalog("APP1"));
         engineering.addCatalog(new Catalog("APP2"));
@@ -93,8 +91,7 @@ public class FiltersConfigBuilderTest {
         engineering.addExcludeTable(new ExcludeTable("SYS_.*"));
         engineering.addExcludeColumn(new ExcludeColumn("calculated_.*"));
 
-        FiltersConfigBuilder builder = new FiltersConfigBuilder(engineering);
-        builder.compact();
+        FiltersConfigBuilder.flatten(engineering);
         assertEquals(
                 "DbImport: \n" +
                 "  Catalog: APP1\n" +
@@ -110,12 +107,11 @@ public class FiltersConfigBuilderTest {
     }
 
     @Test
-    public void compact_04() {
+    public void flatten_04() {
         DbImport engineering = new DbImport();
         engineering.addSchema(new Schema("s"));
 
-        FiltersConfigBuilder builder = new FiltersConfigBuilder(engineering);
-        builder.compact();
+        FiltersConfigBuilder.flatten(engineering);
         assertEquals(
                 "DbImport: \n" +
                 "  Catalog: null\n" +
@@ -124,7 +120,7 @@ public class FiltersConfigBuilderTest {
     }
 
     @Test
-    public void compact_full() {
+    public void flatten_full() {
         DbImport engineering = new DbImport();
         Catalog cat01 = new Catalog("cat_01");
 
@@ -166,7 +162,6 @@ public class FiltersConfigBuilderTest {
         engineering.addIncludeColumn(new IncludeColumn("c_xxx1"));
         engineering.addExcludeColumn(new ExcludeColumn("c_xxx2"));
 
-        FiltersConfigBuilder builder = new FiltersConfigBuilder(engineering);
         assertEquals(
                 "DbImport: \n" +
                 "  Catalog: cat_01\n" +
@@ -206,7 +201,7 @@ public class FiltersConfigBuilderTest {
                 "    ExcludeProcedure: p8\n", engineering.toString(), "Original DbImport should be");
 
 
-        builder.compact();
+        FiltersConfigBuilder.flatten(engineering);
         assertEquals(
                 "DbImport: \n" +
                         "  Catalog: cat_01\n" +

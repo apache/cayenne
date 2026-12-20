@@ -90,6 +90,21 @@ public class DataMapPrefsTest {
         assertNull(root.get(DBConnector.USER_NAME_PROPERTY, null));
     }
 
+    @Test
+    public void removeConnector() {
+        DBConnector c = new DBConnector();
+        c.setUrl("jdbc:h2:mem");
+        c.setUserName("sa");
+        c.setDialect("h2");
+        prefs.setConnector(c);
+
+        prefs.removeConnector();
+
+        assertNull(prefs.getConnector());
+        assertFalse(prefs.hasDialect());
+        assertNull(root.get(DBConnector.USER_NAME_PROPERTY, null));
+    }
+
     // --- hasDialect ---
 
     @Test

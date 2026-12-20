@@ -18,6 +18,7 @@
  ****************************************************************/
 package org.apache.cayenne.modeler.log;
 
+import org.apache.cayenne.util.Util;
 import org.slf4j.Logger;
 import org.slf4j.Marker;
 import org.slf4j.helpers.FormattingTuple;
@@ -25,6 +26,7 @@ import org.slf4j.helpers.MessageFormatter;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
@@ -89,6 +91,17 @@ class ModelerLogger implements Logger {
         if (message != null) {
             text.append(message);
         }
+
+        // DB errors are expected in the Modeler (e.g., a database that is down), and their driver stack is of no use.
+        // Logging the same message the UI shows
+        if (throwable instanceof SQLException) {
+            String error = Util.unwindException(throwable).getLocalizedMessage();
+            if (error != null) {
+                text.append(' ').append(error.strip().replaceAll("\\s*\\R\\s*", " "));
+            }
+            return text.append(System.lineSeparator()).toString();
+        }
+
         text.append(System.lineSeparator());
         if (throwable != null) {
             StringWriter sw = new StringWriter();

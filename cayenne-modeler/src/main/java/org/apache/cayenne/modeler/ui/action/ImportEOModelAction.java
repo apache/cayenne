@@ -220,7 +220,7 @@ public class ImportEOModelAction extends AppAction {
                     .preferredName(map.getName())
                     .build());
 
-            CreateDataMapAction.onMapCreated(app.getFrame(), getProjectSession(), map);
+            CreateDataMapAction.onNewMapCreated(app.getFrame(), getProjectSession(), map);
 
         }
     }

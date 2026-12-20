@@ -37,6 +37,16 @@ import java.awt.event.ActionEvent;
  */
 public class CreateDataMapAction extends AppAction {
     
+    /**
+     * Adds a new DataMap to the project. Unlike {@link #onMapCreated(Object, ProjectSession, DataMap)}, that also
+     * restores a DataMap on undo, starts with no preferences, even if a deleted DataMap had the same name.
+     */
+    public static void onNewMapCreated(Object src, ProjectSession session, DataMap map) {
+        map.setProject(session.project());
+        session.app().getPrefsManager().clearDataMapPrefs(map);
+        onMapCreated(src, session, map);
+    }
+
     public static void onMapCreated(Object src, ProjectSession session, DataMap map) {
 
         Project project = session.project();
@@ -65,7 +75,7 @@ public class CreateDataMapAction extends AppAction {
 
         DataMap map = new DataMap();
         map.setName(NameBuilder.of(map, project).build());
-        onMapCreated(this, getProjectSession(), map);
+        onNewMapCreated(this, getProjectSession(), map);
 
         app.getUndoManager().addEdit(new CreateDataMapUndoableEdit(getProjectSession(), project, map));
     }

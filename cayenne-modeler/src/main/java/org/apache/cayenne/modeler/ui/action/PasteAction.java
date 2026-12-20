@@ -243,7 +243,7 @@ public class PasteAction extends AppAction implements FlavorListener {
                 }
             }
 
-            CreateDataMapAction.onMapCreated(this, getProjectSession(), dataMap);
+            CreateDataMapAction.onNewMapCreated(this, getProjectSession(), dataMap);
         } else if (where instanceof DataMap dataMap) {
             // paste DbEntity to DataMap
 

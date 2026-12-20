@@ -72,10 +72,7 @@ public class FiltersConfigTest {
         catalog.addSchema(schema);
         engineering.addCatalog(catalog);
 
-        FiltersConfigBuilder configBuilder = new FiltersConfigBuilder(engineering);
-        configBuilder.compact();
-
-        filtersConfig = configBuilder.build();
+        filtersConfig = new FiltersConfigBuilder(engineering).build();
     }
 
     @Test

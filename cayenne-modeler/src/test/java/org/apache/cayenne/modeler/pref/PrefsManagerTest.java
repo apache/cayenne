@@ -27,6 +27,7 @@ import org.junit.jupiter.api.Test;
 import java.io.File;
 import java.net.MalformedURLException;
 import java.net.URL;
+import java.util.prefs.BackingStoreException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -149,6 +150,39 @@ public class PrefsManagerTest {
         prefsManager.commitProject(p);
 
         assertEquals("m", prefsManager.dataMapPref(m, null).get("k", null));
+    }
+
+    @Test
+    public void clearDataMapPrefs() throws MalformedURLException, BackingStoreException {
+        Project p = savedProject(new File("/tmp/prefs-manager-test/p"));
+        DataMap deleted = dataMap(p, "m");
+        prefsManager.dataMapPref(deleted, null).put("k", "m");
+        prefsManager.dataMapPref(deleted, "child").put("k", "m");
+
+        DataMap m = dataMap(p, "m");
+        prefsManager.clearDataMapPrefs(m);
+
+        assertNull(prefsManager.dataMapPref(m, null).get("k", null));
+        assertEquals(0, prefsManager.dataMapPref(m, null).childrenNames().length);
+    }
+
+    @Test
+    public void clearDataMapPrefsAfterRename() throws MalformedURLException {
+        Project p = savedProject(new File("/tmp/prefs-manager-test/p"));
+        DataMap deleted = dataMap(p, "m");
+        prefsManager.dataMapPref(deleted, null).put("k", "m");
+
+        // renamed and deleted before the save, and a new DataMap given its name
+        prefsManager.stageDataMapRename(p, deleted, "m1");
+        deleted.setName("m1");
+        p.getDataMaps().remove(deleted);
+
+        DataMap m = dataMap(p, "m1");
+        prefsManager.clearDataMapPrefs(m);
+        assertNull(prefsManager.dataMapPref(m, null).get("k", null));
+
+        prefsManager.commitProject(p);
+        assertNull(prefsManager.dataMapPref(m, null).get("k", null));
     }
 
     @Test

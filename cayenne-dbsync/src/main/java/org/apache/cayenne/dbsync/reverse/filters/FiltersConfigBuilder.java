@@ -26,7 +26,10 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 import org.apache.cayenne.db.Database;
@@ -37,6 +40,7 @@ import org.apache.cayenne.project.dbimport.ExcludeColumn;
 import org.apache.cayenne.project.dbimport.ExcludeProcedure;
 import org.apache.cayenne.project.dbimport.ExcludeRelationship;
 import org.apache.cayenne.project.dbimport.ExcludeTable;
+import org.apache.cayenne.project.dbimport.FilterContainer;
 import org.apache.cayenne.project.dbimport.IncludeColumn;
 import org.apache.cayenne.project.dbimport.IncludeProcedure;
 import org.apache.cayenne.project.dbimport.IncludeTable;
@@ -66,28 +70,39 @@ public final class FiltersConfigBuilder {
         return this;
     }
 
+    /**
+     * Builds the filters from the DbImport config. The config itself is not changed.
+     */
     public FiltersConfig build() throws SQLException {
-        if(dataSource != null && database != null && isEmptyConfig()) {
-            preBuildFilters(dataSource, database);
+
+        // flatten a copy, so that the caller's config stays as it is, and remember where each rule of the copy came
+        // from in the caller's config
+        Origins origins = new Origins(engineering);
+        DbImport flat = origins.copy();
+
+        if(dataSource != null && database != null && isEmptyConfig(flat)) {
+            preBuildFilters(flat, dataSource, database);
         }
 
-        compact();
+        flatten(flat);
 
-        return new FiltersConfig(transformCatalogs(engineering.getCatalogs()));
+        return new FiltersConfig(transformCatalogs(flat.getCatalogs(), origins), origins.rules, origins.listedFilters);
     }
 
-    private boolean isEmptyConfig() {
+    private static boolean isEmptyConfig(DbImport engineering) {
         return engineering.getCatalogs().isEmpty() && engineering.getSchemas().isEmpty();
     }
 
-    private void preBuildFilters(DataSource dataSource, Database database) throws SQLException {
+    private static void preBuildFilters(DbImport engineering, DataSource dataSource, Database database)
+            throws SQLException {
         try (Connection connection = dataSource.getConnection()) {
             DatabaseMetaData databaseMetaData = connection.getMetaData();
-            processCatalogs(databaseMetaData, database);
+            processCatalogs(engineering, databaseMetaData, database);
         }
     }
 
-    private void processCatalogs(DatabaseMetaData databaseMetaData, Database database) throws SQLException {
+    private static void processCatalogs(DbImport engineering, DatabaseMetaData databaseMetaData, Database database)
+            throws SQLException {
         try (ResultSet catalogRs = databaseMetaData.getCatalogs()) {
             IntrospectionHints hints = database.getIntrospectionHints();
             List<String> systemCatalogs = hints.systemCatalogs();
@@ -110,7 +125,7 @@ public final class FiltersConfigBuilder {
         }
     }
 
-    private List<Schema> processSchemas(DatabaseMetaData databaseMetaData,
+    private static List<Schema> processSchemas(DatabaseMetaData databaseMetaData,
                                         String catalogName,
                                         List<String> systemSchemas) throws SQLException {
 
@@ -131,60 +146,67 @@ public final class FiltersConfigBuilder {
         return schemas;
     }
 
-    private CatalogFilter[] transformCatalogs(Collection<Catalog> catalogs) {
+    private static CatalogFilter[] transformCatalogs(Collection<Catalog> catalogs, Origins origins) {
         CatalogFilter[] catalogFilters = new CatalogFilter[catalogs.size()];
         int i = 0;
         for (Catalog catalog : catalogs) {
-            catalogFilters[i] = new CatalogFilter(catalog.getName(), transformSchemas(catalog.getSchemas()));
+            catalogFilters[i] = new CatalogFilter(catalog.getName(), transformSchemas(catalog.getSchemas(), origins));
+            origins.listedFilter(catalog, catalogFilters[i]);
             i++;
         }
 
         return catalogFilters;
     }
 
-    private SchemaFilter[] transformSchemas(Collection<Schema> schemas) {
+    private static SchemaFilter[] transformSchemas(Collection<Schema> schemas, Origins origins) {
         SchemaFilter[] schemaFilters = new SchemaFilter[schemas.size()];
         int i = 0;
         for (Schema schema : schemas) {
             schemaFilters[i] = new SchemaFilter(schema.getName(),
-                    new TableFilter(transformIncludeTable(schema.getIncludeTables()),
-                            transformExcludeTable(schema.getExcludeTables())),
-                    transform(schema.getIncludeProcedures(), schema.getExcludeProcedures()));
+                    new TableFilter(transformIncludeTable(schema.getIncludeTables(), origins),
+                            transformExcludeTable(schema.getExcludeTables(), origins)),
+                    transform(schema.getIncludeProcedures(), schema.getExcludeProcedures(), origins));
+            origins.listedFilter(schema, schemaFilters[i]);
             i++;
         }
 
         return schemaFilters;
     }
 
-    private List<Pattern> transformExcludeTable(Collection<ExcludeTable> excludeTables) {
+    private static List<Pattern> transformExcludeTable(Collection<ExcludeTable> excludeTables, Origins origins) {
         List<Pattern> res =  new ArrayList<>();
         for (ExcludeTable exclude : excludeTables) {
-            res.add(PatternFilter.pattern(exclude.getPattern()));
+            res.add(origins.compile(exclude));
         }
         return res;
     }
 
-    private List<IncludeTableFilter> transformIncludeTable(Collection<IncludeTable> includeTables) {
+    private static List<IncludeTableFilter> transformIncludeTable(Collection<IncludeTable> includeTables,
+                                                                  Origins origins) {
         List<IncludeTableFilter> includeTableFilters = new ArrayList<>();
         for (IncludeTable includeTable : includeTables) {
-            includeTableFilters.add(new IncludeTableFilter(includeTable.getPattern()
-                    , transform(includeTable.getIncludeColumns(), includeTable.getExcludeColumns())
-                    , transform(Collections.emptyList(), includeTable.getExcludeRelationship())
-            ));
+            IncludeTableFilter filter = new IncludeTableFilter(includeTable.getPattern()
+                    , transform(includeTable.getIncludeColumns(), includeTable.getExcludeColumns(), origins)
+                    , transform(Collections.emptyList(), includeTable.getExcludeRelationship(), origins)
+            );
+            origins.includeTablePattern(includeTable, filter.pattern);
+            includeTableFilters.add(filter);
         }
 
         return includeTableFilters;
     }
 
-    private PatternFilter transform(Collection<? extends PatternParam> include, Collection<? extends PatternParam> exclude) {
+    private static PatternFilter transform(Collection<? extends PatternParam> include,
+                                           Collection<? extends PatternParam> exclude,
+                                           Origins origins) {
         PatternFilter filter = new PatternFilter();
 
         for (PatternParam patternParam : include) {
-            filter.include(patternParam.getPattern());
+            filter.include(origins.compile(patternParam));
         }
 
         for (PatternParam patternParam : exclude) {
-            filter.exclude(patternParam.getPattern());
+            filter.exclude(origins.compile(patternParam));
         }
 
         return filter;
@@ -244,25 +266,25 @@ public final class FiltersConfigBuilder {
      *                  ExcludeProcedures
      * </pre>
      */
-    void compact() {
-        addEmptyElements();
+    static void flatten(DbImport engineering) {
+        addEmptyElements(engineering);
 
-        compactColumnFilters();
-        compactRelationshipFilters();
-        compactTableFilter();
-        compactProcedureFilter();
-        compactSchemas();
+        compactColumnFilters(engineering);
+        compactRelationshipFilters(engineering);
+        compactTableFilter(engineering);
+        compactProcedureFilter(engineering);
+        compactSchemas(engineering);
 
-        clearGlobalFilters();
+        clearGlobalFilters(engineering);
     }
 
-    private void compactSchemas() {
+    private static void compactSchemas(DbImport engineering) {
         for (Catalog catalog : engineering.getCatalogs()) {
             catalog.getSchemas().addAll(engineering.getSchemas());
         }
     }
 
-    private void compactProcedureFilter() {
+    private static void compactProcedureFilter(DbImport engineering) {
         Collection<IncludeProcedure> engIncludeProcedures = engineering.getIncludeProcedures();
         Collection<ExcludeProcedure> engExcludeProcedures = engineering.getExcludeProcedures();
 
@@ -285,7 +307,7 @@ public final class FiltersConfigBuilder {
         }
     }
 
-    private void compactTableFilter() {
+    private static void compactTableFilter(DbImport engineering) {
         Collection<IncludeTable> engIncludeTables = engineering.getIncludeTables();
         Collection<ExcludeTable> engExcludeTables = engineering.getExcludeTables();
 
@@ -310,7 +332,7 @@ public final class FiltersConfigBuilder {
 
     // TODO: CAY-2391 relationship excludes match generated relationship names. A limited, temporary feature,
     // only available in the Maven, Gradle and Ant configs, waiting for a better solution
-    private void compactRelationshipFilters() {
+    private static void compactRelationshipFilters(DbImport engineering) {
         Collection<ExcludeRelationship> engExcludeRelationship = engineering.getExcludeRelationship();
 
         for(Catalog catalog : engineering.getCatalogs()){
@@ -346,7 +368,7 @@ public final class FiltersConfigBuilder {
         }
     }
 
-    private void compactColumnFilters() {
+    private static void compactColumnFilters(DbImport engineering) {
         Collection<IncludeColumn> engIncludeColumns = engineering.getIncludeColumns();
         Collection<ExcludeColumn> engExcludeColumns = engineering.getExcludeColumns();
 
@@ -397,7 +419,7 @@ public final class FiltersConfigBuilder {
         }
     }
 
-    private void clearGlobalFilters() {
+    private static void clearGlobalFilters(DbImport engineering) {
         for(Catalog catalog : engineering.getCatalogs()) {
             catalog.clearIncludeTables();
             catalog.clearExcludeTables();
@@ -425,7 +447,7 @@ public final class FiltersConfigBuilder {
         engineering.getSchemas().clear();
     }
 
-    private void addEmptyElements() {
+    private static void addEmptyElements(DbImport engineering) {
         if (engineering.getCatalogs().isEmpty()) {
             engineering.addCatalog(new Catalog());
         }
@@ -436,27 +458,169 @@ public final class FiltersConfigBuilder {
             }
 
             for (Schema schema : catalog.getSchemas()) {
-                if (hasCatalogEmptyInclude(catalog, schema)) {
+                if (hasCatalogEmptyInclude(engineering, catalog, schema)) {
                     schema.addIncludeTable(new IncludeTable());
                 }
             }
         }
 
         for (Schema schema : engineering.getSchemas()) {
-            if (hasSchemaEmptyInclude(schema)) {
+            if (hasSchemaEmptyInclude(engineering, schema)) {
                 schema.addIncludeTable(new IncludeTable());
             }
         }
     }
 
-    private boolean hasCatalogEmptyInclude(Catalog catalog, Schema schema) {
+    private static boolean hasCatalogEmptyInclude(DbImport engineering, Catalog catalog, Schema schema) {
         return catalog.getIncludeTables().isEmpty() &&
                 catalog.getIncludeProcedures().isEmpty() &&
-                hasSchemaEmptyInclude(schema);
+                hasSchemaEmptyInclude(engineering, schema);
     }
 
-    private boolean hasSchemaEmptyInclude(Schema schema) {
+    private static boolean hasSchemaEmptyInclude(DbImport engineering, Schema schema) {
            return schema.getIncludeTables().isEmpty() && engineering.getIncludeTables().isEmpty() &&
                    schema.getIncludeProcedures().isEmpty() && engineering.getIncludeProcedures().isEmpty();
+    }
+
+    // Copies the config for flattening and keeps track of where the rules of the copy came from. Flattening changes
+    // the containers and the include-table rules, so they are copied. It doesn't change the other rules, so the copy
+    // shares them with the original.
+    private static class Origins {
+
+        private final DbImport original;
+
+        // where each rule of the original config was written, and the include-table rule it is nested in
+        private final Map<PatternParam, FilterContainer> containers = new IdentityHashMap<>();
+        private final Map<PatternParam, IncludeTable> parents = new IdentityHashMap<>();
+
+        // the include-table rules of the original by their copies
+        private final Map<IncludeTable, IncludeTable> includeTables = new IdentityHashMap<>();
+
+        // copies of the catalogs and schemas of the original
+        private final Set<FilterContainer> copiedContainers = Collections.newSetFromMap(new IdentityHashMap<>());
+
+        private final Map<PatternParam, FilterRule> filterRules = new IdentityHashMap<>();
+
+        // the results, passed to FiltersConfig
+        final Map<Pattern, FilterRule> rules = new IdentityHashMap<>();
+        final Set<Object> listedFilters = Collections.newSetFromMap(new IdentityHashMap<>());
+
+        Origins(DbImport original) {
+            this.original = original;
+
+            recordContainer(original);
+            for (Catalog catalog : original.getCatalogs()) {
+                recordContainer(catalog);
+                for (Schema schema : catalog.getSchemas()) {
+                    recordContainer(schema);
+                }
+            }
+            for (Schema schema : original.getSchemas()) {
+                recordContainer(schema);
+            }
+        }
+
+        private void recordContainer(FilterContainer container) {
+            for (IncludeTable includeTable : container.getIncludeTables()) {
+                containers.put(includeTable, container);
+                recordNested(includeTable, container, includeTable.getIncludeColumns());
+                recordNested(includeTable, container, includeTable.getExcludeColumns());
+                recordNested(includeTable, container, includeTable.getExcludeRelationship());
+            }
+
+            recordRules(container, container.getExcludeTables());
+            recordRules(container, container.getIncludeColumns());
+            recordRules(container, container.getExcludeColumns());
+            recordRules(container, container.getIncludeProcedures());
+            recordRules(container, container.getExcludeProcedures());
+            recordRules(container, container.getExcludeRelationship());
+        }
+
+        private void recordRules(FilterContainer container, Collection<? extends PatternParam> rules) {
+            for (PatternParam rule : rules) {
+                containers.put(rule, container);
+            }
+        }
+
+        private void recordNested(IncludeTable parent, FilterContainer container,
+                                  Collection<? extends PatternParam> rules) {
+            for (PatternParam rule : rules) {
+                containers.put(rule, container);
+                parents.put(rule, parent);
+            }
+        }
+
+        DbImport copy() {
+            DbImport copy = copyRules(original, new DbImport());
+
+            for (Catalog catalog : original.getCatalogs()) {
+                Catalog catalogCopy = copyRules(catalog, new Catalog());
+                for (Schema schema : catalog.getSchemas()) {
+                    catalogCopy.addSchema(copyRules(schema, new Schema()));
+                }
+                copy.addCatalog(catalogCopy);
+            }
+
+            for (Schema schema : original.getSchemas()) {
+                copy.addSchema(copyRules(schema, new Schema()));
+            }
+
+            return copy;
+        }
+
+        private <T extends FilterContainer> T copyRules(FilterContainer from, T to) {
+            to.setName(from.getName());
+
+            for (IncludeTable includeTable : from.getIncludeTables()) {
+                IncludeTable includeTableCopy = new IncludeTable(includeTable.getPattern());
+                includeTableCopy.getIncludeColumns().addAll(includeTable.getIncludeColumns());
+                includeTableCopy.getExcludeColumns().addAll(includeTable.getExcludeColumns());
+                includeTableCopy.getExcludeRelationship().addAll(includeTable.getExcludeRelationship());
+                includeTables.put(includeTableCopy, includeTable);
+                to.addIncludeTable(includeTableCopy);
+            }
+
+            to.getExcludeTables().addAll(from.getExcludeTables());
+            to.getIncludeColumns().addAll(from.getIncludeColumns());
+            to.getExcludeColumns().addAll(from.getExcludeColumns());
+            to.getIncludeProcedures().addAll(from.getIncludeProcedures());
+            to.getExcludeProcedures().addAll(from.getExcludeProcedures());
+            to.getExcludeRelationship().addAll(from.getExcludeRelationship());
+
+            copiedContainers.add(to);
+            return to;
+        }
+
+        // compiles the pattern of a rule of the flattened copy, recording the rule it came from
+        Pattern compile(PatternParam rule) {
+            Pattern pattern = PatternFilter.pattern(rule.getPattern());
+            record(pattern, rule);
+            return pattern;
+        }
+
+        // records the rule of an include-table pattern. The implicit "include all" rule, added by flattening, has no
+        // rule in the original config
+        void includeTablePattern(IncludeTable copy, Pattern pattern) {
+            IncludeTable includeTable = includeTables.get(copy);
+            if (includeTable != null) {
+                record(pattern, includeTable);
+            }
+        }
+
+        private void record(Pattern pattern, PatternParam rule) {
+            FilterContainer container = containers.get(rule);
+            if (pattern != null && container != null) {
+                rules.put(pattern, filterRules.computeIfAbsent(rule,
+                        r -> new FilterRule(r, container, parents.get(r))));
+            }
+        }
+
+        // records the filter of a catalog or schema from the config, as opposed to one read from the DB, or the one
+        // added by flattening
+        void listedFilter(FilterContainer copy, Object filter) {
+            if (copiedContainers.contains(copy)) {
+                listedFilters.add(filter);
+            }
+        }
     }
 }

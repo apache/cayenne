@@ -22,7 +22,7 @@ import org.apache.cayenne.modeler.event.display.DataMapDisplayEvent;
 import org.apache.cayenne.modeler.toolkit.ProjectTabbedPane;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.ui.project.editor.datamap.cgen.CgenPanel;
-import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.DbImportView;
+import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.DbImportTab;
 import org.apache.cayenne.modeler.ui.project.editor.datamap.main.DataMapMainView;
 
 import javax.swing.JScrollPane;
@@ -39,7 +39,7 @@ public class DataMapView extends ProjectTabbedPane {
     private void initLayout() {
         setTabPlacement(JTabbedPane.TOP);
         addTab("DataMap", new JScrollPane(new DataMapMainView(session)));
-        addTab("DB Import", new JScrollPane(new DbImportView(session)));
+        addTab("DB Import", new DbImportTab(session));
         addTab("Class Generation", new JScrollPane(new CgenPanel(session)));
     }
 

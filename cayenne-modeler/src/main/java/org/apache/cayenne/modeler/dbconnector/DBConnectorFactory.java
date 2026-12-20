@@ -25,6 +25,8 @@ import org.apache.cayenne.db.Database;
 import org.apache.cayenne.modeler.pref.dbconnector.DBConnector;
 import org.apache.cayenne.modeler.service.classloader.ModelerClassLoader;
 import org.apache.cayenne.util.Util;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.sql.DataSource;
 import java.sql.Driver;
@@ -35,6 +37,8 @@ import java.sql.SQLException;
  * configuration, using a {@link ModelerClassLoader} to load the JDBC driver at runtime.
  */
 public class DBConnectorFactory {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(DBConnectorFactory.class);
 
     private final ModelerClassLoader classLoader;
 
@@ -47,6 +51,19 @@ public class DBConnectorFactory {
     }
 
     public DataSource makeDataSource(DBConnector connector) throws SQLException {
+        try {
+            return CayenneDataSource.of(connector.getUrl())
+                    .driver(loadDriver(connector))
+                    .userName(connector.getUserName())
+                    .password(connector.getPassword())
+                    .build();
+        } catch (SQLException e) {
+            LOGGER.warn("DataSource error.", e);
+            throw e;
+        }
+    }
+
+    private Driver loadDriver(DBConnector connector) throws SQLException {
         if (connector.getJdbcDriver() == null) {
             throw new SQLException("No JDBC driver set.");
         }
@@ -59,17 +76,12 @@ public class DBConnectorFactory {
             throw new SQLException("No username when password is set.");
         }
 
-        Driver driver;
         try {
-            driver = classLoader.loadClass(Driver.class, connector.getJdbcDriver()).getDeclaredConstructor().newInstance();
+            return classLoader.loadClass(Driver.class, connector.getJdbcDriver())
+                    .getDeclaredConstructor()
+                    .newInstance();
         } catch (Throwable th) {
             throw new SQLException("Driver load error: " + Util.unwindException(th).getLocalizedMessage());
         }
-
-        return CayenneDataSource.of(connector.getUrl())
-                .driver(driver)
-                .userName(connector.getUserName())
-                .password(connector.getPassword())
-                .build();
     }
 }

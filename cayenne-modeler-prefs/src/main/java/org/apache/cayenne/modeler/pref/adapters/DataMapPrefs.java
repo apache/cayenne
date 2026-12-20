@@ -55,6 +55,18 @@ public final class DataMapPrefs extends PrefsAdapter {
     }
 
     /**
+     * Removes the connection settings of the DataMap.
+     */
+    public void removeConnector() {
+        prefs.remove(DBConnector.DIALECT_PROPERTY);
+        prefs.remove(DBConnector.LEGACY_DB_ADAPTER_PROPERTY);
+        prefs.remove(DBConnector.URL_PROPERTY);
+        prefs.remove(DBConnector.USER_NAME_PROPERTY);
+        prefs.remove(DBConnector.PASSWORD_PROPERTY);
+        prefs.remove(DBConnector.JDBC_DRIVER_PROPERTY);
+    }
+
+    /**
      * Returns whether a connector was stored for the DataMap, by this or an older Modeler version.
      *
      * @since 6.0
