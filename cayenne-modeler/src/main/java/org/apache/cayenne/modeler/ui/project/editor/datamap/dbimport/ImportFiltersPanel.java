@@ -22,7 +22,6 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
-import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Rectangle;
 import java.util.ArrayList;
@@ -55,6 +54,7 @@ import org.apache.cayenne.project.dbimport.FilterContainer;
 import org.apache.cayenne.project.dbimport.IncludeTable;
 import org.apache.cayenne.project.dbimport.PatternParam;
 import org.apache.cayenne.project.dbimport.Schema;
+import org.apache.cayenne.project.dbimport.SchemaContainer;
 
 /**
  * The filter rules editor: a section for the rules of all catalogs and schemas, and one for each catalog and schema
@@ -174,20 +174,35 @@ class ImportFiltersPanel extends JPanel implements Scrollable {
         }
         header.add(titleLabel, BorderLayout.CENTER);
 
-        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        // the buttons line up with those of the rule rows, with a gap where the section has no such button
+        JPanel buttons = new JPanel();
+        buttons.setLayout(new BoxLayout(buttons, BoxLayout.X_AXIS));
         buttons.setOpaque(false);
-        JButton addButton = new JButton(IconFactory.buildIcon("icon-plus.png"));
+        if (DbImportRules.canSort(container)) {
+            JButton sortButton = FilterRuleRow.inlineButton("⇅");
+            sortButton.setToolTipText(container instanceof SchemaContainer
+                    ? "Sort the rules by pattern and the catalogs and schemas by name, A to Z or Z to A"
+                    : "Sort the rules by pattern, A to Z or Z to A");
+            sortButton.addActionListener(e -> sortRules(container));
+            buttons.add(sortButton);
+        } else {
+            buttons.add(Box.createHorizontalStrut(FilterRuleRow.BUTTON_WIDTH));
+        }
+
+        JButton addButton = FilterRuleRow.inlineButton("+");
         addButton.setToolTipText(container instanceof DbImport
                 ? "Add a rule, a schema or a catalog"
                 : container instanceof Catalog ? "Add a rule or a schema" : "Add a rule");
         addButton.addActionListener(e -> showAddMenu(addButton, container));
         buttons.add(addButton);
         if (removable) {
-            JButton removeButton = new JButton("×");
+            JButton removeButton = FilterRuleRow.inlineButton("×");
             removeButton.setToolTipText("Remove the " + (container instanceof Catalog ? "catalog" : "schema")
                     + " with all its rules");
             removeButton.addActionListener(e -> tab.edit(d -> DbImportRules.removeContainer(d, container)));
             buttons.add(removeButton);
+        } else {
+            buttons.add(Box.createHorizontalStrut(FilterRuleRow.BUTTON_WIDTH));
         }
         header.add(buttons, BorderLayout.EAST);
         addRow(header);
@@ -347,6 +362,13 @@ class ImportFiltersPanel extends JPanel implements Scrollable {
         focusTarget = draft;
         showRules(dbImport);
         tab.showCounts();
+    }
+
+    /**
+     * Sorts the rules of a section, or the column rules of an include-table rule, by pattern.
+     */
+    void sortRules(Object owner) {
+        tab.edit(d -> DbImportRules.sort(owner));
     }
 
     void dropDraft() {

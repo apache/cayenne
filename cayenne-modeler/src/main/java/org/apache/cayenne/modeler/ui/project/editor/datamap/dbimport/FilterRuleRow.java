@@ -64,6 +64,9 @@ class FilterRuleRow extends JPanel {
 
     private static final int INDENT = 22;
     private static final int HEIGHT = 24;
+
+    // the width of the buttons in the rows and section headers, so that they line up in columns
+    static final int BUTTON_WIDTH = 22;
     private static final Color INVALID_BACKGROUND = new Color(0xFFF5F5);
     private static final Color NO_MATCHES_COLOR = new Color(0xB25E00);
 
@@ -76,6 +79,7 @@ class FilterRuleRow extends JPanel {
     private final JLabel nounLabel;
     private final JTextField patternField;
     private final JLabel countLabel;
+    private final JButton sortButton;
     private final JButton nestButton;
     private final JButton removeButton;
 
@@ -93,15 +97,31 @@ class FilterRuleRow extends JPanel {
         this.nounLabel = new JLabel(kind.noun());
         this.patternField = new JTextField(rule != null ? rule.getPattern() : "", 12);
         this.countLabel = new JLabel("", SwingConstants.RIGHT);
-        this.nestButton = kind == RuleKind.INCLUDE_TABLE && rule != null ? flatButton("+") : null;
-        this.removeButton = flatButton("×");
+        this.sortButton = rule instanceof IncludeTable && DbImportRules.canSort(rule)
+                ? inlineButton("⇅")
+                : null;
+        this.nestButton = kind == RuleKind.INCLUDE_TABLE && rule != null ? inlineButton("+") : null;
+        this.removeButton = inlineButton("×");
 
         initLayout(indent);
         initBindings();
     }
 
     private static JButton flatButton(String text) {
-        JButton button = new JButton(text);
+        return flatButton(new JButton(text));
+    }
+
+    static JButton inlineButton(String text) {
+        return inlineButton(new JButton(text));
+    }
+
+    private static JButton inlineButton(JButton button) {
+        flatButton(button);
+        fixWidth(button, BUTTON_WIDTH);
+        return button;
+    }
+
+    private static JButton flatButton(JButton button) {
         button.setContentAreaFilled(false);
         button.setBorderPainted(false);
         button.setFocusable(false);
@@ -148,11 +168,20 @@ class FilterRuleRow extends JPanel {
         add(Box.createHorizontalStrut(6));
         add(countLabel);
         add(Box.createHorizontalStrut(6));
+
+        // the column rules nested in an include-table rule can be sorted
+        if (sortButton != null) {
+            sortButton.setToolTipText("Sort the column rules by pattern, A to Z or Z to A");
+            add(sortButton);
+        } else {
+            add(Box.createHorizontalStrut(BUTTON_WIDTH));
+        }
+
         if (nestButton != null) {
             nestButton.setToolTipText("Add a column rule for the tables of this rule");
             add(nestButton);
         } else {
-            add(Box.createHorizontalStrut(removeButton.getPreferredSize().width));
+            add(Box.createHorizontalStrut(BUTTON_WIDTH));
         }
         add(removeButton);
 
@@ -202,6 +231,9 @@ class FilterRuleRow extends JPanel {
 
     private void initBindings() {
         kindButton.addActionListener(e -> showKindMenu());
+        if (sortButton != null) {
+            sortButton.addActionListener(e -> filters.sortRules(rule));
+        }
         if (nestButton != null) {
             nestButton.addActionListener(e -> showNestMenu());
         }
@@ -336,7 +368,7 @@ class FilterRuleRow extends JPanel {
     private void showKindMenu() {
         JPopupMenu menu = new JPopupMenu();
         for (RuleKind k : new RuleKind[]{kind, kind.opposite()}) {
-            JMenuItem item = new JMenuItem((k.isInclude() ? "Include " : "Exclude ") + k.noun());
+            JMenuItem item = new JMenuItem(k.isInclude() ? "Include" : "Exclude");
             item.setEnabled(k != kind && rule != null && DbImportRules.canFlip(rule));
             item.addActionListener(e -> filters.flipRule(rule));
             menu.add(item);

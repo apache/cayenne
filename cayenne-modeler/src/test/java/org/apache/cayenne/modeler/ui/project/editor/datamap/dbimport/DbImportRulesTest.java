@@ -18,6 +18,7 @@
  ****************************************************************/
 package org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport;
 
+import java.util.List;
 import java.util.regex.Pattern;
 
 import org.apache.cayenne.project.dbimport.Catalog;
@@ -128,6 +129,56 @@ public class DbImportRulesTest {
 
         FilterContainer topLevel = DbImportRules.container(dbImport, null, "s3");
         assertSame(topLevel, DbImportRules.narrowestContainer(dbImport, "c2", "s3"));
+    }
+
+    @Test
+    public void sort() {
+        DbImport dbImport = new DbImport();
+        DbImportRules.add(dbImport, RuleKind.INCLUDE_TABLE, "b");
+        assertFalse(DbImportRules.canSort(dbImport));
+
+        DbImportRules.add(dbImport, RuleKind.INCLUDE_TABLE, "C");
+        DbImportRules.add(dbImport, RuleKind.INCLUDE_TABLE, "a");
+        DbImportRules.add(dbImport, RuleKind.EXCLUDE_TABLE, "z");
+        assertTrue(DbImportRules.canSort(dbImport));
+
+        DbImportRules.sort(dbImport);
+        List<String> patterns = dbImport.getIncludeTables().stream().map(PatternParam::getPattern).toList();
+        assertEquals(List.of("a", "b", "C"), patterns);
+        assertEquals("z", dbImport.getExcludeTables().get(0).getPattern());
+
+        // sorted already, so sorted the other way
+        DbImportRules.sort(dbImport);
+        patterns = dbImport.getIncludeTables().stream().map(PatternParam::getPattern).toList();
+        assertEquals(List.of("C", "b", "a"), patterns);
+    }
+
+    @Test
+    public void sortContainers() {
+        DbImport dbImport = new DbImport();
+        dbImport.getCatalogs().add(new Catalog("nhldb"));
+        dbImport.getCatalogs().add(new Catalog("ARCHIVE"));
+        dbImport.getSchemas().add(new Schema("s1"));
+        assertTrue(DbImportRules.canSort(dbImport));
+
+        DbImportRules.sort(dbImport);
+        List<String> names = dbImport.getCatalogs().stream().map(Catalog::getName).toList();
+        assertEquals(List.of("ARCHIVE", "nhldb"), names);
+
+        DbImportRules.sort(dbImport);
+        names = dbImport.getCatalogs().stream().map(Catalog::getName).toList();
+        assertEquals(List.of("nhldb", "ARCHIVE"), names);
+    }
+
+    @Test
+    public void sortNested() {
+        IncludeTable table = new IncludeTable("t");
+        DbImportRules.add(table, RuleKind.EXCLUDE_COLUMN, "y");
+        DbImportRules.add(table, RuleKind.EXCLUDE_COLUMN, "x");
+        assertTrue(DbImportRules.canSort(table));
+
+        DbImportRules.sort(table);
+        assertEquals(List.of("x", "y"), table.getExcludeColumns().stream().map(PatternParam::getPattern).toList());
     }
 
     @Test
