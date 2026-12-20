@@ -44,6 +44,7 @@ import org.apache.cayenne.modeler.event.model.ProjectAfterSaveEvent;
 import org.apache.cayenne.modeler.project.CgenOps;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.toolkit.ProjectPanel;
+import org.apache.cayenne.modeler.toolkit.buttons.GlyphButtons;
 import org.apache.cayenne.modeler.toolkit.icon.IconFactory;
 import org.apache.cayenne.modeler.ui.confirmremove.ConfirmRemoveDialog;
 import org.apache.cayenne.validation.ValidationException;
@@ -99,7 +100,7 @@ public class CgenPanel extends ProjectPanel implements ObjEntityListener, Embedd
         this.generateButton = new JButton("Generate");
         this.generateButton.setIcon(IconFactory.buildIcon("icon-gen_java.png"));
         this.generateButton.setEnabled(false);
-        this.configButton = new JButton();
+        this.configButton = GlyphButtons.dropDown(new JButton());
 
         this.cgenConfigPanel = new CgenConfigPanel(session, this);
         this.classesSelector = new CgenArtifactSelectorPanel(this);
@@ -318,7 +319,7 @@ public class CgenPanel extends ProjectPanel implements ObjEntityListener, Embedd
     }
 
     private void updateConfigButton(String name) {
-        configButton.setText(name + " ▾");
+        configButton.setText(name);
         configButton.setToolTipText("The class generation configuration of the DataMap");
     }
 

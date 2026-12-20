@@ -20,6 +20,7 @@ package org.apache.cayenne.modeler.toolkit.text;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Font;
 import java.util.function.Consumer;
 
 import javax.swing.BorderFactory;
@@ -27,6 +28,7 @@ import javax.swing.JPanel;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
+import org.apache.cayenne.modeler.toolkit.Fonts;
 import org.apache.cayenne.modeler.undo.CayenneUndoManager;
 import org.fife.ui.rsyntaxtextarea.AbstractTokenMakerFactory;
 import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
@@ -72,6 +74,7 @@ public class QueryTextEditor extends JPanel {
 
     private void initLayout(String syntaxStyle) {
         textArea.setSyntaxEditingStyle(syntaxStyle);
+        textArea.setFont(Fonts.monospaced(Font.PLAIN, textArea.getFont().getSize2D()));
         textArea.setRows(8);
         textArea.setHighlightCurrentLine(false);
         textArea.setCodeFoldingEnabled(false);

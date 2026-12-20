@@ -16,15 +16,19 @@ into new code just because it's nearby. The reference implementation is the `dbi
 
 Anything the user would type in code or XML is set in a monospaced font: entity, attribute and relationship
 names, Java classes, DB paths, regexes, qualifiers, SQL. This includes the project tree. Prose (labels,
-messages, hints) stays in the UI font. Derive the font from the component's own size:
-`new Font(Font.MONOSPACED, Font.PLAIN, c.getFont().getSize())`.
+messages, hints) stays in the UI font. The two are a bundled pair designed to be used together, Inter and JetBrains
+Mono, so they match in letter height and weight. Code set among UI-font text uses `Fonts.monospacedBeside(c, style)`,
+at the size of the component's font. All-code blocks (editors, logs) use `Fonts.monospaced(style, size)`.
 
 ## 2. Actions sit on what they act on
 
 Prefer small flat glyph buttons on the row or section header over a toolbar whose buttons act on "the current
-selection". Glyphs: `+` add (on a section header), `×` remove (on a row), `⇅` sort, `▾` choose or open a menu,
+selection". Glyphs: `+` add (on a section header), `×` remove (on a row), `↕` sort, `▾` choose or open a menu,
 `↗` go to, `⊘` turn off. Every glyph button gets a tooltip that names the exact target, e.g.
-`Turn off "Java package not set"`. Don't use right-click menus as the only way to reach an action.
+`Turn off "Java package not set"`. A glyph must be in the bundled UI font, which falls back to no other font: check
+a new one with `Font.canDisplay`. The `▾` of a menu button and the arrows of collapsible rows are the tree icons
+(`Tree.expandedIcon`, `Tree.collapsedIcon`), as the font has no `▾` or `▸`. The `⊘` is `TurnOffIcon`, as the font's
+glyph is too wide for a glyph button. Don't use right-click menus as the only way to reach an action.
 
 ## 3. Lists are rows, not grids
 

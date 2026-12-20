@@ -20,6 +20,8 @@ package org.apache.cayenne.modeler.platform;
 
 import com.formdev.flatlaf.FlatLaf;
 import com.formdev.flatlaf.FlatLightLaf;
+import com.formdev.flatlaf.fonts.inter.FlatInterFont;
+import com.formdev.flatlaf.fonts.jetbrains_mono.FlatJetBrainsMonoFont;
 import com.jgoodies.forms.util.LayoutStyle;
 import org.apache.cayenne.modeler.toolkit.RowBackgrounds;
 import org.apache.cayenne.modeler.toolkit.icon.TabCloseIcon;
@@ -40,6 +42,11 @@ public class GenericUIInitializer implements UIInitializer {
                 "@selectionBackground", "tint(@accentSelectionBackground,70%)",
                 "@selectionInactiveBackground", "@selectionBackground",
                 RowBackgrounds.ACCENT_KEY, "@accentSelectionBackground"));
+        // the UI and the monospaced fonts are a pair designed to be used together, the same on all platforms
+        FlatInterFont.install();
+        FlatLaf.setPreferredFontFamily(FlatInterFont.FAMILY);
+        FlatJetBrainsMonoFont.install();
+        FlatLaf.setPreferredMonospacedFontFamily(FlatJetBrainsMonoFont.FAMILY);
         FlatLightLaf.setup();
         LayoutStyle.setCurrent(FlatLafLayoutStyle.INSTANCE);
         // override some default styles and colors

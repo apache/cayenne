@@ -24,6 +24,7 @@ import javax.swing.Icon;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 
+import org.apache.cayenne.modeler.toolkit.Fonts;
 import org.apache.cayenne.validation.ValidationFailure;
 
 /**
@@ -47,7 +48,7 @@ class ProblemsFailureRow extends ProblemsRow {
         this.failure = failure;
         this.memberLabel = new JLabel(member, memberIcon, JLabel.LEFT);
 
-        memberLabel.setFont(monospaced(memberLabel, Font.PLAIN));
+        memberLabel.setFont(Fonts.monospacedBeside(memberLabel, Font.PLAIN));
         if (memberIcon != null) {
             memberLabel.setBorder(BorderFactory.createEmptyBorder(0, ProblemsGroupRow.TOGGLE_WIDTH, 0, 0));
         }

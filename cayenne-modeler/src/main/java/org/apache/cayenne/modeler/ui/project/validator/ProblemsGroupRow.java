@@ -30,6 +30,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.UIManager;
 
+import org.apache.cayenne.modeler.toolkit.Fonts;
 import org.apache.cayenne.validation.ValidationFailure;
 
 /**
@@ -63,8 +64,8 @@ class ProblemsGroupRow extends ProblemsRow {
 
         // only the arrow collapses the group, the rest of the row goes to the object. The arrow has a listener of its
         // own, so its clicks don't reach the row
-        JLabel toggle = new JLabel(collapsed ? "▸" : "▾");
-        toggle.setForeground(UIManager.getColor("Label.disabledForeground"));
+        // the arrows of the trees
+        JLabel toggle = new JLabel(UIManager.getIcon(collapsed ? "Tree.collapsedIcon" : "Tree.expandedIcon"));
         toggle.setToolTipText(collapsed ? "Expand" : "Collapse");
         fixSize(toggle, TOGGLE_WIDTH);
         toggle.addMouseListener(new MouseAdapter() {
@@ -76,7 +77,7 @@ class ProblemsGroupRow extends ProblemsRow {
         });
 
         JLabel nameLabel = new JLabel(name, icon, JLabel.LEFT);
-        nameLabel.setFont(monospaced(nameLabel, Font.PLAIN));
+        nameLabel.setFont(Fonts.monospacedBeside(nameLabel, Font.PLAIN));
         // the name is cut at the end when the head is narrower than the head's content
         nameLabel.setMinimumSize(new Dimension(0, HEIGHT));
 

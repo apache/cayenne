@@ -34,6 +34,7 @@ import javax.swing.tree.DefaultTreeModel;
 import javax.swing.tree.TreePath;
 
 import org.apache.cayenne.dbsync.reverse.filters.FilterRule;
+import org.apache.cayenne.modeler.toolkit.Fonts;
 import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.DbPreviewPanel.PreviewNode;
 import org.apache.cayenne.project.dbimport.Catalog;
 import org.apache.cayenne.project.dbimport.DbImport;
@@ -107,7 +108,7 @@ class PreviewTree extends JTree {
         int right = visible.x + visible.width - 8;
 
         // the pattern in the outcome color, and a chip with the section of the rule
-        Font mono = new Font(Font.MONOSPACED, Font.PLAIN, 1).deriveFont(getFont().getSize2D() - 1f);
+        Font mono = Fonts.monospacedBeside(this, Font.PLAIN);
         Font small = getFont().deriveFont(getFont().getSize2D() - 1.5f);
         FontMetrics sm = g.getFontMetrics(small);
         String pattern = rule.rule().getPattern();

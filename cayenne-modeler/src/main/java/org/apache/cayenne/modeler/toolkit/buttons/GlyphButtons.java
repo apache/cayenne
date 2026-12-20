@@ -20,11 +20,16 @@ package org.apache.cayenne.modeler.toolkit.buttons;
 
 import java.awt.Dimension;
 import java.awt.Insets;
+import javax.swing.AbstractButton;
 import javax.swing.JButton;
+import javax.swing.SwingConstants;
+import javax.swing.UIManager;
 
 /**
  * Flat buttons placed on the rows and section headers of row lists, acting on what they sit on: a glyph, such as
- * "+", "×", "⇅" or "⊘", or a short text.
+ * "+", "×" or "↕", an icon, such as the "⊘" of {@code TurnOffIcon}, or a short text. The glyphs are characters that
+ * the bundled UI font has, as a font loaded by the application falls back to no other font for the characters it
+ * lacks.
  */
 public final class GlyphButtons {
 
@@ -50,6 +55,16 @@ public final class GlyphButtons {
         button.setPreferredSize(size);
         button.setMinimumSize(size);
         button.setMaximumSize(size);
+        return button;
+    }
+
+    /**
+     * Marks a button that opens a menu with a "▾" after its text: the expanded icon of the trees, as the UI font has no
+     * "▾" glyph.
+     */
+    public static <B extends AbstractButton> B dropDown(B button) {
+        button.setIcon(UIManager.getIcon("Tree.expandedIcon"));
+        button.setHorizontalTextPosition(SwingConstants.LEADING);
         return button;
     }
 

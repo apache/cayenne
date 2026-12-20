@@ -50,6 +50,7 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
 import com.formdev.flatlaf.FlatClientProperties;
+import org.apache.cayenne.modeler.toolkit.Fonts;
 import org.apache.cayenne.modeler.toolkit.RowBackgrounds;
 import org.apache.cayenne.modeler.toolkit.buttons.GlyphButtons;
 import org.apache.cayenne.project.dbimport.IncludeTable;
@@ -94,13 +95,12 @@ class FilterRuleRow extends JPanel {
         this.rule = rule;
         this.highlight = Highlight.NONE;
 
-        this.kindButton = flatButton("<html>" + (kind.isInclude() ? "Include" : "Exclude")
-                + " <font color='#8A8A8A'>▾</font></html>");
+        this.kindButton = GlyphButtons.dropDown(flatButton(kind.isInclude() ? "Include" : "Exclude"));
         this.nounLabel = new JLabel(kind.noun());
         this.patternField = new JTextField(rule != null ? rule.getPattern() : "", 12);
         this.countLabel = new JLabel("", SwingConstants.RIGHT);
         this.sortButton = rule instanceof IncludeTable && DbImportRules.canSort(rule)
-                ? inlineButton("⇅")
+                ? inlineButton("↕")
                 : null;
         this.nestButton = kind == RuleKind.INCLUDE_TABLE && rule != null ? inlineButton("+") : null;
         this.removeButton = inlineButton(GlyphButtons.CLOSE);
@@ -140,7 +140,7 @@ class FilterRuleRow extends JPanel {
             case INCLUDE_COLUMN, EXCLUDE_COLUMN -> "regex, e.g. column.*";
             case INCLUDE_PROCEDURE, EXCLUDE_PROCEDURE -> "regex, e.g. proc.*";
         });
-        patternField.setFont(new Font(Font.MONOSPACED, Font.PLAIN, patternField.getFont().getSize()));
+        patternField.setFont(Fonts.monospacedBeside(patternField, Font.PLAIN));
         patternField.setOpaque(false);
         patternField.setBorder(patternBorder(null));
         patternField.setMaximumSize(new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE));

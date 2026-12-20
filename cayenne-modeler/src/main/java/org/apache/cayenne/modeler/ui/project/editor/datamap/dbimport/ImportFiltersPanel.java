@@ -180,7 +180,7 @@ class ImportFiltersPanel extends JPanel implements Scrollable {
         buttons.setLayout(new BoxLayout(buttons, BoxLayout.X_AXIS));
         buttons.setOpaque(false);
         if (DbImportRules.canSort(container)) {
-            JButton sortButton = FilterRuleRow.inlineButton("⇅");
+            JButton sortButton = FilterRuleRow.inlineButton("↕");
             sortButton.setToolTipText(container instanceof SchemaContainer
                     ? "Sort the rules by pattern and the catalogs and schemas by name, A to Z or Z to A"
                     : "Sort the rules by pattern, A to Z or Z to A");

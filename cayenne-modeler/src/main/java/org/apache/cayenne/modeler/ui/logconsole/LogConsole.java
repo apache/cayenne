@@ -18,6 +18,7 @@
  ****************************************************************/
 package org.apache.cayenne.modeler.ui.logconsole;
 
+import org.apache.cayenne.modeler.toolkit.Fonts;
 import org.apache.cayenne.modeler.Application;
 import org.apache.cayenne.modeler.log.LogAppender;
 import org.apache.cayenne.modeler.toolkit.icon.IconFactory;
@@ -111,7 +112,7 @@ public class LogConsole extends AppPanel implements LogAppender, DockTool {
         clearItem.setFocusable(false);
         toolbar.add(clearItem);
 
-        logView.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
+        logView.setFont(Fonts.monospaced(Font.PLAIN, 12));
         logView.setEditable(false);
 
         JScrollPane scrollPane = new JScrollPane(logView);

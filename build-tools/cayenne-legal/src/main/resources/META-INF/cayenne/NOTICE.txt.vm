@@ -20,4 +20,12 @@ GUI TOOLS
 
 * CayenneModeler includes FlatLaf library developed by FormDev Software GmbH.
 (https://www.formdev.com/flatlaf/)
+
+* CayenneModeler includes the Inter font, Copyright (c) 2016 The Inter Project Authors,
+licensed under the SIL Open Font License, Version 1.1.
+(https://github.com/rsms/inter)
+
+* CayenneModeler includes the JetBrains Mono font, Copyright 2020 The JetBrains Mono Project Authors,
+licensed under the SIL Open Font License, Version 1.1.
+(https://github.com/JetBrains/JetBrainsMono)
 #end

@@ -22,12 +22,12 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Dimension;
-import java.awt.Font;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.Icon;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
@@ -38,6 +38,7 @@ import javax.swing.UIManager;
 import org.apache.cayenne.modeler.project.validation.ValidationState;
 import org.apache.cayenne.modeler.toolkit.RowBackgrounds;
 import org.apache.cayenne.modeler.toolkit.buttons.GlyphButtons;
+import org.apache.cayenne.modeler.toolkit.icon.TurnOffIcon;
 import org.apache.cayenne.projecttools.validation.Inspection;
 import org.apache.cayenne.validation.ValidationFailure;
 
@@ -51,7 +52,7 @@ abstract class ProblemsRow extends JPanel {
     private static final int INDENT = 18;
 
     private static final String OWN_FOREGROUND = "ProblemsRow.ownForeground";
-    private static final String TURN_OFF = "⊘";
+    private static final Icon TURN_OFF = new TurnOffIcon();
     private static final int MESSAGE_GAP = 10;
 
     private final ProblemsPanel panel;
@@ -187,7 +188,7 @@ abstract class ProblemsRow extends JPanel {
     private void showGlyph() {
         if (turnOffButton != null) {
             boolean shown = turnOffButton.isEnabled() && (hovered || highlighted);
-            turnOffButton.setText(shown ? TURN_OFF : "");
+            turnOffButton.setIcon(shown ? TURN_OFF : null);
         }
     }
 
@@ -249,9 +250,5 @@ abstract class ProblemsRow extends JPanel {
         component.setPreferredSize(size);
         component.setMinimumSize(size);
         component.setMaximumSize(size);
-    }
-
-    static Font monospaced(JComponent component, int style) {
-        return new Font(Font.MONOSPACED, style, component.getFont().getSize());
     }
 }

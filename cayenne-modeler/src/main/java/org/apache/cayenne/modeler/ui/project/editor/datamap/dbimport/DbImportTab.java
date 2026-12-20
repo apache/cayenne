@@ -60,6 +60,7 @@ import org.apache.cayenne.modeler.pref.adapters.SplitPanePrefs;
 import org.apache.cayenne.modeler.pref.dbconnector.DBConnector;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.toolkit.ProjectPanel;
+import org.apache.cayenne.modeler.toolkit.buttons.GlyphButtons;
 import org.apache.cayenne.modeler.toolkit.icon.IconFactory;
 import org.apache.cayenne.modeler.ui.datasource.DataSourceDialog;
 import org.apache.cayenne.modeler.ui.preferences.PreferenceDialog;
@@ -112,7 +113,7 @@ public class DbImportTab extends ProjectPanel {
     public DbImportTab(ProjectSession session) {
         super(session);
 
-        this.dbButton = new JButton();
+        this.dbButton = GlyphButtons.dropDown(new JButton());
         this.reloadButton = new JButton(IconFactory.buildIcon("icon-dbi-refresh.png"));
         this.runImportButton = new JButton("Run Import", IconFactory.buildIcon("icon-dbi-runImport.png"));
         this.preview = new DbPreviewPanel(this);
@@ -286,7 +287,7 @@ public class DbImportTab extends ProjectPanel {
 
     private void showConnector(DBConnector connector) {
         boolean connected = connector != null;
-        dbButton.setText((connected ? dbLabel(connector.getUrl()) : "Select Database") + " ▾");
+        dbButton.setText((connected ? dbLabel(connector.getUrl()) : "Select Database"));
         dbButton.setToolTipText(connected
                 ? (connector.getUserName() != null ? connector.getUserName() + " @ " : "") + connector.getUrl()
                 : "Select the database to preview the filters with and to import from");
