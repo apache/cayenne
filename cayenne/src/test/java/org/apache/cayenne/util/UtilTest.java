@@ -246,6 +246,15 @@ public class UtilTest {
     }
 
     @Test
+    public void underscoredToJavaLeadingDigit() {
+        assertEquals("_20WinSeasons", Util.underscoredToJava("20_WIN_SEASONS", false));
+        assertEquals("_2faCode", Util.underscoredToJava("2FA_CODE", true));
+
+        // already prefixed
+        assertEquals("_20WinSeasons", Util.underscoredToJava("_20_WIN_SEASONS", false));
+    }
+
+    @Test
     public void unwindException() {
         SQLException sql = new SQLException("bad sql");
         CayenneRuntimeException wrapper = new CayenneRuntimeException(sql);

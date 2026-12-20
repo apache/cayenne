@@ -369,7 +369,8 @@ public class Util {
     /**
      * Converts names like "ABCD_EFG_123" to Java-style names like "abcdEfg123". If
      * <code>capitalize</code> is true, returned name is capitalized (for instance if
-     * this is a class name).
+     * this is a class name). A name that would start with a character that can't start a Java identifier, such as
+     * a digit, is prefixed with an underscore ("20_SEASONS" becomes "_20Seasons").
      *
      * @since 4.0
      */
@@ -409,6 +410,10 @@ public class Util {
             if (first) {
                 // apply explicit capitalization rules, if this is the first token
                 first = false;
+                if (!Character.isJavaIdentifierStart(token.charAt(0))) {
+                    buf.append('_');
+                }
+
                 if (capitalize) {
                     buf.append(Character.toUpperCase(token.charAt(0)));
                 } else {

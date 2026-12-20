@@ -264,6 +264,19 @@ public class DefaultObjectNameGeneratorTest {
     }
 
     @Test
+    public void leadingDigit() {
+
+        // Java names can't start with a digit
+        assertEquals("_20WinSeasons", generator.objAttributeName(new DbAttribute("20_WIN_SEASONS")));
+        assertEquals("_2faCode", generator.objEntityName(new DbEntity("2FA_CODE")));
+        assertEquals("_3rdParty", dbRelationshipName(makeRelationship("deal", "3rd_party_id", "party", "id", false)));
+
+        DbRelationship r = makeRelationship("deal", "3rd_party_id", "party", "id", false);
+        r.setName("_3rdParty");
+        assertEquals("_3rdParty", generator.objRelationshipName(r));
+    }
+
+    @Test
     public void objAttributeName_PersistentBaseProperty() {
 
         // names with a getter in Object or PersistentObject are qualified with the entity name
