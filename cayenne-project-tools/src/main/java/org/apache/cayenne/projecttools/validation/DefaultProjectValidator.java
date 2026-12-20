@@ -177,7 +177,9 @@ public class DefaultProjectValidator implements ProjectValidator {
                 visitObjAttribute(attr);
             }
 
-            for (ObjRelationship rel : entity.getRelationships()) {
+            // the inherited relationships are the same objects as those of the super entity, and are validated there.
+            // The inherited attributes are validated in each sub entity, as it may override their DB paths
+            for (ObjRelationship rel : entity.getDeclaredRelationships()) {
                 visitObjRelationship(rel);
             }
             return validationResult;

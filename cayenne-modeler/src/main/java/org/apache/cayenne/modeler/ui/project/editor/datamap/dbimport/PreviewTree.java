@@ -100,7 +100,7 @@ class PreviewTree extends JTree {
             return;
         }
 
-        Color foreground = selected ? UIManager.getColor("Tree.selectionForeground") : null;
+        Color foreground = selected ? selectionForeground() : null;
         FontMetrics fm = g.getFontMetrics(getFont());
         int baseline = row.y + (row.height + fm.getAscent() - fm.getDescent()) / 2;
         Rectangle visible = getVisibleRect();
@@ -137,6 +137,11 @@ class PreviewTree extends JTree {
     private void cover(Graphics2D g, int x, Rectangle row, boolean selected) {
         g.setColor(selected ? selectionBackground() : getBackground());
         g.fillRect(x - 8, row.y, getWidth() - x + 8, row.height);
+    }
+
+    private Color selectionForeground() {
+        Color color = UIManager.getColor(hasFocus() ? "Tree.selectionForeground" : "Tree.selectionInactiveForeground");
+        return color != null ? color : UIManager.getColor("Tree.selectionForeground");
     }
 
     private Color selectionBackground() {

@@ -23,7 +23,6 @@ import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics;
-import java.awt.Insets;
 import java.awt.event.ActionEvent;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
@@ -51,6 +50,8 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
 import com.formdev.flatlaf.FlatClientProperties;
+import org.apache.cayenne.modeler.toolkit.RowBackgrounds;
+import org.apache.cayenne.modeler.toolkit.buttons.GlyphButtons;
 import org.apache.cayenne.project.dbimport.IncludeTable;
 import org.apache.cayenne.project.dbimport.PatternParam;
 
@@ -66,8 +67,6 @@ class FilterRuleRow extends JPanel {
     private static final int INDENT = 22;
     private static final int HEIGHT = 24;
 
-    // the width of the buttons in the rows and section headers, so that they line up in columns
-    static final int BUTTON_WIDTH = 22;
     private static final Color INVALID_COLOR = new Color(0xD04437);
     private static final Color INVALID_BACKGROUND = new Color(0xFFF5F5);
     private static final Color NO_MATCHES_COLOR = new Color(0xB25E00);
@@ -104,32 +103,18 @@ class FilterRuleRow extends JPanel {
                 ? inlineButton("⇅")
                 : null;
         this.nestButton = kind == RuleKind.INCLUDE_TABLE && rule != null ? inlineButton("+") : null;
-        this.removeButton = inlineButton("×");
+        this.removeButton = inlineButton(GlyphButtons.CLOSE);
 
         initLayout(indent);
         initBindings();
     }
 
     private static JButton flatButton(String text) {
-        return flatButton(new JButton(text));
+        return GlyphButtons.flat(new JButton(text));
     }
 
     static JButton inlineButton(String text) {
-        return inlineButton(new JButton(text));
-    }
-
-    private static JButton inlineButton(JButton button) {
-        flatButton(button);
-        fixWidth(button, BUTTON_WIDTH);
-        return button;
-    }
-
-    private static JButton flatButton(JButton button) {
-        button.setContentAreaFilled(false);
-        button.setBorderPainted(false);
-        button.setFocusable(false);
-        button.setMargin(new Insets(0, 2, 0, 2));
-        return button;
+        return GlyphButtons.glyph(text, HEIGHT);
     }
 
     private void initLayout(int indent) {
@@ -177,14 +162,14 @@ class FilterRuleRow extends JPanel {
             sortButton.setToolTipText("Sort the column rules by pattern, A to Z or Z to A");
             add(sortButton);
         } else {
-            add(Box.createHorizontalStrut(BUTTON_WIDTH));
+            add(Box.createHorizontalStrut(GlyphButtons.WIDTH));
         }
 
         if (nestButton != null) {
             nestButton.setToolTipText("Add a column rule for the tables of this rule");
             add(nestButton);
         } else {
-            add(Box.createHorizontalStrut(BUTTON_WIDTH));
+            add(Box.createHorizontalStrut(GlyphButtons.WIDTH));
         }
         add(removeButton);
 
@@ -360,24 +345,14 @@ class FilterRuleRow extends JPanel {
     }
 
     private void repaintBackground() {
-        Color base = UIManager.getColor("List.background");
-        Color accent = UIManager.getColor("List.selectionBackground");
-
         double weight = switch (highlight) {
             case NONE -> isFocusOwner() ? 0.25 : 0;
             case MATCHED -> isFocusOwner() ? 0.35 : 0.15;
             case DECIDING -> 0.4;
         };
 
-        setBackground(weight > 0 && base != null && accent != null ? blend(base, accent, weight) : base);
+        setBackground(RowBackgrounds.tinted(weight));
         repaint();
-    }
-
-    private static Color blend(Color a, Color b, double weight) {
-        return new Color(
-                (int) (a.getRed() * (1 - weight) + b.getRed() * weight),
-                (int) (a.getGreen() * (1 - weight) + b.getGreen() * weight),
-                (int) (a.getBlue() * (1 - weight) + b.getBlue() * weight));
     }
 
     private void showKindMenu() {

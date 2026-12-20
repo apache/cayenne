@@ -40,13 +40,13 @@ import org.apache.cayenne.modeler.service.classloader.ModelerClassLoader;
 import org.apache.cayenne.modeler.service.validator.ConfigurableProjectValidator;
 import org.apache.cayenne.modeler.ui.MainFrame;
 import org.apache.cayenne.modeler.ui.action.OpenProjectAction;
+import org.apache.cayenne.modeler.ui.action.ShowLogConsoleAction;
 import org.apache.cayenne.modeler.ui.logconsole.LogConsole;
 import org.apache.cayenne.modeler.undo.CayenneUndoManager;
 import org.apache.cayenne.projecttools.ProjectNodeParentGetter;
 import org.apache.cayenne.projecttools.ProjectToolsModule;
 import org.apache.cayenne.projecttools.ProjectSaver;
 import org.apache.cayenne.projecttools.upgrade.ProjectUpgrader;
-import org.apache.cayenne.projecttools.validation.ProjectValidator;
 import org.apache.cayenne.di.Module;
 import org.apache.cayenne.di.spi.ModuleLoader;
 import org.apache.cayenne.tools.CayenneToolsModuleProvider;
@@ -91,7 +91,7 @@ public class Application {
     private final ModelerClassLoader classLoader;
     private final PrefsLocator prefsLocator;
     private final PrefsManager prefsManager;
-    private final ProjectValidator projectValidator;
+    private final ConfigurableProjectValidator projectValidator;
     private final CliArgs cli;
     private GlobalActions actionManager;
     private LogConsole logConsole;
@@ -120,7 +120,7 @@ public class Application {
         return actionManager;
     }
 
-    public ProjectValidator getProjectValidator() {
+    public ConfigurableProjectValidator getProjectValidator() {
         return projectValidator;
     }
 
@@ -197,8 +197,10 @@ public class Application {
         // open up
         frame.onStartup();
 
-        // After prefs have been loaded, we can now show the console if needed
-        logConsole.showConsoleIfNeeded();
+        // the dock opens the tools saved in the prefs when a project opens
+        frame.getDock().register(logConsole);
+        frame.getDock().register(frame.getProblemsPanel());
+        actionManager.getAction(ShowLogConsoleAction.class).bind(frame.getDock());
         getFrame().setVisible(true);
 
         if (initialProject == null) {

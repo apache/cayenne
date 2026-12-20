@@ -62,24 +62,22 @@ class DbRelationshipValidator extends ProjectNodeValidator<DbRelationship> {
 
     private void checkForName(DbRelationship relationship, ValidationResult validationResult) {
         if (Util.isEmptyString(relationship.getName())) {
-            addFailure(validationResult, relationship, "Unnamed DbRelationship");
+            addFailure(validationResult, relationship, "Name is not set");
         }
     }
 
     private void checkForNameDuplicates(DbRelationship relationship, ValidationResult validationResult) {
         if (relationship.getSourceEntity().getAttribute(relationship.getName()) != null) {
             // check if there are attributes having the same name
-            addFailure(validationResult, relationship,
-                    "Name of DbRelationship '%s' conflicts with the name of one of DbAttributes in the same entity",
-                    toString(relationship));
+            addFailure(validationResult, relationship, "A DbAttribute has the same name");
         }
     }
 
     private void validateName(DbRelationship relationship, ValidationResult validationResult) {
         String invalidChars = NameValidator.invalidCharsInDbPathComponent(relationship.getName());
         if (invalidChars != null) {
-            addFailure(validationResult, relationship, "Name of DbRelationship '%s' contains invalid characters: %s",
-                    toString(relationship), invalidChars);
+            addFailure(validationResult, relationship, "Name contains invalid characters: %s",
+                    quotedChars(invalidChars));
         }
     }
 
@@ -100,9 +98,8 @@ class DbRelationshipValidator extends ProjectNodeValidator<DbRelationship> {
             }
             String otherDbRelationshipPath = otherRelationship.getTargetEntityName() + "." + getJoins(otherRelationship);
             if (dbRelationshipPath.equals(otherDbRelationshipPath)) {
-                addFailure(validationResult, relationship,
-                        "DbEntity '%s' contains a duplicate DbRelationship mapping ('%s' -> '%s')",
-                        entity.getName(), relationship.getName(), dbRelationshipPath);
+                addFailure(validationResult, relationship, "Same target and joins as '%s'",
+                        otherRelationship.getName());
                 return;
             }
         }
@@ -110,8 +107,7 @@ class DbRelationshipValidator extends ProjectNodeValidator<DbRelationship> {
 
     private void checkForTarget(DbRelationship relationship, ValidationResult validationResult) {
         if (relationship.getTargetEntity() == null) {
-            addFailure(validationResult, relationship, "DbRelationship '%s' has no target entity",
-                    toString(relationship));
+            addFailure(validationResult, relationship, "Target is not set");
         }
     }
 
@@ -120,32 +116,25 @@ class DbRelationshipValidator extends ProjectNodeValidator<DbRelationship> {
             DbRelationship reverseRelationship = relationship.getReverseRelationship();
             if (reverseRelationship != null && !reverseRelationship.isToPrimaryKey()) {
                 addFailure(validationResult, relationship,
-                        "DbRelationship '%s' has join not to PK. Cayenne doesn't allow this type of relationship",
-                        toString(relationship));
+                        "Neither it nor its reverse joins to a primary key, which Cayenne doesn't support");
             }
         }
     }
 
     private void checkForJoins(DbRelationship relationship, ValidationResult validationResult) {
         if (relationship.getJoins().isEmpty()) {
-            addFailure(validationResult, relationship, "DbRelationship '%s' has no joins", toString(relationship));
+            addFailure(validationResult, relationship, "No joins");
         }
     }
 
     private void validateJoins(DbRelationship relationship, ValidationResult validationResult) {
         for (DbJoin join : relationship.getJoins()) {
             if (join.getSource() == null && join.getTarget() == null) {
-                addFailure(validationResult, relationship,
-                        "DbRelationship '%s' has a join with no source and target attributes selected",
-                        toString(relationship));
+                addFailure(validationResult, relationship, "A join has neither a source nor a target column");
             } else if (join.getSource() == null) {
-                addFailure(validationResult, relationship,
-                        "DbRelationship '%s' has a join with no source attribute selected",
-                        toString(relationship));
+                addFailure(validationResult, relationship, "A join has no source column");
             } else if (join.getTarget() == null) {
-                addFailure(validationResult, relationship,
-                        "DbRelationship '%s' has a join with no target attribute selected",
-                        toString(relationship));
+                addFailure(validationResult, relationship, "A join has no target column");
             }
         }
     }
@@ -154,8 +143,8 @@ class DbRelationshipValidator extends ProjectNodeValidator<DbRelationship> {
         if (relationship.getReverseRelationship() != null
                 && relationship.isToMany()
                 && relationship.getReverseRelationship().isToMany()) {
-            addFailure(validationResult, relationship, "Relationship '%s' and reverse '%s' are both toMany",
-                    relationship.getName(), relationship.getReverseRelationship().getName());
+            addFailure(validationResult, relationship, "To-many, and so is its reverse '%s'",
+                    relationship.getReverseRelationship().getName());
         }
     }
 
@@ -163,9 +152,8 @@ class DbRelationshipValidator extends ProjectNodeValidator<DbRelationship> {
         for (DbJoin join : relationship.getJoins()) {
             if (join.getSource() != null && join.getTarget() != null
                     && join.getSource().getType() != join.getTarget().getType()) {
-                addFailure(validationResult, relationship,
-                        "Attributes '%s' and '%s' have different types in a relationship '%s'",
-                        join.getSourceName(), join.getTargetName(), relationship.getName());
+                addFailure(validationResult, relationship, "Joined columns '%s' and '%s' have different types",
+                        join.getSourceName(), join.getTargetName());
             }
         }
     }
@@ -178,13 +166,10 @@ class DbRelationshipValidator extends ProjectNodeValidator<DbRelationship> {
         }
         if (!relationship.isForeignKey() && !reverse.isForeignKey()) {
             addFailure(validationResult, relationship,
-                    "DbRelationship '%s' is a one-to-one, but neither it nor its reverse '%s' is marked as the "
-                            + "foreign key",
-                    toString(relationship), reverse.getName());
+                    "Neither it nor its reverse '%s' is marked as the foreign key", reverse.getName());
         } else if (relationship.isForeignKey() && reverse.isForeignKey()) {
             addFailure(validationResult, relationship,
-                    "DbRelationship '%s' and its reverse '%s' are both marked as the foreign key",
-                    toString(relationship), reverse.getName());
+                    "Both it and its reverse '%s' are marked as the foreign key", reverse.getName());
         }
     }
 
@@ -192,16 +177,14 @@ class DbRelationshipValidator extends ProjectNodeValidator<DbRelationship> {
     private void checkForForeignKeyMismatch(DbRelationship relationship, ValidationResult validationResult) {
         if (relationship.isToMany()) {
             if (relationship.isForeignKey()) {
-                addFailure(validationResult, relationship,
-                        "DbRelationship '%s' is to-many, but is marked as the foreign key", toString(relationship));
+                addFailure(validationResult, relationship, "To-many, but marked as the foreign key");
             }
             return;
         }
         DbRelationship reverse = relationship.getReverseRelationship();
         if (reverse != null && reverse.isToMany() && !relationship.isForeignKey()) {
             addFailure(validationResult, relationship,
-                    "DbRelationship '%s' is the to-one of a one-to-many, but is not marked as the foreign key",
-                    toString(relationship));
+                    "To-one side of a one-to-many, but not marked as the foreign key");
         }
     }
 
@@ -209,12 +192,13 @@ class DbRelationshipValidator extends ProjectNodeValidator<DbRelationship> {
         if (!relationship.isIdentifying()) {
             return;
         }
+        // one failure for the relationship, however many generated attributes there are
         Collection<DbAttribute> attributes = relationship.getSourceEntity().getGeneratedAttributes();
         for (DbAttribute attribute : attributes) {
             if (attribute.isGenerated()) {
                 addFailure(validationResult, relationship,
-                        "The foreign key of '%s' is a part of the primary key, which can't be database-generated",
-                        toString(relationship));
+                        "Its foreign key is part of the primary key, so the primary key can't be database-generated");
+                return;
             }
         }
     }
@@ -227,13 +211,5 @@ class DbRelationshipValidator extends ProjectNodeValidator<DbRelationship> {
         Collections.sort(joins);
 
         return String.join(",", joins);
-    }
-
-    private String toString(DbRelationship relationship) {
-        if (relationship.getSourceEntity() == null) {
-            return "[null source entity]." + relationship.getName();
-        }
-
-        return relationship.getSourceEntity().getName() + "." + relationship.getName();
     }
 }

@@ -16,33 +16,41 @@
  *  specific language governing permissions and limitations
  *  under the License.
  ****************************************************************/
-
 package org.apache.cayenne.modeler.pref.adapters;
 
 import org.apache.cayenne.modeler.pref.PrefsAdapter;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.prefs.Preferences;
 
-public final class LogConsolePrefs extends PrefsAdapter {
+/**
+ * The state of the main frame dock: the ids of the open tools in the tab order and the id of the selected tool. The
+ * height of the dock is saved separately as the main frame split pane divider.
+ */
+public final class DockPrefs extends PrefsAdapter {
 
-    public static final String NODE = "logConsole";
-    static final String SHOW_CONSOLE = "showLogConsole";
+    public static final String OPEN = "open";
+    public static final String SELECTED = "selected";
 
-    public LogConsolePrefs(Preferences prefs) {
+    public DockPrefs(Preferences prefs) {
         super(prefs);
     }
 
-    public boolean isShowConsole() {
-        return prefs.getBoolean(SHOW_CONSOLE, false);
+    public List<String> getOpen() {
+        String open = prefs.get(OPEN, "");
+        return open.isEmpty() ? List.of() : Arrays.asList(open.split(","));
     }
 
-    public void setShowConsole(boolean v) {
-        prefs.putBoolean(SHOW_CONSOLE, v);
+    public void setOpen(List<String> ids) {
+        prefs.put(OPEN, String.join(",", ids));
     }
 
-    public boolean toggleShowConsole() {
-        boolean v = !isShowConsole();
-        setShowConsole(v);
-        return v;
+    public String getSelected() {
+        return prefs.get(SELECTED, null);
+    }
+
+    public void setSelected(String id) {
+        putOrRemove(SELECTED, id);
     }
 }

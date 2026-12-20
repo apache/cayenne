@@ -46,7 +46,7 @@ class DataMapValidator extends ProjectNodeValidator<DataMap> {
     private void checkForName(DataMap map, ValidationResult validationResult) {
         String name = map.getName();
         if (Util.isEmptyString(name)) {
-            addFailure(validationResult, map, "Unnamed DataMap");
+            addFailure(validationResult, map, "Name is not set");
         }
     }
 
@@ -63,7 +63,7 @@ class DataMapValidator extends ProjectNodeValidator<DataMap> {
                 continue;
             }
             if (name.equals(otherMap.getName())) {
-                addFailure(validationResult, map, "Duplicate DataMap name: %s", name);
+                addFailure(validationResult, map, "Another DataMap has the same name");
                 return;
             }
         }
@@ -72,18 +72,19 @@ class DataMapValidator extends ProjectNodeValidator<DataMap> {
     private void validateJavaPackage(DataMap map, ValidationResult validationResult) {
         String javaPackage = map.getDefaultPackage();
         if (Util.isEmptyString(javaPackage)) {
-            addFailure(validationResult, map, "Java package is not set in DataMap '%s'", map.getName());
+            addFailure(validationResult, map, "Java package is not set");
             return;
         }
 
         String invalidChars = NameValidator.invalidCharsInJavaClassName(javaPackage);
+        String invalidStart = NameValidator.invalidStartInJavaClassName(javaPackage);
         if (invalidChars != null) {
-            addFailure(validationResult, map, "DataMap '%s' Java package '%s' contains invalid characters: %s",
-                    map.getName(), javaPackage, invalidChars);
+            addFailure(validationResult, map, "Java package contains invalid characters: %s",
+                    quotedChars(invalidChars));
+        } else if (invalidStart != null) {
+            addFailure(validationResult, map, "Java package contains a part starting with '%s'", invalidStart);
         } else if (NameValidator.invalidJavaClassComponents(javaPackage)) {
-            addFailure(validationResult, map,
-                    "DataMap '%s' Java package '%s' contains a reserved word or an empty name component",
-                    map.getName(), javaPackage);
+            addFailure(validationResult, map, "Java package contains a reserved word or an empty part");
         }
     }
 }

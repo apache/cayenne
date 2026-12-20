@@ -25,6 +25,8 @@ import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.Embeddable;
 import org.apache.cayenne.map.ObjAttribute;
 import org.apache.cayenne.map.ObjEntity;
+import org.apache.cayenne.projecttools.validation.Inspection;
+import org.apache.cayenne.modeler.ui.project.validator.FieldProblems;
 import org.apache.cayenne.modeler.event.model.ObjAttributeEvent;
 import org.apache.cayenne.modeler.event.model.EmbeddableEvent;
 import org.apache.cayenne.modeler.service.action.GlobalActions;
@@ -48,11 +50,15 @@ public class EmbeddableMainView extends ProjectPanel implements EmbeddableDispla
 
     protected CMUndoableTextField className;
     protected CMUndoableTextField comment;
+    private final FieldProblems problems;
 
     public EmbeddableMainView(ProjectSession session) {
         super(session);
         initView();
         initController();
+
+        this.problems = new FieldProblems(session, session::getSelectedEmbeddable)
+                .field(className, Inspection.EMBEDDABLE_NO_NAME, Inspection.EMBEDDABLE_NAME_DUPLICATE);
     }
 
     private void initController() {
@@ -172,6 +178,8 @@ public class EmbeddableMainView extends ProjectPanel implements EmbeddableDispla
             return;
         }
         initFromModel(embeddable);
+        problems.refresh();
+        problems.reveal(e.getInspection());
     }
 
     private void initFromModel(Embeddable embeddable) {

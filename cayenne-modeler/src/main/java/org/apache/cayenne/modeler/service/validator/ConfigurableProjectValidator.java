@@ -18,10 +18,12 @@
  ****************************************************************/
 package org.apache.cayenne.modeler.service.validator;
 
+import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.modeler.Application;
 import org.apache.cayenne.projecttools.validation.DefaultProjectValidator;
 import org.apache.cayenne.projecttools.validation.ValidationConfig;
+import org.apache.cayenne.validation.ValidationResult;
 
 public class ConfigurableProjectValidator extends DefaultProjectValidator {
 
@@ -30,5 +32,15 @@ public class ConfigurableProjectValidator extends DefaultProjectValidator {
             Project project = application.getFrame().getProjectSession().project();
             return ValidationConfig.fromProject(project);
         });
+    }
+
+    /**
+     * Validates the fields of a DataMap itself. Unlike {@code validate(map)}, doesn't validate its entities,
+     * embeddables, procedures and queries.
+     */
+    public ValidationResult validateOwnFields(DataMap map) {
+        ValidationResult result = new ValidationResult();
+        getValidator(DataMap.class).validate(map, result);
+        return result;
     }
 }

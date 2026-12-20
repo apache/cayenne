@@ -46,21 +46,21 @@ class ProcedureParameterValidator extends ProjectNodeValidator<ProcedureParamete
     private void checkForName(ProcedureParameter parameter, ValidationResult validationResult) {
         // Must have name
         if (Util.isEmptyString(parameter.getName())) {
-            addFailure(validationResult, parameter, "Unnamed ProcedureParameter");
+            addFailure(validationResult, parameter, "Name is not set");
         }
     }
 
     private void checkForType(ProcedureParameter parameter, ValidationResult validationResult) {
         // all attributes must have type
         if (parameter.getType() == TypesMapping.NOT_DEFINED) {
-            addFailure(validationResult, parameter, "ProcedureParameter '%s' has no type", parameter.getName());
+            addFailure(validationResult, parameter, "Type is not set");
         }
     }
 
     private void checkForDirection(ProcedureParameter parameter, ValidationResult validationResult) {
         // all attributes must have type
         if (parameter.getDirection() <= 0) {
-            addFailure(validationResult, parameter, "ProcedureParameter '%s' has no direction", parameter.getName());
+            addFailure(validationResult, parameter, "Direction is not set");
         }
     }
 }

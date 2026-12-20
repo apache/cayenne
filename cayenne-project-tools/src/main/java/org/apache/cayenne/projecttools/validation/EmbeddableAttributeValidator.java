@@ -45,7 +45,7 @@ class EmbeddableAttributeValidator extends ProjectNodeValidator<EmbeddableAttrib
 
         // Must have name
         if (Util.isEmptyString(attribute.getName())) {
-            addFailure(validationResult, attribute, "Unnamed EmbeddableAttribute");
+            addFailure(validationResult, attribute, "Name is not set");
         }
     }
 
@@ -53,7 +53,7 @@ class EmbeddableAttributeValidator extends ProjectNodeValidator<EmbeddableAttrib
 
         // all attributes must have type
         if (Util.isEmptyString(attribute.getType())) {
-            addFailure(validationResult, attribute, "EmbeddableAttribute '%s' has no type", attribute.getName());
+            addFailure(validationResult, attribute, "Java type is not set");
         }
     }
 }

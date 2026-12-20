@@ -56,7 +56,7 @@ abstract class BaseQueryValidator<T extends NamedQuery> extends ProjectNodeValid
         // Must have name
         String name = query.getName();
         if (Util.isEmptyString(name)) {
-            addFailure(validationResult, query, "Unnamed query");
+            addFailure(validationResult, query, "Name is not set");
         }
     }
 
@@ -69,7 +69,7 @@ abstract class BaseQueryValidator<T extends NamedQuery> extends ProjectNodeValid
 
         // check for duplicate names in the parent context
         if (hasDuplicateNamedQueryInDataMap(query, map)) {
-            addFailure(validationResult, query, "Duplicate query name: %s", name);
+            addFailure(validationResult, query, "Another query has the same name");
             return;
         }
 
@@ -85,7 +85,7 @@ abstract class BaseQueryValidator<T extends NamedQuery> extends ProjectNodeValid
             }
 
             if (hasDuplicateNamedQueryInDataMap(query, nextMap)) {
-                addFailure(validationResult, query, "Duplicate query name in another DataMap: %s", name);
+                addFailure(validationResult, query, "A query in another DataMap has the same name");
                 return;
             }
         }
@@ -94,8 +94,7 @@ abstract class BaseQueryValidator<T extends NamedQuery> extends ProjectNodeValid
     void checkForMultiCacheGroup(T query, ValidationResult validationResult) {
         String cacheGroup = query.getCacheGroup();
         if (cacheGroup != null && cacheGroup.contains(",")) {
-            addFailure(validationResult, query, "Invalid cache group '%s', multiple groups are deprecated",
-                    cacheGroup);
+            addFailure(validationResult, query, "Several cache groups, which is deprecated");
         }
     }
 

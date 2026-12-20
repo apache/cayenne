@@ -22,6 +22,8 @@ import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.Embeddable;
 import org.apache.cayenne.map.ObjAttribute;
 import org.apache.cayenne.map.ObjEntity;
+import org.apache.cayenne.projecttools.validation.Inspection;
+import org.apache.cayenne.modeler.ui.project.validator.TableProblems;
 import org.apache.cayenne.modeler.event.display.ObjAttributeDisplayEvent;
 import org.apache.cayenne.modeler.event.display.ObjEntityDisplayEvent;
 import org.apache.cayenne.modeler.event.display.ObjEntityDisplayListener;
@@ -69,6 +71,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 
 /**
@@ -86,6 +89,7 @@ public class ObjAttributePanel extends ProjectPanel implements ObjEntityDisplayL
         super(session);
         this.parentPanel = parentPanel;
         this.table = new CMTable();
+        TableProblems.install(table, session);
         this.editMenu = new JMenuItem("Edit Attribute", IconFactory.buildIcon("icon-edit.png"));
         initLayout();
         initBindings();
@@ -185,7 +189,10 @@ public class ObjAttributePanel extends ProjectPanel implements ObjEntityDisplayL
         // search for attributes to select from attributes that model has
         for (int i = 0; i < attrs.length; i++) {
             for (int j = 0; j < listAttrs.size(); j++) {
-                if (listAttrs.get(j) == attrs[i]) {
+                // an inherited attribute is a new copy each time it is read, so it matches by name
+                ObjAttribute listed = listAttrs.get(j);
+                if (listed == attrs[i]
+                        || listed.isInherited() && Objects.equals(listed.getName(), attrs[i].getName())) {
                     newSel[i] = j;
                     break;
                 }
@@ -487,5 +494,21 @@ public class ObjAttributePanel extends ProjectPanel implements ObjEntityDisplayL
                 attrs));
 
         parentPanel.updateActions(attrs);
+    }
+
+    /**
+     * Goes to the cell of the selected row that a validation inspection checks.
+     */
+    public void revealProblem(Inspection inspection) {
+        TableProblems.reveal(table, problemColumn(inspection));
+    }
+
+    // the column of the cell that an inspection checks
+    private static int problemColumn(Inspection inspection) {
+        return switch (inspection) {
+            case OBJ_ATTRIBUTE_NO_TYPE -> ObjAttributeTableModel.OBJ_ATTRIBUTE_TYPE;
+            case OBJ_ATTRIBUTE_INVALID_MAPPING, OBJ_ATTRIBUTE_PATH_DUPLICATE -> ObjAttributeTableModel.DB_ATTRIBUTE;
+            case null, default -> ObjAttributeTableModel.OBJ_ATTRIBUTE;
+        };
     }
 }

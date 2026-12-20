@@ -99,9 +99,6 @@ class MainMenuBar extends JMenuBar {
         projectMenu.addSeparator();
         projectMenu.add(actions.getAction(RemoveAction.class).buildMenu());
 
-        // The action's Action.SELECTED_KEY drives the checkbox state, so it stays in sync
-        // no matter where the toggle originates (menu click, the close button on the
-        // docked panel, etc.).
         viewMenu.add(actions.getAction(ShowLogConsoleAction.class).buildCheckBoxMenu());
 
         toolMenu.add(actions.getAction(InferRelationshipsAction.class).buildMenu());

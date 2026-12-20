@@ -30,9 +30,7 @@ import org.apache.cayenne.modeler.pref.adapters.RecentProjectsPrefs;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.toolkit.AppAction;
 import org.apache.cayenne.projecttools.ProjectSaver;
-import org.apache.cayenne.projecttools.validation.ProjectValidator;
 import org.apache.cayenne.util.Util;
-import org.apache.cayenne.validation.ValidationResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -112,9 +110,6 @@ public class SaveAsAction extends AppAction {
 
     public void performAction() {
 
-        ProjectValidator projectValidator = app.getProjectValidator();
-        ValidationResult validationResult = projectValidator.validate(getCurrentProject());
-
         getProjectSession().fireProjectBeforeSaveEvent(new ProjectBeforeSaveEvent(SaveAsAction.class));
 
         try {
@@ -127,11 +122,8 @@ public class SaveAsAction extends AppAction {
 
         app.getFrame().onProjectSaved();
 
-        // If there were errors or warnings at validation, display them
-        if (!validationResult.getFailures().isEmpty()) {
-            app.getActionManager().getAction(ValidateAction.class)
-                    .showFailures(validationResult.getFailures());
-        }
+        // the problems are shown in the tree and the Problems panel, and never block the save
+        ValidateAction.validate(app);
     }
 
     /**

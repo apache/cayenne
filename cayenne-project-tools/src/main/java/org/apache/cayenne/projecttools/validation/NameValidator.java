@@ -113,6 +113,48 @@ public class NameValidator {
         return (!invalidChars.isEmpty()) ? invalidChars : null;
     }
 
+    /**
+     * Returns the first char of a name of ObjAttribute or ObjRelationship if it is allowed in a Java identifier, but
+     * not at its start, such as a digit, or null.
+     *
+     * @since 6.0
+     */
+    public static String invalidStartInObjPathComponent(String objPathComponent) {
+        return invalidStart(objPathComponent);
+    }
+
+    /**
+     * Returns the first char of a part of a "."-separated class or package name if it is allowed in a Java
+     * identifier, but not at its start, such as a digit, or null.
+     *
+     * @since 6.0
+     */
+    public static String invalidStartInJavaClassName(String javaClassName) {
+        if (javaClassName == null) {
+            return null;
+        }
+
+        StringTokenizer toks = new StringTokenizer(javaClassName, ".");
+        while (toks.hasMoreTokens()) {
+            String invalidStart = invalidStart(toks.nextToken());
+            if (invalidStart != null) {
+                return invalidStart;
+            }
+        }
+        return null;
+    }
+
+    private static String invalidStart(String id) {
+        if (id == null || id.isEmpty()) {
+            return null;
+        }
+
+        char first = id.charAt(0);
+        return !Character.isJavaIdentifierStart(first) && Character.isJavaIdentifierPart(first)
+                ? String.valueOf(first)
+                : null;
+    }
+
     public static String invalidCharsInJavaClassName(String javaClassName) {
         if (javaClassName == null) {
             return null;
@@ -156,7 +198,8 @@ public class NameValidator {
             return invalidChars;
         }
 
-        if (!Character.isJavaIdentifierStart(id.charAt(0))) {
+        // a char that is only invalid at the start, such as a digit, is reported by invalidStart(..)
+        if (!Character.isJavaIdentifierStart(id.charAt(0)) && !Character.isJavaIdentifierPart(id.charAt(0))) {
             if (invalidChars.indexOf(id.charAt(0)) < 0) {
                 invalidChars = invalidChars + id.charAt(0);
             }

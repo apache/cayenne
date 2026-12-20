@@ -125,6 +125,9 @@ public class ObjEntityView extends ProjectTabbedPane {
 
         relationshipPanel.selectRelationships(objRels);
         attributeRelationshipTab.updateActions(objRels);
+        if (e.getInspection() != null) {
+            relationshipPanel.revealProblem(e.getInspection());
+        }
     }
 
     private void currentObjAttributeChanged(ObjAttributeDisplayEvent e) {
@@ -142,5 +145,8 @@ public class ObjEntityView extends ProjectTabbedPane {
 
         attributePanel.selectAttributes(objAttrs);
         attributeRelationshipTab.updateActions(objAttrs);
+        if (e.getInspection() != null) {
+            attributePanel.revealProblem(e.getInspection());
+        }
     }
 }

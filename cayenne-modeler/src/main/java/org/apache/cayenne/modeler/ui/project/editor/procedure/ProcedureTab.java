@@ -19,6 +19,8 @@
 
 package org.apache.cayenne.modeler.ui.project.editor.procedure;
 
+import org.apache.cayenne.projecttools.validation.Inspection;
+import org.apache.cayenne.modeler.ui.project.validator.FieldProblems;
 import org.apache.cayenne.modeler.toolkit.ProjectPanel;
 import org.apache.cayenne.modeler.ui.project.editor.EditorForm;
 import org.apache.cayenne.modeler.ui.project.editor.query.ExistingSelectionProcessor;
@@ -53,12 +55,16 @@ public class ProcedureTab extends ProjectPanel implements ProcedureDisplayListen
     protected CMUndoableTextField comment;
     protected JCheckBox returnsValue;
     protected boolean ignoreChange;
+    private final FieldProblems problems;
 
     public ProcedureTab(ProjectSession session) {
         super(session);
 
         initView();
         initController();
+
+        this.problems = new FieldProblems(session, session::getSelectedProcedure)
+                .field(name, Inspection.PROCEDURE_NO_NAME, Inspection.PROCEDURE_NAME_DUPLICATE);
     }
 
     private void initView() {
@@ -136,6 +142,9 @@ public class ProcedureTab extends ProjectPanel implements ProcedureDisplayListen
         ignoreChange = true;
         returnsValue.setSelected(procedure.isReturningValue());
         ignoreChange = false;
+
+        problems.refresh();
+        problems.reveal(e.getInspection());
     }
 
     void setProcedureName(String newName) {

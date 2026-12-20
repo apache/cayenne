@@ -107,6 +107,13 @@ public abstract class SelectPropertiesPanel<Q extends NamedQuery> extends Projec
     }
 
     /**
+     * Returns the field of the cache groups of the query.
+     */
+    public JComponent getCacheGroupsField() {
+        return cacheGroups;
+    }
+
+    /**
      * Updates the view from the current model state. Invoked when a currently displayed
      * query is changed.
      */

@@ -26,9 +26,13 @@ import java.util.stream.Collectors;
 
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
 
+import org.apache.cayenne.CayenneRuntimeException;
+import org.apache.cayenne.db.Dialects;
 import org.apache.cayenne.map.ObjEntity;
 import org.apache.cayenne.map.NamedSQLQuery;
+import org.apache.cayenne.projecttools.validation.Inspection;
 import org.apache.cayenne.modeler.project.ProjectComparators;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.toolkit.text.QueryStatusLine;
@@ -58,6 +62,9 @@ public class SQLQueryView extends TextQueryView<NamedSQLQuery> {
         this.properties = new SQLQueryPropertiesPanel(session);
         initLayout(scripts, statusLine, null, null, propertiesPanel());
         initBindings();
+
+        problems.field(queryRoot, Inspection.SQL_QUERY_NO_ROOT)
+                .field(properties.getCacheGroupsField(), Inspection.QUERY_MULTI_CACHE_GROUP);
     }
 
     // the root of the query, followed by the rest of its properties
@@ -76,7 +83,11 @@ public class SQLQueryView extends TextQueryView<NamedSQLQuery> {
     }
 
     private void initBindings() {
-        session.addQueryDisplayListener(e -> initFromModel());
+        session.addQueryDisplayListener(e -> {
+            initFromModel();
+            showProblems(e);
+            revealScript(e.getInspection());
+        });
 
         // the status line is about the script shown, so it is updated with a check of that script
         scripts.setSelectionListener(() -> {
@@ -106,6 +117,37 @@ public class SQLQueryView extends TextQueryView<NamedSQLQuery> {
 
         properties.initFromModel(query);
         scripts.setQuery(query);
+    }
+
+    // goes to the script that the inspection checks; runs after the display event is processed, as the editors
+    // select their tabs while processing it
+    private void revealScript(Inspection inspection) {
+        String key = switch (inspection) {
+            case SQL_QUERY_NO_DEFAULT_SQL -> SQLScriptTabs.DEFAULT_SCRIPT;
+            case SQL_QUERY_INVALID_DIALECT -> invalidDialect();
+            case null, default -> null;
+        };
+
+        if (key != null) {
+            SwingUtilities.invokeLater(() -> scripts.revealScript(key));
+        }
+    }
+
+    // the first dialect of the query with a name that the validation rejects
+    private String invalidDialect() {
+        NamedSQLQuery query = getQuery();
+        if (query == null) {
+            return null;
+        }
+
+        for (String dialect : query.getDialectSql().keySet()) {
+            try {
+                Dialects.checkName(dialect);
+            } catch (CayenneRuntimeException e) {
+                return dialect;
+            }
+        }
+        return null;
     }
 
     // a reaction to each check of a script by its editor

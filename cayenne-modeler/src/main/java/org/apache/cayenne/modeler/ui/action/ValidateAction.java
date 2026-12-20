@@ -16,31 +16,23 @@
  *  specific language governing permissions and limitations
  *  under the License.
  ****************************************************************/
-
 package org.apache.cayenne.modeler.ui.action;
 
-import org.apache.cayenne.modeler.Application;
-import org.apache.cayenne.modeler.toolkit.AppAction;
-import org.apache.cayenne.modeler.ui.project.validator.ProjectValidatorDialog;
-import org.apache.cayenne.projecttools.validation.ProjectValidator;
-import org.apache.cayenne.validation.ValidationFailure;
-import org.apache.cayenne.validation.ValidationResult;
-
-import javax.swing.*;
-import java.awt.*;
+import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
-import java.util.List;
+import javax.swing.KeyStroke;
+
+import org.apache.cayenne.modeler.Application;
+import org.apache.cayenne.modeler.project.ProjectSession;
+import org.apache.cayenne.modeler.toolkit.AppAction;
+import org.apache.cayenne.modeler.ui.project.validator.ProblemsPanel;
 
 /**
- * UI action that performs full project validation.
+ * Validates the whole project and shows the problems in the Problems panel of the dock.
  */
 public class ValidateAction extends AppAction {
-
-    private ProjectValidatorDialog dialog;
 
     public ValidateAction(Application application) {
         super(application, "Validate Project");
@@ -52,42 +44,22 @@ public class ValidateAction extends AppAction {
                 Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx() | InputEvent.SHIFT_DOWN_MASK);
     }
 
-    /**
-     * Validates project for possible conflicts and incomplete mappings.
-     */
     @Override
     public void performAction(ActionEvent e) {
-
-        ProjectValidator projectValidator = app.getProjectValidator();
-        ValidationResult validationResult = projectValidator.validate(getCurrentProject());
-
-        if (!validationResult.getFailures().isEmpty()) {
-            showFailures(validationResult.getFailures());
-        } else {
-            if (dialog != null && dialog.isDisplayable()) {
-                dialog.dispose();
-            }
-            JOptionPane.showMessageDialog(app.getFrame(), "Cayenne project is valid.");
-        }
+        validate(app);
+        app.getFrame().getDock().show(ProblemsPanel.ID);
     }
 
     /**
-     * Displays the given failures, reusing the existing validator dialog if one is open.
-     * Used both by this action and by other callers that need to surface failures (project
-     * open, save-as) so that at most one dialog is visible at a time.
+     * Validates the whole open project and stores the result. Opens the Problems panel if there are problems, without
+     * taking the focus.
      */
-    public void showFailures(List<ValidationFailure> failures) {
-        if (dialog == null || !dialog.isDisplayable()) {
-            dialog = new ProjectValidatorDialog(getProjectSession(), app.getFrame(), failures);
-            dialog.addWindowListener(new WindowAdapter() {
-                @Override
-                public void windowClosed(WindowEvent e) {
-                    dialog = null;
-                }
-            });
-            dialog.open();
-        } else {
-            dialog.refresh(failures);
+    public static void validate(Application app) {
+        ProjectSession session = app.getFrame().getProjectSession();
+        session.validation().setFullResult(app.getProjectValidator().validate(session.project()).getFailures());
+
+        if (!session.validation().getFullResult().isEmpty()) {
+            app.getFrame().getDock().show(ProblemsPanel.ID);
         }
     }
 }

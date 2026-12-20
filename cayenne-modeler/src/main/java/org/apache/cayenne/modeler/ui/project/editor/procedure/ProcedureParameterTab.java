@@ -22,6 +22,8 @@ package org.apache.cayenne.modeler.ui.project.editor.procedure;
 import org.apache.cayenne.db.TypesMapping;
 import org.apache.cayenne.map.Procedure;
 import org.apache.cayenne.map.ProcedureParameter;
+import org.apache.cayenne.projecttools.validation.Inspection;
+import org.apache.cayenne.modeler.ui.project.validator.TableProblems;
 import org.apache.cayenne.modeler.event.display.ProcedureDisplayEvent;
 import org.apache.cayenne.modeler.event.display.ProcedureDisplayListener;
 import org.apache.cayenne.modeler.event.display.ProcedureParameterDisplayEvent;
@@ -131,6 +133,7 @@ public class ProcedureParameterTab extends ProjectPanel implements ProcedurePara
 
         // Create table with two columns and no rows.
         table = new CMTable();
+        TableProblems.install(table, session);
         table.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
         table.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
 
@@ -336,5 +339,21 @@ public class ProcedureParameterTab extends ProjectPanel implements ProcedurePara
         removeParameterMenu.setEnabled(removeParameterButton.isEnabled());
         moveUpMenu.setEnabled(moveUp.isEnabled());
         moveDownMenu.setEnabled(moveDown.isEnabled());
+    }
+
+    /**
+     * Goes to the cell of the selected row that a validation inspection checks.
+     */
+    public void revealProblem(Inspection inspection) {
+        TableProblems.reveal(table, problemColumn(inspection));
+    }
+
+    // the column of the cell that an inspection checks
+    private static int problemColumn(Inspection inspection) {
+        return switch (inspection) {
+            case PROCEDURE_PARAMETER_NO_TYPE -> ProcedureParameterTableModel.PARAMETER_TYPE;
+            case PROCEDURE_PARAMETER_NO_DIRECTION -> ProcedureParameterTableModel.PARAMETER_DIRECTION;
+            case null, default -> ProcedureParameterTableModel.PARAMETER_NAME;
+        };
     }
 }

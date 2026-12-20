@@ -51,8 +51,13 @@ public enum Inspection {
             "ObjRelationships with same source and target entities"),
     OBJ_RELATIONSHIP_INVALID_MAPPING(Group.OBJ_RELATIONSHIP, "ObjRelationship has invalid mapping to a DbRelationship"),
     OBJ_RELATIONSHIP_NULLIFY_NOT_NULL(Group.OBJ_RELATIONSHIP, "Nullify delete rule with a mandatory foreign key"),
+    /**
+     * @deprecated the same as {@link #OBJ_RELATIONSHIP_SEMANTIC_DUPLICATE}, so it is not checked anymore. Kept, so that
+     * the projects that turned it off still load.
+     */
+    @Deprecated(since = "6.0")
     OBJ_RELATIONSHIP_DUPLICATE_IN_ENTITY(Group.OBJ_RELATIONSHIP,
-            "Duplicate of an ObjRelationship in the same ObjEntity"),
+            "Duplicate of an ObjRelationship in the same ObjEntity", true),
 
     DB_ENTITY_NO_NAME(Group.DB_ENTITY, "Empty DbEntity name"),
     DB_ENTITY_NAME_DUPLICATE(Group.DB_ENTITY, "Duplicate of a DbEntity name"),

@@ -16,33 +16,33 @@
  *  specific language governing permissions and limitations
  *  under the License.
  ****************************************************************/
+package org.apache.cayenne.modeler.pref.adapters;
 
-package org.apache.cayenne.modeler.ui.project.validator;
+import org.apache.cayenne.modeler.pref.PrefsAdapter;
 
-import javax.swing.JFrame;
-
-import org.apache.cayenne.map.DataMap;
-import org.apache.cayenne.modeler.project.ProjectSession;
-import org.apache.cayenne.modeler.event.display.DataMapDisplayEvent;
-import org.apache.cayenne.validation.ValidationFailure;
+import java.util.Arrays;
+import java.util.LinkedHashSet;
+import java.util.Set;
+import java.util.prefs.Preferences;
 
 /**
- * DataMap validation message.
+ * The state of the Problems panel of a project: the keys of the collapsed groups.
  */
-public class DataMapErrorMsg extends ValidationDisplayHandler {
+public final class ProblemsPrefs extends PrefsAdapter {
 
-    protected DataMap map;
+    public static final String NODE = "problems";
+    public static final String COLLAPSED = "collapsed";
 
-    public DataMapErrorMsg(ValidationFailure result) {
-        super(result);
-
-        Object object = result.getSource();
-        map = (DataMap) object;
+    public ProblemsPrefs(Preferences prefs) {
+        super(prefs);
     }
 
-    public void displayField(ProjectSession session, JFrame frame) {
-        DataMapDisplayEvent event;
-        event = new DataMapDisplayEvent(frame, project, map);
-        session.displayDataMap(event);
+    public Set<String> getCollapsed() {
+        String collapsed = prefs.get(COLLAPSED, "");
+        return collapsed.isEmpty() ? new LinkedHashSet<>() : new LinkedHashSet<>(Arrays.asList(collapsed.split("\n")));
+    }
+
+    public void setCollapsed(Set<String> keys) {
+        putOrRemove(COLLAPSED, keys.isEmpty() ? null : String.join("\n", keys));
     }
 }

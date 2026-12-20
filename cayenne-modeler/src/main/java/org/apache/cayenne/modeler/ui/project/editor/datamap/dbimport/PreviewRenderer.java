@@ -19,12 +19,11 @@
 package org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport;
 
 import java.awt.Component;
-import java.awt.Graphics;
 import javax.swing.Icon;
 import javax.swing.JTree;
 import javax.swing.tree.DefaultTreeCellRenderer;
 
-import org.apache.cayenne.dbsync.reverse.filters.FilterDecision.Outcome;
+import org.apache.cayenne.modeler.toolkit.icon.CompositeIcon;
 import org.apache.cayenne.modeler.toolkit.icon.IconFactory;
 import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.DbPreviewPanel.Kind;
 import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.DbPreviewPanel.PreviewNode;
@@ -54,7 +53,7 @@ class PreviewRenderer extends DefaultTreeCellRenderer {
         super.getTreeCellRendererComponent(tree, value, selected, expanded, leaf, row, hasFocus);
         PreviewNode node = (PreviewNode) value;
         Icon icon = icon(node.kind);
-        setIcon(node.decision != null ? new OutcomeIcon(node.decision.outcome(), icon) : icon);
+        setIcon(node.decision != null ? new CompositeIcon(OutcomeMarker.of(node.decision.outcome()), icon) : icon);
         return this;
     }
 
@@ -67,31 +66,5 @@ class PreviewRenderer extends DefaultTreeCellRenderer {
             case PROCEDURE -> PROCEDURE_ICON;
             case LOADING -> null;
         };
-    }
-
-    /**
-     * The outcome marker of a DB object, followed by its icon.
-     */
-    private record OutcomeIcon(Outcome outcome, Icon icon) implements Icon {
-
-        private static final int GAP = 5;
-
-        @Override
-        public int getIconWidth() {
-            return OutcomeMarker.SIZE + GAP + (icon != null ? icon.getIconWidth() : 0);
-        }
-
-        @Override
-        public int getIconHeight() {
-            return Math.max(OutcomeMarker.SIZE, icon != null ? icon.getIconHeight() : 0);
-        }
-
-        @Override
-        public void paintIcon(Component c, Graphics g, int x, int y) {
-            new OutcomeMarker(outcome).paintIcon(c, g, x, y + (getIconHeight() - OutcomeMarker.SIZE) / 2);
-            if (icon != null) {
-                icon.paintIcon(c, g, x + OutcomeMarker.SIZE + GAP, y + (getIconHeight() - icon.getIconHeight()) / 2);
-            }
-        }
     }
 }

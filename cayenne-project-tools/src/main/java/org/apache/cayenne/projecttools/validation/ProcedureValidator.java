@@ -50,7 +50,7 @@ class ProcedureValidator extends ProjectNodeValidator<Procedure> {
         // Must have name
         String name = procedure.getName();
         if (Util.isEmptyString(name)) {
-            addFailure(validationResult, procedure, "Unnamed Procedure");
+            addFailure(validationResult, procedure, "Name is not set");
         }
     }
 
@@ -68,7 +68,7 @@ class ProcedureValidator extends ProjectNodeValidator<Procedure> {
             }
 
             if (name.equals(otherProcedure.getName())) {
-                addFailure(validationResult, procedure, "Duplicate Procedure name: %s", procedure.getName());
+                addFailure(validationResult, procedure, "Another Procedure has the same name");
                 return;
             }
         }
@@ -81,8 +81,7 @@ class ProcedureValidator extends ProjectNodeValidator<Procedure> {
         }
         List<ProcedureParameter> parameters = procedure.getCallParameters();
         if (parameters.isEmpty()) {
-            addFailure(validationResult, procedure, "Procedure '%s' returns a value, but has no parameters",
-                    procedure.getName());
+            addFailure(validationResult, procedure, "Returns a value, but has no parameters");
         }
     }
 }

@@ -16,37 +16,38 @@
  *  specific language governing permissions and limitations
  *  under the License.
  ****************************************************************/
-package org.apache.cayenne.modeler.ui.project.validator;
+package org.apache.cayenne.modeler.toolkit.icon;
 
-import javax.swing.JFrame;
+import java.awt.Component;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import javax.swing.Icon;
 
-import org.apache.cayenne.map.DataMap;
-import org.apache.cayenne.map.Embeddable;
-import org.apache.cayenne.modeler.project.ProjectSession;
-import org.apache.cayenne.modeler.event.display.EmbeddableDisplayEvent;
-import org.apache.cayenne.validation.ValidationFailure;
+/**
+ * An icon drawn at another size, e.g. a dialog icon of the look and feel at the size of a tab icon. Meant for vector
+ * icons, that stay sharp when scaled.
+ */
+public record ScaledIcon(Icon icon, int size) implements Icon {
 
-public class EmbeddableErrorMsg extends ValidationDisplayHandler {
-
-    protected DataMap map;
-    protected Embeddable embeddable;
-
-    public EmbeddableErrorMsg(ValidationFailure result) {
-        super(result);
-
-        Object object = result.getSource();
-        embeddable = (Embeddable) object;
-        map = embeddable.getDataMap();
+    @Override
+    public int getIconWidth() {
+        return size;
     }
 
     @Override
-    public void displayField(ProjectSession session, JFrame frame) {
-        EmbeddableDisplayEvent event = new EmbeddableDisplayEvent(
-                frame,
-                project,
-                map,
-                embeddable);
-        session.displayEmbeddable(event);
+    public int getIconHeight() {
+        return size;
     }
 
+    @Override
+    public void paintIcon(Component c, Graphics g, int x, int y) {
+        Graphics2D g2 = (Graphics2D) g.create();
+        try {
+            g2.translate(x, y);
+            g2.scale((double) size / icon.getIconWidth(), (double) size / icon.getIconHeight());
+            icon.paintIcon(c, g2, 0, 0);
+        } finally {
+            g2.dispose();
+        }
+    }
 }

@@ -21,10 +21,26 @@ package org.apache.cayenne.modeler.event.display;
 
 import java.util.EventObject;
 
+import org.apache.cayenne.projecttools.validation.Inspection;
 
 public abstract class DisplayEvent extends EventObject {
 
+    private Inspection inspection;
+
     protected DisplayEvent(Object source) {
         super(source);
+    }
+
+    /**
+     * Returns the inspection of a validation problem, if the object is displayed to fix that problem. The editor then
+     * shows the tab, table row or field that the inspection checks. The event is delivered even if the object is
+     * displayed already.
+     */
+    public Inspection getInspection() {
+        return inspection;
+    }
+
+    public void setInspection(Inspection inspection) {
+        this.inspection = inspection;
     }
 }

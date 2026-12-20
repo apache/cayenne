@@ -52,7 +52,7 @@ class ObjEntityValidator extends ProjectNodeValidator<ObjEntity> {
         // Must have name
         String name = entity.getName();
         if (Util.isEmptyString(name)) {
-            addFailure(validationResult, entity, "Unnamed ObjEntity");
+            addFailure(validationResult, entity, "Name is not set");
         }
     }
 
@@ -69,7 +69,7 @@ class ObjEntityValidator extends ProjectNodeValidator<ObjEntity> {
                 continue;
             }
             if (name.equals(otherEnt.getName())) {
-                addFailure(validationResult, entity, "Duplicate ObjEntity name: '%s'", name);
+                addFailure(validationResult, entity, "Another ObjEntity has the same name");
                 break;
             }
         }
@@ -87,7 +87,8 @@ class ObjEntityValidator extends ProjectNodeValidator<ObjEntity> {
             ObjEntity conflictingEntity = nextMap.getObjEntity(name);
             if (conflictingEntity != null
                     && !Objects.equals(conflictingEntity.getClassName(), entity.getClassName())) {
-                addFailure(validationResult, entity, "Duplicate ObjEntity name in another DataMap: '%s'", name);
+                addFailure(validationResult, entity, "An ObjEntity in DataMap '%s' has the same name",
+                        nextMap.getName());
                 break;
             }
         }
@@ -97,7 +98,7 @@ class ObjEntityValidator extends ProjectNodeValidator<ObjEntity> {
 
         // validate DbEntity presence
         if (entity.getDbEntity() == null && !entity.isAbstract()) {
-            addFailure(validationResult, entity, "ObjEntity '%s' has no DbEntity mapping", entity.getName());
+            addFailure(validationResult, entity, "DbEntity is not set");
         }
     }
 
@@ -110,17 +111,17 @@ class ObjEntityValidator extends ProjectNodeValidator<ObjEntity> {
         }
 
         String invalidChars = NameValidator.invalidCharsInJavaClassName(className);
+        String invalidStart = NameValidator.invalidStartInJavaClassName(className);
 
         if (invalidChars != null) {
-            addFailure(validationResult, entity, "ObjEntity '%s' Java class '%s' contains invalid characters: %s",
-                    entity.getName(), className, invalidChars);
+            addFailure(validationResult, entity, "Java class contains invalid characters: %s",
+                    quotedChars(invalidChars));
+        } else if (invalidStart != null) {
+            addFailure(validationResult, entity, "Java class contains a part starting with '%s'", invalidStart);
         } else if (NameValidator.invalidJavaClassComponents(className)) {
-            addFailure(validationResult, entity,
-                    "Java class '%s' of ObjEntity '%s' contains a reserved word or an empty name component",
-                    className, entity.getName());
+            addFailure(validationResult, entity, "Java class contains a reserved word or an empty part");
         } else if (className.indexOf('.') < 0) {
-            addFailure(validationResult, entity, "Java class '%s' of ObjEntity '%s' is in a default package",
-                    className, entity.getName());
+            addFailure(validationResult, entity, "Java class has no package");
         }
     }
 
@@ -134,18 +135,18 @@ class ObjEntityValidator extends ProjectNodeValidator<ObjEntity> {
         String invalidChars = NameValidator.invalidCharsInJavaClassName(superClassName);
 
         if (invalidChars != null) {
-            addFailure(validationResult, entity, "ObjEntity '%s' Java superclass '%s' contains invalid characters: %s",
-                    entity.getName(), superClassName, invalidChars);
+            addFailure(validationResult, entity, "Java superclass contains invalid characters: %s",
+                    quotedChars(invalidChars));
+        } else if (NameValidator.invalidStartInJavaClassName(superClassName) != null) {
+            addFailure(validationResult, entity, "Java superclass contains a part starting with '%s'",
+                    NameValidator.invalidStartInJavaClassName(superClassName));
         } else if (NameValidator.invalidJavaClassComponents(superClassName)) {
-            addFailure(validationResult, entity,
-                    "ObjEntity '%s' Java superclass '%s' contains a reserved word or an empty name component",
-                    entity.getName(), superClassName);
+            addFailure(validationResult, entity, "Java superclass contains a reserved word or an empty part");
         }
 
         if (entity.getDbEntityName() != null && entity.getSuperEntityName() != null) {
-            addFailure(validationResult, entity,
-                    "Sub ObjEntity '%s' has database table declaration different from super ObjEntity '%s'",
-                    entity.getName(), entity.getSuperEntityName());
+            addFailure(validationResult, entity, "Has its own DbEntity, but must use the one of its super entity '%s'",
+                    entity.getSuperEntityName());
         }
     }
 }

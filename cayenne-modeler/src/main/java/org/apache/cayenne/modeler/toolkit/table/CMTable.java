@@ -32,7 +32,11 @@ import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.EventObject;
+import java.util.List;
 import java.util.function.BiConsumer;
+import java.util.function.Function;
+
+import org.apache.cayenne.modeler.toolkit.ProblemTooltip;
 
 /**
  * Common superclass of tables used in Cayenne. Contains some common configuration settings and utility methods.
@@ -48,6 +52,9 @@ public class CMTable extends JTable {
     private BiConsumer<Integer, Boolean> sortChangedListener;
     private boolean isColumnWidthChanged;
 
+    // the messages of the problems of a row object
+    private Function<Object, List<String>> problems;
+
     public CMTable() {
         setRowHeight(25);
         setRowMargin(3);
@@ -56,6 +63,65 @@ public class CMTable extends JTable {
 
         getTableHeader().addMouseListener(new HeaderListener());
         setSelectionModel(new CayenneListSelectionModel());
+    }
+
+    /**
+     * Marks the rows with the problems of their objects: a red tint over the row, and the messages as the tooltip of
+     * the row. The table must be repainted when the problems change.
+     *
+     * @param problems returns the messages of the problems of a row object, empty if there are none
+     */
+    public void markProblems(Function<Object, List<String>> problems) {
+        this.problems = problems;
+    }
+
+    // the tint is painted over the rendered cells, so the renderers stay as they are
+    @Override
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g);
+
+        CMTableModel model = getCayenneModel();
+        if (problems == null || model == null || getRowCount() == 0) {
+            return;
+        }
+
+        Rectangle clip = g.getClipBounds();
+        int first = Math.max(0, rowAtPoint(new Point(0, clip.y)));
+        int last = rowAtPoint(new Point(0, clip.y + clip.height - 1));
+        if (last < 0) {
+            last = getRowCount() - 1;
+        }
+
+        Color red = UIManager.getColor("Actions.Red");
+        if (red == null) {
+            return;
+        }
+
+        Graphics2D g2 = (Graphics2D) g.create();
+        try {
+            g2.setColor(new Color(red.getRed(), red.getGreen(), red.getBlue(), 40));
+            for (int row = first; row <= last && row < model.getRowCount(); row++) {
+                if (!problems.apply(model.getObjectList().get(row)).isEmpty()) {
+                    Rectangle bounds = getCellRect(row, 0, true);
+                    g2.fillRect(clip.x, bounds.y, clip.width, bounds.height);
+                }
+            }
+        } finally {
+            g2.dispose();
+        }
+    }
+
+    @Override
+    public String getToolTipText(MouseEvent event) {
+        CMTableModel model = getCayenneModel();
+        int row = rowAtPoint(event.getPoint());
+        if (problems != null && model != null && row >= 0 && row < model.getRowCount()) {
+            String tooltip = ProblemTooltip.of(problems.apply(model.getObjectList().get(row)));
+            if (tooltip != null) {
+                return tooltip;
+            }
+        }
+        return super.getToolTipText(event);
     }
 
     @Override

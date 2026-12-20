@@ -75,6 +75,11 @@ class QLEditor extends ProjectPanel {
     /**
      * Inserts the text at the caret, in place of the selection.
      */
+    @Override
+    public boolean requestFocusInWindow() {
+        return editor.requestFocusInWindow();
+    }
+
     void insert(String text) {
         editor.insert(text);
     }

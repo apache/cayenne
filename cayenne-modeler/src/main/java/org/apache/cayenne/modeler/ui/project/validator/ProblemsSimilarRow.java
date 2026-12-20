@@ -16,40 +16,37 @@
  *  specific language governing permissions and limitations
  *  under the License.
  ****************************************************************/
-
 package org.apache.cayenne.modeler.ui.project.validator;
 
-import javax.swing.JFrame;
+import javax.swing.BorderFactory;
+import javax.swing.JLabel;
+import javax.swing.UIManager;
 
-import org.apache.cayenne.project.Project;
-import org.apache.cayenne.map.DataMap;
-import org.apache.cayenne.map.Procedure;
-import org.apache.cayenne.modeler.project.ProjectSession;
-import org.apache.cayenne.modeler.event.display.ProcedureDisplayEvent;
-import org.apache.cayenne.validation.ValidationFailure;
+/**
+ * Stands for the objects with the same single problem that the Problems panel doesn't list, past the first few. A
+ * click lists them.
+ */
+class ProblemsSimilarRow extends ProblemsRow {
 
+    private final String key;
 
-public class ProcedureErrorMsg extends ValidationDisplayHandler {
+    ProblemsSimilarRow(ProblemsPanel panel, int level, String key, int count) {
+        super(panel, level);
+        this.key = key;
 
-    public ProcedureErrorMsg(ValidationFailure result) {
-        super(result);
+        JLabel label = new JLabel(count + " similar problems");
+        label.setForeground(UIManager.getColor("Label.disabledForeground"));
+        label.setBorder(BorderFactory.createEmptyBorder(0, ProblemsGroupRow.TOGGLE_WIDTH, 0, 0));
+        add(label);
     }
 
-    public void displayField(ProjectSession session, JFrame frame) {
-        Object object = super.validationFailure.getSource();
+    @Override
+    Object key() {
+        return key;
+    }
 
-        Project project = session
-                .project();
-
-        Procedure procedure = (Procedure) object;
-        DataMap map = procedure.getDataMap();
-
-        ProcedureDisplayEvent event = new ProcedureDisplayEvent(
-                frame,
-                project,
-                map,
-                procedure,
-                true);
-        session.displayProcedure(event);
+    @Override
+    void activate() {
+        panel().showSimilar(key);
     }
 }

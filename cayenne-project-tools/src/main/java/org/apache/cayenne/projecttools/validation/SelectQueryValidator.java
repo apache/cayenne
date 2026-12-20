@@ -43,13 +43,13 @@ class SelectQueryValidator extends BaseQueryValidator<NamedSelectQuery> {
         SelectQueryInfo info = SelectQueryInfo.parse(node);
         if (info.isEmpty()) {
             performer.performIfEnabled(Inspection.OBJECT_SELECT_NO_ROOT,
-                    () -> addFailure(validationResult, node, "Query '%s' is empty", node.getName()));
+                    () -> addFailure(validationResult, node, "Query is empty"));
             return;
         }
 
         if (!info.isValid()) {
             performer.performIfEnabled(Inspection.OBJECT_SELECT_INVALID_QL,
-                    () -> addFailure(validationResult, node, "Query '%s' can't be parsed: %s", node.getName(),
+                    () -> addFailure(validationResult, node, "Syntax error: %s",
                             info.error().getUnlabeledMessage()));
             return;
         }
@@ -62,8 +62,8 @@ class SelectQueryValidator extends BaseQueryValidator<NamedSelectQuery> {
                 case ORDER_BY -> Inspection.OBJECT_SELECT_INVALID_ORDERING_PATH;
                 case PREFETCH -> Inspection.OBJECT_SELECT_INVALID_PREFETCH_PATH;
             };
-            performer.performIfEnabled(inspection, () -> addFailure(validationResult, node, "Query '%s': %s",
-                    node.getName(), problem.message()));
+            performer.performIfEnabled(inspection,
+                    () -> addFailure(validationResult, node, "%s", problem.message()));
         }
     }
 }

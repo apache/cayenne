@@ -49,7 +49,7 @@ class DbEntityValidator extends ProjectNodeValidator<DbEntity> {
         // Must have name
         String name = entity.getName();
         if (Util.isEmptyString(name)) {
-            addFailure(validationResult, entity, "Unnamed DbEntity");
+            addFailure(validationResult, entity, "Name is not set");
         }
     }
 
@@ -67,7 +67,7 @@ class DbEntityValidator extends ProjectNodeValidator<DbEntity> {
             }
 
             if (name.equals(otherEntity.getName())) {
-                addFailure(validationResult, entity, "Duplicate DbEntity name: %s", name);
+                addFailure(validationResult, entity, "Another DbEntity has the same name");
                 break;
             }
         }
@@ -78,7 +78,7 @@ class DbEntityValidator extends ProjectNodeValidator<DbEntity> {
      */
     private void checkForAttributes(DbEntity entity, ValidationResult validationResult) {
         if (entity.getAttributes().isEmpty()) {
-            addFailure(validationResult, entity, "DbEntity '%s' has no attributes defined", entity.getName());
+            addFailure(validationResult, entity, "No attributes");
         }
     }
 
@@ -95,6 +95,6 @@ class DbEntityValidator extends ProjectNodeValidator<DbEntity> {
         if (map == null || map.getMappedEntities(entity).isEmpty()) {
             return;
         }
-        addFailure(validationResult, entity, "DbEntity '%s' has no primary key attributes defined", entity.getName());
+        addFailure(validationResult, entity, "No primary key");
     }
 }

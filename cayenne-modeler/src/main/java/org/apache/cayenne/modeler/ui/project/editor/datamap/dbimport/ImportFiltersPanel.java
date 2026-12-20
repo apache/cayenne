@@ -45,6 +45,7 @@ import javax.swing.UIManager;
 
 import org.apache.cayenne.dbsync.reverse.filters.FilterDecision;
 import org.apache.cayenne.dbsync.reverse.filters.FilterRule;
+import org.apache.cayenne.modeler.toolkit.buttons.GlyphButtons;
 import org.apache.cayenne.modeler.toolkit.icon.IconFactory;
 import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.DbMetadata.MetaCatalog;
 import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.DbMetadata.MetaSchema;
@@ -186,7 +187,7 @@ class ImportFiltersPanel extends JPanel implements Scrollable {
             sortButton.addActionListener(e -> sortRules(container));
             buttons.add(sortButton);
         } else {
-            buttons.add(Box.createHorizontalStrut(FilterRuleRow.BUTTON_WIDTH));
+            buttons.add(Box.createHorizontalStrut(GlyphButtons.WIDTH));
         }
 
         JButton addButton = FilterRuleRow.inlineButton("+");
@@ -196,13 +197,13 @@ class ImportFiltersPanel extends JPanel implements Scrollable {
         addButton.addActionListener(e -> showAddMenu(addButton, container));
         buttons.add(addButton);
         if (removable) {
-            JButton removeButton = FilterRuleRow.inlineButton("×");
+            JButton removeButton = FilterRuleRow.inlineButton(GlyphButtons.CLOSE);
             removeButton.setToolTipText("Remove the " + (container instanceof Catalog ? "catalog" : "schema")
                     + " with all its rules");
             removeButton.addActionListener(e -> tab.edit(d -> DbImportRules.removeContainer(d, container)));
             buttons.add(removeButton);
         } else {
-            buttons.add(Box.createHorizontalStrut(FilterRuleRow.BUTTON_WIDTH));
+            buttons.add(Box.createHorizontalStrut(GlyphButtons.WIDTH));
         }
         header.add(buttons, BorderLayout.EAST);
         addRow(header);

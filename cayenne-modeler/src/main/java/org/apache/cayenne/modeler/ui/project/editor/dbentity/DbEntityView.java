@@ -21,6 +21,8 @@ package org.apache.cayenne.modeler.ui.project.editor.dbentity;
 
 import org.apache.cayenne.map.DbAttribute;
 import org.apache.cayenne.map.DbRelationship;
+import org.apache.cayenne.projecttools.validation.Inspection;
+import org.apache.cayenne.modeler.ui.project.validator.FieldProblems;
 import org.apache.cayenne.modeler.event.display.DbAttributeDisplayEvent;
 import org.apache.cayenne.modeler.event.display.DbEntityDisplayEvent;
 import org.apache.cayenne.modeler.event.display.DbRelationshipDisplayEvent;
@@ -43,6 +45,7 @@ public class DbEntityView extends ProjectTabbedPane {
 
     private final Component entityPanel;
     private final DbEntityPropertiesView attributeRelationshipTab;
+    private final FieldProblems problems;
     private int lastTabIndex;
 
     public DbEntityView(ProjectSession session) {
@@ -51,6 +54,10 @@ public class DbEntityView extends ProjectTabbedPane {
         this.attributeRelationshipTab = new DbEntityPropertiesView(session);
         initLayout();
         initBindings();
+
+        // the problems with no field of their own aren't marked, but are gone to
+        this.problems = new FieldProblems(session, session::getSelectedDbEntity)
+                .revealOnly(attributeRelationshipTab, Inspection.DB_ENTITY_NO_ATTRIBUTES, Inspection.DB_ENTITY_NO_PK);
     }
 
     private void initLayout() {
@@ -93,6 +100,9 @@ public class DbEntityView extends ProjectTabbedPane {
         resetRemoveButtons();
         setVisible(true);
         setSelectedIndex(lastTabIndex);
+
+        problems.refresh();
+        problems.reveal(e.getInspection());
     }
 
     private void currentDbRelationshipChanged(DbRelationshipDisplayEvent e) {
@@ -112,6 +122,9 @@ public class DbEntityView extends ProjectTabbedPane {
 
         relationshipPanel.selectRelationships(dbRels);
         attributeRelationshipTab.updateActions(dbRels);
+        if (e.getInspection() != null) {
+            relationshipPanel.revealProblem(e.getInspection());
+        }
     }
 
     private void currentDbAttributeChanged(DbAttributeDisplayEvent e) {
@@ -129,5 +142,8 @@ public class DbEntityView extends ProjectTabbedPane {
 
         attributePanel.selectAttributes(dbAttrs);
         attributeRelationshipTab.updateActions(dbAttrs);
+        if (e.getInspection() != null) {
+            attributePanel.revealProblem(e.getInspection());
+        }
     }
 }

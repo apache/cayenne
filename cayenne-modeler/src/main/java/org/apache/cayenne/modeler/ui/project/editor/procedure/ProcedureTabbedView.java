@@ -20,6 +20,8 @@
 package org.apache.cayenne.modeler.ui.project.editor.procedure;
 
 import org.apache.cayenne.map.ProcedureParameter;
+import org.apache.cayenne.projecttools.validation.Inspection;
+import org.apache.cayenne.modeler.ui.project.validator.FieldProblems;
 import org.apache.cayenne.modeler.event.display.ProcedureDisplayEvent;
 import org.apache.cayenne.modeler.event.display.ProcedureParameterDisplayEvent;
 import org.apache.cayenne.modeler.toolkit.ProjectTabbedPane;
@@ -36,6 +38,7 @@ public class ProcedureTabbedView extends ProjectTabbedPane {
 
     private final ProcedureTab procedurePanel;
     private final ProcedureParameterTab procedureParameterPanel;
+    private final FieldProblems problems;
 
     public ProcedureTabbedView(ProjectSession session) {
         super(session);
@@ -43,6 +46,10 @@ public class ProcedureTabbedView extends ProjectTabbedPane {
         procedureParameterPanel = new ProcedureParameterTab(session);
         initLayout();
         initBindings();
+
+        // the problems with no field of their own aren't marked, but are gone to
+        this.problems = new FieldProblems(session, session::getSelectedProcedure)
+                .revealOnly(procedureParameterPanel, Inspection.PROCEDURE_NO_PARAMS);
     }
 
     private void initLayout() {
@@ -76,6 +83,8 @@ public class ProcedureTabbedView extends ProjectTabbedPane {
                 this.setSelectedIndex(0);
             }
             this.setVisible(true);
+            problems.refresh();
+            problems.reveal(e.getInspection());
         }
     }
 
@@ -85,6 +94,9 @@ public class ProcedureTabbedView extends ProjectTabbedPane {
         if (parameters.length > 0) {
             setSelectedComponent(procedureParameterPanel);
             procedureParameterPanel.selectParameters(parameters);
+            if (e.getInspection() != null) {
+                procedureParameterPanel.revealProblem(e.getInspection());
+            }
         }
     }
 }

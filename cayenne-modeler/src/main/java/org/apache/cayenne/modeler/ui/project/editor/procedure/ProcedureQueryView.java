@@ -19,6 +19,8 @@
 
 package org.apache.cayenne.modeler.ui.project.editor.procedure;
 
+import org.apache.cayenne.projecttools.validation.Inspection;
+import org.apache.cayenne.modeler.ui.project.validator.FieldProblems;
 import org.apache.cayenne.modeler.ui.project.editor.EditorForm;
 import org.apache.cayenne.modeler.ui.project.editor.query.LabelCapsRenderer;
 import org.apache.cayenne.modeler.ui.project.editor.query.RawQueryPropertiesPanel;
@@ -58,11 +60,18 @@ public class ProcedureQueryView extends ProjectPanel {
     protected CMUndoableTextField comment;
     protected JComboBox<Procedure> queryRoot;
     protected SelectPropertiesPanel<NamedProcedureQuery> properties;
+    private final FieldProblems problems;
 
     public ProcedureQueryView(ProjectSession session) {
         super(session);
         initLayout();
         initBindings();
+
+        this.problems = new FieldProblems(session,
+                () -> session.getSelectedQuery() instanceof NamedProcedureQuery query ? query : null)
+                .field(name, Inspection.QUERY_NO_NAME, Inspection.QUERY_NAME_DUPLICATE)
+                .field(queryRoot, Inspection.PROCEDURE_QUERY_NO_ROOT, Inspection.PROCEDURE_QUERY_INVALID_ROOT)
+                .field(properties.getCacheGroupsField(), Inspection.QUERY_MULTI_CACHE_GROUP);
     }
 
     private void initLayout() {
@@ -123,7 +132,11 @@ public class ProcedureQueryView extends ProjectPanel {
             }
         });
 
-        session.addQueryDisplayListener(e -> initFromModel());
+        session.addQueryDisplayListener(e -> {
+            initFromModel();
+            problems.refresh();
+            problems.reveal(e.getInspection());
+        });
     }
 
     /**

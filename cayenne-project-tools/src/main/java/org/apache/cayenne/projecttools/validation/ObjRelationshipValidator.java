@@ -53,40 +53,39 @@ class ObjRelationshipValidator extends ProjectNodeValidator<ObjRelationship> {
                 .performIfEnabled(Inspection.OBJ_RELATIONSHIP_INVALID_REVERSED, this::validateReverse)
                 .performIfEnabled(Inspection.OBJ_RELATIONSHIP_SEMANTIC_DUPLICATE, this::checkForSemanticDuplicates)
                 .performIfEnabled(Inspection.OBJ_RELATIONSHIP_INVALID_MAPPING, this::validateMapping)
-                .performIfEnabled(Inspection.OBJ_RELATIONSHIP_NULLIFY_NOT_NULL, this::validateDeleteRule)
-                .performIfEnabled(Inspection.OBJ_RELATIONSHIP_DUPLICATE_IN_ENTITY, this::checkForDuplicatesInEntity);
+                .performIfEnabled(Inspection.OBJ_RELATIONSHIP_NULLIFY_NOT_NULL, this::validateDeleteRule);
     }
 
     private void checkForName(ObjRelationship relationship, ValidationResult validationResult) {
         if (Util.isEmptyString(relationship.getName())) {
-            addFailure(validationResult, relationship, "Unnamed ObjRelationship");
+            addFailure(validationResult, relationship, "Name is not set");
         }
     }
 
     private void checkForNameDuplicates(ObjRelationship relationship, ValidationResult validationResult) {
         if (relationship.getSourceEntity().getAttribute(relationship.getName()) != null) {
             // check if there are attributes having the same name
-            addFailure(validationResult, relationship,
-                    "ObjRelationship '%s' has the same name as one of ObjAttributes", toString(relationship));
+            addFailure(validationResult, relationship, "An ObjAttribute has the same name");
         }
     }
 
     private void validateName(ObjRelationship relationship, ValidationResult validationResult) {
         String invalidChars = NameValidator.invalidCharsInObjPathComponent(relationship.getName());
+        String invalidStart = NameValidator.invalidStartInObjPathComponent(relationship.getName());
 
         if (invalidChars != null) {
-            addFailure(validationResult, relationship, "ObjRelationship name '%s' contains invalid characters: %s",
-                    toString(relationship), invalidChars);
+            addFailure(validationResult, relationship, "Name contains invalid characters: %s",
+                    quotedChars(invalidChars));
+        } else if (invalidStart != null) {
+            addFailure(validationResult, relationship, "Name can't start with '%s'", invalidStart);
         } else if (NameValidator.invalidPersistentProperty(relationship.getName())) {
-            addFailure(validationResult, relationship, "ObjRelationship name '%s' is a reserved word",
-                    toString(relationship));
+            addFailure(validationResult, relationship, "Name clashes with a built-in property of persistent objects");
         }
     }
 
     private void checkForTarget(ObjRelationship relationship, ValidationResult validationResult) {
         if (relationship.getTargetEntity() == null) {
-            addFailure(validationResult, relationship, "ObjRelationship '%s' has no target entity",
-                    toString(relationship));
+            addFailure(validationResult, relationship, "Target is not set");
         }
     }
 
@@ -100,8 +99,7 @@ class ObjRelationshipValidator extends ProjectNodeValidator<ObjRelationship> {
                 && !reverseRelationship.getDbRelationships().isEmpty()
                 && !joinsToPK(reverseRelationship.getDbRelationships().getFirst())) {
             addFailure(validationResult, relationship,
-                    "ObjRelationship '%s' has join not to PK. This is not fully supported by Cayenne.",
-                    toString(relationship));
+                    "Neither it nor its reverse joins to a primary key, which Cayenne doesn't fully support");
         }
     }
 
@@ -126,9 +124,8 @@ class ObjRelationshipValidator extends ProjectNodeValidator<ObjRelationship> {
         ObjRelationship revRel = relationship.getReverseRelationship();
         if (relationship.getSourceEntity() != revRel.getTargetEntity()
                 || relationship.getTargetEntity() != revRel.getSourceEntity()) {
-            addFailure(validationResult, revRel,
-                    "Usage of super entity's relationships '%s' as reversed relationships for sub entity is discouraged",
-                    toString(revRel));
+            addFailure(validationResult, relationship,
+                    "Reverse '%s' connects different entities, probably via a super entity", toString(revRel));
         }
     }
 
@@ -142,8 +139,8 @@ class ObjRelationshipValidator extends ProjectNodeValidator<ObjRelationship> {
                     && relationship.getTargetEntity() == otherRelationship.getTargetEntity()
                     && relationship.getSourceEntity() == otherRelationship.getSourceEntity()
                     && relationship.getDbRelationshipPath().equals(otherRelationship.getDbRelationshipPath())) {
-                addFailure(validationResult, relationship, "ObjectRelationship '%s' duplicates relationship '%s'",
-                        toString(relationship), toString(otherRelationship));
+                addFailure(validationResult, relationship, "Same target and DB path as '%s'",
+                        otherRelationship.getName());
             }
         }
     }
@@ -153,16 +150,17 @@ class ObjRelationshipValidator extends ProjectNodeValidator<ObjRelationship> {
         // check for missing DbRelationship mappings
         List<DbRelationship> dbRels = relationship.getDbRelationships();
         if (dbRels.isEmpty()) {
-            addFailure(validationResult, relationship, "ObjRelationship '%s' has no DbRelationship mapping",
-                    toString(relationship));
-        } else {
+            addFailure(validationResult, relationship, "DB path is not set");
+        } else if (relationship.getTargetEntity() != null) {
+
+            // with no target entity, there is nothing to compare the mapping to. The missing target is reported on
+            // its own
             DbEntity expectedSrc = relationship.getSourceEntity().getDbEntity();
             DbEntity expectedTarget = relationship.getTargetEntity().getDbEntity();
             if ((dbRels.get(0)).getSourceEntity() != expectedSrc
                     || (dbRels.get(dbRels.size() - 1)).getTargetEntity() != expectedTarget) {
                 addFailure(validationResult, relationship,
-                        "ObjRelationship '%s' has incomplete DbRelationship mapping",
-                        toString(relationship));
+                        "DB path doesn't lead from the source DbEntity to the target's");
             }
         }
     }
@@ -193,36 +191,8 @@ class ObjRelationshipValidator extends ProjectNodeValidator<ObjRelationship> {
         }
 
         if (check) {
-            addFailure(validationResult, relationship,
-                    "ObjRelationship '%s' has a Nullify delete rule and a mandatory reverse relationship",
-                    toString(relationship));
-        }
-    }
-
-    /**
-     * Per CAY-1813, make sure two (or more) ObjRelationships do not map to the
-     * same database path.
-     */
-    private void checkForDuplicatesInEntity(ObjRelationship relationship, ValidationResult validationResult) {
-        if (relationship == null || relationship.getName() == null || relationship.getTargetEntityName() == null) {
-            return;
-        }
-
-        String dbRelationshipPath = relationship.getTargetEntityName() + "." + relationship.getDbRelationshipPath();
-        ObjEntity entity = relationship.getSourceEntity();
-        for (ObjRelationship otherRelationship : entity.getRelationships()) {
-            if (relationship == otherRelationship) {
-                continue;
-            }
-            String otherDbRelationshipPath = otherRelationship.getTargetEntityName()
-                    + "." + otherRelationship.getDbRelationshipPath();
-
-            if (dbRelationshipPath.equals(otherDbRelationshipPath)) {
-                addFailure(validationResult, relationship,
-                        "ObjEntity '%s' contains a duplicate ObjRelationship mapping ('%s' -> '%s')",
-                        entity.getName(), relationship.getName(), dbRelationshipPath);
-                return; // Duplicate found, stop.
-            }
+            addFailure(validationResult, relationship, "Delete rule is Nullify, but the reverse '%s' is mandatory",
+                    inverse.getName());
         }
     }
 

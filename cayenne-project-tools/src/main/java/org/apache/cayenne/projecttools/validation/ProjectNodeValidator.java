@@ -57,6 +57,22 @@ public abstract class ProjectNodeValidator<T extends ProjectNode> {
         validationResult.addFailure(new ProjectValidationFailure(source, message));
     }
 
+    /**
+     * Formats the invalid chars of a name for a message, e.g. "'#', '-'".
+     *
+     * @since 6.0
+     */
+    protected static String quotedChars(String chars) {
+        StringBuilder buf = new StringBuilder();
+        for (int i = 0; i < chars.length(); i++) {
+            if (i > 0) {
+                buf.append(", ");
+            }
+            buf.append('\'').append(chars.charAt(i)).append('\'');
+        }
+        return buf.toString();
+    }
+
     public void addFailure(ValidationResult validationResult, SimpleValidationFailure failure) {
         validationResult.addFailure(failure);
     }

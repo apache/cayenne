@@ -20,16 +20,14 @@ package org.apache.cayenne.modeler.ui.logconsole;
 
 import org.apache.cayenne.modeler.Application;
 import org.apache.cayenne.modeler.log.LogAppender;
-import org.apache.cayenne.modeler.pref.adapters.LogConsolePrefs;
-import org.apache.cayenne.modeler.toolkit.border.TopBorder;
 import org.apache.cayenne.modeler.toolkit.icon.IconFactory;
 import org.apache.cayenne.modeler.toolkit.AppPanel;
-import org.apache.cayenne.modeler.toolkit.AppAction;
-import org.apache.cayenne.modeler.ui.action.ShowLogConsoleAction;
+import org.apache.cayenne.modeler.ui.dock.DockTool;
 import org.apache.cayenne.util.Util;
 
-import javax.swing.Box;
+import javax.swing.BorderFactory;
 import javax.swing.JButton;
+import javax.swing.JComponent;
 import javax.swing.JScrollPane;
 import javax.swing.JTextPane;
 import javax.swing.JToolBar;
@@ -48,10 +46,12 @@ import java.awt.datatransfer.Clipboard;
 import java.awt.datatransfer.StringSelection;
 
 /**
- * Modeler log console — a panel with a text area filled with log messages of the application.
- * Always docked into the main frame.
+ * Modeler log console — a panel with a text area filled with log messages of the application. Shown as the "Logs"
+ * tool of the main frame dock.
  */
-public class LogConsole extends AppPanel implements LogAppender {
+public class LogConsole extends AppPanel implements LogAppender, DockTool {
+
+    public static final String ID = "log";
 
     private static final int TEXT_MAX_LENGTH = 500000;
 
@@ -80,16 +80,16 @@ public class LogConsole extends AppPanel implements LogAppender {
     }
 
     private final JTextComponent logView;
+    private final JToolBar toolbar;
     private final JButton clearItem;
     private final JButton copyItem;
-    private final JButton closeItem;
 
     public LogConsole(Application app) {
         super(app);
         this.logView = new JTextPane();
-        this.clearItem = new AppAction.CayenneToolbarButton(null, 0);
-        this.copyItem = new AppAction.CayenneToolbarButton(null, 0);
-        this.closeItem = new AppAction.CayenneToolbarButton(null, 0);
+        this.toolbar = new JToolBar();
+        this.clearItem = new JButton(IconFactory.buildIcon("icon-trash.png"));
+        this.copyItem = new JButton(IconFactory.buildIcon("icon-copy.png"));
 
         initLayout();
         initBindings();
@@ -98,43 +98,50 @@ public class LogConsole extends AppPanel implements LogAppender {
     private void initLayout() {
         setLayout(new BorderLayout());
 
-        JToolBar buttonsBar = new JToolBar();
-        buttonsBar.setBorder(TopBorder.create());
-        buttonsBar.setFloatable(false);
+        // shown by the dock in its header
+        toolbar.setFloatable(false);
+        toolbar.setOpaque(false);
+        toolbar.setBorder(null);
 
-        copyItem.setIcon(IconFactory.buildIcon("icon-copy.png"));
-        copyItem.setText("Copy");
-        buttonsBar.add(copyItem);
+        copyItem.setToolTipText("Copy the selected text, or the whole log");
+        copyItem.setFocusable(false);
+        toolbar.add(copyItem);
 
-        clearItem.setIcon(IconFactory.buildIcon("icon-trash.png"));
-        clearItem.setText("Clear");
-        buttonsBar.add(clearItem);
-
-        buttonsBar.add(Box.createHorizontalGlue());
-
-        closeItem.setIcon(IconFactory.buildIcon("icon-remove.png"));
-        closeItem.setText("Close");
-        buttonsBar.add(closeItem);
-
-        add(buttonsBar, BorderLayout.NORTH);
+        clearItem.setToolTipText("Clear the log");
+        clearItem.setFocusable(false);
+        toolbar.add(clearItem);
 
         logView.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
         logView.setEditable(false);
 
         JScrollPane scrollPane = new JScrollPane(logView);
-        scrollPane.setBorder(TopBorder.create());
+        scrollPane.setBorder(BorderFactory.createEmptyBorder());
         add(scrollPane, BorderLayout.CENTER);
     }
 
     private void initBindings() {
         clearItem.addActionListener(e -> clear());
         copyItem.addActionListener(e -> copy());
+    }
 
-        // Bind to the same action as the "Show log console" menu item so the menu's
-        // checkbox state and the close button stay unified through Action.SELECTED_KEY.
-        closeItem.setAction(app.getActionManager().getAction(ShowLogConsoleAction.class));
-        closeItem.setIcon(IconFactory.buildIcon("icon-remove.png"));
-        closeItem.setText("Close");
+    @Override
+    public String id() {
+        return ID;
+    }
+
+    @Override
+    public String title() {
+        return "Logs";
+    }
+
+    @Override
+    public JComponent component() {
+        return this;
+    }
+
+    @Override
+    public JComponent toolbar() {
+        return toolbar;
     }
 
     public void clear() {
@@ -156,28 +163,6 @@ public class LogConsole extends AppPanel implements LogAppender {
         Clipboard sysClip = Toolkit.getDefaultToolkit().getSystemClipboard();
         StringSelection data = new StringSelection(selectedText);
         sysClip.setContents(data, data);
-    }
-
-    public void toggle() {
-        if (new LogConsolePrefs(app.getPrefsLocator().appNode(LogConsolePrefs.NODE)).toggleShowConsole()) {
-            appear();
-        } else {
-            disappear();
-        }
-    }
-
-    public void showConsoleIfNeeded() {
-        if (new LogConsolePrefs(app.getPrefsLocator().appNode(LogConsolePrefs.NODE)).isShowConsole()) {
-            appear();
-        }
-    }
-
-    private void appear() {
-        app.getFrame().setDockComponent(this);
-    }
-
-    private void disappear() {
-        app.getFrame().setDockComponent(null);
     }
 
     @Override

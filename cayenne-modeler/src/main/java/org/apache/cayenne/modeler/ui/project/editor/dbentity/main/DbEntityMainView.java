@@ -23,6 +23,8 @@ import com.jgoodies.forms.builder.DefaultFormBuilder;
 import com.jgoodies.forms.layout.FormLayout;
 import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.map.DbKeyGenerator;
+import org.apache.cayenne.projecttools.validation.Inspection;
+import org.apache.cayenne.modeler.ui.project.validator.FieldProblems;
 import org.apache.cayenne.modeler.event.display.DbEntityDisplayEvent;
 import org.apache.cayenne.modeler.event.display.DbEntityDisplayListener;
 import org.apache.cayenne.modeler.event.model.DbEntityEvent;
@@ -62,6 +64,7 @@ public class DbEntityMainView extends ProjectPanel
     private final PKCustomSequenceGeneratorPanel customPKSequencePanel;
 
     private final JToolBar toolBar;
+    private final FieldProblems problems;
 
     public DbEntityMainView(ProjectSession session) {
         super(session);
@@ -77,6 +80,9 @@ public class DbEntityMainView extends ProjectPanel
         customPKSequencePanel = new PKCustomSequenceGeneratorPanel(session);
         initLayout();
         initBindings();
+
+        this.problems = new FieldProblems(session, session::getSelectedDbEntity)
+                .field(name, Inspection.DB_ENTITY_NO_NAME, Inspection.DB_ENTITY_NAME_DUPLICATE);
     }
 
     private void initLayout() {
@@ -211,6 +217,9 @@ public class DbEntityMainView extends ProjectPanel
             toolBar.getComponentAtIndex(4).setEnabled(true);
             toolBar.getComponentAtIndex(5).setEnabled(true);
         }
+
+        problems.refresh();
+        problems.reveal(e.getInspection());
     }
 
     void setEntityName(String newName) {

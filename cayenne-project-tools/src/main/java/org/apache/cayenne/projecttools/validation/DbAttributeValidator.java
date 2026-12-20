@@ -47,7 +47,7 @@ class DbAttributeValidator extends ProjectNodeValidator<DbAttribute> {
 
         // Must have name
         if (Util.isEmptyString(attribute.getName())) {
-            addFailure(validationResult, attribute, "Unnamed DbAttribute");
+            addFailure(validationResult, attribute, "Name is not set");
         }
     }
 
@@ -58,8 +58,7 @@ class DbAttributeValidator extends ProjectNodeValidator<DbAttribute> {
             return;
         }
         if (invalidChars != null) {
-            addFailure(validationResult, attribute, "DbAttribute name '%s' contains invalid characters: %s",
-                    name, invalidChars);
+            addFailure(validationResult, attribute, "Name contains invalid characters: %s", quotedChars(invalidChars));
         }
     }
 
@@ -67,7 +66,7 @@ class DbAttributeValidator extends ProjectNodeValidator<DbAttribute> {
 
         // all attributes must have type
         if (attribute.getType() == TypesMapping.NOT_DEFINED) {
-            addFailure(validationResult, attribute, "DbAttribute has no type");
+            addFailure(validationResult, attribute, "Type is not set");
         }
     }
 }

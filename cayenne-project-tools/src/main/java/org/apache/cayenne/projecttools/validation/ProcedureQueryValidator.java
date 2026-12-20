@@ -48,7 +48,7 @@ class ProcedureQueryValidator extends BaseQueryValidator<NamedProcedureQuery> {
         Object root = query.getRoot();
 
         if (root == null && map != null) {
-            addFailure(validationResult, query, "ProcedureQuery '%s' has no root", query.getName());
+            addFailure(validationResult, query, "Procedure is not set");
         }
     }
 
@@ -65,13 +65,11 @@ class ProcedureQueryValidator extends BaseQueryValidator<NamedProcedureQuery> {
 
             // procedure may have been deleted...
             if (map != null && map.getProcedure(procedure.getName()) != procedure) {
-                addFailure(validationResult, query, "ProcedureQuery '%s' has invalid Procedure root: %s",
-                        query.getName(), procedure.getName());
+                addFailure(validationResult, query, "Procedure '%s' doesn't exist", procedure.getName());
             }
         } else if (root instanceof String) {
             if (map != null && map.getProcedure(root.toString()) == null) {
-                addFailure(validationResult, query, "ProcedureQuery '%s' has invalid Procedure root: %s",
-                        query.getName(), root);
+                addFailure(validationResult, query, "Procedure '%s' doesn't exist", root);
             }
         }
     }

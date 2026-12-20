@@ -45,9 +45,9 @@ public class DisableInspectionAction extends UpdateInspectionsAction {
         EnumSet<Inspection> enabledInspections = EnumSet.copyOf(config.getEnabledInspections());
         enabledInspections.remove(inspection);
         putConfig(new ValidationConfig(enabledInspections));
-        super.performAction(e);
 
-        app.getActionManager().getAction(ValidateAction.class).performAction(e);
+        // the problems of the inspection disappear with no new validation run
+        super.performAction(e);
     }
 
     public DisableInspectionAction putInspection(Inspection inspection) {

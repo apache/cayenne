@@ -27,6 +27,8 @@ import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.map.EntityResolver;
 import org.apache.cayenne.map.ObjAttribute;
 import org.apache.cayenne.map.ObjEntity;
+import org.apache.cayenne.projecttools.validation.Inspection;
+import org.apache.cayenne.modeler.ui.project.validator.FieldProblems;
 import org.apache.cayenne.modeler.event.display.DbEntityDisplayEvent;
 import org.apache.cayenne.modeler.event.display.ObjEntityDisplayEvent;
 import org.apache.cayenne.modeler.event.display.ObjEntityDisplayListener;
@@ -78,6 +80,7 @@ public class ObjEntityMainView extends ProjectPanel implements ObjEntityDisplayL
     private final CMUndoableTextField comment;
     // borderless clickable button used as a label; needs to be a field to wire its listener in initBindings()
     private final JButton tableLabel;
+    private final FieldProblems problems;
 
     public ObjEntityMainView(ProjectSession session) {
         super(session);
@@ -94,6 +97,12 @@ public class ObjEntityMainView extends ProjectPanel implements ObjEntityDisplayL
         tableLabel = new JButton("Table/View:");
         initLayout();
         initBindings();
+
+        this.problems = new FieldProblems(session, session::getSelectedObjEntity)
+                .field(name, Inspection.OBJ_ENTITY_NO_NAME, Inspection.OBJ_ENTITY_NAME_DUPLICATE)
+                .field(dbEntityCombo, Inspection.OBJ_ENTITY_NO_DB_ENTITY)
+                .field(className, Inspection.OBJ_ENTITY_INVALID_CLASS)
+                .field(superClassName, Inspection.OBJ_ENTITY_INVALID_SUPER_CLASS);
     }
 
     private void initLayout() {
@@ -414,6 +423,8 @@ public class ObjEntityMainView extends ProjectPanel implements ObjEntityDisplayL
         }
 
         initFromModel(entity);
+        problems.refresh();
+        problems.reveal(e.getInspection());
     }
 
     private List<ObjAttribute> getDuplicatedAttributes(ObjEntity superEntity) {

@@ -85,7 +85,6 @@ public class GlobalActions {
                 GenerateDBAction.class.getName(),
                 PasteAction.class.getName(),
                 ShowInspectionsAction.class.getName(),
-                ShowInspectionAction.class.getName(),
                 UpdateInspectionsAction.class.getName(),
                 DisableInspectionAction.class.getName()
         ));
@@ -210,7 +209,6 @@ public class GlobalActions {
 
 
         registerAction(new ShowInspectionsAction(application));
-        registerAction(new ShowInspectionAction(application));
         registerAction(new UpdateInspectionsAction(application));
         registerAction(new DisableInspectionAction(application));
     }

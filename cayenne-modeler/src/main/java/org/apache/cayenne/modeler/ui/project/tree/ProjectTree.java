@@ -58,7 +58,6 @@ import org.apache.cayenne.modeler.event.model.ProcedureEvent;
 import org.apache.cayenne.modeler.event.model.ProcedureListener;
 import org.apache.cayenne.modeler.event.model.QueryEvent;
 import org.apache.cayenne.modeler.event.model.QueryListener;
-import org.apache.cayenne.modeler.toolkit.Renderers;
 import org.apache.cayenne.modeler.toolkit.border.TopBorder;
 import org.apache.cayenne.modeler.ui.action.CopyAction;
 import org.apache.cayenne.modeler.ui.action.CreateDataMapAction;
@@ -86,7 +85,6 @@ import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
 import javax.swing.JTree;
 import javax.swing.SwingUtilities;
-import javax.swing.UIManager;
 import javax.swing.event.TreeExpansionEvent;
 import javax.swing.event.TreeSelectionEvent;
 import javax.swing.event.TreeSelectionListener;
@@ -119,8 +117,6 @@ public class ProjectTree extends JTree
 
     private static final Logger LOGGER = LoggerFactory.getLogger(ProjectTree.class);
 
-    private static final Color SELECTION_COLOR = UIManager.getColor("Tree.selectionBackground");
-
     private final ProjectSession session;
     private final TreeSelectionListener treeSelectionListener;
     private JPopupMenu popup;
@@ -128,7 +124,7 @@ public class ProjectTree extends JTree
     public ProjectTree(ProjectSession session) {
         this.session = session;
 
-        setCellRenderer(Renderers.treeRenderer());
+        setCellRenderer(new ProjectTreeRenderer());
         setOpaque(false);
         setBorder(TopBorder.create());
         setRootVisible(true);
@@ -283,16 +279,6 @@ public class ProjectTree extends JTree
     public void paintComponent(Graphics g) {
         g.setColor(Color.white);
         g.fillRect(0, 0, getWidth(), getHeight());
-        if (getSelectionCount() > 0) {
-            g.setColor(SELECTION_COLOR);
-            int[] rows = getSelectionRows();
-            if (rows != null) {
-                for (int i : rows) {
-                    Rectangle r = getRowBounds(i);
-                    g.fillRect(0, r.y, getWidth(), r.height);
-                }
-            }
-        }
         super.paintComponent(g);
     }
 

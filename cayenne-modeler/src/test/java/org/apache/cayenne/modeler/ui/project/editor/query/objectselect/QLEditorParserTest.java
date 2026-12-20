@@ -99,7 +99,7 @@ public class QLEditorParserTest {
         query.setQl(badPath);
         ParseResult result = parser.parse(document(badPath), QLTokenMaker.SYNTAX_STYLE);
         assertEquals(List.of(badPath.indexOf("nme") + ":3"), notices(result));
-        assertEquals(List.of("Can't resolve path 'nme' in Artist"), reported.getLast());
+        assertEquals(List.of("Can't resolve path 'nme' in 'Artist'"), reported.getLast());
 
         String badSyntax = "from Artist where";
         query.setQl(badSyntax);

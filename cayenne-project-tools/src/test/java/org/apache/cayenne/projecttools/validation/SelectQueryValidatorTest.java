@@ -79,31 +79,31 @@ public class SelectQueryValidatorTest {
 
     @Test
     public void empty() {
-        assertEquals(List.of("Query 'q' is empty"), validate(" "));
+        assertEquals(List.of("Query is empty"), validate(" "));
     }
 
     @Test
     public void invalidSyntax() {
         List<String> failures = validate("from Artist where");
         assertEquals(1, failures.size());
-        assertTrue(failures.get(0).startsWith("Query 'q' can't be parsed: "), failures.get(0));
+        assertTrue(failures.get(0).startsWith("Syntax error: "), failures.get(0));
     }
 
     @Test
     public void unknownRoot() {
-        assertEquals(List.of("Query 'q': Unknown ObjEntity 'Gallery'"), validate("from Gallery where x = 1"));
-        assertEquals(List.of("Query 'q': Unknown DbEntity 'GALLERY'"), validate("from db:GALLERY"));
+        assertEquals(List.of("Unknown ObjEntity 'Gallery'"), validate("from Gallery where x = 1"));
+        assertEquals(List.of("Unknown DbEntity 'GALLERY'"), validate("from db:GALLERY"));
     }
 
     @Test
     public void invalidPaths() {
         assertEquals(List.of(
-                "Query 'q': Can't resolve path 'nme' in Artist",
-                "Query 'q': Can't resolve path 'titl' in Painting",
-                "Query 'q': Can't resolve path 'db:NME' in ARTIST",
-                "Query 'q': Can't resolve path 'paintings.x' in Artist",
-                "Query 'q': Can't resolve prefetch path 'galleries' in Artist",
-                "Query 'q': Prefetch path 'name' doesn't end with a relationship"), validate("""
+                "Can't resolve path 'nme' in 'Artist'",
+                "Can't resolve path 'titl' in 'Painting'",
+                "Can't resolve path 'db:NME' in 'ARTIST'",
+                "Can't resolve path 'paintings.x' in 'Artist'",
+                "Can't resolve prefetch path 'galleries' in 'Artist'",
+                "Prefetch path 'name' doesn't end with a relationship"), validate("""
                 select nme from Artist
                 where exists (from Painting where titl = 'a') and db:NME = 'b'
                 order by paintings.x

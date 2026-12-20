@@ -1,0 +1,97 @@
+---
+paths:
+  - "cayenne-modeler/**"
+description: CayenneModeler UI design patterns (work in progress)
+---
+
+# CayenneModeler UI Design Patterns
+
+**Work in progress.** These patterns started with the DB Import tab redesign (CAY-3103) and the validation
+redesign. Most Modeler screens do not follow them yet. Apply them to new UI and to screens being reworked. Don't
+retrofit an untouched screen as a side effect of an unrelated change, and don't copy an older screen's pattern
+into new code just because it's nearby. The reference implementation is the `dbimport` package (`FilterRuleRow`,
+`ImportFiltersPanel`, `DbImportTab`, `PreviewTree`, `DbPreviewPanel`).
+
+## 1. Code reads as code
+
+Anything the user would type in code or XML is set in a monospaced font: entity, attribute and relationship
+names, Java classes, DB paths, regexes, qualifiers, SQL. This includes the project tree. Prose (labels,
+messages, hints) stays in the UI font. Derive the font from the component's own size:
+`new Font(Font.MONOSPACED, Font.PLAIN, c.getFont().getSize())`.
+
+## 2. Actions sit on what they act on
+
+Prefer small flat glyph buttons on the row or section header over a toolbar whose buttons act on "the current
+selection". Glyphs: `+` add (on a section header), `×` remove (on a row), `⇅` sort, `▾` choose or open a menu,
+`↗` go to, `⊘` turn off. Every glyph button gets a tooltip that names the exact target, e.g.
+`Turn off "Java package not set"`. Don't use right-click menus as the only way to reach an action.
+
+## 3. Lists are rows, not grids
+
+For new lists, use a vertical box of row components (`BoxLayout` rows under section headers) instead of a
+`JTable`. This gives per-row controls, inline errors and draft rows. A section header is a bold title with a
+count, plus its `+` and other glyphs. It may collapse. A section whose only item is about the section's own object
+is one row, not a header over a row. Existing `CMTable` screens stay as they are until reworked.
+
+Column widths in a row list:
+- Auto columns measure their widest cell, clamped to a min and a max.
+- One fill column takes the remaining width.
+- When space is short, columns shrink in a fixed order, and low-value columns hide first.
+- Names are cut at the end, paths at the start.
+
+## 4. Edit in place, never in a modal
+
+Text fields commit on Enter and on focus loss, and revert on Escape. Guard against the blur that follows an
+Enter or Escape, so the field doesn't commit twice. An invalid value is shown on the field itself: FlatLaf
+`FlatClientProperties.OUTLINE_ERROR` plus a tooltip with the message. Don't show a `JOptionPane` for validation
+or confirmation of a routine edit.
+
+## 5. One picker, one menu
+
+Choosing among named things (a DataMap, a config, a target) is a `name ▾` button that opens a popup menu. It is
+not a combo box next to separate add/rename/delete buttons; those actions go in the same menu.
+
+## 6. Status is quiet
+
+- No popup for success ("project is valid", "saved").
+- Report outcomes in place: on the row, field or tree node they concern, or in the status bar.
+- Take colors from `UIManager` keys (`Actions.Red`, `Label.disabledForeground`, `Component.borderColor`,
+  `Table.gridColor`). Don't hard-code `new Color(..)`.
+
+## 7. Validation
+
+- **One level only.** There is no error/warning split. An inspection that isn't worth fixing gets turned off, not
+  demoted.
+- **Marks in the editors.** A form field with a problem gets the FlatLaf error outline, a table row a light red
+  tint; either has the messages as its tooltip. A problem with no field of its own is not marked.
+- **Going to a problem** lands on what the inspection checks: the tab, the field, or the table cell, not just the
+  object.
+- **Full runs** cover the whole project and happen only on open, on save and on Validate (⇧⌘V). Their results go
+  to the docked Problems panel and to the editors. A run that finds problems opens the Problems panel (without taking
+  the focus); Validate opens it either way. They never open a popup.
+- **Live checks** cover only the object open in the editor and its members. For an open DataMap, that's the map's
+  own fields, not its entities. Their results show inline only, never in the panel.
+- **No checks for bulk changes.** DB import, entity sync and paste trigger no validation. A live check runs only
+  when a model event's source is the open object or one of its members.
+
+## 8. Docked tool windows
+
+Long-lived output (log, validation problems, and later find results or import results) goes in the bottom dock,
+not in a modeless dialog. The dock is `ui.dock.Dock`, from `MainFrame.getDock()`. A tool implements `DockTool`;
+`LogConsole` is the reference implementation.
+
+- `id()` is stable and is saved in preferences.
+- `title()` and `icon()` are shown on the tab. Call `Dock.titleChanged(id)` when either changes, e.g. a count in the
+  title.
+- `toolbar()` holds the tool's actions. The dock shows it, aligned right, in the tab strip while the tool is
+  selected. Put tool actions there, not inside the tool's component.
+- Register the tool in `Application` on startup. Open it with `show(id)`. Its menu or shortcut action
+  calls `toggle(id)`.
+
+One tool is visible at a time. The dock is mounted in the frame only while a tool is open. A `−` glyph at the right end
+of the tab strip closes all tools at once. Esc in a tool returns the focus to the editor. `DockPrefs` saves the open tools and the
+selected tool.
+
+The dock belongs to the project. With no project open it is hidden. When a project opens, the tools that were open
+before come back (not for a new project), plus any tool with something to report (e.g. Problems after a validation
+that finds problems). Closing the project hides the dock, but doesn't forget its tools.

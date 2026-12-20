@@ -60,15 +60,15 @@ public class DbRelationshipValidatorTest {
 
     @Test
     public void oneToOneWithoutForeignKeyIsReported() {
-        assertTrue(hasFailure(masterToDetail, "neither it nor its reverse"));
-        assertTrue(hasFailure(detailToMaster, "neither it nor its reverse"));
+        assertTrue(hasFailure(masterToDetail, "nor its reverse '"));
+        assertTrue(hasFailure(detailToMaster, "nor its reverse '"));
     }
 
     @Test
     public void oneToOneWithForeignKeyIsNotReported() {
         detailToMaster.setForeignKey(true);
-        assertFalse(hasFailure(masterToDetail, "neither it nor its reverse"));
-        assertFalse(hasFailure(detailToMaster, "neither it nor its reverse"));
+        assertFalse(hasFailure(masterToDetail, "nor its reverse '"));
+        assertFalse(hasFailure(detailToMaster, "nor its reverse '"));
     }
 
     @Test
@@ -76,20 +76,20 @@ public class DbRelationshipValidatorTest {
         // the FK side is obvious from the columns, but the flag is required all the same
         items.setToMany(false);
         itemToMaster.setForeignKey(false);
-        assertTrue(hasFailure(itemToMaster, "neither it nor its reverse"));
-        assertTrue(hasFailure(items, "neither it nor its reverse"));
+        assertTrue(hasFailure(itemToMaster, "nor its reverse '"));
+        assertTrue(hasFailure(items, "nor its reverse '"));
 
         itemToMaster.setForeignKey(true);
-        assertFalse(hasFailure(itemToMaster, "neither it nor its reverse"));
-        assertFalse(hasFailure(items, "neither it nor its reverse"));
+        assertFalse(hasFailure(itemToMaster, "nor its reverse '"));
+        assertFalse(hasFailure(items, "nor its reverse '"));
     }
 
     @Test
     public void oneToOneWithForeignKeyOnBothSidesIsReported() {
         masterToDetail.setForeignKey(true);
         detailToMaster.setForeignKey(true);
-        assertTrue(hasFailure(masterToDetail, "both marked"));
-        assertTrue(hasFailure(detailToMaster, "both marked"));
+        assertTrue(hasFailure(masterToDetail, "are marked as the foreign key"));
+        assertTrue(hasFailure(detailToMaster, "are marked as the foreign key"));
     }
 
     @Test
@@ -115,10 +115,10 @@ public class DbRelationshipValidatorTest {
     @Test
     public void foreignKeyMismatchIsReported() {
         itemToMaster.setForeignKey(false);
-        assertTrue(hasFailure(itemToMaster, "is not marked as the foreign key"));
+        assertTrue(hasFailure(itemToMaster, "but not marked as the foreign key"));
 
         items.setForeignKey(true);
-        assertTrue(hasFailure(items, "is to-many, but is marked"));
+        assertTrue(hasFailure(items, "To-many, but marked"));
     }
 
     private static boolean hasFailure(DbRelationship relationship, String description) {

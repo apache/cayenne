@@ -22,6 +22,8 @@ import org.apache.cayenne.project.Project;
 import org.apache.cayenne.map.DeleteRule;
 import org.apache.cayenne.map.ObjEntity;
 import org.apache.cayenne.map.ObjRelationship;
+import org.apache.cayenne.projecttools.validation.Inspection;
+import org.apache.cayenne.modeler.ui.project.validator.TableProblems;
 import org.apache.cayenne.modeler.event.model.ObjRelationshipEvent;
 import org.apache.cayenne.modeler.event.model.ObjEntityEvent;
 import org.apache.cayenne.modeler.event.model.ObjEntityListener;
@@ -82,6 +84,7 @@ public class ObjRelationshipPanel extends ProjectPanel implements ObjEntityDispl
         super(session);
         this.parentPanel = parentPanel;
         this.table = new CMTable();
+        TableProblems.install(table, session);
         this.editMenu = new JMenuItem("Edit Relationship", IconFactory.buildIcon("icon-edit.png"));
         initLayout();
         initBindings();
@@ -353,9 +356,6 @@ public class ObjRelationshipPanel extends ProjectPanel implements ObjEntityDispl
                     column);
 
             Icon icon = IconFactory.iconForObject(oldValue);
-            if (isSelected) {
-                setForeground(UIManager.getColor("Table.selectionForeground"));
-            }
             setIcon(icon);
             return this;
         }
@@ -492,5 +492,22 @@ public class ObjRelationshipPanel extends ProjectPanel implements ObjEntityDispl
                 rels));
 
         parentPanel.updateActions(rels);
+    }
+
+    /**
+     * Goes to the cell of the selected row that a validation inspection checks.
+     */
+    public void revealProblem(Inspection inspection) {
+        TableProblems.reveal(table, problemColumn(inspection));
+    }
+
+    // the column of the cell that an inspection checks
+    private static int problemColumn(Inspection inspection) {
+        return switch (inspection) {
+            case OBJ_RELATIONSHIP_NO_TARGET -> ObjRelationshipTableModel.REL_TARGET;
+            case OBJ_RELATIONSHIP_INVALID_MAPPING -> ObjRelationshipTableModel.REL_TARGET_PATH;
+            case OBJ_RELATIONSHIP_NULLIFY_NOT_NULL -> ObjRelationshipTableModel.REL_DELETE_RULE;
+            case null, default -> ObjRelationshipTableModel.REL_NAME;
+        };
     }
 }

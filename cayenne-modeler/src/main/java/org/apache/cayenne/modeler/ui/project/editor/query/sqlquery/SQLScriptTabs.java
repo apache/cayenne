@@ -35,6 +35,7 @@ import javax.swing.JPopupMenu;
 import javax.swing.JTabbedPane;
 
 import org.apache.cayenne.map.NamedSQLQuery;
+import org.apache.cayenne.modeler.ui.project.validator.FieldProblems;
 import org.apache.cayenne.modeler.dbadapter.StandardDialects;
 import org.apache.cayenne.modeler.event.model.QueryEvent;
 import org.apache.cayenne.modeler.project.ProjectSession;
@@ -190,9 +191,24 @@ class SQLScriptTabs extends ProjectPanel {
         // the default script can't be removed
         editor.putClientProperty("JTabbedPane.tabClosable", !DEFAULT_SCRIPT.equals(key));
 
-        tabs.addTab(label(key), null, editor, DEFAULT_SCRIPT.equals(key)
+        tabs.addTab(label(key), null, editor, tooltip(key));
+    }
+
+    private static String tooltip(String key) {
+        return DEFAULT_SCRIPT.equals(key)
                 ? "The SQL used with the databases that have no script of their own"
-                : "The SQL used with " + key);
+                : "The SQL used with " + key;
+    }
+
+    /**
+     * Shows the script and focuses its editor, selecting the tabs that contain it.
+     */
+    void revealScript(String key) {
+        showScript(key);
+        QueryTextEditor editor = getSelectedEditor();
+        if (editor != null) {
+            FieldProblems.reveal(editor);
+        }
     }
 
     private QueryTextEditor createEditor(String key) {

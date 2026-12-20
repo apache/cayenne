@@ -34,9 +34,6 @@ import org.apache.cayenne.reflect.PropertyUtils;
 import javax.swing.*;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.TableCellRenderer;
-import javax.swing.tree.DefaultMutableTreeNode;
-import javax.swing.tree.DefaultTreeCellRenderer;
-import javax.swing.tree.TreeCellRenderer;
 import java.awt.*;
 
 /**
@@ -45,13 +42,6 @@ import java.awt.*;
 public final class Renderers {
 
     private static final Font defaultFont = UIManager.getFont("Label.font");
-
-    /**
-     * Returns a TreeCellRenderer to display Cayenne project tree nodes with icons.
-     */
-    public static TreeCellRenderer treeRenderer() {
-        return new TreeRenderer();
-    }
 
     /**
      * Returns a ListCellRenderer to display Cayenne project tree nodes without icons.
@@ -212,37 +202,6 @@ public final class Renderers {
                 Icon icon = IconFactory.iconForObject(value);
                 setIcon(icon);
             }
-            setFont(defaultFont);
-
-            return this;
-        }
-    }
-
-    final static class TreeRenderer extends DefaultTreeCellRenderer {
-        public Component getTreeCellRendererComponent(
-                JTree tree,
-                Object value,
-                boolean sel,
-                boolean expanded,
-                boolean leaf,
-                int row,
-                boolean hasFocus) {
-
-            // the sequence is important - call super,
-            // then set an icon, and then return "this" 
-
-            super.getTreeCellRendererComponent(
-                    tree,
-                    value,
-                    sel,
-                    expanded,
-                    leaf,
-                    row,
-                    hasFocus);
-
-            DefaultMutableTreeNode node = (DefaultMutableTreeNode) value;
-            Icon icon = IconFactory.iconForObject(node.getUserObject());
-            setIcon(icon);
             setFont(defaultFont);
 
             return this;

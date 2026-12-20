@@ -28,6 +28,7 @@ import org.apache.cayenne.modeler.service.os.OperatingSystem;
 import org.apache.cayenne.modeler.toolkit.AppFrame;
 import org.apache.cayenne.modeler.toolkit.border.TopBorder;
 import org.apache.cayenne.modeler.pref.adapters.ComponentGeometryPrefs;
+import org.apache.cayenne.modeler.pref.adapters.DockPrefs;
 import org.apache.cayenne.modeler.toolkit.icon.IconFactory;
 import org.apache.cayenne.modeler.pref.adapters.SplitPanePrefs;
 import org.apache.cayenne.modeler.ui.action.ExitAction;
@@ -36,14 +37,14 @@ import org.apache.cayenne.modeler.ui.action.RevertAction;
 import org.apache.cayenne.modeler.ui.action.SaveAction;
 import org.apache.cayenne.modeler.ui.action.SaveAsAction;
 import org.apache.cayenne.modeler.ui.action.ValidateAction;
+import org.apache.cayenne.modeler.ui.dock.Dock;
+import org.apache.cayenne.modeler.ui.project.validator.ProblemsPanel;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.ui.project.ProjectView;
 import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.DbImportResultDialog;
 import org.apache.cayenne.modeler.ui.welcome.WelcomeScreen;
 import org.apache.cayenne.modeler.toolkit.filechooser.FileFilters;
 import org.apache.cayenne.project.Project;
-import org.apache.cayenne.projecttools.validation.ProjectValidator;
-import org.apache.cayenne.validation.ValidationResult;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -88,6 +89,8 @@ public class MainFrame extends AppFrame {
     private final WelcomeScreen welcomePanel;
     private final MainMenuBar menuBar;
     private final DbImportResultDialog dbImportResultDialog;
+    private final Dock dock;
+    private final ProblemsPanel problemsPanel;
 
     private ProjectView projectView;
     private Component dockComponent;
@@ -112,6 +115,7 @@ public class MainFrame extends AppFrame {
         splitPane.setResizeWeight(0.7);
 
         this.splitPanePrefs = new SplitPanePrefs(app.getPrefsManager().uiNode("frame/splitPane"));
+        this.dock = new Dock(new DockPrefs(app.getPrefsManager().uiNode("frame/dock")), this::setDockComponent);
 
         JPanel statusBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 3, 1));
         statusBar.setBorder(TopBorder.create());
@@ -144,6 +148,7 @@ public class MainFrame extends AppFrame {
         });
 
         this.dbImportResultDialog = new DbImportResultDialog(this.app, this);
+        this.problemsPanel = new ProblemsPanel(this.app, session);
     }
 
     public ProjectSession getProjectSession() {
@@ -162,6 +167,14 @@ public class MainFrame extends AppFrame {
         return dbImportResultDialog;
     }
 
+    public Dock getDock() {
+        return dock;
+    }
+
+    public ProblemsPanel getProblemsPanel() {
+        return problemsPanel;
+    }
+
     private void setProjectView(ProjectView projectView) {
         int oldLocation = splitPane.getDividerLocation();
 
@@ -177,10 +190,8 @@ public class MainFrame extends AppFrame {
         splitPane.setDividerLocation(oldLocation);
     }
 
-    /**
-     * Plugs a component in the frame, between main area and status bar
-     */
-    public void setDockComponent(Component c) {
+    // plugs the dock in the frame between the main area and the status bar, or removes it when null
+    private void setDockComponent(Component c) {
         if (this.dockComponent != c) {
 
             if (c != null) {
@@ -261,6 +272,8 @@ public class MainFrame extends AppFrame {
         repaint();
         setTitle("");
 
+        problemsPanel.projectClosed();
+        dock.hideAll();
         session.projectClosed();
         app.getActionManager().projectClosed();
 
@@ -295,12 +308,13 @@ public class MainFrame extends AppFrame {
             fireRecentFileListChanged();
         }
 
-        ProjectValidator projectValidator = app.getProjectValidator();
-        ValidationResult validationResult = projectValidator.validate(project);
-
-        if (validationResult.hasFailures()) {
-            app.getActionManager().getAction(ValidateAction.class).showFailures(validationResult.getFailures());
+        // the dock opens the tools that were open before, except for a new project, and the Problems panel if there are
+        // problems
+        problemsPanel.projectOpened();
+        if (project.getLocation() != null) {
+            dock.restore();
         }
+        ValidateAction.validate(app);
 
         if (mcpHandshakeNonce != null) {
             McpHandshakeWriter.write(

@@ -18,16 +18,28 @@
  ****************************************************************/
 package org.apache.cayenne.modeler.platform;
 
+import com.formdev.flatlaf.FlatLaf;
 import com.formdev.flatlaf.FlatLightLaf;
 import com.jgoodies.forms.util.LayoutStyle;
+import org.apache.cayenne.modeler.toolkit.RowBackgrounds;
+import org.apache.cayenne.modeler.toolkit.icon.TabCloseIcon;
 
 import javax.swing.*;
 import java.awt.*;
+import java.util.Map;
 
 public class GenericUIInitializer implements UIInitializer {
 
     @Override
     public void beforeSwingLaunch() {
+
+        // the selection is a light tint of the accent color with dark text, instead of a solid accent with white text,
+        // the same whether the component has the focus or not. The accent itself stays available for the row lists,
+        // that tint their rows by their own weights
+        FlatLaf.setGlobalExtraDefaults(Map.of(
+                "@selectionBackground", "tint(@accentSelectionBackground,70%)",
+                "@selectionInactiveBackground", "@selectionBackground",
+                RowBackgrounds.ACCENT_KEY, "@accentSelectionBackground"));
         FlatLightLaf.setup();
         LayoutStyle.setCurrent(FlatLafLayoutStyle.INSTANCE);
         // override some default styles and colors
@@ -49,17 +61,13 @@ public class GenericUIInitializer implements UIInitializer {
         UIManager.put("Separator.opaque", Boolean.TRUE);
         UIManager.put("SplitPane.background", darkGrey);
         UIManager.put("SplitPane.border", BorderFactory.createEmptyBorder());
+        UIManager.put("TabbedPane.closeIcon", new TabCloseIcon());
         UIManager.put("Table.focusCellHighlightBorder", BorderFactory.createEmptyBorder());
         UIManager.put("Table.scrollPaneBorder", BorderFactory.createEmptyBorder());
-        UIManager.put("Table.selectionBackground", darkGrey);
-        UIManager.put("Table.selectionForeground", Color.BLACK);
         UIManager.put("Table.showHorizontalLines", Boolean.TRUE);
         UIManager.put("Table.showVerticalLines", Boolean.TRUE);
         UIManager.put("ToolBar.buttonMargin", new Insets(4, 8, 4, 8));
         UIManager.put("Tree.drawDashedFocusIndicator", Boolean.FALSE);
         UIManager.put("Tree.paintLines", Boolean.FALSE);
-        UIManager.put("Tree.selectionBackground", darkGrey);
-        UIManager.put("Tree.selectionBorderColor", UIManager.get("Tree.selectionBackground"));
-        UIManager.put("Tree.selectionForeground", Color.BLACK);
     }
 }

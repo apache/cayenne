@@ -54,22 +54,20 @@ class ObjAttributeValidator extends ProjectNodeValidator<ObjAttribute> {
 
         // Must have name
         if (Util.isEmptyString(attribute.getName())) {
-            addFailure(validationResult, attribute, "Unnamed ObjAttribute");
+            addFailure(validationResult, attribute, "Name is not set");
         }
     }
 
     private void validateName(ObjAttribute attribute, ValidationResult validationResult) {
         String invalidChars = NameValidator.invalidCharsInObjPathComponent(attribute.getName());
+        String invalidStart = NameValidator.invalidStartInObjPathComponent(attribute.getName());
 
         if (invalidChars != null) {
-            addFailure(validationResult, attribute,
-                    "ObjAttribute name '%s' contains invalid characters: %s",
-                    attribute.getName(),
-                    invalidChars);
+            addFailure(validationResult, attribute, "Name contains invalid characters: %s", quotedChars(invalidChars));
+        } else if (invalidStart != null) {
+            addFailure(validationResult, attribute, "Name can't start with '%s'", invalidStart);
         } else if (NameValidator.invalidPersistentProperty(attribute.getName())) {
-            addFailure(validationResult, attribute,
-                    "ObjAttribute name '%s' is invalid",
-                    attribute.getName());
+            addFailure(validationResult, attribute, "Name clashes with a built-in property of persistent objects");
         }
     }
 
@@ -77,7 +75,7 @@ class ObjAttributeValidator extends ProjectNodeValidator<ObjAttribute> {
 
         // all attributes must have type
         if (Util.isEmptyString(attribute.getType())) {
-            addFailure(validationResult, attribute, "ObjAttribute '%s' has no Java type", attribute.getName());
+            addFailure(validationResult, attribute, "Java type is not set");
         }
     }
 
@@ -87,10 +85,11 @@ class ObjAttributeValidator extends ProjectNodeValidator<ObjAttribute> {
         }
         Embeddable embeddable = ((EmbeddedAttribute) attribute).getEmbeddable();
         if (embeddable == null) {
-            String msg = attribute.getType() == null
-                    ? "EmbeddedAttribute '%s' has no Embeddable"
-                    : "EmbeddedAttribute '%s' has incorrect Embeddable";
-            addFailure(validationResult, attribute, msg, attribute.getName());
+            if (attribute.getType() == null) {
+                addFailure(validationResult, attribute, "Embeddable is not set");
+            } else {
+                addFailure(validationResult, attribute, "Embeddable '%s' doesn't exist", attribute.getType());
+            }
         }
     }
 
@@ -113,11 +112,12 @@ class ObjAttributeValidator extends ProjectNodeValidator<ObjAttribute> {
                     ? attrOverrides.get(embeddableAttribute.getName())
                     : embeddableAttribute.getDbAttributeName();
             if (Util.isEmptyString(dbAttributeName)) {
-                addFailure(validationResult, attribute, "EmbeddedAttribute '%s' has no DbAttribute mapping",
-                        attribute.getName());
+                addFailure(validationResult, attribute, "Embeddable attribute '%s' is not mapped to a DbAttribute",
+                        embeddableAttribute.getName());
             } else if (attribute.getEntity().getDbEntity().getAttribute(dbAttributeName) == null) {
-                addFailure(validationResult, attribute, "EmbeddedAttribute '%s' has invalid DbAttribute mapping",
-                        attribute.getName());
+                addFailure(validationResult, attribute,
+                        "Embeddable attribute '%s' is mapped to a DbAttribute that doesn't exist",
+                        embeddableAttribute.getName());
             }
         }
     }
@@ -136,14 +136,12 @@ class ObjAttributeValidator extends ProjectNodeValidator<ObjAttribute> {
             // see CAY-2153
             // getDbAttribute() can fail if db path for this attribute is invalid
             // so we catch it here and show nice validation failure instead of crash
-            addFailure(validationResult, attribute, "ObjAttribute '%s' has invalid DB path: %s",
-                    attribute.getName(), e.getExpressionString());
+            addFailure(validationResult, attribute, "Invalid DB path '%s'", e.getExpressionString());
             return;
         }
 
         if (dbAttribute == null) {
-            addFailure(validationResult, attribute, "ObjAttribute '%s' has no DbAttribute mapping",
-                    attribute.getName());
+            addFailure(validationResult, attribute, "DB path is not set");
             return;
         }
 
@@ -151,8 +149,8 @@ class ObjAttributeValidator extends ProjectNodeValidator<ObjAttribute> {
             // can't support generated meaningful attributes for now;
             // besides they don't make sense.
             // TODO: andrus 03/10/2010 - is that really so? I think those are supported...
-            addFailure(validationResult, attribute, "ObjAttribute '%s' is mapped to a generated PK: %s",
-                    attribute.getName(), attribute.getDbAttributeName());
+            addFailure(validationResult, attribute, "Mapped to '%s', a database-generated primary key",
+                    attribute.getDbAttributeName());
         }
     }
 
@@ -172,9 +170,7 @@ class ObjAttributeValidator extends ProjectNodeValidator<ObjAttribute> {
             if (attribute != comparisonAttribute
                     && dbAttributePath != null
                     && dbAttributePath.equals(comparisonAttribute.getDbAttributePath())) {
-                addFailure(validationResult, attribute,
-                        "ObjEntity '%s' contains a duplicate DbAttribute mapping ('%s' -> '%s')",
-                        entity.getName(), attribute.getName(), dbAttributePath);
+                addFailure(validationResult, attribute, "Same DB path as '%s'", comparisonAttribute.getName());
                 return; // Duplicate found, stop.
             }
         }
@@ -186,8 +182,8 @@ class ObjAttributeValidator extends ProjectNodeValidator<ObjAttribute> {
         boolean selfAttribute = attribute.getEntity().getDeclaredAttribute(attribute.getName()) != null;
         ObjEntity superEntity = attribute.getEntity().getSuperEntity();
         if (selfAttribute && superEntity != null && superEntity.getAttribute(attribute.getName()) != null) {
-            addFailure(validationResult, attribute, "'%s' and super '%s' can't both have attribute '%s'",
-                    attribute.getEntity().getName(), superEntity.getName(), attribute.getName());
+            addFailure(validationResult, attribute, "Super entity '%s' has an attribute with the same name",
+                    superEntity.getName());
         }
     }
 }

@@ -16,38 +16,30 @@
  *  specific language governing permissions and limitations
  *  under the License.
  ****************************************************************/
+package org.apache.cayenne.modeler.ui.project.tree;
 
-package org.apache.cayenne.modeler.ui.project.validator;
+import java.awt.Component;
+import javax.swing.JTree;
+import javax.swing.UIManager;
+import javax.swing.tree.DefaultMutableTreeNode;
+import javax.swing.tree.DefaultTreeCellRenderer;
 
-import javax.swing.JFrame;
-
-import org.apache.cayenne.project.Project;
-import org.apache.cayenne.modeler.project.ProjectSession;
-import org.apache.cayenne.modeler.event.display.ProjectDisplayEvent;
-import org.apache.cayenne.validation.ValidationFailure;
+import org.apache.cayenne.modeler.toolkit.icon.IconFactory;
 
 /**
- * DataDomain validation message.
- * 
+ * Renders the project tree nodes with their icons.
  */
-public class ProjectErrorMsg extends ValidationDisplayHandler {
+class ProjectTreeRenderer extends DefaultTreeCellRenderer {
 
-    /**
-     * Constructor for ProjectErrorMsg.
-     * 
-     * @param result
-     */
-    public ProjectErrorMsg(ValidationFailure result) {
-        super(result);
+    @Override
+    public Component getTreeCellRendererComponent(JTree tree, Object value, boolean sel, boolean expanded,
+                                                  boolean leaf, int row, boolean hasFocus) {
 
-        Object object = result.getSource();
-        project = (Project) object;
+        // the sequence is important: call super, then set an icon
+        super.getTreeCellRendererComponent(tree, value, sel, expanded, leaf, row, hasFocus);
+
+        setIcon(IconFactory.iconForObject(((DefaultMutableTreeNode) value).getUserObject()));
+        setFont(UIManager.getFont("Label.font"));
+        return this;
     }
-
-    public void displayField(ProjectSession session, JFrame frame) {
-        ProjectDisplayEvent event;
-        event = new ProjectDisplayEvent(frame, project);
-        session.displayProject(event);
-    }
-
 }

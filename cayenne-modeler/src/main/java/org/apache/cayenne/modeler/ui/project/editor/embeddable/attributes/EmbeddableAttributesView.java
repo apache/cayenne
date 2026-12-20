@@ -21,6 +21,8 @@ package org.apache.cayenne.modeler.ui.project.editor.embeddable.attributes;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.Embeddable;
 import org.apache.cayenne.map.EmbeddableAttribute;
+import org.apache.cayenne.projecttools.validation.Inspection;
+import org.apache.cayenne.modeler.ui.project.validator.TableProblems;
 import org.apache.cayenne.modeler.event.display.EmbeddableAttributeDisplayEvent;
 import org.apache.cayenne.modeler.event.display.EmbeddableDisplayEvent;
 import org.apache.cayenne.modeler.event.display.EmbeddableDisplayListener;
@@ -69,6 +71,7 @@ public class EmbeddableAttributesView extends ProjectPanel implements
     public EmbeddableAttributesView(ProjectSession session) {
         super(session);
         this.table = new CMTable();
+        TableProblems.install(table, session);
         initLayout();
         initBindings();
     }
@@ -241,5 +244,19 @@ public class EmbeddableAttributesView extends ProjectPanel implements
                 map.addEmbeddable(e.getEmbeddable());
             }
         }
+    }
+
+    /**
+     * Goes to the cell of the selected row that a validation inspection checks.
+     */
+    public void revealProblem(Inspection inspection) {
+        TableProblems.reveal(table, problemColumn(inspection));
+    }
+
+    // the column of the cell that an inspection checks
+    private static int problemColumn(Inspection inspection) {
+        return inspection == Inspection.EMBEDDABLE_ATTRIBUTE_NO_TYPE
+                ? EmbeddableAttributeTableModel.OBJ_ATTRIBUTE_TYPE
+                : EmbeddableAttributeTableModel.OBJ_ATTRIBUTE;
     }
 }

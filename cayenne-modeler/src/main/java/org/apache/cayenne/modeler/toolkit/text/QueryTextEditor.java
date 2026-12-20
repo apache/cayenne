@@ -140,6 +140,12 @@ public class QueryTextEditor extends JPanel {
         textArea.requestFocusInWindow();
     }
 
+    // the text area is the part of the editor that takes the focus
+    @Override
+    public boolean requestFocusInWindow() {
+        return textArea.requestFocusInWindow();
+    }
+
     public RSyntaxTextArea getTextArea() {
         return textArea;
     }

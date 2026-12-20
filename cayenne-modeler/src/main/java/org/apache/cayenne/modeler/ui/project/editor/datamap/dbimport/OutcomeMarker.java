@@ -19,55 +19,28 @@
 package org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport;
 
 import java.awt.Color;
-import java.awt.Component;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
-import java.awt.RenderingHints;
-import javax.swing.Icon;
 
 import org.apache.cayenne.dbsync.reverse.filters.FilterDecision.Outcome;
+import org.apache.cayenne.modeler.toolkit.icon.StatusDot;
 
 /**
- * The marker of a filter outcome. Exclusion is a deliberate choice, not a problem, so it is not painted as one: a
+ * The markers of the filter outcomes. Exclusion is a deliberate choice, not a problem, so it is not painted as one: a
  * filled green dot is an included object, and the objects left out are outlined, a ring with a "minus" when a rule
  * excluded them, and a plain ring when no rule matched.
  */
-record OutcomeMarker(Outcome outcome) implements Icon {
-
-    static final int SIZE = 9;
+final class OutcomeMarker {
 
     static final Color INCLUDED_COLOR = new Color(0x2E9E44);
     static final Color EXCLUDED_COLOR = new Color(0x6E7A8A);
 
-    @Override
-    public int getIconWidth() {
-        return SIZE;
+    private OutcomeMarker() {
     }
 
-    @Override
-    public int getIconHeight() {
-        return SIZE;
-    }
-
-    @Override
-    public void paintIcon(Component c, Graphics g, int x, int y) {
-        Graphics2D g2 = (Graphics2D) g.create();
-        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        switch (outcome) {
-            case INCLUDED -> {
-                g2.setColor(INCLUDED_COLOR);
-                g2.fillOval(x, y, SIZE, SIZE);
-            }
-            case EXCLUDED -> {
-                g2.setColor(EXCLUDED_COLOR);
-                g2.drawOval(x, y, SIZE - 1, SIZE - 1);
-                g2.fillRect(x + 2, y + SIZE / 2, SIZE - 4, 1);
-            }
-            case IGNORED -> {
-                g2.setColor(PreviewTree.ignoredColor());
-                g2.drawOval(x, y, SIZE - 1, SIZE - 1);
-            }
-        }
-        g2.dispose();
+    static StatusDot of(Outcome outcome) {
+        return switch (outcome) {
+            case INCLUDED -> new StatusDot(StatusDot.Style.FILLED, INCLUDED_COLOR);
+            case EXCLUDED -> new StatusDot(StatusDot.Style.RING_MINUS, EXCLUDED_COLOR);
+            case IGNORED -> new StatusDot(StatusDot.Style.RING, PreviewTree.ignoredColor());
+        };
     }
 }

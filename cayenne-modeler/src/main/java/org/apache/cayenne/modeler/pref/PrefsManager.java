@@ -29,6 +29,7 @@ import org.apache.cayenne.modeler.pref.migration.toV5._6_ProjectSplitPaneMigrati
 import org.apache.cayenne.modeler.pref.migration.toV5._7_EntityTablePrefsMigration;
 import org.apache.cayenne.modeler.pref.migration.toV5._8_RemoveRedundantPathIndexMigration;
 import org.apache.cayenne.modeler.pref.migration.toV5._9_RemoveSuperclassPackageMigration;
+import org.apache.cayenne.modeler.pref.migration.toV6._10_LogConsoleDockMigration;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -82,7 +83,8 @@ public class PrefsManager {
                         new _6_ProjectSplitPaneMigration(),
                         new _7_EntityTablePrefsMigration(),
                         new _8_RemoveRedundantPathIndexMigration(),
-                        new _9_RemoveSuperclassPackageMigration())
+                        new _9_RemoveSuperclassPackageMigration(),
+                        new _10_LogConsoleDockMigration())
 
                 // just in case, sort to prevent any ordering issues with manual insertion
                 .sorted(Comparator.comparingInt(PreferenceMigration::version))

@@ -111,9 +111,9 @@ class DbPreviewPanel extends JPanel {
 
         this.cards = new CardLayout();
         this.cardPanel = new JPanel(cards);
-        this.includedCount = new JLabel(new OutcomeMarker(Outcome.INCLUDED));
-        this.excludedCount = new JLabel(new OutcomeMarker(Outcome.EXCLUDED));
-        this.ignoredCount = new JLabel(new OutcomeMarker(Outcome.IGNORED));
+        this.includedCount = new JLabel(OutcomeMarker.of(Outcome.INCLUDED));
+        this.excludedCount = new JLabel(OutcomeMarker.of(Outcome.EXCLUDED));
+        this.ignoredCount = new JLabel(OutcomeMarker.of(Outcome.IGNORED));
         this.model = new DefaultTreeModel(new PreviewNode(Kind.CATALOG, "", null, null, null));
         this.tree = new PreviewTree(model, tab::getDbImport);
         this.messageTitle = new JLabel();

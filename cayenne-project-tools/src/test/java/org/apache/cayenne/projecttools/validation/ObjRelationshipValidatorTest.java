@@ -89,20 +89,20 @@ public class ObjRelationshipValidatorTest {
 
     @Test
     public void flattenedManyToManyIsNotReported() {
-        assertFalse(hasFailure(groups, "join not to PK"));
-        assertFalse(hasFailure(artists, "join not to PK"));
+        assertFalse(hasFailure(groups, "joins to a primary key"));
+        assertFalse(hasFailure(artists, "joins to a primary key"));
     }
 
     @Test
     public void fkToPkIsNotReported() {
-        assertFalse(hasFailure(paintings, "join not to PK"));
-        assertFalse(hasFailure(paintingArtist, "join not to PK"));
+        assertFalse(hasFailure(paintings, "joins to a primary key"));
+        assertFalse(hasFailure(paintingArtist, "joins to a primary key"));
     }
 
     @Test
     public void joinNotToPkOnEitherSideIsReported() {
-        assertTrue(hasFailure(paintingGallery, "join not to PK"));
-        assertTrue(hasFailure(galleryPaintings, "join not to PK"));
+        assertTrue(hasFailure(paintingGallery, "joins to a primary key"));
+        assertTrue(hasFailure(galleryPaintings, "joins to a primary key"));
     }
 
     private static boolean hasFailure(ObjRelationship relationship, String description) {

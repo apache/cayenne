@@ -113,7 +113,7 @@ public final class SelectQueryPaths {
             public void visitPath(PathRef path) {
                 if (path.components() == null) {
                     problems.add(new Problem(path.name(), path.clause(),
-                            "Can't resolve path '" + path.name() + "' in " + path.entity().getName()));
+                            "Can't resolve path '" + path.name() + "' in '" + path.entity().getName() + "'"));
                 }
             }
 
@@ -238,7 +238,7 @@ public final class SelectQueryPaths {
         List<Object> components = resolve(entity, path);
         if (components == null) {
             problems.add(new Problem(path.value(), Clause.PREFETCH,
-                    "Can't resolve prefetch path '" + path.value() + "' in " + entity.getName()));
+                    "Can't resolve prefetch path '" + path.value() + "' in '" + entity.getName() + "'"));
         } else if (!(components.getLast() instanceof Relationship<?, ?, ?>)) {
             problems.add(new Problem(path.value(), Clause.PREFETCH,
                     "Prefetch path '" + path.value() + "' doesn't end with a relationship"));

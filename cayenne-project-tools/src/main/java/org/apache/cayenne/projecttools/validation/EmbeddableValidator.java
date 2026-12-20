@@ -48,7 +48,7 @@ class EmbeddableValidator extends ProjectNodeValidator<Embeddable> {
 
         // Must have name
         if (Util.isEmptyString(name)) {
-            addFailure(validationResult, embeddable, "Unnamed Embeddable");
+            addFailure(validationResult, embeddable, "Class is not set");
         }
     }
 
@@ -65,7 +65,7 @@ class EmbeddableValidator extends ProjectNodeValidator<Embeddable> {
                 continue;
             }
             if (name.equals(otherEmb.getClassName())) {
-                addFailure(validationResult, embeddable, "Duplicate Embeddable class name: %s", name);
+                addFailure(validationResult, embeddable, "Another Embeddable has the same class");
                 break;
             }
         }
@@ -84,7 +84,7 @@ class EmbeddableValidator extends ProjectNodeValidator<Embeddable> {
             // shared namespace if not conflicts exist
             Embeddable conflictingEmbeddable = nextMap.getEmbeddable(name);
             if (conflictingEmbeddable != null && conflictingEmbeddable != embeddable) {
-                addFailure(validationResult, embeddable, "Duplicate Embeddable name in another DataMap: %s", name);
+                addFailure(validationResult, embeddable, "An Embeddable in another DataMap has the same class");
                 break;
             }
         }

@@ -20,30 +20,32 @@ package org.apache.cayenne.modeler.ui.action;
 
 import org.apache.cayenne.modeler.Application;
 import org.apache.cayenne.modeler.toolkit.AppAction;
-import org.apache.cayenne.modeler.pref.adapters.LogConsolePrefs;
+import org.apache.cayenne.modeler.ui.dock.Dock;
+import org.apache.cayenne.modeler.ui.logconsole.LogConsole;
 
 import javax.swing.Action;
 import java.awt.event.ActionEvent;
 
 /**
- * Action for opening log console window. Tracks the show/hide state via
- * {@link Action#SELECTED_KEY} so that any bound checkbox menu item or toggle
- * stays in sync regardless of where the toggle originates.
+ * Toggles the log console in the main frame dock. {@link Action#SELECTED_KEY} follows whether the log is the visible
+ * dock tab, so that a bound checkbox menu item stays in sync with the dock tabs and the status bar toggle.
  */
 public class ShowLogConsoleAction extends AppAction {
 
     public ShowLogConsoleAction(Application application) {
-        super(application, "Show Log Console");
-        putValue(Action.SELECTED_KEY, isConsoleShown());
+        super(application, "Logs");
+        putValue(Action.SELECTED_KEY, false);
+    }
+
+    /**
+     * Starts tracking the visibility of the log in the dock.
+     */
+    public void bind(Dock dock) {
+        dock.addChangeListener(e -> putValue(Action.SELECTED_KEY, dock.isToolVisible(LogConsole.ID)));
     }
 
     @Override
     public void performAction(ActionEvent e) {
-        app.getLogConsole().toggle();
-        putValue(Action.SELECTED_KEY, isConsoleShown());
-    }
-
-    private Boolean isConsoleShown() {
-        return new LogConsolePrefs(app.getPrefsLocator().appNode(LogConsolePrefs.NODE)).isShowConsole();
+        app.getFrame().getDock().toggle(LogConsole.ID);
     }
 }

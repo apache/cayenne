@@ -108,14 +108,26 @@ public class TableSelectorPanel extends AppPanel {
         ValidationResult validationResult = projectValidator.validate(project);
 
         for (ValidationFailure problem : validationResult.getFailures()) {
-            DbEntity failedEntity = null;
 
-            if (problem.getSource() instanceof DbAttribute) {
-                failedEntity = ((DbAttribute) problem.getSource()).getEntity();
-            } else if (problem.getSource() instanceof DbRelationship) {
-                failedEntity = ((DbRelationship) problem.getSource()).getSourceEntity();
-            } else if (problem.getSource() instanceof DbEntity) {
-                failedEntity = (DbEntity) problem.getSource();
+            // the messages don't name the object they are about, so a member names itself next to its table
+            DbEntity failedEntity;
+            String message;
+            switch (problem.getSource()) {
+                case DbAttribute a -> {
+                    failedEntity = a.getEntity();
+                    message = a.getName() + ": " + problem.getDescription();
+                }
+                case DbRelationship r -> {
+                    failedEntity = r.getSourceEntity();
+                    message = r.getName() + ": " + problem.getDescription();
+                }
+                case DbEntity e -> {
+                    failedEntity = e;
+                    message = problem.getDescription();
+                }
+                case null, default -> {
+                    continue;
+                }
             }
 
             if (failedEntity == null) {
@@ -123,7 +135,7 @@ public class TableSelectorPanel extends AppPanel {
             }
 
             excludedTables.put(failedEntity.getName(), failedEntity);
-            validationMessages.put(failedEntity.getName(), problem.getDescription());
+            validationMessages.put(failedEntity.getName(), message);
         }
 
         permanentlyExcludedCount = excludedTables.size();

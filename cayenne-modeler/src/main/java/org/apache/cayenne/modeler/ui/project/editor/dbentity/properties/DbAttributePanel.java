@@ -21,6 +21,8 @@ package org.apache.cayenne.modeler.ui.project.editor.dbentity.properties;
 import org.apache.cayenne.db.TypesMapping;
 import org.apache.cayenne.map.DbAttribute;
 import org.apache.cayenne.map.DbEntity;
+import org.apache.cayenne.projecttools.validation.Inspection;
+import org.apache.cayenne.modeler.ui.project.validator.TableProblems;
 import org.apache.cayenne.modeler.event.display.DbAttributeDisplayEvent;
 import org.apache.cayenne.modeler.event.display.DbEntityDisplayEvent;
 import org.apache.cayenne.modeler.event.display.DbEntityDisplayListener;
@@ -63,6 +65,7 @@ public class DbAttributePanel extends ProjectPanel implements DbEntityDisplayLis
         super(session);
         this.parentPanel = parentPanel;
         this.table = new CMTable();
+        TableProblems.install(table, session);
         initLayout();
         initBindings();
     }
@@ -237,5 +240,19 @@ public class DbAttributePanel extends ProjectPanel implements DbEntityDisplayLis
                 attrs));
 
         parentPanel.updateActions(attrs);
+    }
+
+    /**
+     * Goes to the cell of the selected row that a validation inspection checks.
+     */
+    public void revealProblem(Inspection inspection) {
+        TableProblems.reveal(table, problemColumn(inspection));
+    }
+
+    // the column of the cell that an inspection checks
+    private static int problemColumn(Inspection inspection) {
+        return inspection == Inspection.DB_ATTRIBUTE_NO_TYPE
+                ? DbAttributeTableModel.DB_ATTRIBUTE_TYPE
+                : DbAttributeTableModel.DB_ATTRIBUTE_NAME;
     }
 }
