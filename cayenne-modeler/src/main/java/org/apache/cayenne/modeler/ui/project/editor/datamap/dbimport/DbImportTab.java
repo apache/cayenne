@@ -115,7 +115,7 @@ public class DbImportTab extends ProjectPanel {
         this.dbButton = new JButton();
         this.reloadButton = new JButton(IconFactory.buildIcon("icon-dbi-refresh.png"));
         this.runImportButton = new JButton("Run Import", IconFactory.buildIcon("icon-dbi-runImport.png"));
-        this.preview = new DbPreviewPanel(this, app.getPrefsManager().uiNode("dbImport/previewTree"));
+        this.preview = new DbPreviewPanel(this);
         this.filters = new ImportFiltersPanel(this);
         this.options = new ImportOptionsPanel(session, this);
         this.importAction = new ModelerDbImportAction(app);
@@ -579,6 +579,10 @@ public class DbImportTab extends ProjectPanel {
 
     void showCounts() {
         filters.showCounts(counts);
+    }
+
+    void showFirstMatch(PatternParam rule) {
+        preview.selectFirstMatch(rule);
     }
 
     void previewSelected(FilterDecision decision) {

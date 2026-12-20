@@ -29,7 +29,6 @@ import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.List;
-import java.util.prefs.Preferences;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -105,14 +104,14 @@ class DbPreviewPanel extends JPanel {
 
     private FiltersConfig config;
 
-    DbPreviewPanel(DbImportTab tab, Preferences prefs) {
+    DbPreviewPanel(DbImportTab tab) {
         this.tab = tab;
 
         this.cards = new CardLayout();
         this.cardPanel = new JPanel(cards);
         this.countsLabel = new JLabel();
         this.model = new DefaultTreeModel(new PreviewNode(Kind.CATALOG, "", null, null, null));
-        this.tree = new PreviewTree(model, tab::getDbImport, prefs);
+        this.tree = new PreviewTree(model, tab::getDbImport);
         this.messageTitle = new JLabel();
         this.messageDetail = new JLabel();
         this.loadingLabel = new JLabel("Loading the database schema…");
@@ -126,10 +125,8 @@ class DbPreviewPanel extends JPanel {
         countsLabel.setBorder(BorderFactory.createEmptyBorder(6, 8, 6, 8));
 
         JPanel treeCard = new JPanel(new BorderLayout());
-        treeCard.add(countsLabel, BorderLayout.NORTH);
-        JScrollPane treeScroll = new JScrollPane(tree);
-        treeScroll.setColumnHeaderView(tree.createHeader());
-        treeCard.add(treeScroll, BorderLayout.CENTER);
+        treeCard.add(new JScrollPane(tree), BorderLayout.CENTER);
+        treeCard.add(countsLabel, BorderLayout.SOUTH);
 
         JPanel message = new JPanel();
         message.setLayout(new BoxLayout(message, BoxLayout.Y_AXIS));
@@ -326,6 +323,38 @@ class DbPreviewPanel extends JPanel {
 
         PreviewNode selected = selectedNode();
         tab.previewSelected(selected != null ? selected.decision : null);
+    }
+
+    /**
+     * Selects the first DB object that a rule matches and scrolls to it, in the order of the tree. As in the rule
+     * counts, only the columns of the included tables count.
+     */
+    void selectFirstMatch(PatternParam rule) {
+        Enumeration<?> e = ((PreviewNode) model.getRoot()).preorderEnumeration();
+        while (e.hasMoreElements()) {
+            PreviewNode node = (PreviewNode) e.nextElement();
+            if (node.decision != null && isCounted(node) && matches(node.decision, rule)) {
+                TreePath path = new TreePath(node.getPath());
+                tree.setSelectionPath(path);
+                tree.scrollPathToVisible(path);
+                tree.requestFocusInWindow();
+                return;
+            }
+        }
+    }
+
+    private static boolean isCounted(PreviewNode node) {
+        return node.kind != Kind.COLUMN
+                || ((PreviewNode) node.getParent()).decision.outcome() == FilterDecision.Outcome.INCLUDED;
+    }
+
+    private static boolean matches(FilterDecision decision, PatternParam rule) {
+        for (FilterRule match : decision.matches()) {
+            if (match.rule() == rule) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static String dot(Color color, String dot) {

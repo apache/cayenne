@@ -389,6 +389,10 @@ class ImportFiltersPanel extends JPanel implements Scrollable {
         tab.edit(d -> rule.setPattern(pattern), false);
     }
 
+    void showFirstMatch(PatternParam rule) {
+        tab.showFirstMatch(rule);
+    }
+
     void flipRule(PatternParam rule) {
         tab.edit(d -> focusTarget = DbImportRules.flip(d, rule));
     }

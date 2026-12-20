@@ -19,6 +19,7 @@
 package org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport;
 
 import java.awt.Color;
+import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics;
@@ -84,6 +85,7 @@ class FilterRuleRow extends JPanel {
     private final JButton removeButton;
 
     private Highlight highlight;
+    private boolean hasMatches;
 
     FilterRuleRow(ImportFiltersPanel filters, Object owner, RuleKind kind, PatternParam rule, int indent) {
         this.filters = filters;
@@ -231,6 +233,14 @@ class FilterRuleRow extends JPanel {
 
     private void initBindings() {
         kindButton.addActionListener(e -> showKindMenu());
+        countLabel.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (hasMatches) {
+                    filters.showFirstMatch(rule);
+                }
+            }
+        });
         if (sortButton != null) {
             sortButton.addActionListener(e -> filters.sortRules(rule));
         }
@@ -333,8 +343,12 @@ class FilterRuleRow extends JPanel {
                 ? NO_MATCHES_COLOR
                 : UIManager.getColor("Label.disabledForeground"));
         countLabel.setToolTipText(count != null
-                ? count + " " + kind.noun() + " match the pattern"
+                ? count + " " + kind.noun() + " match the pattern" + (count > 0 ? ". Click to show the first one" : "")
                 : unknownReason);
+
+        // a count of matches links to the first one in the preview
+        hasMatches = count != null && count > 0;
+        countLabel.setCursor(hasMatches ? Cursor.getPredefinedCursor(Cursor.HAND_CURSOR) : Cursor.getDefaultCursor());
     }
 
     void setHighlight(Highlight highlight) {

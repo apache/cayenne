@@ -30,7 +30,7 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.Font;
 
-public class SortButtonRenderer extends DefaultTableCellRenderer {
+class SortButtonRenderer extends DefaultTableCellRenderer {
 
     public static final int NONE = 0;
     public static final int DOWN = 1;
