@@ -197,6 +197,28 @@ public class FiltersConfig {
     }
 
     /**
+     * The column rules that decide the columns of a table: the column rules of the include rule that took the table,
+     * and those of the enclosing containers. Empty if the table is not included.
+     *
+     * @since 6.0
+     */
+    public List<FilterRule> columnRules(String catalog, String schema, String table) {
+        if (decideTable(catalog, schema, table).outcome() != Outcome.INCLUDED) {
+            return List.of();
+        }
+
+        PatternFilter columnFilter = tableFilter(catalog, schema).getIncludeTableColumnFilter(table);
+        List<FilterRule> columnRules = new ArrayList<>();
+        for (Pattern p : columnFilter.getIncludes()) {
+            addMatch(columnRules, p);
+        }
+        for (Pattern p : columnFilter.getExcludes()) {
+            addMatch(columnRules, p);
+        }
+        return columnRules;
+    }
+
+    /**
      * Decides whether a stored procedure is included.
      *
      * @since 6.0

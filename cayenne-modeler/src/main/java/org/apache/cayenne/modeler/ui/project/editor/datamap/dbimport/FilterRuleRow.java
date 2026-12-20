@@ -68,6 +68,7 @@ class FilterRuleRow extends JPanel {
 
     // the width of the buttons in the rows and section headers, so that they line up in columns
     static final int BUTTON_WIDTH = 22;
+    private static final Color INVALID_COLOR = new Color(0xD04437);
     private static final Color INVALID_BACKGROUND = new Color(0xFFF5F5);
     private static final Color NO_MATCHES_COLOR = new Color(0xB25E00);
 
@@ -213,7 +214,7 @@ class FilterRuleRow extends JPanel {
     private void stylePattern() {
         boolean invalid = patternField.getToolTipText() != null;
         patternField.setBorder(patternBorder(invalid
-                ? PreviewTree.EXCLUDED_COLOR
+                ? INVALID_COLOR
                 : patternField.isFocusOwner() ? UIManager.getColor("Component.focusColor") : null));
         patternField.setOpaque(invalid || patternField.isFocusOwner());
         patternField.setBackground(invalid ? INVALID_BACKGROUND : UIManager.getColor("TextField.background"));

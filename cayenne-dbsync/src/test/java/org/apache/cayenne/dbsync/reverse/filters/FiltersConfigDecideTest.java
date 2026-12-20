@@ -26,14 +26,17 @@ import org.apache.cayenne.project.dbimport.Catalog;
 import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.project.dbimport.ExcludeColumn;
 import org.apache.cayenne.project.dbimport.ExcludeTable;
+import org.apache.cayenne.project.dbimport.IncludeColumn;
 import org.apache.cayenne.project.dbimport.IncludeProcedure;
 import org.apache.cayenne.project.dbimport.IncludeTable;
+import org.apache.cayenne.project.dbimport.PatternParam;
 import org.apache.cayenne.project.dbimport.Schema;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class FiltersConfigDecideTest {
 
@@ -183,6 +186,38 @@ public class FiltersConfigDecideTest {
 
         assertDecision(Outcome.INCLUDED, Reason.DEFAULT, config.decideColumn("C1", "S1", "CUSTOMER", "ID"));
         assertDecision(Outcome.IGNORED, Reason.TABLE_NOT_INCLUDED, config.decideColumn("C1", "S1", "INVOICE", "ID"));
+    }
+
+    @Test
+    public void columnRules() throws Exception {
+        DbImport dbImport = new DbImport();
+        Catalog catalog = new Catalog("C1");
+        ExcludeColumn rowVersion = new ExcludeColumn("ROWVERSION");
+        catalog.addExcludeColumn(rowVersion);
+
+        Schema schema = new Schema("S1");
+        IncludeTable customer = new IncludeTable("CUSTOMER");
+        IncludeColumn name = new IncludeColumn("NAME");
+        customer.addIncludeColumn(name);
+        schema.addIncludeTable(customer);
+        schema.addIncludeTable(new IncludeTable("INVOICE"));
+        catalog.addSchema(schema);
+        dbImport.addCatalog(catalog);
+
+        FiltersConfig config = new FiltersConfigBuilder(dbImport).build();
+
+        List<PatternParam> customerRules = config.columnRules("C1", "S1", "CUSTOMER").stream()
+                .map(FilterRule::rule)
+                .toList();
+        assertEquals(2, customerRules.size());
+        assertTrue(customerRules.contains(name));
+        assertTrue(customerRules.contains(rowVersion));
+
+        List<FilterRule> invoiceRules = config.columnRules("C1", "S1", "INVOICE");
+        assertEquals(1, invoiceRules.size());
+        assertSame(rowVersion, invoiceRules.get(0).rule());
+
+        assertTrue(config.columnRules("C1", "S1", "ORDERS").isEmpty());
     }
 
     @Test

@@ -408,16 +408,12 @@ class ImportFiltersPanel extends JPanel implements Scrollable {
         for (FilterRuleRow row : rows.values()) {
             if (counts == null) {
                 row.showCount(null, "Select a database to see what the rule matches");
-            } else if (isColumnRule(row.getKind()) && !counts.columnsLoaded()) {
-                row.showCount(null, "Expand the schemas in the preview to count the columns");
+            } else if (!counts.isComplete(row.getRule())) {
+                row.showCount(null, "Expand the tables in the preview to count the columns");
             } else {
                 row.showCount(counts.matches(row.getRule()), null);
             }
         }
-    }
-
-    private static boolean isColumnRule(RuleKind kind) {
-        return kind == RuleKind.INCLUDE_COLUMN || kind == RuleKind.EXCLUDE_COLUMN;
     }
 
     /**

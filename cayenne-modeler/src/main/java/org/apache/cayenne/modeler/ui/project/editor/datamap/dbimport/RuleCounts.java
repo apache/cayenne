@@ -18,8 +18,10 @@
  ****************************************************************/
 package org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport;
 
+import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.Map;
+import java.util.Set;
 
 import org.apache.cayenne.dbsync.reverse.filters.FilterDecision;
 import org.apache.cayenne.dbsync.reverse.filters.FilterDecision.Outcome;
@@ -32,30 +34,25 @@ import org.apache.cayenne.project.dbimport.PatternParam;
 /**
  * How many DB objects each filter rule matches, and how many tables the filters include, exclude and ignore.
  *
- * @param columnsLoaded whether the columns of all schemas in scope are loaded, so that the column rule counts are
- *                      complete
+ * @param incomplete the column rules whose counts are not complete, as they apply to included tables with the
+ *                   columns not loaded yet
  */
 record RuleCounts(
         Map<PatternParam, Integer> matches,
-        boolean columnsLoaded,
+        Set<PatternParam> incomplete,
         int included,
         int excluded,
         int ignored) {
 
     static RuleCounts count(DbMetadata metadata, FiltersConfig config) {
         Map<PatternParam, Integer> matches = new IdentityHashMap<>();
-        boolean columnsLoaded = true;
+        Set<PatternParam> incomplete = Collections.newSetFromMap(new IdentityHashMap<>());
         int included = 0;
         int excluded = 0;
         int ignored = 0;
 
         for (MetaCatalog catalog : metadata.catalogs()) {
             for (MetaSchema schema : catalog.schemas()) {
-
-                boolean inScope = config.decideSchema(schema.catalog(), schema.name()).outcome() == Outcome.INCLUDED;
-                if (inScope && !schema.columnsLoaded()) {
-                    columnsLoaded = false;
-                }
 
                 for (String table : schema.tables()) {
                     FilterDecision decision = config.decideTable(schema.catalog(), schema.name(), table);
@@ -68,8 +65,15 @@ record RuleCounts(
                     }
 
                     if (decision.outcome() == Outcome.INCLUDED) {
-                        for (String column : schema.columns(table)) {
-                            addMatches(matches, config.decideColumn(schema.catalog(), schema.name(), table, column));
+                        if (schema.columnsLoaded()) {
+                            for (String column : schema.columns(table)) {
+                                addMatches(matches,
+                                        config.decideColumn(schema.catalog(), schema.name(), table, column));
+                            }
+                        } else {
+                            for (FilterRule rule : config.columnRules(schema.catalog(), schema.name(), table)) {
+                                incomplete.add(rule.rule());
+                            }
                         }
                     }
                 }
@@ -80,7 +84,7 @@ record RuleCounts(
             }
         }
 
-        return new RuleCounts(matches, columnsLoaded, included, excluded, ignored);
+        return new RuleCounts(matches, incomplete, included, excluded, ignored);
     }
 
     private static void addMatches(Map<PatternParam, Integer> matches, FilterDecision decision) {
@@ -94,5 +98,12 @@ record RuleCounts(
      */
     int matches(PatternParam rule) {
         return matches.getOrDefault(rule, 0);
+    }
+
+    /**
+     * Whether the count of the rule is complete, i.e. all the DB objects it may match are loaded.
+     */
+    boolean isComplete(PatternParam rule) {
+        return !incomplete.contains(rule);
     }
 }

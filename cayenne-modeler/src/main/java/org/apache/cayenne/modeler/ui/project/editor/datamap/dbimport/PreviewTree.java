@@ -45,9 +45,6 @@ import org.apache.cayenne.project.dbimport.Schema;
  */
 class PreviewTree extends JTree {
 
-    static final Color INCLUDED_COLOR = new Color(0x2E9E44);
-    static final Color EXCLUDED_COLOR = new Color(0xD04437);
-
     private final Supplier<DbImport> dbImport;
 
     PreviewTree(DefaultTreeModel model, Supplier<DbImport> dbImport) {
@@ -110,7 +107,7 @@ class PreviewTree extends JTree {
         int right = visible.x + visible.width - 8;
 
         // the pattern in the outcome color, and a chip with the section of the rule
-        Font mono = new Font(Font.MONOSPACED, Font.PLAIN, getFont().getSize());
+        Font mono = new Font(Font.MONOSPACED, Font.PLAIN, 1).deriveFont(getFont().getSize2D() - 1f);
         Font small = getFont().deriveFont(getFont().getSize2D() - 1.5f);
         FontMetrics sm = g.getFontMetrics(small);
         String pattern = rule.rule().getPattern();
@@ -122,7 +119,7 @@ class PreviewTree extends JTree {
         g.setFont(mono);
         g.setColor(foreground != null
                 ? foreground
-                : RuleKind.of(rule.rule()).isInclude() ? INCLUDED_COLOR : EXCLUDED_COLOR);
+                : RuleKind.of(rule.rule()).isInclude() ? OutcomeMarker.INCLUDED_COLOR : OutcomeMarker.EXCLUDED_COLOR);
         g.drawString(pattern, x, baseline);
 
         int chipX = right - chipWidth;

@@ -20,7 +20,6 @@ package org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport;
 
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
-import java.awt.Color;
 import java.awt.Component;
 import java.awt.Font;
 import java.awt.GridBagLayout;
@@ -45,6 +44,7 @@ import javax.swing.tree.DefaultTreeModel;
 import javax.swing.tree.TreePath;
 
 import org.apache.cayenne.dbsync.reverse.filters.FilterDecision;
+import org.apache.cayenne.dbsync.reverse.filters.FilterDecision.Outcome;
 import org.apache.cayenne.dbsync.reverse.filters.FilterRule;
 import org.apache.cayenne.dbsync.reverse.filters.FiltersConfig;
 import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.DbMetadata.MetaCatalog;
@@ -95,7 +95,9 @@ class DbPreviewPanel extends JPanel {
 
     private final CardLayout cards;
     private final JPanel cardPanel;
-    private final JLabel countsLabel;
+    private final JLabel includedCount;
+    private final JLabel excludedCount;
+    private final JLabel ignoredCount;
     private final PreviewTree tree;
     private final DefaultTreeModel model;
     private final JLabel messageTitle;
@@ -109,7 +111,9 @@ class DbPreviewPanel extends JPanel {
 
         this.cards = new CardLayout();
         this.cardPanel = new JPanel(cards);
-        this.countsLabel = new JLabel();
+        this.includedCount = new JLabel(new OutcomeMarker(Outcome.INCLUDED));
+        this.excludedCount = new JLabel(new OutcomeMarker(Outcome.EXCLUDED));
+        this.ignoredCount = new JLabel(new OutcomeMarker(Outcome.IGNORED));
         this.model = new DefaultTreeModel(new PreviewNode(Kind.CATALOG, "", null, null, null));
         this.tree = new PreviewTree(model, tab::getDbImport);
         this.messageTitle = new JLabel();
@@ -122,11 +126,17 @@ class DbPreviewPanel extends JPanel {
 
     private void initLayout() {
 
-        countsLabel.setBorder(BorderFactory.createEmptyBorder(6, 8, 6, 8));
+        JPanel counts = new JPanel();
+        counts.setLayout(new BoxLayout(counts, BoxLayout.X_AXIS));
+        counts.setBorder(BorderFactory.createEmptyBorder(6, 8, 6, 8));
+        counts.add(new JLabel("Tables"));
+        addCount(counts, includedCount);
+        addCount(counts, excludedCount);
+        addCount(counts, ignoredCount);
 
         JPanel treeCard = new JPanel(new BorderLayout());
         treeCard.add(new JScrollPane(tree), BorderLayout.CENTER);
-        treeCard.add(countsLabel, BorderLayout.SOUTH);
+        treeCard.add(counts, BorderLayout.SOUTH);
 
         JPanel message = new JPanel();
         message.setLayout(new BoxLayout(message, BoxLayout.Y_AXIS));
@@ -156,6 +166,12 @@ class DbPreviewPanel extends JPanel {
 
         setLayout(new BorderLayout());
         add(cardPanel, BorderLayout.CENTER);
+    }
+
+    private static void addCount(JPanel counts, JLabel count) {
+        count.setIconTextGap(4);
+        counts.add(Box.createHorizontalStrut(12));
+        counts.add(count);
     }
 
     private void initBindings() {
@@ -316,10 +332,9 @@ class DbPreviewPanel extends JPanel {
         this.config = config;
         decide((PreviewNode) model.getRoot());
 
-        countsLabel.setText("<html>Tables&nbsp;&nbsp;"
-                + dot(PreviewTree.INCLUDED_COLOR, "●") + " " + counts.included() + " included&nbsp;&nbsp;"
-                + dot(PreviewTree.EXCLUDED_COLOR, "●") + " " + counts.excluded() + " excluded&nbsp;&nbsp;"
-                + dot(PreviewTree.ignoredColor(), "○") + " " + counts.ignored() + " ignored</html>");
+        includedCount.setText(counts.included() + " included");
+        excludedCount.setText(counts.excluded() + " excluded");
+        ignoredCount.setText(counts.ignored() + " ignored");
 
         PreviewNode selected = selectedNode();
         tab.previewSelected(selected != null ? selected.decision : null);
@@ -355,10 +370,6 @@ class DbPreviewPanel extends JPanel {
             }
         }
         return false;
-    }
-
-    private static String dot(Color color, String dot) {
-        return "<font color='#" + String.format("%06X", color.getRGB() & 0xFFFFFF) + "'>" + dot + "</font>";
     }
 
     private void decide(PreviewNode subtree) {
