@@ -82,7 +82,6 @@ class MainMenuBar extends JMenuBar {
         fileMenu.add(actions.getAction(ExitAction.class).buildMenu());
 
         projectMenu.add(actions.getAction(ValidateAction.class).buildMenu());
-        projectMenu.add(actions.getAction(ShowInspectionsAction.class).buildMenu());
         projectMenu.addSeparator();
         projectMenu.add(actions.getAction(CreateDataMapAction.class).buildMenu());
 
