@@ -38,10 +38,14 @@ public class GenericUIInitializer implements UIInitializer {
         // the selection is a light tint of the accent color with dark text, instead of a solid accent with white text,
         // the same whether the component has the focus or not. The accent itself stays available for the row lists,
         // that tint their rows by their own weights
+        //
+        // the font is a point smaller than the platform's UI font size, as Inter has taller letters than the system
+        // fonts (Helvetica Neue, Segoe UI) at the same size. The monospaced font follows the size of the UI font
         FlatLaf.setGlobalExtraDefaults(Map.of(
                 "@selectionBackground", "tint(@accentSelectionBackground,70%)",
                 "@selectionInactiveBackground", "@selectionBackground",
-                RowBackgrounds.ACCENT_KEY, "@accentSelectionBackground"));
+                RowBackgrounds.ACCENT_KEY, "@accentSelectionBackground",
+                "defaultFont", "-1"));
         // the UI and the monospaced fonts are a pair designed to be used together, the same on all platforms
         FlatInterFont.install();
         FlatLaf.setPreferredFontFamily(FlatInterFont.FAMILY);

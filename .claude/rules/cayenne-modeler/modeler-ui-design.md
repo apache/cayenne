@@ -18,7 +18,8 @@ Anything the user would type in code or XML is set in a monospaced font: entity,
 names, Java classes, DB paths, regexes, qualifiers, SQL. This includes the project tree. Prose (labels,
 messages, hints) stays in the UI font. The two are a bundled pair designed to be used together, Inter and JetBrains
 Mono, so they match in letter height and weight. Code set among UI-font text uses `Fonts.monospacedBeside(c, style)`,
-at the size of the component's font. All-code blocks (editors, logs) use `Fonts.monospaced(style, size)`.
+half a point smaller than the component's font, as monospaced letters are wider and look larger. All-code blocks
+(editors, logs) use `Fonts.monospaced(style, size)`.
 
 ## 2. Actions sit on what they act on
 

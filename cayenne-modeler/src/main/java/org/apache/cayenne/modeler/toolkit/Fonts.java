@@ -40,10 +40,10 @@ public final class Fonts {
     }
 
     /**
-     * Returns the monospaced font for code set among the text of a component in the UI font, at the same size. The UI
-     * and the monospaced fonts are a pair with the same letter heights, so the two match.
+     * Returns the monospaced font for code set among the text of a component in the UI font, half a point smaller. At
+     * the same size, the two fonts have the same letter heights, but the monospaced letters are wider and look larger.
      */
     public static Font monospacedBeside(JComponent component, int style) {
-        return monospaced(style, component.getFont().getSize2D());
+        return monospaced(style, component.getFont().getSize2D() - 0.5f);
     }
 }
