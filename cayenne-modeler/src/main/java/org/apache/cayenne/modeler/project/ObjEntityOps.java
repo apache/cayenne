@@ -111,7 +111,7 @@ public class ObjEntityOps {
         }
 
         for (ObjAttribute oa : entity.getAttributeMap().values()) {
-            oa.setDbAttributePath(CayennePath.EMPTY_PATH);
+            oa.setDbAttributePath((CayennePath) null);
         }
 
         for (ObjRelationship r : entity.getRelationships()) {

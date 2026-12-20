@@ -163,13 +163,14 @@ class ObjAttributeValidator extends ProjectNodeValidator<ObjAttribute> {
             return;
         }
 
-        ObjEntity entity = attribute.getEntity();
+        // an unmapped attribute is reported as "DB path is not set", not as a duplicate
         CayennePath dbAttributePath = attribute.getDbAttributePath();
+        if (dbAttributePath == null) {
+            return;
+        }
 
-        for (ObjAttribute comparisonAttribute : entity.getAttributes()) {
-            if (attribute != comparisonAttribute
-                    && dbAttributePath != null
-                    && dbAttributePath.equals(comparisonAttribute.getDbAttributePath())) {
+        for (ObjAttribute comparisonAttribute : attribute.getEntity().getAttributes()) {
+            if (attribute != comparisonAttribute && dbAttributePath.equals(comparisonAttribute.getDbAttributePath())) {
                 addFailure(validationResult, attribute, "Same DB path as '%s'", comparisonAttribute.getName());
                 return; // Duplicate found, stop.
             }

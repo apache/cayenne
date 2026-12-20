@@ -290,14 +290,27 @@ public class ObjAttribute extends Attribute<ObjEntity, ObjAttribute, ObjRelation
         return dbAttributePath.last().value();
     }
 
+    /**
+     * Sets the DB path of the attribute. A null or an empty path unmaps the attribute, leaving the path null.
+     */
     public void setDbAttributePath(String dbAttributePath) {
         setDbAttributePath(CayennePath.of(dbAttributePath));
     }
 
+    /**
+     * Sets the DB path of the attribute. A null or an empty path unmaps the attribute, leaving the path null. For an
+     * inherited attribute, the path is stored as an override in its entity, and unmapping removes the override, so
+     * the attribute goes back to the path of the super entity.
+     */
     public void setDbAttributePath(CayennePath dbAttributePath) {
-        setDbAttributePathDirect(dbAttributePath);
+        CayennePath path = dbAttributePath == null || dbAttributePath.isEmpty() ? null : dbAttributePath;
+        setDbAttributePathDirect(path);
         if (isInherited()) {
-            getEntity().addAttributeOverride(getName(), dbAttributePath);
+            if (path != null) {
+                getEntity().addAttributeOverride(getName(), path);
+            } else {
+                getEntity().removeAttributeOverride(getName());
+            }
         }
     }
 
@@ -308,7 +321,7 @@ public class ObjAttribute extends Attribute<ObjEntity, ObjAttribute, ObjRelation
     /**
      * Returns a dot-separated path that starts in the root DbEntity that maps
      * to this attribute's ObjEntity and spans zero or more relationships,
-     * always ending in a DbAttribute name.
+     * always ending in a DbAttribute name. Null if the attribute is not mapped.
      */
     public CayennePath getDbAttributePath() {
         return dbAttributePath;

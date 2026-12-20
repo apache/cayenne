@@ -19,11 +19,14 @@
 
 package org.apache.cayenne.map;
 
+import org.apache.cayenne.exp.path.CayennePath;
 import org.junit.jupiter.api.Test;
 
 import java.sql.Types;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 public class ObjAttributeTest {
 
@@ -46,6 +49,45 @@ public class ObjAttributeTest {
         attribute.setDbAttributePath("a.b");
         assertEquals("a.b", attribute.getDbAttributePath().value());
         assertEquals("b", attribute.getDbAttributeName());
+    }
+
+    @Test
+    public void unmappedPathIsNull() {
+        ObjAttribute attribute = new ObjAttribute("a1");
+        assertNull(attribute.getDbAttributePath());
+
+        attribute.setDbAttributePath("a");
+        attribute.setDbAttributePath((String) null);
+        assertNull(attribute.getDbAttributePath());
+
+        attribute.setDbAttributePath("a");
+        attribute.setDbAttributePath("");
+        assertNull(attribute.getDbAttributePath());
+
+        attribute.setDbAttributePath("a");
+        attribute.setDbAttributePath(CayennePath.EMPTY_PATH);
+        assertNull(attribute.getDbAttributePath());
+        assertNull(attribute.getDbAttributeName());
+    }
+
+    @Test
+    public void unmappingInheritedRemovesOverride() {
+        DataMap map = new DataMap("m");
+        ObjEntity superEntity = new ObjEntity("Super");
+        map.addObjEntity(superEntity);
+        superEntity.addAttribute(new ObjAttribute("a1", "int", superEntity));
+        superEntity.getAttribute("a1").setDbAttributePath("A1");
+
+        ObjEntity subEntity = new ObjEntity("Sub");
+        subEntity.setSuperEntityName("Super");
+        map.addObjEntity(subEntity);
+
+        subEntity.getAttribute("a1").setDbAttributePath("A1_SUB");
+        assertEquals("A1_SUB", subEntity.getDeclaredAttributeOverrides().get("a1").value());
+
+        subEntity.getAttribute("a1").setDbAttributePath((String) null);
+        assertFalse(subEntity.getDeclaredAttributeOverrides().containsKey("a1"));
+        assertEquals("A1", subEntity.getAttribute("a1").getDbAttributePath().value());
     }
 
     @Test
