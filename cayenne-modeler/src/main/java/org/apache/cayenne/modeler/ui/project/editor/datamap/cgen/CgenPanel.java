@@ -45,21 +45,18 @@ import org.apache.cayenne.modeler.project.CgenOps;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.toolkit.ProjectPanel;
 import org.apache.cayenne.modeler.toolkit.icon.IconFactory;
-import org.apache.cayenne.modeler.ui.project.editor.datamap.cgen.action.AddCgenConfigAction;
-import org.apache.cayenne.modeler.ui.project.editor.datamap.cgen.action.EditCgenConfigAction;
-import org.apache.cayenne.modeler.ui.project.editor.datamap.cgen.action.RemoveCgenConfigAction;
+import org.apache.cayenne.modeler.ui.confirmremove.ConfirmRemoveDialog;
 import org.apache.cayenne.validation.ValidationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.helpers.NOPLogger;
 
 import javax.swing.*;
-import javax.swing.event.ListDataEvent;
-import javax.swing.event.ListDataListener;
 import java.awt.*;
 import java.nio.file.Path;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Predicate;
@@ -80,11 +77,7 @@ public class CgenPanel extends ProjectPanel implements ObjEntityListener, Embedd
     private final CgenConfigPanel cgenConfigPanel;
 
     private final JButton generateButton;
-    private final JComboBox<String> configurationsComboBox;
-    private final JButton addConfigBtn;
-    private final JButton editConfigBtn;
-    private final RemoveCgenConfigAction removeConfigAction;
-    private final JButton removeConfigBtn;
+    private final JButton configButton;
 
     private CgenConfigList cgenConfigList;
     // shown for a DataMap with no stored configuration, and stored in it once edited
@@ -106,13 +99,7 @@ public class CgenPanel extends ProjectPanel implements ObjEntityListener, Embedd
         this.generateButton = new JButton("Generate");
         this.generateButton.setIcon(IconFactory.buildIcon("icon-gen_java.png"));
         this.generateButton.setEnabled(false);
-        this.configurationsComboBox = new JComboBox<>();
-        this.addConfigBtn = new AddCgenConfigAction(app, configurationsComboBox, this::editedConfigList).buildButton();
-        this.editConfigBtn = new EditCgenConfigAction(
-                app, configurationsComboBox, this::editedConfigList, () -> configuration).buildButton();
-        this.removeConfigAction = new RemoveCgenConfigAction(
-                app, configurationsComboBox, this::editedConfigList, () -> configuration);
-        this.removeConfigBtn = removeConfigAction.buildButton();
+        this.configButton = new JButton();
 
         this.cgenConfigPanel = new CgenConfigPanel(session, this);
         this.classesSelector = new CgenArtifactSelectorPanel(this);
@@ -207,13 +194,6 @@ public class CgenPanel extends ProjectPanel implements ObjEntityListener, Embedd
         return modified;
     }
 
-    /**
-     * The last configuration can't be removed, so the button is only active when there is a choice.
-     */
-    private void updateRemoveConfigButton() {
-        removeConfigAction.setEnabled(configurationsComboBox.getItemCount() > 1);
-    }
-
     public void updateGenerateButton() {
         boolean isOutputPathValid = cgenConfigPanel.isDataValid();
         generateButton.setEnabled(!selectionModel.isModelEmpty() && isOutputPathValid);
@@ -257,8 +237,7 @@ public class CgenPanel extends ProjectPanel implements ObjEntityListener, Embedd
         initFromModel = true;
         prepareClasses(map);
         initCgenConfigurations(map);
-        initConfigurationsComboBox();
-        setConfiguration((String) configurationsComboBox.getSelectedItem());
+        setConfiguration(configNames().getFirst());
         cgenConfigPanel.initForm(configuration);
         classesSelector.validate(classes);
         classesSelector.startup();
@@ -270,6 +249,7 @@ public class CgenPanel extends ProjectPanel implements ObjEntityListener, Embedd
      */
     private void setConfiguration(String selectedConfig) {
         configuration = cgenConfigList.getByName(selectedConfig);
+        updateConfigButton(selectedConfig);
         if (configuration != null) {
             // Refresh entityArtifacts from the DataMap so any entities added since the config
             // was last loaded (e.g. by a dbimport run) are treated as included by default.
@@ -318,17 +298,10 @@ public class CgenPanel extends ProjectPanel implements ObjEntityListener, Embedd
     }
 
     private JPanel buildConfigurationsPanel() {
-        FormLayout layout = new FormLayout(
-                "pref,$lcgap,109dlu,$lcgap,pref,$lcgap,pref,$lcgap,pref",
-                "p");
-        PanelBuilder builder = new PanelBuilder(layout);
-        CellConstraints cc = new CellConstraints();
-        builder.addLabel("Cgen Configuration:", cc.xy(1, 1));
-        builder.add(configurationsComboBox, cc.xy(3, 1));
-        builder.add(addConfigBtn, cc.xy(5, 1));
-        builder.add(editConfigBtn, cc.xy(7, 1));
-        builder.add(removeConfigBtn, cc.xy(9, 1));
-        return builder.getPanel();
+        JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 0));
+        panel.add(new JLabel("Cgen Configuration:"));
+        panel.add(configButton);
+        return panel;
     }
 
     private JPanel buildGeneratePanel() {
@@ -339,12 +312,95 @@ public class CgenPanel extends ProjectPanel implements ObjEntityListener, Embedd
         return builder.getPanel();
     }
 
-    private void initConfigurationsComboBox() {
-        configurationsComboBox.removeAllItems();
-        if (cgenConfigList.isEmpty()) {
-            configurationsComboBox.addItem(defaultConfiguration.getName());
-        } else {
-            cgenConfigList.getNames().forEach(configurationsComboBox::addItem);
+    // the names to choose from, with the default configuration shown for a DataMap with none stored
+    private List<String> configNames() {
+        return cgenConfigList.isEmpty() ? List.of(defaultConfiguration.getName()) : cgenConfigList.getNames();
+    }
+
+    private void updateConfigButton(String name) {
+        configButton.setText(name + " ▾");
+        configButton.setToolTipText("The class generation configuration of the DataMap");
+    }
+
+    private void showConfigMenu() {
+        JPopupMenu menu = new JPopupMenu();
+
+        List<String> names = configNames();
+        for (String name : names) {
+            JCheckBoxMenuItem item = new JCheckBoxMenuItem(name, name.equals(configuration.getName()));
+            item.addActionListener(e -> selectConfiguration(name));
+            menu.add(item);
+        }
+
+        menu.addSeparator();
+
+        JMenuItem add = new JMenuItem("New Configuration");
+        add.setToolTipText("Add a configuration with the default settings");
+        add.addActionListener(e -> addConfiguration());
+        menu.add(add);
+
+        JMenuItem rename = new JMenuItem("Rename…");
+        rename.addActionListener(e -> renameConfiguration());
+        menu.add(rename);
+
+        // the last configuration can't be removed
+        JMenuItem remove = new JMenuItem("Remove…");
+        remove.setEnabled(names.size() > 1);
+        remove.addActionListener(e -> removeConfiguration());
+        menu.add(remove);
+
+        menu.show(configButton, 0, configButton.getHeight());
+    }
+
+    private void selectConfiguration(String name) {
+        if (name.equals(configuration.getName())) {
+            return;
+        }
+
+        // showing another configuration doesn't change it
+        initFromModel = true;
+        try {
+            selectionModel.clearAll();
+            setConfiguration(name);
+            cgenConfigPanel.initForm(configuration);
+            classesSelector.validate(classes);
+            classesSelector.refresh();
+        } finally {
+            initFromModel = false;
+        }
+    }
+
+    private void addConfiguration() {
+        CgenConfigList configs = editedConfigList();
+        CgenConfiguration added = CgenOps.createDefaultCgenConfiguration(configuration.getDataMap(), session);
+        added.setName(CgenOps.createUniqueConfigName(configs));
+        configs.add(added);
+        selectConfiguration(added.getName());
+    }
+
+    private void renameConfiguration() {
+        String name = (String) JOptionPane.showInputDialog(app.getFrame(), "New configuration name:",
+                "Rename Cgen Configuration", JOptionPane.PLAIN_MESSAGE, null, null, configuration.getName());
+        if (name == null || name.equals(configuration.getName())) {
+            return;
+        }
+
+        if (name.isEmpty() || cgenConfigList.isExist(name)) {
+            JOptionPane.showMessageDialog(app.getFrame(), "Can't rename the configuration, the name is empty or taken");
+            return;
+        }
+
+        // stores the shown default configuration before renaming it
+        editedConfigList();
+        configuration.setName(name);
+        updateConfigButton(name);
+    }
+
+    private void removeConfiguration() {
+        if (new ConfirmRemoveDialog(app, true).shouldDelete("Cgen Configuration", configuration.getName())) {
+            CgenConfigList configs = editedConfigList();
+            configs.removeByName(configuration.getName());
+            selectConfiguration(configs.getNames().getFirst());
         }
     }
 
@@ -366,26 +422,7 @@ public class CgenPanel extends ProjectPanel implements ObjEntityListener, Embedd
 
     private void initBindings() {
         generateButton.addActionListener(e -> generateAction());
-        configurationsComboBox.getModel().addListDataListener(new ConfigCountListener());
-        updateRemoveConfigButton();
-        configurationsComboBox.addActionListener(e -> {
-            // ignore events fired while initFromModel() is rebuilding the combo box
-            if (initFromModel) {
-                return;
-            }
-
-            // showing another configuration doesn't change it
-            initFromModel = true;
-            try {
-                selectionModel.clearAll();
-                setConfiguration((String) configurationsComboBox.getSelectedItem());
-                cgenConfigPanel.initForm(configuration);
-                classesSelector.validate(classes);
-                classesSelector.refresh();
-            } finally {
-                initFromModel = false;
-            }
-        });
+        configButton.addActionListener(e -> showConfigMenu());
         generatorSelectedAction();
     }
 
@@ -586,27 +623,6 @@ public class CgenPanel extends ProjectPanel implements ObjEntityListener, Embedd
             } catch (ValidationException ex) {
                 // an invalid path is not changed by saving, and stays shown as is
             }
-        }
-    }
-
-    /**
-     * Keeps the "remove configuration" button in sync with the number of configurations.
-     */
-    private final class ConfigCountListener implements ListDataListener {
-
-        @Override
-        public void intervalAdded(ListDataEvent e) {
-            updateRemoveConfigButton();
-        }
-
-        @Override
-        public void intervalRemoved(ListDataEvent e) {
-            updateRemoveConfigButton();
-        }
-
-        @Override
-        public void contentsChanged(ListDataEvent e) {
-            updateRemoveConfigButton();
         }
     }
 
