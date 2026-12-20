@@ -62,6 +62,8 @@ class DbRelationshipDictionary extends MergerDictionary<DbRelationship> {
         Collection<DbRelationship> existingFiltered = new LinkedList<>();
         TableFilter tableFilter = filtersConfig.tableFilter(container.getCatalog(), container.getSchema());
         if(tableFilter != null && tableFilter.isIncludeTable(container.getName())){
+            // TODO: CAY-2391 relationship excludes match generated relationship names. A limited, temporary feature,
+            // only available in the Maven, Gradle and Ant configs, waiting for a better solution
             PatternFilter patternFilter = tableFilter.getIncludeTableRelationshipFilter(container.getName());
             for(DbRelationship rel : container.getRelationships()){
                 if(patternFilter.isIncluded(rel.getName())){

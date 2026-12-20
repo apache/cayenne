@@ -308,6 +308,8 @@ public final class FiltersConfigBuilder {
         }
     }
 
+    // TODO: CAY-2391 relationship excludes match generated relationship names. A limited, temporary feature,
+    // only available in the Maven, Gradle and Ant configs, waiting for a better solution
     private void compactRelationshipFilters() {
         Collection<ExcludeRelationship> engExcludeRelationship = engineering.getExcludeRelationship();
 

@@ -29,6 +29,8 @@ public class IncludeTableFilter implements Comparable<IncludeTableFilter> {
 
     public final PatternFilter columnsFilter;
 
+    // TODO: CAY-2391 relationship excludes match generated relationship names. A limited, temporary feature,
+    // only available in the Maven, Gradle and Ant configs, waiting for a better solution
     /**
      * @since 4.1
      */

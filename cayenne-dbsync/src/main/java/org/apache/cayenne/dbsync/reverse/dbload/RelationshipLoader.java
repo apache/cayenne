@@ -114,6 +114,8 @@ public class RelationshipLoader extends AbstractLoader {
         TableFilter targetTableFilter = config.getFiltersConfig()
                 .tableFilter(relationship.getTargetEntity().getCatalog(), relationship.getTargetEntity().getSchema());
 
+        // TODO: CAY-2391 relationship excludes match generated relationship names. A limited, temporary feature,
+        // only available in the Maven, Gradle and Ant configs, waiting for a better solution
         // check that relationship can be included
         if(sourceTableFilter != null && !sourceTableFilter.getIncludeTableRelationshipFilter(entity.getName())
                 .isIncluded(relationship.getName())) {
