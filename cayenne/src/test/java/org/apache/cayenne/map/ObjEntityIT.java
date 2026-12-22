@@ -345,6 +345,25 @@ public class ObjEntityIT {
     }
 
     @Test
+    public void translateToRelatedEntityDbIdPath() {
+        ObjEntity artistE = env.runtime().getDataDomain().getEntityResolver().getObjEntity(Artist.class);
+
+        Expression e1 = ExpressionFactory.exp("dbid:ARTIST_ID = 1");
+        Expression translated = artistE.translateToRelatedEntity(e1, "paintingArray");
+        assertEquals(ExpressionFactory.exp("db:toArtist.ARTIST_ID = 1"), translated, "failure: " + translated);
+    }
+
+    @Test
+    public void translateToRelatedEntityDbIdPathOverRelationship() {
+        ObjEntity artistE = env.runtime().getDataDomain().getEntityResolver().getObjEntity(Artist.class);
+
+        Expression e1 = ExpressionFactory.exp("dbid:paintingArray+.PAINTING_ID = 1");
+        Expression translated = artistE.translateToRelatedEntity(e1, "paintingArray");
+        assertEquals(ExpressionFactory.exp("db:toArtist.paintingArray+.PAINTING_ID = 1"), translated,
+                "failure: " + translated);
+    }
+
+    @Test
     public void translateNullArg() {
         ObjEntity entity = env.context().getEntityResolver().getObjEntity("Artist");
 
