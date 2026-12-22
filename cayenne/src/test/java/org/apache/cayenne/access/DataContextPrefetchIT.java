@@ -459,6 +459,40 @@ public class DataContextPrefetchIT {
     }
 
     @Test
+    public void prefetchDisjoint_ReflexiveWithIdQualifier() throws Exception {
+        TableHelper tGroup = env.table("ARTGROUP", "GROUP_ID", "NAME", "PARENT_GROUP_ID")
+                .setColumnTypes(Types.INTEGER, Types.VARCHAR, Types.INTEGER);
+        tGroup.insert(1, "g1", null);
+        tGroup.insert(2, "g2", 1);
+        tGroup.insert(3, "g3", 1);
+        tGroup.insert(4, "g4", 2);
+
+        List<ArtGroup> groups = ObjectSelect.of(ArtGroup.class)
+                .where(ArtGroup.GROUP_ID_PK_PROPERTY.eq(2))
+                .prefetch(ArtGroup.CHILD_GROUPS.disjoint())
+                .select(context);
+
+        assertEquals(1, groups.size());
+        env.runWithQueriesBlocked(() -> assertEquals(List.of("g4"),
+                groups.get(0).getChildGroups().stream().map(ArtGroup::getName).toList()));
+    }
+
+    @Test
+    public void prefetchDisjoint_IdQualifierOverPrefetchPath() throws Exception {
+        createTwoArtistsAndTwoPaintingsDataSet();
+        tPainting.insert(8, "p_artist3_2", 101, 3000, null);
+
+        List<Artist> artists = ObjectSelect.of(Artist.class)
+                .where(Artist.PAINTINGS.dot(Painting.PAINTING_ID_PK_PROPERTY).eq(6))
+                .prefetch(Artist.PAINTINGS.disjoint())
+                .select(context);
+
+        assertEquals(1, artists.size());
+        env.runWithQueriesBlocked(() -> assertEquals(List.of("p_artist3", "p_artist3_2"),
+                artists.get(0).getPaintings().stream().map(Painting::getPaintingTitle).sorted().toList()));
+    }
+
+    @Test
     public void prefetch_ToOneWithQualifierOverlappingPrefetchPath() throws Exception {
         createTwoArtistsAndTwoPaintingsDataSet();
 

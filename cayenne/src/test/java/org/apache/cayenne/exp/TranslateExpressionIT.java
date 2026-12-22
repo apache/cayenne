@@ -103,6 +103,26 @@ public class TranslateExpressionIT {
     }
 
     @Test
+    public void translateDbIdPath() {
+        CompiledEntity entity = context.getMapping().entity("Artist");
+        Expression expression = ExpressionFactory.dbIdPathExp("ARTIST_ID");
+        Expression translatedExpression = entity
+                .translateToRelatedTable(expression, CayennePath.of("paintings"));
+        assertEquals(ExpressionFactory.dbPathExp("artist.ARTIST_ID"),
+                translatedExpression);
+    }
+
+    @Test
+    public void translateDbIdPathOverRelationship() {
+        CompiledEntity entity = context.getMapping().entity("Artist");
+        Expression expression = ExpressionFactory.dbIdPathExp("paintings+.PAINTING_ID");
+        Expression translatedExpression = entity
+                .translateToRelatedTable(expression, CayennePath.of("paintings"));
+        assertEquals(ExpressionFactory.dbPathExp("artist.paintings+.PAINTING_ID"),
+                translatedExpression);
+    }
+
+    @Test
     public void relationshipPathEqualsToInput() {
         CompiledEntity entity = context.getMapping().entity("Painting");
         Expression expression = ExpressionFactory.pathExp("artist");

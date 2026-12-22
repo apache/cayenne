@@ -23,6 +23,7 @@ import org.apache.cayenne.DataRowLayout;
 import org.apache.cayenne.ObjectId;
 import org.apache.cayenne.PersistenceState;
 import org.apache.cayenne.Persistent;
+import org.apache.cayenne.exp.DbIdPathExp;
 import org.apache.cayenne.exp.Expression;
 import org.apache.cayenne.exp.ExpressionException;
 import org.apache.cayenne.exp.ExpressionFactory;
@@ -646,6 +647,10 @@ public final class CompiledEntity {
                             + "entity has more than one PK. Match by id map or ObjectId instead.", name);
                 }
                 return ExpressionFactory.dbPathExp(pks.getFirst().name());
+            }
+            if (expression instanceof DbIdPathExp idPathExp) {
+                CayennePath idPath = idPathExp.getExpandedPath();
+                return ExpressionFactory.dbPathExp(toDbPath(idPath.parent()).dot(idPath.last()));
             }
             if (!(expression instanceof ObjPathExp pathExp)) {
                 return input;
