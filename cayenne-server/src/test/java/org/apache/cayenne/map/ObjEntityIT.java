@@ -442,6 +442,25 @@ public class ObjEntityIT extends ServerCase {
     }
 
     @Test
+    public void translateToRelatedEntityDbIdPath() {
+        ObjEntity artistE = runtime.getDataDomain().getEntityResolver().getObjEntity(Artist.class);
+
+        Expression e1 = ExpressionFactory.exp("dbid:ARTIST_ID = 1");
+        Expression translated = artistE.translateToRelatedEntity(e1, "paintingArray");
+        assertEquals("failure: " + translated, ExpressionFactory.exp("db:toArtist.ARTIST_ID = 1"), translated);
+    }
+
+    @Test
+    public void translateToRelatedEntityDbIdPathOverRelationship() {
+        ObjEntity artistE = runtime.getDataDomain().getEntityResolver().getObjEntity(Artist.class);
+
+        Expression e1 = ExpressionFactory.exp("dbid:paintingArray+.PAINTING_ID = 1");
+        Expression translated = artistE.translateToRelatedEntity(e1, "paintingArray");
+        assertEquals("failure: " + translated, ExpressionFactory.exp("db:toArtist.paintingArray+.PAINTING_ID = 1"),
+                translated);
+    }
+
+    @Test
     public void testTranslateNullArg() {
         ObjEntity entity = context.getEntityResolver().getObjEntity("Artist");
 

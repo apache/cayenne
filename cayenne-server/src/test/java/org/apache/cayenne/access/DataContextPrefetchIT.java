@@ -22,10 +22,13 @@ package org.apache.cayenne.access;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.sql.Types;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.apache.cayenne.Cayenne;
 import org.apache.cayenne.Fault;
@@ -476,6 +479,42 @@ public class DataContextPrefetchIT extends ServerCase {
 
 		child.setToParentGroup(null);
 		context.commitChanges();
+	}
+
+	@Test
+	public void prefetchDisjoint_ReflexiveWithIdQualifier() throws Exception {
+		TableHelper tGroup = new TableHelper(dbHelper, "ARTGROUP");
+		tGroup.setColumns("GROUP_ID", "NAME", "PARENT_GROUP_ID")
+				.setColumnTypes(Types.INTEGER, Types.VARCHAR, Types.INTEGER);
+		tGroup.insert(1, "g1", null);
+		tGroup.insert(2, "g2", 1);
+		tGroup.insert(3, "g3", 1);
+		tGroup.insert(4, "g4", 2);
+
+		List<ArtGroup> groups = ObjectSelect.query(ArtGroup.class)
+				.where(ArtGroup.GROUP_ID_PK_PROPERTY.eq(2))
+				.prefetch(ArtGroup.CHILD_GROUPS_ARRAY.disjoint())
+				.select(context);
+
+		assertEquals(1, groups.size());
+		queryInterceptor.runWithQueriesBlocked(() -> assertEquals(Collections.singletonList("g4"),
+				groups.get(0).getChildGroupsArray().stream().map(ArtGroup::getName).collect(Collectors.toList())));
+	}
+
+	@Test
+	public void prefetchDisjoint_IdQualifierOverPrefetchPath() throws Exception {
+		createTwoArtistsAndTwoPaintingsDataSet();
+		tPainting.insert(8, "p_artist3_2", 101, 3000, null);
+
+		List<Artist> artists = ObjectSelect.query(Artist.class)
+				.where(Artist.PAINTING_ARRAY.dot(Painting.PAINTING_ID_PK_PROPERTY).eq(6))
+				.prefetch(Artist.PAINTING_ARRAY.disjoint())
+				.select(context);
+
+		assertEquals(1, artists.size());
+		queryInterceptor.runWithQueriesBlocked(() -> assertEquals(Arrays.asList("p_artist3", "p_artist3_2"),
+				artists.get(0).getPaintingArray().stream().map(Painting::getPaintingTitle).sorted()
+						.collect(Collectors.toList())));
 	}
 
 	@Test

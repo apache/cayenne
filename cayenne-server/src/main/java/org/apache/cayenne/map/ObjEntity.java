@@ -1109,6 +1109,16 @@ public class ObjEntity extends Entity implements ObjEntityListener, Configuratio
 
             Expression expression = (Expression) input;
 
+            if (expression.getType() == Expression.DBID_PATH) {
+                String idPath = (String) expression.getOperand(0);
+                int lastDot = idPath.lastIndexOf('.');
+                if (lastDot < 0) {
+                    return ExpressionFactory.dbPathExp(idPath);
+                }
+                String dbPath = toDbPath(createPathIterator(idPath.substring(0, lastDot), expression.getPathAliases()));
+                return ExpressionFactory.dbPathExp(dbPath + Entity.PATH_SEPARATOR + idPath.substring(lastDot + 1));
+            }
+
             if (expression.getType() != Expression.OBJ_PATH) {
                 return input;
             }
