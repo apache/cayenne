@@ -21,6 +21,7 @@ package org.apache.cayenne.exp.property;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.cayenne.Cayenne;
 import org.apache.cayenne.CayenneRuntimeException;
@@ -85,6 +86,44 @@ public class PathAliasesIT {
                 .select(context);
         assertEquals(1, artists.size());
         assertEquals("artist4", artists.get(0).getArtistName());
+    }
+
+    @Test
+    public void idProperty() {
+        List<Artist> artists = ObjectSelect.query(Artist.class)
+                .where(Artist.PAINTING_ARRAY.alias("p1").dot(Painting.PAINTING_ID_PK_PROPERTY).eq(2))
+                .select(context);
+        assertEquals(1, artists.size());
+        assertEquals("artist4", artists.get(0).getArtistName());
+    }
+
+    @Test
+    public void idPropertyWithAliases() {
+        List<Artist> artists = ObjectSelect.query(Artist.class)
+                .where(Artist.PAINTING_ARRAY.alias("p1").dot(Painting.PAINTING_ID_PK_PROPERTY).eq(2))
+                .and(Artist.PAINTING_ARRAY.alias("p2").dot(Painting.PAINTING_ID_PK_PROPERTY).eq(4))
+                .select(context);
+        assertEquals(1, artists.size());
+        assertEquals("artist4", artists.get(0).getArtistName());
+    }
+
+    @Test
+    public void dbIdStringWithAliases() {
+        // "params(..)" makes a copy of the expression
+        Expression exp = ExpressionFactory
+                .exp("dbid:paintingArray#p1.PAINTING_ID = $id1 and dbid:paintingArray#p2.PAINTING_ID = $id2")
+                .params(Map.of("id1", 2, "id2", 4));
+        List<Artist> artists = ObjectSelect.query(Artist.class).where(exp).select(context);
+        assertEquals(1, artists.size());
+        assertEquals("artist4", artists.get(0).getArtistName());
+    }
+
+    @Test
+    public void eqIdMap() {
+        List<Painting> paintings = ObjectSelect.query(Painting.class)
+                .where(Painting.TO_ARTIST.alias("a").eqIdMap(Map.of("ARTIST_ID", 1)))
+                .select(context);
+        assertEquals(2, paintings.size());
     }
 
     @Test

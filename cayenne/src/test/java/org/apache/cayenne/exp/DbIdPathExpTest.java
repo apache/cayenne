@@ -20,6 +20,7 @@
 package org.apache.cayenne.exp;
 
 import java.io.IOException;
+import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
@@ -37,6 +38,16 @@ public class DbIdPathExpTest {
 
         DbIdPathExp clone = (DbIdPathExp)exp;
         assertEquals("test", clone.getPath().value());
+    }
+
+    @Test
+    public void shallowCopyPathAliases() {
+        DbIdPathExp path = (DbIdPathExp) ExpressionFactory.exp("dbid:paintings#p1.ID");
+        assertEquals("p1.ID", path.getPath().value());
+        assertEquals(Map.of("p1", "paintings"), path.getPathAliases());
+
+        assertEquals(Map.of("p1", "paintings"), path.shallowCopy().getPathAliases());
+        assertEquals(Map.of("p1", "paintings"), path.deepCopy().getPathAliases());
     }
 
     @Test

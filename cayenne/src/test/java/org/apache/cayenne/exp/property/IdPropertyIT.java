@@ -98,6 +98,14 @@ public class IdPropertyIT {
     }
 
     @Test
+    public void filterInMemoryAliased() {
+        Expression exp = Artist.PAINTING_ARRAY.alias("p").dot(Painting.PAINTING_ID_PK_PROPERTY).gt(13);
+        List<Artist> artists = exp
+                .filterObjects(ObjectSelect.query(Artist.class).select(context));
+        assertEquals(3, artists.size());
+    }
+
+    @Test
     public void orderingDb() {
         List<Painting> paintings = ObjectSelect.query(Painting.class)
                 .orderBy(Painting.PAINTING_ID_PK_PROPERTY.desc())
@@ -227,5 +235,20 @@ public class IdPropertyIT {
         DbAttribute pk = (DbAttribute)result;
         assertEquals("ARTIST_ID", pk.getName());
         assertTrue(pk.isPrimaryKey());
+    }
+
+    @Test
+    public void evaluateEntityAlias() {
+        ObjEntity painting = context.getEntityResolver().getObjEntity(Painting.class);
+        ObjEntity artist = context.getEntityResolver().getObjEntity(Artist.class);
+        Object result = Painting.TO_ARTIST.alias("a").dot(Artist.ARTIST_ID_PK_PROPERTY).getExpression().evaluate(painting);
+        assertSame(artist.getDbEntity().getAttribute("ARTIST_ID"), result);
+    }
+
+    @Test
+    public void evaluateRootEntity() {
+        ObjEntity artist = context.getEntityResolver().getObjEntity(Artist.class);
+        Object result = Artist.ARTIST_ID_PK_PROPERTY.getExpression().evaluate(artist);
+        assertSame(artist.getDbEntity().getAttribute("ARTIST_ID"), result);
     }
 }

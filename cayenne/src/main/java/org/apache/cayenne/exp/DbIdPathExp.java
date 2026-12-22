@@ -22,11 +22,9 @@ package org.apache.cayenne.exp;
 import java.io.IOException;
 import java.util.Collection;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.apache.cayenne.CayenneRuntimeException;
-import org.apache.cayenne.ObjectId;
 import org.apache.cayenne.Persistent;
 import org.apache.cayenne.exp.path.CayennePath;
 import org.apache.cayenne.exp.path.CayennePathSegment;
@@ -52,18 +50,19 @@ public final class DbIdPathExp extends PathExp {
     public Expression shallowCopy() {
         DbIdPathExp copy = new DbIdPathExp();
         copy.path = path;
+        copy.setPathAliases(pathAliases);
         return copy;
     }
 
-    protected Object evaluateNode(Object o, CayennePath localPath) {
+    Object evaluateNode(Object o, CayennePath localPath) {
         CayennePath objPath = localPath.parent();
         CayennePathSegment id = localPath.last();
         CayennePath nextSegment;
 
         if (localPath.length() > 1) {
             // nested entity
-            if(o instanceof Persistent) {
-                o = ((Persistent) o).readNestedProperty(objPath);
+            if(o instanceof Persistent persistent) {
+                o = persistent.readNestedProperty(objPath);
                 nextSegment = CayennePath.of(List.of(id));
             } else {
                 nextSegment = localPath;
@@ -72,10 +71,10 @@ public final class DbIdPathExp extends PathExp {
             nextSegment = localPath;
         }
 
-        if (o instanceof Persistent) {
-            return toMap(o).get(id.value());
-        } else if(o instanceof Collection) {
-            return ((Collection<?>) o).stream()
+        if (o instanceof Persistent persistent) {
+            return persistent.getObjectId().getIdSnapshot().get(id.value());
+        } else if(o instanceof Collection<?> col) {
+            return col.stream()
                     .map(o1 -> evaluateNode(o1, nextSegment))
                     .collect(Collectors.toList());
         }
@@ -85,29 +84,28 @@ public final class DbIdPathExp extends PathExp {
 
     @Override
     protected Object evaluateNode(Object o) {
-        if (o instanceof Entity) {
-            return evaluateEntityNode((Entity<?,?,?>) o);
+        if (o instanceof Entity<?,?,?> entity) {
+            return evaluateEntityNode(entity);
         }
-        return evaluateNode(o, path);
+        return evaluateNode(o, getExpandedPath());
     }
 
     @Override
     protected Object evaluateEntityNode(Entity<?,?,?> entity) {
-        CayennePath objPath = path.parent();
-        String id = path.last().value();
+        CayennePath expandedPath = getExpandedPath();
+        CayennePath objPath = expandedPath.parent();
+        String id = expandedPath.last().value();
 
-        if(!(entity instanceof ObjEntity)) {
+        if(!(entity instanceof ObjEntity objEntity)) {
             throw new CayenneRuntimeException("Unable to evaluate DBID path for DbEntity");
         }
 
-        ObjEntity objEntity = (ObjEntity)entity;
-
-        if(objPath != null) {
+        if(!objPath.isEmpty()) {
             Object entry = new ObjPathExp(objPath).evaluateEntityNode(objEntity);
-            if(!(entry instanceof ObjRelationship)) {
+            if(!(entry instanceof ObjRelationship rel)) {
                 throw new CayenneRuntimeException("Unable to evaluate DBID path %s, relationship expected", path);
             }
-            objEntity = ((ObjRelationship) entry).getTargetEntity();
+            objEntity = rel.getTargetEntity();
         }
 
         DbAttribute pk = objEntity.getDbEntity().getAttribute(id);
@@ -115,18 +113,6 @@ public final class DbIdPathExp extends PathExp {
             throw new CayenneRuntimeException("Unable to find PK %s for entity %s", id, objEntity.getName());
         }
         return pk;
-    }
-
-    private Map<?, ?> toMap(Object o) {
-        if (o instanceof Map) {
-            return (Map<?, ?>) o;
-        } else if (o instanceof ObjectId) {
-            return ((ObjectId) o).getIdSnapshot();
-        } else if (o instanceof Persistent) {
-            return ((Persistent) o).getObjectId().getIdSnapshot();
-        } else {
-            return null;
-        }
     }
 
     @Override

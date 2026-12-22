@@ -25,6 +25,7 @@ CAY-3079 IN qualifier binds each byte of a binary value as a separate parameter
 CAY-3081 incorrect handling of byte[] values
 CAY-3104 Modeler: project validation is quadratic in the number of failures
 CAY-3107 Disjoint prefetch query doesn't translate "dbid: paths"
+CAY-3108 "dbid:" paths lose path aliases
 
 ----------------------------------
 Release: 5.0-RC1

@@ -19,9 +19,9 @@
 
 package org.apache.cayenne.exp.property;
 
+import java.util.Map;
 import java.util.Objects;
 
-import org.apache.cayenne.exp.ExpressionFactory;
 import org.apache.cayenne.exp.path.CayennePath;
 
 /**
@@ -45,7 +45,12 @@ public class BaseIdProperty<E> extends BaseProperty<E> implements IdProperty<E> 
      * @see PropertyFactory#createBaseId(String, CayennePath, String, Class)
      */
     protected BaseIdProperty(String attribute, CayennePath path, String entityName, Class<? super E> type) {
-        super(CayennePath.EMPTY_PATH, ExpressionFactory.dbIdPathExp(path.dot(attribute)), type);
+        this(attribute, path, Map.of(), entityName, type);
+    }
+
+    BaseIdProperty(String attribute, CayennePath path, Map<String, String> pathAliases,
+                   String entityName, Class<? super E> type) {
+        super(CayennePath.EMPTY_PATH, PropertyUtils.buildIdExp(path.dot(attribute), pathAliases), type);
         this.entityName = Objects.requireNonNull(entityName);
         this.attributeName = Objects.requireNonNull(attribute);
     }
