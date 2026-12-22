@@ -19,9 +19,9 @@
 
 package org.apache.cayenne.exp.property;
 
+import java.util.Map;
 import java.util.Objects;
 
-import org.apache.cayenne.exp.ExpressionFactory;
 import org.apache.cayenne.exp.path.CayennePath;
 
 /**
@@ -45,7 +45,12 @@ public class NumericIdProperty<E extends Number> extends NumericProperty<E> impl
      * @see PropertyFactory#createNumericId(String, String, String, Class)
      */
     protected NumericIdProperty(String attribute, CayennePath path, String entityName, Class<E> type) {
-        super(CayennePath.EMPTY_PATH, ExpressionFactory.dbIdPathExp(path.dot(attribute)), type);
+        this(attribute, path, Map.of(), entityName, type);
+    }
+
+    NumericIdProperty(String attribute, CayennePath path, Map<String, String> pathAliases,
+                      String entityName, Class<E> type) {
+        super(CayennePath.EMPTY_PATH, PropertyUtils.buildIdExp(path.dot(attribute), pathAliases), type);
         this.entityName = Objects.requireNonNull(entityName);
         this.attributeName = Objects.requireNonNull(attribute);
     }

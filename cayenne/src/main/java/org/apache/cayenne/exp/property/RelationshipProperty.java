@@ -85,9 +85,10 @@ public interface RelationshipProperty<E> extends PathProperty<E> {
      * @return a newly created Property object.
      */
     default <T> BaseIdProperty<T> dot(BaseIdProperty<T> property) {
-        return PropertyFactory.createBaseId(
+        return new BaseIdProperty<>(
                 property.getAttributeName(),
                 getPath(),
+                getExpression().getPathAliases(),
                 property.getEntityName(),
                 property.getType()
         );
@@ -100,9 +101,10 @@ public interface RelationshipProperty<E> extends PathProperty<E> {
      * @return a newly created Property object.
      */
     default <T extends Number> NumericIdProperty<T> dot(NumericIdProperty<T> property) {
-        return PropertyFactory.createNumericId(
+        return new NumericIdProperty<>(
                 property.getAttributeName(),
                 getPath(),
+                getExpression().getPathAliases(),
                 property.getEntityName(),
                 property.getType()
         );

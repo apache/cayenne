@@ -21,6 +21,7 @@ package org.apache.cayenne.exp.property;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.access.DataContext;
@@ -84,6 +85,44 @@ public class PathAliasesIT {
                 .select(context);
         assertEquals(1, artists.size());
         assertEquals("artist4", artists.get(0).getArtistName());
+    }
+
+    @Test
+    public void idProperty() {
+        List<Artist> artists = ObjectSelect.of(Artist.class)
+                .where(Artist.PAINTINGS.alias("p1").dot(Painting.PAINTING_ID_PK_PROPERTY).eq(2))
+                .select(context);
+        assertEquals(1, artists.size());
+        assertEquals("artist4", artists.get(0).getArtistName());
+    }
+
+    @Test
+    public void idPropertyWithAliases() {
+        List<Artist> artists = ObjectSelect.of(Artist.class)
+                .where(Artist.PAINTINGS.alias("p1").dot(Painting.PAINTING_ID_PK_PROPERTY).eq(2))
+                .and(Artist.PAINTINGS.alias("p2").dot(Painting.PAINTING_ID_PK_PROPERTY).eq(4))
+                .select(context);
+        assertEquals(1, artists.size());
+        assertEquals("artist4", artists.get(0).getArtistName());
+    }
+
+    @Test
+    public void dbIdStringWithAliases() {
+        // "params(..)" makes a copy of the expression
+        Expression exp = ExpressionFactory
+                .exp("dbid:paintings#p1.PAINTING_ID = $id1 and dbid:paintings#p2.PAINTING_ID = $id2")
+                .params(Map.of("id1", 2, "id2", 4));
+        List<Artist> artists = ObjectSelect.of(Artist.class).where(exp).select(context);
+        assertEquals(1, artists.size());
+        assertEquals("artist4", artists.get(0).getArtistName());
+    }
+
+    @Test
+    public void eqIdMap() {
+        List<Painting> paintings = ObjectSelect.of(Painting.class)
+                .where(Painting.ARTIST.alias("a").eqIdMap(Map.of("ARTIST_ID", 1)))
+                .select(context);
+        assertEquals(2, paintings.size());
     }
 
     @Test

@@ -25,6 +25,7 @@ import org.apache.cayenne.Cayenne;
 import org.apache.cayenne.access.DataContext;
 import org.apache.cayenne.exp.Expression;
 import org.apache.cayenne.exp.ExpressionFactory;
+import org.apache.cayenne.map.ObjEntity;
 import org.apache.cayenne.map.compiled.CompiledColumn;
 import org.apache.cayenne.map.compiled.CompiledEntity;
 import org.apache.cayenne.query.ObjectSelect;
@@ -92,6 +93,14 @@ public class IdPropertyIT {
     @Test
     public void filterInMemoryRelated() {
         Expression exp = Artist.PAINTINGS.dot(Painting.PAINTING_ID_PK_PROPERTY).gt(13);
+        List<Artist> artists = exp
+                .filterObjects(ObjectSelect.of(Artist.class).select(context));
+        assertEquals(3, artists.size());
+    }
+
+    @Test
+    public void filterInMemoryAliased() {
+        Expression exp = Artist.PAINTINGS.alias("p").dot(Painting.PAINTING_ID_PK_PROPERTY).gt(13);
         List<Artist> artists = exp
                 .filterObjects(ObjectSelect.of(Artist.class).select(context));
         assertEquals(3, artists.size());
@@ -227,5 +236,35 @@ public class IdPropertyIT {
         CompiledColumn pk = (CompiledColumn) result;
         assertEquals("ARTIST_ID", pk.name());
         assertTrue(pk.isPrimaryKey());
+    }
+
+    @Test
+    public void evaluateEntityAlias() {
+        CompiledEntity painting = context.getMapping().entity(Painting.class);
+        CompiledEntity artist = context.getMapping().entity(Artist.class);
+        Object result = Painting.ARTIST.alias("a").dot(Artist.ARTIST_ID_PK_PROPERTY).getExpression().evaluate(painting);
+        assertSame(artist.table().column("ARTIST_ID"), result);
+    }
+
+    @Test
+    public void evaluateRootEntity() {
+        CompiledEntity artist = context.getMapping().entity(Artist.class);
+        Object result = Artist.ARTIST_ID_PK_PROPERTY.getExpression().evaluate(artist);
+        assertSame(artist.table().column("ARTIST_ID"), result);
+    }
+
+    @Test
+    public void evaluateObjEntityAlias() {
+        ObjEntity painting = env.project().objEntity(context.getMapping().entity(Painting.class));
+        ObjEntity artist = env.project().objEntity(context.getMapping().entity(Artist.class));
+        Object result = Painting.ARTIST.alias("a").dot(Artist.ARTIST_ID_PK_PROPERTY).getExpression().evaluate(painting);
+        assertSame(artist.getDbEntity().getAttribute("ARTIST_ID"), result);
+    }
+
+    @Test
+    public void evaluateRootObjEntity() {
+        ObjEntity artist = env.project().objEntity(context.getMapping().entity(Artist.class));
+        Object result = Artist.ARTIST_ID_PK_PROPERTY.getExpression().evaluate(artist);
+        assertSame(artist.getDbEntity().getAttribute("ARTIST_ID"), result);
     }
 }

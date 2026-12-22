@@ -22,6 +22,7 @@ package org.apache.cayenne.exp.property;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.apache.cayenne.exp.DbIdPathExp;
 import org.apache.cayenne.exp.ObjPathExp;
 import org.apache.cayenne.exp.PathExp;
 import org.apache.cayenne.exp.path.CayennePath;
@@ -41,14 +42,14 @@ class PropertyUtils {
         return buildExp(aliased, pathAliases);
     }
 
-    static PathExp buildExp(String path, Map<String, String> pathAliases) {
+    static PathExp buildExp(CayennePath path, Map<String, String> pathAliases) {
         PathExp pathExp = new ObjPathExp(path);
         pathExp.setPathAliases(pathAliases);
         return pathExp;
     }
 
-    static PathExp buildExp(CayennePath path, Map<String, String> pathAliases) {
-        PathExp pathExp = new ObjPathExp(path);
+    static PathExp buildIdExp(CayennePath path, Map<String, String> pathAliases) {
+        PathExp pathExp = new DbIdPathExp(path);
         pathExp.setPathAliases(pathAliases);
         return pathExp;
     }

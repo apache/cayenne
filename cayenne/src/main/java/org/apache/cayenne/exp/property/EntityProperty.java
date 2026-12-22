@@ -196,10 +196,11 @@ public class EntityProperty<E extends Persistent> extends BaseProperty<E> implem
             throw new CayenneRuntimeException("Null or empty id map");
         }
 
+        Map<String, String> pathAliases = getExpression().getPathAliases();
         Expression result = null;
         for (Map.Entry<String, ?> entry : id.entrySet()) {
             Expression next = ExpressionFactory
-                    .matchExp(ExpressionFactory.dbIdPathExp(getPath().dot(entry.getKey())), entry.getValue());
+                    .matchExp(PropertyUtils.buildIdExp(getPath().dot(entry.getKey()), pathAliases), entry.getValue());
             result = result == null ? next : result.andExp(next);
         }
         return result;
