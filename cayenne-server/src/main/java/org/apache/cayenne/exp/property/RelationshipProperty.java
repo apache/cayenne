@@ -78,11 +78,23 @@ public interface RelationshipProperty<E> extends PathProperty<E> {
     }
 
     default <T> BaseIdProperty<T> dot(BaseIdProperty<T> property) {
-        return PropertyFactory.createBaseId(property.getAttributeName(), getName(), property.getEntityName(), property.getType());
+        return new BaseIdProperty<>(
+                property.getAttributeName(),
+                getName(),
+                getExpression().getPathAliases(),
+                property.getEntityName(),
+                property.getType()
+        );
     }
 
     default <T extends Number> NumericIdProperty<T> dot(NumericIdProperty<T> property) {
-        return PropertyFactory.createNumericId(property.getAttributeName(), getName(), property.getEntityName(), property.getType());
+        return new NumericIdProperty<>(
+                property.getAttributeName(),
+                getName(),
+                getExpression().getPathAliases(),
+                property.getEntityName(),
+                property.getType()
+        );
     }
 
     /**

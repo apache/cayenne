@@ -22,6 +22,7 @@ package org.apache.cayenne.exp.property;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.apache.cayenne.exp.parser.ASTDbIdPath;
 import org.apache.cayenne.exp.parser.ASTObjPath;
 import org.apache.cayenne.exp.parser.ASTPath;
 
@@ -42,6 +43,12 @@ class PropertyUtils {
 
     static ASTPath buildExp(String path, Map<String, String> pathAliases) {
         ASTPath pathExp = new ASTObjPath(path);
+        pathExp.setPathAliases(pathAliases);
+        return pathExp;
+    }
+
+    static ASTPath buildIdExp(String path, Map<String, String> pathAliases) {
+        ASTPath pathExp = new ASTDbIdPath(path);
         pathExp.setPathAliases(pathAliases);
         return pathExp;
     }

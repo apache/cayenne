@@ -19,9 +19,9 @@
 
 package org.apache.cayenne.exp.property;
 
+import java.util.Collections;
+import java.util.Map;
 import java.util.Objects;
-
-import org.apache.cayenne.exp.ExpressionFactory;
 
 /**
  * Property that represents numeric PK
@@ -44,7 +44,12 @@ public class NumericIdProperty<E extends Number> extends NumericProperty<E> impl
      * @see PropertyFactory#createNumericId(String, String, String, Class)
      */
     protected NumericIdProperty(String attribute, String path, String entityName, Class<E> type) {
-        super(null, ExpressionFactory.dbIdPathExp(path == null ? attribute : path + '.' + attribute), type);
+        this(attribute, path, Collections.emptyMap(), entityName, type);
+    }
+
+    NumericIdProperty(String attribute, String path, Map<String, String> pathAliases,
+                      String entityName, Class<E> type) {
+        super(null, PropertyUtils.buildIdExp(path == null ? attribute : path + '.' + attribute, pathAliases), type);
         this.entityName = Objects.requireNonNull(entityName);
         this.attributeName = Objects.requireNonNull(attribute);
     }

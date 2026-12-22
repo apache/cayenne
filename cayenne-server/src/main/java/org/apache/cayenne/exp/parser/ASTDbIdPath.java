@@ -20,6 +20,7 @@
 package org.apache.cayenne.exp.parser;
 
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -63,6 +64,7 @@ public class ASTDbIdPath extends ASTDbPath {
     public Expression shallowCopy() {
         ASTDbIdPath copy = new ASTDbIdPath(id);
         copy.path = path;
+        copy.setPathAliases(pathAliases);
         return copy;
     }
 
@@ -101,17 +103,31 @@ public class ASTDbIdPath extends ASTDbPath {
         if (o instanceof Entity) {
             return evaluateEntityNode((Entity) o);
         }
-        return evaluateNode(o, path);
+        return evaluateNode(o, getExpandedPath());
+    }
+
+    /**
+     * Returns the path with aliases replaced by the paths they stand for, outer join markers included.
+     */
+    private String getExpandedPath() {
+        Map<String, String> aliases = getPathAliases();
+        if (aliases.isEmpty()) {
+            return path;
+        }
+        return Arrays.stream(path.split("\\."))
+                .map(segment -> aliases.getOrDefault(segment, segment))
+                .collect(Collectors.joining(Entity.PATH_SEPARATOR));
     }
 
     @Override
     protected CayenneMapEntry evaluateEntityNode(Entity entity) {
-        int lastDot = path.lastIndexOf('.');
+        String expandedPath = getExpandedPath();
+        int lastDot = expandedPath.lastIndexOf('.');
         String objPath = null;
-        String id = path;
+        String id = expandedPath;
         if(lastDot > -1) {
-            objPath = path.substring(0, lastDot);
-            id = path.substring(lastDot + 1);
+            objPath = expandedPath.substring(0, lastDot);
+            id = expandedPath.substring(lastDot + 1);
         }
 
         if(!(entity instanceof ObjEntity)) {

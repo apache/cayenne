@@ -20,6 +20,8 @@
 package org.apache.cayenne.exp.parser;
 
 import java.io.IOException;
+import java.util.Collections;
+import java.util.Map;
 
 import org.apache.cayenne.exp.Expression;
 import org.apache.cayenne.exp.ExpressionFactory;
@@ -43,6 +45,18 @@ public class ASTDbIdPathTest {
 
         ASTDbIdPath clone = (ASTDbIdPath)exp;
         assertEquals("test", clone.getPath());
+    }
+
+    @Test
+    public void testShallowCopyPathAliases() {
+        Map<String, String> aliases = Collections.singletonMap("p1", "paintings");
+
+        ASTDbIdPath path = (ASTDbIdPath) ExpressionFactory.exp("dbid:paintings#p1.ID");
+        assertEquals("p1.ID", path.getPath());
+        assertEquals(aliases, path.getPathAliases());
+
+        assertEquals(aliases, path.shallowCopy().getPathAliases());
+        assertEquals(aliases, path.deepCopy().getPathAliases());
     }
 
     @Test

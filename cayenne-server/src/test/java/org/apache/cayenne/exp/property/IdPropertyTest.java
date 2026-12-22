@@ -19,14 +19,19 @@
 
 package org.apache.cayenne.exp.property;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.ObjectId;
+import org.apache.cayenne.exp.Expression;
+import org.apache.cayenne.testdo.testmap.Artist;
 import org.junit.Test;
 
 import static org.apache.cayenne.exp.ExpressionFactory.*;
+import static org.apache.cayenne.exp.property.PropertyFactory.createBaseId;
+import static org.apache.cayenne.exp.property.PropertyFactory.createEntity;
 import static org.apache.cayenne.exp.property.PropertyFactory.createNumericId;
 import static org.junit.Assert.*;
 
@@ -45,6 +50,20 @@ public class IdPropertyTest {
     public void expressionContentPathAttribute() {
         assertEquals(dbIdPathExp("path.ARTIST_ID"),
                 createNumericId("ARTIST_ID", "path", "Artist", Long.class).getExpression());
+    }
+
+    @Test
+    public void dotWithAliases() {
+        Map<String, String> aliases = Collections.singletonMap("a", "toArtist");
+        EntityProperty<Artist> aliased = createEntity("toArtist", Artist.class).alias("a");
+
+        Expression numericId = aliased.dot(createNumericId("ARTIST_ID", "Artist", Long.class)).getExpression();
+        assertEquals(dbIdPathExp("a.ARTIST_ID"), numericId);
+        assertEquals(aliases, numericId.getPathAliases());
+
+        Expression baseId = aliased.dot(createBaseId("ARTIST_ID", "Artist", String.class)).getExpression();
+        assertEquals(dbIdPathExp("a.ARTIST_ID"), baseId);
+        assertEquals(aliases, baseId.getPathAliases());
     }
 
     @Test

@@ -19,6 +19,7 @@
 
 package org.apache.cayenne.exp.property;
 
+import java.util.Collections;
 import java.util.List;
 
 import org.apache.cayenne.Cayenne;
@@ -26,6 +27,8 @@ import org.apache.cayenne.access.DataContext;
 import org.apache.cayenne.di.Inject;
 import org.apache.cayenne.exp.Expression;
 import org.apache.cayenne.exp.ExpressionFactory;
+import org.apache.cayenne.exp.parser.ASTDbIdPath;
+import org.apache.cayenne.exp.parser.ASTPath;
 import org.apache.cayenne.map.DbAttribute;
 import org.apache.cayenne.map.ObjEntity;
 import org.apache.cayenne.query.ObjectSelect;
@@ -42,6 +45,7 @@ import org.junit.Test;
 import static org.hamcrest.CoreMatchers.instanceOf;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertThat;
 import static org.junit.Assert.assertTrue;
 
@@ -108,6 +112,23 @@ public class IdPropertyIT extends ServerCase {
         List<Artist> artists = exp
                 .filterObjects(ObjectSelect.query(Artist.class).select(context));
         assertEquals(3, artists.size());
+    }
+
+    @Test
+    public void filterInMemoryAliased() {
+        Expression exp = Artist.PAINTING_ARRAY.alias("p").dot(Painting.PAINTING_ID_PK_PROPERTY).gt(13);
+        List<Artist> artists = exp
+                .filterObjects(ObjectSelect.query(Artist.class).select(context));
+        assertEquals(3, artists.size());
+    }
+
+    @Test
+    public void filterInMemoryMultiSegmentAlias() {
+        ASTPath path = new ASTDbIdPath("a.PAINTING_ID");
+        path.setPathAliases(Collections.singletonMap("a", "toArtist+.paintingArray"));
+        List<Painting> paintings = ExpressionFactory.greaterExp(path, 13)
+                .filterObjects(ObjectSelect.query(Painting.class).select(context));
+        assertEquals(12, paintings.size());
     }
 
     @Test
@@ -240,5 +261,29 @@ public class IdPropertyIT extends ServerCase {
         DbAttribute pk = (DbAttribute)result;
         assertEquals("ARTIST_ID", pk.getName());
         assertTrue(pk.isPrimaryKey());
+    }
+
+    @Test
+    public void testEvaluateEntityAlias() {
+        ObjEntity painting = context.getEntityResolver().getObjEntity(Painting.class);
+        ObjEntity artist = context.getEntityResolver().getObjEntity(Artist.class);
+        Expression exp = Painting.TO_ARTIST.alias("a").dot(Artist.ARTIST_ID_PK_PROPERTY).getExpression();
+        Object result = exp.evaluate(painting);
+        assertSame(artist.getDbEntity().getAttribute("ARTIST_ID"), result);
+    }
+
+    @Test
+    public void testEvaluateEntityOuterAlias() {
+        ObjEntity painting = context.getEntityResolver().getObjEntity(Painting.class);
+        ObjEntity artist = context.getEntityResolver().getObjEntity(Artist.class);
+        Object result = ExpressionFactory.exp("dbid:toArtist#a+.ARTIST_ID").evaluate(painting);
+        assertSame(artist.getDbEntity().getAttribute("ARTIST_ID"), result);
+    }
+
+    @Test
+    public void testEvaluateRootEntity() {
+        ObjEntity artist = context.getEntityResolver().getObjEntity(Artist.class);
+        Object result = Artist.ARTIST_ID_PK_PROPERTY.getExpression().evaluate(artist);
+        assertSame(artist.getDbEntity().getAttribute("ARTIST_ID"), result);
     }
 }

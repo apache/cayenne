@@ -19,9 +19,9 @@
 
 package org.apache.cayenne.exp.property;
 
+import java.util.Collections;
+import java.util.Map;
 import java.util.Objects;
-
-import org.apache.cayenne.exp.ExpressionFactory;
 
 /**
  * Property that represents non-numeric PK
@@ -44,7 +44,12 @@ public class BaseIdProperty<E> extends BaseProperty<E> implements IdProperty<E> 
      * @see PropertyFactory#createBaseId(String, String, String, Class)
      */
     protected BaseIdProperty(String attribute, String path, String entityName, Class<? super E> type) {
-        super(null, ExpressionFactory.dbIdPathExp(path == null ? attribute : path + '.' + attribute), type);
+        this(attribute, path, Collections.emptyMap(), entityName, type);
+    }
+
+    BaseIdProperty(String attribute, String path, Map<String, String> pathAliases,
+                   String entityName, Class<? super E> type) {
+        super(null, PropertyUtils.buildIdExp(path == null ? attribute : path + '.' + attribute, pathAliases), type);
         this.entityName = Objects.requireNonNull(entityName);
         this.attributeName = Objects.requireNonNull(attribute);
     }

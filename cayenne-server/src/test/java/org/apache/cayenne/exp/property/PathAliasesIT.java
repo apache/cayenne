@@ -20,7 +20,9 @@
 package org.apache.cayenne.exp.property;
 
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.cayenne.Cayenne;
 import org.apache.cayenne.CayenneRuntimeException;
@@ -92,6 +94,39 @@ public class PathAliasesIT extends ServerCase {
                 .where(Artist.PAINTING_ARRAY.alias("p1").dot(Painting.PAINTING_TITLE).eq("painting2"))
                 .and(Artist.PAINTING_ARRAY.alias("p2").dot(Painting.PAINTING_TITLE).eq("painting4"))
                 .select(context);
+        assertEquals(1, artists.size());
+        assertEquals("artist4", artists.get(0).getArtistName());
+    }
+
+    @Test
+    public void testIdProperty() {
+        List<Artist> artists = ObjectSelect.query(Artist.class)
+                .where(Artist.PAINTING_ARRAY.alias("p1").dot(Painting.PAINTING_ID_PK_PROPERTY).eq(2))
+                .select(context);
+        assertEquals(1, artists.size());
+        assertEquals("artist4", artists.get(0).getArtistName());
+    }
+
+    @Test
+    public void testIdPropertyWithAliases() {
+        List<Artist> artists = ObjectSelect.query(Artist.class)
+                .where(Artist.PAINTING_ARRAY.alias("p1").dot(Painting.PAINTING_ID_PK_PROPERTY).eq(2))
+                .and(Artist.PAINTING_ARRAY.alias("p2").dot(Painting.PAINTING_ID_PK_PROPERTY).eq(4))
+                .select(context);
+        assertEquals(1, artists.size());
+        assertEquals("artist4", artists.get(0).getArtistName());
+    }
+
+    @Test
+    public void testDbIdStringWithAliases() {
+        Map<String, Object> params = new HashMap<>();
+        params.put("id1", 2);
+        params.put("id2", 4);
+        // "params(..)" makes a copy of the expression
+        Expression exp = ExpressionFactory
+                .exp("dbid:paintingArray#p1.PAINTING_ID = $id1 and dbid:paintingArray#p2.PAINTING_ID = $id2")
+                .params(params);
+        List<Artist> artists = ObjectSelect.query(Artist.class).where(exp).select(context);
         assertEquals(1, artists.size());
         assertEquals("artist4", artists.get(0).getArtistName());
     }
