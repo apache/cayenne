@@ -18,7 +18,6 @@
  ****************************************************************/
 package org.apache.cayenne.modeler.ui.welcome;
 
-import com.formdev.flatlaf.FlatClientProperties;
 import org.apache.cayenne.modeler.Application;
 import org.apache.cayenne.modeler.event.model.RecentFileListener;
 import org.apache.cayenne.modeler.pref.adapters.RecentProjectsPrefs;
@@ -130,7 +129,7 @@ public class WelcomeScreen extends AppPanel implements RecentFileListener {
         header.add(titles);
         header.add(Box.createHorizontalGlue());
         header.add(createButton("New Project", NewProjectAction.class));
-        header.add(Box.createHorizontalStrut(14));
+        header.add(Box.createHorizontalStrut(8));
         header.add(createButton("Open…", OpenProjectAction.class));
         return header;
     }
@@ -161,7 +160,6 @@ public class WelcomeScreen extends AppPanel implements RecentFileListener {
     // not bound to the action via "setAction", as that would bring in the icon and the text of the toolbar buttons
     private JButton createButton(String text, Class<? extends AppAction> actionClass) {
         JButton button = new JButton(text);
-        button.putClientProperty(FlatClientProperties.STYLE, "arc: 14; margin: 7,14,7,14");
         button.addActionListener(app.getActionManager().getAction(actionClass));
         return button;
     }
