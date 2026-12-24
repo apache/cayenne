@@ -53,14 +53,24 @@ public final class RecentProjectsPrefs extends PrefsAdapter {
         return new File(System.getProperty("user.dir"));
     }
 
+    /**
+     * Returns the recent projects that are present on disk.
+     */
     public List<File> getFiles() {
+        return getAllFiles().stream().filter(File::exists).toList();
+    }
+
+    /**
+     * Returns all recent projects, including those that are no longer on disk.
+     */
+    public List<File> getAllFiles() {
         String[] keys = keys();
         List<File> files = new ArrayList<>(keys.length);
         for (int i = 0; i < keys.length; i++) {
             String fileName = prefs.get(Integer.toString(i), "");
             if (!fileName.isEmpty()) {
                 File file = new File(fileName);
-                if (!files.contains(file) && file.exists()) {
+                if (!files.contains(file)) {
                     files.add(file);
                 }
             }
@@ -69,7 +79,7 @@ public final class RecentProjectsPrefs extends PrefsAdapter {
     }
 
     public void addFile(File file) {
-        List<File> files = getFiles();
+        List<File> files = getAllFiles();
         files.remove(file);
         files.addFirst(file);
         if (files.size() > MAX_SIZE) {
@@ -79,7 +89,7 @@ public final class RecentProjectsPrefs extends PrefsAdapter {
     }
 
     public void removeFile(File file) {
-        List<File> files = getFiles();
+        List<File> files = getAllFiles();
         if (files.remove(file)) {
             rewrite(files);
         }

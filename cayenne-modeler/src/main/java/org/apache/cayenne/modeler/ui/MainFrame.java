@@ -88,6 +88,7 @@ public class MainFrame extends AppFrame {
     private final JLabel status;
     private final WelcomeScreen welcomePanel;
     private final MainMenuBar menuBar;
+    private final MainToolBar toolBar;
     private final DbImportResultDialog dbImportResultDialog;
     private final Dock dock;
     private final ProblemsPanel problemsPanel;
@@ -103,7 +104,8 @@ public class MainFrame extends AppFrame {
         getContentPane().setLayout(new BorderLayout());
         this.menuBar = new MainMenuBar(app);
         setJMenuBar(menuBar);
-        initToolbar();
+        this.toolBar = createToolBar();
+        getContentPane().add(toolBar, BorderLayout.NORTH);
 
         status = new JLabel();
         status.setFont(status.getFont().deriveFont(Font.PLAIN, 10));
@@ -185,6 +187,9 @@ public class MainFrame extends AppFrame {
         } else {
             splitPane.setTopComponent(welcomePanel);
         }
+
+        // the welcome screen has its own buttons, and the rest of the toolbar only makes sense for an open project
+        toolBar.setVisible(projectView != null);
 
         validate();
         splitPane.setDividerLocation(oldLocation);
@@ -392,10 +397,9 @@ public class MainFrame extends AppFrame {
         }
     }
 
-    private void initToolbar() {
+    private MainToolBar createToolBar() {
 
         MainToolBar toolBar = new MainToolBar(app);
-        getContentPane().add(toolBar, BorderLayout.NORTH);
 
         // Hide some buttons when frame is too small
         addComponentListener(new ComponentAdapter() {
@@ -431,5 +435,7 @@ public class MainFrame extends AppFrame {
                 }
             }
         });
+
+        return toolBar;
     }
 }

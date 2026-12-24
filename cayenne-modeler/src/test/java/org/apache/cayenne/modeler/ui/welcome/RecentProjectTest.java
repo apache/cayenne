@@ -16,27 +16,30 @@
  *  specific language governing permissions and limitations
  *  under the License.
  ****************************************************************/
-
 package org.apache.cayenne.modeler.ui.welcome;
 
-import javax.swing.*;
-import java.awt.*;
+import org.junit.jupiter.api.Test;
 
-class WelcomeScreenMainPanel extends JPanel {
+import java.io.File;
 
-    private static final Color TOP_GRADIENT = new Color(153, 153, 153);
-    private static final Color BOTTOM_GRADIENT = new Color(230, 230, 230);
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-    public WelcomeScreenMainPanel() {
-        super(new GridBagLayout());
+public class RecentProjectTest {
+
+    @Test
+    public void name() {
+        assertEquals("bookstore", new RecentProject(new File("/a/bookstore.xml"), true).name());
+        assertEquals("bookstore.txt", new RecentProject(new File("/a/bookstore.txt"), true).name());
+        assertEquals(".xml", new RecentProject(new File("/a/.xml"), true).name());
     }
 
-    @Override
-    public void paintComponent(Graphics g) {
-        Graphics2D g2 = (Graphics2D) g.create();
-        Paint paint = new GradientPaint(0, 0, TOP_GRADIENT, 0, getHeight(), BOTTOM_GRADIENT);
-        g2.setPaint(paint);
-        g2.fillRect(0, 0, getWidth(), getHeight());
-        g2.dispose();
+    @Test
+    public void displayPath() {
+        File home = new File(System.getProperty("user.home"));
+        File inHome = new File(home, "p.xml");
+        File homeLookalike = new File(home.getPath() + "2", "p.xml");
+
+        assertEquals("~" + File.separator + "p.xml", new RecentProject(inHome, true).displayPath());
+        assertEquals(homeLookalike.getAbsolutePath(), new RecentProject(homeLookalike, true).displayPath());
     }
 }

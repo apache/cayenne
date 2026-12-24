@@ -16,34 +16,32 @@
  *  specific language governing permissions and limitations
  *  under the License.
  ****************************************************************/
-
 package org.apache.cayenne.modeler.ui.welcome;
 
-import org.apache.cayenne.modeler.toolkit.icon.IconFactory;
+import java.io.File;
 
-import javax.swing.ImageIcon;
-import javax.swing.JPanel;
-import java.awt.Dimension;
-import java.awt.Graphics;
-import java.awt.Image;
+/**
+ * A project shown in the recent projects list of the welcome screen.
+ *
+ * @param exists whether the project file was on disk when the list was built
+ */
+record RecentProject(File file, boolean exists) {
 
-class BackgroundPanel extends JPanel {
-
-    private final Image backgroundImage;
-
-    public BackgroundPanel(String imagePath) {
-        super(null);
-        ImageIcon imageIcon = IconFactory.buildIcon(imagePath);
-        backgroundImage = imageIcon.getImage();
-        Dimension dimension = new Dimension(imageIcon.getIconWidth(), imageIcon.getIconHeight());
-        setSize(dimension);
-        setPreferredSize(dimension);
-        setOpaque(false);
+    static RecentProject of(File file) {
+        return new RecentProject(file, file.isFile());
     }
 
-    @Override
-    protected void paintComponent(Graphics g) {
-        super.paintComponent(g);
-        g.drawImage(backgroundImage, 0, 0, null);
+    String name() {
+        String name = file.getName();
+        return name.endsWith(".xml") && name.length() > 4 ? name.substring(0, name.length() - 4) : name;
+    }
+
+    /**
+     * Returns the file path with the user home directory shortened to "~".
+     */
+    String displayPath() {
+        String path = file.getAbsolutePath();
+        String home = System.getProperty("user.home");
+        return path.startsWith(home + File.separator) ? "~" + path.substring(home.length()) : path;
     }
 }

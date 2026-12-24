@@ -16,117 +16,219 @@
  *  specific language governing permissions and limitations
  *  under the License.
  ****************************************************************/
-
 package org.apache.cayenne.modeler.ui.welcome;
 
+import com.formdev.flatlaf.FlatClientProperties;
 import org.apache.cayenne.modeler.Application;
+import org.apache.cayenne.modeler.event.model.RecentFileListener;
 import org.apache.cayenne.modeler.pref.adapters.RecentProjectsPrefs;
-import org.apache.cayenne.modeler.service.action.GlobalActions;
+import org.apache.cayenne.modeler.toolkit.AppAction;
 import org.apache.cayenne.modeler.toolkit.AppPanel;
-import org.apache.cayenne.modeler.toolkit.icon.IconFactory;
 import org.apache.cayenne.modeler.ui.action.NewProjectAction;
 import org.apache.cayenne.modeler.ui.action.OpenProjectAction;
-import org.apache.cayenne.modeler.event.model.RecentFileListener;
+import org.apache.cayenne.util.LocalizedStringsHandler;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
+import java.awt.event.HierarchyEvent;
 import java.io.File;
 import java.util.List;
 
 /**
  * A panel shown when no project is open. User can quickly create new project or open an existing one.
  */
-public class WelcomeScreen extends AppPanel implements RecentFileListener, RecentFileListRenderer.OnFileClickListener {
+public class WelcomeScreen extends AppPanel implements RecentFileListener {
 
-    private final GlobalActions actionManager;
+    static final Color SECONDARY_TEXT = new Color(0x5E6673);
 
-    private final JList<String> recentProjectsList;
-    private final JPanel buttonsPanel;
-    private final JPanel mainPanel;
+    private static final int CONTENT_WIDTH = 640;
+
+    // the rows of the list stick out of the content on both sides, so that their tiles line up with the headers
+    private static final int ROW_OVERHANG = 10;
+
+    private final RecentProjectList projectList;
+    private final JScrollPane projectScroll;
+    private final JLabel projectCount;
+    private final JComponent noProjects;
+
+    private int contentY;
+    private int centeredInHeight = -1;
 
     public WelcomeScreen(Application application) {
         super(application);
-        this.actionManager = app.getActionManager();
-        this.mainPanel = new WelcomeScreenMainPanel();
-        this.buttonsPanel = new BackgroundPanel("welcome/welcome-screen-left-bg.jpg");
-        this.recentProjectsList = new JList<>();
+
+        this.projectList = new RecentProjectList(this::openProject, this::removeProject);
+        this.projectScroll = new JScrollPane(
+                projectList,
+                ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED,
+                ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        this.projectCount = secondaryLabel("");
+        this.noProjects = createNoProjects();
 
         initLayout();
+        initBindings();
     }
 
     private void initLayout() {
-        initButtonsPane();
-        initFileListPane();
-        JScrollPane scrollPane = new JScrollPane(mainPanel);
-        scrollPane.setBorder(BorderFactory.createEmptyBorder());
+        projectScroll.setBorder(BorderFactory.createEmptyBorder());
+        projectScroll.setMinimumSize(new Dimension(0, projectList.getFixedCellHeight()));
+        projectScroll.setAlignmentX(LEFT_ALIGNMENT);
+
+        JPanel content = new JPanel();
+        content.setOpaque(false);
+        content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
+        content.add(createHeader());
+        content.add(Box.createVerticalStrut(36));
+        content.add(createListHeader());
+        content.add(Box.createVerticalStrut(12));
+        content.add(projectScroll);
+        content.add(noProjects);
+
+        setBackground(UIManager.getColor("List.background"));
+        setBorder(BorderFactory.createEmptyBorder(24, 24, 24, 24));
         setLayout(new BorderLayout());
-        add(scrollPane, BorderLayout.CENTER);
+
+        JPanel center = new JPanel(null) {
+            @Override
+            public void doLayout() {
+                layoutContent(this, content);
+            }
+        };
+        center.setOpaque(false);
+        center.add(content);
+        add(center, BorderLayout.CENTER);
     }
 
-    private void initFileListPane() {
-        JPanel fileListPanel = new BackgroundPanel("welcome/welcome-screen-right-bg.jpg");
+    // places the content in the middle, shrinking it when there is not enough space
+    private void layoutContent(JPanel parent, JPanel content) {
 
-        int padding = 20;
-        recentProjectsList.setOpaque(false);
-        recentProjectsList.setLocation(padding, padding);
-        recentProjectsList.setSize(
-                fileListPanel.getWidth() - 2 * padding,
-                fileListPanel.getHeight() - 2 * padding
-        );
-        recentProjectsList.setCellRenderer(new RecentFileListRenderer(recentProjectsList, this));
+        // the vertical position only follows the parent height (e.g., when the dock opens) and not the list, so that
+        // the rows don't move from under the mouse when they are removed one after another
+        if (parent.getHeight() != centeredInHeight) {
+            centeredInHeight = parent.getHeight();
+            int freeHeight = Math.max(0, parent.getHeight() - content.getPreferredSize().height);
 
-        fileListPanel.add(recentProjectsList);
-        mainPanel.add(fileListPanel);
+            // a bit above the exact middle, as that is where the content looks centered
+            contentY = freeHeight * 2 / 5;
+        }
+
+        int width = Math.min(parent.getWidth(), CONTENT_WIDTH + 2 * ROW_OVERHANG);
+        content.setBounds((parent.getWidth() - width) / 2, contentY, width, parent.getHeight() - contentY);
     }
 
-    private void initButtonsPane() {
-        int padding = 24;
-        int buttonHeight = 36;
+    private JComponent createHeader() {
+        JLabel title = new JLabel("Cayenne Modeler");
+        title.setFont(title.getFont().deriveFont(Font.BOLD, 18));
 
-        int openButtonY = buttonsPanel.getHeight() - padding - buttonHeight; // buttons layout from bottom
-        int newButtonY = openButtonY - 10 - buttonHeight; // 10px - space between buttons
-        initButton("open", openButtonY, OpenProjectAction.class);
-        initButton("new", newButtonY, NewProjectAction.class);
+        JPanel titles = new JPanel(new GridLayout(2, 1, 0, 1));
+        titles.setOpaque(false);
+        titles.add(title);
+        titles.add(secondaryLabel("Version " + LocalizedStringsHandler.getString("cayenne.version")));
 
-        mainPanel.add(buttonsPanel);
+        JPanel header = row();
+        header.add(titles);
+        header.add(Box.createHorizontalGlue());
+        header.add(createButton("New Project", NewProjectAction.class));
+        header.add(Box.createHorizontalStrut(14));
+        header.add(createButton("Open…", OpenProjectAction.class));
+        return header;
     }
 
-    private void initButton(String name, int y, Class<? extends Action> actionClass) {
-        ImageIcon icon = IconFactory.buildIcon("welcome/welcome-screen-" + name + "-btn.png");
-        ImageIcon hoverIcon = IconFactory.buildIcon("welcome/welcome-screen-" + name + "-btn-hover.png");
-        JButton button = createButton(icon, hoverIcon);
-        button.setLocation(24, y); // 24px - button left & right padding
-        button.addActionListener(actionManager.getAction(actionClass));
-        buttonsPanel.add(button);
+    private JComponent createListHeader() {
+        JLabel title = new JLabel("Recent Projects");
+        title.setFont(title.getFont().deriveFont(Font.BOLD, 15));
+
+        JPanel header = row();
+        header.add(title);
+        header.add(Box.createHorizontalStrut(8));
+        header.add(projectCount);
+        header.add(Box.createHorizontalGlue());
+        return header;
     }
 
-    @Override
-    public void onFileSelect(File file) {
-        actionManager.getAction(OpenProjectAction.class).performAction(new ActionEvent(file, 0, null));
+    private static JComponent createNoProjects() {
+        JLabel label = secondaryLabel("No recent projects");
+        label.setBorder(BorderFactory.createEmptyBorder(32, 0, 32, 0));
+
+        JPanel row = row();
+        row.add(Box.createHorizontalGlue());
+        row.add(label);
+        row.add(Box.createHorizontalGlue());
+        return row;
     }
 
-    private JButton createButton(Icon outIcon, Icon overIcon) {
-        JButton button = new JButton();
-
-        button.setFocusPainted(false);
-        button.setFocusable(false);
-        button.setBorderPainted(false);
-        button.setOpaque(false);
-        button.setContentAreaFilled(false);
-
-        button.setPressedIcon(overIcon);
-        button.setRolloverIcon(overIcon);
-        button.setIcon(outIcon);
-
-        button.setSize(outIcon.getIconWidth(), outIcon.getIconHeight());
-
+    // not bound to the action via "setAction", as that would bring in the icon and the text of the toolbar buttons
+    private JButton createButton(String text, Class<? extends AppAction> actionClass) {
+        JButton button = new JButton(text);
+        button.putClientProperty(FlatClientProperties.STYLE, "arc: 14; margin: 7,14,7,14");
+        button.addActionListener(app.getActionManager().getAction(actionClass));
         return button;
+    }
+
+    private void initBindings() {
+        addHierarchyListener(e -> {
+            if ((e.getChangeFlags() & HierarchyEvent.SHOWING_CHANGED) != 0 && isShowing()) {
+                // some projects may have been moved or deleted since the last time
+                recentFileListChanged();
+                centeredInHeight = -1;
+
+                // let the user pick a project from the keyboard right away. Done later, as the focus is still being
+                // moved away from the project that was closed
+                SwingUtilities.invokeLater(projectList::requestFocusInWindow);
+            }
+        });
     }
 
     @Override
     public void recentFileListChanged() {
-        List<File> arr = new RecentProjectsPrefs(app.getPrefsLocator().appNode(RecentProjectsPrefs.NODE)).getFiles();
-        recentProjectsList.setModel(new RecentFileListModel(arr));
+        List<RecentProject> projects = prefs().getAllFiles().stream().map(RecentProject::of).toList();
+
+        projectList.setProjects(projects);
+        projectCount.setText(projects.isEmpty() ? "" : String.valueOf(projects.size()));
+        projectScroll.setVisible(!projects.isEmpty());
+        noProjects.setVisible(projects.isEmpty());
+
+        revalidate();
+        repaint();
+    }
+
+    private void openProject(File file) {
+        app.getActionManager().getAction(OpenProjectAction.class).performAction(new ActionEvent(file, 0, null));
+    }
+
+    private void removeProject(File file) {
+        prefs().removeFile(file);
+        app.getFrame().fireRecentFileListChanged();
+    }
+
+    private RecentProjectsPrefs prefs() {
+        return new RecentProjectsPrefs(app.getPrefsLocator().appNode(RecentProjectsPrefs.NODE));
+    }
+
+    private static JLabel secondaryLabel(String text) {
+        JLabel label = new JLabel(text);
+        label.setForeground(SECONDARY_TEXT);
+        return label;
+    }
+
+    // a row of the content that takes all its width, but no extra height
+    private static JPanel row() {
+        JPanel row = new JPanel() {
+            @Override
+            public Dimension getMaximumSize() {
+                return new Dimension(Integer.MAX_VALUE, getPreferredSize().height);
+            }
+
+            @Override
+            public Dimension getMinimumSize() {
+                return new Dimension(0, getPreferredSize().height);
+            }
+        };
+        row.setLayout(new BoxLayout(row, BoxLayout.X_AXIS));
+        row.setBorder(BorderFactory.createEmptyBorder(0, ROW_OVERHANG, 0, ROW_OVERHANG));
+        row.setOpaque(false);
+        row.setAlignmentX(LEFT_ALIGNMENT);
+        return row;
     }
 }

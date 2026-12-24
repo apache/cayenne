@@ -48,6 +48,7 @@ CAY-3098 Replace project level cgen/dbimport with a right click tree action
 CAY-3101 Move "Shared Cache" and "Object Validation" settings from the project to CayenneRuntimeBuilder
 CAY-3102 Allow Cayenne projects to be called any name
 CAY-3105 Modeler: reimplement validation UI
+CAY-3112 Modeler: welcome screen redesign
 
 Bug fixes:
 
