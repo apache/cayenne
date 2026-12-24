@@ -240,7 +240,8 @@ public class DbImportTab extends ProjectPanel {
         return new DataMapPrefs(app.getPrefsManager().dataMapPref(dataMap, null));
     }
 
-    // shows the DataMap DB, reloading the DB schema if it's another DB than the one shown
+    // shows the DataMap DB, reloading the DB schema if it's another DB than the one shown. With no DB, "reload()" shows
+    // a message instead of the preview
     private void connectorChanged() {
         DBConnector newConnector = dataMapPrefs().getConnector();
         showConnector(newConnector);
@@ -257,7 +258,7 @@ public class DbImportTab extends ProjectPanel {
             return;
         }
 
-        if (sameDb(connector, newConnector) && (metadata != null || newConnector == null)) {
+        if (newConnector != null && metadata != null && sameDb(connector, newConnector)) {
             rulesChanged();
             return;
         }
