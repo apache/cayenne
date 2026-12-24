@@ -88,7 +88,7 @@ public class MorePrefsPanel extends AppPanel {
     private void resetToDefaultsClicked(boolean importLegacy) {
         int answer = JOptionPane.showConfirmDialog(
                 this,
-                "Resetting preferences to defaults requires closing and restarting CayenneModeler. Continue?",
+                "Resetting preferences to defaults requires a restart. Continue?",
                 "Reset Preferences to Defaults",
                 JOptionPane.YES_NO_OPTION,
                 JOptionPane.WARNING_MESSAGE);

@@ -73,7 +73,7 @@ public class Application {
 
         CliArgs cli = CliArgs.parse(args);
 
-        LOGGER.info("Starting CayenneModeler.");
+        LOGGER.info("Starting Cayenne Modeler.");
         LOGGER.info("JRE v.{} at {}", System.getProperty("java.version"), System.getProperty("java.home"));
 
         Injector injector = DIBootstrap.createInjector(

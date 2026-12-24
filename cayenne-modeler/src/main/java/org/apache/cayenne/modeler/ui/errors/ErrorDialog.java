@@ -120,7 +120,6 @@ public class ErrorDialog extends AppDialog {
 
         // first add extra diagnostics
 
-        out.println("CayenneModeler Info");
         out.println("Version: " + LocalizedStringsHandler.getString("cayenne.version"));
         out.println("Build Date: " + LocalizedStringsHandler.getString("cayenne.build.date"));
         out.println("Exception: ");

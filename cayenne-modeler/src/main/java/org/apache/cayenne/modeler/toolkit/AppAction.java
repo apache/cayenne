@@ -149,7 +149,7 @@ public abstract class AppAction extends AbstractAction {
             performAction(e);
         } catch (Throwable th) {
             LOGGER.info("Action Exception: {}", getValue(Action.DEFAULT), th);
-            new ErrorDialog(app, "CayenneModeler Error", th).open();
+            new ErrorDialog(app, "Unexpected Error", th).open();
         }
     }
 
