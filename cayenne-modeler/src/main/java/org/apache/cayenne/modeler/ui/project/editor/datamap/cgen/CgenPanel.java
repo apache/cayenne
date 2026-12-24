@@ -41,6 +41,7 @@ import org.apache.cayenne.modeler.event.model.EmbeddableListener;
 import org.apache.cayenne.modeler.event.model.ObjEntityEvent;
 import org.apache.cayenne.modeler.event.model.ObjEntityListener;
 import org.apache.cayenne.modeler.event.model.ProjectAfterSaveEvent;
+import org.apache.cayenne.modeler.pref.adapters.SplitPanePrefs;
 import org.apache.cayenne.modeler.project.CgenOps;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.toolkit.ProjectPanel;
@@ -297,6 +298,7 @@ public class CgenPanel extends ProjectPanel implements ObjEntityListener, Embedd
 
         splitPane.setRightComponent(scrollPane);
         splitPane.setLeftComponent(classesSelector);
+        new SplitPanePrefs(app.getPrefsManager().uiNode("cgen/splitPane")).bind(splitPane, -1);
 
         JPanel topPanel = new JPanel(new BorderLayout());
         topPanel.add(buildConfigurationsPanel(), BorderLayout.WEST);

@@ -20,10 +20,6 @@ package org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport;
 
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
-import java.awt.Font;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.Insets;
 import java.awt.event.HierarchyEvent;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -36,13 +32,11 @@ import java.util.function.Consumer;
 import java.util.regex.PatternSyntaxException;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
-import javax.swing.JComponent;
 import javax.swing.JCheckBoxMenuItem;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
-import javax.swing.JSeparator;
 import javax.swing.JSplitPane;
 import javax.swing.JMenuItem;
 import javax.swing.SwingWorker;
@@ -149,18 +143,11 @@ public class DbImportTab extends ProjectPanel {
         filtersBox.setBorder(BorderFactory.createLineBorder(UIManager.getColor("Component.borderColor")));
         filtersBox.add(filtersScroll, BorderLayout.CENTER);
 
-        JPanel filtersArea = new JPanel(new BorderLayout(0, 6));
-        filtersArea.add(titleRow("Filters"), BorderLayout.NORTH);
-        filtersArea.add(filtersBox, BorderLayout.CENTER);
-
-        JPanel optionsArea = new JPanel(new BorderLayout(0, 6));
-        optionsArea.add(titleRow("Import Options"), BorderLayout.NORTH);
-        optionsArea.add(options, BorderLayout.CENTER);
-
         JPanel right = new JPanel(new BorderLayout(0, 12));
-        right.setBorder(BorderFactory.createEmptyBorder(10, 12, 12, 12));
-        right.add(filtersArea, BorderLayout.CENTER);
-        right.add(optionsArea, BorderLayout.SOUTH);
+        // no space on top, so that the rules line up with the preview
+        right.setBorder(BorderFactory.createEmptyBorder(0, 12, 12, 12));
+        right.add(filtersBox, BorderLayout.CENTER);
+        right.add(options, BorderLayout.SOUTH);
 
         JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, preview, right);
         split.setResizeWeight(0.45);
@@ -169,23 +156,6 @@ public class DbImportTab extends ProjectPanel {
         setLayout(new BorderLayout());
         add(topBar, BorderLayout.NORTH);
         add(split, BorderLayout.CENTER);
-    }
-
-    // a title of the right side: bold, with a line to the right edge
-    private static JComponent titleRow(String title) {
-        JPanel row = new JPanel(new GridBagLayout());
-        GridBagConstraints c = new GridBagConstraints();
-        c.insets = new Insets(0, 0, 0, 8);
-
-        JLabel label = new JLabel(title);
-        label.setFont(label.getFont().deriveFont(Font.BOLD));
-        row.add(label, c);
-
-        c.weightx = 1;
-        c.fill = GridBagConstraints.HORIZONTAL;
-        c.insets = new Insets(0, 0, 0, 0);
-        row.add(new JSeparator(), c);
-        return row;
     }
 
     private void initBindings() {

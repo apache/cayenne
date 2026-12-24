@@ -19,10 +19,12 @@
 
 package org.apache.cayenne.modeler.ui.project.editor.datamap.cgen;
 
+import com.formdev.flatlaf.FlatClientProperties;
 import com.jgoodies.forms.builder.PanelBuilder;
 import com.jgoodies.forms.layout.CellConstraints;
 import com.jgoodies.forms.layout.FormLayout;
 import org.apache.cayenne.gen.CgenConfiguration;
+import org.apache.cayenne.gen.CgenTemplate;
 import org.apache.cayenne.gen.TemplateType;
 import org.apache.cayenne.modeler.project.CgenOps;
 import org.apache.cayenne.modeler.project.ProjectSession;
@@ -53,7 +55,6 @@ public class CgenConfigPanel extends ProjectPanel {
             "An invalid path has been detected. It cannot be saved or used until it is corrected.";
     private static final String NEED_TO_SAVE_PROJECT_MSG =
             "You should save project to use relative path as an output directory.";
-    private static final String EDITED = " (edited)";
 
     private final CgenPanel cgen;
 
@@ -72,6 +73,8 @@ public class CgenConfigPanel extends ProjectPanel {
     private final JButton editEmbeddableSuperTemplateBtn;
     private final JButton editDataMapTemplateBtn;
     private final JButton editDataMapSuperTemplateBtn;
+    private final JLabel classTemplateTitle;
+    private final JLabel superclassTemplateTitle;
     private final JLabel entityTemplateLbl;
     private final JLabel entitySuperTemplateLbl;
     private final JLabel embeddableTemplateLbl;
@@ -87,12 +90,18 @@ public class CgenConfigPanel extends ProjectPanel {
         super(session);
         this.cgen = cgen;
 
-        this.selectOutputFolder = new JButton("..");
+        this.selectOutputFolder = new JButton("…");
         this.pairs = new CMCheckBox(app.getUndoManager());
         this.overwrite = new CMCheckBox(app.getUndoManager());
         this.usePackagePath = new CMCheckBox(app.getUndoManager());
         this.createPropertyNames = new CMCheckBox(app.getUndoManager());
         this.pkProperties = new CMCheckBox(app.getUndoManager());
+        this.pairs.setText("Make Pairs");
+        this.overwrite.setText("Overwrite Subclasses");
+        this.usePackagePath.setText("Use Package Path");
+        this.createPropertyNames.setText("Create Property Names");
+        this.pkProperties.setText("Create PK Properties");
+
         this.superPkg = new CMUndoableTextField(app.getUndoManager());
         this.outputPattern = new CMUndoableTextField(app.getUndoManager());
         this.outputFolder = new CMUndoableTextField(app.getUndoManager()) {
@@ -116,12 +125,14 @@ public class CgenConfigPanel extends ProjectPanel {
         this.editDataMapTemplateBtn = new JButton("Edit");
         this.editDataMapSuperTemplateBtn = new JButton("Edit");
 
-        this.entityTemplateLbl = new JLabel(TemplateType.ENTITY_SUBCLASS.readableName());
-        this.entitySuperTemplateLbl = new JLabel(TemplateType.ENTITY_SUPERCLASS.readableName());
-        this.embeddableTemplateLbl = new JLabel(TemplateType.EMBEDDABLE_SUBCLASS.readableName());
-        this.embeddableSuperTemplateLbl = new JLabel(TemplateType.EMBEDDABLE_SUPERCLASS.readableName());
-        this.datamapTemplateLbl = new JLabel(TemplateType.DATAMAP_SUBCLASS.readableName());
-        this.datamapSuperTemplateLbl = new JLabel(TemplateType.DATAMAP_SUPERCLASS.readableName());
+        this.classTemplateTitle = new JLabel();
+        this.superclassTemplateTitle = new JLabel("Superclass");
+        this.entityTemplateLbl = new JLabel();
+        this.entitySuperTemplateLbl = new JLabel();
+        this.embeddableTemplateLbl = new JLabel();
+        this.embeddableSuperTemplateLbl = new JLabel();
+        this.datamapTemplateLbl = new JLabel();
+        this.datamapSuperTemplateLbl = new JLabel();
 
         initLayout();
         initBindings();
@@ -169,20 +180,21 @@ public class CgenConfigPanel extends ProjectPanel {
     }
 
     public void updateTemplatesLabels(CgenConfiguration configuration) {
-        updateTemplateLabel(entityTemplateLbl, TemplateType.ENTITY_SUBCLASS, configuration.getTemplate().getData());
-        updateTemplateLabel(entitySuperTemplateLbl, TemplateType.ENTITY_SUPERCLASS, configuration.getSuperTemplate().getData());
-        updateTemplateLabel(embeddableTemplateLbl, TemplateType.EMBEDDABLE_SUBCLASS, configuration.getEmbeddableTemplate().getData());
-        updateTemplateLabel(embeddableSuperTemplateLbl, TemplateType.EMBEDDABLE_SUPERCLASS, configuration.getEmbeddableSuperTemplate().getData());
-        updateTemplateLabel(datamapTemplateLbl, TemplateType.DATAMAP_SUBCLASS, configuration.getDataMapTemplate().getData());
-        updateTemplateLabel(datamapSuperTemplateLbl, TemplateType.DATAMAP_SUPERCLASS, configuration.getDataMapSuperTemplate().getData());
+        boolean makePairs = configuration.isMakePairs();
+        classTemplateTitle.setText(makePairs ? "Subclass" : "Single Class");
+        superclassTemplateTitle.setEnabled(makePairs);
+
+        updateTemplateLabel(entityTemplateLbl, configuration.getTemplate(), true);
+        updateTemplateLabel(entitySuperTemplateLbl, configuration.getSuperTemplate(), makePairs);
+        updateTemplateLabel(embeddableTemplateLbl, configuration.getEmbeddableTemplate(), true);
+        updateTemplateLabel(embeddableSuperTemplateLbl, configuration.getEmbeddableSuperTemplate(), makePairs);
+        updateTemplateLabel(datamapTemplateLbl, configuration.getDataMapTemplate(), true);
+        updateTemplateLabel(datamapSuperTemplateLbl, configuration.getDataMapSuperTemplate(), makePairs);
     }
 
-    private void updateTemplateLabel(JLabel label, TemplateType type, String template) {
-        if (!TemplateType.isDefault(template)) {
-            label.setText(type.readableName() + EDITED);
-        } else {
-            label.setText(type.readableName());
-        }
+    private void updateTemplateLabel(JLabel label, CgenTemplate template, boolean used) {
+        label.setText(!used ? "Not used" : TemplateType.isDefault(template.getData()) ? "Default" : "Custom");
+        label.setEnabled(used);
     }
 
     /**
@@ -225,62 +237,101 @@ public class CgenConfigPanel extends ProjectPanel {
     }
 
     private void initLayout() {
+        superPkg.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "<class package>.auto");
+        selectOutputFolder.setToolTipText("Select the output directory");
+
+        JPanel sections = new JPanel();
+        sections.setLayout(new BoxLayout(sections, BoxLayout.Y_AXIS));
+        sections.setBorder(BorderFactory.createEmptyBorder(10, 12, 12, 12));
+        sections.add(section("Output", buildOutputForm()));
+        sections.add(Box.createVerticalStrut(12));
+        sections.add(section("Class Options", buildClassOptions()));
+        sections.add(Box.createVerticalStrut(12));
+        sections.add(section("Templates", buildTemplatesForm()));
+
+        // keep the sections at the top instead of stretching them
         setLayout(new BorderLayout());
+        add(sections, BorderLayout.NORTH);
+    }
+
+    private static JPanel section(String title, JPanel contents) {
+        JPanel section = new JPanel(new BorderLayout(0, 6));
+        section.add(sectionTitle(title), BorderLayout.NORTH);
+        section.add(contents, BorderLayout.CENTER);
+        return section;
+    }
+
+    // bold, with a line to the right edge
+    private static JPanel sectionTitle(String title) {
+        JPanel row = new JPanel(new GridBagLayout());
+        GridBagConstraints c = new GridBagConstraints();
+        c.insets = new Insets(0, 0, 0, 8);
+
+        JLabel label = new JLabel(title);
+        label.setFont(label.getFont().deriveFont(Font.BOLD));
+        row.add(label, c);
+
+        c.weightx = 1;
+        c.fill = GridBagConstraints.HORIZONTAL;
+        c.insets = new Insets(0, 0, 0, 0);
+        row.add(new JSeparator(), c);
+        return row;
+    }
+
+    private JPanel buildOutputForm() {
         CellConstraints cc = new CellConstraints();
-        FormLayout layout = new FormLayout(
-                "left:10dlu, $lcgap, 97dlu, $lcgap, 40dlu, $lcgap, 50dlu, $lcgap, 20dlu",
-                "p, $lgap, p, 10dlu, 11*(p, $lgap),10dlu,9*(p, $lgap)");
-        PanelBuilder builder = new PanelBuilder(layout);
-        builder.setDefaultDialogBorder();
-        builder.addLabel("Output Directory", cc.xyw(1, 1, 3));
-        builder.add(outputFolder, cc.xyw(1, 3, 7));
-        builder.add(selectOutputFolder, cc.xy(9, 3));
+        PanelBuilder builder = new PanelBuilder(new FormLayout(
+                "right:pref, $lcgap, fill:50dlu:grow, $ugap, right:pref, $lcgap, fill:50dlu:grow, $lcgap, pref",
+                "p, $lgap, p"));
 
-        builder.addSeparator("Advanced options", cc.xyw(1, 7, 9));
+        builder.addLabel("Directory:", cc.xy(1, 1));
+        builder.add(outputFolder, cc.xyw(3, 1, 5));
+        builder.add(selectOutputFolder, cc.xy(9, 1));
 
-        builder.add(pairs, cc.xy(1, 9));
-        builder.addLabel("Make Pairs", cc.xyw(3, 9, 3));
+        builder.addLabel("File Pattern:", cc.xy(1, 3));
+        builder.add(outputPattern, cc.xy(3, 3));
+        builder.addLabel("Superclass Package:", cc.xy(5, 3));
+        builder.add(superPkg, cc.xyw(7, 3, 3));
+        return builder.getPanel();
+    }
 
-        builder.add(usePackagePath, cc.xy(1, 11));
-        builder.addLabel("Use Package Path", cc.xyw(3, 11, 3));
+    private JPanel buildClassOptions() {
+        JPanel options = new JPanel(new GridLayout(0, 3, 8, 0));
+        options.add(pairs);
+        options.add(usePackagePath);
+        options.add(createPropertyNames);
+        options.add(overwrite);
+        options.add(pkProperties);
+        return options;
+    }
 
-        builder.add(overwrite, cc.xy(1, 13));
-        builder.addLabel("Overwrite Subclasses", cc.xyw(3, 13, 3));
+    private JPanel buildTemplatesForm() {
+        CellConstraints cc = new CellConstraints();
+        PanelBuilder builder = new PanelBuilder(new FormLayout(
+                "right:pref, $lcgap, 35dlu, $lcgap, pref, 20dlu:grow, 35dlu, $lcgap, pref, 0dlu:grow",
+                "p, $lgap, p, $lgap, p, $lgap, p"));
 
-        builder.add(createPropertyNames, cc.xy(1, 15));
-        builder.addLabel("Create Property Names", cc.xyw(3, 15, 3));
+        builder.add(classTemplateTitle, cc.xyw(3, 1, 3));
+        builder.add(superclassTemplateTitle, cc.xyw(7, 1, 3));
 
-        builder.add(pkProperties, cc.xy(1, 17));
-        builder.addLabel("Create PK properties", cc.xyw(3, 17, 3));
+        builder.addLabel("Entity:", cc.xy(1, 3));
+        builder.add(entityTemplateLbl, cc.xy(3, 3));
+        builder.add(editSubclassTemplateBtn, cc.xy(5, 3));
+        builder.add(entitySuperTemplateLbl, cc.xy(7, 3));
+        builder.add(editSuperclassTemplateBtn, cc.xy(9, 3));
 
-        builder.addLabel("Output Pattern", cc.xyw(1, 19, 5));
-        builder.add(outputPattern, cc.xyw(1, 21, 5));
+        builder.addLabel("Embeddable:", cc.xy(1, 5));
+        builder.add(embeddableTemplateLbl, cc.xy(3, 5));
+        builder.add(editEmbeddableTemplateBtn, cc.xy(5, 5));
+        builder.add(embeddableSuperTemplateLbl, cc.xy(7, 5));
+        builder.add(editEmbeddableSuperTemplateBtn, cc.xy(9, 5));
 
-        builder.addLabel("Superclass package", cc.xyw(1, 23, 5));
-        builder.add(superPkg, cc.xyw(1, 25, 5));
-
-        builder.addSeparator("Templates options", cc.xyw(1, 28, 9));
-
-        builder.add(entityTemplateLbl, cc.xyw(1, 30, 3));
-        builder.add(editSubclassTemplateBtn, cc.xy(5, 30));
-
-        builder.add(entitySuperTemplateLbl, cc.xyw(1, 32, 3));
-        builder.add(editSuperclassTemplateBtn, cc.xy(5, 32));
-
-        builder.add(embeddableTemplateLbl, cc.xyw(1, 34, 3));
-        builder.add(editEmbeddableTemplateBtn, cc.xy(5, 34));
-
-        builder.add(embeddableSuperTemplateLbl, cc.xyw(1, 36, 3));
-        builder.add(editEmbeddableSuperTemplateBtn, cc.xy(5, 36));
-
-        builder.add(datamapTemplateLbl, cc.xyw(1, 38, 3));
-        builder.add(editDataMapTemplateBtn, cc.xy(5, 38));
-
-        builder.add(datamapSuperTemplateLbl, cc.xyw(1, 40, 3));
-        builder.add(editDataMapSuperTemplateBtn, cc.xy(5, 40));
-        builder.getPanel().setBorder(CGEN_PANEL_BORDER);
-
-        add(builder.getPanel(), BorderLayout.CENTER);
+        builder.addLabel("DataMap:", cc.xy(1, 7));
+        builder.add(datamapTemplateLbl, cc.xy(3, 7));
+        builder.add(editDataMapTemplateBtn, cc.xy(5, 7));
+        builder.add(datamapSuperTemplateLbl, cc.xy(7, 7));
+        builder.add(editDataMapSuperTemplateBtn, cc.xy(9, 7));
+        return builder.getPanel();
     }
 
     private void initBindings() {
