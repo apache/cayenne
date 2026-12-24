@@ -41,7 +41,7 @@ public class MacUIInitializer extends GenericUIInitializer {
     @Override
     public void beforeSwingLaunch() {
         // must be set before the L&F initializes — it reads this property during init
-        System.setProperty("apple.awt.application.name", "CayenneModeler");
+        System.setProperty("apple.awt.application.name", "Cayenne Modeler");
 
         // the .app launcher passes it as a JVM option. Default it for the Modeler started with "java -jar", but let
         // an explicit "false" keep the menus in the window

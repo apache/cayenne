@@ -21,14 +21,14 @@ package org.apache.cayenne.modeler.ui.action;
 
 import org.apache.cayenne.modeler.Application;
 import org.apache.cayenne.modeler.toolkit.AppAction;
-import org.apache.cayenne.modeler.ui.about.AboutFrame;
+import org.apache.cayenne.modeler.ui.about.AboutDialog;
 
 import java.awt.event.ActionEvent;
 
 public class AboutAction extends AppAction {
 
     public AboutAction(Application application) {
-        super(application, "About CayenneModeler");
+        super(application, "About Cayenne Modeler");
     }
 
     @Override
@@ -37,6 +37,6 @@ public class AboutAction extends AppAction {
     }
 
     public void showAboutDialog() {
-        new AboutFrame();
+        new AboutDialog(app).open();
     }
 }
