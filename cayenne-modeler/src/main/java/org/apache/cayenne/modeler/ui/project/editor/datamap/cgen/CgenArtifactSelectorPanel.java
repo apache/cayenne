@@ -245,8 +245,8 @@ public class CgenArtifactSelectorPanel extends JPanel {
     }
 
     /**
-     * A single class in the list — a real checkbox, the class icon and name, and an optional
-     * validation problem icon. Clicking anywhere in the row toggles the checkbox.
+     * A single class in the list — a real checkbox, the class icon and name. The class icon is replaced
+     * with an error icon if the class has a validation problem. Clicking anywhere in the row toggles the checkbox.
      */
     private class ClassRow extends JPanel {
 
@@ -262,7 +262,9 @@ public class CgenArtifactSelectorPanel extends JPanel {
             this.checkBox.setSelected(cgen.isSelected(item));
             this.checkBox.addActionListener(e -> selectionChangedAction());
 
-            JLabel name = new JLabel(nameOf(item), iconOf(item), JLabel.LEADING);
+            // the problem icon goes before the name, as long names may push whatever follows them out of view
+            ValidationFailure problem = getProblem(nameOf(item));
+            JLabel name = new JLabel(nameOf(item), problem != null ? ERROR_ICON : iconOf(item), JLabel.LEADING);
             name.setBorder(BorderFactory.createEmptyBorder(0, 4, 0, 0));
 
             setBackground(UIManager.getColor("List.background"));
@@ -270,7 +272,9 @@ public class CgenArtifactSelectorPanel extends JPanel {
 
             add(checkBox, BorderLayout.WEST);
             add(name, BorderLayout.CENTER);
-            add(buildProblemLabel(), BorderLayout.EAST);
+
+            // set on the row, as a label with a tooltip would intercept the row clicks
+            setToolTipText(problem != null ? problem.getDescription() : null);
 
             addMouseListener(new MouseAdapter() {
                 @Override
@@ -299,16 +303,6 @@ public class CgenArtifactSelectorPanel extends JPanel {
         private void selectionChangedAction() {
             cgen.setSelected(item, checkBox.isSelected());
             classSelectedAction();
-        }
-
-        private JLabel buildProblemLabel() {
-            JLabel label = new JLabel();
-            ValidationFailure problem = getProblem(nameOf(item));
-            if (problem != null) {
-                label.setIcon(ERROR_ICON);
-                label.setToolTipText(problem.getDescription());
-            }
-            return label;
         }
     }
 }

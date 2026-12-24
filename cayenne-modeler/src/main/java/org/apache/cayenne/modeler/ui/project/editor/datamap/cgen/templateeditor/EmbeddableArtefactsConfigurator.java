@@ -38,6 +38,7 @@ public class EmbeddableArtefactsConfigurator implements ArtefactsConfigurator {
         if (dataMap != null) {
             return dataMap.getEmbeddables().stream()
                     .map(Embeddable::getClassName)
+                    .sorted()
                     .collect(Collectors.toList());
         }
         return Collections.emptyList();

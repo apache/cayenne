@@ -38,6 +38,7 @@ public class EntityArtefactsConfigurator implements ArtefactsConfigurator {
         if (dataMap != null) {
             return dataMap.getObjEntities().stream()
                     .map(ObjEntity::getName)
+                    .sorted()
                     .collect(Collectors.toList());
         }
         return Collections.emptyList();

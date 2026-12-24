@@ -40,6 +40,7 @@ import org.apache.cayenne.map.NamedSelectQuery;
 import org.apache.cayenne.di.DIBootstrap;
 import org.apache.cayenne.gen.CgenModule;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class ArtifactsConfiguratorTest {
@@ -87,6 +88,17 @@ public class ArtifactsConfiguratorTest {
         assertTrue(entityArtifactsNames.contains("objEntity"));
         assertTrue(embeddableArtifactsNames.contains("embeddable"));
         assertTrue(dataMapArtifactsNames.contains("dataMap"));
+    }
+
+    @Test
+    public void artifactsNamesSorted() {
+        dataMap.addObjEntity(new ObjEntity("b"));
+        dataMap.addObjEntity(new ObjEntity("a"));
+        dataMap.addEmbeddable(new Embeddable("b"));
+        dataMap.addEmbeddable(new Embeddable("a"));
+
+        assertEquals(List.of("a", "b", "objEntity"), entityArtefactsConfigurator.getArtifactsNames(dataMap));
+        assertEquals(List.of("a", "b", "embeddable"), embeddableArtefactsConfigurator.getArtifactsNames(dataMap));
     }
 
     private DataMap configureDataMap() {

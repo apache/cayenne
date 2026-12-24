@@ -48,6 +48,7 @@ import org.apache.cayenne.modeler.toolkit.buttons.GlyphButtons;
 import org.apache.cayenne.modeler.toolkit.icon.IconFactory;
 import org.apache.cayenne.modeler.ui.confirmremove.ConfirmRemoveDialog;
 import org.apache.cayenne.validation.ValidationException;
+import org.apache.cayenne.validation.ValidationFailure;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.helpers.NOPLogger;
@@ -149,6 +150,14 @@ public class CgenPanel extends ProjectPanel implements ObjEntityListener, Embedd
             updateArtifactGenerationMode(selectedFlag);
         }
         selectionModel.setSelected(item, selectedFlag);
+    }
+
+    /**
+     * Returns the code generation problem of a class with the given name, as shown in the class list, or null if the
+     * class is valid.
+     */
+    public ValidationFailure getProblem(String name) {
+        return classesSelector.getProblem(name);
     }
 
     public void setCurrentClass(Object currentClass) {

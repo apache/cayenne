@@ -72,7 +72,7 @@ public class TemplateEditor extends AppFrame {
     private final JButton findButton;
     private final JButton findAndReplaceButton;
     private final JButton resetToDefaultButton;
-    private final JComboBox<String> entityComboBox;
+    private final ArtifactComboBox entityComboBox;
     private final JSplitPane split;
 
     private final EditorTemplateLoader templateLoader;
@@ -97,8 +97,9 @@ public class TemplateEditor extends AppFrame {
         this.findButton = new JButton(findIcon);
         this.findAndReplaceButton = new JButton(findAndReplaceIcon);
         this.previewButton = new JButton(previewIcon);
-        this.entityComboBox = new JComboBox<>(
-                artefactsConfigurator.getArtifactsNames(currentDataMap).toArray(new String[0]));
+        this.entityComboBox = new ArtifactComboBox(
+                artefactsConfigurator.getArtifactsNames(currentDataMap),
+                parent.getCodeGeneratorController()::getProblem);
         this.split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
 
         this.isTemplateDefault = TemplateType.isDefault(configuration.getTemplateByType(templateType).getData());
@@ -223,6 +224,8 @@ public class TemplateEditor extends AppFrame {
     private void initBindings() {
         saveButton.addActionListener(e -> saveAction());
         previewButton.addActionListener(e -> generatePreviewAction());
+        // nothing is selected if none of the artifacts are valid
+        previewButton.setEnabled(getSelectedArtifactName() != null);
         findButton.addActionListener(e -> new TemplateEditorFindDialog(app, this).open());
         findAndReplaceButton.addActionListener(e -> new TemplateEditorFindAndReplaceDialog(app, this).open());
         resetToDefaultButton.addActionListener(e -> resetToDefaultAction());
