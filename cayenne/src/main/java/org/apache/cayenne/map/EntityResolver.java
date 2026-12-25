@@ -23,6 +23,8 @@ import org.apache.cayenne.Persistent;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Map;
+import java.util.function.Function;
 
 /**
  * Represents a virtual shared namespace for zero or more DataMaps, resolving the cross-references of the authored
@@ -88,9 +90,7 @@ public class EntityResolver implements MappingNamespace {
     public DbEntity getDbEntity(String name) {
         checkMappingCache();
         DbEntity result = mappingCache.getDbEntity(name);
-        if (result == null) {
-            // reconstruct cache just in case some of the datamaps
-            // have changed and now contain the required information
+        if (result == null && isMapped(DataMap::getDbEntityMap, name)) {
             refreshMappingCache();
             result = mappingCache.getDbEntity(name);
         }
@@ -100,9 +100,7 @@ public class EntityResolver implements MappingNamespace {
     public ObjEntity getObjEntity(String name) {
         checkMappingCache();
         ObjEntity result = mappingCache.getObjEntity(name);
-        if (result == null) {
-            // reconstruct cache just in case some of the datamaps
-            // have changed and now contain the required information
+        if (result == null && isMapped(DataMap::getObjEntityMap, name)) {
             refreshMappingCache();
             result = mappingCache.getObjEntity(name);
         }
@@ -112,9 +110,7 @@ public class EntityResolver implements MappingNamespace {
     public Procedure getProcedure(String procedureName) {
         checkMappingCache();
         Procedure result = mappingCache.getProcedure(procedureName);
-        if (result == null) {
-            // reconstruct cache just in case some of the datamaps
-            // have changed and now contain the required information
+        if (result == null && isMapped(DataMap::getProcedureMap, procedureName)) {
             refreshMappingCache();
             result = mappingCache.getProcedure(procedureName);
         }
@@ -127,9 +123,7 @@ public class EntityResolver implements MappingNamespace {
     public NamedQuery getNamedQuery(String name) {
         checkMappingCache();
         NamedQuery result = mappingCache.getNamedQuery(name);
-        if (result == null) {
-            // reconstruct cache just in case some of the datamaps
-            // have changed and now contain the required information
+        if (result == null && isMapped(DataMap::getNamedQueryMap, name)) {
             refreshMappingCache();
             result = mappingCache.getNamedQuery(name);
         }
@@ -142,9 +136,7 @@ public class EntityResolver implements MappingNamespace {
     public Embeddable getEmbeddable(String className) {
         checkMappingCache();
         Embeddable result = mappingCache.getEmbeddable(className);
-        if (result == null) {
-            // reconstruct cache just in case some of the datamaps
-            // have changed and now contain the required information
+        if (result == null && isMapped(DataMap::getEmbeddableMap, className)) {
             refreshMappingCache();
             result = mappingCache.getEmbeddable(className);
         }
@@ -163,6 +155,22 @@ public class EntityResolver implements MappingNamespace {
         if (mappingCache == null) {
             refreshMappingCache();
         }
+    }
+
+    // Tells whether the cache is out of date, as some of the DataMaps have changed and now contain the object. Rebuilding
+    // the cache on every failed lookup would be too slow, as some callers, such as DB import, look up thousands of names
+    // that don't exist
+    private boolean isMapped(Function<DataMap, Map<String, ?>> objects, String name) {
+        if (name == null) {
+            return false;
+        }
+
+        for (DataMap map : maps) {
+            if (objects.apply(map).containsKey(name)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -217,11 +225,7 @@ public class EntityResolver implements MappingNamespace {
     public EntityInheritanceTree getInheritanceTree(String entityName) {
         checkMappingCache();
         EntityInheritanceTree tree = mappingCache.getInheritanceTree(entityName);
-        if (tree == null) {
-            // since we keep inheritance trees for all entities, null means
-            // unknown entity...
-            // rebuild cache just in case some of the datamaps
-            // have changed and now contain the required information
+        if (tree == null && isMapped(DataMap::getObjEntityMap, entityName)) {
             refreshMappingCache();
             tree = mappingCache.getInheritanceTree(entityName);
         }
