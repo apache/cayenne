@@ -48,16 +48,12 @@ import org.apache.cayenne.modeler.toolkit.filechooser.FileFilters;
 import org.apache.cayenne.project.Project;
 
 import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JSplitPane;
 import javax.swing.WindowConstants;
 import javax.swing.filechooser.FileFilter;
 import java.awt.BorderLayout;
 import java.awt.Component;
-import java.awt.FlowLayout;
-import java.awt.Font;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.Transferable;
 import java.awt.dnd.DropTarget;
@@ -86,7 +82,6 @@ public class MainFrame extends AppFrame {
 
     private final JSplitPane splitPane;
     private final SplitPanePrefs splitPanePrefs;
-    private final JLabel status;
     private final WelcomeScreen welcomePanel;
     private final MainMenuBar menuBar;
     private final MainToolBar toolBar;
@@ -106,9 +101,6 @@ public class MainFrame extends AppFrame {
         this.toolBar = createToolBar();
         getContentPane().add(toolBar, BorderLayout.NORTH);
 
-        status = new JLabel();
-        status.setFont(status.getFont().deriveFont(Font.PLAIN, 10));
-
         splitPane = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
         splitPane.setBorder(TopBorder.create());
         splitPane.getInsets().left = 5;
@@ -118,17 +110,10 @@ public class MainFrame extends AppFrame {
         this.splitPanePrefs = new SplitPanePrefs(app.getPrefsManager().uiNode("frame/splitPane"));
         this.dock = new Dock(new DockPrefs(app.getPrefsManager().uiNode("frame/dock")), this::setDockComponent);
 
-        JPanel statusBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 3, 1));
-        statusBar.setBorder(TopBorder.create());
-        // add placeholder
-        statusBar.add(Box.createVerticalStrut(16));
-        statusBar.add(status);
-
         if (getContentPane() instanceof JPanel) {
             ((JPanel) getContentPane()).setBorder(BorderFactory.createEmptyBorder());
         }
         getContentPane().add(splitPane, BorderLayout.CENTER);
-        getContentPane().add(statusBar, BorderLayout.SOUTH);
 
         this.welcomePanel = new WelcomeScreen(this.app);
         this.menuBar.addRecentFileListener(welcomePanel);
@@ -160,10 +145,6 @@ public class MainFrame extends AppFrame {
         return session;
     }
 
-    public JLabel getStatus() {
-        return status;
-    }
-
     public ProjectView getProjectView() {
         return projectView;
     }
@@ -190,7 +171,7 @@ public class MainFrame extends AppFrame {
         splitPane.setDividerLocation(oldLocation);
     }
 
-    // plugs the dock in the frame between the main area and the status bar, or removes it when null
+    // plugs the dock in the frame below the main area, or removes it when null
     private void setDockComponent(Component c) {
         if (this.dockComponent != c) {
 
@@ -257,7 +238,6 @@ public class MainFrame extends AppFrame {
 
     public void onProjectSaved() {
         session.setDirty(false);
-        updateStatus("Project saved...");
         setTitle(getProjectLocationString());
     }
 
@@ -275,8 +255,6 @@ public class MainFrame extends AppFrame {
         dock.hideAll();
         session.projectClosed();
         app.getActionManager().projectClosed();
-
-        updateStatus("Project Closed...");
     }
 
     /**
@@ -299,11 +277,7 @@ public class MainFrame extends AppFrame {
         // otherwise the focus lands on the first focusable component in the window, which is the toolbar search field
         projectView.getProjectTreeView().requestFocusInWindow();
 
-        // do status update AFTER the project is actually opened...
-        if (project.getLocation() == null) {
-            updateStatus("New project created...");
-        } else {
-            updateStatus("Project opened...");
+        if (project.getLocation() != null) {
             fireRecentFileListChanged();
         }
 
@@ -337,26 +311,6 @@ public class MainFrame extends AppFrame {
         prefs.addFile(newFile);
 
         fireRecentFileListChanged();
-    }
-
-    /**
-     * Performs status bar update with a message. Message will disappear in 6 seconds.
-     */
-    public void updateStatus(String message) {
-        status.setText(message);
-
-        // start message cleanup thread that would remove the message after X seconds
-        if (message != null && !message.trim().isEmpty()) {
-            new Thread(() -> {
-                try {
-                    Thread.sleep(6 * 10000);
-                } catch (InterruptedException ignore) {
-                }
-                if (message.equals(status.getText())) {
-                    updateStatus(null);
-                }
-            }).start();
-        }
     }
 
     private boolean processDropAction(Transferable transferable) {

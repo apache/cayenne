@@ -59,7 +59,7 @@ not a combo box next to separate add/rename/delete buttons; those actions go in 
 ## 6. Status is quiet
 
 - No popup for success ("project is valid", "saved").
-- Report outcomes in place: on the row, field or tree node they concern, or in the status bar.
+- Report outcomes in place: on the row, field or tree node they concern. There is no status bar.
 - Take colors from `UIManager` keys (`Actions.Red`, `Label.disabledForeground`, `Component.borderColor`,
   `Table.gridColor`). Don't hard-code `new Color(..)`.
 

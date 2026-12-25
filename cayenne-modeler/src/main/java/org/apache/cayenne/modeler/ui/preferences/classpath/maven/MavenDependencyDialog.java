@@ -131,8 +131,6 @@ public class MavenDependencyDialog extends AppDialog {
                 + artifactId + "/" + version + "/"
                 + artifactId + "-" + version + ".jar";
 
-        app.getFrame().updateStatus("Loading " + urlText);
-
         String localPath = System.getProperty("user.home") + "/.cayenne/modeler/"
                 + groupPath + "/" + artifactId + "-" + version + ".jar";
         File targetFile = new File(localPath);
@@ -149,7 +147,7 @@ public class MavenDependencyDialog extends AppDialog {
 
     private void download(String srcUrl, File dstFile) {
         if (!dstFile.getParentFile().exists() && !dstFile.getParentFile().mkdirs()) {
-            finalizeDownload(dstFile, "Unable to create file " + dstFile, false, false);
+            finalizeDownload(dstFile, "Unable to create file " + dstFile, false);
             return;
         }
 
@@ -158,26 +156,25 @@ public class MavenDependencyDialog extends AppDialog {
             OutputStream os = new FileOutputStream(dstFile);
             transferTo(is, os);
         } catch (FileNotFoundException fnf) {
-            finalizeDownload(dstFile, "Url not found: " + srcUrl, false, false);
+            finalizeDownload(dstFile, "Url not found: " + srcUrl, false);
             return;
         } catch (Exception e) {
             LOGGER.warn("Failed to download Maven dependency {}", srcUrl, e);
-            finalizeDownload(dstFile, "Unable to download file " + dstFile, false, true);
+            finalizeDownload(dstFile, "Unable to download file " + dstFile, true);
             return;
         }
-        finalizeDownload(dstFile, "Successfully downloaded", true, true);
+        finalizeDownload(dstFile, null, true);
     }
 
-    private void finalizeDownload(File dstFile, String status, boolean success, boolean shouldClose) {
+    private void finalizeDownload(File dstFile, String error, boolean shouldClose) {
         SwingUtilities.invokeLater(() -> {
-            if (success) {
+            if (error == null) {
                 preferences.entryAdded(dstFile);
             } else {
-                JOptionPane.showMessageDialog(this, status, "Error", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(this, error, "Error", JOptionPane.ERROR_MESSAGE);
             }
 
             downloadButton.setEnabled(true);
-            app.getFrame().updateStatus(status);
 
             if (shouldClose) {
                 close();
