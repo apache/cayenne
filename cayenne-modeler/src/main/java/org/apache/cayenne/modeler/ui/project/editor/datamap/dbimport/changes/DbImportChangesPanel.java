@@ -51,7 +51,6 @@ import javax.swing.JPanel;
 import javax.swing.JProgressBar;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
-import javax.swing.Scrollable;
 import javax.swing.SwingConstants;
 import javax.swing.UIManager;
 import java.awt.BorderLayout;
@@ -61,11 +60,9 @@ import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridBagLayout;
-import java.awt.Rectangle;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -87,10 +84,6 @@ public class DbImportChangesPanel extends AppPanel implements DockTool {
     private static final Color WARNING_BACKGROUND = new Color(0xFFF4DF);
     private static final Color WARNING_BORDER = new Color(0xECD6A8);
 
-    // the names take the width of the widest of them within these bounds
-    private static final int NAME_MIN_END = 300;
-    private static final int NAME_MAX_END = 460;
-
     private final ProjectSession session;
     private final ModelListener modelListener;
 
@@ -102,14 +95,12 @@ public class DbImportChangesPanel extends AppPanel implements DockTool {
 
     private final JTextArea warningText;
     private final JScrollPane warningPane;
-    private final RowList list;
+    private final DbImportChangesList list;
     private final CardLayout cards;
     private final JPanel content;
     private final JProgressBar progress;
     private final JLabel messageTitle;
     private final JLabel messageDetail;
-
-    private final List<DbImportChangesRow> rows;
 
     // the DataMaps and tables whose changes are hidden
     private final Set<Object> collapsed;
@@ -135,14 +126,13 @@ public class DbImportChangesPanel extends AppPanel implements DockTool {
 
         this.warningText = new JTextArea();
         this.warningPane = new WarningPane(warningText);
-        this.list = new RowList();
+        this.list = new DbImportChangesList(this::refreshStatus);
         this.cards = new CardLayout();
         this.content = new JPanel(cards);
         this.progress = new JProgressBar();
         this.messageTitle = new JLabel();
         this.messageDetail = new JLabel("", SwingConstants.CENTER);
 
-        this.rows = new ArrayList<>();
         this.collapsed = new HashSet<>();
         this.edited = new HashSet<>();
         this.pending = List.of();
@@ -189,8 +179,6 @@ public class DbImportChangesPanel extends AppPanel implements DockTool {
         warningText.setForeground(UIManager.getColor("Label.foreground"));
         warningText.setBorder(BorderFactory.createEmptyBorder(6, 12, 6, 12));
 
-        list.setLayout(new BoxLayout(list, BoxLayout.Y_AXIS));
-        list.setBackground(UIManager.getColor("List.background"));
         JScrollPane listPane = new JScrollPane(list);
         listPane.setBorder(BorderFactory.createEmptyBorder());
         listPane.getViewport().setBackground(list.getBackground());
@@ -396,8 +384,7 @@ public class DbImportChangesPanel extends AppPanel implements DockTool {
     }
 
     private void showMessage(String title, String detail) {
-        rows.clear();
-        list.removeAll();
+        list.setRows(List.of());
 
         messageTitle.setText(title);
 
@@ -457,55 +444,37 @@ public class DbImportChangesPanel extends AppPanel implements DockTool {
     }
 
     private void rebuildRows() {
-        rows.clear();
-        list.removeAll();
-
+        List<DbImportChangesRow> rows = new ArrayList<>();
         for (DbImportRun.Loaded loaded : pending) {
             DbImportChanges changes = loaded.changes();
-            if (!addRow(DbImportChangesRow.ofDataMap(changes), changes)) {
+            DbImportChangesRow mapRow = DbImportChangesRow.ofDataMap(changes);
+            rows.add(mapRow);
+            if (!makeCollapsible(mapRow)) {
                 continue;
             }
 
             for (DbImportChanges.Group group : changes.groups()) {
                 DbImportChangesRow row = DbImportChangesRow.ofGroup(changes, group);
-                if (group.children().isEmpty()) {
-                    addRow(row);
-                } else if (addRow(row, group)) {
-                    group.children().forEach(c -> addRow(DbImportChangesRow.ofChange(changes, c)));
+                rows.add(row);
+                if (!group.children().isEmpty() && makeCollapsible(row)) {
+                    group.children().forEach(c -> rows.add(DbImportChangesRow.ofChange(changes, c)));
                 }
             }
         }
-        list.add(Box.createVerticalGlue());
-
-        int nameEnd = rows.stream().mapToInt(DbImportChangesRow::nameEnd).max().orElse(0);
-        int end = Math.clamp(nameEnd, NAME_MIN_END, NAME_MAX_END);
-        rows.forEach(r -> r.setNameEnd(end));
-
+        list.setRows(rows);
         refreshStatus();
-        list.revalidate();
-        list.repaint();
     }
 
-    // adds a row that can be collapsed, and returns whether it is expanded
-    private boolean addRow(DbImportChangesRow row, Object key) {
-        boolean isCollapsed = collapsed.contains(key);
+    // returns whether the row is expanded
+    private boolean makeCollapsible(DbImportChangesRow row) {
+        boolean isCollapsed = collapsed.contains(row.key());
         row.setCollapsible(isCollapsed, () -> {
-            if (!collapsed.remove(key)) {
-                collapsed.add(key);
+            if (!collapsed.remove(row.key())) {
+                collapsed.add(row.key());
             }
             rebuildRows();
         });
-        addRow(row);
         return !isCollapsed;
-    }
-
-    private void addRow(DbImportChangesRow row) {
-        row.onCheck(() -> {
-            rows.forEach(DbImportChangesRow::refresh);
-            refreshStatus();
-        });
-        rows.add(row);
-        list.add(row);
     }
 
     private void refreshStatus() {
@@ -527,8 +496,8 @@ public class DbImportChangesPanel extends AppPanel implements DockTool {
         return dataMaps.stream().map(m -> "“" + m.getName() + "”").collect(Collectors.joining(", "));
     }
 
-    List<DbImportChangesRow> rows() {
-        return rows;
+    DbImportChangesList rowList() {
+        return list;
     }
 
     String message() {
@@ -687,35 +656,6 @@ public class DbImportChangesPanel extends AppPanel implements DockTool {
             Dimension size = super.getPreferredSize();
             int available = DbImportChangesPanel.this.getHeight();
             return available > 0 ? new Dimension(size.width, Math.min(size.height, available / 2)) : size;
-        }
-    }
-
-    // the rows fill the width of the dock and scroll vertically
-    private static class RowList extends JPanel implements Scrollable {
-
-        @Override
-        public Dimension getPreferredScrollableViewportSize() {
-            return getPreferredSize();
-        }
-
-        @Override
-        public int getScrollableUnitIncrement(Rectangle visibleRect, int orientation, int direction) {
-            return DbImportChangesRow.HEIGHT;
-        }
-
-        @Override
-        public int getScrollableBlockIncrement(Rectangle visibleRect, int orientation, int direction) {
-            return visibleRect.height - DbImportChangesRow.HEIGHT;
-        }
-
-        @Override
-        public boolean getScrollableTracksViewportWidth() {
-            return true;
-        }
-
-        @Override
-        public boolean getScrollableTracksViewportHeight() {
-            return false;
         }
     }
 }

@@ -22,15 +22,7 @@ import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Component;
 import java.awt.Cursor;
-import java.awt.Dimension;
-import java.awt.Insets;
-import java.awt.Rectangle;
 import java.awt.event.ActionEvent;
-import java.awt.event.ComponentAdapter;
-import java.awt.event.ComponentEvent;
-import java.awt.event.FocusAdapter;
-import java.awt.event.FocusEvent;
-import java.awt.event.KeyEvent;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -40,7 +32,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -51,25 +42,27 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JToolBar;
-import javax.swing.KeyStroke;
-import javax.swing.Scrollable;
 import javax.swing.SwingConstants;
 import javax.swing.UIManager;
 import javax.swing.event.ChangeListener;
 
 import org.apache.cayenne.map.DataMap;
+import org.apache.cayenne.modeler.project.ProjectObjects;
 import org.apache.cayenne.project.Project;
-import org.apache.cayenne.map.Embeddable;
-import org.apache.cayenne.map.NamedQuery;
 import org.apache.cayenne.modeler.Application;
 import org.apache.cayenne.modeler.pref.adapters.ProblemsPrefs;
 import org.apache.cayenne.modeler.project.ProjectSession;
+import org.apache.cayenne.modeler.project.validation.InspectionParts;
+import org.apache.cayenne.modeler.project.validation.ProblemHighlights;
 import org.apache.cayenne.modeler.project.validation.ValidationState;
 import org.apache.cayenne.modeler.toolkit.AppPanel;
 import org.apache.cayenne.modeler.toolkit.Renderers;
 import org.apache.cayenne.modeler.toolkit.buttons.GlyphButtons;
 import org.apache.cayenne.modeler.toolkit.icon.IconFactory;
 import org.apache.cayenne.modeler.toolkit.icon.ScaledIcon;
+import org.apache.cayenne.modeler.toolkit.icon.TurnOffIcon;
+import org.apache.cayenne.modeler.toolkit.rows.ObjectRow;
+import org.apache.cayenne.modeler.toolkit.rows.ObjectRowList;
 import org.apache.cayenne.modeler.ui.action.DisableInspectionAction;
 import org.apache.cayenne.modeler.ui.action.ShowInspectionsAction;
 import org.apache.cayenne.modeler.ui.action.ValidateAction;
@@ -86,29 +79,24 @@ public class ProblemsPanel extends AppPanel implements DockTool {
 
     public static final String ID = "problems";
 
+    private static final Icon TURN_OFF = new TurnOffIcon();
+
     private static final String LIST_CARD = "list";
     private static final String EMPTY_CARD = "empty";
-
-    // the member column measures its widest cell within these bounds
-    private static final int MEMBER_MIN_WIDTH = 80;
 
     // a list of more objects with the same single problem than the max shows only the first few
     private static final int SIMILAR_MAX = 6;
     private static final int SIMILAR_SHOWN = 5;
-    // the member column before the panel has a width
-    private static final int MEMBER_MAX_WIDTH = 260;
-
 
     private final ProjectSession session;
     private final JPanel toolbar;
     private final JLabel statusLabel;
     private final JButton inspectionsOffButton;
     private final JButton validateButton;
-    private final RowList list;
+    private final ObjectRowList list;
     private final JLabel emptyLabel;
     private final CardLayout cards;
     private final JPanel content;
-    private final List<ProblemsRow> rows;
 
     private final ValidationState state;
     private final ChangeListener stateListener;
@@ -118,7 +106,6 @@ public class ProblemsPanel extends AppPanel implements DockTool {
     // the lists of objects with the same single problem that are shown in full
     private final Set<String> similarShown;
     private int shownRuns;
-    private ProblemsRow highlighted;
 
     public ProblemsPanel(Application app, ProjectSession session) {
         super(app);
@@ -129,11 +116,10 @@ public class ProblemsPanel extends AppPanel implements DockTool {
         this.statusLabel = new JLabel();
         this.inspectionsOffButton = GlyphButtons.flat(new JButton());
         this.validateButton = new JButton("Validate");
-        this.list = new RowList();
+        this.list = new ObjectRowList();
         this.emptyLabel = new JLabel("", SwingConstants.CENTER);
         this.cards = new CardLayout();
         this.content = new JPanel(cards);
-        this.rows = new ArrayList<>();
         this.shown = List.of();
         this.collapsed = prefs().getCollapsed();
         this.similarShown = new HashSet<>();
@@ -165,10 +151,6 @@ public class ProblemsPanel extends AppPanel implements DockTool {
         toolbar.add(Box.createHorizontalStrut(8));
         toolbar.add(validateButton);
 
-        list.setLayout(new BoxLayout(list, BoxLayout.Y_AXIS));
-        list.setBackground(UIManager.getColor("List.background"));
-        list.setFocusable(true);
-
         JScrollPane scrollPane = new JScrollPane(list);
         scrollPane.setBorder(BorderFactory.createEmptyBorder());
 
@@ -183,61 +165,9 @@ public class ProblemsPanel extends AppPanel implements DockTool {
     }
 
     private void initBindings() {
-
-        // the member column takes the width the messages leave, so it changes with the width of the panel
-        list.addComponentListener(new ComponentAdapter() {
-            private int width;
-
-            @Override
-            public void componentResized(ComponentEvent e) {
-                if (list.getWidth() != width) {
-                    width = list.getWidth();
-                    sizeMemberColumn();
-                    list.revalidate();
-                }
-            }
-        });
         validateButton.addActionListener(e -> app.getActionManager().getAction(ValidateAction.class).performAction(e));
         inspectionsOffButton.addActionListener(
                 e -> app.getActionManager().getAction(ShowInspectionsAction.class).performAction(e));
-
-        bindKey(KeyEvent.VK_UP, "previous", () -> moveHighlight(-1));
-        bindKey(KeyEvent.VK_DOWN, "next", () -> moveHighlight(1));
-        bindKey(KeyEvent.VK_ENTER, "activate", () -> {
-            if (highlighted != null) {
-                highlighted.activate();
-            }
-        });
-        bindKey(KeyEvent.VK_LEFT, "collapse", () -> setHighlightedCollapsed(true));
-        bindKey(KeyEvent.VK_RIGHT, "expand", () -> setHighlightedCollapsed(false));
-
-        list.addFocusListener(new FocusAdapter() {
-            @Override
-            public void focusGained(FocusEvent e) {
-                if (highlighted == null && !rows.isEmpty()) {
-                    highlight(rows.getFirst());
-                } else if (highlighted != null) {
-                    highlighted.updateColors();
-                }
-            }
-
-            @Override
-            public void focusLost(FocusEvent e) {
-                if (highlighted != null) {
-                    highlighted.updateColors();
-                }
-            }
-        });
-    }
-
-    private void bindKey(int keyCode, String name, Runnable action) {
-        list.getInputMap(WHEN_FOCUSED).put(KeyStroke.getKeyStroke(keyCode, 0), name);
-        list.getActionMap().put(name, new AbstractAction() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                action.run();
-            }
-        });
     }
 
     @Override
@@ -309,17 +239,13 @@ public class ProblemsPanel extends AppPanel implements DockTool {
     }
 
     private void rebuildRows() {
-        Object highlightedKey = highlighted != null ? highlighted.key() : null;
-
-        list.removeAll();
-        rows.clear();
-        highlighted = null;
+        List<ObjectRow> rows = new ArrayList<>();
 
         // groups by DataMap, then by owner, in the order of the validation run
         Map<DataMap, Map<Object, List<ValidationFailure>>> groups = new LinkedHashMap<>();
         for (ValidationFailure f : shown) {
-            Object owner = ValidationState.ownerOf(f.getSource());
-            groups.computeIfAbsent(ValidationState.dataMapOf(owner), m -> new LinkedHashMap<>())
+            Object owner = ProjectObjects.ownerOf(f.getSource());
+            groups.computeIfAbsent(ProjectObjects.dataMapOf(owner), m -> new LinkedHashMap<>())
                     .computeIfAbsent(owner, o -> new ArrayList<>())
                     .add(f);
         }
@@ -333,9 +259,8 @@ public class ProblemsPanel extends AppPanel implements DockTool {
             // a single problem of the DataMap itself is shown on its header
             List<ValidationFailure> mapFailures = mapGroup.getValue().getOrDefault(map, List.of());
             ValidationFailure mapHeaderFailure = mapFailures.size() == 1 ? mapFailures.getFirst() : null;
-            addRow(new ProblemsGroupRow(this, 0, mapKey, map != null ? map : session.project(),
-                    IconFactory.iconForObject(map), map != null ? map.getName() : "Project", count, mapCollapsed,
-                    mapHeaderFailure));
+            rows.add(groupRow(0, mapKey, map != null ? map : session.project(),
+                    map != null ? map.getName() : "Project", count, mapCollapsed, mapHeaderFailure));
 
             if (mapCollapsed) {
                 continue;
@@ -363,11 +288,11 @@ public class ProblemsPanel extends AppPanel implements DockTool {
                     int seen = similarSeen.merge(similarKey, 1, Integer::sum);
                     boolean cut = similarCount > SIMILAR_MAX && !similarShown.contains(similarKey);
                     if (!cut || seen <= SIMILAR_SHOWN) {
-                        addRow(new ProblemsFailureRow(this, 1, failure, ownerName(owner),
-                                IconFactory.iconForObject(owner)));
+                        rows.add(failureRow(1, failure));
                     }
                     if (cut && seen == SIMILAR_SHOWN) {
-                        addRow(new ProblemsSimilarRow(this, 1, similarKey, similarCount - SIMILAR_SHOWN));
+                        String note = (similarCount - SIMILAR_SHOWN) + " similar problems";
+                        rows.add(new ObjectRow(1, similarKey, null, note, () -> showSimilar(similarKey)).note());
                     }
                     continue;
                 }
@@ -376,7 +301,7 @@ public class ProblemsPanel extends AppPanel implements DockTool {
                 if (owner == map) {
                     if (mapHeaderFailure == null) {
                         for (ValidationFailure f : ownerGroup.getValue()) {
-                            addRow(new ProblemsFailureRow(this, 1, f, member(f)));
+                            rows.add(failureRow(1, f));
                         }
                     }
                     continue;
@@ -387,85 +312,63 @@ public class ProblemsPanel extends AppPanel implements DockTool {
                 List<ValidationFailure> ownFailures = failures.stream().filter(f -> f.getSource() == owner).toList();
                 ValidationFailure headerFailure = ownFailures.size() == 1 ? ownFailures.getFirst() : null;
 
-                String ownerKey = mapKey + "/" + owner.getClass().getSimpleName() + ":" + ownerName(owner);
+                String ownerKey = mapKey + "/" + owner.getClass().getSimpleName() + ":" + Renderers.objectName(owner);
                 boolean ownerCollapsed = collapsed.contains(ownerKey);
-                addRow(new ProblemsGroupRow(this, 1, ownerKey, owner, IconFactory.iconForObject(owner),
-                        ownerName(owner), failures.size(), ownerCollapsed, headerFailure));
+                rows.add(groupRow(1, ownerKey, owner, Renderers.objectName(owner), failures.size(), ownerCollapsed,
+                        headerFailure));
 
                 if (!ownerCollapsed) {
                     for (ValidationFailure f : failures) {
                         if (f != headerFailure) {
-                            addRow(new ProblemsFailureRow(this, 2, f, member(f)));
+                            rows.add(failureRow(2, f));
                         }
                     }
                 }
             }
         }
 
-        list.add(Box.createVerticalGlue());
-        sizeMemberColumn();
-
+        list.setRows(rows);
         emptyLabel.setText(state.hasRun() ? "No problems" : "");
         cards.show(content, rows.isEmpty() ? EMPTY_CARD : LIST_CARD);
-
-        list.revalidate();
-        list.repaint();
-
-        if (highlightedKey != null) {
-            for (ProblemsRow row : rows) {
-                if (highlightedKey.equals(row.key())) {
-                    highlight(row);
-                    break;
-                }
-            }
-        }
     }
 
-    private void addRow(ProblemsRow row) {
-        row.setAlignmentX(Component.LEFT_ALIGNMENT);
-        rows.add(row);
-        list.add(row);
+    // a header with the number of the problems under it. A single problem of the object itself is shown on the header
+    private ObjectRow groupRow(
+            int level,
+            String key,
+            Object object,
+            String name,
+            int count,
+            boolean collapsed,
+            ValidationFailure failure) {
+
+        ObjectRow row = new ObjectRow(level, key, IconFactory.iconForObject(object), name,
+                failure != null ? () -> goTo(failure) : () -> goToObject(object)).count(count);
+
+        // nothing to collapse if the only problem is on the header
+        if (count > (failure != null ? 1 : 0)) {
+            row.collapsible(collapsed, () -> toggle(key));
+        }
+        return failure != null ? addProblem(row, failure) : row;
     }
 
-    // the members line up in a column as wide as the widest of them, as far as the widest message leaves room for
-    // in the width of the panel. The rows are indented by their level, so a deeper row has a narrower member column,
-    // and the messages of all rows start at the same x
-    private void sizeMemberColumn() {
-        Map<ProblemsRow, Integer> natural = new HashMap<>();
-        int maxIndent = 0;
-        int end = 0;
-        int messageWidth = 0;
-        int padding = 0;
-        for (ProblemsRow row : rows) {
-            JComponent cell = row.memberCell();
-            if (cell != null) {
+    // a member that has a problem, or an object with a single problem of its own. The other problems of an object
+    // itself have no name, as it is on the header above them
+    private ObjectRow failureRow(int level, ValidationFailure failure) {
+        Object source = failure.getSource();
+        boolean named = !(source instanceof DataMap) && (level == 1 || source != ProjectObjects.ownerOf(source));
+        return addProblem(
+                new ObjectRow(level, failure, named ? IconFactory.iconForObject(source) : null,
+                        named ? Renderers.objectName(source) : "", () -> goTo(failure)),
+                failure);
+    }
 
-                // measures the content of the cell, not the width it was given before
-                cell.setPreferredSize(null);
-                cell.setMinimumSize(null);
-                cell.setMaximumSize(null);
-                natural.put(row, cell.getPreferredSize().width);
-
-                Insets insets = row.getInsets();
-                maxIndent = Math.max(maxIndent, row.indent());
-                end = Math.max(end, row.indent() + natural.get(row));
-                messageWidth = Math.max(messageWidth, row.messageWidth());
-                padding = Math.max(padding, insets.left - row.indent() + insets.right);
-            }
-        }
-
-        // before the panel is laid out, there's no width to fit in
-        int width = list.getWidth();
-        int maxEnd = width > 0 ? width - padding - messageWidth : maxIndent + MEMBER_MAX_WIDTH;
-        end = Math.max(Math.min(end, maxEnd), maxIndent + MEMBER_MIN_WIDTH);
-
-        for (ProblemsRow row : rows) {
-            JComponent cell = row.memberCell();
-            if (cell != null) {
-                ProblemsRow.fixSize(cell, end - row.indent());
-                row.setMemberCut(natural.get(row) > end - row.indent());
-            }
-        }
+    private ObjectRow addProblem(ObjectRow row, ValidationFailure failure) {
+        row.text(failure.getDescription());
+        Inspection inspection = ValidationState.inspectionOf(failure);
+        return inspection != null
+                ? row.action(TURN_OFF, "Turn off \"" + inspection.readableName() + "\"", () -> turnOff(inspection))
+                : row;
     }
 
     // an object whose only problem is its own, that takes a single row
@@ -477,7 +380,7 @@ public class ProblemsPanel extends AppPanel implements DockTool {
         return "similar:" + mapKey + ":" + failure.getDescription();
     }
 
-    void showSimilar(String key) {
+    private void showSimilar(String key) {
         similarShown.add(key);
         rebuildRows();
     }
@@ -495,66 +398,11 @@ public class ProblemsPanel extends AppPanel implements DockTool {
         sorted.sort(Comparator
                 .<Map.Entry<Object, List<ValidationFailure>>>comparingInt(
                         e -> kinds.get(e.getKey() != null ? e.getKey().getClass() : Object.class))
-                .thenComparing(e -> e.getKey() != null ? ownerName(e.getKey()) : "", String.CASE_INSENSITIVE_ORDER));
+                .thenComparing(e -> Renderers.objectName(e.getKey()), String.CASE_INSENSITIVE_ORDER));
         return sorted;
     }
 
-    private static String ownerName(Object owner) {
-        String name = switch (owner) {
-            case Embeddable e -> e.getClassName();
-            case DataMap m -> m.getName();
-            case NamedQuery q -> q.getName();
-            default -> Renderers.asString(owner);
-        };
-        return name == null || name.isEmpty() ? "(unnamed)" : name;
-    }
-
-    // the name of the member that a failure is about, or empty for a failure of the owner, that the group header
-    // above it names
-    private static String member(ValidationFailure failure) {
-        Object source = failure.getSource();
-        if (source == ValidationState.ownerOf(source)) {
-            return "";
-        }
-
-        String name = Renderers.asString(source);
-        return name == null || name.isEmpty() ? "(unnamed)" : name;
-    }
-
-    boolean listHasFocus() {
-        return list.isFocusOwner();
-    }
-
-    void highlight(ProblemsRow row) {
-        if (highlighted != row) {
-            if (highlighted != null) {
-                highlighted.setHighlighted(false);
-            }
-            highlighted = row;
-            if (row != null) {
-                row.setHighlighted(true);
-                row.scrollRectToVisible(new Rectangle(row.getSize()));
-            }
-        }
-        list.requestFocusInWindow();
-    }
-
-    private void moveHighlight(int delta) {
-        if (rows.isEmpty()) {
-            return;
-        }
-
-        int i = highlighted != null ? rows.indexOf(highlighted) + delta : 0;
-        highlight(rows.get(Math.max(0, Math.min(rows.size() - 1, i))));
-    }
-
-    private void setHighlightedCollapsed(boolean collapse) {
-        if (highlighted instanceof ProblemsGroupRow group && group.isCollapsed() != collapse) {
-            toggle((String) group.key());
-        }
-    }
-
-    void toggle(String groupKey) {
+    private void toggle(String groupKey) {
         Set<String> updated = new LinkedHashSet<>(collapsed);
         if (!updated.remove(groupKey)) {
             updated.add(groupKey);
@@ -566,58 +414,19 @@ public class ProblemsPanel extends AppPanel implements DockTool {
     }
 
     void goTo(ValidationFailure failure) {
-
-        // a problem of an object removed since the validation run has nowhere to go
-        Object owner = ValidationState.ownerOf(failure.getSource());
-        if (owner == null || ValidationState.dataMapOf(owner) == null) {
-            return;
-        }
-
-        ValidationDisplayHandler.display(session, this, failure);
+        session.navigator().goTo(
+                failure.getSource(),
+                InspectionParts.partOf(ValidationState.inspectionOf(failure)),
+                new ProblemHighlights(state, ProjectObjects.ownerOf(failure.getSource())));
     }
 
-    void goToObject(Object object) {
-
-        // an object removed since the validation run has nowhere to go
-        if (!(object instanceof Project) && ValidationState.dataMapOf(object) == null) {
-            return;
-        }
-
-        ValidationDisplayHandler.displayObject(session, this, object);
+    private void goToObject(Object object) {
+        session.navigator().goTo(object, null, new ProblemHighlights(state, object));
     }
 
-    void turnOff(Inspection inspection) {
+    private void turnOff(Inspection inspection) {
         app.getActionManager().getAction(DisableInspectionAction.class)
                 .putInspection(inspection)
                 .performAction(new ActionEvent(this, ActionEvent.ACTION_PERFORMED, null));
-    }
-
-    // the rows fill the width of the dock and scroll vertically
-    private static class RowList extends JPanel implements Scrollable {
-
-        @Override
-        public Dimension getPreferredScrollableViewportSize() {
-            return getPreferredSize();
-        }
-
-        @Override
-        public int getScrollableUnitIncrement(Rectangle visibleRect, int orientation, int direction) {
-            return ProblemsRow.HEIGHT;
-        }
-
-        @Override
-        public int getScrollableBlockIncrement(Rectangle visibleRect, int orientation, int direction) {
-            return visibleRect.height - ProblemsRow.HEIGHT;
-        }
-
-        @Override
-        public boolean getScrollableTracksViewportWidth() {
-            return true;
-        }
-
-        @Override
-        public boolean getScrollableTracksViewportHeight() {
-            return false;
-        }
     }
 }

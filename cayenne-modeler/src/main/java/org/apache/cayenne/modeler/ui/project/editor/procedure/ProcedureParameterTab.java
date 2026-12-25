@@ -22,8 +22,7 @@ package org.apache.cayenne.modeler.ui.project.editor.procedure;
 import org.apache.cayenne.db.TypesMapping;
 import org.apache.cayenne.map.Procedure;
 import org.apache.cayenne.map.ProcedureParameter;
-import org.apache.cayenne.projecttools.validation.Inspection;
-import org.apache.cayenne.modeler.ui.project.validator.TableProblems;
+import org.apache.cayenne.modeler.event.display.EditorPart;
 import org.apache.cayenne.modeler.event.display.ProcedureDisplayEvent;
 import org.apache.cayenne.modeler.event.display.ProcedureDisplayListener;
 import org.apache.cayenne.modeler.event.display.ProcedureParameterDisplayEvent;
@@ -86,6 +85,7 @@ public class ProcedureParameterTab extends ProjectPanel implements ProcedurePara
         init();
 
         session.addProcedureDisplayListener(this);
+        session.addEditorHighlightsListener(h -> table.highlightRows(h::ofMember));
         session.addProcedureParameterListener(this);
 
         table.getSelectionModel().addListSelectionListener(this::processExistingSelection);
@@ -133,7 +133,6 @@ public class ProcedureParameterTab extends ProjectPanel implements ProcedurePara
 
         // Create table with two columns and no rows.
         table = new CMTable();
-        TableProblems.install(table, session);
         table.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
         table.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
 
@@ -230,6 +229,7 @@ public class ProcedureParameterTab extends ProjectPanel implements ProcedurePara
         Procedure procedure = e.getProcedure();
         if (procedure != null) {
             rebuildTable(procedure);
+            table.highlightRows(e.getHighlights()::ofMember);
         }
     }
 
@@ -342,17 +342,16 @@ public class ProcedureParameterTab extends ProjectPanel implements ProcedurePara
     }
 
     /**
-     * Goes to the cell of the selected row that a validation inspection checks.
+     * Goes to the selected row: to the cell of the editor part, or to the name if the part is null.
      */
-    public void revealProblem(Inspection inspection) {
-        TableProblems.reveal(table, problemColumn(inspection));
+    public void revealSelected(EditorPart part) {
+        table.revealSelectedRow(columnOf(part));
     }
 
-    // the column of the cell that an inspection checks
-    private static int problemColumn(Inspection inspection) {
-        return switch (inspection) {
-            case PROCEDURE_PARAMETER_NO_TYPE -> ProcedureParameterTableModel.PARAMETER_TYPE;
-            case PROCEDURE_PARAMETER_NO_DIRECTION -> ProcedureParameterTableModel.PARAMETER_DIRECTION;
+    private static int columnOf(EditorPart part) {
+        return switch (part) {
+            case TYPE -> ProcedureParameterTableModel.PARAMETER_TYPE;
+            case DIRECTION -> ProcedureParameterTableModel.PARAMETER_DIRECTION;
             case null, default -> ProcedureParameterTableModel.PARAMETER_NAME;
         };
     }

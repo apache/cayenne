@@ -26,9 +26,8 @@ import javax.swing.JSplitPane;
 import javax.swing.UIManager;
 
 import org.apache.cayenne.map.NamedQuery;
-import org.apache.cayenne.projecttools.validation.Inspection;
-import org.apache.cayenne.modeler.event.display.QueryDisplayEvent;
-import org.apache.cayenne.modeler.ui.project.validator.FieldProblems;
+import org.apache.cayenne.modeler.event.display.EditorPart;
+import org.apache.cayenne.modeler.ui.project.editor.EditorComponents;
 import org.apache.cayenne.modeler.event.model.QueryEvent;
 import org.apache.cayenne.modeler.pref.adapters.SplitPanePrefs;
 import org.apache.cayenne.modeler.project.ProjectSession;
@@ -52,9 +51,9 @@ public abstract class TextQueryView<Q extends NamedQuery> extends BaseQueryMainT
     private final CMUndoableTextField comment;
 
     /**
-     * The validation problems of the query, shown on its fields. Subclasses add the fields of their own.
+     * The components of the editor. Subclasses add the components of their own.
      */
-    protected final FieldProblems problems;
+    protected final EditorComponents components;
 
     protected TextQueryView(ProjectSession session) {
         super(session);
@@ -63,17 +62,8 @@ public abstract class TextQueryView<Q extends NamedQuery> extends BaseQueryMainT
         name.addCommitListener(this::setQueryName);
         comment.addCommitListener(this::setQueryComment);
 
-        this.problems = new FieldProblems(session, this::getQuery)
-                .field(name, Inspection.QUERY_NO_NAME, Inspection.QUERY_NAME_DUPLICATE);
-    }
-
-    /**
-     * Shows the validation problems of the query displayed, and goes to the field of the inspection of the event,
-     * if any.
-     */
-    protected void showProblems(QueryDisplayEvent e) {
-        problems.refresh();
-        problems.reveal(e.getInspection());
+        this.components = new EditorComponents(session)
+                .field(EditorPart.NAME, name);
     }
 
     /**

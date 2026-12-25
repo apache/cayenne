@@ -16,25 +16,23 @@
  *  specific language governing permissions and limitations
  *  under the License.
  ****************************************************************/
-package org.apache.cayenne.modeler.toolkit.table;
 
-import javax.swing.*;
-import javax.swing.table.DefaultTableCellRenderer;
-import java.awt.*;
+package org.apache.cayenne.modeler.project.validation;
 
-public class IconCellRenderer extends DefaultTableCellRenderer {
+import org.apache.cayenne.modeler.event.display.EditorPart;
+import org.apache.cayenne.projecttools.validation.Inspection;
+import org.junit.jupiter.api.Test;
 
-    @Override
-    public Component getTableCellRendererComponent(
-            JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
-        super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+public class InspectionPartsTest {
 
-        JLabel label = (JLabel) value;
-        setText(label.getText());
-        setIcon(label.getIcon());
-        setToolTipText(label.getToolTipText());
-        setBorder(BorderFactory.createEmptyBorder(0, 5, 0, 0));
-        return this;
+    @Test
+    public void partOf() {
+        assertEquals(EditorPart.NAME, InspectionParts.partOf(Inspection.OBJ_ENTITY_NO_NAME));
+        assertEquals(EditorPart.DB_MAPPING, InspectionParts.partOf(Inspection.OBJ_ATTRIBUTE_INVALID_MAPPING));
+        assertNull(InspectionParts.partOf(Inspection.DB_RELATIONSHIP_NO_JOINS));
+        assertNull(InspectionParts.partOf(null));
     }
 }

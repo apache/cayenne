@@ -19,18 +19,10 @@
 
 package org.apache.cayenne.modeler.ui.action;
 
-import org.apache.cayenne.project.Project;
-import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.map.Entity;
-import org.apache.cayenne.map.ObjEntity;
 import org.apache.cayenne.modeler.Application;
-import org.apache.cayenne.modeler.event.display.DbEntityDisplayEvent;
-import org.apache.cayenne.modeler.event.display.ObjEntityDisplayEvent;
 import org.apache.cayenne.modeler.toolkit.AppAction;
-import org.apache.cayenne.modeler.ui.project.ProjectView;
-import org.apache.cayenne.modeler.ui.project.tree.ProjectTreeModel;
 
-import javax.swing.tree.TreePath;
 import java.awt.event.ActionEvent;
 
 public abstract class BaseViewEntityAction extends AppAction {
@@ -43,54 +35,6 @@ public abstract class BaseViewEntityAction extends AppAction {
 
     @Override
     public void performAction(ActionEvent e) {
-        viewEntity();
-    }
-
-    protected void viewEntity() {
-        Entity<?, ?, ?> entity = getEntity();
-        if (entity != null) {
-            navigateToEntity(entity);
-        }
-    }
-
-    public void navigateToEntity(Entity<?, ?, ?> entity) {
-        TreePath path = buildTreePath(entity);
-
-        ProjectView view = app.getFrame().getProjectView();
-        view.getProjectTreeView().getSelectionModel().setSelectionPath(path);
-
-        Project project = getProjectSession().project();
-        if (entity instanceof DbEntity) {
-            getProjectSession().displayDbEntity(new DbEntityDisplayEvent(
-                    view.getProjectTreeView(), project, entity.getDataMap(), (DbEntity) entity));
-        } else if (entity instanceof ObjEntity) {
-            getProjectSession().displayObjEntity(new ObjEntityDisplayEvent(
-                    view.getProjectTreeView(), project, entity.getDataMap(), (ObjEntity) entity));
-        }
-    }
-
-    private TreePath buildTreePath(Entity<?, ?, ?> entity) {
-
-        ProjectView view = app.getFrame().getProjectView();
-
-        Project project = getCurrentProject();
-
-        Object[] path = new Object[]{project, entity.getDataMap(), entity};
-
-        Object[] mutableTreeNodes = new Object[path.length];
-        mutableTreeNodes[0] = ((ProjectTreeModel) view.getProjectTreeView().getModel())
-                .getRootNode();
-
-        Object[] helper;
-        for (int i = 1; i < path.length; i++) {
-            helper = new Object[i];
-            for (int j = 0; j < i; ) {
-                helper[j] = path[++j];
-            }
-            mutableTreeNodes[i] = ((ProjectTreeModel) view
-                    .getProjectTreeView()
-                    .getModel()).getNodeForObjectPath(helper);
-        }
-        return new TreePath(mutableTreeNodes);
+        getProjectSession().navigator().goTo(getEntity());
     }
 }

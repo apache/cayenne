@@ -69,21 +69,26 @@ not a combo box next to separate add/rename/delete buttons; those actions go in 
 
 - **One level only.** There is no error/warning split. An inspection that isn't worth fixing gets turned off, not
   demoted.
-- **Marks in the editors.** A form field with a problem gets the FlatLaf error outline, a table row a light red
-  tint; either has the messages as its tooltip. A problem with no field of its own is not marked.
+- **Marks in the editors.** Going to a problem marks all the problems of that object and its members. So does an edit of
+  the open object, once the live check runs. An object that is just opened has no marks. A form field gets the FlatLaf
+  error outline, a table row a light red tint; either has the messages as its tooltip. A problem with no field of its
+  own is not marked.
+- **The initiator of the navigation decides how its target looks.** It passes the editor part and the highlights to
+  `ProjectNavigator.goTo(..)`; the editors know nothing about validation or search.
 - **Going to a problem** lands on what the inspection checks: the tab, the field, or the table cell, not just the
   object.
 - **Full runs** cover the whole project and happen only on open, on save and on Validate (⇧⌘V). Their results go
-  to the docked Problems panel and to the editors. A run that finds problems opens the Problems panel (without taking
+  to the docked Problems panel. A run that finds problems opens the Problems panel (without taking
   the focus); Validate opens it either way. They never open a popup.
 - **Live checks** cover only the object open in the editor and its members. For an open DataMap, that's the map's
-  own fields, not its entities. Their results show inline only, never in the panel.
+  own fields, not its entities. Their results never show in the panel, only as
+  marks in the editor: `LiveValidator` passes them to `ProjectSession.displayHighlights(..)`.
 - **No checks for bulk changes.** DB import, entity sync and paste trigger no validation. A live check runs only
   when a model event's source is the open object or one of its members.
 
 ## 8. Docked tool windows
 
-Long-lived output (log, validation problems, and later find results or import results) goes in the bottom dock,
+Long-lived output (log, validation problems, search results, import changes) goes in the bottom dock,
 not in a modeless dialog. The dock is `ui.dock.Dock`, from `MainFrame.getDock()`. A tool implements `DockTool`;
 `LogConsole` is the reference implementation.
 
@@ -94,6 +99,9 @@ not in a modeless dialog. The dock is `ui.dock.Dock`, from `MainFrame.getDock()`
   selected. Put tool actions there, not inside the tool's component.
 - Register the tool in `Application` on startup. Open it with `show(id)`. Its menu or shortcut action
   calls `toggle(id)`.
+- A tool that lists project objects (Problems, Search) shows them with `toolkit.rows.ObjectRowList`: the icon and the
+  name of an object, then, right after the name and muted, the count of a group and the message or details. Members
+  have the icons of `IconFactory.iconForObject(..)`. The icons with a "+" are only for the actions that create objects.
 
 One tool is visible at a time. The dock is mounted in the frame only while a tool is open. A `−` glyph at the right end
 of the tab strip closes all tools at once. Esc in a tool returns the focus to the editor. `DockPrefs` saves the open tools and the

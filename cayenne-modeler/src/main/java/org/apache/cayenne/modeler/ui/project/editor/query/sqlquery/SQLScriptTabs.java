@@ -35,7 +35,7 @@ import javax.swing.JPopupMenu;
 import javax.swing.JTabbedPane;
 
 import org.apache.cayenne.map.NamedSQLQuery;
-import org.apache.cayenne.modeler.ui.project.validator.FieldProblems;
+import org.apache.cayenne.modeler.toolkit.ComponentRevealer;
 import org.apache.cayenne.modeler.dbadapter.StandardDialects;
 import org.apache.cayenne.modeler.event.model.QueryEvent;
 import org.apache.cayenne.modeler.project.ProjectSession;
@@ -207,7 +207,7 @@ class SQLScriptTabs extends ProjectPanel {
         showScript(key);
         QueryTextEditor editor = getSelectedEditor();
         if (editor != null) {
-            FieldProblems.reveal(editor);
+            ComponentRevealer.reveal(editor);
         }
     }
 

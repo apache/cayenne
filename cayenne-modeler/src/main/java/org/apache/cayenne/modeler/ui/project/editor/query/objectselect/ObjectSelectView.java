@@ -25,7 +25,7 @@ import java.util.regex.Pattern;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.Entity;
 import org.apache.cayenne.map.NamedSelectQuery;
-import org.apache.cayenne.projecttools.validation.Inspection;
+import org.apache.cayenne.modeler.event.display.EditorPart;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.projecttools.SelectQueryInfo;
 import org.apache.cayenne.modeler.ui.project.editor.query.ObjectQueryPropertiesPanel;
@@ -59,16 +59,14 @@ public class ObjectSelectView extends TextQueryView<NamedSelectQuery> {
         initBindings();
 
         // the editor shows the problems of the query String on its own, as it is typed
-        problems.field(properties.getCacheGroupsField(), Inspection.QUERY_MULTI_CACHE_GROUP)
-                .revealOnly(editor, Inspection.OBJECT_SELECT_NO_ROOT, Inspection.OBJECT_SELECT_INVALID_QL,
-                        Inspection.OBJECT_SELECT_INVALID_QUALIFIER, Inspection.OBJECT_SELECT_INVALID_ORDERING_PATH,
-                        Inspection.OBJECT_SELECT_INVALID_PREFETCH_PATH);
+        components.field(EditorPart.CACHE_GROUP, properties.getCacheGroupsField())
+                .area(EditorPart.QUERY_TEXT, editor);
     }
 
     private void initBindings() {
         session.addQueryDisplayListener(e -> {
             initFromModel();
-            showProblems(e);
+            components.objectDisplayed(e);
         });
     }
 

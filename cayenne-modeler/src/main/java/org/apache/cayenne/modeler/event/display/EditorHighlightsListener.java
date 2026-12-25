@@ -16,37 +16,14 @@
  *  specific language governing permissions and limitations
  *  under the License.
  ****************************************************************/
-package org.apache.cayenne.modeler.ui.project.validator;
+package org.apache.cayenne.modeler.event.display;
 
-import javax.swing.BorderFactory;
-import javax.swing.JLabel;
-import javax.swing.UIManager;
+import java.util.EventListener;
 
 /**
- * Stands for the objects with the same single problem that the Problems panel doesn't list, past the first few. A
- * click lists them.
+ * Notified when the highlights of the object open in the editor change without a navigation.
  */
-class ProblemsSimilarRow extends ProblemsRow {
+public interface EditorHighlightsListener extends EventListener {
 
-    private final String key;
-
-    ProblemsSimilarRow(ProblemsPanel panel, int level, String key, int count) {
-        super(panel, level);
-        this.key = key;
-
-        JLabel label = new JLabel(count + " similar problems");
-        label.setForeground(UIManager.getColor("Label.disabledForeground"));
-        label.setBorder(BorderFactory.createEmptyBorder(0, ProblemsGroupRow.TOGGLE_WIDTH, 0, 0));
-        add(label);
-    }
-
-    @Override
-    Object key() {
-        return key;
-    }
-
-    @Override
-    void activate() {
-        panel().showSimilar(key);
-    }
+    void highlightsChanged(EditorHighlights highlights);
 }

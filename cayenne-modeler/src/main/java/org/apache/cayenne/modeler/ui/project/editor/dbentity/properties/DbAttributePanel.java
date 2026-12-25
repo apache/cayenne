@@ -21,8 +21,7 @@ package org.apache.cayenne.modeler.ui.project.editor.dbentity.properties;
 import org.apache.cayenne.db.TypesMapping;
 import org.apache.cayenne.map.DbAttribute;
 import org.apache.cayenne.map.DbEntity;
-import org.apache.cayenne.projecttools.validation.Inspection;
-import org.apache.cayenne.modeler.ui.project.validator.TableProblems;
+import org.apache.cayenne.modeler.event.display.EditorPart;
 import org.apache.cayenne.modeler.event.display.DbAttributeDisplayEvent;
 import org.apache.cayenne.modeler.event.display.DbEntityDisplayEvent;
 import org.apache.cayenne.modeler.event.display.DbEntityDisplayListener;
@@ -65,7 +64,6 @@ public class DbAttributePanel extends ProjectPanel implements DbEntityDisplayLis
         super(session);
         this.parentPanel = parentPanel;
         this.table = new CMTable();
-        TableProblems.install(table, session);
         initLayout();
         initBindings();
     }
@@ -94,6 +92,7 @@ public class DbAttributePanel extends ProjectPanel implements DbEntityDisplayLis
 
     private void initBindings() {
         session.addDbEntityDisplayListener(this);
+        session.addEditorHighlightsListener(h -> table.highlightRows(h::ofMember));
         session.addDbAttributeListener(this);
 
         table.getSelectionModel().addListSelectionListener(this::valueChanged);
@@ -160,6 +159,7 @@ public class DbAttributePanel extends ProjectPanel implements DbEntityDisplayLis
         DbEntity entity = e.getEntity();
         if (entity != null) {
             rebuildTable(entity);
+            table.highlightRows(e.getHighlights()::ofMember);
         }
 
         // if an entity was selected on a tree, unselect currently selected row
@@ -243,15 +243,14 @@ public class DbAttributePanel extends ProjectPanel implements DbEntityDisplayLis
     }
 
     /**
-     * Goes to the cell of the selected row that a validation inspection checks.
+     * Goes to the selected row: to the cell of the editor part, or to the name if the part is null.
      */
-    public void revealProblem(Inspection inspection) {
-        TableProblems.reveal(table, problemColumn(inspection));
+    public void revealSelected(EditorPart part) {
+        table.revealSelectedRow(columnOf(part));
     }
 
-    // the column of the cell that an inspection checks
-    private static int problemColumn(Inspection inspection) {
-        return inspection == Inspection.DB_ATTRIBUTE_NO_TYPE
+    private static int columnOf(EditorPart part) {
+        return part == EditorPart.TYPE
                 ? DbAttributeTableModel.DB_ATTRIBUTE_TYPE
                 : DbAttributeTableModel.DB_ATTRIBUTE_NAME;
     }

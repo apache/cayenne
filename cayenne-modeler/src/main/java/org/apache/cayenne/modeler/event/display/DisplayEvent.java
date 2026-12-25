@@ -21,26 +21,48 @@ package org.apache.cayenne.modeler.event.display;
 
 import java.util.EventObject;
 
-import org.apache.cayenne.projecttools.validation.Inspection;
-
 public abstract class DisplayEvent extends EventObject {
 
-    private Inspection inspection;
+    private boolean revealing;
+    private EditorPart editorPart;
+    private EditorHighlights highlights;
 
     protected DisplayEvent(Object source) {
         super(source);
+        this.highlights = EditorHighlights.NONE;
     }
 
     /**
-     * Returns the inspection of a validation problem, if the object is displayed to fix that problem. The editor then
-     * shows the tab, table row or field that the inspection checks. The event is delivered even if the object is
-     * displayed already.
+     * Returns whether the user asked to go to the object from elsewhere, such as a problem or a search result. The
+     * editor then scrolls to the table row of a displayed member, such as an attribute, and focuses it. The event is
+     * delivered even if the object is displayed already.
      */
-    public Inspection getInspection() {
-        return inspection;
+    public boolean isRevealing() {
+        return revealing;
     }
 
-    public void setInspection(Inspection inspection) {
-        this.inspection = inspection;
+    /**
+     * Returns the part of the editor to go to when revealing the object, or null to go to the object itself.
+     */
+    public EditorPart getEditorPart() {
+        return editorPart;
+    }
+
+    /**
+     * Returns what to highlight in the editor of the object.
+     */
+    public EditorHighlights getHighlights() {
+        return highlights;
+    }
+
+    /**
+     * Makes this event a revealing one. How the revealed object looks is up to the initiator of the navigation.
+     *
+     * @param editorPart the part of the editor to go to, or null to go to the object itself
+     */
+    public void reveal(EditorPart editorPart, EditorHighlights highlights) {
+        this.revealing = true;
+        this.editorPart = editorPart;
+        this.highlights = highlights;
     }
 }

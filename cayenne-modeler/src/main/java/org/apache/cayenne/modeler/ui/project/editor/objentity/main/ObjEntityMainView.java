@@ -27,9 +27,8 @@ import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.map.EntityResolver;
 import org.apache.cayenne.map.ObjAttribute;
 import org.apache.cayenne.map.ObjEntity;
-import org.apache.cayenne.projecttools.validation.Inspection;
-import org.apache.cayenne.modeler.ui.project.validator.FieldProblems;
-import org.apache.cayenne.modeler.event.display.DbEntityDisplayEvent;
+import org.apache.cayenne.modeler.event.display.EditorPart;
+import org.apache.cayenne.modeler.ui.project.editor.EditorComponents;
 import org.apache.cayenne.modeler.event.display.ObjEntityDisplayEvent;
 import org.apache.cayenne.modeler.event.display.ObjEntityDisplayListener;
 import org.apache.cayenne.modeler.event.model.ObjEntityEvent;
@@ -80,7 +79,7 @@ public class ObjEntityMainView extends ProjectPanel implements ObjEntityDisplayL
     private final CMUndoableTextField comment;
     // borderless clickable button used as a label; needs to be a field to wire its listener in initBindings()
     private final JButton tableLabel;
-    private final FieldProblems problems;
+    private final EditorComponents components;
 
     public ObjEntityMainView(ProjectSession session) {
         super(session);
@@ -98,11 +97,11 @@ public class ObjEntityMainView extends ProjectPanel implements ObjEntityDisplayL
         initLayout();
         initBindings();
 
-        this.problems = new FieldProblems(session, session::getSelectedObjEntity)
-                .field(name, Inspection.OBJ_ENTITY_NO_NAME, Inspection.OBJ_ENTITY_NAME_DUPLICATE)
-                .field(dbEntityCombo, Inspection.OBJ_ENTITY_NO_DB_ENTITY)
-                .field(className, Inspection.OBJ_ENTITY_INVALID_CLASS)
-                .field(superClassName, Inspection.OBJ_ENTITY_INVALID_SUPER_CLASS);
+        this.components = new EditorComponents(session)
+                .field(EditorPart.NAME, name)
+                .field(EditorPart.DB_MAPPING, dbEntityCombo)
+                .field(EditorPart.JAVA_CLASS, className)
+                .field(EditorPart.JAVA_SUPER_CLASS, superClassName);
     }
 
     private void initLayout() {
@@ -232,11 +231,7 @@ public class ObjEntityMainView extends ProjectPanel implements ObjEntityDisplayL
 
         tableLabel.addActionListener(e -> {
             // Jump to DbEntity of the current ObjEntity
-            DbEntity entity = session.getSelectedObjEntity().getDbEntity();
-            if (entity != null) {
-                Project project = session.project();
-                session.displayDbEntity(new DbEntityDisplayEvent(this, project, entity.getDataMap(), entity));
-            }
+            session.navigator().goTo(session.getSelectedObjEntity().getDbEntity());
         });
 
         readOnly.addItemListener(e -> {
@@ -423,8 +418,7 @@ public class ObjEntityMainView extends ProjectPanel implements ObjEntityDisplayL
         }
 
         initFromModel(entity);
-        problems.refresh();
-        problems.reveal(e.getInspection());
+        components.objectDisplayed(e);
     }
 
     private List<ObjAttribute> getDuplicatedAttributes(ObjEntity superEntity) {

@@ -107,8 +107,8 @@ public class EmbeddableView extends ProjectTabbedPane {
         }
 
         attributesPanel.selectAttributes(embAttrs);
-        if (e.getInspection() != null) {
-            attributesPanel.revealProblem(e.getInspection());
+        if (e.isRevealing()) {
+            attributesPanel.revealSelected(e.getEditorPart());
         }
     }
 }

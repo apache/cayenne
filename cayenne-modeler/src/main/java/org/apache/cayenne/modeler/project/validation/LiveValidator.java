@@ -54,10 +54,11 @@ import org.apache.cayenne.project.ProjectNode;
 import org.apache.cayenne.validation.ValidationResult;
 
 /**
- * Re-checks the object open in the editor when it or one of its members changes, and stores the result in the
- * {@link ValidationState}. The changes of other objects are ignored, so that bulk changes, such as a DB import, cause
- * no checks. The added and removed entities, embeddables, procedures and queries are ignored too, as they are not the
- * open object at the time. Several changes made by one edit are checked once.
+ * Re-checks the object open in the editor when it or one of its members changes, stores the result in the
+ * {@link ValidationState}, and highlights the problems in the editor. The changes of other objects are ignored, so that
+ * bulk changes, such as a DB import, cause no checks. The added and removed entities, embeddables, procedures and
+ * queries are ignored too, as they are not the open object at the time. Several changes made by one edit are checked
+ * once.
  */
 public class LiveValidator implements DataMapListener, ObjEntityListener, ObjAttributeListener,
         ObjRelationshipListener, DbEntityListener, DbAttributeListener, DbRelationshipListener, EmbeddableListener,
@@ -114,6 +115,7 @@ public class LiveValidator implements DataMapListener, ObjEntityListener, ObjAtt
                 ? validator.validateOwnFields(map)
                 : validator.validate((ProjectNode) owner);
         state.setLiveResult(owner, result.getFailures());
+        session.displayHighlights(new ProblemHighlights(state, owner));
     }
 
     @Override

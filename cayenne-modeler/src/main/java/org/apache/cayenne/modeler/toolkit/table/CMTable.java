@@ -32,11 +32,12 @@ import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.EventObject;
-import java.util.List;
+import java.util.IdentityHashMap;
+import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 
-import org.apache.cayenne.modeler.toolkit.ProblemTooltip;
+import org.apache.cayenne.modeler.toolkit.ComponentRevealer;
 
 /**
  * Common superclass of tables used in Cayenne. Contains some common configuration settings and utility methods.
@@ -52,8 +53,8 @@ public class CMTable extends JTable {
     private BiConsumer<Integer, Boolean> sortChangedListener;
     private boolean isColumnWidthChanged;
 
-    // the messages of the problems of a row object
-    private Function<Object, List<String>> problems;
+    // the tooltips of the highlighted row objects
+    private Map<Object, String> highlights;
 
     public CMTable() {
         setRowHeight(25);
@@ -66,13 +67,23 @@ public class CMTable extends JTable {
     }
 
     /**
-     * Marks the rows with the problems of their objects: a red tint over the row, and the messages as the tooltip of
-     * the row. The table must be repainted when the problems change.
+     * Highlights rows, replacing the previous highlights: a highlighted row gets a red tint, and a tooltip of its own.
      *
-     * @param problems returns the messages of the problems of a row object, empty if there are none
+     * @param tooltipOf returns the tooltip of a row object, or null if its row is not highlighted
      */
-    public void markProblems(Function<Object, List<String>> problems) {
-        this.problems = problems;
+    public void highlightRows(Function<Object, String> tooltipOf) {
+        // the row objects may be equal, but are different rows
+        highlights = new IdentityHashMap<>();
+        CMTableModel model = getCayenneModel();
+        if (model != null) {
+            for (Object object : model.getObjectList()) {
+                String tooltip = tooltipOf.apply(object);
+                if (tooltip != null) {
+                    highlights.put(object, tooltip);
+                }
+            }
+        }
+        repaint();
     }
 
     // the tint is painted over the rendered cells, so the renderers stay as they are
@@ -81,29 +92,18 @@ public class CMTable extends JTable {
         super.paintComponent(g);
 
         CMTableModel model = getCayenneModel();
-        if (problems == null || model == null || getRowCount() == 0) {
-            return;
-        }
-
-        Rectangle clip = g.getClipBounds();
-        int first = Math.max(0, rowAtPoint(new Point(0, clip.y)));
-        int last = rowAtPoint(new Point(0, clip.y + clip.height - 1));
-        if (last < 0) {
-            last = getRowCount() - 1;
-        }
-
         Color red = UIManager.getColor("Actions.Red");
-        if (red == null) {
+        if (highlights == null || highlights.isEmpty() || model == null || red == null) {
             return;
         }
 
         Graphics2D g2 = (Graphics2D) g.create();
         try {
             g2.setColor(new Color(red.getRed(), red.getGreen(), red.getBlue(), 40));
-            for (int row = first; row <= last && row < model.getRowCount(); row++) {
-                if (!problems.apply(model.getObjectList().get(row)).isEmpty()) {
+            for (int row = 0; row < model.getRowCount(); row++) {
+                if (highlights.containsKey(model.getObjectList().get(row))) {
                     Rectangle bounds = getCellRect(row, 0, true);
-                    g2.fillRect(clip.x, bounds.y, clip.width, bounds.height);
+                    g2.fillRect(0, bounds.y, getWidth(), bounds.height);
                 }
             }
         } finally {
@@ -115,13 +115,10 @@ public class CMTable extends JTable {
     public String getToolTipText(MouseEvent event) {
         CMTableModel model = getCayenneModel();
         int row = rowAtPoint(event.getPoint());
-        if (problems != null && model != null && row >= 0 && row < model.getRowCount()) {
-            String tooltip = ProblemTooltip.of(problems.apply(model.getObjectList().get(row)));
-            if (tooltip != null) {
-                return tooltip;
-            }
-        }
-        return super.getToolTipText(event);
+        String highlight = highlights != null && model != null && row >= 0 && row < model.getRowCount()
+                ? highlights.get(model.getObjectList().get(row))
+                : null;
+        return highlight != null ? highlight : super.getToolTipText(event);
     }
 
     @Override
@@ -205,6 +202,24 @@ public class CMTable extends JTable {
         rect.translate(centerX, centerY);
 
         viewport.scrollRectToVisible(rect);
+    }
+
+    /**
+     * Goes to a cell of the selected row, selecting the tabs that contain the table. Runs after the current event is
+     * processed, as the editors select their tabs and rows while processing it.
+     *
+     * @param modelColumn the column in the table model
+     */
+    public void revealSelectedRow(int modelColumn) {
+        SwingUtilities.invokeLater(() -> {
+            ComponentRevealer.reveal(this);
+
+            int row = getSelectedRow();
+            int column = convertColumnIndexToView(modelColumn);
+            if (row >= 0 && column >= 0) {
+                changeSelection(row, column, false, false);
+            }
+        });
     }
 
     public void select(Object row) {

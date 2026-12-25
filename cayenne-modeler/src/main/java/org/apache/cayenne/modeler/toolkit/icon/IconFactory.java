@@ -24,8 +24,10 @@ import org.apache.cayenne.map.Attribute;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.map.Embeddable;
+import org.apache.cayenne.map.EmbeddableAttribute;
 import org.apache.cayenne.map.ObjEntity;
 import org.apache.cayenne.map.Procedure;
+import org.apache.cayenne.map.ProcedureParameter;
 import org.apache.cayenne.map.NamedQuery;
 import org.apache.cayenne.map.Relationship;
 import org.apache.cayenne.modeler.toolkit.valuetype.ValueTypes;
@@ -56,8 +58,8 @@ public class IconFactory {
     private static final Icon procedureIcon = IconFactory.buildIcon("icon-stored-procedure.png");
     private static final Icon queryIcon = IconFactory.buildIcon("icon-query.png");
     private static final Icon embeddableIcon = IconFactory.buildIcon("icon-embeddable.png");
-    private static final Icon relationshipIcon = IconFactory.buildIcon("icon-relationship.png");
-    private static final Icon attributeIcon = IconFactory.buildIcon("icon-attribute.png");
+    private static final Icon relationshipIcon = IconFactory.buildIcon("icon-dbi-relationship.png");
+    private static final Icon attributeIcon = IconFactory.buildIcon("icon-dbi-column.png");
 
     public static Icon disabledIcon(Icon icon) {
         if (icon == null || icon.getIconWidth() <= 0 || icon.getIconHeight() <= 0) {
@@ -130,7 +132,9 @@ public class IconFactory {
             return queryIcon;
         } else if (object instanceof Relationship) {
             return relationshipIcon;
-        } else if (object instanceof Attribute) {
+        } else if (object instanceof Attribute
+                || object instanceof EmbeddableAttribute
+                || object instanceof ProcedureParameter) {
             return attributeIcon;
         } else if (object instanceof Embeddable) {
             return embeddableIcon;

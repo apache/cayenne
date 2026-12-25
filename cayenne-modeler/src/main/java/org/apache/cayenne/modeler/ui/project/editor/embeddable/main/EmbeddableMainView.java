@@ -25,8 +25,8 @@ import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.Embeddable;
 import org.apache.cayenne.map.ObjAttribute;
 import org.apache.cayenne.map.ObjEntity;
-import org.apache.cayenne.projecttools.validation.Inspection;
-import org.apache.cayenne.modeler.ui.project.validator.FieldProblems;
+import org.apache.cayenne.modeler.event.display.EditorPart;
+import org.apache.cayenne.modeler.ui.project.editor.EditorComponents;
 import org.apache.cayenne.modeler.event.model.ObjAttributeEvent;
 import org.apache.cayenne.modeler.event.model.EmbeddableEvent;
 import org.apache.cayenne.modeler.service.action.GlobalActions;
@@ -50,15 +50,15 @@ public class EmbeddableMainView extends ProjectPanel implements EmbeddableDispla
 
     protected CMUndoableTextField className;
     protected CMUndoableTextField comment;
-    private final FieldProblems problems;
+    private final EditorComponents components;
 
     public EmbeddableMainView(ProjectSession session) {
         super(session);
         initView();
         initController();
 
-        this.problems = new FieldProblems(session, session::getSelectedEmbeddable)
-                .field(className, Inspection.EMBEDDABLE_NO_NAME, Inspection.EMBEDDABLE_NAME_DUPLICATE);
+        this.components = new EditorComponents(session)
+                .field(EditorPart.NAME, className);
     }
 
     private void initController() {
@@ -178,8 +178,7 @@ public class EmbeddableMainView extends ProjectPanel implements EmbeddableDispla
             return;
         }
         initFromModel(embeddable);
-        problems.refresh();
-        problems.reveal(e.getInspection());
+        components.objectDisplayed(e);
     }
 
     private void initFromModel(Embeddable embeddable) {

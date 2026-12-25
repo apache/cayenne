@@ -21,8 +21,7 @@ package org.apache.cayenne.modeler.ui.project.editor.embeddable.attributes;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.Embeddable;
 import org.apache.cayenne.map.EmbeddableAttribute;
-import org.apache.cayenne.projecttools.validation.Inspection;
-import org.apache.cayenne.modeler.ui.project.validator.TableProblems;
+import org.apache.cayenne.modeler.event.display.EditorPart;
 import org.apache.cayenne.modeler.event.display.EmbeddableAttributeDisplayEvent;
 import org.apache.cayenne.modeler.event.display.EmbeddableDisplayEvent;
 import org.apache.cayenne.modeler.event.display.EmbeddableDisplayListener;
@@ -71,7 +70,6 @@ public class EmbeddableAttributesView extends ProjectPanel implements
     public EmbeddableAttributesView(ProjectSession session) {
         super(session);
         this.table = new CMTable();
-        TableProblems.install(table, session);
         initLayout();
         initBindings();
     }
@@ -112,6 +110,7 @@ public class EmbeddableAttributesView extends ProjectPanel implements
     private void initBindings() {
         session.addEmbeddableAttributeListener(this);
         session.addEmbeddableDisplayListener(this);
+        session.addEditorHighlightsListener(h -> table.highlightRows(h::ofMember));
         session.addEmbeddableListener(this);
 
         table.getSelectionModel().addListSelectionListener(this::processExistingSelection);
@@ -225,6 +224,7 @@ public class EmbeddableAttributesView extends ProjectPanel implements
         Embeddable embeddable = e.getEmbeddable();
         if (embeddable != null) {
             rebuildTable(embeddable);
+            table.highlightRows(e.getHighlights()::ofMember);
         }
     }
 
@@ -247,15 +247,14 @@ public class EmbeddableAttributesView extends ProjectPanel implements
     }
 
     /**
-     * Goes to the cell of the selected row that a validation inspection checks.
+     * Goes to the selected row: to the cell of the editor part, or to the name if the part is null.
      */
-    public void revealProblem(Inspection inspection) {
-        TableProblems.reveal(table, problemColumn(inspection));
+    public void revealSelected(EditorPart part) {
+        table.revealSelectedRow(columnOf(part));
     }
 
-    // the column of the cell that an inspection checks
-    private static int problemColumn(Inspection inspection) {
-        return inspection == Inspection.EMBEDDABLE_ATTRIBUTE_NO_TYPE
+    private static int columnOf(EditorPart part) {
+        return part == EditorPart.TYPE
                 ? EmbeddableAttributeTableModel.OBJ_ATTRIBUTE_TYPE
                 : EmbeddableAttributeTableModel.OBJ_ATTRIBUTE;
     }

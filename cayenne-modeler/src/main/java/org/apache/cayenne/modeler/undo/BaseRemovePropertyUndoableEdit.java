@@ -22,9 +22,7 @@ package org.apache.cayenne.modeler.undo;
 import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.map.Embeddable;
 import org.apache.cayenne.map.ObjEntity;
-import org.apache.cayenne.modeler.ui.action.ObjEntityCounterpartAction;
 import org.apache.cayenne.modeler.project.ProjectSession;
-import org.apache.cayenne.modeler.event.display.EmbeddableDisplayEvent;
 
 public abstract class BaseRemovePropertyUndoableEdit extends CayenneUndoableEdit {
 
@@ -37,19 +35,15 @@ public abstract class BaseRemovePropertyUndoableEdit extends CayenneUndoableEdit
     }
 
     protected void focusObjEntity(){
-        globalActions.getAction(ObjEntityCounterpartAction.class).navigateToEntity(objEntity);
+        session.navigator().goTo(objEntity);
     }
 
     protected void focusDBEntity(){
-        globalActions.getAction(ObjEntityCounterpartAction.class).navigateToEntity(dbEntity);
+        session.navigator().goTo(dbEntity);
     }
 
     protected void focusEmbeddable() {
-        session.displayEmbeddable(new EmbeddableDisplayEvent(
-                this,
-                session.project(),
-                embeddable.getDataMap(),
-                embeddable));
+        session.navigator().goTo(embeddable);
     }
 
 }

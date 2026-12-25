@@ -22,8 +22,7 @@ import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.Embeddable;
 import org.apache.cayenne.map.ObjAttribute;
 import org.apache.cayenne.map.ObjEntity;
-import org.apache.cayenne.projecttools.validation.Inspection;
-import org.apache.cayenne.modeler.ui.project.validator.TableProblems;
+import org.apache.cayenne.modeler.event.display.EditorPart;
 import org.apache.cayenne.modeler.event.display.ObjAttributeDisplayEvent;
 import org.apache.cayenne.modeler.event.display.ObjEntityDisplayEvent;
 import org.apache.cayenne.modeler.event.display.ObjEntityDisplayListener;
@@ -89,7 +88,6 @@ public class ObjAttributePanel extends ProjectPanel implements ObjEntityDisplayL
         super(session);
         this.parentPanel = parentPanel;
         this.table = new CMTable();
-        TableProblems.install(table, session);
         this.editMenu = new JMenuItem("Edit Attribute", IconFactory.buildIcon("icon-edit.png"));
         initLayout();
         initBindings();
@@ -139,6 +137,7 @@ public class ObjAttributePanel extends ProjectPanel implements ObjEntityDisplayL
         editMenu.addActionListener(this::edit);
 
         session.addObjEntityDisplayListener(this);
+        session.addEditorHighlightsListener(h -> table.highlightRows(h::ofMember));
         session.addObjEntityListener(this);
         session.addObjAttributeListener(this);
 
@@ -296,6 +295,7 @@ public class ObjAttributePanel extends ProjectPanel implements ObjEntityDisplayL
         // since the inheritance structure might have changed
         if (entity != null) {
             rebuildTable(entity);
+            table.highlightRows(e.getHighlights()::ofMember);
         }
 
         // if an entity was selected on a tree,
@@ -497,17 +497,16 @@ public class ObjAttributePanel extends ProjectPanel implements ObjEntityDisplayL
     }
 
     /**
-     * Goes to the cell of the selected row that a validation inspection checks.
+     * Goes to the selected row: to the cell of the editor part, or to the name if the part is null.
      */
-    public void revealProblem(Inspection inspection) {
-        TableProblems.reveal(table, problemColumn(inspection));
+    public void revealSelected(EditorPart part) {
+        table.revealSelectedRow(columnOf(part));
     }
 
-    // the column of the cell that an inspection checks
-    private static int problemColumn(Inspection inspection) {
-        return switch (inspection) {
-            case OBJ_ATTRIBUTE_NO_TYPE -> ObjAttributeTableModel.OBJ_ATTRIBUTE_TYPE;
-            case OBJ_ATTRIBUTE_INVALID_MAPPING, OBJ_ATTRIBUTE_PATH_DUPLICATE -> ObjAttributeTableModel.DB_ATTRIBUTE;
+    private static int columnOf(EditorPart part) {
+        return switch (part) {
+            case TYPE -> ObjAttributeTableModel.OBJ_ATTRIBUTE_TYPE;
+            case DB_MAPPING -> ObjAttributeTableModel.DB_ATTRIBUTE;
             case null, default -> ObjAttributeTableModel.OBJ_ATTRIBUTE;
         };
     }

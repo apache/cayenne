@@ -24,8 +24,8 @@ import com.jgoodies.forms.layout.FormLayout;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.ObjEntity;
-import org.apache.cayenne.projecttools.validation.Inspection;
-import org.apache.cayenne.modeler.ui.project.validator.FieldProblems;
+import org.apache.cayenne.modeler.event.display.EditorPart;
+import org.apache.cayenne.modeler.ui.project.editor.EditorComponents;
 import org.apache.cayenne.modeler.event.model.DataMapEvent;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.toolkit.ProjectPanel;
@@ -61,7 +61,7 @@ public class DataMapMainView extends ProjectPanel {
     private final JButton updateDefaultPackage;
     private final JButton updateDefaultSuperclass;
     private final JButton updateDefaultLockType;
-    private final FieldProblems problems;
+    private final EditorComponents components;
 
     public DataMapMainView(ProjectSession session) {
         super(session);
@@ -81,9 +81,9 @@ public class DataMapMainView extends ProjectPanel {
         initLayout();
         initBindings();
 
-        this.problems = new FieldProblems(session, session::getSelectedDataMap)
-                .field(name, Inspection.DATA_MAP_NO_NAME, Inspection.DATA_MAP_NAME_DUPLICATE)
-                .field(defaultPackage, Inspection.DATA_MAP_JAVA_PACKAGE);
+        this.components = new EditorComponents(session)
+                .field(EditorPart.NAME, name)
+                .field(EditorPart.JAVA_PACKAGE, defaultPackage);
     }
 
     private void initLayout() {
@@ -127,8 +127,7 @@ public class DataMapMainView extends ProjectPanel {
             DataMap map = e.getDataMap();
             if (map != null) {
                 initFromModel(map);
-                problems.refresh();
-                problems.reveal(e.getInspection());
+                components.objectDisplayed(e);
             }
         });
     }

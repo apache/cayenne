@@ -18,7 +18,6 @@
  ****************************************************************/
 package org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.changes;
 
-import com.formdev.flatlaf.FlatClientProperties;
 import com.formdev.flatlaf.FlatLightLaf;
 import org.apache.cayenne.dbsync.merge.token.MergerToken;
 import org.apache.cayenne.dbsync.merge.token.model.AddColumnToModel;
@@ -50,21 +49,18 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import javax.swing.JComponent;
 import javax.swing.LookAndFeel;
-import javax.swing.RepaintManager;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
+import java.awt.event.InputEvent;
+import java.awt.event.MouseEvent;
 import java.sql.Types;
 import java.util.Collection;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class DbImportChangesPanelTest {
@@ -133,7 +129,19 @@ public class DbImportChangesPanelTest {
     }
 
     private DbImportChangesRow row(int index) {
-        return panel.rows().get(index);
+        return panel.rowList().getRows().get(index);
+    }
+
+    // clicks on the checkbox of a row
+    private void check(int index) {
+        press(index, 8 + 20 * row(index).level() + 16 + 5);
+    }
+
+    private void press(int index, int x) {
+        DbImportChangesList list = panel.rowList();
+        list.setSize(600, 400);
+        list.dispatchEvent(new MouseEvent(list, MouseEvent.MOUSE_PRESSED, 0, InputEvent.BUTTON1_DOWN_MASK, x,
+                index * list.getFixedCellHeight() + 5, 1, false, MouseEvent.BUTTON1));
     }
 
     @Test
@@ -146,31 +154,29 @@ public class DbImportChangesPanelTest {
     public void selection() {
         show(loaded(addMap("datamap")));
 
-        assertEquals(5, panel.rows().size());
+        assertEquals(5, panel.rowList().getRows().size());
         assertEquals("3 changes", panel.status());
-        assertTrue(row(MAP).checkBox().isSelected());
+        assertTrue(row(MAP).isSelected());
 
-        row(GALLERY_ID).checkBox().doClick();
+        check(GALLERY_ID);
 
         assertEquals("1 of 3 changes selected", panel.status());
-        assertFalse(row(GALLERY).checkBox().isSelected());
-        assertFalse(row(GALLERY).checkBox().isEnabled());
+        assertFalse(row(GALLERY).isSelected());
+        assertFalse(row(GALLERY).isEnabled());
         assertEquals("needs column PAINTING.GALLERY_ID", row(GALLERY).reason());
         assertEquals("", row(GALLERY_ID).reason());
         for (int i : new int[]{MAP, PAINTING}) {
-            assertEquals(
-                    FlatClientProperties.SELECTED_STATE_INDETERMINATE,
-                    row(i).checkBox().getClientProperty(FlatClientProperties.SELECTED_STATE));
+            assertTrue(row(i).isPartial());
         }
 
-        row(PRICE).checkBox().doClick();
+        check(PRICE);
         assertFalse(panel.applyButton().isEnabled());
 
-        row(MAP).checkBox().doClick();
+        check(MAP);
         assertEquals("3 changes", panel.status());
         assertTrue(panel.applyButton().isEnabled());
-        assertTrue(row(GALLERY).checkBox().isEnabled());
-        assertNull(row(MAP).checkBox().getClientProperty(FlatClientProperties.SELECTED_STATE));
+        assertTrue(row(GALLERY).isEnabled());
+        assertFalse(row(MAP).isPartial());
     }
 
     @Test
@@ -178,45 +184,34 @@ public class DbImportChangesPanelTest {
         show(loaded(addMap("datamap")));
 
         // everything is off
-        row(MAP).checkBox().doClick();
-        assertFalse(row(PAINTING).checkBox().isSelected());
-        assertNull(row(PAINTING).checkBox().getClientProperty(FlatClientProperties.SELECTED_STATE));
+        check(MAP);
+        assertFalse(row(PAINTING).isSelected());
+        assertFalse(row(PAINTING).isPartial());
 
         // some of the changes are on
-        assertParentsRepainted(() -> row(PRICE).checkBox().doClick());
-        assertEquals(
-                FlatClientProperties.SELECTED_STATE_INDETERMINATE,
-                row(PAINTING).checkBox().getClientProperty(FlatClientProperties.SELECTED_STATE));
+        check(PRICE);
+        assertTrue(row(PAINTING).isPartial());
 
         // everything is off again
-        assertParentsRepainted(() -> row(PRICE).checkBox().doClick());
-        assertNull(row(PAINTING).checkBox().getClientProperty(FlatClientProperties.SELECTED_STATE));
+        check(PRICE);
+        assertFalse(row(PAINTING).isPartial());
     }
 
-    private void assertParentsRepainted(Runnable action) {
-        Set<JComponent> repainted = new HashSet<>();
-        RepaintManager originalManager = RepaintManager.currentManager(panel);
-        RepaintManager.setCurrentManager(new RepaintManager() {
-            @Override
-            public void addDirtyRegion(JComponent c, int x, int y, int w, int h) {
-                repainted.add(c);
-            }
-        });
+    @Test
+    public void collapse() {
+        show(loaded(addMap("datamap")));
 
-        try {
-            action.run();
-        } finally {
-            RepaintManager.setCurrentManager(originalManager);
-        }
-
-        assertTrue(repainted.contains(row(MAP).checkBox()));
-        assertTrue(repainted.contains(row(PAINTING).checkBox()));
+        press(PAINTING, 8 + 20 + 5);
+        assertEquals(2, panel.rowList().getRows().size());
+        press(PAINTING, 8 + 20 + 5);
+        assertEquals(5, panel.rowList().getRows().size());
+        assertEquals("3 changes", panel.status());
     }
 
     @Test
     public void apply() {
         show(loaded(addMap("datamap")));
-        row(PRICE).checkBox().doClick();
+        check(PRICE);
         panel.applyButton().doClick();
 
         assertEquals("2 changes applied to datamap", panel.message());
@@ -227,7 +222,7 @@ public class DbImportChangesPanelTest {
     @Test
     public void apply_Errors() {
         show(loaded(addMap("datamap"), "table PAINTING is no longer in “datamap”"));
-        row(PRICE).checkBox().doClick();
+        check(PRICE);
         panel.applyButton().doClick();
 
         assertEquals("1 change applied to datamap", panel.message());
@@ -243,7 +238,7 @@ public class DbImportChangesPanelTest {
         assertEquals("9 changes", panel.status());
 
         // all changes of "a"
-        row(MAP).checkBox().doClick();
+        check(MAP);
         panel.applyButton().doClick();
 
         assertEquals("6 changes applied to b, c", panel.message());
@@ -269,7 +264,7 @@ public class DbImportChangesPanelTest {
         assertEquals("Connection refused. See Logs for details.", panel.messageDetail());
 
         panel.showResult(new DbImportRun.Result(List.of(loaded(addMap("other"))), List.of(failure)));
-        assertEquals(5, panel.rows().size());
+        assertEquals(5, panel.rowList().getRows().size());
         assertEquals("Can’t load the database schema for “datamap”: Connection refused.", panel.warning());
     }
 
@@ -285,7 +280,7 @@ public class DbImportChangesPanelTest {
                 "“datamap” was edited after this import, so some changes may be out of date.",
                 panel.warning());
         assertTrue(panel.applyButton().isEnabled());
-        assertTrue(row(MAP).checkBox().isEnabled());
+        assertTrue(row(MAP).isEnabled());
     }
 
     @Test

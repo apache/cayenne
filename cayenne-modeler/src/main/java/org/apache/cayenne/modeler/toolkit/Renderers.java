@@ -19,6 +19,8 @@
 
 package org.apache.cayenne.modeler.toolkit;
 
+import org.apache.cayenne.map.NamedQuery;
+import org.apache.cayenne.map.Embeddable;
 import org.apache.cayenne.map.Attribute;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.Entity;
@@ -126,6 +128,19 @@ public final class Renderers {
             case Project p -> "project";
             case null, default -> null;
         };
+    }
+
+    /**
+     * Returns the name of a project object, or "(unnamed)" if it has none.
+     */
+    public static String objectName(Object object) {
+        String name = switch (object) {
+            case DataMap m -> m.getName();
+            case Embeddable e -> e.getClassName();
+            case NamedQuery q -> q.getName();
+            case null, default -> asString(object);
+        };
+        return name == null || name.isEmpty() ? "(unnamed)" : name;
     }
 
     final static class EntityRenderer extends DefaultListCellRenderer {

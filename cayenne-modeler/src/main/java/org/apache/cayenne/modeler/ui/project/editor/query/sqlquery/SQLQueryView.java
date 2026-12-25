@@ -32,7 +32,7 @@ import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.db.Dialects;
 import org.apache.cayenne.map.ObjEntity;
 import org.apache.cayenne.map.NamedSQLQuery;
-import org.apache.cayenne.projecttools.validation.Inspection;
+import org.apache.cayenne.modeler.event.display.EditorPart;
 import org.apache.cayenne.modeler.project.ProjectComparators;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.toolkit.text.QueryStatusLine;
@@ -63,8 +63,8 @@ public class SQLQueryView extends TextQueryView<NamedSQLQuery> {
         initLayout(scripts, statusLine, null, null, propertiesPanel());
         initBindings();
 
-        problems.field(queryRoot, Inspection.SQL_QUERY_NO_ROOT)
-                .field(properties.getCacheGroupsField(), Inspection.QUERY_MULTI_CACHE_GROUP);
+        components.field(EditorPart.QUERY_ROOT, queryRoot)
+                .field(EditorPart.CACHE_GROUP, properties.getCacheGroupsField());
     }
 
     // the root of the query, followed by the rest of its properties
@@ -85,8 +85,8 @@ public class SQLQueryView extends TextQueryView<NamedSQLQuery> {
     private void initBindings() {
         session.addQueryDisplayListener(e -> {
             initFromModel();
-            showProblems(e);
-            revealScript(e.getInspection());
+            components.objectDisplayed(e);
+            revealScript(e.getEditorPart());
         });
 
         // the status line is about the script shown, so it is updated with a check of that script
@@ -119,12 +119,12 @@ public class SQLQueryView extends TextQueryView<NamedSQLQuery> {
         scripts.setQuery(query);
     }
 
-    // goes to the script that the inspection checks; runs after the display event is processed, as the editors
+    // goes to the script that a display event points to; runs after the display event is processed, as the editors
     // select their tabs while processing it
-    private void revealScript(Inspection inspection) {
-        String key = switch (inspection) {
-            case SQL_QUERY_NO_DEFAULT_SQL -> SQLScriptTabs.DEFAULT_SCRIPT;
-            case SQL_QUERY_INVALID_DIALECT -> invalidDialect();
+    private void revealScript(EditorPart part) {
+        String key = switch (part) {
+            case DEFAULT_SQL -> SQLScriptTabs.DEFAULT_SCRIPT;
+            case UNKNOWN_DIALECT_SQL -> invalidDialect();
             case null, default -> null;
         };
 

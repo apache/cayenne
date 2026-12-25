@@ -109,7 +109,7 @@ public abstract class SelectPropertiesPanel<Q extends NamedQuery> extends Projec
     /**
      * Returns the field of the cache groups of the query.
      */
-    public JComponent getCacheGroupsField() {
+    public CMUndoableTextField getCacheGroupsField() {
         return cacheGroups;
     }
 

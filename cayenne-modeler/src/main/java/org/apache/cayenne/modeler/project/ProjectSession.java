@@ -67,6 +67,7 @@ public class ProjectSession {
 
     protected final Application app;
     private final List<ProjectDirtyListener> dirtyListeners;
+    private final ProjectNavigator navigator;
 
     private ProjectNavigationHistory navigationHistory;
     private EventListenerList listeners;
@@ -80,6 +81,7 @@ public class ProjectSession {
     public ProjectSession(Application app) {
         this.app = app;
         this.dirtyListeners = new ArrayList<>();
+        this.navigator = new ProjectNavigator(this);
     }
 
     public Application app() {
@@ -88,6 +90,13 @@ public class ProjectSession {
 
     public Project project() {
         return project;
+    }
+
+    /**
+     * Returns the navigator, that goes to any object of the open project.
+     */
+    public ProjectNavigator navigator() {
+        return navigator;
     }
 
     /**
@@ -325,6 +334,14 @@ public class ProjectSession {
         listeners.remove(ProjectListener.class, listener);
     }
 
+    public void addEditorHighlightsListener(EditorHighlightsListener listener) {
+        listeners.add(EditorHighlightsListener.class, listener);
+    }
+
+    public void removeEditorHighlightsListener(EditorHighlightsListener listener) {
+        listeners.remove(EditorHighlightsListener.class, listener);
+    }
+
     public void addInspectionDisplayListener(InspectionDisplayListener listener) {
         listeners.add(InspectionDisplayListener.class, listener);
     }
@@ -527,7 +544,7 @@ public class ProjectSession {
 
         // Always deliver events that explicitly request main tab focus (e.g. "Create DataMap"),
         // even when selection is unchanged — otherwise the tab switch would be silently skipped.
-        if (changed || e.isMainTabFocus() || e.getInspection() != null) {
+        if (changed || e.isMainTabFocus() || e.isRevealing()) {
             for (DataMapDisplayListener listener : listeners.getListeners(DataMapDisplayListener.class)) {
                 listener.dataMapSelected(e);
             }
@@ -719,7 +736,7 @@ public class ProjectSession {
 
         // Always deliver events that explicitly request main tab focus (e.g. "Create ObjEntity"),
         // even when selection is unchanged — otherwise the tab switch would be silently skipped.
-        if (changed || e.isMainTabFocus() || e.getInspection() != null) {
+        if (changed || e.isMainTabFocus() || e.isRevealing()) {
             for (ObjEntityDisplayListener l : listeners.getListeners(ObjEntityDisplayListener.class)) {
                 l.objEntitySelected(e);
             }
@@ -739,7 +756,7 @@ public class ProjectSession {
 
         // Always deliver events that explicitly request main tab focus (e.g. "Create Embeddable"),
         // even when selection is unchanged — otherwise the tab switch would be silently skipped.
-        if (changed || e.isMainTabFocus() || e.getInspection() != null) {
+        if (changed || e.isMainTabFocus() || e.isRevealing()) {
             for (EmbeddableDisplayListener l : listeners.getListeners(EmbeddableDisplayListener.class)) {
                 l.embeddableSelected(e);
             }
@@ -757,7 +774,7 @@ public class ProjectSession {
             navigationHistory.recordEvent(e);
         }
 
-        if (changed || e.getInspection() != null) {
+        if (changed || e.isRevealing()) {
             for (QueryDisplayListener l : listeners.getListeners(QueryDisplayListener.class)) {
                 l.querySelected(e);
             }
@@ -777,7 +794,7 @@ public class ProjectSession {
 
         // Always deliver events that explicitly request a tab reset (e.g. validator error click),
         // even when selection is unchanged — otherwise the tab switch would be silently skipped.
-        if (changed || e.isTabReset() || e.getInspection() != null) {
+        if (changed || e.isTabReset() || e.isRevealing()) {
             for (ProcedureDisplayListener l : listeners.getListeners(ProcedureDisplayListener.class)) {
                 l.procedureSelected(e);
             }
@@ -797,7 +814,7 @@ public class ProjectSession {
             state.procedureParameters = e.getProcedureParameters();
         }
 
-        if (changed || e.getInspection() != null) {
+        if (changed || e.isRevealing()) {
             for (ProcedureParameterDisplayListener l : listeners.getListeners(ProcedureParameterDisplayListener.class)) {
                 l.procedureParameterSelected(e);
             }
@@ -817,7 +834,7 @@ public class ProjectSession {
 
         // Always deliver events that explicitly request main tab focus (e.g. "Create DbEntity"),
         // even when selection is unchanged — otherwise the tab switch would be silently skipped.
-        if (changed || e.isMainTabFocus() || e.getInspection() != null) {
+        if (changed || e.isMainTabFocus() || e.isRevealing()) {
             for (DbEntityDisplayListener l : listeners.getListeners(DbEntityDisplayListener.class)) {
                 l.dbEntitySelected(e);
             }
@@ -861,7 +878,7 @@ public class ProjectSession {
             System.arraycopy(e.getAttributes(), 0, state.dbAttributes, 0, state.dbAttributes.length);
         }
 
-        if (changed || e.getInspection() != null) {
+        if (changed || e.isRevealing()) {
             for (DbAttributeDisplayListener l : listeners.getListeners(DbAttributeDisplayListener.class)) {
                 l.dbAttributeSelected(e);
             }
@@ -905,7 +922,7 @@ public class ProjectSession {
             System.arraycopy(e.getAttributes(), 0, state.objAttributes, 0, state.objAttributes.length);
         }
 
-        if (changed || e.getInspection() != null) {
+        if (changed || e.isRevealing()) {
             for (ObjAttributeDisplayListener l : listeners.getListeners(ObjAttributeDisplayListener.class)) {
                 l.objAttributeSelected(e);
             }
@@ -926,7 +943,7 @@ public class ProjectSession {
             System.arraycopy(ev.getEmbeddableAttributes(), 0, state.embeddableAttributes, 0, state.embeddableAttributes.length);
         }
 
-        if (changed || ev.getInspection() != null) {
+        if (changed || ev.isRevealing()) {
             for (EmbeddableAttributeDisplayListener l : listeners.getListeners(EmbeddableAttributeDisplayListener.class)) {
                 l.embeddableAttributeSelected(ev);
             }
@@ -970,7 +987,7 @@ public class ProjectSession {
             System.arraycopy(e.getRelationships(), 0, state.joins, 0, state.joins.length);
         }
 
-        if (changed || e.getInspection() != null) {
+        if (changed || e.isRevealing()) {
             for (DbRelationshipDisplayListener listener : listeners.getListeners(DbRelationshipDisplayListener.class)) {
                 listener.dbRelationshipSelected(e);
             }
@@ -1024,10 +1041,20 @@ public class ProjectSession {
             System.arraycopy(e.getRelationships(), 0, state.objRelationships, 0, state.objRelationships.length);
         }
 
-        if (changed || e.getInspection() != null) {
+        if (changed || e.isRevealing()) {
             for (ObjRelationshipDisplayListener l : listeners.getListeners(ObjRelationshipDisplayListener.class)) {
                 l.currentObjRelationshipChanged(e);
             }
+        }
+    }
+
+    /**
+     * Changes what is highlighted in the editor of the open object, with no navigation. The highlights that come with a
+     * navigation are in the display event.
+     */
+    public void displayHighlights(EditorHighlights highlights) {
+        for (EditorHighlightsListener l : listeners.getListeners(EditorHighlightsListener.class)) {
+            l.highlightsChanged(highlights);
         }
     }
 

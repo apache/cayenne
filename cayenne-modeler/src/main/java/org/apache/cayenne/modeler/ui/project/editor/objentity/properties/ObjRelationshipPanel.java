@@ -18,12 +18,10 @@
  ****************************************************************/
 package org.apache.cayenne.modeler.ui.project.editor.objentity.properties;
 
-import org.apache.cayenne.project.Project;
 import org.apache.cayenne.map.DeleteRule;
 import org.apache.cayenne.map.ObjEntity;
 import org.apache.cayenne.map.ObjRelationship;
-import org.apache.cayenne.projecttools.validation.Inspection;
-import org.apache.cayenne.modeler.ui.project.validator.TableProblems;
+import org.apache.cayenne.modeler.event.display.EditorPart;
 import org.apache.cayenne.modeler.event.model.ObjRelationshipEvent;
 import org.apache.cayenne.modeler.event.model.ObjEntityEvent;
 import org.apache.cayenne.modeler.event.model.ObjEntityListener;
@@ -84,7 +82,6 @@ public class ObjRelationshipPanel extends ProjectPanel implements ObjEntityDispl
         super(session);
         this.parentPanel = parentPanel;
         this.table = new CMTable();
-        TableProblems.install(table, session);
         this.editMenu = new JMenuItem("Edit Relationship", IconFactory.buildIcon("icon-edit.png"));
         initLayout();
         initBindings();
@@ -152,6 +149,7 @@ public class ObjRelationshipPanel extends ProjectPanel implements ObjEntityDispl
         editMenu.addActionListener(this::edit);
 
         session.addObjEntityDisplayListener(this);
+        session.addEditorHighlightsListener(h -> table.highlightRows(h::ofMember));
         session.addObjEntityListener(this);
         session.addObjRelationshipListener(this);
 
@@ -184,16 +182,7 @@ public class ObjRelationshipPanel extends ProjectPanel implements ObjEntityDispl
      * Navigates to the entity on the other end of the relationship.
      */
     private void openTarget(ObjEntity target) {
-        if (target == null) {
-            return;
-        }
-
-        Project project = session.project();
-        session.displayObjEntity(new ObjEntityDisplayEvent(
-                app.getFrame().getProjectView().getProjectTreeView(),
-                project,
-                target.getDataMap(),
-                target));
+        session.navigator().goTo(target);
     }
 
     /**
@@ -228,6 +217,7 @@ public class ObjRelationshipPanel extends ProjectPanel implements ObjEntityDispl
         // Important: process event even if this is the same entity,
         // since the inheritance structure might have changed
         rebuildTable(entity);
+        table.highlightRows(e.getHighlights()::ofMember);
 
 
         // if an entity was selected on a tree,
@@ -495,18 +485,17 @@ public class ObjRelationshipPanel extends ProjectPanel implements ObjEntityDispl
     }
 
     /**
-     * Goes to the cell of the selected row that a validation inspection checks.
+     * Goes to the selected row: to the cell of the editor part, or to the name if the part is null.
      */
-    public void revealProblem(Inspection inspection) {
-        TableProblems.reveal(table, problemColumn(inspection));
+    public void revealSelected(EditorPart part) {
+        table.revealSelectedRow(columnOf(part));
     }
 
-    // the column of the cell that an inspection checks
-    private static int problemColumn(Inspection inspection) {
-        return switch (inspection) {
-            case OBJ_RELATIONSHIP_NO_TARGET -> ObjRelationshipTableModel.REL_TARGET;
-            case OBJ_RELATIONSHIP_INVALID_MAPPING -> ObjRelationshipTableModel.REL_TARGET_PATH;
-            case OBJ_RELATIONSHIP_NULLIFY_NOT_NULL -> ObjRelationshipTableModel.REL_DELETE_RULE;
+    private static int columnOf(EditorPart part) {
+        return switch (part) {
+            case TARGET -> ObjRelationshipTableModel.REL_TARGET;
+            case DB_MAPPING -> ObjRelationshipTableModel.REL_TARGET_PATH;
+            case DELETE_RULE -> ObjRelationshipTableModel.REL_DELETE_RULE;
             case null, default -> ObjRelationshipTableModel.REL_NAME;
         };
     }

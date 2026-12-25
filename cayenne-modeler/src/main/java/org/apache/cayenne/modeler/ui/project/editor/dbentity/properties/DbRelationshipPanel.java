@@ -18,12 +18,10 @@
  ****************************************************************/
 package org.apache.cayenne.modeler.ui.project.editor.dbentity.properties;
 
-import org.apache.cayenne.project.Project;
 import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.map.DbRelationship;
 import org.apache.cayenne.map.EntityResolver;
-import org.apache.cayenne.projecttools.validation.Inspection;
-import org.apache.cayenne.modeler.ui.project.validator.TableProblems;
+import org.apache.cayenne.modeler.event.display.EditorPart;
 import org.apache.cayenne.modeler.event.model.DbRelationshipEvent;
 import org.apache.cayenne.modeler.event.model.DbEntityEvent;
 import org.apache.cayenne.modeler.event.model.DbEntityListener;
@@ -78,7 +76,6 @@ public class DbRelationshipPanel extends ProjectPanel implements DbEntityDisplay
         super(session);
         this.parentPanel = parentPanel;
         this.table = new CMTable();
-        TableProblems.install(table, session);
         this.editMenu = new JMenuItem("Edit Relationship", IconFactory.buildIcon("icon-edit.png"));
         initLayout();
         initBindings();
@@ -128,6 +125,7 @@ public class DbRelationshipPanel extends ProjectPanel implements DbEntityDisplay
         });
 
         session.addDbEntityDisplayListener(this);
+        session.addEditorHighlightsListener(h -> table.highlightRows(h::ofMember));
         session.addDbEntityListener(this);
         session.addDbRelationshipListener(this);
 
@@ -162,16 +160,7 @@ public class DbRelationshipPanel extends ProjectPanel implements DbEntityDisplay
      * Navigates to the entity on the other end of the relationship.
      */
     private void openTarget(DbEntity target) {
-        if (target == null) {
-            return;
-        }
-
-        Project project = session.project();
-        session.displayDbEntity(new DbEntityDisplayEvent(
-                app.getFrame().getProjectView().getProjectTreeView(),
-                project,
-                target.getDataMap(),
-                target));
+        session.navigator().goTo(target);
     }
 
     @Override
@@ -218,6 +207,7 @@ public class DbRelationshipPanel extends ProjectPanel implements DbEntityDisplay
             // even when this tab is not showing...maybe we should simply mark the view as
             // dirty and rebuild it when it becomes visible
             rebuildTable(entity);
+            table.highlightRows(e.getHighlights()::ofMember);
         }
 
         // if an entity was selected on a tree,
@@ -375,19 +365,17 @@ public class DbRelationshipPanel extends ProjectPanel implements DbEntityDisplay
     }
 
     /**
-     * Goes to the cell of the selected row that a validation inspection checks.
+     * Goes to the selected row: to the cell of the editor part, or to the name if the part is null.
      */
-    public void revealProblem(Inspection inspection) {
-        TableProblems.reveal(table, problemColumn(inspection));
+    public void revealSelected(EditorPart part) {
+        table.revealSelectedRow(columnOf(part));
     }
 
-    // the column of the cell that an inspection checks
-    private static int problemColumn(Inspection inspection) {
-        return switch (inspection) {
-            case DB_RELATIONSHIP_NO_TARGET -> DbRelationshipTableModel.TARGET;
-            case DB_RELATIONSHIP_ONE_TO_ONE_NO_FOREIGN_KEY, DB_RELATIONSHIP_FOREIGN_KEY_MISMATCH ->
-                    DbRelationshipTableModel.FOREIGN_KEY;
-            case DB_RELATIONSHIP_BOTH_TO_MANY -> DbRelationshipTableModel.CARDINALITY;
+    private static int columnOf(EditorPart part) {
+        return switch (part) {
+            case TARGET -> DbRelationshipTableModel.TARGET;
+            case FOREIGN_KEY -> DbRelationshipTableModel.FOREIGN_KEY;
+            case CARDINALITY -> DbRelationshipTableModel.CARDINALITY;
             case null, default -> DbRelationshipTableModel.NAME;
         };
     }

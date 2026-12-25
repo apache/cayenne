@@ -27,16 +27,9 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import javax.swing.event.EventListenerList;
 
-import org.apache.cayenne.map.Attribute;
 import org.apache.cayenne.map.DataMap;
-import org.apache.cayenne.map.Embeddable;
-import org.apache.cayenne.map.EmbeddableAttribute;
-import org.apache.cayenne.map.Entity;
-import org.apache.cayenne.map.NamedQuery;
 import org.apache.cayenne.map.ObjAttribute;
-import org.apache.cayenne.map.Procedure;
-import org.apache.cayenne.map.ProcedureParameter;
-import org.apache.cayenne.map.Relationship;
+import org.apache.cayenne.modeler.project.ProjectObjects;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.projecttools.validation.Inspection;
 import org.apache.cayenne.projecttools.validation.ProjectValidationFailure;
@@ -70,34 +63,6 @@ public class ValidationState {
         this.fullResult = List.of();
         this.liveResults = new IdentityHashMap<>();
         rebuild();
-    }
-
-    /**
-     * Returns the object, whose editor shows a validation failure source: an entity for its attributes and
-     * relationships, an embeddable for its attributes, a procedure for its parameters, or the source itself.
-     */
-    public static Object ownerOf(Object source) {
-        return switch (source) {
-            case Attribute<?, ?, ?> a -> a.getEntity();
-            case Relationship<?, ?, ?> r -> r.getSourceEntity();
-            case EmbeddableAttribute a -> a.getEmbeddable();
-            case ProcedureParameter p -> p.getProcedure();
-            case null, default -> source;
-        };
-    }
-
-    /**
-     * Returns the DataMap of an owner, or null if the owner is not in a DataMap.
-     */
-    public static DataMap dataMapOf(Object owner) {
-        return switch (owner) {
-            case DataMap m -> m;
-            case Entity<?, ?, ?> e -> e.getDataMap();
-            case Embeddable e -> e.getDataMap();
-            case Procedure p -> p.getDataMap();
-            case NamedQuery q -> q.getDataMap();
-            case null, default -> null;
-        };
     }
 
     /**
@@ -143,7 +108,7 @@ public class ValidationState {
     public void setLiveResult(Object owner, List<ValidationFailure> failures) {
         List<ValidationFailure> own = new ArrayList<>();
         for (ValidationFailure f : failures) {
-            if (ownerOf(f.getSource()) == owner) {
+            if (ProjectObjects.ownerOf(f.getSource()) == owner) {
                 own.add(f);
             }
         }
@@ -210,7 +175,7 @@ public class ValidationState {
      */
     public List<ValidationFailure> failuresFor(Object source) {
         List<ValidationFailure> result = new ArrayList<>(1);
-        for (ValidationFailure f : failuresOf(ownerOf(source))) {
+        for (ValidationFailure f : failuresOf(ProjectObjects.ownerOf(source))) {
             if (sameSource(f.getSource(), source)) {
                 result.add(f);
             }
@@ -252,7 +217,7 @@ public class ValidationState {
             if (isShown(f)) {
                 shownFullResult.add(f);
 
-                Object owner = ownerOf(f.getSource());
+                Object owner = ProjectObjects.ownerOf(f.getSource());
                 if (!liveResults.containsKey(owner)) {
                     byOwner.computeIfAbsent(owner, o -> new ArrayList<>()).add(f);
                 }
