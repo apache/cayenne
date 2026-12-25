@@ -35,6 +35,7 @@ import org.slf4j.helpers.NOPLogger;
 import javax.swing.JOptionPane;
 import java.awt.event.ActionEvent;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Runs class generation for the DataMaps selected in the project tree, or all DataMaps of a selected project, using
@@ -96,7 +97,9 @@ public class RunCgenAction extends AppAction {
             }
         }
 
-        JOptionPane.showMessageDialog(app.getFrame(), "Class generation finished");
+        app.getFrame().showSuccess(
+                "Classes generated",
+                dataMaps.stream().map(m -> "“" + m.getName() + "”").collect(Collectors.joining(", ")));
     }
 
     private void showError(DataMap dataMap, String message) {

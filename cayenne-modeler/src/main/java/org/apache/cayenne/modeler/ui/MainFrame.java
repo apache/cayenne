@@ -26,6 +26,7 @@ import org.apache.cayenne.modeler.pref.adapters.RecentProjectsPrefs;
 import org.apache.cayenne.modeler.service.action.GlobalActions;
 import org.apache.cayenne.modeler.service.os.OperatingSystem;
 import org.apache.cayenne.modeler.toolkit.AppFrame;
+import org.apache.cayenne.modeler.toolkit.Toast;
 import org.apache.cayenne.modeler.toolkit.border.TopBorder;
 import org.apache.cayenne.modeler.pref.adapters.ComponentGeometryPrefs;
 import org.apache.cayenne.modeler.pref.adapters.DockPrefs;
@@ -86,6 +87,7 @@ public class MainFrame extends AppFrame {
     private final MainMenuBar menuBar;
     private final MainToolBar toolBar;
     private final Dock dock;
+    private final Toast toast;
 
     private ProjectView projectView;
     private Component dockComponent;
@@ -109,6 +111,7 @@ public class MainFrame extends AppFrame {
 
         this.splitPanePrefs = new SplitPanePrefs(app.getPrefsManager().uiNode("frame/splitPane"));
         this.dock = new Dock(new DockPrefs(app.getPrefsManager().uiNode("frame/dock")), this::setDockComponent);
+        this.toast = new Toast(getLayeredPane());
 
         if (getContentPane() instanceof JPanel) {
             ((JPanel) getContentPane()).setBorder(BorderFactory.createEmptyBorder());
@@ -153,7 +156,18 @@ public class MainFrame extends AppFrame {
         return dock;
     }
 
+    /**
+     * Shows a short message about a successful operation in the bottom right corner of the main area, above the dock.
+     * The message goes away by itself.
+     */
+    public void showSuccess(String title, String detail) {
+        toast.showSuccess(splitPane.getTopComponent(), title, detail);
+    }
+
     private void setProjectView(ProjectView projectView) {
+        // it is attached to the view that is being replaced
+        toast.close();
+
         int oldLocation = splitPane.getDividerLocation();
 
         this.projectView = projectView;

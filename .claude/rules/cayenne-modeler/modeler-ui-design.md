@@ -60,6 +60,8 @@ not a combo box next to separate add/rename/delete buttons; those actions go in 
 
 - No popup for success ("project is valid", "saved").
 - Report outcomes in place: on the row, field or tree node they concern. There is no status bar.
+- An operation with no visible result of its own (e.g. class generation) reports success with
+  `MainFrame.showSuccess(..)`, a toast above the dock that goes away by itself.
 - Take colors from `UIManager` keys (`Actions.Red`, `Label.disabledForeground`, `Component.borderColor`,
   `Table.gridColor`). Don't hard-code `new Color(..)`.
 

@@ -454,7 +454,7 @@ public class CgenPanel extends ProjectPanel implements ObjEntityListener, Embedd
         try {
             generator.prepareArtifacts();
             generator.execute();
-            JOptionPane.showMessageDialog(this, "Class generation finished");
+            app.getFrame().showSuccess("Classes generated", "“" + configuration.getDataMap().getName() + "”");
         } catch (CayenneRuntimeException e) {
             LOGGER.error("Error generating classes", e);
             JOptionPane.showMessageDialog(this, "Error generating classes - " + e.getUnlabeledMessage());
