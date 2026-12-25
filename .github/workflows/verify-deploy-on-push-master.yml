@@ -13,24 +13,24 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-name: verify PR 5.0
+name: verify and deploy master
 
-on: pull_request
+on: push
 
 env:
   MAVEN_OPTS: -Xmx4g -Xms1g -Dhttp.keepAlive=false -Dmaven.wagon.http.pool=false -Dmaven.wagon.http.retryHandler.count=3
 
 jobs:
-  test:
+  verify:
     runs-on: ubuntu-latest
     name: JDK ${{ matrix.jdk }}, DB ${{ matrix.db-profile }}
     if: github.repository == 'apache/cayenne'
 
     strategy:
       matrix:
-        jdk: [21]
+        jdk: [21, 25]
         db-profile: [hsql, h2, derby, mysql, postgres, sqlserver]
-      fail-fast: true
+      fail-fast: false # finish all jobs anyway
 
     env:
       JDK_VERSION: ${{ matrix.jdk }}
@@ -48,3 +48,30 @@ jobs:
 
       - name: mvn verify ${{ matrix.db-profile }}
         run: mvn verify -q -DcayenneTestConnection=${{ matrix.db-profile }} -DcayenneLogLevel=ERROR
+
+  deploy:
+    needs: verify
+    runs-on: ubuntu-latest
+    if: github.repository == 'apache/cayenne' && (contains(github.ref_name, 'STABLE-') || github.ref == 'refs/heads/master')
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Export version
+        uses: ./.github/actions/export-pom-version
+
+      - name: Setup java
+        uses: actions/setup-java@v5
+        if: contains(env.POM_VERSION, '-SNAPSHOT')
+        with:
+          distribution: 'temurin'
+          java-version: 21
+          cache: 'maven'
+
+      - name: Deploy snapshot
+        run: mvn deploy -DskipTests --settings .github/maven-settings.xml
+        if: contains(env.POM_VERSION, '-SNAPSHOT')
+        env:
+          MAVEN_USERNAME: ${{ secrets.NEXUS_USER }}
+          MAVEN_PASSWORD: ${{ secrets.NEXUS_PW }}

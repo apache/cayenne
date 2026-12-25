@@ -43,6 +43,7 @@ import org.apache.cayenne.modeler.event.model.ProcedureListener;
 import org.apache.cayenne.modeler.event.model.ProcedureParameterListener;
 import org.apache.cayenne.modeler.platform.UIInitializer;
 import org.apache.cayenne.modeler.project.ProjectSession;
+import org.apache.cayenne.modeler.toolkit.rows.RowListMouse;
 import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.runner.ModelerDbImportAction;
 import org.apache.cayenne.modeler.undo.CayenneUndoManager;
 import org.apache.cayenne.project.Project;
@@ -54,8 +55,6 @@ import org.junit.jupiter.api.Test;
 import javax.swing.LookAndFeel;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
-import java.awt.event.InputEvent;
-import java.awt.event.MouseEvent;
 import java.sql.Types;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -143,8 +142,7 @@ public class DbImportChangesPanelTest {
     private void press(int index, int x) {
         DbImportChangesList list = panel.rowList();
         list.setSize(600, 400);
-        list.dispatchEvent(new MouseEvent(list, MouseEvent.MOUSE_PRESSED, 0, InputEvent.BUTTON1_DOWN_MASK, x,
-                index * list.getFixedCellHeight() + 5, 1, false, MouseEvent.BUTTON1));
+        RowListMouse.press(list, index, x);
     }
 
     @Test

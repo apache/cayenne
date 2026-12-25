@@ -24,8 +24,10 @@ import java.sql.ParameterMetaData;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.SQLFeatureNotSupportedException;
 import java.sql.Time;
 import java.sql.Timestamp;
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -159,7 +161,7 @@ public class DbHelper {
 								parameters = st.getParameterMetaData();
 							}
 
-							type = parameters.getParameterType(i + 1);
+							type = parameterType(parameters, i + 1);
 						} else {
 							type = columnTypes[i];
 						}
@@ -179,6 +181,15 @@ public class DbHelper {
 			c.commit();
 		}
 
+	}
+
+	private static int parameterType(ParameterMetaData parameters, int index) throws SQLException {
+		try {
+			return parameters.getParameterType(index);
+		} catch (SQLFeatureNotSupportedException e) {
+			// the MariaDB driver doesn't know the parameter types, and doesn't need them to bind a NULL
+			return Types.NULL;
+		}
 	}
 
 	public int deleteAll(String tableName) throws SQLException {

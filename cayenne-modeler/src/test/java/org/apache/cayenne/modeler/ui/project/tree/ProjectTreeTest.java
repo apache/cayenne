@@ -133,12 +133,34 @@ public class ProjectTreeTest {
                     new UIInitializer() {
                     },
                     CliArgs.parse(new String[0]));
-            this.actions = new GlobalActions(this, new DefaultProjectNodeParentGetter());
+            this.actions = new NoActions(this);
         }
 
         @Override
         public GlobalActions getActionManager() {
             return actions;
+        }
+    }
+
+    /**
+     * Has no actions, as they can't be created without a display: they need the menu shortcut key and the clipboard.
+     */
+    static class NoActions extends GlobalActions {
+
+        NoActions(Application application) {
+            super(application, new DefaultProjectNodeParentGetter());
+        }
+
+        @Override
+        protected void registerActions(Application application) {
+        }
+
+        @Override
+        protected void updateActions(String postfix) {
+        }
+
+        @Override
+        public void objectsSelected(ProjectNode[] objects) {
         }
     }
 }

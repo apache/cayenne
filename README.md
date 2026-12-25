@@ -19,7 +19,7 @@
 # Apache Cayenne
 
 [![Maven Central](https://img.shields.io/maven-central/v/org.apache.cayenne/cayenne/5.0.svg)](https://cayenne.apache.org/download/)
-[![Build Status](https://github.com/apache/cayenne/actions/workflows/verify-deploy-on-push.yml/badge.svg?branch=master)](https://github.com/apache/cayenne/actions/workflows/verify-deploy-on-push.yml)
+[![Build Status](https://github.com/apache/cayenne/actions/workflows/verify-deploy-on-push-master.yml/badge.svg?branch=master)](https://github.com/apache/cayenne/actions/workflows/verify-deploy-on-push-master.yml)
 
 
 [Apache Cayenne](https://cayenne.apache.org) is an open source persistence framework for Java. With a wealth of unique and powerful features, Cayenne can address a wide range of persistence needs. Cayenne seamlessly binds one or more database schemas to Java objects, managing atomic commits and rollbacks, SQL generation, joins, sequences, and more.

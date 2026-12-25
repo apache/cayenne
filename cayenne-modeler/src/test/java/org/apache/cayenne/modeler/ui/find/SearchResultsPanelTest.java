@@ -34,6 +34,7 @@ import org.apache.cayenne.modeler.platform.UIInitializer;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.toolkit.rows.ObjectRow;
 import org.apache.cayenne.modeler.toolkit.rows.ObjectRowList;
+import org.apache.cayenne.modeler.toolkit.rows.RowListMouse;
 import org.apache.cayenne.project.Project;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -43,8 +44,6 @@ import org.junit.jupiter.api.Test;
 import javax.swing.LookAndFeel;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
-import java.awt.event.InputEvent;
-import java.awt.event.MouseEvent;
 import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
@@ -203,8 +202,7 @@ public class SearchResultsPanelTest {
     private void press(int x, int row) {
         ObjectRowList list = panel.rowList();
         list.setSize(400, 200);
-        list.dispatchEvent(new MouseEvent(list, MouseEvent.MOUSE_PRESSED, 0, InputEvent.BUTTON1_DOWN_MASK, x,
-                row * list.getFixedCellHeight() + 5, 1, false, MouseEvent.BUTTON1));
+        RowListMouse.press(list, row, x);
     }
 
     private void press(String action) {

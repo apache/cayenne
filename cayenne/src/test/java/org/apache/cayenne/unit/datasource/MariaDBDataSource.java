@@ -31,7 +31,8 @@ public class MariaDBDataSource extends TestContainersDataSource {
 
     @Override
     protected JdbcDatabaseContainer<?> createContainer(DockerImageName dockerImageName) {
-        return new MariaDBContainer<>(dockerImageName);
+        return new MariaDBContainer<>(dockerImageName)
+                .withCommand("--character-set-server=utf8mb4", "--max-allowed-packet=5242880");
     }
 
     @Override

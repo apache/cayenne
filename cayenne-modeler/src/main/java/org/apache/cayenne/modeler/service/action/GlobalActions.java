@@ -138,7 +138,10 @@ public class GlobalActions {
                 PasteAction.class.getName()));
 
         this.actionMap = new HashMap<>(40);
+        registerActions(application);
+    }
 
+    protected void registerActions(Application application) {
         registerAction(new CloseProjectAction(application));
         registerAction(new NewProjectAction(application)).setAlwaysOn(true);
         registerAction(new OpenProjectAction(application)).setAlwaysOn(true);
@@ -299,7 +302,7 @@ public class GlobalActions {
     /**
      * Updates Remove, Cut and Copy actions' names
      */
-    private void updateActions(String postfix) {
+    protected void updateActions(String postfix) {
         if (!postfix.isEmpty()) {
             postfix = " " + postfix;
         }
