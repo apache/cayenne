@@ -26,6 +26,7 @@ CAY-3081 incorrect handling of byte[] values
 CAY-3104 Modeler: project validation is quadratic in the number of failures
 CAY-3107 Disjoint prefetch query doesn't translate "dbid: paths"
 CAY-3108 "dbid:" paths lose path aliases
+CAY-3115 DB import reports column type changes when nothing changed
 
 ----------------------------------
 Release: 5.0-RC1

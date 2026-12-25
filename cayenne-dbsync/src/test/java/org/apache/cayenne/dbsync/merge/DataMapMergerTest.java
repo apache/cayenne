@@ -18,6 +18,7 @@
  ****************************************************************/
 package org.apache.cayenne.dbsync.merge;
 
+import java.sql.Types;
 import java.util.List;
 
 import org.apache.cayenne.dbsync.merge.builders.DbEntityBuilder;
@@ -27,6 +28,7 @@ import org.apache.cayenne.dbsync.merge.token.db.SetColumnTypeToDb;
 import org.apache.cayenne.dbsync.reverse.filters.FiltersConfig;
 import org.apache.cayenne.dbsync.reverse.filters.PatternFilter;
 import org.apache.cayenne.map.DataMap;
+import org.apache.cayenne.map.DbAttribute;
 import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.map.ProcedureParameter;
 import org.junit.jupiter.api.Test;
@@ -127,6 +129,32 @@ public class DataMapMergerTest {
                 tokens.get(0)
                         .getTokenValue()
         );
+    }
+
+    @Test
+    public void unsetColumnSizes() {
+        DataMap existing = varbinary(-1, -1, -1);
+
+        assertEquals(0, dbMerger().createMergeTokens(existing, varbinary(0, 0, 0)).size());
+        assertEquals(0, dbMerger().createMergeTokens(varbinary(0, 0, 0), existing).size());
+        assertEquals(1, dbMerger().createMergeTokens(existing, varbinary(10, -1, -1)).size());
+        assertEquals(1, dbMerger().createMergeTokens(existing, varbinary(-1, 10, -1)).size());
+        assertEquals(1, dbMerger().createMergeTokens(existing, varbinary(-1, -1, 10)).size());
+    }
+
+    private static DataMap varbinary(int maxLength, int scale, int precision) {
+        DbAttribute attribute = new DbAttribute("attr01");
+        attribute.setType(Types.VARBINARY);
+        attribute.setMaxLength(maxLength);
+        attribute.setScale(scale);
+        attribute.setAttributePrecision(precision);
+
+        DbEntity entity = new DbEntity("table1");
+        entity.addAttribute(attribute);
+
+        DataMap map = new DataMap("map");
+        map.addDbEntity(entity);
+        return map;
     }
 
     @Test
