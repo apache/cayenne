@@ -58,11 +58,11 @@ mvn verify -DcayenneTestConnection=h2
 mvn verify -DcayenneTestConnection=derby
 mvn verify -DcayenneTestConnection=sqlite       # not in CI
 mvn verify -DcayenneTestConnection=mysql
-mvn verify -DcayenneTestConnection=mariadb      # not in CI
+mvn verify -DcayenneTestConnection=mariadb      # weekly CI run
 mvn verify -DcayenneTestConnection=postgres
 mvn verify -DcayenneTestConnection=sqlserver
-mvn verify -DcayenneTestConnection=oracle       # not in CI
-mvn verify -DcayenneTestConnection=db2          # x86 image; not in CI
+mvn verify -DcayenneTestConnection=oracle       # weekly CI run
+mvn verify -DcayenneTestConnection=db2          # x86 image; weekly CI run
 
 # Skip tests
 mvn verify -DskipITs        # skip integration tests, still run unit tests
@@ -165,6 +165,9 @@ that requires reading the right-hand side carefully to determine the type.
 GitHub Actions runs on push to master/STABLE-* branches:
 - JDK: 21, 25
 - Databases: hsql, h2, derby, mysql, postgres, sqlserver
+
+The less common databases (mariadb, oracle, db2) are tested weekly on master with JDK 21, or on demand, by the
+"verify other databases" workflow (`.github/workflows/verify-other-dbs.yml`).
 
 ## Issue Tracker
 
