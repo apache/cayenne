@@ -26,13 +26,14 @@ import org.apache.cayenne.modeler.toolkit.AppPanel;
 import org.apache.cayenne.modeler.ui.dock.DockTool;
 
 import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JMenuItem;
+import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
 import javax.swing.JTextPane;
-import javax.swing.JToolBar;
 import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 import javax.swing.text.AttributeSet;
@@ -84,16 +85,18 @@ public class LogConsole extends AppPanel implements LogAppender, DockTool {
     }
 
     private final JTextComponent logView;
-    private final JToolBar toolbar;
-    private final JButton clearItem;
+    private final JPanel toolbar;
+    private final JButton clearButton;
     private final JMenuItem copyItem;
+    private final JMenuItem clearItem;
 
     public LogConsole(Application app) {
         super(app);
         this.logView = new JTextPane();
-        this.toolbar = new JToolBar();
-        this.clearItem = new JButton(IconFactory.buildIcon("icon-trash.png"));
+        this.toolbar = new JPanel();
+        this.clearButton = new JButton("Clear All");
         this.copyItem = new JMenuItem("Copy", IconFactory.buildIcon("icon-copy.png"));
+        this.clearItem = new JMenuItem("Clear All");
 
         initLayout();
         initBindings();
@@ -102,14 +105,14 @@ public class LogConsole extends AppPanel implements LogAppender, DockTool {
     private void initLayout() {
         setLayout(new BorderLayout());
 
-        // shown by the dock in its header
-        toolbar.setFloatable(false);
+        // shown by the dock in its header. Not a JToolBar, as FlatLaf draws the buttons of a toolbar flat, and the
+        // Clear All button should look like a button
         toolbar.setOpaque(false);
-        toolbar.setBorder(null);
+        toolbar.setLayout(new BoxLayout(toolbar, BoxLayout.X_AXIS));
 
-        clearItem.setToolTipText("Clear the log");
-        clearItem.setFocusable(false);
-        toolbar.add(clearItem);
+        clearButton.setToolTipText("Clear the log");
+        clearButton.setFocusable(false);
+        toolbar.add(clearButton);
 
         logView.setFont(Fonts.monospaced(Font.PLAIN, 12));
         logView.setEditable(false);
@@ -121,6 +124,8 @@ public class LogConsole extends AppPanel implements LogAppender, DockTool {
 
         JPopupMenu popup = new JPopupMenu();
         popup.add(copyItem);
+        popup.addSeparator();
+        popup.add(clearItem);
         logView.setComponentPopupMenu(popup);
 
         JScrollPane scrollPane = new JScrollPane(logView);
@@ -129,6 +134,7 @@ public class LogConsole extends AppPanel implements LogAppender, DockTool {
     }
 
     private void initBindings() {
+        clearButton.addActionListener(e -> clear());
         clearItem.addActionListener(e -> clear());
         copyItem.addActionListener(e -> logView.copy());
         logView.addCaretListener(e -> copyItem.setEnabled(e.getDot() != e.getMark()));
