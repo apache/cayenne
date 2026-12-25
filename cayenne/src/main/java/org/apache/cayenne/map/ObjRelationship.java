@@ -32,6 +32,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.ListIterator;
+import java.util.Locale;
 import java.util.Objects;
 
 /**
@@ -128,7 +129,7 @@ public class ObjRelationship extends Relationship<ObjEntity, ObjAttribute, ObjRe
                 .attribute("mapKey", getMapKey());
 
         if (deleteRule != null) {
-            encoder.attribute("deleteRule", deleteRule.name().toLowerCase());
+            encoder.attribute("deleteRule", deleteRule.name().toLowerCase(Locale.ROOT));
         }
 
         // quietly get rid of invalid path... this is not the best way of doing
