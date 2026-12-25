@@ -18,6 +18,7 @@
  ****************************************************************/
 package org.apache.cayenne.modeler.ui.autorelationship;
 
+import org.apache.cayenne.dbsync.naming.DefaultObjectNameGenerator;
 import org.apache.cayenne.dbsync.naming.NameBuilder;
 import org.apache.cayenne.dbsync.naming.ObjectNameGenerator;
 import org.apache.cayenne.map.DataMap;
@@ -26,19 +27,13 @@ import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.map.DbJoin;
 import org.apache.cayenne.map.DbRelationship;
 import org.apache.cayenne.modeler.event.model.DbRelationshipEvent;
-import org.apache.cayenne.modeler.service.classloader.ModelerClassLoader;
 import org.apache.cayenne.modeler.toolkit.ProjectDialog;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.undo.CreateDbRelationshipUndoableEdit;
 import org.apache.cayenne.modeler.undo.InferRelationshipsUndoableEdit;
-import org.apache.cayenne.modeler.NameGeneratorPreferences;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import javax.swing.Box;
-import javax.swing.DefaultComboBoxModel;
 import javax.swing.JButton;
-import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -61,7 +56,6 @@ import java.util.function.Predicate;
  */
 public class InferRelationshipsDialog extends ProjectDialog {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(InferRelationshipsDialog.class);
     public static final String SELECTED_PROPERTY = "selected";
 
     private final DataMap dataMap;
@@ -73,27 +67,19 @@ public class InferRelationshipsDialog extends ProjectDialog {
     private final JButton generateButton;
     private final JButton cancelButton;
     private final JLabel entityCount;
-    private final JComboBox<String> strategyCombo;
 
-    private ObjectNameGenerator strategy;
     private PropertyChangeSupport propertyChangeSupport;
 
     public InferRelationshipsDialog(ProjectSession session, Window owner, DataMap dataMap) {
         super(session, owner, "Infer Relationships", ModalityType.APPLICATION_MODAL);
         this.dataMap = dataMap;
         this.entities = new ArrayList<>(dataMap.getDbEntities());
-        this.strategy = createNamingStrategy(NameGeneratorPreferences
-                .getInstance()
-                .getLastUsedStrategies(app)
-                .get(0));
         setRelationships();
 
         this.generateButton = new JButton("Create DbRelationships");
         this.cancelButton = new JButton("Cancel");
         this.entityCount = new JLabel("No DbRelationships selected");
         this.entityCount.setFont(entityCount.getFont().deriveFont(10f));
-        this.strategyCombo = new JComboBox<>();
-        this.strategyCombo.setEditable(true);
 
         this.entitySelector = new InferRelationshipsTabController(this);
 
@@ -104,10 +90,6 @@ public class InferRelationshipsDialog extends ProjectDialog {
     private void initLayout() {
         getRootPane().setDefaultButton(generateButton);
 
-        JPanel strategyPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        strategyPanel.add(new JLabel("Naming Strategy:  "));
-        strategyPanel.add(strategyCombo);
-
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         buttons.add(entityCount);
         buttons.add(Box.createHorizontalStrut(50));
@@ -116,19 +98,14 @@ public class InferRelationshipsDialog extends ProjectDialog {
 
         Container contentPane = getContentPane();
         contentPane.setLayout(new BorderLayout());
-        contentPane.add(strategyPanel, BorderLayout.NORTH);
         contentPane.add(entitySelector.getView(), BorderLayout.CENTER);
         contentPane.add(buttons, BorderLayout.SOUTH);
-
-        strategyCombo.setModel(new DefaultComboBoxModel<>(
-                NameGeneratorPreferences.getInstance().getLastUsedStrategies(app)));
     }
 
     private void initBindings() {
         cancelButton.addActionListener(e -> dispose());
         generateButton.addActionListener(e -> generateAction());
         addSelectionChangeListener(evt -> entitySelectedAction());
-        strategyCombo.addActionListener(e -> strategyComboAction());
     }
 
     // ---------- model methods (formerly on the controller) ----------
@@ -305,6 +282,7 @@ public class InferRelationshipsDialog extends ProjectDialog {
     }
 
     private void createNames() {
+        ObjectNameGenerator nameGenerator = new DefaultObjectNameGenerator();
         for (InferredRelationship myir : inferredRelationships) {
             DbRelationship localRelationship = new DbRelationship();
             localRelationship.setToMany(myir.isToMany());
@@ -322,24 +300,10 @@ public class InferRelationshipsDialog extends ProjectDialog {
             }
 
             myir.setName(NameBuilder.of(localRelationship, localRelationship.getSourceEntity())
-                    .preferredName(strategy.dbRelationshipName(localRelationship.getJoins(), localRelationship.isToMany()))
+                    .preferredName(nameGenerator.dbRelationshipName(
+                            localRelationship.getJoins(),
+                            localRelationship.isToMany()))
                     .build());
-        }
-    }
-
-    private ObjectNameGenerator createNamingStrategy(String strategyClass) {
-        try {
-            ModelerClassLoader classLoader = app.getClassLoader();
-            return classLoader.loadClass(ObjectNameGenerator.class, strategyClass)
-                    .getDeclaredConstructor().newInstance();
-        } catch (Throwable th) {
-            LOGGER.error("Error in {}", getClass().getName(), th);
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Naming Strategy Initialization Error: " + th.getMessage(),
-                    "Naming Strategy Initialization Error",
-                    JOptionPane.ERROR_MESSAGE);
-            return null;
         }
     }
 
@@ -354,27 +318,6 @@ public class InferRelationshipsDialog extends ProjectDialog {
             label = size + " DbRelationships selected";
         }
         entityCount.setText(label);
-    }
-
-    private void strategyComboAction() {
-        try {
-            String strategyClass = (String) strategyCombo.getSelectedItem();
-            this.strategy = createNamingStrategy(strategyClass);
-
-            if (strategy == null) {
-                return;
-            }
-            // be user-friendly: update preferences with the chosen strategy
-            NameGeneratorPreferences.getInstance().addToLastUsedStrategies(app, strategyClass);
-            strategyCombo.setModel(new DefaultComboBoxModel<>(
-                    NameGeneratorPreferences.getInstance().getLastUsedStrategies(app)));
-        } catch (Throwable th) {
-            LOGGER.error("Error in {}", getClass().getName(), th);
-            return;
-        }
-
-        createNames();
-        entitySelector.initBindings();
     }
 
     private void generateAction() {

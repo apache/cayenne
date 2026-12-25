@@ -122,6 +122,11 @@ optional when the project has one DataMap). `additionalMaps` becomes `additional
 Gradle's `cayenne.defaultDataMap` becomes `cayenne.defaultProject`. The old parameters fail the build. Also update
 anything else that pointed at the deleted files (scripts, resource filters, docs).
 
+If a change says that a custom DB import naming strategy was removed, its class name is in `details`. Tell
+the user that DB import now uses the default names, and that the new objects can be renamed with the
+`cayenne-model-naming` skill. The existing names don't change. Do not suggest moving the strategy to the Maven, Gradle
+or Ant build file: `namingStrategy` still works there, but is not the recommended way.
+
 ## Step 6 — Code changes beyond the project XML
 
 A Cayenne release changes API as well. When the user is upgrading the Cayenne version, read the upgrade guide for

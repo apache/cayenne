@@ -47,7 +47,6 @@
 			<forceDataMapCatalog>true</forceDataMapCatalog>
 			<forceDataMapSchema>true</forceDataMapSchema>
 			<meaningfulPkTables>ARTIST</meaningfulPkTables>
-			<namingStrategy>org.example.NameGenerator</namingStrategy>
 			<skipPrimaryKeyLoading>true</skipPrimaryKeyLoading>
 			<skipRelationshipsLoading>true</skipRelationshipsLoading>
 			<stripFromTableNames>^T_</stripFromTableNames>

@@ -230,7 +230,7 @@ Example - a typical class generation scenario, where pairs of classes are genera
 
 .^|namingStrategy
 .^|String
-.^|The naming strategy used for mapping database names to object entity names. Default is `o.a.c.dbsync.naming.DefaultObjectNameGenerator`.
+.^|The class name of the naming strategy used for mapping database names to object entity names. Default is `o.a.c.dbsync.naming.DefaultObjectNameGenerator`.
 
 .^|skipPrimaryKeyLoading
 .^|boolean

@@ -44,7 +44,6 @@ public class DbImportConfigTest {
 
         assertNull(rr.getDefaultPackage());
         assertNull(rr.getMeaningfulPkTables());
-        assertEquals("org.apache.cayenne.dbsync.naming.DefaultObjectNameGenerator", rr.getNamingStrategy());
         assertFalse(rr.getSkipPrimaryKeyLoading());
         assertFalse(rr.getSkipRelationshipsLoading());
         assertEquals("", rr.getStripFromTableNames());
@@ -66,7 +65,6 @@ public class DbImportConfigTest {
 
         config.setDefaultPackage("com.example.package");
         config.setMeaningfulPkTables("pk_tables");
-        config.setNamingStrategy("com.example.naming");
         config.setSkipPrimaryKeyLoading(true);
         config.setSkipRelationshipsLoading(true);
         config.setStripFromTableNames("strip");
@@ -94,7 +92,6 @@ public class DbImportConfigTest {
 
         assertEquals("com.example.package", rr.getDefaultPackage());
         assertEquals("pk_tables", rr.getMeaningfulPkTables());
-        assertEquals("com.example.naming", rr.getNamingStrategy());
         assertTrue(rr.getSkipPrimaryKeyLoading());
         assertTrue(rr.getSkipRelationshipsLoading());
         assertEquals("strip", rr.getStripFromTableNames());

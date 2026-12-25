@@ -157,7 +157,7 @@ public class DbImportTask extends BaseCayenneTask {
         config.setStripFromTableNames(dbImport.getStripFromTableNames());
         config.setTableTypes(dbImport.getTableTypes());
         config.setMeaningfulPkTables(dbImport.getMeaningfulPkTables());
-        config.setNamingStrategy(dbImport.getNamingStrategy());
+        config.setNamingStrategy(this.config.getNamingStrategy());
         config.setForceDataMapCatalog(dbImport.isForceDataMapCatalog());
         config.setForceDataMapSchema(dbImport.isForceDataMapSchema());
         config.setDefaultPackage(dbImport.getDefaultPackage());

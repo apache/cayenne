@@ -32,7 +32,6 @@
 	           </tableTypes>
 	           <forceDataMapCatalog>false</forceDataMapCatalog>
 	           <forceDataMapSchema>false</forceDataMapSchema>
-	           <namingStrategy>org.apache.cayenne.dbsync.naming.DefaultObjectNameGenerator</namingStrategy>
 	           <skipPrimaryKeyLoading>false</skipPrimaryKeyLoading>
 	           <skipRelationshipsLoading>false</skipRelationshipsLoading>
 	           <useJava7Types>false</useJava7Types>

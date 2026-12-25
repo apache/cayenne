@@ -511,6 +511,16 @@
    `ObjectContextFactoryFactory.create(Project, DataRowStore)` is replaced with
    `create(DataRowStore, boolean validatingObjectsOnCommit)`.
 
+*  Per [CAY-3114](https://issues.apache.org/jira/browse/CAY-3114) the DB import naming strategy is no longer stored in
+   the project (`<namingStrategy>` in `<dbImport>`), and can't be selected in CayenneModeler. DB import in
+   CayenneModeler and the MCP server always uses the default strategy. This affects only the names of the newly
+   imported objects. If your project had a custom strategy, the project upgrade removes it and reports its class name.
+   Switch to the default strategy, and adjust the names of the new objects with the `cayenne-model-naming` AI skill or
+   manually.
+
+   The `namingStrategy` parameter of the Maven, Gradle and Ant DB import is still supported. It is no longer
+   overridden by the project settings.
+
 ## Upgrading from 4.2 to 5.0
 
 Cayenne 5.0 removes a lot of legacy API and changes the project structure. Read (or, more likely, feed the notes below 

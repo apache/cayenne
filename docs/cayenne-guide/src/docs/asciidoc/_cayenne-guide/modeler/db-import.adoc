@@ -47,8 +47,6 @@ Here is a list of options to tune what will be processed by reverse engineering:
 
 More options are available after clicking *Advanced Options*:
 
-- *Naming Strategy*: A strategy that generates the names of ObjEntities, attributes and relationships.
-
 - *Meaningful PK*: Comma separated list of RegExp's for tables that you want to have meaningful primary keys. By default no meaningful PKs are created.
 
 - *Strip From Table Names*: Regex that matches the part of the table name that needs to be stripped off generating ObjEntity name.

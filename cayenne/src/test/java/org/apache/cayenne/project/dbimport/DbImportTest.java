@@ -55,7 +55,6 @@ public class DbImportTest {
         dbImport.setDefaultPackage("org.example");
         dbImport.setForceDataMapCatalog(true);
         dbImport.setMeaningfulPkTables("ARTIST");
-        dbImport.setNamingStrategy("org.example.NameGenerator");
         dbImport.setSkipRelationshipsLoading(true);
         dbImport.setStripFromTableNames("^T_");
 
@@ -93,7 +92,6 @@ public class DbImportTest {
                 \t<forceDataMapCatalog>true</forceDataMapCatalog>
                 \t<forceDataMapSchema>false</forceDataMapSchema>
                 \t<meaningfulPkTables>ARTIST</meaningfulPkTables>
-                \t<namingStrategy>org.example.NameGenerator</namingStrategy>
                 \t<skipPrimaryKeyLoading>false</skipPrimaryKeyLoading>
                 \t<skipRelationshipsLoading>true</skipRelationshipsLoading>
                 \t<stripFromTableNames>^T_</stripFromTableNames>
@@ -104,12 +102,11 @@ public class DbImportTest {
 
     @Test
     public void encodeAsXML_Defaults() {
-        // the flags and the naming strategy are written even with their default values
+        // the flags are written even with their default values
         assertEquals("""
                 <dbImport>
                 \t<forceDataMapCatalog>false</forceDataMapCatalog>
                 \t<forceDataMapSchema>false</forceDataMapSchema>
-                \t<namingStrategy>org.apache.cayenne.dbsync.naming.DefaultObjectNameGenerator</namingStrategy>
                 \t<skipPrimaryKeyLoading>false</skipPrimaryKeyLoading>
                 \t<skipRelationshipsLoading>false</skipRelationshipsLoading>
                 \t<useJava7Types>false</useJava7Types>

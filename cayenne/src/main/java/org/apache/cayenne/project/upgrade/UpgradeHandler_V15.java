@@ -83,6 +83,9 @@ public final class UpgradeHandler_V15 implements UpgradeHandler {
             "SQL_TEMPLATE_NO_ROOT", "SQL_QUERY_NO_ROOT",
             "SQL_TEMPLATE_NO_DEFAULT_SQL", "SQL_QUERY_NO_DEFAULT_SQL");
 
+    private static final String DEFAULT_NAMING_STRATEGY =
+            "org.apache.cayenne.dbsync.naming.DefaultObjectNameGenerator";
+
     private static final Pattern INFO_NAMESPACE = Pattern.compile("http://cayenne\\.apache\\.org/schema/\\d+/info");
     private static final Pattern DBIMPORT_NAMESPACE =
             Pattern.compile("http://cayenne\\.apache\\.org/schema/\\d+/dbimport");
@@ -107,6 +110,7 @@ public final class UpgradeHandler_V15 implements UpgradeHandler {
         updateDataMapSchema(context);
         convertCgenExtension(context);
         convertDbImportExtension(context);
+        removeNamingStrategy(context);
         convertInfoProperties(context);
         convertForeignKeys(context);
         dropSqlQueryDbRoots(context);
@@ -239,6 +243,26 @@ public final class UpgradeHandler_V15 implements UpgradeHandler {
 
         for (Element dbImport : elements(upgradeUnit, dbImportPath)) {
             dbImport.removeAttribute("xmlns");
+        }
+    }
+
+    /**
+     * Removes the DB import "namingStrategy", that is no longer a part of the project. A custom one is recorded as a
+     * change, as the names of the newly imported objects will be different.
+     */
+    private void removeNamingStrategy(UpgradeContext upgradeUnit) {
+        String path = "/dataMap/*[local-name()='dbImport']/*[local-name()='namingStrategy']";
+        for (Element strategy : elements(upgradeUnit, path)) {
+            String className = strategy.getTextContent().trim();
+            strategy.getParentNode().removeChild(strategy);
+
+            if (!className.isEmpty() && !DEFAULT_NAMING_STRATEGY.equals(className)) {
+                upgradeUnit.recordChange("""
+                        The custom DB import naming strategy was removed, as it is no longer supported in the project. \
+                        DB import will use the default names for the new objects. Adjust them after the import with \
+                        the "cayenne-model-naming" AI skill or manually""",
+                        List.of("Naming strategy: " + className), false);
+            }
         }
     }
 

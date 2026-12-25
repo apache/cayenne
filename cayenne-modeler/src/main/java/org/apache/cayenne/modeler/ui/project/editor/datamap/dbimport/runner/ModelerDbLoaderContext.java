@@ -159,7 +159,6 @@ public class ModelerDbLoaderContext {
             processException(e, "Fail while building configs.");
         }
         config.setMeaningfulPkTables(dbImport.getMeaningfulPkTables());
-        config.setNamingStrategy(dbImport.getNamingStrategy());
         config.setDefaultPackage(dbImport.getDefaultPackage());
         config.setStripFromTableNames(dbImport.getStripFromTableNames());
         config.setUseJava7Types(dbImport.isUseJava7Types());

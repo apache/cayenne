@@ -367,7 +367,6 @@ public class SchemaConformanceTest {
         dbImport.setForceDataMapCatalog(true);
         dbImport.setForceDataMapSchema(true);
         dbImport.setMeaningfulPkTables("ARTIST");
-        dbImport.setNamingStrategy("org.example.NameGenerator");
         dbImport.setSkipPrimaryKeyLoading(true);
         dbImport.setSkipRelationshipsLoading(true);
         dbImport.setStripFromTableNames("^T_");

@@ -92,7 +92,6 @@ public class DbImportHandlerTest extends BaseHandlerTest {
                     <forceDataMapCatalog>true</forceDataMapCatalog>
                     <forceDataMapSchema>true</forceDataMapSchema>
                     <meaningfulPkTables>ARTIST</meaningfulPkTables>
-                    <namingStrategy>org.example.NameGenerator</namingStrategy>
                     <skipPrimaryKeyLoading>true</skipPrimaryKeyLoading>
                     <skipRelationshipsLoading>true</skipRelationshipsLoading>
                     <stripFromTableNames>^T_</stripFromTableNames>
@@ -160,7 +159,6 @@ public class DbImportHandlerTest extends BaseHandlerTest {
         assertTrue(dbImport.isForceDataMapCatalog());
         assertTrue(dbImport.isForceDataMapSchema());
         assertEquals("ARTIST", dbImport.getMeaningfulPkTables());
-        assertEquals("org.example.NameGenerator", dbImport.getNamingStrategy());
         assertTrue(dbImport.getSkipPrimaryKeyLoading());
         assertTrue(dbImport.getSkipRelationshipsLoading());
         assertEquals("^T_", dbImport.getStripFromTableNames());
@@ -208,7 +206,7 @@ public class DbImportHandlerTest extends BaseHandlerTest {
                         <tableTypes>
                             <tableType> </tableType>
                         </tableTypes>
-                        <namingStrategy> </namingStrategy>
+                        <stripFromTableNames> </stripFromTableNames>
                         <skipRelationshipsLoading></skipRelationshipsLoading>
                     </dbImport>
                 </dataMap>
@@ -222,7 +220,7 @@ public class DbImportHandlerTest extends BaseHandlerTest {
         assertNull(dbImport.getCatalogs().get(0).getName());
         assertTrue(dbImport.getCatalogs().get(0).isEmptyContainer());
         assertEquals(0, dbImport.getTableTypes().length);
-        assertEquals(defaults.getNamingStrategy(), dbImport.getNamingStrategy());
+        assertEquals(defaults.getStripFromTableNames(), dbImport.getStripFromTableNames());
         assertFalse(dbImport.getSkipRelationshipsLoading());
     }
 }

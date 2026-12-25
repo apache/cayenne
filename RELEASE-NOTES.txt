@@ -49,6 +49,7 @@ CAY-3101 Move "Shared Cache" and "Object Validation" settings from the project t
 CAY-3102 Allow Cayenne projects to be called any name
 CAY-3105 Modeler: reimplement validation UI
 CAY-3112 Modeler: welcome screen redesign
+CAY-3114 Remove DB import naming strategy from the Modeler and project XML
 
 Bug fixes:
 

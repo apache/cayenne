@@ -116,7 +116,7 @@ The user now has the Modeler open. Give them the exact GUI sequence:
    - Include/exclude regex patterns under the relevant catalog/schema.
    - **Table Types** — usually `TABLE`; add `VIEW` if needed.
 4. **Naming** screen:
-   - **Naming Strategy**, **Strip from Table Names**, **Default Package**, **Meaningful PK Tables**.
+   - **Strip from Table Names**, **Default Package**, **Meaningful PK Tables**.
    - See `dbimport-config.md` for what each does.
 5. **Other Options** — toggles for `skipPrimaryKeyLoading`, `skipRelationshipsLoading`, etc.
 6. Click **Save** (not **Run Import** — the goal here is to save the connection, not run the import through the GUI).
@@ -134,7 +134,7 @@ Once the import succeeds:
 - Tell the user to **save the project** in the Modeler if it is open (File → Save). The dialog settings persist as a `<dbImport>` block inside the DataMap for repeat runs.
 - Hand off to `cayenne-cgen` to regenerate Java classes for the new/changed entities. Quote the DataMap name so the cgen skill can pass it to `cgen_run`.
 - If the imported names look awkward (run-together words, `team1`-style relationship names, a table prefix leaking into relationships), you can **offer** the `cayenne-model-naming` skill to polish them — ideally before cgen. Only run it if the user asks; do not invoke it automatically.
-- If the DB has columns that don't follow the user's preferred naming, recommend tweaking the naming strategy and re-running.
+- If the DB names don't follow the user's preferred naming, recommend the `cayenne-model-naming` skill, with the user's own naming rules, if any. The renamed objects keep their names on the following imports.
 
 ## Anti-patterns
 

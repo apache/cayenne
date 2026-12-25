@@ -125,7 +125,6 @@ public class DbImportConfig extends SchemaContainer {
         dbImport.setForceDataMapSchema(forceDataMapSchema);
         dbImport.setDefaultPackage(defaultPackage);
         dbImport.setMeaningfulPkTables(meaningfulPkTables);
-        dbImport.setNamingStrategy(namingStrategy);
         dbImport.setStripFromTableNames(stripFromTableNames);
         dbImport.setUseJava7Types(useJava7Types);
         dbImport.setTableTypes(tableTypes);

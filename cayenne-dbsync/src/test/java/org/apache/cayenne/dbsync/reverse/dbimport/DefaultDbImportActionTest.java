@@ -275,12 +275,15 @@ public class DefaultDbImportActionTest {
         map.setDbImport(dbImport());
         DbImportConfiguration config = new DbImportConfiguration();
         config.setUseDataMapDbImport(true);
+        config.setNamingStrategy("org.example.NameGenerator");
 
         DefaultDbImportAction action = buildDbImportAction(null, null, null);
         action.applyDataMapDbImport(map, config, null, null);
 
         assertEquals("org.example", config.getDefaultPackage());
         assertEquals("ARTIST", config.getMeaningfulPkTables());
+        // not a part of the DataMap settings
+        assertEquals("org.example.NameGenerator", config.getNamingStrategy());
         assertTrue(config.getDbLoaderConfig().isSkipPrimaryKeyLoading());
         assertArrayEquals(new String[]{"TABLE"}, config.getDbLoaderConfig().getTableTypes());
         assertEquals("SCHEMA_01", config.getDbLoaderConfig().getFiltersConfig().getCatalogs()[0].schemas[0].name);

@@ -454,7 +454,6 @@
                         <xs:element name="forceDataMapCatalog" minOccurs="0" type="xs:boolean"/>
                         <xs:element name="forceDataMapSchema" minOccurs="0" type="xs:boolean"/>
                         <xs:element name="meaningfulPkTables" minOccurs="0" type="xs:string"/>
-                        <xs:element name="namingStrategy" minOccurs="0" type="xs:string"/>
                         <xs:element name="skipPrimaryKeyLoading" minOccurs="0" type="xs:boolean"/>
                         <xs:element name="skipRelationshipsLoading" minOccurs="0" type="xs:boolean"/>
                         <xs:element name="stripFromTableNames" minOccurs="0" type="xs:string"/>

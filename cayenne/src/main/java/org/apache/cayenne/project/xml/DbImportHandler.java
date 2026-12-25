@@ -46,7 +46,6 @@ final class DbImportHandler extends NamespaceAwareNestedTagHandler {
     private static final String FORCE_DATA_MAP_CATALOG_TAG = "forceDataMapCatalog";
     private static final String FORCE_DATA_MAP_SCHEMA_TAG = "forceDataMapSchema";
     private static final String MEANINGFUL_PK_TABLES_TAG = "meaningfulPkTables";
-    private static final String NAMING_STRATEGY_TAG = "namingStrategy";
     private static final String SKIP_PRIMARY_KEY_LOADING_TAG = "skipPrimaryKeyLoading";
     private static final String SKIP_RELATIONSHIPS_LOADING_TAG = "skipRelationshipsLoading";
     private static final String STRIP_FROM_TABLE_NAMES_TAG = "stripFromTableNames";
@@ -90,8 +89,8 @@ final class DbImportHandler extends NamespaceAwareNestedTagHandler {
                 yield true;
             }
             case DEFAULT_PACKAGE_TAG, FORCE_DATA_MAP_CATALOG_TAG, FORCE_DATA_MAP_SCHEMA_TAG, MEANINGFUL_PK_TABLES_TAG,
-                 NAMING_STRATEGY_TAG, SKIP_PRIMARY_KEY_LOADING_TAG, SKIP_RELATIONSHIPS_LOADING_TAG,
-                 STRIP_FROM_TABLE_NAMES_TAG, USE_JAVA7_TYPES_TAG -> true;
+                 SKIP_PRIMARY_KEY_LOADING_TAG, SKIP_RELATIONSHIPS_LOADING_TAG, STRIP_FROM_TABLE_NAMES_TAG,
+                 USE_JAVA7_TYPES_TAG -> true;
             default -> isFilterTag(localName);
         };
     }
@@ -108,7 +107,6 @@ final class DbImportHandler extends NamespaceAwareNestedTagHandler {
             case FORCE_DATA_MAP_CATALOG_TAG -> dbImport.setForceDataMapCatalog("true".equals(data));
             case FORCE_DATA_MAP_SCHEMA_TAG -> dbImport.setForceDataMapSchema("true".equals(data));
             case MEANINGFUL_PK_TABLES_TAG -> dbImport.setMeaningfulPkTables(data);
-            case NAMING_STRATEGY_TAG -> dbImport.setNamingStrategy(data);
             case SKIP_PRIMARY_KEY_LOADING_TAG -> dbImport.setSkipPrimaryKeyLoading("true".equals(data));
             case SKIP_RELATIONSHIPS_LOADING_TAG -> dbImport.setSkipRelationshipsLoading("true".equals(data));
             case STRIP_FROM_TABLE_NAMES_TAG -> dbImport.setStripFromTableNames(data);

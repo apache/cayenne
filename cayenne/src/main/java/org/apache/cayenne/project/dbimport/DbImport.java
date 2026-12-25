@@ -81,17 +81,6 @@ public class DbImport extends SchemaContainer implements XMLSerializable {
     private String meaningfulPkTables;
 
     /**
-     * <p>
-     * Object layer naming generator implementation.
-     * Should be fully qualified Java class name implementing "org.apache.cayenne.dbsync.naming.ObjectNameGenerator".
-     * </p>
-     * <p>
-     * The default is "org.apache.cayenne.dbsync.naming.DefaultObjectNameGenerator".
-     * </p>
-     */
-    private String namingStrategy = "org.apache.cayenne.dbsync.naming.DefaultObjectNameGenerator";
-
-    /**
      * A regular expression that should match the part of the table name to strip before generating DB names.
      */
     private String stripFromTableNames = "";
@@ -123,7 +112,6 @@ public class DbImport extends SchemaContainer implements XMLSerializable {
         super(original);
         this.setDefaultPackage(original.getDefaultPackage());
         this.setStripFromTableNames(original.getStripFromTableNames());
-        this.setNamingStrategy(original.getNamingStrategy());
         this.setMeaningfulPkTables(original.getMeaningfulPkTables());
         this.setSkipPrimaryKeyLoading(original.getSkipPrimaryKeyLoading());
         this.setSkipRelationshipsLoading(original.getSkipRelationshipsLoading());
@@ -234,10 +222,6 @@ public class DbImport extends SchemaContainer implements XMLSerializable {
         return meaningfulPkTables;
     }
 
-    public String getNamingStrategy() {
-        return namingStrategy;
-    }
-
     public String getStripFromTableNames() {
         return stripFromTableNames;
     }
@@ -260,10 +244,6 @@ public class DbImport extends SchemaContainer implements XMLSerializable {
 
     public void setMeaningfulPkTables(String meaningfulPkTables) {
         this.meaningfulPkTables = meaningfulPkTables;
-    }
-
-    public void setNamingStrategy(String namingStrategy) {
-        this.namingStrategy = namingStrategy;
     }
 
     public void setStripFromTableNames(String stripFromTableNames) {
@@ -297,7 +277,6 @@ public class DbImport extends SchemaContainer implements XMLSerializable {
                 .textTag("forceDataMapCatalog", Boolean.toString(this.isForceDataMapCatalog()))
                 .textTag("forceDataMapSchema", Boolean.toString(this.isForceDataMapSchema()))
                 .textTag("meaningfulPkTables", this.getMeaningfulPkTables())
-                .textTag("namingStrategy", this.getNamingStrategy())
                 .textTag("skipPrimaryKeyLoading", this.getSkipPrimaryKeyLoading().toString())
                 .textTag("skipRelationshipsLoading", this.getSkipRelationshipsLoading().toString())
                 .textTag("stripFromTableNames", this.getStripFromTableNames())

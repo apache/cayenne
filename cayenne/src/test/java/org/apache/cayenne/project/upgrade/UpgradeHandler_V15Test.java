@@ -120,7 +120,8 @@ public class UpgradeHandler_V15Test extends BaseUpgradeHandlerTest {
         assertEquals(List.of("destDir"), childNames(cgens.get(0)));
         assertEquals("src/main/java", elements(cgens.get(0), "destDir").get(0).getTextContent());
 
-        // the "dbimport" extension moves to the DataMap namespace, and its legacy "config" tag is dropped
+        // the "dbimport" extension moves to the DataMap namespace, and its legacy "config" tag and the naming
+        // strategy are dropped
         List<Element> dbImports = elements(document, "/dataMap/dbImport");
         assertEquals(1, dbImports.size());
         assertFalse(dbImports.get(0).hasAttribute("xmlns"));
@@ -218,7 +219,15 @@ public class UpgradeHandler_V15Test extends BaseUpgradeHandlerTest {
                 .filter(c -> c.message().contains("org.example.CustomAdapter")).findFirst().orElseThrow();
         assertTrue(customSql.affectsRuntime());
 
-        changes = changes.stream().filter(c -> c != droppedSql && c != customSql).toList();
+        // a custom naming strategy is reported, as it affects the names of the new objects
+        UpgradeChange namingStrategy = changes.stream()
+                .filter(c -> c.message().contains("naming strategy")).findFirst().orElseThrow();
+        assertFalse(namingStrategy.affectsRuntime());
+        assertEquals(List.of("Naming strategy: org.example.CustomNameGenerator"), namingStrategy.details());
+
+        changes = changes.stream()
+                .filter(c -> c != droppedSql && c != customSql && c != namingStrategy)
+                .toList();
         assertEquals(4, changes.size(), changes.toString());
         assertTrue(changes.get(0).message().contains("legacy 'config' tag"), changes.toString());
         assertTrue(changes.get(1).message().contains("'label' of objEntity 'Artist'"), changes.toString());

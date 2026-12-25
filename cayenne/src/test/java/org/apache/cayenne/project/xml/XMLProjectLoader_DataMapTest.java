@@ -433,7 +433,6 @@ public class XMLProjectLoader_DataMapTest {
         assertTrue(dbImport.isForceDataMapCatalog());
         assertTrue(dbImport.isForceDataMapSchema());
         assertEquals("ARTIST", dbImport.getMeaningfulPkTables());
-        assertEquals("org.example.NameGenerator", dbImport.getNamingStrategy());
         assertTrue(dbImport.getSkipPrimaryKeyLoading());
         assertTrue(dbImport.getSkipRelationshipsLoading());
         assertEquals("^T_", dbImport.getStripFromTableNames());

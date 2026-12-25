@@ -20,22 +20,16 @@ package org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport;
 
 import java.awt.BorderLayout;
 import java.awt.GridLayout;
-import java.util.Vector;
 import java.util.function.Consumer;
-import javax.swing.DefaultComboBoxModel;
 import javax.swing.JCheckBox;
-import javax.swing.JComboBox;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 
 import com.formdev.flatlaf.FlatClientProperties;
 import com.jgoodies.forms.builder.DefaultFormBuilder;
 import com.jgoodies.forms.layout.FormLayout;
-import org.apache.cayenne.modeler.NameGeneratorPreferences;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.toolkit.ProjectPanel;
-import org.apache.cayenne.modeler.toolkit.combobox.AutoCompletion;
-import org.apache.cayenne.modeler.toolkit.combobox.CMComboBox;
 import org.apache.cayenne.modeler.toolkit.text.CMUndoableTextField;
 import org.apache.cayenne.project.dbimport.DbImport;
 
@@ -47,7 +41,6 @@ class ImportOptionsPanel extends ProjectPanel {
 
     private final DbImportTab tab;
 
-    private final JComboBox<String> strategyCombo;
     private final CMUndoableTextField meaningfulPk;
     private final CMUndoableTextField stripFromTableNames;
     private final CMUndoableTextField tableTypes;
@@ -67,7 +60,6 @@ class ImportOptionsPanel extends ProjectPanel {
         super(session);
         this.tab = tab;
 
-        this.strategyCombo = new CMComboBox<>();
         this.meaningfulPk = new CMUndoableTextField(app.getUndoManager());
         this.stripFromTableNames = new CMUndoableTextField(app.getUndoManager());
         this.tableTypes = new CMUndoableTextField(app.getUndoManager());
@@ -82,9 +74,6 @@ class ImportOptionsPanel extends ProjectPanel {
     }
 
     private void initLayout() {
-        AutoCompletion.enable(strategyCombo, false, true, session::getSelectedDataMap);
-        strategyCombo.setToolTipText("Naming strategy to use");
-
         meaningfulPk.setToolTipText("""
                 <html>Regular expression to filter tables with meaningful primary keys.<br>
                 Multiple expressions divided by comma can be used.<br>
@@ -98,9 +87,7 @@ class ImportOptionsPanel extends ProjectPanel {
         stripFromTableNames.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "regex, e.g. ^T_");
         tableTypes.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "TABLE, VIEW");
 
-        DefaultFormBuilder builder = new DefaultFormBuilder(new FormLayout(
-                "right:pref, $lcgap, fill:50dlu:grow, $ugap, right:pref, $lcgap, fill:50dlu:grow", ""));
-        builder.append("Naming Strategy:", strategyCombo);
+        DefaultFormBuilder builder = new DefaultFormBuilder(new FormLayout("right:pref, $lcgap, fill:50dlu:grow", ""));
         builder.append("Table Types:", tableTypes);
         builder.append("Meaningful PK:", meaningfulPk);
         builder.append("Strip From Table Names:", stripFromTableNames);
@@ -130,7 +117,6 @@ class ImportOptionsPanel extends ProjectPanel {
         forceDataMapSchema.addActionListener(
                 e -> update(d -> d.setForceDataMapSchema(forceDataMapSchema.isSelected())));
         useJava7Types.addActionListener(e -> update(d -> d.setUseJava7Types(useJava7Types.isSelected())));
-        strategyCombo.addActionListener(e -> strategySelected());
     }
 
     void showDbImport(DbImport dbImport) {
@@ -145,10 +131,6 @@ class ImportOptionsPanel extends ProjectPanel {
             meaningfulPk.setText(dbImport.getMeaningfulPkTables());
             stripFromTableNames.setText(dbImport.getStripFromTableNames());
             tableTypes.setText(String.join(", ", dbImport.getTableTypes()));
-
-            Vector<String> strategies = NameGeneratorPreferences.getInstance().getLastUsedStrategies(app);
-            strategyCombo.setModel(new DefaultComboBoxModel<>(strategies));
-            strategyCombo.setSelectedItem(dbImport.getNamingStrategy());
         } finally {
             this.showing = false;
         }
@@ -158,30 +140,6 @@ class ImportOptionsPanel extends ProjectPanel {
         if (!showing && dbImport != null) {
             change.accept(dbImport);
             session.setDirty(true);
-        }
-    }
-
-    private void strategySelected() {
-        if (showing || dbImport == null) {
-            return;
-        }
-
-        String strategy = (String) strategyCombo.getSelectedItem();
-        checkStrategy(strategy);
-        dbImport.setNamingStrategy(strategy);
-        NameGeneratorPreferences.getInstance().addToLastUsedStrategies(app, strategy);
-        session.setDirty(true);
-    }
-
-    private void checkStrategy(String strategy) {
-        try {
-            Thread.currentThread().getContextClassLoader().loadClass(strategy);
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    strategy + " not found. Please, add naming strategy to classpath.",
-                    "Error",
-                    JOptionPane.WARNING_MESSAGE);
         }
     }
 

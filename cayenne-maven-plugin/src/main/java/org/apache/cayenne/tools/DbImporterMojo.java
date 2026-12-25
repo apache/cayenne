@@ -199,7 +199,7 @@ public class DbImporterMojo extends AbstractMojo {
         config.setForceDataMapSchema(dbImport.isForceDataMapSchema());
         config.setLogger(logger);
         config.setMeaningfulPkTables(dbImport.getMeaningfulPkTables());
-        config.setNamingStrategy(dbImport.getNamingStrategy());
+        config.setNamingStrategy(dbImportConfig.getNamingStrategy());
         config.setPassword(dataSource.getPassword());
         config.setSkipRelationshipsLoading(dbImport.getSkipRelationshipsLoading());
         config.setSkipPrimaryKeyLoading(dbImport.getSkipPrimaryKeyLoading());

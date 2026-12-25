@@ -82,6 +82,10 @@ public class MavenDbImport extends MavenSchemaContainer {
         this.meaningfulPkTables = meaningfulPkTables;
     }
 
+    public String getNamingStrategy() {
+        return namingStrategy;
+    }
+
     public void setNamingStrategy(String namingStrategy) {
         this.namingStrategy = namingStrategy;
     }
@@ -104,7 +108,6 @@ public class MavenDbImport extends MavenSchemaContainer {
         dbImport.setForceDataMapCatalog(forceDataMapCatalog);
         dbImport.setForceDataMapSchema(forceDataMapSchema);
         dbImport.setMeaningfulPkTables(meaningfulPkTables);
-        dbImport.setNamingStrategy(namingStrategy);
         dbImport.setStripFromTableNames(stripFromTableNames);
         dbImport.setUseJava7Types(useJava7Types);
         return dbImport;

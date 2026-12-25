@@ -139,8 +139,7 @@ public class DefaultProjectUpgraderTest {
         DbImport dbImport = dataMap.getDbImport();
         assertNotNull(dbImport);
         assertArrayEquals(new String[]{"TABLE", "VIEW"}, dbImport.getTableTypes());
-        assertEquals("org.apache.cayenne.dbsync.naming.DefaultObjectNameGenerator",
-                dbImport.getNamingStrategy());
+        assertFalse(project.contains("namingStrategy"), project);
 
         assertEquals(1, dataMap.getCgens().size());
         Cgen cgen = dataMap.getCgens().get(0);

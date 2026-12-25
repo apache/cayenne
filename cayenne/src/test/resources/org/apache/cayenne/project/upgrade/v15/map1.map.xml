@@ -87,6 +87,7 @@
 		<schema>
 			<name>SCHEMA_01</name>
 		</schema>
+		<namingStrategy>org.example.CustomNameGenerator</namingStrategy>
 	</dbImport>
 	<config xmlns="http://cayenne.apache.org/schema/10/dbimport">
 		<catalog>
