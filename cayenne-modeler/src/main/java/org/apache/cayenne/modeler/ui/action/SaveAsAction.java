@@ -124,6 +124,7 @@ public class SaveAsAction extends AppAction {
 
         // the problems are shown in the tree and the Problems panel, and never block the save
         ValidateAction.validate(app);
+        ValidateAction.showProblems(app);
     }
 
     /**

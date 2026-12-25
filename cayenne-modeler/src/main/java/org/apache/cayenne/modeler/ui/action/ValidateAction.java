@@ -47,18 +47,24 @@ public class ValidateAction extends AppAction {
     @Override
     public void performAction(ActionEvent e) {
         validate(app);
+
+        // even if there are no problems, to tell that to the user
         app.getFrame().getDock().show(ProblemsPanel.ID);
     }
 
     /**
-     * Validates the whole open project and stores the result. Opens the Problems panel if there are problems, without
-     * taking the focus.
+     * Validates the whole open project and stores the result, without showing it.
      */
     public static void validate(Application app) {
         ProjectSession session = app.getFrame().getProjectSession();
         session.validation().setFullResult(app.getProjectValidator().validate(session.project()).getFailures());
+    }
 
-        if (!session.validation().getFullResult().isEmpty()) {
+    /**
+     * Opens the Problems panel if the last validation found problems, without taking the focus.
+     */
+    public static void showProblems(Application app) {
+        if (!app.getFrame().getProjectSession().validation().getFullResult().isEmpty()) {
             app.getFrame().getDock().show(ProblemsPanel.ID);
         }
     }

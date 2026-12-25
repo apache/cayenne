@@ -44,6 +44,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -54,6 +55,7 @@ public class DockTest {
 
     private DockPrefs prefs;
     private Component mounted;
+    private boolean restoring = true;
     private Dock dock;
 
     // the tab dragging depends on how the L&F handles the mouse, so use the one of the Modeler
@@ -76,9 +78,9 @@ public class DockTest {
 
     private Dock createDock() {
         Dock dock = new Dock(prefs, c -> mounted = c);
-        dock.register(new TestTool("problems"));
-        dock.register(new TestTool("log"));
-        dock.register(new TestTool("a tool with a long title"));
+        for (String id : List.of("problems", "log", "a tool with a long title")) {
+            dock.register(id, () -> new TestTool(id), () -> restoring);
+        }
         return dock;
     }
 
@@ -194,6 +196,45 @@ public class DockTest {
 
         assertSame(dock, mounted);
         assertTrue(dock.isToolVisible("log"));
+        assertEquals(List.of("log"), prefs.getOpen());
+    }
+
+    @Test
+    public void restoreNothingToShow() {
+        dock.show("log");
+
+        restoring = false;
+        mounted = null;
+        Dock restored = createDock();
+        restored.restore();
+
+        assertNull(mounted);
+        assertNull(restored.getOpen("log"));
+    }
+
+    @Test
+    public void toolLifecycle() {
+        assertNull(dock.getOpen("log"));
+
+        TestTool log = (TestTool) dock.show("log");
+        assertSame(log, dock.show("log"));
+        assertSame(log, dock.getOpen("log"));
+        assertFalse(log.closed);
+
+        dock.close("log");
+        assertTrue(log.closed);
+        assertNull(dock.getOpen("log"));
+
+        // not known to be open, so ignored
+        dock.titleChanged("log");
+
+        TestTool reopened = (TestTool) dock.show("log");
+        assertNotSame(log, reopened);
+
+        // hidden with the project, but not forgotten
+        dock.hideAll();
+        assertTrue(reopened.closed);
+        assertNull(dock.getOpen("log"));
         assertEquals(List.of("log"), prefs.getOpen());
     }
 
@@ -340,6 +381,7 @@ public class DockTest {
 
         private final String id;
         private final JPanel component;
+        private boolean closed;
 
         TestTool(String id) {
             this.id = id;
@@ -359,6 +401,11 @@ public class DockTest {
         @Override
         public JComponent component() {
             return component;
+        }
+
+        @Override
+        public void closed() {
+            closed = true;
         }
     }
 }

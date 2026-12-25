@@ -38,6 +38,7 @@ import org.apache.cayenne.modeler.ui.action.SaveAction;
 import org.apache.cayenne.modeler.ui.action.SaveAsAction;
 import org.apache.cayenne.modeler.ui.action.ValidateAction;
 import org.apache.cayenne.modeler.ui.dock.Dock;
+import org.apache.cayenne.modeler.ui.logconsole.LogConsole;
 import org.apache.cayenne.modeler.ui.project.validator.ProblemsPanel;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.ui.project.ProjectView;
@@ -90,8 +91,6 @@ public class MainFrame extends AppFrame {
     private final MainMenuBar menuBar;
     private final MainToolBar toolBar;
     private final Dock dock;
-    private final ProblemsPanel problemsPanel;
-    private final DbImportChangesPanel dbImportChangesPanel;
 
     private ProjectView projectView;
     private Component dockComponent;
@@ -149,8 +148,12 @@ public class MainFrame extends AppFrame {
             globalActions.getAction(RevertAction.class).setEnabled(isDirty);
         });
 
-        this.problemsPanel = new ProblemsPanel(this.app, session);
-        this.dbImportChangesPanel = new DbImportChangesPanel(this.app, session);
+        // the tools are created when they are opened. The Problems panel is only restored if there are problems, and
+        // the changes of a DB import are gone when the project closes
+        dock.register(LogConsole.ID, () -> new LogConsole(app), () -> true);
+        dock.register(ProblemsPanel.ID, () -> new ProblemsPanel(app, session),
+                () -> !session.validation().getFullResult().isEmpty());
+        dock.register(DbImportChangesPanel.ID, () -> new DbImportChangesPanel(app, session), () -> false);
     }
 
     public ProjectSession getProjectSession() {
@@ -167,14 +170,6 @@ public class MainFrame extends AppFrame {
 
     public Dock getDock() {
         return dock;
-    }
-
-    public ProblemsPanel getProblemsPanel() {
-        return problemsPanel;
-    }
-
-    public DbImportChangesPanel getDbImportChangesPanel() {
-        return dbImportChangesPanel;
     }
 
     private void setProjectView(ProjectView projectView) {
@@ -277,8 +272,6 @@ public class MainFrame extends AppFrame {
         repaint();
         setTitle("");
 
-        problemsPanel.projectClosed();
-        dbImportChangesPanel.projectClosed();
         dock.hideAll();
         session.projectClosed();
         app.getActionManager().projectClosed();
@@ -316,12 +309,11 @@ public class MainFrame extends AppFrame {
 
         // the dock opens the tools that were open before, except for a new project, and the Problems panel if there are
         // problems
-        problemsPanel.projectOpened();
-        dbImportChangesPanel.projectOpened();
+        ValidateAction.validate(app);
         if (project.getLocation() != null) {
             dock.restore();
         }
-        ValidateAction.validate(app);
+        ValidateAction.showProblems(app);
 
         if (mcpHandshakeNonce != null) {
             McpHandshakeWriter.write(

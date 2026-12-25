@@ -76,6 +76,7 @@ import org.apache.cayenne.modeler.ui.action.RunCgenAction;
 import org.apache.cayenne.modeler.ui.action.RunDbImportAction;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.project.ProjectComparators;
+import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.changes.DbImportChangesPanel;
 import org.apache.cayenne.reflect.PropertyUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -526,7 +527,7 @@ public class ProjectTree extends JTree
         session.entityResolver().addDataMap(e.getDataMap());
 
         positionNode(projectNode, newMapNode, ProjectComparators.forProjectChildren());
-        if (session.app().getFrame().getDbImportChangesPanel().isApplyingToMany()) {
+        if (DbImportChangesPanel.isApplyingToMany(session.app())) {
             setSelected(newMapNode);
         } else {
             navigateTo(newMapNode);

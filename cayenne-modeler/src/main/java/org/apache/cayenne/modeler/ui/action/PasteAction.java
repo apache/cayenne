@@ -42,6 +42,7 @@ import org.apache.cayenne.modeler.toolkit.copypaste.CMTransferable;
 import org.apache.cayenne.modeler.ui.project.querytype.QueryTypeDialog;
 import org.apache.cayenne.modeler.undo.PasteCompoundUndoableEdit;
 import org.apache.cayenne.modeler.undo.PasteUndoableEdit;
+import org.apache.cayenne.modeler.ui.logconsole.LogConsole;
 import org.apache.cayenne.query.Query;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -131,7 +132,7 @@ public class PasteAction extends AppAction implements FlavorListener {
             // do nothing
         } catch (Exception ex) {
             LOGGER.error("Paste Error", ex);
-            app.getLogConsole().showLatest();
+            LogConsole.showLatest(app);
         }
     }
 

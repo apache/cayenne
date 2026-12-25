@@ -20,7 +20,7 @@ package org.apache.cayenne.modeler.ui.logconsole;
 
 import org.apache.cayenne.modeler.toolkit.Fonts;
 import org.apache.cayenne.modeler.Application;
-import org.apache.cayenne.modeler.log.LogAppender;
+import org.apache.cayenne.modeler.log.LogStore;
 import org.apache.cayenne.modeler.toolkit.icon.IconFactory;
 import org.apache.cayenne.modeler.toolkit.AppPanel;
 import org.apache.cayenne.modeler.ui.dock.DockTool;
@@ -51,14 +51,12 @@ import java.awt.event.KeyEvent;
 import java.awt.geom.Rectangle2D;
 
 /**
- * Modeler log console — a panel with a text area filled with log messages of the application. Shown as the "Logs"
- * tool of the main frame dock.
+ * Modeler log console — a panel with a text area that shows the log messages collected in the {@link LogStore}. Shown
+ * as the "Logs" tool of the main frame dock.
  */
-public class LogConsole extends AppPanel implements LogAppender, DockTool {
+public class LogConsole extends AppPanel implements DockTool {
 
     public static final String ID = "log";
-
-    private static final int TEXT_MAX_LENGTH = 500000;
 
     private static final MutableAttributeSet ERROR_STYLE;
     private static final MutableAttributeSet FATAL_STYLE;
@@ -84,6 +82,8 @@ public class LogConsole extends AppPanel implements LogAppender, DockTool {
         StyleConstants.setForeground(DEBUG_STYLE, Color.GRAY);
     }
 
+    private final LogStore log;
+    private final LogStore.Listener logListener;
     private final JTextComponent logView;
     private final JPanel toolbar;
     private final JButton clearButton;
@@ -92,6 +92,8 @@ public class LogConsole extends AppPanel implements LogAppender, DockTool {
 
     public LogConsole(Application app) {
         super(app);
+        this.log = app.getLog();
+        this.logListener = new LogListener();
         this.logView = new JTextPane();
         this.toolbar = new JPanel();
         this.clearButton = new JButton("Clear All");
@@ -134,10 +136,12 @@ public class LogConsole extends AppPanel implements LogAppender, DockTool {
     }
 
     private void initBindings() {
-        clearButton.addActionListener(e -> clear());
-        clearItem.addActionListener(e -> clear());
+        clearButton.addActionListener(e -> log.clear());
+        clearItem.addActionListener(e -> log.clear());
         copyItem.addActionListener(e -> logView.copy());
         logView.addCaretListener(e -> copyItem.setEnabled(e.getDot() != e.getMark()));
+
+        log.addListener(logListener).forEach(this::append);
     }
 
     @Override
@@ -160,14 +164,19 @@ public class LogConsole extends AppPanel implements LogAppender, DockTool {
         return toolbar;
     }
 
+    @Override
+    public void closed() {
+        log.removeListener(logListener);
+    }
+
     /**
      * Opens the console in the main frame dock and scrolls it to the last message.
      */
-    public void showLatest() {
-        app.getFrame().getDock().show(ID);
+    public static void showLatest(Application app) {
+        LogConsole console = (LogConsole) app.getFrame().getDock().show(ID);
 
         // the text has no size until the dock is laid out
-        SwingUtilities.invokeLater(this::scrollToEnd);
+        SwingUtilities.invokeLater(console::scrollToEnd);
     }
 
     private void scrollToEnd() {
@@ -180,20 +189,11 @@ public class LogConsole extends AppPanel implements LogAppender, DockTool {
         }
     }
 
-    public void clear() {
-        logView.setText("");
-    }
-
-    @Override
-    public void appendMessage(String level, String formattedMessage) {
+    private void append(LogStore.Message message) {
         Document doc = logView.getDocument();
 
-        if (doc.getLength() > TEXT_MAX_LENGTH) {
-            clear();
-        }
-
         try {
-            doc.insertString(doc.getLength(), formattedMessage, styleFor(level));
+            doc.insertString(doc.getLength(), message.text(), styleFor(message.level()));
 
             // moving the caret would drop the selection before the user has a chance to copy it
             if (logView.getSelectionStart() == logView.getSelectionEnd()) {
@@ -211,5 +211,19 @@ public class LogConsole extends AppPanel implements LogAppender, DockTool {
             case "INFO" -> INFO_STYLE;
             default -> DEBUG_STYLE;
         };
+    }
+
+    // the messages may be logged in any thread
+    private class LogListener implements LogStore.Listener {
+
+        @Override
+        public void messageAppended(LogStore.Message message) {
+            SwingUtilities.invokeLater(() -> append(message));
+        }
+
+        @Override
+        public void cleared() {
+            SwingUtilities.invokeLater(() -> logView.setText(""));
+        }
     }
 }

@@ -46,6 +46,7 @@ import org.apache.cayenne.modeler.event.model.QueryEvent;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.toolkit.AppAction;
 import org.apache.cayenne.modeler.pref.adapters.FileChooserPrefs;
+import org.apache.cayenne.modeler.ui.logconsole.LogConsole;
 import org.apache.cayenne.wocompat.EOModelProcessor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -131,7 +132,7 @@ public class ImportEOModelAction extends AppAction {
             addDataMap(map, currentMap);
         } catch (Exception ex) {
             LOGGER.error("EOModel Loading Exception", ex);
-            app.getLogConsole().showLatest();
+            LogConsole.showLatest(app);
         }
     }
 

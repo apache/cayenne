@@ -52,4 +52,11 @@ public interface DockTool {
     default JComponent toolbar() {
         return null;
     }
+
+    /**
+     * Called after the tool is removed from the dock. The dock doesn't use it again, and creates a new one when it is
+     * needed, so this is the place to stop listening to anything that outlives the tool.
+     */
+    default void closed() {
+    }
 }

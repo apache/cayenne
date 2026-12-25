@@ -24,6 +24,7 @@ import org.apache.cayenne.project.ProjectNode;
 import org.apache.cayenne.modeler.Application;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.toolkit.icon.IconFactory;
+import org.apache.cayenne.modeler.ui.logconsole.LogConsole;
 import org.apache.cayenne.project.Project;
 import java.util.Objects;
 import org.slf4j.Logger;
@@ -148,7 +149,7 @@ public abstract class AppAction extends AbstractAction {
             performAction(e);
         } catch (Throwable th) {
             LOGGER.error("Action Exception: {}", getValue(Action.DEFAULT), th);
-            app.getLogConsole().showLatest();
+            LogConsole.showLatest(app);
         }
     }
 

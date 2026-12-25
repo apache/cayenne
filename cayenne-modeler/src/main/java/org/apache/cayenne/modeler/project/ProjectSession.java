@@ -414,7 +414,7 @@ public class ProjectSession {
     }
 
     public void removeDbRelationshipListener(DbRelationshipListener listener) {
-        listeners.add(DbRelationshipListener.class, listener);
+        listeners.remove(DbRelationshipListener.class, listener);
     }
 
     public void addDbRelationshipDisplayListener(DbRelationshipDisplayListener listener) {
@@ -449,8 +449,16 @@ public class ProjectSession {
         listeners.add(ProcedureListener.class, listener);
     }
 
+    public void removeProcedureListener(ProcedureListener listener) {
+        listeners.remove(ProcedureListener.class, listener);
+    }
+
     public void addProcedureParameterListener(ProcedureParameterListener listener) {
         listeners.add(ProcedureParameterListener.class, listener);
+    }
+
+    public void removeProcedureParameterListener(ProcedureParameterListener listener) {
+        listeners.remove(ProcedureParameterListener.class, listener);
     }
 
     public void addProcedureParameterDisplayListener(ProcedureParameterDisplayListener listener) {

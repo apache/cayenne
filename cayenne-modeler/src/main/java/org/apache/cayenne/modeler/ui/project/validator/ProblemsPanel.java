@@ -55,6 +55,7 @@ import javax.swing.KeyStroke;
 import javax.swing.Scrollable;
 import javax.swing.SwingConstants;
 import javax.swing.UIManager;
+import javax.swing.event.ChangeListener;
 
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.project.Project;
@@ -109,7 +110,8 @@ public class ProblemsPanel extends AppPanel implements DockTool {
     private final JPanel content;
     private final List<ProblemsRow> rows;
 
-    private ValidationState state;
+    private final ValidationState state;
+    private final ChangeListener stateListener;
     private List<ValidationFailure> shown;
     private Set<String> collapsed;
 
@@ -121,6 +123,8 @@ public class ProblemsPanel extends AppPanel implements DockTool {
     public ProblemsPanel(Application app, ProjectSession session) {
         super(app);
         this.session = session;
+        this.state = session.validation();
+        this.stateListener = e -> refresh();
         this.toolbar = new JPanel();
         this.statusLabel = new JLabel();
         this.inspectionsOffButton = GlyphButtons.flat(new JButton());
@@ -131,11 +135,12 @@ public class ProblemsPanel extends AppPanel implements DockTool {
         this.content = new JPanel(cards);
         this.rows = new ArrayList<>();
         this.shown = List.of();
-        this.collapsed = Set.of();
+        this.collapsed = prefs().getCollapsed();
         this.similarShown = new HashSet<>();
 
         initLayout();
         initBindings();
+        state.addChangeListener(stateListener);
         refresh();
     }
 
@@ -261,21 +266,9 @@ public class ProblemsPanel extends AppPanel implements DockTool {
         return toolbar;
     }
 
-    /**
-     * Starts showing the problems of the project opened in the session.
-     */
-    public void projectOpened() {
-        this.state = session.validation();
-        this.collapsed = prefs().getCollapsed();
-        state.addChangeListener(e -> refresh());
-        refresh();
-    }
-
-    public void projectClosed() {
-        this.state = null;
-        this.collapsed = Set.of();
-        similarShown.clear();
-        refresh();
+    @Override
+    public void closed() {
+        state.removeChangeListener(stateListener);
     }
 
     private ProblemsPrefs prefs() {
@@ -283,7 +276,7 @@ public class ProblemsPanel extends AppPanel implements DockTool {
     }
 
     private void refresh() {
-        List<ValidationFailure> failures = state != null ? state.getFullResult() : List.of();
+        List<ValidationFailure> failures = state.getFullResult();
         boolean changed = !failures.equals(shown);
         boolean hadProblems = !shown.isEmpty();
         this.shown = failures;
@@ -292,7 +285,7 @@ public class ProblemsPanel extends AppPanel implements DockTool {
         }
 
         // a new run lists the similar problems short again
-        int runs = state != null ? state.getRuns() : 0;
+        int runs = state.getRuns();
         if (runs != shownRuns) {
             shownRuns = runs;
             similarShown.clear();
@@ -306,13 +299,11 @@ public class ProblemsPanel extends AppPanel implements DockTool {
     }
 
     private void showStatus() {
-        validateButton.setEnabled(state != null);
-
         // no count when there are none, as the list says "No problems"
         int count = shown.size();
         statusLabel.setText(count == 0 ? "" : count == 1 ? "1 problem" : count + " problems");
 
-        int off = state != null ? state.getDisabledCount() : 0;
+        int off = state.getDisabledCount();
         inspectionsOffButton.setVisible(off > 0);
         inspectionsOffButton.setText(off == 1 ? "1 inspection off" : off + " inspections off");
     }
@@ -414,7 +405,7 @@ public class ProblemsPanel extends AppPanel implements DockTool {
         list.add(Box.createVerticalGlue());
         sizeMemberColumn();
 
-        emptyLabel.setText(state != null && state.hasRun() ? "No problems" : "");
+        emptyLabel.setText(state.hasRun() ? "No problems" : "");
         cards.show(content, rows.isEmpty() ? EMPTY_CARD : LIST_CARD);
 
         list.revalidate();

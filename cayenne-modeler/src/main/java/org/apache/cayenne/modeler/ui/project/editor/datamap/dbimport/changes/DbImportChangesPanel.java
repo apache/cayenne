@@ -92,6 +92,7 @@ public class DbImportChangesPanel extends AppPanel implements DockTool {
     private static final int NAME_MAX_END = 460;
 
     private final ProjectSession session;
+    private final ModelListener modelListener;
 
     private final JPanel toolbar;
     private final JLabel statusLabel;
@@ -124,6 +125,7 @@ public class DbImportChangesPanel extends AppPanel implements DockTool {
     public DbImportChangesPanel(Application app, ProjectSession session) {
         super(app);
         this.session = session;
+        this.modelListener = new ModelListener();
 
         this.toolbar = new JPanel();
         this.statusLabel = new JLabel();
@@ -223,6 +225,14 @@ public class DbImportChangesPanel extends AppPanel implements DockTool {
         discardButton.addActionListener(e -> clear());
         cancelButton.addActionListener(e -> clear());
         applyButton.addActionListener(e -> apply());
+
+        // an edited DataMap may no longer fit the changes found by the import
+        session.addDataMapListener(modelListener);
+        session.addDbEntityListener(modelListener);
+        session.addDbAttributeListener(modelListener);
+        session.addDbRelationshipListener(modelListener);
+        session.addProcedureListener(modelListener);
+        session.addProcedureParameterListener(modelListener);
     }
 
     @Override
@@ -245,37 +255,38 @@ public class DbImportChangesPanel extends AppPanel implements DockTool {
         return toolbar;
     }
 
-    /**
-     * Starts watching the DataMaps of the project opened in the session, as an edited DataMap may no longer fit the
-     * changes found by the import.
-     */
-    public void projectOpened() {
-        ModelListener listener = new ModelListener();
-        session.addDataMapListener(listener);
-        session.addDbEntityListener(listener);
-        session.addDbAttributeListener(listener);
-        session.addDbRelationshipListener(listener);
-        session.addProcedureListener(listener);
-        session.addProcedureParameterListener(listener);
-    }
+    // stops the import, if it is running, and drops the changes
+    @Override
+    public void closed() {
+        if (run != null) {
+            run.stop();
+            run = null;
+        }
 
-    public void projectClosed() {
-        clear();
+        session.removeDataMapListener(modelListener);
+        session.removeDbEntityListener(modelListener);
+        session.removeDbAttributeListener(modelListener);
+        session.removeDbRelationshipListener(modelListener);
+        session.removeProcedureListener(modelListener);
+        session.removeProcedureParameterListener(modelListener);
     }
 
     /**
      * Returns whether the changes are being applied to more than one DataMap.
      */
-    public boolean isApplyingToMany() {
-        return applying.size() > 1;
+    public static boolean isApplyingToMany(Application app) {
+        return app.getFrame().getDock().getOpen(ID) instanceof DbImportChangesPanel panel && panel.applying.size() > 1;
     }
 
     /**
-     * Starts the import for the given DataMaps, and shows the changes it finds in place of the previous ones. If an
-     * import is running already, only shows its progress.
+     * Starts the import for the given DataMaps, and shows the changes it finds in the dock in place of the previous
+     * ones. If an import is running already, only shows its progress.
      */
-    public void run(Map<DataMap, DBConnector> connectors) {
-        app.getFrame().getDock().show(ID);
+    public static void run(Application app, Map<DataMap, DBConnector> connectors) {
+        ((DbImportChangesPanel) app.getFrame().getDock().show(ID)).run(connectors);
+    }
+
+    private void run(Map<DataMap, DBConnector> connectors) {
         if (run != null) {
             return;
         }

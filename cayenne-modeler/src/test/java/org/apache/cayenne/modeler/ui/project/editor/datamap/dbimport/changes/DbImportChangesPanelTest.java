@@ -95,7 +95,6 @@ public class DbImportChangesPanelTest {
         TestApplication application = new TestApplication();
         session = new TestSession(application, project);
         panel = new DbImportChangesPanel(application, session);
-        panel.projectOpened();
     }
 
     private DataMap addMap(String name) {

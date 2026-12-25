@@ -51,17 +51,19 @@ import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /**
  * The bottom dock of the main frame. Shows the open {@link DockTool}s as tabs, one at a time. The dock is mounted in
  * the frame only while it has open tools. The tabs can be reordered by dragging. The open tools, their order and the
  * selected tool are saved in the preferences. They are restored when a project opens, and closed, but not forgotten,
- * when it closes.
+ * when it closes. A tool exists only while it is open.
  */
 public class Dock extends JPanel {
 
@@ -71,6 +73,9 @@ public class Dock extends JPanel {
     private final JPanel header;
     private final JPanel toolbarSlot;
     private final JButton closeAllButton;
+    private final Map<String, Registration> registrations;
+
+    // the open tools
     private final Map<String, DockTool> tools;
     private final TabDragHandler dragHandler;
 
@@ -93,7 +98,8 @@ public class Dock extends JPanel {
         this.header = new JPanel();
         this.toolbarSlot = new JPanel(new BorderLayout());
         this.closeAllButton = GlyphButtons.glyph("\u2212", 22);
-        this.tools = new LinkedHashMap<>();
+        this.registrations = new HashMap<>();
+        this.tools = new HashMap<>();
         this.dragHandler = new TabDragHandler();
 
         initLayout();
@@ -157,20 +163,24 @@ public class Dock extends JPanel {
     }
 
     /**
-     * Makes the tool known to the dock. The tool is not opened.
+     * Makes a tool known to the dock. The tool is not created until it is opened.
+     *
+     * @param factory   creates the tool each time it is opened
+     * @param restoring checked when a project opens, tells whether to open the tool if it was open the last time
      */
-    public void register(DockTool tool) {
-        tools.put(tool.id(), tool);
+    public void register(String id, Supplier<DockTool> factory, BooleanSupplier restoring) {
+        registrations.put(id, new Registration(factory, restoring));
     }
 
     /**
-     * Opens the tools saved in the preferences. Called when a project opens.
+     * Opens the tools saved in the preferences, except for those that have nothing to show. Called when a project
+     * opens.
      */
     public void restore() {
         for (String id : prefs.getOpen()) {
-            DockTool tool = tools.get(id);
-            if (tool != null && indexOf(id) < 0) {
-                insertTab(tool, tabs.getTabCount());
+            Registration registration = registrations.get(id);
+            if (registration != null && registration.restoring().getAsBoolean()) {
+                open(id);
             }
         }
 
@@ -185,14 +195,35 @@ public class Dock extends JPanel {
     /**
      * Opens the tool if needed and selects it.
      */
-    public void show(String id) {
-        DockTool tool = tool(id);
-        if (indexOf(id) < 0) {
-            insertTab(tool, tabs.getTabCount());
-        }
-
+    public DockTool show(String id) {
+        DockTool tool = open(id);
         tabs.setSelectedIndex(indexOf(id));
         sync();
+        return tool;
+    }
+
+    private DockTool open(String id) {
+        DockTool open = tools.get(id);
+        if (open != null) {
+            return open;
+        }
+
+        Registration registration = registrations.get(id);
+        if (registration == null) {
+            throw new IllegalArgumentException("Unknown dock tool: " + id);
+        }
+
+        DockTool tool = registration.factory().get();
+        tools.put(id, tool);
+        insertTab(tool, tabs.getTabCount());
+        return tool;
+    }
+
+    /**
+     * Returns the tool, or null if it is not open.
+     */
+    public DockTool getOpen(String id) {
+        return tools.get(id);
     }
 
     /**
@@ -243,6 +274,7 @@ public class Dock extends JPanel {
         if (i >= 0) {
             tabs.removeTabAt(i);
             sync();
+            tools.remove(id).closed();
         }
     }
 
@@ -253,6 +285,10 @@ public class Dock extends JPanel {
         if (tabs.getTabCount() > 0) {
             tabs.removeAll();
             sync();
+
+            List<DockTool> closed = new ArrayList<>(tools.values());
+            tools.clear();
+            closed.forEach(DockTool::closed);
         }
     }
 
@@ -270,10 +306,10 @@ public class Dock extends JPanel {
     }
 
     /**
-     * Updates the tool tab from {@link DockTool#title()} and {@link DockTool#icon()}.
+     * Updates the tool tab from {@link DockTool#title()} and {@link DockTool#icon()}, if the tool is open.
      */
     public void titleChanged(String id) {
-        DockTool tool = tool(id);
+        DockTool tool = tools.get(id);
         int i = indexOf(id);
         if (i >= 0) {
             tabs.setTitleAt(i, tool.title());
@@ -346,14 +382,6 @@ public class Dock extends JPanel {
         tabs.insertTab(tool.title(), tool.icon(), tool.component(), null, index);
     }
 
-    private DockTool tool(String id) {
-        DockTool tool = tools.get(id);
-        if (tool == null) {
-            throw new IllegalArgumentException("Unknown dock tool: " + id);
-        }
-        return tool;
-    }
-
     private int indexOf(String id) {
         DockTool tool = tools.get(id);
         return tool != null ? tabs.indexOfComponent(tool.component()) : -1;
@@ -367,6 +395,9 @@ public class Dock extends JPanel {
             }
         }
         throw new IllegalStateException("No dock tool at tab " + index);
+    }
+
+    private record Registration(Supplier<DockTool> factory, BooleanSupplier restoring) {
     }
 
     // reorders the tabs while one of them is being dragged

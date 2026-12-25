@@ -25,6 +25,7 @@ import org.apache.cayenne.dbsync.DbSyncModule;
 import org.apache.cayenne.di.DIBootstrap;
 import org.apache.cayenne.di.Injector;
 import org.apache.cayenne.modeler.pref.dbconnector.DBConnectors;
+import org.apache.cayenne.modeler.log.LogStore;
 import org.apache.cayenne.modeler.log.ModelerLogFactory;
 import org.apache.cayenne.modeler.platform.UIInitializer;
 import org.apache.cayenne.modeler.toolkit.filechooser.CMFileChooser;
@@ -41,7 +42,6 @@ import org.apache.cayenne.modeler.service.validator.ConfigurableProjectValidator
 import org.apache.cayenne.modeler.ui.MainFrame;
 import org.apache.cayenne.modeler.ui.action.OpenProjectAction;
 import org.apache.cayenne.modeler.ui.action.ShowLogConsoleAction;
-import org.apache.cayenne.modeler.ui.logconsole.LogConsole;
 import org.apache.cayenne.modeler.undo.CayenneUndoManager;
 import org.apache.cayenne.projecttools.ProjectNodeParentGetter;
 import org.apache.cayenne.projecttools.ProjectToolsModule;
@@ -93,8 +93,8 @@ public class Application {
     private final PrefsManager prefsManager;
     private final ConfigurableProjectValidator projectValidator;
     private final CliArgs cli;
+    private final LogStore log;
     private GlobalActions actionManager;
-    private LogConsole logConsole;
     private MainFrame frame;
     private CayenneUndoManager undoManager;
     private DBConnectors dbConnectors;
@@ -109,6 +109,7 @@ public class Application {
         this.prefsLocator = new PrefsLocator();
         this.prefsManager = new PrefsManager(prefsLocator);
         this.projectValidator = new ConfigurableProjectValidator(this);
+        this.log = new LogStore();
     }
 
 
@@ -167,8 +168,8 @@ public class Application {
         return frame;
     }
 
-    public LogConsole getLogConsole() {
-        return logConsole;
+    public LogStore getLog() {
+        return log;
     }
 
     public CliArgs getCli() {
@@ -181,8 +182,7 @@ public class Application {
                 this,
                 injector.getInstance(ProjectNodeParentGetter.class));
 
-        this.logConsole = new LogConsole(this);
-        ModelerLogFactory.setAppender(logConsole);
+        ModelerLogFactory.setAppender(log);
 
         getPrefsManager().runMigrations();
 
@@ -197,10 +197,6 @@ public class Application {
         // open up
         frame.onStartup();
 
-        // the dock opens the tools saved in the prefs when a project opens
-        frame.getDock().register(logConsole);
-        frame.getDock().register(frame.getProblemsPanel());
-        frame.getDock().register(frame.getDbImportChangesPanel());
         actionManager.getAction(ShowLogConsoleAction.class).bind(frame.getDock());
         getFrame().setVisible(true);
 

@@ -122,6 +122,10 @@ public class ValidationState {
         listeners.add(ChangeListener.class, listener);
     }
 
+    public void removeChangeListener(ChangeListener listener) {
+        listeners.remove(ChangeListener.class, listener);
+    }
+
     /**
      * Stores the result of a full validation run, dropping the results of the live checks.
      */

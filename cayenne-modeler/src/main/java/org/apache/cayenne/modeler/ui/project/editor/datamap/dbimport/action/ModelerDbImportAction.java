@@ -23,6 +23,7 @@ import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.modeler.Application;
 import org.apache.cayenne.modeler.pref.dbconnector.DBConnector;
 import org.apache.cayenne.modeler.ui.action.DBConnectionAwareAction;
+import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.changes.DbImportChangesPanel;
 
 import java.awt.event.ActionEvent;
 import java.util.Collection;
@@ -59,7 +60,7 @@ public class ModelerDbImportAction extends DBConnectionAwareAction {
         }
 
         if (!connectors.isEmpty()) {
-            app.getFrame().getDbImportChangesPanel().run(connectors);
+            DbImportChangesPanel.run(app, connectors);
         }
     }
 
