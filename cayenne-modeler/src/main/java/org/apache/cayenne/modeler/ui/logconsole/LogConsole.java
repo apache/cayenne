@@ -24,14 +24,16 @@ import org.apache.cayenne.modeler.log.LogAppender;
 import org.apache.cayenne.modeler.toolkit.icon.IconFactory;
 import org.apache.cayenne.modeler.toolkit.AppPanel;
 import org.apache.cayenne.modeler.ui.dock.DockTool;
-import org.apache.cayenne.util.Util;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComponent;
+import javax.swing.JMenuItem;
+import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
 import javax.swing.JTextPane;
 import javax.swing.JToolBar;
+import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 import javax.swing.text.AttributeSet;
 import javax.swing.text.BadLocationException;
@@ -44,8 +46,7 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Toolkit;
-import java.awt.datatransfer.Clipboard;
-import java.awt.datatransfer.StringSelection;
+import java.awt.event.KeyEvent;
 import java.awt.geom.Rectangle2D;
 
 /**
@@ -85,14 +86,14 @@ public class LogConsole extends AppPanel implements LogAppender, DockTool {
     private final JTextComponent logView;
     private final JToolBar toolbar;
     private final JButton clearItem;
-    private final JButton copyItem;
+    private final JMenuItem copyItem;
 
     public LogConsole(Application app) {
         super(app);
         this.logView = new JTextPane();
         this.toolbar = new JToolBar();
         this.clearItem = new JButton(IconFactory.buildIcon("icon-trash.png"));
-        this.copyItem = new JButton(IconFactory.buildIcon("icon-copy.png"));
+        this.copyItem = new JMenuItem("Copy", IconFactory.buildIcon("icon-copy.png"));
 
         initLayout();
         initBindings();
@@ -106,16 +107,21 @@ public class LogConsole extends AppPanel implements LogAppender, DockTool {
         toolbar.setOpaque(false);
         toolbar.setBorder(null);
 
-        copyItem.setToolTipText("Copy the selected text, or the whole log");
-        copyItem.setFocusable(false);
-        toolbar.add(copyItem);
-
         clearItem.setToolTipText("Clear the log");
         clearItem.setFocusable(false);
         toolbar.add(clearItem);
 
         logView.setFont(Fonts.monospaced(Font.PLAIN, 12));
         logView.setEditable(false);
+
+        // the shortcut itself is handled by the text component, here it is only a hint
+        copyItem.setAccelerator(
+                KeyStroke.getKeyStroke(KeyEvent.VK_C, Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx()));
+        copyItem.setEnabled(false);
+
+        JPopupMenu popup = new JPopupMenu();
+        popup.add(copyItem);
+        logView.setComponentPopupMenu(popup);
 
         JScrollPane scrollPane = new JScrollPane(logView);
         scrollPane.setBorder(BorderFactory.createEmptyBorder());
@@ -124,7 +130,8 @@ public class LogConsole extends AppPanel implements LogAppender, DockTool {
 
     private void initBindings() {
         clearItem.addActionListener(e -> clear());
-        copyItem.addActionListener(e -> copy());
+        copyItem.addActionListener(e -> logView.copy());
+        logView.addCaretListener(e -> copyItem.setEnabled(e.getDot() != e.getMark()));
     }
 
     @Override
@@ -171,23 +178,6 @@ public class LogConsole extends AppPanel implements LogAppender, DockTool {
         logView.setText("");
     }
 
-    public void copy() {
-        String selectedText = logView.getSelectedText();
-
-        if (Util.isEmptyString(selectedText)) {
-            Document doc = logView.getDocument();
-            try {
-                selectedText = doc.getText(0, doc.getLength());
-            } catch (BadLocationException e) {
-                return;
-            }
-        }
-
-        Clipboard sysClip = Toolkit.getDefaultToolkit().getSystemClipboard();
-        StringSelection data = new StringSelection(selectedText);
-        sysClip.setContents(data, data);
-    }
-
     @Override
     public void appendMessage(String level, String formattedMessage) {
         Document doc = logView.getDocument();
@@ -198,7 +188,11 @@ public class LogConsole extends AppPanel implements LogAppender, DockTool {
 
         try {
             doc.insertString(doc.getLength(), formattedMessage, styleFor(level));
-            logView.setCaretPosition(doc.getLength() - 1);
+
+            // moving the caret would drop the selection before the user has a chance to copy it
+            if (logView.getSelectionStart() == logView.getSelectionEnd()) {
+                logView.setCaretPosition(doc.getLength() - 1);
+            }
         } catch (BadLocationException ignored) {
         }
     }
