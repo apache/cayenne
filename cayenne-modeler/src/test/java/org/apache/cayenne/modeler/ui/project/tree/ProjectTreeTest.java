@@ -24,11 +24,15 @@ import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.modeler.Application;
 import org.apache.cayenne.modeler.CliArgs;
+import org.apache.cayenne.modeler.event.display.EditorHighlights;
+import org.apache.cayenne.modeler.event.display.EditorPart;
+import org.apache.cayenne.modeler.event.display.MultipleObjectsDisplayEvent;
 import org.apache.cayenne.modeler.event.model.DbEntityEvent;
 import org.apache.cayenne.modeler.platform.UIInitializer;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.service.action.GlobalActions;
 import org.apache.cayenne.project.Project;
+import org.apache.cayenne.project.ProjectNode;
 import org.apache.cayenne.projecttools.DefaultProjectNodeParentGetter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -61,8 +65,8 @@ public class ProjectTreeTest {
         tree = new ProjectTree(session);
 
         displayed = new ArrayList<>();
-        session.addDataMapDisplayListener(e -> displayed.add(e.getDataMap()));
-        session.addDbEntityDisplayListener(e -> displayed.add(e.getEntity()));
+        session.addDataMapDisplayListener(e -> displayed.add(e.dataMap()));
+        session.addDbEntityDisplayListener(e -> displayed.add(e.entity()));
     }
 
     @Test
@@ -88,6 +92,35 @@ public class ProjectTreeTest {
 
         session.navigator().leaveRemoved(map, artist);
         assertEquals(List.of(map), displayed);
+    }
+
+    @Test
+    public void manySelected_DisplayedOnce() {
+        DbEntity painting = new DbEntity("PAINTING");
+        for (DbEntity entity : List.of(artist, painting)) {
+            map.addDbEntity(entity);
+            session.fireDbEntityEvent(DbEntityEvent.ofAdd(this, entity));
+        }
+
+        List<ProjectNode[]> selected = new ArrayList<>();
+        session.addMultipleObjectsDisplayListener(e -> selected.add(e.nodes()));
+
+        session.displayMultipleObjects(new MultipleObjectsDisplayEvent(map, artist, painting));
+
+        assertEquals(2, tree.getSelectionCount());
+
+        // the test event, and the one that the tree sends on the change of its selection. The tree ignores the latter
+        assertEquals(2, selected.size());
+    }
+
+    @Test
+    public void sameProject_GoesToEditorPart() {
+        session.navigator().goTo(session.project());
+
+        List<EditorPart> parts = new ArrayList<>();
+        session.addProjectDisplayListener(e -> parts.add(e.editorPart()));
+        session.navigator().goTo(session.project(), EditorPart.INSPECTIONS, EditorHighlights.NONE);
+        assertEquals(List.of(EditorPart.INSPECTIONS), parts);
     }
 
     static class TestApplication extends Application {

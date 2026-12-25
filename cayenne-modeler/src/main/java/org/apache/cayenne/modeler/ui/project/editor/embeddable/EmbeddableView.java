@@ -79,8 +79,8 @@ public class EmbeddableView extends ProjectTabbedPane {
     }
 
     private void currentEmbeddableChanged(EmbeddableDisplayEvent e) {
-        Embeddable emb = e.getEmbeddable();
-        if (e.isMainTabFocus() && emb != null) {
+        Embeddable emb = e.embeddable();
+        if (e.mainTabFocus() && emb != null) {
 
             if (getSelectedComponent() != embeddablePanel) {
                 setSelectedComponent(embeddablePanel);
@@ -89,14 +89,14 @@ public class EmbeddableView extends ProjectTabbedPane {
         }
 
         resetRemoveButtons();
-        setVisible(e.getEmbeddable() != null);
+        setVisible(e.embeddable() != null);
     }
 
     private void currentEmbeddableAttributeChanged(EmbeddableAttributeDisplayEvent e) {
-        if (e.getEmbeddable() == null)
+        if (e.embeddable() == null)
             return;
 
-        EmbeddableAttribute[] attrs = e.getEmbeddableAttributes();
+        EmbeddableAttribute[] attrs = e.attributes();
         EmbeddableAttribute[] embAttrs = new EmbeddableAttribute[attrs.length];
 
         System.arraycopy(attrs, 0, embAttrs, 0, attrs.length);
@@ -107,8 +107,8 @@ public class EmbeddableView extends ProjectTabbedPane {
         }
 
         attributesPanel.selectAttributes(embAttrs);
-        if (e.isRevealing()) {
-            attributesPanel.revealSelected(e.getEditorPart());
+        if (e.revealing()) {
+            attributesPanel.revealSelected(e.editorPart());
         }
     }
 }

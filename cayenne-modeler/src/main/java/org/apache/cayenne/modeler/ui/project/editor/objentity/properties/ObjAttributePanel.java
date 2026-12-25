@@ -285,22 +285,18 @@ public class ObjAttributePanel extends ProjectPanel implements ObjEntityDisplayL
     }
 
     public void objEntitySelected(ObjEntityDisplayEvent e) {
-        if (e.getSource() == this) {
-            return;
-        }
-
-        ObjEntity entity = e.getEntity();
+        ObjEntity entity = e.entity();
 
         // Important: process event even if this is the same entity,
         // since the inheritance structure might have changed
         if (entity != null) {
             rebuildTable(entity);
-            table.highlightRows(e.getHighlights()::ofMember);
+            table.highlightRows(e.highlights()::ofMember);
         }
 
         // if an entity was selected on a tree,
         // unselect currently selected row
-        if (e.isUnselectAttributes()) {
+        if (e.unselectAttributes()) {
             table.clearSelection();
         }
     }
@@ -487,7 +483,6 @@ public class ObjAttributePanel extends ProjectPanel implements ObjEntityDisplayL
         }
 
         session.displayObjAttribute(new ObjAttributeDisplayEvent(
-                this,
                 session.getSelectedProject(),
                 session.getSelectedDataMap(),
                 session.getSelectedObjEntity(),

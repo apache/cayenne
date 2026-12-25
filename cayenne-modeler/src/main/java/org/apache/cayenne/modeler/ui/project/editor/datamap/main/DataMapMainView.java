@@ -124,7 +124,7 @@ public class DataMapMainView extends ProjectPanel {
         updateDefaultSuperclass.addActionListener(e -> updateDefaultSuperclass());
         updateDefaultLockType.addActionListener(e -> updateDefaultLockType());
         session.addDataMapDisplayListener(e -> {
-            DataMap map = e.getDataMap();
+            DataMap map = e.dataMap();
             if (map != null) {
                 initFromModel(map);
                 components.objectDisplayed(e);

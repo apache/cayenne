@@ -170,8 +170,8 @@ public class DbImportTab extends ProjectPanel {
         });
 
         session.addDataMapDisplayListener(e -> {
-            if (e.getDataMap() != null) {
-                showDataMap(e.getDataMap());
+            if (e.dataMap() != null) {
+                showDataMap(e.dataMap());
             }
         });
     }

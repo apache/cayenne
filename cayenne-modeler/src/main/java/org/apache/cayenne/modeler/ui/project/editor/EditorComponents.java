@@ -80,9 +80,9 @@ public class EditorComponents {
      * latter runs after the event is processed, as the editors select their tabs while processing it.
      */
     public void objectDisplayed(DisplayEvent e) {
-        highlight(e.getHighlights());
+        highlight(e.highlights());
 
-        Entry entry = e.getEditorPart() != null ? entries.get(e.getEditorPart()) : null;
+        Entry entry = e.editorPart() != null ? entries.get(e.editorPart()) : null;
         if (entry != null) {
             SwingUtilities.invokeLater(() -> ComponentRevealer.reveal(entry.component()));
         }

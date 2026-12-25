@@ -408,7 +408,6 @@ public class DbRelationshipDialog extends ProjectDialog {
             session.fireDbRelationshipEvent(DbRelationshipEvent.ofAdd(this, relationship, dbEntity));
 
             DbRelationshipDisplayEvent rde = new DbRelationshipDisplayEvent(
-                    this,
                     session.project(),
                     session.getSelectedDataMap(),
                     dbEntity,

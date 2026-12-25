@@ -23,38 +23,21 @@ import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.Embeddable;
 import org.apache.cayenne.map.EmbeddableAttribute;
 
-public class EmbeddableAttributeDisplayEvent extends DisplayEvent {
+public record EmbeddableAttributeDisplayEvent(
+        Project project,
+        DataMap dataMap,
+        Embeddable embeddable,
+        boolean revealing,
+        EditorPart editorPart,
+        EditorHighlights highlights,
+        EmbeddableAttribute... attributes) implements DisplayEvent {
 
-    private final Project project;
-    private final DataMap dataMap;
-    private final Embeddable embeddable;
-    private final EmbeddableAttribute[] embeddableAttributes;
+    public EmbeddableAttributeDisplayEvent(
+            Project project,
+            DataMap dataMap,
+            Embeddable embeddable,
+            EmbeddableAttribute... attributes) {
 
-    public EmbeddableAttributeDisplayEvent(Object src,
-                                           Project project,
-                                           DataMap dataMap,
-                                           Embeddable embeddable,
-                                           EmbeddableAttribute... embeddableAttributes) {
-        super(src);
-        this.project = project;
-        this.dataMap = dataMap;
-        this.embeddable = embeddable;
-        this.embeddableAttributes = embeddableAttributes;
-    }
-
-    public Project getProject() {
-        return project;
-    }
-
-    public DataMap getDataMap() {
-        return dataMap;
-    }
-
-    public Embeddable getEmbeddable() {
-        return embeddable;
-    }
-
-    public EmbeddableAttribute[] getEmbeddableAttributes() {
-        return embeddableAttributes;
+        this(project, dataMap, embeddable, false, null, EditorHighlights.NONE, attributes);
     }
 }

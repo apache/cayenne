@@ -20,25 +20,6 @@ package org.apache.cayenne.modeler.event.display;
 
 import org.apache.cayenne.project.ProjectNode;
 
-/**
- * Display event for several selected objects
- */
-public class MultipleObjectsDisplayEvent extends DisplayEvent {
-
-    private final ProjectNode[] nodes;
-    private final ProjectNode parentNode;
-
-    public MultipleObjectsDisplayEvent(Object src, ProjectNode parentNode, ProjectNode... nodes) {
-        super(src);
-        this.parentNode = parentNode;
-        this.nodes = nodes;
-    }
-
-    public ProjectNode[] getNodes() {
-        return nodes;
-    }
-
-    public ProjectNode getParentNode() {
-        return parentNode;
-    }
+public record MultipleObjectsDisplayEvent(ProjectNode parentNode, ProjectNode... nodes)
+        implements DisplayEvent {
 }

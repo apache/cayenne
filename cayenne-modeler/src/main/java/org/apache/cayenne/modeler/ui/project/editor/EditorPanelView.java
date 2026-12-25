@@ -102,14 +102,14 @@ public class EditorPanelView extends ProjectPanel {
     }
 
     private void initBindings() {
-        session.addProjectDisplayListener(e -> detailLayout.show(this, e.getProject() == null ? EMPTY_VIEW : PROJECT_VIEW));
-        session.addDataMapDisplayListener(e -> detailLayout.show(this, e.getDataMap() == null ? EMPTY_VIEW : DATA_MAP_VIEW));
-        session.addObjEntityDisplayListener(e -> detailLayout.show(this, e.getEntity() == null ? EMPTY_VIEW : OBJ_VIEW));
-        session.addDbEntityDisplayListener(e -> detailLayout.show(this, e.getEntity() == null ? EMPTY_VIEW : DB_VIEW));
-        session.addProcedureDisplayListener(e -> detailLayout.show(this, e.getProcedure() == null ? EMPTY_VIEW : PROCEDURE_VIEW));
+        session.addProjectDisplayListener(e -> detailLayout.show(this, e.project() == null ? EMPTY_VIEW : PROJECT_VIEW));
+        session.addDataMapDisplayListener(e -> detailLayout.show(this, e.dataMap() == null ? EMPTY_VIEW : DATA_MAP_VIEW));
+        session.addObjEntityDisplayListener(e -> detailLayout.show(this, e.entity() == null ? EMPTY_VIEW : OBJ_VIEW));
+        session.addDbEntityDisplayListener(e -> detailLayout.show(this, e.entity() == null ? EMPTY_VIEW : DB_VIEW));
+        session.addProcedureDisplayListener(e -> detailLayout.show(this, e.procedure() == null ? EMPTY_VIEW : PROCEDURE_VIEW));
         session.addQueryDisplayListener(this::querySelected);
         session.addMultipleObjectsDisplayListener(e -> detailLayout.show(this, EMPTY_VIEW));
-        session.addEmbeddableDisplayListener(e -> detailLayout.show(this, e.getEmbeddable() == null ? EMPTY_VIEW : EMBEDDABLE_VIEW));
+        session.addEmbeddableDisplayListener(e -> detailLayout.show(this, e.embeddable() == null ? EMPTY_VIEW : EMBEDDABLE_VIEW));
     }
 
     public ObjectSelectTabbedView getObjectSelectView() {
@@ -145,7 +145,7 @@ public class EditorPanelView extends ProjectPanel {
     }
 
     private void querySelected(QueryDisplayEvent e) {
-        NamedQuery query = e.getQuery();
+        NamedQuery query = e.query();
 
         switch (query) {
             case NamedSelectQuery ignored -> detailLayout.show(this, OBJECT_SELECT_VIEW);

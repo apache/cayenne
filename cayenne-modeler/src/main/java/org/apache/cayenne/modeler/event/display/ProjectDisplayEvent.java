@@ -20,16 +20,13 @@ package org.apache.cayenne.modeler.event.display;
 
 import org.apache.cayenne.project.Project;
 
-public class ProjectDisplayEvent extends DisplayEvent {
+public record ProjectDisplayEvent(
+        Project project,
+        boolean revealing,
+        EditorPart editorPart,
+        EditorHighlights highlights) implements DisplayEvent {
 
-    protected final Project project;
-
-    public ProjectDisplayEvent(Object src, Project project) {
-        super(src);
-        this.project = project;
-    }
-
-    public Project getProject() {
-        return project;
+    public ProjectDisplayEvent(Project project) {
+        this(project, false, null, EditorHighlights.NONE);
     }
 }

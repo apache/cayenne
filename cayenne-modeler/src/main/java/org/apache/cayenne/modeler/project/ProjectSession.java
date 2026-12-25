@@ -189,7 +189,7 @@ public class ProjectSession {
         addDbEntityDisplayListener(e -> globalActions.dbEntitySelected());
         addQueryDisplayListener(e -> globalActions.querySelected());
         addProcedureDisplayListener(e -> globalActions.procedureSelected());
-        addMultipleObjectsDisplayListener(e -> globalActions.objectsSelected(e.getNodes()));
+        addMultipleObjectsDisplayListener(e -> globalActions.objectsSelected(e.nodes()));
         addEmbeddableDisplayListener(e -> globalActions.embeddableSelected());
 
         this.validation = new ValidationState(project);
@@ -342,14 +342,6 @@ public class ProjectSession {
         listeners.remove(EditorHighlightsListener.class, listener);
     }
 
-    public void addInspectionDisplayListener(InspectionDisplayListener listener) {
-        listeners.add(InspectionDisplayListener.class, listener);
-    }
-
-    public void removeInspectionDisplayListener(InspectionDisplayListener listener) {
-        listeners.remove(InspectionDisplayListener.class, listener);
-    }
-
     public void addDataMapDisplayListener(DataMapDisplayListener listener) {
         listeners.add(DataMapDisplayListener.class, listener);
     }
@@ -487,20 +479,22 @@ public class ProjectSession {
     }
 
     public void displayProject(ProjectDisplayEvent e) {
-        boolean changed = e.getProject() != state.project || (
+        boolean changed = e.project() != state.project || (
                 state.dataMap != null || state.dbEntity != null || state.objEntity != null || state.procedure != null || state.query != null || state.embeddable != null
         );
 
         if (changed) {
             state = new State();
-            state.project = e.getProject();
+            state.project = e.project();
             navigationHistory.recordEvent(e);
+        }
 
+        if (changed || e.revealing()) {
             for (ProjectDisplayListener listener : listeners.getListeners(ProjectDisplayListener.class)) {
                 listener.projectSelected(e);
             }
 
-            if (e.getProject() == null) {
+            if (e.project() == null) {
                 app.getActionManager().projectOpened();
             } else {
                 app.getActionManager().projectSelected();
@@ -530,21 +524,21 @@ public class ProjectSession {
     }
 
     public void displayDataMap(DataMapDisplayEvent e) {
-        boolean changed = e.getDataMap() != state.dataMap || (
+        boolean changed = e.dataMap() != state.dataMap || (
                 state.dbEntity != null || state.objEntity != null || state.procedure != null || state.query != null || state.embeddable != null
         );
 
         if (changed) {
             state = new State();
-            state.project = e.getProject();
-            state.dataMap = e.getDataMap();
+            state.project = e.project();
+            state.dataMap = e.dataMap();
 
             navigationHistory.recordEvent(e);
         }
 
         // Always deliver events that explicitly request main tab focus (e.g. "Create DataMap"),
         // even when selection is unchanged — otherwise the tab switch would be silently skipped.
-        if (changed || e.isMainTabFocus() || e.isRevealing()) {
+        if (changed || e.mainTabFocus() || e.revealing()) {
             for (DataMapDisplayListener listener : listeners.getListeners(DataMapDisplayListener.class)) {
                 listener.dataMapSelected(e);
             }
@@ -723,20 +717,20 @@ public class ProjectSession {
     }
 
     public void displayObjEntity(ObjEntityDisplayEvent e) {
-        boolean changed = e.getEntity() != state.objEntity;
+        boolean changed = e.entity() != state.objEntity;
 
         if (changed) {
             state = new State();
-            state.project = e.getProject();
-            state.dataMap = e.getDataMap();
-            state.objEntity = e.getEntity();
+            state.project = e.project();
+            state.dataMap = e.dataMap();
+            state.objEntity = e.entity();
 
             navigationHistory.recordEvent(e);
         }
 
         // Always deliver events that explicitly request main tab focus (e.g. "Create ObjEntity"),
         // even when selection is unchanged — otherwise the tab switch would be silently skipped.
-        if (changed || e.isMainTabFocus() || e.isRevealing()) {
+        if (changed || e.mainTabFocus() || e.revealing()) {
             for (ObjEntityDisplayListener l : listeners.getListeners(ObjEntityDisplayListener.class)) {
                 l.objEntitySelected(e);
             }
@@ -744,19 +738,19 @@ public class ProjectSession {
     }
 
     public void displayEmbeddable(EmbeddableDisplayEvent e) {
-        boolean changed = e.getEmbeddable() != state.embeddable;
+        boolean changed = e.embeddable() != state.embeddable;
 
         if (changed) {
             state = new State();
-            state.project = e.getProject();
-            state.dataMap = e.getDataMap();
-            state.embeddable = e.getEmbeddable();
+            state.project = e.project();
+            state.dataMap = e.dataMap();
+            state.embeddable = e.embeddable();
             navigationHistory.recordEvent(e);
         }
 
         // Always deliver events that explicitly request main tab focus (e.g. "Create Embeddable"),
         // even when selection is unchanged — otherwise the tab switch would be silently skipped.
-        if (changed || e.isMainTabFocus() || e.isRevealing()) {
+        if (changed || e.mainTabFocus() || e.revealing()) {
             for (EmbeddableDisplayListener l : listeners.getListeners(EmbeddableDisplayListener.class)) {
                 l.embeddableSelected(e);
             }
@@ -764,17 +758,17 @@ public class ProjectSession {
     }
 
     public void displayQuery(QueryDisplayEvent e) {
-        boolean changed = e.getQuery() != state.query;
+        boolean changed = e.query() != state.query;
 
         if (changed) {
             state = new State();
-            state.project = e.getProject();
-            state.dataMap = e.getDataMap();
-            state.query = e.getQuery();
+            state.project = e.project();
+            state.dataMap = e.dataMap();
+            state.query = e.query();
             navigationHistory.recordEvent(e);
         }
 
-        if (changed || e.isRevealing()) {
+        if (changed || e.revealing()) {
             for (QueryDisplayListener l : listeners.getListeners(QueryDisplayListener.class)) {
                 l.querySelected(e);
             }
@@ -782,19 +776,19 @@ public class ProjectSession {
     }
 
     public void displayProcedure(ProcedureDisplayEvent e) {
-        boolean changed = e.getProcedure() != state.procedure;
+        boolean changed = e.procedure() != state.procedure;
 
         if (changed) {
             state = new State();
-            state.project = e.getProject();
-            state.dataMap = e.getDataMap();
-            state.procedure = e.getProcedure();
+            state.project = e.project();
+            state.dataMap = e.dataMap();
+            state.procedure = e.procedure();
             navigationHistory.recordEvent(e);
         }
 
         // Always deliver events that explicitly request a tab reset (e.g. validator error click),
         // even when selection is unchanged — otherwise the tab switch would be silently skipped.
-        if (changed || e.isTabReset() || e.isRevealing()) {
+        if (changed || e.tabReset() || e.revealing()) {
             for (ProcedureDisplayListener l : listeners.getListeners(ProcedureDisplayListener.class)) {
                 l.procedureSelected(e);
             }
@@ -802,19 +796,19 @@ public class ProjectSession {
     }
 
     public void displayProcedureParameter(ProcedureParameterDisplayEvent e) {
-        boolean changed = !Arrays.equals(e.getProcedureParameters(), state.procedureParameters);
+        boolean changed = !Arrays.equals(e.parameters(), state.procedureParameters);
 
         if (changed) {
-            if (state.procedure != e.getProcedure()) {
+            if (state.procedure != e.procedure()) {
                 state = new State();
-                state.project = e.getProject();
-                state.dataMap = e.getDataMap();
-                state.procedure = e.getProcedure();
+                state.project = e.project();
+                state.dataMap = e.dataMap();
+                state.procedure = e.procedure();
             }
-            state.procedureParameters = e.getProcedureParameters();
+            state.procedureParameters = e.parameters();
         }
 
-        if (changed || e.isRevealing()) {
+        if (changed || e.revealing()) {
             for (ProcedureParameterDisplayListener l : listeners.getListeners(ProcedureParameterDisplayListener.class)) {
                 l.procedureParameterSelected(e);
             }
@@ -822,19 +816,19 @@ public class ProjectSession {
     }
 
     public void displayDbEntity(DbEntityDisplayEvent e) {
-        boolean changed = e.getEntity() != state.dbEntity;
+        boolean changed = e.entity() != state.dbEntity;
 
         if (changed) {
             state = new State();
-            state.project = e.getProject();
-            state.dataMap = e.getDataMap();
-            state.dbEntity = e.getEntity();
+            state.project = e.project();
+            state.dataMap = e.dataMap();
+            state.dbEntity = e.entity();
             navigationHistory.recordEvent(e);
         }
 
         // Always deliver events that explicitly request main tab focus (e.g. "Create DbEntity"),
         // even when selection is unchanged — otherwise the tab switch would be silently skipped.
-        if (changed || e.isMainTabFocus() || e.isRevealing()) {
+        if (changed || e.mainTabFocus() || e.revealing()) {
             for (DbEntityDisplayListener l : listeners.getListeners(DbEntityDisplayListener.class)) {
                 l.dbEntitySelected(e);
             }
@@ -865,20 +859,20 @@ public class ProjectSession {
     }
 
     public void displayDbAttribute(DbAttributeDisplayEvent e) {
-        boolean changed = !Arrays.equals(e.getAttributes(), state.dbAttributes);
+        boolean changed = !Arrays.equals(e.attributes(), state.dbAttributes);
 
         if (changed) {
-            if (e.getEntity() != state.dbEntity) {
+            if (e.entity() != state.dbEntity) {
                 state = new State();
-                state.project = e.getProject();
-                state.dataMap = e.getDataMap();
-                state.dbEntity = e.getEntity();
+                state.project = e.project();
+                state.dataMap = e.dataMap();
+                state.dbEntity = e.entity();
             }
-            state.dbAttributes = new DbAttribute[e.getAttributes().length];
-            System.arraycopy(e.getAttributes(), 0, state.dbAttributes, 0, state.dbAttributes.length);
+            state.dbAttributes = new DbAttribute[e.attributes().length];
+            System.arraycopy(e.attributes(), 0, state.dbAttributes, 0, state.dbAttributes.length);
         }
 
-        if (changed || e.isRevealing()) {
+        if (changed || e.revealing()) {
             for (DbAttributeDisplayListener l : listeners.getListeners(DbAttributeDisplayListener.class)) {
                 l.dbAttributeSelected(e);
             }
@@ -909,20 +903,20 @@ public class ProjectSession {
     }
 
     public void displayObjAttribute(ObjAttributeDisplayEvent e) {
-        boolean changed = !Arrays.equals(e.getAttributes(), state.objAttributes);
+        boolean changed = !Arrays.equals(e.attributes(), state.objAttributes);
 
         if (changed) {
-            if (e.getEntity() != state.objEntity) {
+            if (e.entity() != state.objEntity) {
                 state = new State();
-                state.project = e.getProject();
-                state.dataMap = e.getDataMap();
-                state.objEntity = e.getEntity();
+                state.project = e.project();
+                state.dataMap = e.dataMap();
+                state.objEntity = e.entity();
             }
-            state.objAttributes = new ObjAttribute[e.getAttributes().length];
-            System.arraycopy(e.getAttributes(), 0, state.objAttributes, 0, state.objAttributes.length);
+            state.objAttributes = new ObjAttribute[e.attributes().length];
+            System.arraycopy(e.attributes(), 0, state.objAttributes, 0, state.objAttributes.length);
         }
 
-        if (changed || e.isRevealing()) {
+        if (changed || e.revealing()) {
             for (ObjAttributeDisplayListener l : listeners.getListeners(ObjAttributeDisplayListener.class)) {
                 l.objAttributeSelected(e);
             }
@@ -930,20 +924,20 @@ public class ProjectSession {
     }
 
     public void displayEmbeddableAttribute(EmbeddableAttributeDisplayEvent ev) {
-        boolean changed = !Arrays.equals(ev.getEmbeddableAttributes(), state.embeddableAttributes);
+        boolean changed = !Arrays.equals(ev.attributes(), state.embeddableAttributes);
 
         if (changed) {
-            if (ev.getEmbeddable() != state.embeddable) {
+            if (ev.embeddable() != state.embeddable) {
                 state = new State();
-                state.project = ev.getProject();
-                state.dataMap = ev.getDataMap();
-                state.embeddable = ev.getEmbeddable();
+                state.project = ev.project();
+                state.dataMap = ev.dataMap();
+                state.embeddable = ev.embeddable();
             }
-            state.embeddableAttributes = new EmbeddableAttribute[ev.getEmbeddableAttributes().length];
-            System.arraycopy(ev.getEmbeddableAttributes(), 0, state.embeddableAttributes, 0, state.embeddableAttributes.length);
+            state.embeddableAttributes = new EmbeddableAttribute[ev.attributes().length];
+            System.arraycopy(ev.attributes(), 0, state.embeddableAttributes, 0, state.embeddableAttributes.length);
         }
 
-        if (changed || ev.isRevealing()) {
+        if (changed || ev.revealing()) {
             for (EmbeddableAttributeDisplayListener l : listeners.getListeners(EmbeddableAttributeDisplayListener.class)) {
                 l.embeddableAttributeSelected(ev);
             }
@@ -974,20 +968,20 @@ public class ProjectSession {
     }
 
     public void displayDbRelationship(DbRelationshipDisplayEvent e) {
-        boolean changed = !Arrays.equals(e.getRelationships(), state.joins);
+        boolean changed = !Arrays.equals(e.relationships(), state.joins);
 
         if (changed) {
-            if (e.getEntity() != state.dbEntity) {
+            if (e.entity() != state.dbEntity) {
                 state = new State();
-                state.project = e.getProject();
-                state.dataMap = e.getDataMap();
-                state.dbEntity = e.getEntity();
+                state.project = e.project();
+                state.dataMap = e.dataMap();
+                state.dbEntity = e.entity();
             }
-            state.joins = new DbRelationship[e.getRelationships().length];
-            System.arraycopy(e.getRelationships(), 0, state.joins, 0, state.joins.length);
+            state.joins = new DbRelationship[e.relationships().length];
+            System.arraycopy(e.relationships(), 0, state.joins, 0, state.joins.length);
         }
 
-        if (changed || e.isRevealing()) {
+        if (changed || e.revealing()) {
             for (DbRelationshipDisplayListener listener : listeners.getListeners(DbRelationshipDisplayListener.class)) {
                 listener.dbRelationshipSelected(e);
             }
@@ -1019,8 +1013,8 @@ public class ProjectSession {
 
     public void displayMultipleObjects(MultipleObjectsDisplayEvent e) {
         state = new State();
-        state.paths = e.getNodes();
-        state.parentPath = e.getParentNode();
+        state.paths = e.nodes();
+        state.parentPath = e.parentNode();
 
         for (MultipleObjectsDisplayListener l : listeners.getListeners(MultipleObjectsDisplayListener.class)) {
             l.multipleObjectsSelected(e);
@@ -1028,20 +1022,20 @@ public class ProjectSession {
     }
 
     public void displayObjRelationship(ObjRelationshipDisplayEvent e) {
-        boolean changed = !Arrays.equals(e.getRelationships(), state.objRelationships);
+        boolean changed = !Arrays.equals(e.relationships(), state.objRelationships);
 
         if (changed) {
-            if (e.getEntity() != state.objEntity) {
+            if (e.entity() != state.objEntity) {
                 state = new State();
-                state.project = e.getProject();
-                state.dataMap = e.getDataMap();
-                state.objEntity = e.getEntity();
+                state.project = e.project();
+                state.dataMap = e.dataMap();
+                state.objEntity = e.entity();
             }
-            state.objRelationships = new ObjRelationship[e.getRelationships().length];
-            System.arraycopy(e.getRelationships(), 0, state.objRelationships, 0, state.objRelationships.length);
+            state.objRelationships = new ObjRelationship[e.relationships().length];
+            System.arraycopy(e.relationships(), 0, state.objRelationships, 0, state.objRelationships.length);
         }
 
-        if (changed || e.isRevealing()) {
+        if (changed || e.revealing()) {
             for (ObjRelationshipDisplayListener l : listeners.getListeners(ObjRelationshipDisplayListener.class)) {
                 l.currentObjRelationshipChanged(e);
             }
@@ -1055,12 +1049,6 @@ public class ProjectSession {
     public void displayHighlights(EditorHighlights highlights) {
         for (EditorHighlightsListener l : listeners.getListeners(EditorHighlightsListener.class)) {
             l.highlightsChanged(highlights);
-        }
-    }
-
-    public void displayInspection(InspectionDisplayEvent event) {
-        for (InspectionDisplayListener l : listeners.getListeners(InspectionDisplayListener.class)) {
-            l.inspectionSelected(event);
         }
     }
 

@@ -24,39 +24,21 @@ import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.Procedure;
 import org.apache.cayenne.map.ProcedureParameter;
 
+public record ProcedureParameterDisplayEvent(
+        Project project,
+        DataMap dataMap,
+        Procedure procedure,
+        boolean revealing,
+        EditorPart editorPart,
+        EditorHighlights highlights,
+        ProcedureParameter... parameters) implements DisplayEvent {
 
-public class ProcedureParameterDisplayEvent extends DisplayEvent {
+    public ProcedureParameterDisplayEvent(
+            Project project,
+            DataMap dataMap,
+            Procedure procedure,
+            ProcedureParameter... parameters) {
 
-    private final Project project;
-    private final DataMap dataMap;
-    private final Procedure procedure;
-    private final ProcedureParameter[] procedureParameters;
-
-    public ProcedureParameterDisplayEvent(Object src,
-                                          Project project,
-                                          DataMap dataMap,
-                                          Procedure procedure,
-                                          ProcedureParameter... procedureParameters) {
-        super(src);
-        this.project = project;
-        this.dataMap = dataMap;
-        this.procedure = procedure;
-        this.procedureParameters = procedureParameters;
-    }
-
-    public Project getProject() {
-        return project;
-    }
-
-    public DataMap getDataMap() {
-        return dataMap;
-    }
-
-    public Procedure getProcedure() {
-        return procedure;
-    }
-
-    public ProcedureParameter[] getProcedureParameters() {
-        return procedureParameters;
+        this(project, dataMap, procedure, false, null, EditorHighlights.NONE, parameters);
     }
 }

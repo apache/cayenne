@@ -18,6 +18,7 @@
  */
 package org.apache.cayenne.modeler.ui.action;
 
+import org.apache.cayenne.modeler.event.display.EditorHighlights;
 import org.apache.cayenne.project.ProjectNode;
 import org.apache.cayenne.dbsync.filter.NamePatternMatcher;
 import org.apache.cayenne.dbsync.merge.context.EntityMergeSupport;
@@ -89,7 +90,8 @@ public class CreateObjEntityAction extends AppAction {
         merger.synchronizeWithDbEntity(entity);
 
         session.fireObjEntityEvent(ObjEntityEvent.ofAdd(this, entity));
-        session.displayObjEntity(new ObjEntityDisplayEvent(this, session.project(), dataMap, entity, true, false));
+        session.displayObjEntity(new ObjEntityDisplayEvent(
+                session.project(), dataMap, entity, true, false, false, null, EditorHighlights.NONE));
 
         app.getUndoManager().addEdit(new CreateObjEntityUndoableEdit(getProjectSession(), dataMap, entity));
     }

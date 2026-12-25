@@ -214,7 +214,6 @@ public class ProcedureParameterTab extends ProjectPanel implements ProcedurePara
         syncButtons();
 
         ProcedureParameterDisplayEvent ppde = new ProcedureParameterDisplayEvent(
-                this,
                 session.project(),
                 session.getSelectedDataMap(),
                 session.getSelectedProcedure(),
@@ -226,10 +225,10 @@ public class ProcedureParameterTab extends ProjectPanel implements ProcedurePara
      * Invoked when currently selected Procedure object is changed.
      */
     public void procedureSelected(ProcedureDisplayEvent e) {
-        Procedure procedure = e.getProcedure();
+        Procedure procedure = e.procedure();
         if (procedure != null) {
             rebuildTable(procedure);
-            table.highlightRows(e.getHighlights()::ofMember);
+            table.highlightRows(e.highlights()::ofMember);
         }
     }
 

@@ -58,6 +58,6 @@ public class CreateObjRelationshipUndoableEdit extends CayenneUndoableEdit {
         RemoveRelationshipAction action = globalActions.getAction(RemoveRelationshipAction.class);
         Project project = session.project();
         action.removeObjRelationships(objEntity, relationships);
-        session.displayObjEntity(new ObjEntityDisplayEvent(this, project, objEntity.getDataMap(), objEntity));
+        session.displayObjEntity(new ObjEntityDisplayEvent(project, objEntity.getDataMap(), objEntity));
     }
 }

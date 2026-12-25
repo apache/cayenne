@@ -118,8 +118,7 @@ public class ProcedureTab extends ProjectPanel implements ProcedureDisplayListen
     }
 
     public void processExistingSelection(EventObject e) {
-        ProcedureDisplayEvent pde = new ProcedureDisplayEvent(this,
-                session.project(),
+        ProcedureDisplayEvent pde = new ProcedureDisplayEvent(session.project(),
                 session.getSelectedDataMap(),
                 session.getSelectedProcedure());
         session.displayProcedure(pde);
@@ -129,7 +128,7 @@ public class ProcedureTab extends ProjectPanel implements ProcedureDisplayListen
      * Invoked when currently selected Procedure object is changed.
      */
     public void procedureSelected(ProcedureDisplayEvent e) {
-        Procedure procedure = e.getProcedure();
+        Procedure procedure = e.procedure();
         if (procedure == null) {
             return;
         }

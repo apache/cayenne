@@ -18,6 +18,7 @@
  ****************************************************************/
 package org.apache.cayenne.modeler.ui.action;
 
+import org.apache.cayenne.modeler.event.display.EditorHighlights;
 import org.apache.cayenne.project.ProjectNode;
 import org.apache.cayenne.dbsync.naming.NameBuilder;
 import org.apache.cayenne.map.DataMap;
@@ -53,7 +54,8 @@ public class CreateEmbeddableAction extends AppAction {
         String nameWithPackage = dataMap.getNameWithDefaultPackage(baseName);
         embeddable.setClassName(nameWithPackage);
         addEmbeddable(dataMap, embeddable);
-        session.displayEmbeddable(new EmbeddableDisplayEvent(this, session.project(), dataMap, embeddable, true));
+        session.displayEmbeddable(new EmbeddableDisplayEvent(
+                session.project(), dataMap, embeddable, true, false, null, EditorHighlights.NONE));
 
         app.getUndoManager().addEdit(new CreateEmbeddableUndoableEdit(session, dataMap, embeddable));
     }

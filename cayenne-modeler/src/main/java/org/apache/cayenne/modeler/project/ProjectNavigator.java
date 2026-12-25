@@ -34,7 +34,6 @@ import org.apache.cayenne.modeler.event.display.DataMapDisplayEvent;
 import org.apache.cayenne.modeler.event.display.DbAttributeDisplayEvent;
 import org.apache.cayenne.modeler.event.display.DbEntityDisplayEvent;
 import org.apache.cayenne.modeler.event.display.DbRelationshipDisplayEvent;
-import org.apache.cayenne.modeler.event.display.DisplayEvent;
 import org.apache.cayenne.modeler.event.display.EditorHighlights;
 import org.apache.cayenne.modeler.event.display.EditorPart;
 import org.apache.cayenne.modeler.event.display.EmbeddableAttributeDisplayEvent;
@@ -77,77 +76,63 @@ public class ProjectNavigator {
      * @param highlights what to highlight in the editor of the object, or of its owner if the object is a member
      */
     public void goTo(Object object, EditorPart editorPart, EditorHighlights highlights) {
+        Object target = ProjectObjects.current(session.project(), object);
+        Object owner = ProjectObjects.ownerOf(target);
+
+        if (owner == target) {
+            display(target, editorPart, highlights);
+        } else {
+            // the editor of the owner is opened first, and then goes to the member
+            display(owner, null, highlights);
+            displayMember(target, editorPart, highlights);
+        }
+    }
+
+    private void display(Object object, EditorPart part, EditorHighlights highlights) {
         Project project = session.project();
 
-        switch (ProjectObjects.current(project, object)) {
-            case ObjAttribute a when a.getEntity() instanceof ObjEntity e -> {
-                session.displayObjEntity(
-                        revealing(new ObjEntityDisplayEvent(this, project, e.getDataMap(), e), null, highlights));
-                session.displayObjAttribute(
-                        revealing(new ObjAttributeDisplayEvent(this, project, e.getDataMap(), e, a),
-                                editorPart,
-                                highlights));
-            }
-            case DbAttribute a when a.getEntity() instanceof DbEntity e -> {
-                session.displayDbEntity(
-                        revealing(new DbEntityDisplayEvent(this, project, e.getDataMap(), e), null, highlights));
-                session.displayDbAttribute(
-                        revealing(new DbAttributeDisplayEvent(this, project, e.getDataMap(), e, a),
-                                editorPart,
-                                highlights));
-            }
-            case ObjRelationship r when r.getSourceEntity() instanceof ObjEntity e -> {
-                session.displayObjEntity(
-                        revealing(new ObjEntityDisplayEvent(this, project, e.getDataMap(), e), null, highlights));
-                session.displayObjRelationship(
-                        revealing(new ObjRelationshipDisplayEvent(this, project, e.getDataMap(), e, r),
-                                editorPart,
-                                highlights));
-            }
-            case DbRelationship r when r.getSourceEntity() instanceof DbEntity e -> {
-                session.displayDbEntity(
-                        revealing(new DbEntityDisplayEvent(this, project, e.getDataMap(), e), null, highlights));
-                session.displayDbRelationship(
-                        revealing(new DbRelationshipDisplayEvent(this, project, e.getDataMap(), e, r),
-                                editorPart,
-                                highlights));
-            }
-            case EmbeddableAttribute a when a.getEmbeddable() != null -> {
-                Embeddable e = a.getEmbeddable();
-                session.displayEmbeddable(
-                        revealing(new EmbeddableDisplayEvent(this, project, e.getDataMap(), e), null, highlights));
-                session.displayEmbeddableAttribute(
-                        revealing(new EmbeddableAttributeDisplayEvent(this, project, e.getDataMap(), e, a),
-                                editorPart,
-                                highlights));
-            }
-            case ProcedureParameter p when p.getProcedure() != null -> {
-                Procedure procedure = p.getProcedure();
-                session.displayProcedure(
-                        revealing(new ProcedureDisplayEvent(this, project, procedure.getDataMap(), procedure),
-                                null,
-                                highlights));
-                session.displayProcedureParameter(
-                        revealing(new ProcedureParameterDisplayEvent(
-                                        this, project, procedure.getDataMap(), procedure, p),
-                                editorPart,
-                                highlights));
-            }
-            case ObjEntity e -> session.displayObjEntity(
-                    revealing(new ObjEntityDisplayEvent(this, project, e.getDataMap(), e), editorPart, highlights));
-            case DbEntity e -> session.displayDbEntity(
-                    revealing(new DbEntityDisplayEvent(this, project, e.getDataMap(), e), editorPart, highlights));
-            case Embeddable e -> session.displayEmbeddable(
-                    revealing(new EmbeddableDisplayEvent(this, project, e.getDataMap(), e), editorPart, highlights));
-            case Procedure p -> session.displayProcedure(
-                    revealing(new ProcedureDisplayEvent(this, project, p.getDataMap(), p), editorPart, highlights));
-            case NamedQuery q -> session.displayQuery(
-                    revealing(new QueryDisplayEvent(this, project, q.getDataMap(), q), editorPart, highlights));
-            case DataMap m -> session.displayDataMap(
-                    revealing(new DataMapDisplayEvent(this, project, m), editorPart, highlights));
-            case Project p -> session.displayProject(new ProjectDisplayEvent(this, p));
+        switch (object) {
+            case ObjEntity e -> session.displayObjEntity(new ObjEntityDisplayEvent(
+                    project, e.getDataMap(), e, false, false, true, part, highlights));
+            case DbEntity e -> session.displayDbEntity(new DbEntityDisplayEvent(
+                    project, e.getDataMap(), e, false, false, true, part, highlights));
+            case Embeddable e -> session.displayEmbeddable(new EmbeddableDisplayEvent(
+                    project, e.getDataMap(), e, false, true, part, highlights));
+            case Procedure p -> session.displayProcedure(new ProcedureDisplayEvent(
+                    project, p.getDataMap(), p, false, true, part, highlights));
+            case NamedQuery q -> session.displayQuery(new QueryDisplayEvent(
+                    project, q.getDataMap(), q, true, part, highlights));
+            case DataMap m -> session.displayDataMap(new DataMapDisplayEvent(
+                    project, m, false, true, part, highlights));
+            case Project p -> session.displayProject(new ProjectDisplayEvent(p, true, part, highlights));
             case null, default -> {
                 // removed from the project, or not a displayed object
+            }
+        }
+    }
+
+    private void displayMember(Object member, EditorPart part, EditorHighlights highlights) {
+        Project project = session.project();
+
+        switch (member) {
+            case ObjAttribute a when a.getEntity() instanceof ObjEntity e ->
+                    session.displayObjAttribute(new ObjAttributeDisplayEvent(
+                            project, e.getDataMap(), e, true, part, highlights, a));
+            case DbAttribute a when a.getEntity() instanceof DbEntity e ->
+                    session.displayDbAttribute(new DbAttributeDisplayEvent(
+                            project, e.getDataMap(), e, true, part, highlights, a));
+            case ObjRelationship r when r.getSourceEntity() instanceof ObjEntity e ->
+                    session.displayObjRelationship(new ObjRelationshipDisplayEvent(
+                            project, e.getDataMap(), e, true, part, highlights, r));
+            case DbRelationship r when r.getSourceEntity() instanceof DbEntity e ->
+                    session.displayDbRelationship(new DbRelationshipDisplayEvent(
+                            project, e.getDataMap(), e, true, part, highlights, r));
+            case EmbeddableAttribute a -> session.displayEmbeddableAttribute(new EmbeddableAttributeDisplayEvent(
+                    project, a.getEmbeddable().getDataMap(), a.getEmbeddable(), true, part, highlights, a));
+            case ProcedureParameter p -> session.displayProcedureParameter(new ProcedureParameterDisplayEvent(
+                    project, p.getProcedure().getDataMap(), p.getProcedure(), true, part, highlights, p));
+            default -> {
+                // not a displayed member
             }
         }
     }
@@ -162,10 +147,5 @@ public class ProjectNavigator {
         if (session.getSelectedObject() == removed || session.getSelectedDataMap() == removed) {
             goTo(ProjectObjects.neighborOf(parent, removed));
         }
-    }
-
-    private static <E extends DisplayEvent> E revealing(E event, EditorPart editorPart, EditorHighlights highlights) {
-        event.reveal(editorPart, highlights);
-        return event;
     }
 }

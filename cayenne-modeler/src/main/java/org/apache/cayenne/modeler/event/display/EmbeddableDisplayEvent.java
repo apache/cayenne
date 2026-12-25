@@ -22,42 +22,19 @@ import org.apache.cayenne.project.Project;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.Embeddable;
 
-public class EmbeddableDisplayEvent extends DisplayEvent {
+/**
+ * @param mainTabFocus whether to switch to the main tab of the editor
+ */
+public record EmbeddableDisplayEvent(
+        Project project,
+        DataMap dataMap,
+        Embeddable embeddable,
+        boolean mainTabFocus,
+        boolean revealing,
+        EditorPart editorPart,
+        EditorHighlights highlights) implements DisplayEvent {
 
-    private final Project project;
-    private final DataMap dataMap;
-    private final Embeddable embeddable;
-    private final boolean mainTabFocus;
-
-    public EmbeddableDisplayEvent(Object src, Project project, DataMap dataMap, Embeddable embeddable) {
-        this(src, project, dataMap, embeddable, false);
-    }
-
-    public EmbeddableDisplayEvent(Object src,
-                                  Project project,
-                                  DataMap dataMap,
-                                  Embeddable embeddable,
-                                  boolean mainTabFocus) {
-        super(src);
-        this.project = project;
-        this.dataMap = dataMap;
-        this.embeddable = embeddable;
-        this.mainTabFocus = mainTabFocus;
-    }
-
-    public Project getProject() {
-        return project;
-    }
-
-    public DataMap getDataMap() {
-        return dataMap;
-    }
-
-    public Embeddable getEmbeddable() {
-        return embeddable;
-    }
-
-    public boolean isMainTabFocus() {
-        return mainTabFocus;
+    public EmbeddableDisplayEvent(Project project, DataMap dataMap, Embeddable embeddable) {
+        this(project, dataMap, embeddable, false, false, null, EditorHighlights.NONE);
     }
 }

@@ -74,7 +74,7 @@ public class ProjectMainView extends ProjectPanel implements ProjectDisplayListe
 
     @Override
     public void projectSelected(ProjectDisplayEvent e) {
-        showLocation(e.getProject());
+        showLocation(e.project());
     }
 
     private void showLocation(Project project) {

@@ -53,5 +53,10 @@ public enum EditorPart {
     /**
      * The SQL of a query for a dialect that Cayenne doesn't know.
      */
-    UNKNOWN_DIALECT_SQL
+    UNKNOWN_DIALECT_SQL,
+
+    /**
+     * The inspections of a project.
+     */
+    INSPECTIONS
 }

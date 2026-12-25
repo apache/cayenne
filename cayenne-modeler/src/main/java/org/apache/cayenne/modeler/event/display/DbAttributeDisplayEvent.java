@@ -24,38 +24,21 @@ import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.DbAttribute;
 import org.apache.cayenne.map.DbEntity;
 
-public class DbAttributeDisplayEvent extends DisplayEvent {
+public record DbAttributeDisplayEvent(
+        Project project,
+        DataMap dataMap,
+        DbEntity entity,
+        boolean revealing,
+        EditorPart editorPart,
+        EditorHighlights highlights,
+        DbAttribute... attributes) implements DisplayEvent {
 
-    private final Project project;
-    private final DataMap dataMap;
-    private final DbEntity entity;
-    private final DbAttribute[] attributes;
+    public DbAttributeDisplayEvent(
+            Project project,
+            DataMap dataMap,
+            DbEntity entity,
+            DbAttribute... attributes) {
 
-    public DbAttributeDisplayEvent(Object src,
-                                   Project project,
-                                   DataMap dataMap,
-                                   DbEntity entity,
-                                   DbAttribute... attributes) {
-        super(src);
-        this.project = project;
-        this.dataMap = dataMap;
-        this.entity = entity;
-        this.attributes = attributes;
-    }
-
-    public Project getProject() {
-        return project;
-    }
-
-    public DataMap getDataMap() {
-        return dataMap;
-    }
-
-    public DbEntity getEntity() {
-        return entity;
-    }
-
-    public DbAttribute[] getAttributes() {
-        return attributes;
+        this(project, dataMap, entity, false, null, EditorHighlights.NONE, attributes);
     }
 }

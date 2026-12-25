@@ -30,8 +30,8 @@ public class ProjectDisplayEventTest {
     @Test
 	public void project() throws Exception {
 		Project d = new Project();
-		ProjectDisplayEvent e = new ProjectDisplayEvent(new Object(), d);
-		assertSame(d, e.getProject());
+		ProjectDisplayEvent e = new ProjectDisplayEvent(d);
+		assertSame(d, e.project());
 	}
 
 }

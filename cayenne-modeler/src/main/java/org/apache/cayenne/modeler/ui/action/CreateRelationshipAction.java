@@ -51,7 +51,7 @@ public class CreateRelationshipAction extends AppAction {
         session.fireObjRelationshipEvent(ObjRelationshipEvent.ofAdd(src, rel, objEntity));
 
         Project project = session.project();
-        ObjRelationshipDisplayEvent rde = new ObjRelationshipDisplayEvent(src, project, session.getSelectedDataMap(), objEntity, rel);
+        ObjRelationshipDisplayEvent rde = new ObjRelationshipDisplayEvent(project, session.getSelectedDataMap(), objEntity, rel);
 
         session.displayObjRelationship(rde);
     }
@@ -64,7 +64,7 @@ public class CreateRelationshipAction extends AppAction {
         session.fireDbRelationshipEvent(DbRelationshipEvent.ofAdd(src, rel, dbEntity));
 
         Project project = session.project();
-        DbRelationshipDisplayEvent rde = new DbRelationshipDisplayEvent(src, project, session.getSelectedDataMap(), dbEntity, rel);
+        DbRelationshipDisplayEvent rde = new DbRelationshipDisplayEvent(project, session.getSelectedDataMap(), dbEntity, rel);
 
         session.displayDbRelationship(rde);
     }

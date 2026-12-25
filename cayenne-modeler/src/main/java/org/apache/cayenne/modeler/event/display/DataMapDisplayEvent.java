@@ -22,33 +22,18 @@ package org.apache.cayenne.modeler.event.display;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.map.DataMap;
 
-public class DataMapDisplayEvent extends DisplayEvent {
+/**
+ * @param mainTabFocus whether to switch to the main tab of the editor
+ */
+public record DataMapDisplayEvent(
+        Project project,
+        DataMap dataMap,
+        boolean mainTabFocus,
+        boolean revealing,
+        EditorPart editorPart,
+        EditorHighlights highlights) implements DisplayEvent {
 
-    private final Project project;
-    private final DataMap dataMap;
-    // True if the event should cause the editor to switch to the main DataMap tab
-    private final boolean mainTabFocus;
-
-    public DataMapDisplayEvent(Object src, Project project, DataMap dataMap) {
-        this(src, project, dataMap, false);
-    }
-
-    public DataMapDisplayEvent(Object src, Project project, DataMap dataMap, boolean mainTabFocus) {
-        super(src);
-        this.project = project;
-        this.dataMap = dataMap;
-        this.mainTabFocus = mainTabFocus;
-    }
-
-    public Project getProject() {
-        return project;
-    }
-
-    public DataMap getDataMap() {
-        return dataMap;
-    }
-
-    public boolean isMainTabFocus() {
-        return mainTabFocus;
+    public DataMapDisplayEvent(Project project, DataMap dataMap) {
+        this(project, dataMap, false, false, null, EditorHighlights.NONE);
     }
 }

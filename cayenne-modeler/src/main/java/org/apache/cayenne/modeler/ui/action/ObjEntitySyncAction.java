@@ -81,7 +81,6 @@ public class ObjEntitySyncAction extends AppAction {
                 session
                         .fireObjEntityEvent(ObjEntityEvent.ofChange(this, entity));
                 session.displayObjEntity(new ObjEntityDisplayEvent(
-                        this,
                         session.project(),
                         entity.getDataMap(),
                         entity));

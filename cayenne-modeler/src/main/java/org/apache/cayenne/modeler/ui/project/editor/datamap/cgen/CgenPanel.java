@@ -112,7 +112,7 @@ public class CgenPanel extends ProjectPanel implements ObjEntityListener, Embedd
         initListeners();
 
         session.addDataMapDisplayListener(e -> {
-            DataMap map = e.getDataMap();
+            DataMap map = e.dataMap();
             if (map != null) {
                 initFromModel(map);
             }

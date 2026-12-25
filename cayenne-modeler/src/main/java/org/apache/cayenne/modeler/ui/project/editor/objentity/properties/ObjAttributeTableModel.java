@@ -249,7 +249,6 @@ public class ObjAttributeTableModel extends CMTableModel<ObjAttribute> {
         session.fireObjEntityEvent(ObjEntityEvent.ofChange(this, entity));
 
         session.displayObjEntity(new ObjEntityDisplayEvent(
-                this,
                 session.project(),
                 session.getSelectedDataMap(),
                 session.getSelectedObjEntity()));
@@ -260,7 +259,6 @@ public class ObjAttributeTableModel extends CMTableModel<ObjAttribute> {
                 entity));
 
         session.displayObjAttribute(new ObjAttributeDisplayEvent(
-                this,
                 session.project(),
                 session.getSelectedDataMap(),
                 session.getSelectedObjEntity(),

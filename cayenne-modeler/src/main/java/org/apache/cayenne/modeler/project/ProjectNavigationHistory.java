@@ -118,31 +118,31 @@ public class ProjectNavigationHistory {
             while (it.hasNext()) {
                 DisplayEvent de = it.next();
                 if (e instanceof DbEntityEvent && de instanceof DbEntityDisplayEvent) {
-                    if (((DbEntityEvent) e).getEntity() == ((DbEntityDisplayEvent) de).getEntity()) {
+                    if (((DbEntityEvent) e).getEntity() == ((DbEntityDisplayEvent) de).entity()) {
                         it.remove();
                     }
                 } else if (e instanceof ObjEntityEvent && de instanceof ObjEntityDisplayEvent) {
-                    if (((ObjEntityEvent) e).getEntity() == ((ObjEntityDisplayEvent) de).getEntity()) {
+                    if (((ObjEntityEvent) e).getEntity() == ((ObjEntityDisplayEvent) de).entity()) {
                         it.remove();
                     }
                 } else if (e instanceof EmbeddableEvent && de instanceof EmbeddableDisplayEvent) {
-                    if (((EmbeddableEvent) e).getEmbeddable() == ((EmbeddableDisplayEvent) de).getEmbeddable()) {
+                    if (((EmbeddableEvent) e).getEmbeddable() == ((EmbeddableDisplayEvent) de).embeddable()) {
                         it.remove();
                     }
                 } else if (e instanceof ProcedureEvent && de instanceof ProcedureDisplayEvent) {
-                    if (((ProcedureEvent) e).getProcedure() == ((ProcedureDisplayEvent) de).getProcedure()) {
+                    if (((ProcedureEvent) e).getProcedure() == ((ProcedureDisplayEvent) de).procedure()) {
                         it.remove();
                     }
                 } else if (e instanceof QueryEvent && de instanceof QueryDisplayEvent) {
-                    if (((QueryEvent) e).getQuery() == ((QueryDisplayEvent) de).getQuery()) {
+                    if (((QueryEvent) e).getQuery() == ((QueryDisplayEvent) de).query()) {
                         it.remove();
                     }
                 } else if (e instanceof DataMapEvent && de instanceof DataMapDisplayEvent) {
-                    if (((DataMapEvent) e).getDataMap() == ((DataMapDisplayEvent) de).getDataMap()) {
+                    if (((DataMapEvent) e).getDataMap() == ((DataMapDisplayEvent) de).dataMap()) {
                         it.remove();
                     }
                 } else if (e instanceof ProjectEvent && de instanceof ProjectDisplayEvent) {
-                    if (((ProjectEvent) e).getProject() == ((ProjectDisplayEvent) de).getProject()) {
+                    if (((ProjectEvent) e).getProject() == ((ProjectDisplayEvent) de).project()) {
                         it.remove();
                     }
                 }

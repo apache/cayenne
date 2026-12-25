@@ -173,7 +173,7 @@ public class EmbeddableMainView extends ProjectPanel implements EmbeddableDispla
     }
 
     public void embeddableSelected(EmbeddableDisplayEvent e) {
-        Embeddable embeddable = e.getEmbeddable();
+        Embeddable embeddable = e.embeddable();
         if (embeddable == null) {
             return;
         }

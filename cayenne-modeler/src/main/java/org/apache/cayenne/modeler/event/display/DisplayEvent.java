@@ -19,50 +19,31 @@
 
 package org.apache.cayenne.modeler.event.display;
 
-import java.util.EventObject;
-
-public abstract class DisplayEvent extends EventObject {
-
-    private boolean revealing;
-    private EditorPart editorPart;
-    private EditorHighlights highlights;
-
-    protected DisplayEvent(Object source) {
-        super(source);
-        this.highlights = EditorHighlights.NONE;
-    }
+/**
+ * A request to display a project object.
+ */
+public interface DisplayEvent {
 
     /**
      * Returns whether the user asked to go to the object from elsewhere, such as a problem or a search result. The
      * editor then scrolls to the table row of a displayed member, such as an attribute, and focuses it. The event is
      * delivered even if the object is displayed already.
      */
-    public boolean isRevealing() {
-        return revealing;
+    default boolean revealing() {
+        return false;
     }
 
     /**
      * Returns the part of the editor to go to when revealing the object, or null to go to the object itself.
      */
-    public EditorPart getEditorPart() {
-        return editorPart;
+    default EditorPart editorPart() {
+        return null;
     }
 
     /**
-     * Returns what to highlight in the editor of the object.
+     * Returns what to highlight in the editor of the object. It is up to the initiator of the navigation.
      */
-    public EditorHighlights getHighlights() {
-        return highlights;
-    }
-
-    /**
-     * Makes this event a revealing one. How the revealed object looks is up to the initiator of the navigation.
-     *
-     * @param editorPart the part of the editor to go to, or null to go to the object itself
-     */
-    public void reveal(EditorPart editorPart, EditorHighlights highlights) {
-        this.revealing = true;
-        this.editorPart = editorPart;
-        this.highlights = highlights;
+    default EditorHighlights highlights() {
+        return EditorHighlights.NONE;
     }
 }

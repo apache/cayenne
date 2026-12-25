@@ -18,10 +18,10 @@
  ****************************************************************/
 package org.apache.cayenne.modeler.ui.project.editor.project;
 
+import org.apache.cayenne.modeler.event.display.EditorPart;
 import org.apache.cayenne.modeler.event.display.ProjectDisplayEvent;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.toolkit.ProjectTabbedPane;
-import org.apache.cayenne.modeler.ui.action.ShowInspectionsAction;
 import org.apache.cayenne.modeler.ui.project.editor.project.main.ProjectMainView;
 import org.apache.cayenne.modeler.ui.project.editor.project.inspections.InspectionsTab;
 
@@ -49,7 +49,7 @@ public class ProjectEditorView extends ProjectTabbedPane {
     }
 
     private void currentProjectChanged(ProjectDisplayEvent e) {
-        if (e.getSource() instanceof ShowInspectionsAction) {
+        if (e.editorPart() == EditorPart.INSPECTIONS) {
             setSelectedComponent(inspectionsTab);
         }
     }

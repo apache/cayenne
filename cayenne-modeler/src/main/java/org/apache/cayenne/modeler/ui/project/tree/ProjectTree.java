@@ -34,6 +34,7 @@ import org.apache.cayenne.modeler.event.display.DbEntityDisplayEvent;
 import org.apache.cayenne.modeler.event.display.DbEntityDisplayListener;
 import org.apache.cayenne.modeler.event.display.ProjectDisplayEvent;
 import org.apache.cayenne.modeler.event.display.ProjectDisplayListener;
+import org.apache.cayenne.modeler.event.display.EditorHighlights;
 import org.apache.cayenne.modeler.event.display.EmbeddableDisplayEvent;
 import org.apache.cayenne.modeler.event.display.EmbeddableDisplayListener;
 import org.apache.cayenne.modeler.event.display.MultipleObjectsDisplayEvent;
@@ -277,21 +278,11 @@ public class ProjectTree extends JTree
                         }
 
                         session.displayMultipleObjects(new MultipleObjectsDisplayEvent(
-                                this,
                                 projectParentPath, projectPaths));
                     } else if (paths.length == 1) {
                         processSelection(paths[0]);
                     }
                 }
-            }
-
-            /**
-             * Converts TreePath to Object
-             */
-            private ProjectNode createProjectPath(TreePath treePath) {
-                Object[] path = treePath.getPath();
-                DefaultMutableTreeNode treeNode = (DefaultMutableTreeNode) path[path.length - 1];
-                return (ProjectNode) treeNode.getUserObject();
             }
         };
     }
@@ -318,49 +309,49 @@ public class ProjectTree extends JTree
 
     @Override
     public void projectSelected(ProjectDisplayEvent e) {
-        navigateTo(e.getProject());
+        navigateTo(e.project());
     }
 
     @Override
     public void dataMapSelected(DataMapDisplayEvent e) {
-        navigateTo(e.getProject(), e.getDataMap());
+        navigateTo(e.project(), e.dataMap());
     }
 
     @Override
     public void objEntitySelected(ObjEntityDisplayEvent e) {
-        navigateTo(e.getProject(), e.getDataMap(), e.getEntity());
+        navigateTo(e.project(), e.dataMap(), e.entity());
     }
 
     @Override
     public void dbEntitySelected(DbEntityDisplayEvent e) {
-        navigateTo(e.getProject(), e.getDataMap(), e.getEntity());
+        navigateTo(e.project(), e.dataMap(), e.entity());
     }
 
     @Override
     public void procedureSelected(ProcedureDisplayEvent e) {
-        navigateTo(e.getProject(), e.getDataMap(), e.getProcedure());
+        navigateTo(e.project(), e.dataMap(), e.procedure());
     }
 
     @Override
     public void querySelected(QueryDisplayEvent e) {
-        navigateTo(e.getProject(), e.getDataMap(), e.getQuery());
+        navigateTo(e.project(), e.dataMap(), e.query());
     }
 
     @Override
     public void multipleObjectsSelected(MultipleObjectsDisplayEvent e) {
-        if (e.getSource() == this || e.getParentNode() == null) {
+        if (e.parentNode() == null || isSelected(e.nodes())) {
             return;
         }
 
-        ProjectNode[] nodes = e.getNodes();
+        ProjectNode[] nodes = e.nodes();
         TreePath[] treePaths = new TreePath[nodes.length];
 
         for (int i = 0; i < nodes.length; i++) {
-            DefaultMutableTreeNode treeNode = getProjectModel().getNodeForObjectPath(e.getParentNode(), nodes[i]);
+            DefaultMutableTreeNode treeNode = getProjectModel().getNodeForObjectPath(e.parentNode(), nodes[i]);
             if (treeNode != null) {
                 treePaths[i] = new TreePath(treeNode.getPath());
-            } else if (e.getParentNode() == nodes[i]) {
-                treeNode = getProjectModel().getNodeForObjectPath(e.getParentNode());
+            } else if (e.parentNode() == nodes[i]) {
+                treeNode = getProjectModel().getNodeForObjectPath(e.parentNode());
                 treePaths[i] = new TreePath(treeNode.getPath());
             }
         }
@@ -378,9 +369,32 @@ public class ProjectTree extends JTree
         setSelectionPaths(treePaths);
     }
 
+    /**
+     * Converts TreePath to Object
+     */
+    private ProjectNode createProjectPath(TreePath treePath) {
+        Object[] path = treePath.getPath();
+        DefaultMutableTreeNode treeNode = (DefaultMutableTreeNode) path[path.length - 1];
+        return (ProjectNode) treeNode.getUserObject();
+    }
+
+    private boolean isSelected(ProjectNode[] nodes) {
+        TreePath[] paths = getSelectionPaths();
+        if (paths == null || paths.length != nodes.length) {
+            return false;
+        }
+
+        for (int i = 0; i < nodes.length; i++) {
+            if (createProjectPath(paths[i]) != nodes[i]) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     @Override
     public void embeddableSelected(EmbeddableDisplayEvent e) {
-        navigateTo(e.getProject(), e.getDataMap(), e.getEmbeddable());
+        navigateTo(e.project(), e.dataMap(), e.embeddable());
     }
 
     @Override
@@ -629,7 +643,6 @@ public class ProjectTree extends JTree
         if (data.length == 0) {
             // this should clear the right-side panel
             session.displayProject(new ProjectDisplayEvent(
-                    this,
                     session.project()));
             return;
         }
@@ -637,43 +650,43 @@ public class ProjectTree extends JTree
         Project project = session.project();
         Object obj = data[data.length - 1];
         if (obj instanceof Project selected) {
-            session.displayProject(new ProjectDisplayEvent(this, selected));
+            session.displayProject(new ProjectDisplayEvent(selected));
         } else if (obj instanceof DataMap dm) {
             session.displayDataMap(new DataMapDisplayEvent(
-                    this,
                     project,
                     dm));
         } else if (obj instanceof ObjEntity oe) {
             session.displayObjEntity(new ObjEntityDisplayEvent(
-                    this,
                     project,
                     (DataMap) data[data.length - 2],
                     oe,
                     false,
-                    true));
+                    true,
+                    false,
+                    null,
+                    EditorHighlights.NONE));
         } else if (obj instanceof DbEntity de) {
             session.displayDbEntity(new DbEntityDisplayEvent(
-                    this,
                     project,
                     (DataMap) data[data.length - 2],
                     de,
                     false,
-                    true));
+                    true,
+                    false,
+                    null,
+                    EditorHighlights.NONE));
         } else if (obj instanceof Embeddable emb) {
             session.displayEmbeddable(new EmbeddableDisplayEvent(
-                    this,
                     project,
                     (DataMap) data[data.length - 2],
                     emb));
         } else if (obj instanceof Procedure proc) {
             session.displayProcedure(new ProcedureDisplayEvent(
-                    this,
                     project,
                     (DataMap) data[data.length - 2],
                     proc));
         } else if (obj instanceof NamedQuery qd) {
             session.displayQuery(new QueryDisplayEvent(
-                    this,
                     project,
                     (DataMap) data[data.length - 2],
                     qd));

@@ -18,8 +18,6 @@
  ****************************************************************/
 package org.apache.cayenne.modeler.ui.project.editor.project.inspections;
 
-import org.apache.cayenne.modeler.event.display.InspectionDisplayEvent;
-import org.apache.cayenne.modeler.event.display.InspectionDisplayListener;
 import org.apache.cayenne.modeler.event.display.ProjectDisplayEvent;
 import org.apache.cayenne.modeler.event.display.ProjectDisplayListener;
 import org.apache.cayenne.modeler.event.model.ProjectEvent;
@@ -58,7 +56,7 @@ import java.util.Set;
  * with a checkbox that enables or disables it. Laid out like the class list of the cgen editor.
  */
 public class InspectionsTab extends ProjectPanel
-        implements ProjectDisplayListener, ProjectListener, InspectionDisplayListener {
+        implements ProjectDisplayListener, ProjectListener {
 
     private static final int ROW_HEIGHT = 22;
 
@@ -73,7 +71,6 @@ public class InspectionsTab extends ProjectPanel
     private final Map<Inspection, InspectionRow> inspectionRows;
 
     private Set<Inspection> enabledInspections;
-    private InspectionRow highlightedRow;
 
     public InspectionsTab(ProjectSession session) {
         super(session);
@@ -148,7 +145,6 @@ public class InspectionsTab extends ProjectPanel
 
         session.addProjectDisplayListener(this);
         session.addProjectListener(this);
-        session.addInspectionDisplayListener(this);
 
         // the tab is created before the project is selected
         refreshFromProject(session.getSelectedProject());
@@ -164,27 +160,12 @@ public class InspectionsTab extends ProjectPanel
 
     @Override
     public void projectSelected(ProjectDisplayEvent e) {
-        refreshFromProject(e.getProject());
+        refreshFromProject(e.project());
     }
 
     @Override
     public void projectChanged(ProjectEvent e) {
         refreshFromProject(e.getProject());
-    }
-
-    @Override
-    public void inspectionSelected(InspectionDisplayEvent event) {
-        InspectionRow row = event.getInspection() != null ? inspectionRows.get(event.getInspection()) : null;
-        if (row == null) {
-            return;
-        }
-
-        if (highlightedRow != null) {
-            highlightedRow.setHighlighted(false);
-        }
-        highlightedRow = row;
-        row.setHighlighted(true);
-        inspectionList.scrollRectToVisible(row.getBounds());
     }
 
     private void refreshFromProject(Project project) {
@@ -322,11 +303,6 @@ public class InspectionsTab extends ProjectPanel
 
         void syncSelection() {
             checkBox.setSelected(enabledInspections.contains(inspection));
-        }
-
-        void setHighlighted(boolean highlighted) {
-            setBackground(UIManager.getColor(highlighted ? "List.selectionBackground" : "List.background"));
-            label.setForeground(UIManager.getColor(highlighted ? "List.selectionForeground" : "Label.foreground"));
         }
     }
 }

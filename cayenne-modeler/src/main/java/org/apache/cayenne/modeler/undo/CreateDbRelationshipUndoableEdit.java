@@ -58,6 +58,6 @@ public class CreateDbRelationshipUndoableEdit extends CayenneUndoableEdit {
         RemoveRelationshipAction action = globalActions.getAction(RemoveRelationshipAction.class);
         Project project = session.project();
         action.removeDbRelationships(dbEntity, relationships);
-        session.displayDbEntity(new DbEntityDisplayEvent(this, project, dbEntity.getDataMap(), dbEntity));
+        session.displayDbEntity(new DbEntityDisplayEvent(project, dbEntity.getDataMap(), dbEntity));
     }
 }

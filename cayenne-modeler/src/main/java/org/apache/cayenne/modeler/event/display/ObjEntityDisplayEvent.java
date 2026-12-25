@@ -23,49 +23,21 @@ import org.apache.cayenne.project.Project;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.ObjEntity;
 
-public class ObjEntityDisplayEvent extends DisplayEvent {
+/**
+ * @param mainTabFocus       whether to switch to the main tab of the editor
+ * @param unselectAttributes whether to clear the selection in the tables of attributes and relationships
+ */
+public record ObjEntityDisplayEvent(
+        Project project,
+        DataMap dataMap,
+        ObjEntity entity,
+        boolean mainTabFocus,
+        boolean unselectAttributes,
+        boolean revealing,
+        EditorPart editorPart,
+        EditorHighlights highlights) implements DisplayEvent {
 
-    private final Project project;
-    private final DataMap dataMap;
-    private final ObjEntity entity;
-    private final boolean mainTabFocus;
-    private final boolean unselectAttributes;
-
-    public ObjEntityDisplayEvent(Object src, Project project, DataMap dataMap, ObjEntity entity) {
-        this(src, project, dataMap, entity, false, false);
-    }
-
-    public ObjEntityDisplayEvent(Object src,
-                                 Project project,
-                                 DataMap dataMap,
-                                 ObjEntity entity,
-                                 boolean mainTabFocus,
-                                 boolean unselectAttributes) {
-        super(src);
-        this.project = project;
-        this.dataMap = dataMap;
-        this.entity = entity;
-        this.mainTabFocus = mainTabFocus;
-        this.unselectAttributes = unselectAttributes;
-    }
-
-    public Project getProject() {
-        return project;
-    }
-
-    public DataMap getDataMap() {
-        return dataMap;
-    }
-
-    public ObjEntity getEntity() {
-        return entity;
-    }
-
-    public boolean isMainTabFocus() {
-        return mainTabFocus;
-    }
-
-    public boolean isUnselectAttributes() {
-        return unselectAttributes;
+    public ObjEntityDisplayEvent(Project project, DataMap dataMap, ObjEntity entity) {
+        this(project, dataMap, entity, false, false, false, null, EditorHighlights.NONE);
     }
 }

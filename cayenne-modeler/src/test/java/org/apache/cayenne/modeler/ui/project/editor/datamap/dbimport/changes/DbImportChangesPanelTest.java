@@ -365,12 +365,12 @@ public class DbImportChangesPanelTest {
 
         @Override
         public void displayDataMap(DataMapDisplayEvent e) {
-            displayed.add(e.getDataMap());
+            displayed.add(e.dataMap());
         }
 
         @Override
         public void displayProject(ProjectDisplayEvent e) {
-            displayed.add(e.getProject());
+            displayed.add(e.project());
         }
 
         @Override

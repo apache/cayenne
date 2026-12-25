@@ -106,17 +106,17 @@ public class ProjectNavigatorTest {
         // the owner goes first
         assertEquals(2, events.size());
         assertInstanceOf(DbEntityDisplayEvent.class, events.get(0));
-        assertTrue(events.get(0).isRevealing());
-        assertNull(events.get(0).getEditorPart());
+        assertTrue(events.get(0).revealing());
+        assertNull(events.get(0).editorPart());
         assertInstanceOf(DbAttributeDisplayEvent.class, events.get(1));
-        assertTrue(events.get(1).isRevealing());
-        assertNull(events.get(1).getEditorPart());
+        assertTrue(events.get(1).revealing());
+        assertNull(events.get(1).editorPart());
     }
 
     @Test
     public void goTo_EditorPart() {
         navigator.goTo(attribute, EditorPart.TYPE, EditorHighlights.NONE);
-        assertEquals(EditorPart.TYPE, events.get(1).getEditorPart());
+        assertEquals(EditorPart.TYPE, events.get(1).editorPart());
     }
 
     @Test
@@ -150,7 +150,7 @@ public class ProjectNavigatorTest {
         entity.addAttribute(edited);
 
         navigator.goTo(attribute);
-        assertSame(edited, ((DbAttributeDisplayEvent) events.get(1)).getAttributes()[0]);
+        assertSame(edited, ((DbAttributeDisplayEvent) events.get(1)).attributes()[0]);
     }
 
     @Test
@@ -158,7 +158,7 @@ public class ProjectNavigatorTest {
         DbEntity other = new DbEntity("PAINTING");
         selected = other;
         navigator.leaveRemoved(map, other);
-        assertSame(entity, ((DbEntityDisplayEvent) events.getFirst()).getEntity());
+        assertSame(entity, ((DbEntityDisplayEvent) events.getFirst()).entity());
     }
 
     @Test

@@ -156,14 +156,14 @@ public class DbAttributePanel extends ProjectPanel implements DbEntityDisplayLis
     @Override
     public void dbEntitySelected(DbEntityDisplayEvent e) {
 
-        DbEntity entity = e.getEntity();
+        DbEntity entity = e.entity();
         if (entity != null) {
             rebuildTable(entity);
-            table.highlightRows(e.getHighlights()::ofMember);
+            table.highlightRows(e.highlights()::ofMember);
         }
 
         // if an entity was selected on a tree, unselect currently selected row
-        if (e.isUnselectAttributes()) {
+        if (e.unselectAttributes()) {
             table.clearSelection();
         }
     }
@@ -233,7 +233,6 @@ public class DbAttributePanel extends ProjectPanel implements DbEntityDisplayLis
         }
 
         session.displayDbAttribute(new DbAttributeDisplayEvent(
-                this,
                 session.getSelectedProject(),
                 session.getSelectedDataMap(),
                 session.getSelectedDbEntity(),

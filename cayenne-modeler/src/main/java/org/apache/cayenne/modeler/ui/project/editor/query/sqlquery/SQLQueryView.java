@@ -86,7 +86,7 @@ public class SQLQueryView extends TextQueryView<NamedSQLQuery> {
         session.addQueryDisplayListener(e -> {
             initFromModel();
             components.objectDisplayed(e);
-            revealScript(e.getEditorPart());
+            revealScript(e.editorPart());
         });
 
         // the status line is about the script shown, so it is updated with a check of that script

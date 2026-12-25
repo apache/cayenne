@@ -48,7 +48,7 @@ public class DataMapView extends ProjectTabbedPane {
     }
 
     private void currentDataMapChanged(DataMapDisplayEvent e) {
-        if (e.isMainTabFocus()) {
+        if (e.mainTabFocus()) {
             setSelectedIndex(0);
         }
     }

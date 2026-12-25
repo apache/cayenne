@@ -23,42 +23,19 @@ import org.apache.cayenne.project.Project;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.Procedure;
 
-public class ProcedureDisplayEvent extends DisplayEvent {
+/**
+ * @param tabReset whether to switch to the main tab of the editor
+ */
+public record ProcedureDisplayEvent(
+        Project project,
+        DataMap dataMap,
+        Procedure procedure,
+        boolean tabReset,
+        boolean revealing,
+        EditorPart editorPart,
+        EditorHighlights highlights) implements DisplayEvent {
 
-    private final Project project;
-    private final DataMap dataMap;
-    private final Procedure procedure;
-    private final boolean tabReset;
-
-    public ProcedureDisplayEvent(Object src, Project project, DataMap dataMap, Procedure procedure) {
-        this(src, project, dataMap, procedure, false);
-    }
-
-    public ProcedureDisplayEvent(Object src,
-                                 Project project,
-                                 DataMap dataMap,
-                                 Procedure procedure,
-                                 boolean tabReset) {
-        super(src);
-        this.project = project;
-        this.dataMap = dataMap;
-        this.procedure = procedure;
-        this.tabReset = tabReset;
-    }
-
-    public Project getProject() {
-        return project;
-    }
-
-    public DataMap getDataMap() {
-        return dataMap;
-    }
-
-    public Procedure getProcedure() {
-        return procedure;
-    }
-
-    public boolean isTabReset() {
-        return tabReset;
+    public ProcedureDisplayEvent(Project project, DataMap dataMap, Procedure procedure) {
+        this(project, dataMap, procedure, false, false, null, EditorHighlights.NONE);
     }
 }

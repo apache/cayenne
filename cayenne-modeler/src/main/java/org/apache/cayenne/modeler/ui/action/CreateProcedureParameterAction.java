@@ -48,8 +48,7 @@ public class CreateProcedureParameterAction extends AppAction {
             ProcedureParameter parameter) {
         session.fireProcedureParameterEvent(ProcedureParameterEvent.ofAdd(src, parameter));
 
-        session.displayProcedureParameter(new ProcedureParameterDisplayEvent(src,
-                session.project(),
+        session.displayProcedureParameter(new ProcedureParameterDisplayEvent(session.project(),
                 session.getSelectedDataMap(),
                 procedure,
                 parameter));

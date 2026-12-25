@@ -225,7 +225,7 @@ public class ObjEntityMainView extends ProjectPanel implements ObjEntityDisplayL
                 Project project = session.project();
                 DataMap map = session.getSelectedDataMap();
                 session.fireObjEntityEvent(ObjEntityEvent.ofChange(this, entity));
-                session.displayObjEntity(new ObjEntityDisplayEvent(this, project, map, entity));
+                session.displayObjEntity(new ObjEntityDisplayEvent(project, map, entity));
             }
         });
 
@@ -404,7 +404,6 @@ public class ObjEntityMainView extends ProjectPanel implements ObjEntityDisplayL
     public void processExistingSelection(EventObject e) {
 
         ObjEntityDisplayEvent ede = new ObjEntityDisplayEvent(
-                this,
                 session.project(),
                 session.getSelectedDataMap(),
                 session.getSelectedObjEntity());
@@ -412,7 +411,7 @@ public class ObjEntityMainView extends ProjectPanel implements ObjEntityDisplayL
     }
 
     public void objEntitySelected(ObjEntityDisplayEvent e) {
-        ObjEntity entity = e.getEntity();
+        ObjEntity entity = e.entity();
         if (entity == null) {
             return;
         }

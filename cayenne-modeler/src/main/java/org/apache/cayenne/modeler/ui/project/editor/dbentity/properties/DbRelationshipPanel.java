@@ -200,19 +200,19 @@ public class DbRelationshipPanel extends ProjectPanel implements DbEntityDisplay
      * Loads obj relationships into table.
      */
     public void dbEntitySelected(DbEntityDisplayEvent e) {
-        DbEntity entity = e.getEntity();
+        DbEntity entity = e.entity();
         if (entity != null) {
             // TODO: this line seems to slow down the Modeler significantly sometimes
             // (esp. noticable if selected entity has no relationships!),
             // even when this tab is not showing...maybe we should simply mark the view as
             // dirty and rebuild it when it becomes visible
             rebuildTable(entity);
-            table.highlightRows(e.getHighlights()::ofMember);
+            table.highlightRows(e.highlights()::ofMember);
         }
 
         // if an entity was selected on a tree,
         // unselect currently selected row
-        if (e.isUnselectAttributes()) {
+        if (e.unselectAttributes()) {
             table.clearSelection();
         }
     }
@@ -355,7 +355,6 @@ public class DbRelationshipPanel extends ProjectPanel implements DbEntityDisplay
         }
 
         session.displayDbRelationship(new DbRelationshipDisplayEvent(
-                this,
                 session.getSelectedProject(),
                 session.getSelectedDataMap(),
                 session.getSelectedDbEntity(),

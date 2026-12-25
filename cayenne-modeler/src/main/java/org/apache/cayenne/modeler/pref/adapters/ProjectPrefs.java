@@ -105,7 +105,7 @@ public final class ProjectPrefs extends PrefsAdapter {
 
         switch (kind) {
             case domain:
-                session.displayProject(new ProjectDisplayEvent(ProjectPrefs.class, project));
+                session.displayProject(new ProjectDisplayEvent(project));
                 break;
             case dataMap:
                 restoreDataMap(session, project);
@@ -331,7 +331,7 @@ public final class ProjectPrefs extends PrefsAdapter {
         if (dataMap == null) {
             return;
         }
-        session.displayDataMap(new DataMapDisplayEvent(ProjectPrefs.class, project, dataMap));
+        session.displayDataMap(new DataMapDisplayEvent(project, dataMap));
     }
 
     private void restoreEntity(ProjectSession session, Project project) {
@@ -345,10 +345,10 @@ public final class ProjectPrefs extends PrefsAdapter {
         }
         if (entity instanceof ObjEntity) {
             session.displayObjEntity(new ObjEntityDisplayEvent(
-                    ProjectPrefs.class, project, dataMap, (ObjEntity) entity));
+                    project, dataMap, (ObjEntity) entity));
         } else if (entity instanceof DbEntity) {
             session.displayDbEntity(new DbEntityDisplayEvent(
-                    ProjectPrefs.class, project, dataMap, (DbEntity) entity));
+                    project, dataMap, (DbEntity) entity));
         }
     }
 
@@ -368,17 +368,17 @@ public final class ProjectPrefs extends PrefsAdapter {
             ObjAttribute[] objAttrs = new ObjAttribute[attrs.length];
             System.arraycopy(attrs, 0, objAttrs, 0, attrs.length);
             session.displayObjEntity(new ObjEntityDisplayEvent(
-                    ProjectPrefs.class, project, dataMap, objEntity));
+                    project, dataMap, objEntity));
             session.displayObjAttribute(new ObjAttributeDisplayEvent(
-                    ProjectPrefs.class, project, dataMap, objEntity, objAttrs));
+                    project, dataMap, objEntity, objAttrs));
         } else if (entity instanceof DbEntity) {
             DbEntity dbEntity = (DbEntity) entity;
             DbAttribute[] dbAttrs = new DbAttribute[attrs.length];
             System.arraycopy(attrs, 0, dbAttrs, 0, attrs.length);
             session.displayDbEntity(new DbEntityDisplayEvent(
-                    ProjectPrefs.class, project, dataMap, dbEntity));
+                    project, dataMap, dbEntity));
             session.displayDbAttribute(new DbAttributeDisplayEvent(
-                    ProjectPrefs.class, project, dataMap, dbEntity, dbAttrs));
+                    project, dataMap, dbEntity, dbAttrs));
         }
     }
 
@@ -398,17 +398,17 @@ public final class ProjectPrefs extends PrefsAdapter {
             ObjRelationship[] objRels = new ObjRelationship[rels.length];
             System.arraycopy(rels, 0, objRels, 0, rels.length);
             session.displayObjEntity(new ObjEntityDisplayEvent(
-                    ProjectPrefs.class, project, dataMap, objEntity));
+                    project, dataMap, objEntity));
             session.displayObjRelationship(new ObjRelationshipDisplayEvent(
-                    ProjectPrefs.class, project, dataMap, objEntity, objRels));
+                    project, dataMap, objEntity, objRels));
         } else if (entity instanceof DbEntity) {
             DbEntity dbEntity = (DbEntity) entity;
             DbRelationship[] dbRels = new DbRelationship[rels.length];
             System.arraycopy(rels, 0, dbRels, 0, rels.length);
             session.displayDbEntity(new DbEntityDisplayEvent(
-                    ProjectPrefs.class, project, dataMap, dbEntity));
+                    project, dataMap, dbEntity));
             session.displayDbRelationship(new DbRelationshipDisplayEvent(
-                    ProjectPrefs.class, project, dataMap, dbEntity, dbRels));
+                    project, dataMap, dbEntity, dbRels));
         }
     }
 
@@ -421,7 +421,7 @@ public final class ProjectPrefs extends PrefsAdapter {
         if (embeddable == null) {
             return;
         }
-        session.displayEmbeddable(new EmbeddableDisplayEvent(ProjectPrefs.class, project, dataMap, embeddable));
+        session.displayEmbeddable(new EmbeddableDisplayEvent(project, dataMap, embeddable));
     }
 
     private void restoreEmbeddableAttributes(ProjectSession session, Project project) {
@@ -433,11 +433,11 @@ public final class ProjectPrefs extends PrefsAdapter {
         if (embeddable == null) {
             return;
         }
-        session.displayEmbeddable(new EmbeddableDisplayEvent(ProjectPrefs.class, project, dataMap, embeddable));
+        session.displayEmbeddable(new EmbeddableDisplayEvent(project, dataMap, embeddable));
 
         EmbeddableAttribute[] attrs = lookupEmbeddableAttributes(embeddable);
         session.displayEmbeddableAttribute(new EmbeddableAttributeDisplayEvent(
-                ProjectPrefs.class, project, dataMap, embeddable, attrs));
+                project, dataMap, embeddable, attrs));
     }
 
     private void restoreProcedure(ProjectSession session, Project project) {
@@ -449,7 +449,7 @@ public final class ProjectPrefs extends PrefsAdapter {
         if (procedure == null) {
             return;
         }
-        session.displayProcedure(new ProcedureDisplayEvent(ProjectPrefs.class, project, dataMap, procedure));
+        session.displayProcedure(new ProcedureDisplayEvent(project, dataMap, procedure));
     }
 
     private void restoreProcedureParameters(ProjectSession session, Project project) {
@@ -461,11 +461,11 @@ public final class ProjectPrefs extends PrefsAdapter {
         if (procedure == null) {
             return;
         }
-        session.displayProcedure(new ProcedureDisplayEvent(ProjectPrefs.class, project, dataMap, procedure));
+        session.displayProcedure(new ProcedureDisplayEvent(project, dataMap, procedure));
 
         ProcedureParameter[] params = lookupProcedureParameters(procedure);
         session.displayProcedureParameter(new ProcedureParameterDisplayEvent(
-                ProjectPrefs.class, project, dataMap, procedure, params));
+                project, dataMap, procedure, params));
     }
 
     private void restoreQuery(ProjectSession session, Project project) {
@@ -477,7 +477,7 @@ public final class ProjectPrefs extends PrefsAdapter {
         if (query == null) {
             return;
         }
-        session.displayQuery(new QueryDisplayEvent(ProjectPrefs.class, project, dataMap, query));
+        session.displayQuery(new QueryDisplayEvent(project, dataMap, query));
     }
 
     private void restoreMultipleObjects(ProjectSession session, Project project) {
@@ -495,7 +495,7 @@ public final class ProjectPrefs extends PrefsAdapter {
             objects = lookupMultipleObjects(project);
         }
 
-        session.displayMultipleObjects(new MultipleObjectsDisplayEvent(ProjectPrefs.class, parent, objects));
+        session.displayMultipleObjects(new MultipleObjectsDisplayEvent(parent, objects));
     }
 
     // -------------------- name lookups --------------------

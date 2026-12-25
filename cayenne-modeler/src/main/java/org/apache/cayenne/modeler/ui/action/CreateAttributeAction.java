@@ -56,7 +56,7 @@ public class CreateAttributeAction extends AppAction {
 
         Project project = session.project();
         EmbeddableAttributeDisplayEvent e = new EmbeddableAttributeDisplayEvent(
-                src, project, session.getSelectedDataMap(), embeddable, attr);
+                project, session.getSelectedDataMap(), embeddable, attr);
 
         session.displayEmbeddableAttribute(e);
     }
@@ -71,7 +71,7 @@ public class CreateAttributeAction extends AppAction {
 
         Project project = session.project();
 
-        ObjAttributeDisplayEvent ade = new ObjAttributeDisplayEvent(src, project, map, objEntity, attr);
+        ObjAttributeDisplayEvent ade = new ObjAttributeDisplayEvent(project, map, objEntity, attr);
 
         session.displayObjAttribute(ade);
     }
@@ -84,7 +84,7 @@ public class CreateAttributeAction extends AppAction {
         session.fireDbAttributeEvent(DbAttributeEvent.ofAdd(src, attr, dbEntity));
 
         Project project = session.project();
-        DbAttributeDisplayEvent ade = new DbAttributeDisplayEvent(src, project, map, dbEntity, attr);
+        DbAttributeDisplayEvent ade = new DbAttributeDisplayEvent(project, map, dbEntity, attr);
 
         session.displayDbAttribute(ade);
     }

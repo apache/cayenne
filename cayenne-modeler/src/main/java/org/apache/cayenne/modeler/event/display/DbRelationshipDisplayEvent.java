@@ -24,38 +24,21 @@ import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.map.DbRelationship;
 
-public class DbRelationshipDisplayEvent extends DisplayEvent {
+public record DbRelationshipDisplayEvent(
+        Project project,
+        DataMap dataMap,
+        DbEntity entity,
+        boolean revealing,
+        EditorPart editorPart,
+        EditorHighlights highlights,
+        DbRelationship... relationships) implements DisplayEvent {
 
-    private final Project project;
-    private final DataMap dataMap;
-    private final DbEntity entity;
-    private final DbRelationship[] relationships;
+    public DbRelationshipDisplayEvent(
+            Project project,
+            DataMap dataMap,
+            DbEntity entity,
+            DbRelationship... relationships) {
 
-    public DbRelationshipDisplayEvent(Object src,
-                                      Project project,
-                                      DataMap dataMap,
-                                      DbEntity entity,
-                                      DbRelationship... relationships) {
-        super(src);
-        this.project = project;
-        this.dataMap = dataMap;
-        this.entity = entity;
-        this.relationships = relationships;
-    }
-
-    public Project getProject() {
-        return project;
-    }
-
-    public DataMap getDataMap() {
-        return dataMap;
-    }
-
-    public DbEntity getEntity() {
-        return entity;
-    }
-
-    public DbRelationship[] getRelationships() {
-        return relationships;
+        this(project, dataMap, entity, false, null, EditorHighlights.NONE, relationships);
     }
 }

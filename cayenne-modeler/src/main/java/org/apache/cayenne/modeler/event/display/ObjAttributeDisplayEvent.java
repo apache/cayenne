@@ -24,38 +24,21 @@ import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.ObjAttribute;
 import org.apache.cayenne.map.ObjEntity;
 
-public class ObjAttributeDisplayEvent extends DisplayEvent {
+public record ObjAttributeDisplayEvent(
+        Project project,
+        DataMap dataMap,
+        ObjEntity entity,
+        boolean revealing,
+        EditorPart editorPart,
+        EditorHighlights highlights,
+        ObjAttribute... attributes) implements DisplayEvent {
 
-    private final Project project;
-    private final DataMap dataMap;
-    private final ObjEntity entity;
-    private final ObjAttribute[] attributes;
+    public ObjAttributeDisplayEvent(
+            Project project,
+            DataMap dataMap,
+            ObjEntity entity,
+            ObjAttribute... attributes) {
 
-    public ObjAttributeDisplayEvent(Object src,
-                                    Project project,
-                                    DataMap dataMap,
-                                    ObjEntity entity,
-                                    ObjAttribute... attributes) {
-        super(src);
-        this.project = project;
-        this.dataMap = dataMap;
-        this.entity = entity;
-        this.attributes = attributes;
-    }
-
-    public Project getProject() {
-        return project;
-    }
-
-    public DataMap getDataMap() {
-        return dataMap;
-    }
-
-    public ObjEntity getEntity() {
-        return entity;
-    }
-
-    public ObjAttribute[] getAttributes() {
-        return attributes;
+        this(project, dataMap, entity, false, null, EditorHighlights.NONE, attributes);
     }
 }

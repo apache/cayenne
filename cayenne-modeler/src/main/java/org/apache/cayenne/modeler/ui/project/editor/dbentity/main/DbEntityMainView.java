@@ -179,15 +179,14 @@ public class DbEntityMainView extends ProjectPanel
     }
 
     public void processExistingSelection(EventObject e) {
-        DbEntityDisplayEvent ede = new DbEntityDisplayEvent(this,
-                session.project(),
+        DbEntityDisplayEvent ede = new DbEntityDisplayEvent(session.project(),
                 session.getSelectedDataMap(),
                 session.getSelectedDbEntity());
         session.displayDbEntity(ede);
     }
 
     public void dbEntitySelected(DbEntityDisplayEvent e) {
-        DbEntity entity = e.getEntity();
+        DbEntity entity = e.entity();
 
         if (entity == null) {
             return;

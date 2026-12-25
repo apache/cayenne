@@ -75,10 +75,10 @@ public class ProcedureTabbedView extends ProjectTabbedPane {
     private void currentProcedureChanged(ProcedureDisplayEvent e) {
         app.getActionManager().getAction(RemoveProcedureParameterAction.class).setEnabled(false);
 
-        if (e.getProcedure() == null)
+        if (e.procedure() == null)
             setVisible(false);
         else {
-            if (e.isTabReset()) {
+            if (e.tabReset()) {
                 this.setSelectedIndex(0);
             }
             this.setVisible(true);
@@ -87,13 +87,13 @@ public class ProcedureTabbedView extends ProjectTabbedPane {
     }
 
     private void currentProcedureParameterChanged(ProcedureParameterDisplayEvent e) {
-        ProcedureParameter[] parameters = e.getProcedureParameters();
+        ProcedureParameter[] parameters = e.parameters();
 
         if (parameters.length > 0) {
             setSelectedComponent(procedureParameterPanel);
             procedureParameterPanel.selectParameters(parameters);
-            if (e.isRevealing()) {
-                procedureParameterPanel.revealSelected(e.getEditorPart());
+            if (e.revealing()) {
+                procedureParameterPanel.revealSelected(e.editorPart());
             }
         }
     }

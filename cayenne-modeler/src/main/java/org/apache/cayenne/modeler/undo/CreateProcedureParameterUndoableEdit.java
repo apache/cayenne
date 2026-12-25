@@ -57,7 +57,7 @@ public class CreateProcedureParameterUndoableEdit extends CayenneUndoableEdit {
                     parameter
             });
 
-            session.displayProcedure(new ProcedureDisplayEvent(this, project, dataMap, procedure));
+            session.displayProcedure(new ProcedureDisplayEvent(project, dataMap, procedure));
         }
     }
 

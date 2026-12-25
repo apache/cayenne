@@ -151,7 +151,7 @@ public class DbEntityPropertiesView extends ProjectPanel implements DbEntityDisp
     }
 
     public void dbEntitySelected(DbEntityDisplayEvent e) {
-        DbEntity entity = e.getEntity();
+        DbEntity entity = e.entity();
         if (entity.getDataMap().getMappedEntities(entity).isEmpty()) {
             toolBar.getComponentAtIndex(4).setEnabled(false);
             toolBar.getComponentAtIndex(5).setEnabled(false);

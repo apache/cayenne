@@ -24,38 +24,21 @@ import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.ObjEntity;
 import org.apache.cayenne.map.ObjRelationship;
 
-public class ObjRelationshipDisplayEvent extends DisplayEvent {
+public record ObjRelationshipDisplayEvent(
+        Project project,
+        DataMap dataMap,
+        ObjEntity entity,
+        boolean revealing,
+        EditorPart editorPart,
+        EditorHighlights highlights,
+        ObjRelationship... relationships) implements DisplayEvent {
 
-    private final Project project;
-    private final DataMap dataMap;
-    private final ObjEntity entity;
-    private final ObjRelationship[] relationships;
+    public ObjRelationshipDisplayEvent(
+            Project project,
+            DataMap dataMap,
+            ObjEntity entity,
+            ObjRelationship... relationships) {
 
-    public ObjRelationshipDisplayEvent(Object src,
-                                       Project project,
-                                       DataMap dataMap,
-                                       ObjEntity entity,
-                                       ObjRelationship... relationships) {
-        super(src);
-        this.project = project;
-        this.dataMap = dataMap;
-        this.entity = entity;
-        this.relationships = relationships;
-    }
-
-    public Project getProject() {
-        return project;
-    }
-
-    public DataMap getDataMap() {
-        return dataMap;
-    }
-
-    public ObjEntity getEntity() {
-        return entity;
-    }
-
-    public ObjRelationship[] getRelationships() {
-        return relationships;
+        this(project, dataMap, entity, false, null, EditorHighlights.NONE, relationships);
     }
 }

@@ -85,11 +85,11 @@ public class DbEntityView extends ProjectTabbedPane {
     }
 
     private void currentDbEntityChanged(DbEntityDisplayEvent e) {
-        if (e.getEntity() == null) {
+        if (e.entity() == null) {
             return;
         }
 
-        if (e.isMainTabFocus()) {
+        if (e.mainTabFocus()) {
             if (getSelectedComponent() != entityPanel) {
                 setSelectedComponent(entityPanel);
                 entityPanel.setVisible(true);
@@ -104,13 +104,13 @@ public class DbEntityView extends ProjectTabbedPane {
     }
 
     private void currentDbRelationshipChanged(DbRelationshipDisplayEvent e) {
-        if (e.getEntity() == null) {
+        if (e.entity() == null) {
             return;
         }
 
         // update relationship selection
         DbRelationshipPanel relationshipPanel = (DbRelationshipPanel) attributeRelationshipTab.getSplitPane().getComponent(1);
-        DbRelationship[] dbRels = e.getRelationships();
+        DbRelationship[] dbRels = e.relationships();
 
         // reset tab to relationship
         if (getSelectedComponent() != relationshipPanel && dbRels.length > 0) {
@@ -120,18 +120,18 @@ public class DbEntityView extends ProjectTabbedPane {
 
         relationshipPanel.selectRelationships(dbRels);
         attributeRelationshipTab.updateActions(dbRels);
-        if (e.isRevealing()) {
-            relationshipPanel.revealSelected(e.getEditorPart());
+        if (e.revealing()) {
+            relationshipPanel.revealSelected(e.editorPart());
         }
     }
 
     private void currentDbAttributeChanged(DbAttributeDisplayEvent e) {
-        if (e.getEntity() == null)
+        if (e.entity() == null)
             return;
 
         // update attribute selection
         DbAttributePanel attributePanel = (DbAttributePanel) attributeRelationshipTab.getSplitPane().getComponent(0);
-        DbAttribute[] dbAttrs = e.getAttributes();
+        DbAttribute[] dbAttrs = e.attributes();
 
         if (getSelectedComponent() != attributePanel && dbAttrs.length > 0) {
             setSelectedComponent(attributeRelationshipTab);
@@ -140,8 +140,8 @@ public class DbEntityView extends ProjectTabbedPane {
 
         attributePanel.selectAttributes(dbAttrs);
         attributeRelationshipTab.updateActions(dbAttrs);
-        if (e.isRevealing()) {
-            attributePanel.revealSelected(e.getEditorPart());
+        if (e.revealing()) {
+            attributePanel.revealSelected(e.editorPart());
         }
     }
 }

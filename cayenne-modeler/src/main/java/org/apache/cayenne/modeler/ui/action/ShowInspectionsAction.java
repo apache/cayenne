@@ -18,10 +18,10 @@
  ****************************************************************/
 package org.apache.cayenne.modeler.ui.action;
 
-import org.apache.cayenne.project.Project;
 import org.apache.cayenne.modeler.Application;
 import org.apache.cayenne.modeler.project.ProjectSession;
-import org.apache.cayenne.modeler.event.display.ProjectDisplayEvent;
+import org.apache.cayenne.modeler.event.display.EditorHighlights;
+import org.apache.cayenne.modeler.event.display.EditorPart;
 import org.apache.cayenne.modeler.toolkit.AppAction;
 
 import java.awt.event.ActionEvent;
@@ -35,7 +35,6 @@ public class ShowInspectionsAction extends AppAction {
     @Override
     public void performAction(ActionEvent e) {
         ProjectSession session = getProjectSession();
-        Project project = session.project();
-        session.displayProject(new ProjectDisplayEvent(this, project));
+        session.navigator().goTo(session.project(), EditorPart.INSPECTIONS, EditorHighlights.NONE);
     }
 }

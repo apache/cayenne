@@ -90,11 +90,11 @@ public class ObjEntityView extends ProjectTabbedPane {
     }
 
     private void currentObjEntityChanged(ObjEntityDisplayEvent e) {
-        if (e.getEntity() == null) {
+        if (e.entity() == null) {
             return;
         }
 
-        if (e.isMainTabFocus()) {
+        if (e.mainTabFocus()) {
             if (getSelectedComponent() != entityPanel) {
                 setSelectedComponent(entityPanel);
                 entityPanel.setVisible(true);
@@ -110,13 +110,13 @@ public class ObjEntityView extends ProjectTabbedPane {
     }
 
     private void currentObjRelationshipChanged(ObjRelationshipDisplayEvent e) {
-        if (e.getEntity() == null) {
+        if (e.entity() == null) {
             return;
         }
 
         // update relationship selection
         ObjRelationshipPanel relationshipPanel = (ObjRelationshipPanel) attributeRelationshipTab.getSplitPane().getComponent(1);
-        ObjRelationship[] objRels = e.getRelationships();
+        ObjRelationship[] objRels = e.relationships();
 
         if (getSelectedComponent() != relationshipPanel && objRels.length > 0) {
             setSelectedComponent(attributeRelationshipTab);
@@ -125,18 +125,18 @@ public class ObjEntityView extends ProjectTabbedPane {
 
         relationshipPanel.selectRelationships(objRels);
         attributeRelationshipTab.updateActions(objRels);
-        if (e.isRevealing()) {
-            relationshipPanel.revealSelected(e.getEditorPart());
+        if (e.revealing()) {
+            relationshipPanel.revealSelected(e.editorPart());
         }
     }
 
     private void currentObjAttributeChanged(ObjAttributeDisplayEvent e) {
-        if (e.getEntity() == null)
+        if (e.entity() == null)
             return;
 
         // update attribute selection
         ObjAttributePanel attributePanel = (ObjAttributePanel) attributeRelationshipTab.getSplitPane().getComponent(0);
-        ObjAttribute[] objAttrs = e.getAttributes();
+        ObjAttribute[] objAttrs = e.attributes();
 
         if (getSelectedComponent() != attributePanel && objAttrs.length > 0) {
             setSelectedComponent(attributeRelationshipTab);
@@ -145,8 +145,8 @@ public class ObjEntityView extends ProjectTabbedPane {
 
         attributePanel.selectAttributes(objAttrs);
         attributeRelationshipTab.updateActions(objAttrs);
-        if (e.isRevealing()) {
-            attributePanel.revealSelected(e.getEditorPart());
+        if (e.revealing()) {
+            attributePanel.revealSelected(e.editorPart());
         }
     }
 }

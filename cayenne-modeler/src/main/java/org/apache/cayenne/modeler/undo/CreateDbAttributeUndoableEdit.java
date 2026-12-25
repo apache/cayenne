@@ -61,6 +61,6 @@ public class CreateDbAttributeUndoableEdit extends CayenneUndoableEdit {
     public void undo() throws CannotUndoException {
         RemoveAttributeAction action = globalActions.getAction(RemoveAttributeAction.class);
         action.removeDbAttributes(dataMap, dbEntity, new DbAttribute[] {attribute});
-        session.displayDbEntity(new DbEntityDisplayEvent(this, project, dataMap, dbEntity));
+        session.displayDbEntity(new DbEntityDisplayEvent(project, dataMap, dbEntity));
     }
 }

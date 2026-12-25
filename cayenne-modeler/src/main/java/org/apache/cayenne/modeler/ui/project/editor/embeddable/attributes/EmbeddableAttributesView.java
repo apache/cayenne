@@ -145,7 +145,6 @@ public class EmbeddableAttributesView extends ProjectPanel implements
         }
 
         EmbeddableAttributeDisplayEvent ev = new EmbeddableAttributeDisplayEvent(
-                this,
                 session.project(),
                 session.getSelectedDataMap(),
                 session.getSelectedEmbeddable(),
@@ -217,14 +216,10 @@ public class EmbeddableAttributesView extends ProjectPanel implements
     }
 
     public void embeddableSelected(EmbeddableDisplayEvent e) {
-        if (e.getSource() == this) {
-            return;
-        }
-
-        Embeddable embeddable = e.getEmbeddable();
+        Embeddable embeddable = e.embeddable();
         if (embeddable != null) {
             rebuildTable(embeddable);
-            table.highlightRows(e.getHighlights()::ofMember);
+            table.highlightRows(e.highlights()::ofMember);
         }
     }
 

@@ -63,6 +63,6 @@ public class NewProjectAction extends AppAction {
         getProjectSession().setDirty(true);
 
         // select the new project
-        getProjectSession().displayProject(new ProjectDisplayEvent(this, project));
+        getProjectSession().displayProject(new ProjectDisplayEvent(project));
     }
 }

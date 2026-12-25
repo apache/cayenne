@@ -24,28 +24,15 @@ import org.apache.cayenne.project.Project;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.NamedQuery;
 
-public class QueryDisplayEvent extends DisplayEvent {
+public record QueryDisplayEvent(
+        Project project,
+        DataMap dataMap,
+        NamedQuery query,
+        boolean revealing,
+        EditorPart editorPart,
+        EditorHighlights highlights) implements DisplayEvent {
 
-    private final Project project;
-    private final DataMap dataMap;
-    private final NamedQuery query;
-
-    public QueryDisplayEvent(Object src, Project project, DataMap dataMap, NamedQuery query) {
-        super(src);
-        this.project = project;
-        this.dataMap = dataMap;
-        this.query = query;
-    }
-
-    public Project getProject() {
-        return project;
-    }
-
-    public DataMap getDataMap() {
-        return dataMap;
-    }
-
-    public NamedQuery getQuery() {
-        return query;
+    public QueryDisplayEvent(Project project, DataMap dataMap, NamedQuery query) {
+        this(project, dataMap, query, false, null, EditorHighlights.NONE);
     }
 }
