@@ -143,7 +143,7 @@ class DbAttributeMerger extends AbstractMerger<DbEntity, DbAttribute> {
             return getTokenFactory().needUpdateSpecificType(original, imported);
         }
 
-        if(original.getMaxLength() != imported.getMaxLength()) {
+        if(!sameSize(original.getMaxLength(), imported.getMaxLength())) {
             for(int type : typesWithMaxLength) {
                 if(original.getType() == type) {
                     return true;
@@ -151,29 +151,14 @@ class DbAttributeMerger extends AbstractMerger<DbEntity, DbAttribute> {
             }
         }
 
-        if(needUpdateScale(original, imported)) {
-            return true;
-        }
-
-        if(original.getAttributePrecision() != imported.getAttributePrecision()) {
-            return true;
-        }
-
-        return false;
+        return !sameSize(original.getScale(), imported.getScale())
+                || !sameSize(original.getAttributePrecision(), imported.getAttributePrecision());
     }
 
-    private boolean needUpdateScale(DbAttribute original, DbAttribute imported) {
-        if(original.getScale() == imported.getScale()) {
-            return false;
-        }
-
-        // -1 and 0 are actually equal values for scale
-        if((original.getScale() == -1 || original.getScale() == 0)
-                && (imported.getScale() == -1 || imported.getScale() == 0)) {
-            return false;
-        }
-
-        return true;
+    // -1 and 0 both mean "not set" for max length, scale and precision. The project XML stores neither, while a
+    // database may report 0
+    private static boolean sameSize(int original, int imported) {
+        return Math.max(original, 0) == Math.max(imported, 0);
     }
 
     private void checkType(DbAttribute original, DbAttribute imported, List<MergerToken> tokens) {
