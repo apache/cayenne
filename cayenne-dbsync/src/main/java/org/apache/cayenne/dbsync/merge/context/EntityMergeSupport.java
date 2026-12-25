@@ -245,7 +245,8 @@ public class EntityMergeSupport {
                 boolean needGeneratedEntity = createObjRelationship(entity, dbRelationship,
                         nameGenerator.objEntityName(targetEntity), result);
                 if (needGeneratedEntity) {
-                    LOGGER.warn("Can't find ObjEntity for {}", dbRelationship.getTargetEntityName());
+                    LOGGER.debug("No ObjEntity for {} yet, it may get resolved later in the sync",
+                            dbRelationship.getTargetEntityName());
                 }
             }
         } else {

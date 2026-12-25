@@ -177,7 +177,7 @@ public class DbImportRunMcpIT {
                     "jdbcDriver" : "%s",
                     "dialect" : "%s"
                   },
-                  "warnings" : [ "Can't find ObjEntity for PAINTING" ],
+                  "warnings" : [ ],
                   "validation" : {
                     "projectFound" : true,
                     "dataMapFound" : true,
