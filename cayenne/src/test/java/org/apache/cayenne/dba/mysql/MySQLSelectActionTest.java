@@ -58,6 +58,8 @@ public class MySQLSelectActionTest {
             false);
 
     private QueryMetadata metadata;
+    private Select<?> query;
+    private DataNode dataNode;
     private Connection connection;
     private PreparedStatement statement;
     private MySQLSelectAction action;
@@ -67,7 +69,7 @@ public class MySQLSelectActionTest {
         metadata = mock(QueryMetadata.class);
         when(metadata.getQueryTimeout()).thenReturn(QueryMetadata.QUERY_TIMEOUT_DEFAULT);
 
-        Select<?> query = mock(Select.class);
+        query = mock(Select.class);
         when(query.getMetaData(any(EntityResolver.class))).thenReturn(metadata);
 
         RowReaderFactory rowReaderFactory = mock(RowReaderFactory.class);
@@ -76,7 +78,7 @@ public class MySQLSelectActionTest {
         SelectTranslator translator = mock(SelectTranslator.class);
         when(translator.translate(any(), any(), any())).thenReturn(SELECT);
 
-        DataNode dataNode = mock(DataNode.class);
+        dataNode = mock(DataNode.class);
         when(dataNode.getEntityResolver()).thenReturn(mock(EntityResolver.class));
         when(dataNode.getAdapter()).thenReturn(mock(DbAdapter.class));
         when(dataNode.getRowReaderFactory()).thenReturn(rowReaderFactory);
@@ -91,7 +93,7 @@ public class MySQLSelectActionTest {
         connection = mock(Connection.class);
         when(connection.prepareStatement(anyString())).thenReturn(statement);
 
-        action = new MySQLSelectAction(query, dataNode);
+        action = new MySQLSelectAction(query, dataNode, Integer.MIN_VALUE);
     }
 
     private static OperationObserver observer(boolean iterated, boolean exclusiveConnection) {
@@ -118,6 +120,17 @@ public class MySQLSelectActionTest {
 
         InOrder inOrder = inOrder(statement);
         inOrder.verify(statement).setFetchSize(Integer.MIN_VALUE);
+        inOrder.verify(statement).executeQuery();
+    }
+
+    @Test
+    public void noFetchSizeOnIteratorWithExclusiveConnectionStreamsWithDriverSpecificFetchSize() throws Exception {
+        when(metadata.getStatementFetchSize()).thenReturn(0);
+
+        new MySQLSelectAction(query, dataNode, 100).performAction(connection, observer(true, true));
+
+        InOrder inOrder = inOrder(statement);
+        inOrder.verify(statement).setFetchSize(100);
         inOrder.verify(statement).executeQuery();
     }
 

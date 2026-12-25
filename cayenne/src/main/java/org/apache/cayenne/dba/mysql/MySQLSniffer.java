@@ -73,7 +73,20 @@ public class MySQLSniffer implements DbAdapterDetector {
 
 		MySQLAdapter adapter = objectFactory.newInstance(MySQLAdapter.class, MySQLAdapter.class.getName());
 		adapter.setStorageEngine(adapterStorageEngine);
+		adapter.setStreamingFetchSize(streamingFetchSize(md));
 
 		return adapter;
+	}
+
+	/**
+	 * Returns the fetch size that switches the JDBC driver to streaming the results.
+	 *
+	 * @since 5.0
+	 */
+	public static int streamingFetchSize(DatabaseMetaData md) throws SQLException {
+		// Integer.MIN_VALUE is a special value that turns on streaming in the MySQL driver. The MariaDB driver rejects
+		// it, and streams with any positive fetch size, i.e. the number of rows to keep in memory
+		String driverName = md.getDriverName();
+		return driverName != null && driverName.toUpperCase().contains("MARIADB") ? 100 : Integer.MIN_VALUE;
 	}
 }

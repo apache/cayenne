@@ -65,6 +65,7 @@ public class MySQLAdapter extends JdbcAdapter {
     static final List<String> SYSTEM_CATALOGS = List.of("sys", "information_schema", "mysql", "performance_schema");
 
     protected String storageEngine;
+    private int streamingFetchSize;
 
     public MySQLAdapter(@Inject RuntimeProperties runtimeProperties,
                         @Inject(CoreModule.DEFAULT_TYPES_LIST) List<ExtendedType> defaultExtendedTypes,
@@ -75,6 +76,7 @@ public class MySQLAdapter extends JdbcAdapter {
 
         // init defaults
         this.storageEngine = DEFAULT_STORAGE_ENGINE;
+        this.streamingFetchSize = Integer.MIN_VALUE;
 
         setSupportsBatchUpdates(true);
         setSupportsUniqueConstraints(true);
@@ -146,7 +148,7 @@ public class MySQLAdapter extends JdbcAdapter {
      */
     @Override
     public SQLAction getAction(Query query, DataNode node) {
-        return query.createSQLAction(new MySQLActionBuilder(node));
+        return query.createSQLAction(new MySQLActionBuilder(node, streamingFetchSize));
     }
 
     /**
@@ -410,6 +412,16 @@ public class MySQLAdapter extends JdbcAdapter {
      */
     public void setStorageEngine(String engine) {
         this.storageEngine = engine;
+    }
+
+    /**
+     * Sets the fetch size that makes the JDBC driver stream a result instead of reading it in memory. It is different
+     * in the MySQL and MariaDB drivers. The default is the one of the MySQL driver.
+     *
+     * @since 5.0
+     */
+    public void setStreamingFetchSize(int streamingFetchSize) {
+        this.streamingFetchSize = streamingFetchSize;
     }
 
     static final class PKComparator implements Comparator<DbAttribute> {

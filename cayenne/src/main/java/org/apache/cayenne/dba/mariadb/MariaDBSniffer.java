@@ -25,6 +25,7 @@ import java.sql.SQLException;
 import org.apache.cayenne.dba.DbAdapterDetector;
 import org.apache.cayenne.dba.DbAdapter;
 import org.apache.cayenne.dba.mysql.MySQLAdapter;
+import org.apache.cayenne.dba.mysql.MySQLSniffer;
 import org.apache.cayenne.di.AdhocObjectFactory;
 import org.apache.cayenne.di.Inject;
 
@@ -46,6 +47,7 @@ public class MariaDBSniffer implements DbAdapterDetector {
 
         MySQLAdapter adapter = objectFactory.newInstance(MySQLAdapter.class, MySQLAdapter.class.getName());
         adapter.setStorageEngine(DEFAULT_STORAGE_ENGINE);
+        adapter.setStreamingFetchSize(MySQLSniffer.streamingFetchSize(md));
         return adapter;
     }
 }

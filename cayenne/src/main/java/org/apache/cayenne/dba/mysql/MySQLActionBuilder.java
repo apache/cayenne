@@ -30,8 +30,11 @@ import org.apache.cayenne.query.SQLAction;
  */
 class MySQLActionBuilder extends JdbcActionBuilder {
 
-    MySQLActionBuilder(DataNode dataNode) {
+    private final int streamingFetchSize;
+
+    MySQLActionBuilder(DataNode dataNode, int streamingFetchSize) {
         super(dataNode);
+        this.streamingFetchSize = streamingFetchSize;
     }
 
     /**
@@ -39,7 +42,7 @@ class MySQLActionBuilder extends JdbcActionBuilder {
      */
     @Override
     public <T> SQLAction objectSelectAction(FluentSelect<T, ?> query) {
-        return new MySQLSelectAction(query, dataNode);
+        return new MySQLSelectAction(query, dataNode, streamingFetchSize);
     }
 
     @Override

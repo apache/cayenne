@@ -28,8 +28,11 @@ import org.apache.cayenne.query.Select;
  */
 class MySQLSelectAction extends SelectAction {
 
-    <T> MySQLSelectAction(Select<T> query, DataNode dataNode) {
+    private final int streamingFetchSize;
+
+    <T> MySQLSelectAction(Select<T> query, DataNode dataNode, int streamingFetchSize) {
         super(query, dataNode);
+        this.streamingFetchSize = streamingFetchSize;
     }
 
     @Override
@@ -47,9 +50,9 @@ class MySQLSelectAction extends SelectAction {
             return fetchSize;
         }
 
-        // Integer.MIN_VALUE is an indicator specific to MySQL that switches the ResultSet to the streaming mode.
-        // It saves memory, as the driver does not batch the results. But it also speeds up large queries (> ~ 2-3K rows;
-        // up to 40% faster in our benchmarks). It makes small queries slower, so can't use it as a default.
-        return hints.isIteratedResult() && hints.isIteratorExclusiveConnection() ? Integer.MIN_VALUE : 0;
+        // Streaming saves memory, as the driver does not read the entire result upfront. But it also speeds up large
+        // queries (> ~ 2-3K rows; up to 40% faster in our benchmarks with the MySQL driver). It makes small queries
+        // slower, so can't use it as a default.
+        return hints.isIteratedResult() && hints.isIteratorExclusiveConnection() ? streamingFetchSize : 0;
     }
 }
