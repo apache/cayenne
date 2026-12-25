@@ -62,7 +62,7 @@ public class CreateEmbeddableAction extends AppAction {
      */
     public void addEmbeddable(DataMap dataMap, Embeddable embeddable) {
         dataMap.addEmbeddable(embeddable);
-        getProjectSession().fireEmbeddableEvent(EmbeddableEvent.ofAdd(this, embeddable), dataMap);
+        getProjectSession().fireEmbeddableEvent(EmbeddableEvent.ofAdd(embeddable), dataMap);
     }
 
     /**

@@ -21,40 +21,26 @@ package org.apache.cayenne.modeler.event.model;
 
 import org.apache.cayenne.map.DataMap;
 
-/**
- * An event describing a DataMap change.
- */
-public class DataMapEvent extends ModelEvent {
+public record DataMapEvent(Type type, DataMap dataMap, String oldName) implements ModelEvent {
 
-    private final DataMap dataMap;
-
-    public static DataMapEvent ofAdd(Object src, DataMap dataMap) {
-        return new DataMapEvent(src, dataMap, Type.ADD, null);
+    public static DataMapEvent ofAdd(DataMap dataMap) {
+        return new DataMapEvent(Type.ADD, dataMap, null);
     }
 
-    public static DataMapEvent ofChange(Object src, DataMap dataMap) {
-        return new DataMapEvent(src, dataMap, Type.CHANGE, null);
+    public static DataMapEvent ofChange(DataMap dataMap) {
+        return new DataMapEvent(Type.CHANGE, dataMap, null);
     }
 
-    public static DataMapEvent ofChange(Object src, DataMap dataMap, String oldName) {
-        return new DataMapEvent(src, dataMap, Type.CHANGE, oldName);
+    public static DataMapEvent ofChange(DataMap dataMap, String oldName) {
+        return new DataMapEvent(Type.CHANGE, dataMap, oldName);
     }
 
-    public static DataMapEvent ofRemove(Object src, DataMap dataMap) {
-        return new DataMapEvent(src, dataMap, Type.REMOVE, null);
-    }
-
-    private DataMapEvent(Object src, DataMap dataMap, Type type, String oldName) {
-        super(src, type, oldName);
-        this.dataMap = dataMap;
-    }
-
-    public DataMap getDataMap() {
-        return dataMap;
+    public static DataMapEvent ofRemove(DataMap dataMap) {
+        return new DataMapEvent(Type.REMOVE, dataMap, null);
     }
 
     @Override
-    public String getNewName() {
-        return (dataMap != null) ? dataMap.getName() : null;
+    public String newName() {
+        return dataMap.getName();
     }
 }

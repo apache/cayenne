@@ -44,11 +44,9 @@ public abstract class CMTableModel<T> extends AbstractTableModel {
     private static final Logger LOGGER = LoggerFactory.getLogger(CMTableModel.class);
 
     protected ProjectSession session;
-    protected Object eventSource;
     protected List<T> objectList;
 
-    protected CMTableModel(ProjectSession session, Object eventSource, List<T> objectList) {
-        this.eventSource = eventSource;
+    protected CMTableModel(ProjectSession session, List<T> objectList) {
         this.session = session;
         this.objectList = objectList;
     }

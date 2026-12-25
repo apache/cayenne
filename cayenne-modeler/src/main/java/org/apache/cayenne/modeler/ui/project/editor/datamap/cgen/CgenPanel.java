@@ -540,8 +540,8 @@ public class CgenPanel extends ProjectPanel implements ObjEntityListener, Embedd
 
     @Override
     public void objEntityChanged(ObjEntityEvent e) {
-        String oldName = e.getOldName();
-        ObjEntity entity = e.getEntity();
+        String oldName = e.oldName();
+        ObjEntity entity = e.entity();
         String newName = entity.getName();
         if (oldName == null || oldName.equals(newName)) {
             return;
@@ -557,22 +557,22 @@ public class CgenPanel extends ProjectPanel implements ObjEntityListener, Embedd
 
     @Override
     public void objEntityAdded(ObjEntityEvent e) {
-        addEntity(e.getEntity().getDataMap(), e.getEntity());
+        addEntity(e.entity().getDataMap(), e.entity());
     }
 
     @Override
     public void objEntityRemoved(ObjEntityEvent e) {
-        selectionModel.removeFromSelectedEntities(e.getEntity());
+        selectionModel.removeFromSelectedEntities(e.entity());
         if (configuration != null) {
-            configuration.getEntities().remove(e.getEntity().getName());
+            configuration.getEntities().remove(e.entity().getName());
         }
         mappingChanged();
     }
 
     @Override
     public void embeddableChanged(EmbeddableEvent e, DataMap map) {
-        String oldClassName = e.getOldName();
-        Embeddable embeddable = e.getEmbeddable();
+        String oldClassName = e.oldName();
+        Embeddable embeddable = e.embeddable();
         String newClassName = embeddable.getClassName();
         if (oldClassName == null || oldClassName.equals(newClassName)) {
             return;
@@ -589,7 +589,7 @@ public class CgenPanel extends ProjectPanel implements ObjEntityListener, Embedd
     @Override
     public void embeddableAdded(EmbeddableEvent e, DataMap map) {
         prepareClasses(map);
-        Embeddable embeddable = e.getEmbeddable();
+        Embeddable embeddable = e.embeddable();
         selectionModel.addSelectedEmbeddable(embeddable.getClassName());
         if (configuration != null) {
             configuration.loadEmbeddable(embeddable);
@@ -599,9 +599,9 @@ public class CgenPanel extends ProjectPanel implements ObjEntityListener, Embedd
 
     @Override
     public void embeddableRemoved(EmbeddableEvent e, DataMap map) {
-        selectionModel.removeFromSelectedEmbeddables(e.getEmbeddable());
+        selectionModel.removeFromSelectedEmbeddables(e.embeddable());
         if (configuration != null) {
-            configuration.getEmbeddables().remove(e.getEmbeddable().getClassName());
+            configuration.getEmbeddables().remove(e.embeddable().getClassName());
         }
         mappingChanged();
     }
@@ -614,7 +614,7 @@ public class CgenPanel extends ProjectPanel implements ObjEntityListener, Embedd
     public void dataMapAdded(DataMapEvent e) {
         // DbImportProjectSaver fires a pair of REMOVE / ADD events after merging new entities into a DataMap.
         // Re-initialize the panel so newly imported entities appear as included.
-        DataMap map = e.getDataMap();
+        DataMap map = e.dataMap();
         if (map != null && configuration != null && map == configuration.getDataMap()) {
             initFromModel(map);
         }

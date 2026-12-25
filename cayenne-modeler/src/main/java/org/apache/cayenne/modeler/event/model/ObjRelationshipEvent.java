@@ -19,50 +19,33 @@
 
 package org.apache.cayenne.modeler.event.model;
 
-import org.apache.cayenne.modeler.event.model.ObjRelationshipEvent;
 import org.apache.cayenne.map.ObjEntity;
 import org.apache.cayenne.map.ObjRelationship;
 
-/**
- * Represents events resulted from ObjRelationship changes in CayenneModeler.
- */
-public class ObjRelationshipEvent extends ModelEvent {
+public record ObjRelationshipEvent(
+        Type type,
+        ObjRelationship relationship,
+        ObjEntity entity,
+        String oldName) implements ModelEvent {
 
-    private final ObjRelationship relationship;
-    private final ObjEntity entity;
-
-    public static ObjRelationshipEvent ofAdd(Object src, ObjRelationship rel, ObjEntity entity) {
-        return new ObjRelationshipEvent(src, rel, entity, Type.ADD, null);
+    public static ObjRelationshipEvent ofAdd(ObjRelationship relationship, ObjEntity entity) {
+        return new ObjRelationshipEvent(Type.ADD, relationship, entity, null);
     }
 
-    public static ObjRelationshipEvent ofChange(Object src, ObjRelationship rel, ObjEntity entity) {
-        return new ObjRelationshipEvent(src, rel, entity, Type.CHANGE, null);
+    public static ObjRelationshipEvent ofChange(ObjRelationship relationship, ObjEntity entity) {
+        return new ObjRelationshipEvent(Type.CHANGE, relationship, entity, null);
     }
 
-    public static ObjRelationshipEvent ofChange(Object src, ObjRelationship rel, ObjEntity entity, String oldName) {
-        return new ObjRelationshipEvent(src, rel, entity, Type.CHANGE, oldName);
+    public static ObjRelationshipEvent ofChange(ObjRelationship relationship, ObjEntity entity, String oldName) {
+        return new ObjRelationshipEvent(Type.CHANGE, relationship, entity, oldName);
     }
 
-    public static ObjRelationshipEvent ofRemove(Object src, ObjRelationship rel, ObjEntity entity) {
-        return new ObjRelationshipEvent(src, rel, entity, Type.REMOVE, null);
-    }
-
-    private ObjRelationshipEvent(Object src, ObjRelationship rel, ObjEntity entity, Type type, String oldName) {
-        super(src, type, oldName);
-        this.relationship = rel;
-        this.entity = entity;
-    }
-
-    public ObjRelationship getRelationship() {
-        return relationship;
-    }
-
-    public ObjEntity getEntity() {
-        return entity;
+    public static ObjRelationshipEvent ofRemove(ObjRelationship relationship, ObjEntity entity) {
+        return new ObjRelationshipEvent(Type.REMOVE, relationship, entity, null);
     }
 
     @Override
-    public String getNewName() {
-        return (relationship != null) ? relationship.getName() : null;
+    public String newName() {
+        return relationship.getName();
     }
 }

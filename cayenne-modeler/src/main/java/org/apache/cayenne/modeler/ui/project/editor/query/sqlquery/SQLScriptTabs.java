@@ -281,7 +281,7 @@ class SQLScriptTabs extends ProjectPanel {
         } else {
             query.getDialectSql().put(key, sql);
         }
-        session.fireQueryEvent(QueryEvent.ofChange(this, query));
+        session.fireQueryEvent(QueryEvent.ofChange(query));
     }
 
     static String getScript(NamedSQLQuery query, String key) {

@@ -49,8 +49,8 @@ public class DbAttributeTableModel extends CMTableModel<DbAttribute> {
 
     private final DbEntity entity;
 
-    public DbAttributeTableModel(DbEntity entity, ProjectSession session, Object eventSource) {
-        super(session, eventSource, new ArrayList<>(entity.getAttributes()));
+    public DbAttributeTableModel(DbEntity entity, ProjectSession session) {
+        super(session, new ArrayList<>(entity.getAttributes()));
         this.entity = entity;
     }
 
@@ -198,7 +198,7 @@ public class DbAttributeTableModel extends CMTableModel<DbAttribute> {
                 break;
         }
 
-        session.fireDbAttributeEvent(DbAttributeEvent.ofChange(eventSource, attr, entity, oldName));
+        session.fireDbAttributeEvent(DbAttributeEvent.ofChange(attr, entity, oldName));
     }
 
     private String setDbAttributeName(DbAttribute attr, String newName) {

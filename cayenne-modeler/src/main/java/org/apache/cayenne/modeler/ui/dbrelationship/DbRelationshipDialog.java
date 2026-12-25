@@ -300,7 +300,7 @@ public class DbRelationshipDialog extends ProjectDialog {
         List<DbJoin> joins = table.getModel() instanceof DbJoinTableModel previous
                 ? previous.getObjectList()
                 : relationship.getJoins();
-        DbJoinTableModel model = new DbJoinTableModel(relationship, session, this, joins, currentTarget);
+        DbJoinTableModel model = new DbJoinTableModel(relationship, session, joins, currentTarget);
         table.setModel(model);
         model.addTableModelListener(change -> {
             if (change.getLastRow() != Integer.MAX_VALUE) {
@@ -385,7 +385,7 @@ public class DbRelationshipDialog extends ProjectDialog {
                 // fire only if the relationship is to the same entity (needed to update entity view)
                 if (relationship.getSourceEntity() == relationship.getTargetEntity()) {
                     session.fireDbRelationshipEvent(DbRelationshipEvent.ofAdd(
-                            this, reverse, reverse.getSourceEntity()));
+                            reverse, reverse.getSourceEntity()));
                 }
             } else {
                 handleNameUpdate(reverse, reverseName.getText().trim());
@@ -404,7 +404,7 @@ public class DbRelationshipDialog extends ProjectDialog {
                 dbEntity.addRelationship(relationship);
             }
 
-            session.fireDbRelationshipEvent(DbRelationshipEvent.ofAdd(this, relationship, dbEntity));
+            session.fireDbRelationshipEvent(DbRelationshipEvent.ofAdd(relationship, dbEntity));
             session.goTo(relationship);
             app.getUndoManager().addEdit(
                     new CreateDbRelationshipUndoableEdit(session, relationship.getSourceEntity(),
@@ -412,7 +412,7 @@ public class DbRelationshipDialog extends ProjectDialog {
 
         } else {
             session.fireDbRelationshipEvent(
-                    DbRelationshipEvent.ofChange(this, relationship, relationship.getSourceEntity()));
+                    DbRelationshipEvent.ofChange(relationship, relationship.getSourceEntity()));
             app.getUndoManager().addEdit(undo);
         }
     }
@@ -492,7 +492,7 @@ public class DbRelationshipDialog extends ProjectDialog {
             rel.setName(newName);
         }
 
-        session.fireDbRelationshipEvent(DbRelationshipEvent.ofChange(this, rel, rel.getSourceEntity(), oldName));
+        session.fireDbRelationshipEvent(DbRelationshipEvent.ofChange(rel, rel.getSourceEntity(), oldName));
     }
 
     private Collection<DbJoin> getReverseJoins(DbRelationship reverse) {

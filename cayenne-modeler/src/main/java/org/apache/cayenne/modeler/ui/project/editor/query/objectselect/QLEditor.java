@@ -95,6 +95,6 @@ class QLEditor extends ProjectPanel {
         }
 
         query.setQl(ql);
-        session.fireQueryEvent(QueryEvent.ofChange(this, query));
+        session.fireQueryEvent(QueryEvent.ofChange(query));
     }
 }

@@ -22,4 +22,19 @@ import org.apache.cayenne.project.ProjectNode;
 
 public record MultipleObjectsDisplayEvent(ProjectNode parentNode, ProjectNode... nodes)
         implements DisplayEvent {
+
+    @Override
+    public boolean revealing() {
+        return false;
+    }
+
+    @Override
+    public EditorPart editorPart() {
+        return null;
+    }
+
+    @Override
+    public EditorHighlights highlights() {
+        return EditorHighlights.NONE;
+    }
 }

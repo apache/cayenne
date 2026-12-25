@@ -195,7 +195,7 @@ public abstract class SelectPropertiesPanel<Q extends NamedQuery> extends Projec
         }
 
         setter.accept(query, value);
-        session.fireQueryEvent(QueryEvent.ofChange(this, query));
+        session.fireQueryEvent(QueryEvent.ofChange(query));
     }
 
     protected static int intValue(String string, String label) {

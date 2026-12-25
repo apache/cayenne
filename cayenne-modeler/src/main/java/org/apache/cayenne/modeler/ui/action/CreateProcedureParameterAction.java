@@ -67,7 +67,7 @@ public class CreateProcedureParameterAction extends AppAction {
      */
     public void addProcedureParameter(Procedure procedure, ProcedureParameter parameter) {
         procedure.addCallParameter(parameter);
-        getProjectSession().fireProcedureParameterEvent(ProcedureParameterEvent.ofAdd(this, parameter));
+        getProjectSession().fireProcedureParameterEvent(ProcedureParameterEvent.ofAdd(parameter));
     }
 
     /**

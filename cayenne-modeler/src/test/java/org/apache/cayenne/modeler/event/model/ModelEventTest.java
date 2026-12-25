@@ -19,61 +19,52 @@
 
 package org.apache.cayenne.modeler.event.model;
 
+import org.apache.cayenne.map.ObjEntity;
+import org.apache.cayenne.project.Project;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-
 
 public class ModelEventTest {
 
     @Test
-    public void testConstructor() {
-        Object src = new Object();
-        ModelEvent e = new TestModelEvent(src, ModelEvent.Type.CHANGE, "n", null);
-        assertSame(src, e.getSource());
+    public void type() {
+        ObjEntity entity = new ObjEntity("n");
+        assertEquals(ModelEvent.Type.ADD, ObjEntityEvent.ofAdd(entity).type());
+        assertEquals(ModelEvent.Type.CHANGE, ObjEntityEvent.ofChange(entity).type());
+        assertEquals(ModelEvent.Type.REMOVE, ObjEntityEvent.ofRemove(entity).type());
     }
 
     @Test
-    public void testType() {
-        ModelEvent change = new TestModelEvent(new Object(), ModelEvent.Type.CHANGE, "n", null);
-        assertEquals(ModelEvent.Type.CHANGE, change.getType());
-
-        ModelEvent add = new TestModelEvent(new Object(), ModelEvent.Type.ADD, "n", null);
-        assertEquals(ModelEvent.Type.ADD, add.getType());
-    }
-
-    @Test
-    public void testNoNameChange() {
-        ModelEvent event = new TestModelEvent(new Object(), ModelEvent.Type.CHANGE, "someName", null);
-        assertEquals("someName", event.getNewName());
+    public void noNameChange() {
+        ModelEvent event = ObjEntityEvent.ofChange(new ObjEntity("someName"));
+        assertEquals("someName", event.newName());
+        assertNull(event.oldName());
         assertFalse(event.isNameChange());
-        assertNull(event.getOldName());
     }
 
     @Test
-    public void testNameChange() {
-        ModelEvent event = new TestModelEvent(new Object(), ModelEvent.Type.CHANGE, "someName", "someOldName");
-        assertEquals("someName", event.getNewName());
-        assertEquals("someOldName", event.getOldName());
+    public void sameName() {
+        ModelEvent event = ObjEntityEvent.ofChange(new ObjEntity("someName"), "someName");
+        assertFalse(event.isNameChange());
+    }
+
+    @Test
+    public void nameChange() {
+        ModelEvent event = ObjEntityEvent.ofChange(new ObjEntity("someName"), "someOldName");
+        assertEquals("someName", event.newName());
+        assertEquals("someOldName", event.oldName());
         assertTrue(event.isNameChange());
     }
 
-    static final class TestModelEvent extends ModelEvent {
-
-        private final String newName;
-
-        TestModelEvent(Object source, Type type, String newName, String oldName) {
-            super(source, type, oldName);
-            this.newName = newName;
-        }
-
-        @Override
-        public String getNewName() {
-            return newName;
-        }
+    @Test
+    public void projectHasNoName() {
+        ModelEvent event = ProjectEvent.ofChange(new Project());
+        assertNull(event.newName());
+        assertNull(event.oldName());
+        assertFalse(event.isNameChange());
     }
 }

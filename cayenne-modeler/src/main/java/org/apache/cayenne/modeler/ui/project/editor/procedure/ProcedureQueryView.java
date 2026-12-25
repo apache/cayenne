@@ -123,7 +123,7 @@ public class ProcedureQueryView extends ProjectPanel {
             public void actionPerformed(ActionEvent event) {
                 if (session.getSelectedQuery() instanceof NamedProcedureQuery query) {
                     query.setRoot(queryRoot.getModel().getSelectedItem());
-                    session.fireQueryEvent(QueryEvent.ofChange(this, query));
+                    session.fireQueryEvent(QueryEvent.ofChange(query));
                 }
             }
         });
@@ -214,7 +214,7 @@ public class ProcedureQueryView extends ProjectPanel {
         if (map.getNamedQuery(newName) == null) {
             // completely new name, set new name for entity
             String oldName = query.getName();
-            QueryEvent e = QueryEvent.ofChange(this, query, oldName, map);
+            QueryEvent e = QueryEvent.ofChange(query, oldName, map);
             query.setName(newName);
             query.setDataMap(map);
             map.removeNamedQuery(oldName);
@@ -251,7 +251,7 @@ public class ProcedureQueryView extends ProjectPanel {
         NamedQuery query = session.getSelectedQuery();
         if (query instanceof NamedProcedureQuery) {
             ((NamedProcedureQuery) query).setResultEntityName(entity != null ? entity.getName() : null);
-            session.fireQueryEvent(QueryEvent.ofChange(this, query));
+            session.fireQueryEvent(QueryEvent.ofChange(query));
         }
     }
 
@@ -261,7 +261,7 @@ public class ProcedureQueryView extends ProjectPanel {
             return;
         }
         query.setComment(text);
-        session.fireQueryEvent(QueryEvent.ofChange(this, query));
+        session.fireQueryEvent(QueryEvent.ofChange(query));
     }
 
     final class ProcedureQueryPropertiesPanel extends RawQueryPropertiesPanel<NamedProcedureQuery> {

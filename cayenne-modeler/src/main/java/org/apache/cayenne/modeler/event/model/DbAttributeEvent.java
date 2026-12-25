@@ -19,50 +19,33 @@
 
 package org.apache.cayenne.modeler.event.model;
 
-import org.apache.cayenne.modeler.event.model.DbAttributeEvent;
 import org.apache.cayenne.map.DbAttribute;
 import org.apache.cayenne.map.DbEntity;
 
-/**
- * Represents events resulted from DbAttribute changes in CayenneModeler.
- */
-public class DbAttributeEvent extends ModelEvent {
+public record DbAttributeEvent(
+        Type type,
+        DbAttribute attribute,
+        DbEntity entity,
+        String oldName) implements ModelEvent {
 
-    private final DbAttribute attribute;
-    private final DbEntity entity;
-
-    public static DbAttributeEvent ofAdd(Object src, DbAttribute attr, DbEntity entity) {
-        return new DbAttributeEvent(src, attr, entity, Type.ADD, null);
+    public static DbAttributeEvent ofAdd(DbAttribute attribute, DbEntity entity) {
+        return new DbAttributeEvent(Type.ADD, attribute, entity, null);
     }
 
-    public static DbAttributeEvent ofChange(Object src, DbAttribute attr, DbEntity entity) {
-        return new DbAttributeEvent(src, attr, entity, Type.CHANGE, null);
+    public static DbAttributeEvent ofChange(DbAttribute attribute, DbEntity entity) {
+        return new DbAttributeEvent(Type.CHANGE, attribute, entity, null);
     }
 
-    public static DbAttributeEvent ofChange(Object src, DbAttribute attr, DbEntity entity, String oldName) {
-        return new DbAttributeEvent(src, attr, entity, Type.CHANGE, oldName);
+    public static DbAttributeEvent ofChange(DbAttribute attribute, DbEntity entity, String oldName) {
+        return new DbAttributeEvent(Type.CHANGE, attribute, entity, oldName);
     }
 
-    public static DbAttributeEvent ofRemove(Object src, DbAttribute attr, DbEntity entity) {
-        return new DbAttributeEvent(src, attr, entity, Type.REMOVE, null);
-    }
-
-    private DbAttributeEvent(Object src, DbAttribute attr, DbEntity entity, Type type, String oldName) {
-        super(src, type, oldName);
-        this.attribute = attr;
-        this.entity = entity;
-    }
-
-    public DbAttribute getAttribute() {
-        return attribute;
-    }
-
-    public DbEntity getEntity() {
-        return entity;
+    public static DbAttributeEvent ofRemove(DbAttribute attribute, DbEntity entity) {
+        return new DbAttributeEvent(Type.REMOVE, attribute, entity, null);
     }
 
     @Override
-    public String getNewName() {
-        return (attribute != null) ? attribute.getName() : null;
+    public String newName() {
+        return attribute.getName();
     }
 }

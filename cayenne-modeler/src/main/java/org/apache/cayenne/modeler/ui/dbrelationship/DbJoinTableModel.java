@@ -42,11 +42,10 @@ class DbJoinTableModel extends CMTableModel<DbJoin> {
     public DbJoinTableModel(
             DbRelationship relationship,
             ProjectSession session,
-            Object src,
             List<DbJoin> joins,
             DbEntity target) {
 
-        super(session, src, copyJoins(relationship, joins));
+        super(session, copyJoins(relationship, joins));
         this.relationship = relationship;
         this.source = relationship.getSourceEntity();
         this.target = target;

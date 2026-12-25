@@ -120,7 +120,7 @@ public class LiveValidator implements DataMapListener, ObjEntityListener, ObjAtt
 
     @Override
     public void dataMapChanged(DataMapEvent e) {
-        changed(e.getDataMap());
+        changed(e.dataMap());
     }
 
     @Override
@@ -133,7 +133,7 @@ public class LiveValidator implements DataMapListener, ObjEntityListener, ObjAtt
 
     @Override
     public void objEntityChanged(ObjEntityEvent e) {
-        changed(e.getEntity());
+        changed(e.entity());
     }
 
     @Override
@@ -146,37 +146,37 @@ public class LiveValidator implements DataMapListener, ObjEntityListener, ObjAtt
 
     @Override
     public void objAttributeChanged(ObjAttributeEvent e) {
-        changed(e.getEntity());
+        changed(e.entity());
     }
 
     @Override
     public void objAttributeAdded(ObjAttributeEvent e) {
-        changed(e.getEntity());
+        changed(e.entity());
     }
 
     @Override
     public void objAttributeRemoved(ObjAttributeEvent e) {
-        changed(e.getEntity());
+        changed(e.entity());
     }
 
     @Override
     public void objRelationshipChanged(ObjRelationshipEvent e) {
-        changed(e.getEntity());
+        changed(e.entity());
     }
 
     @Override
     public void objRelationshipAdded(ObjRelationshipEvent e) {
-        changed(e.getEntity());
+        changed(e.entity());
     }
 
     @Override
     public void objRelationshipRemoved(ObjRelationshipEvent e) {
-        changed(e.getEntity());
+        changed(e.entity());
     }
 
     @Override
     public void dbEntityChanged(DbEntityEvent e) {
-        changed(e.getEntity());
+        changed(e.entity());
     }
 
     @Override
@@ -189,37 +189,37 @@ public class LiveValidator implements DataMapListener, ObjEntityListener, ObjAtt
 
     @Override
     public void dbAttributeChanged(DbAttributeEvent e) {
-        changed(e.getEntity());
+        changed(e.entity());
     }
 
     @Override
     public void dbAttributeAdded(DbAttributeEvent e) {
-        changed(e.getEntity());
+        changed(e.entity());
     }
 
     @Override
     public void dbAttributeRemoved(DbAttributeEvent e) {
-        changed(e.getEntity());
+        changed(e.entity());
     }
 
     @Override
     public void dbRelationshipChanged(DbRelationshipEvent e) {
-        changed(e.getEntity());
+        changed(e.entity());
     }
 
     @Override
     public void dbRelationshipAdded(DbRelationshipEvent e) {
-        changed(e.getEntity());
+        changed(e.entity());
     }
 
     @Override
     public void dbRelationshipRemoved(DbRelationshipEvent e) {
-        changed(e.getEntity());
+        changed(e.entity());
     }
 
     @Override
     public void embeddableChanged(EmbeddableEvent e, DataMap map) {
-        changed(e.getEmbeddable());
+        changed(e.embeddable());
     }
 
     @Override
@@ -232,22 +232,22 @@ public class LiveValidator implements DataMapListener, ObjEntityListener, ObjAtt
 
     @Override
     public void embeddableAttributeChanged(EmbeddableAttributeEvent e) {
-        changed(e.getEmbeddable());
+        changed(e.embeddable());
     }
 
     @Override
     public void embeddableAttributeAdded(EmbeddableAttributeEvent e) {
-        changed(e.getEmbeddable());
+        changed(e.embeddable());
     }
 
     @Override
     public void embeddableAttributeRemoved(EmbeddableAttributeEvent e) {
-        changed(e.getEmbeddable());
+        changed(e.embeddable());
     }
 
     @Override
     public void procedureChanged(ProcedureEvent e) {
-        changed(e.getProcedure());
+        changed(e.procedure());
     }
 
     @Override
@@ -260,22 +260,22 @@ public class LiveValidator implements DataMapListener, ObjEntityListener, ObjAtt
 
     @Override
     public void procedureParameterChanged(ProcedureParameterEvent e) {
-        changed(e.getParameter().getProcedure());
+        changed(e.parameter().getProcedure());
     }
 
     @Override
     public void procedureParameterAdded(ProcedureParameterEvent e) {
-        changed(e.getParameter().getProcedure());
+        changed(e.parameter().getProcedure());
     }
 
     @Override
     public void procedureParameterRemoved(ProcedureParameterEvent e) {
-        changed(e.getParameter().getProcedure());
+        changed(e.parameter().getProcedure());
     }
 
     @Override
     public void queryChanged(QueryEvent e) {
-        changed(e.getQuery());
+        changed(e.query());
     }
 
     @Override

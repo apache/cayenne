@@ -165,45 +165,43 @@ public class ImportEOModelAction extends AppAction {
             Collection<DbEntity> newDE = new ArrayList<>(currentMap.getDbEntities());
             Collection<NamedQuery> newQueries = new ArrayList<>(currentMap.getNamedQueries());
 
-            Object src = app.getFrame();
-
             // 1. ObjEntities
             Collection<ObjEntity> addedOE = new ArrayList<>(newOE);
             addedOE.removeAll(originalOE);
             for (ObjEntity e : addedOE) {
-                session.fireObjEntityEvent(ObjEntityEvent.ofAdd(src, e));
+                session.fireObjEntityEvent(ObjEntityEvent.ofAdd(e));
             }
 
             Collection<ObjEntity> removedOE = new ArrayList<>(originalOE);
             removedOE.removeAll(newOE);
             for (ObjEntity e : removedOE) {
-                session.fireObjEntityEvent(ObjEntityEvent.ofRemove(src, e));
+                session.fireObjEntityEvent(ObjEntityEvent.ofRemove(e));
             }
 
             // 2. DbEntities
             Collection<DbEntity> addedDE = new ArrayList<>(newDE);
             addedDE.removeAll(originalDE);
             for (DbEntity e : addedDE) {
-                session.fireDbEntityEvent(DbEntityEvent.ofAdd(src, e));
+                session.fireDbEntityEvent(DbEntityEvent.ofAdd(e));
             }
 
             Collection<DbEntity> removedDE = new ArrayList<>(originalDE);
             removedDE.removeAll(newDE);
             for (DbEntity e : removedDE) {
-                session.fireDbEntityEvent(DbEntityEvent.ofRemove(src, e));
+                session.fireDbEntityEvent(DbEntityEvent.ofRemove(e));
             }
 
             // 3. queries
             Collection<NamedQuery> addedQueries = new ArrayList<>(newQueries);
             addedQueries.removeAll(originalQueries);
             for (NamedQuery q : addedQueries) {
-                session.fireQueryEvent(QueryEvent.ofAdd(src, q));
+                session.fireQueryEvent(QueryEvent.ofAdd(q));
             }
 
             Collection<NamedQuery> removedQueries = new ArrayList<>(originalQueries);
             removedQueries.removeAll(newQueries);
             for (NamedQuery q : removedQueries) {
-                session.fireQueryEvent(QueryEvent.ofRemove(src, q));
+                session.fireQueryEvent(QueryEvent.ofRemove(q));
             }
 
             session.goTo(map);
@@ -215,7 +213,7 @@ public class ImportEOModelAction extends AppAction {
                     .preferredName(map.getName())
                     .build());
 
-            CreateDataMapAction.addNewDataMap(app.getFrame(), session, map);
+            CreateDataMapAction.addNewDataMap(session, map);
             session.goTo(map);
         }
     }

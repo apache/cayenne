@@ -250,7 +250,7 @@ public class RemoveUndoableEdit extends CayenneUndoableEdit {
                 break;
             }
             case MAP_FROM_PROJECT: {
-                CreateDataMapAction.addDataMap(this, session, map);
+                CreateDataMapAction.addDataMap(session, map);
                 break;
             }
             case EMBEDDABLE: {

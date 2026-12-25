@@ -86,7 +86,7 @@ public class DbEntitySyncAction extends AppAction {
                 EntityMergeResult result = merger.synchronizeWithDbEntity(entity);
                 if (result.hasChanges()) {
                     undoableEdit.addEntityChanges(entity, result);
-                    session.fireObjEntityEvent(ObjEntityEvent.ofChange(this, entity));
+                    session.fireObjEntityEvent(ObjEntityEvent.ofChange(entity));
                     hasChanges = true;
                 }
             }

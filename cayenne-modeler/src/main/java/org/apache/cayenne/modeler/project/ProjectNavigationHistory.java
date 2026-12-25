@@ -27,19 +27,24 @@ import org.apache.cayenne.modeler.event.display.EmbeddableDisplayEvent;
 import org.apache.cayenne.modeler.event.display.ObjEntityDisplayEvent;
 import org.apache.cayenne.modeler.event.display.ProcedureDisplayEvent;
 import org.apache.cayenne.modeler.event.display.QueryDisplayEvent;
-import org.apache.cayenne.modeler.event.model.ObjEntityEvent;
-import org.apache.cayenne.modeler.event.model.DbEntityEvent;
 import org.apache.cayenne.modeler.event.model.DataMapEvent;
-import org.apache.cayenne.modeler.event.model.ProjectEvent;
+import org.apache.cayenne.modeler.event.model.DbAttributeEvent;
+import org.apache.cayenne.modeler.event.model.DbEntityEvent;
+import org.apache.cayenne.modeler.event.model.DbRelationshipEvent;
+import org.apache.cayenne.modeler.event.model.EmbeddableAttributeEvent;
 import org.apache.cayenne.modeler.event.model.EmbeddableEvent;
+import org.apache.cayenne.modeler.event.model.ModelEvent;
+import org.apache.cayenne.modeler.event.model.ObjAttributeEvent;
+import org.apache.cayenne.modeler.event.model.ObjEntityEvent;
+import org.apache.cayenne.modeler.event.model.ObjRelationshipEvent;
 import org.apache.cayenne.modeler.event.model.ProcedureEvent;
+import org.apache.cayenne.modeler.event.model.ProcedureParameterEvent;
+import org.apache.cayenne.modeler.event.model.ProjectEvent;
 import org.apache.cayenne.modeler.event.model.QueryEvent;
 
 import java.util.ArrayList;
-import java.util.EventObject;
-import java.util.Iterator;
 import java.util.List;
-import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 public class ProjectNavigationHistory {
     private final static int MAX_HISTORY_SIZE = 20;
@@ -107,46 +112,27 @@ public class ProjectNavigationHistory {
         this.currentEvent = e;
     }
 
-    public void forgetObject(EventObject e) {
+    public void forgetObject(ModelEvent event) {
 
-        Consumer<List<DisplayEvent>> remover = list -> {
-            Iterator<DisplayEvent> it = list.iterator();
-            while (it.hasNext()) {
-                DisplayEvent de = it.next();
-                if (e instanceof DbEntityEvent && de instanceof DbEntityDisplayEvent) {
-                    if (((DbEntityEvent) e).getEntity() == ((DbEntityDisplayEvent) de).entity()) {
-                        it.remove();
-                    }
-                } else if (e instanceof ObjEntityEvent && de instanceof ObjEntityDisplayEvent) {
-                    if (((ObjEntityEvent) e).getEntity() == ((ObjEntityDisplayEvent) de).entity()) {
-                        it.remove();
-                    }
-                } else if (e instanceof EmbeddableEvent && de instanceof EmbeddableDisplayEvent) {
-                    if (((EmbeddableEvent) e).getEmbeddable() == ((EmbeddableDisplayEvent) de).embeddable()) {
-                        it.remove();
-                    }
-                } else if (e instanceof ProcedureEvent && de instanceof ProcedureDisplayEvent) {
-                    if (((ProcedureEvent) e).getProcedure() == ((ProcedureDisplayEvent) de).procedure()) {
-                        it.remove();
-                    }
-                } else if (e instanceof QueryEvent && de instanceof QueryDisplayEvent) {
-                    if (((QueryEvent) e).getQuery() == ((QueryDisplayEvent) de).query()) {
-                        it.remove();
-                    }
-                } else if (e instanceof DataMapEvent && de instanceof DataMapDisplayEvent) {
-                    if (((DataMapEvent) e).getDataMap() == ((DataMapDisplayEvent) de).dataMap()) {
-                        it.remove();
-                    }
-                } else if (e instanceof ProjectEvent && de instanceof ProjectDisplayEvent) {
-                    if (((ProjectEvent) e).getProject() == ((ProjectDisplayEvent) de).project()) {
-                        it.remove();
-                    }
-                }
-            }
+        Predicate<DisplayEvent> displaysObject = switch (event) {
+            case ProjectEvent e -> de -> de instanceof ProjectDisplayEvent d && d.project() == e.project();
+            case DataMapEvent e -> de -> de instanceof DataMapDisplayEvent d && d.dataMap() == e.dataMap();
+            case ObjEntityEvent e -> de -> de instanceof ObjEntityDisplayEvent d && d.entity() == e.entity();
+            case DbEntityEvent e -> de -> de instanceof DbEntityDisplayEvent d && d.entity() == e.entity();
+            case EmbeddableEvent e -> de -> de instanceof EmbeddableDisplayEvent d && d.embeddable() == e.embeddable();
+            case ProcedureEvent e -> de -> de instanceof ProcedureDisplayEvent d && d.procedure() == e.procedure();
+            case QueryEvent e -> de -> de instanceof QueryDisplayEvent d && d.query() == e.query();
+
+            // the selection of members is not a part of the history
+            case ObjAttributeEvent ignored -> de -> false;
+            case DbAttributeEvent ignored -> de -> false;
+            case ObjRelationshipEvent ignored -> de -> false;
+            case DbRelationshipEvent ignored -> de -> false;
+            case EmbeddableAttributeEvent ignored -> de -> false;
+            case ProcedureParameterEvent ignored -> de -> false;
         };
 
-        remover.accept(history);
-        remover.accept(replayHistory);
+        history.removeIf(displaysObject);
+        replayHistory.removeIf(displaysObject);
     }
-
 }

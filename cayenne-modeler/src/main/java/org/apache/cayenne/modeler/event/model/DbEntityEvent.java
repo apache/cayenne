@@ -19,43 +19,28 @@
 
 package org.apache.cayenne.modeler.event.model;
 
-import org.apache.cayenne.modeler.event.model.DbEntityEvent;
 import org.apache.cayenne.map.DbEntity;
 
-/**
- * Represents events resulted from DbEntity changes in CayenneModeler.
- */
-public class DbEntityEvent extends ModelEvent {
+public record DbEntityEvent(Type type, DbEntity entity, String oldName) implements ModelEvent {
 
-    private final DbEntity entity;
-
-    public static DbEntityEvent ofAdd(Object src, DbEntity entity) {
-        return new DbEntityEvent(src, entity, Type.ADD, null);
+    public static DbEntityEvent ofAdd(DbEntity entity) {
+        return new DbEntityEvent(Type.ADD, entity, null);
     }
 
-    public static DbEntityEvent ofChange(Object src, DbEntity entity) {
-        return new DbEntityEvent(src, entity, Type.CHANGE, null);
+    public static DbEntityEvent ofChange(DbEntity entity) {
+        return new DbEntityEvent(Type.CHANGE, entity, null);
     }
 
-    public static DbEntityEvent ofChange(Object src, DbEntity entity, String oldName) {
-        return new DbEntityEvent(src, entity, Type.CHANGE, oldName);
+    public static DbEntityEvent ofChange(DbEntity entity, String oldName) {
+        return new DbEntityEvent(Type.CHANGE, entity, oldName);
     }
 
-    public static DbEntityEvent ofRemove(Object src, DbEntity entity) {
-        return new DbEntityEvent(src, entity, Type.REMOVE, null);
-    }
-
-    private DbEntityEvent(Object src, DbEntity entity, Type type, String oldName) {
-        super(src, type, oldName);
-        this.entity = entity;
-    }
-
-    public DbEntity getEntity() {
-        return entity;
+    public static DbEntityEvent ofRemove(DbEntity entity) {
+        return new DbEntityEvent(Type.REMOVE, entity, null);
     }
 
     @Override
-    public String getNewName() {
-        return (entity != null) ? entity.getName() : null;
+    public String newName() {
+        return entity.getName();
     }
 }

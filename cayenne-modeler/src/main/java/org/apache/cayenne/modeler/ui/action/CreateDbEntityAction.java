@@ -65,7 +65,7 @@ public class CreateDbEntityAction extends AppAction {
      */
     public void addDbEntity(DataMap map, DbEntity entity) {
         map.addDbEntity(entity);
-        getProjectSession().fireDbEntityEvent(DbEntityEvent.ofAdd(this, entity));
+        getProjectSession().fireDbEntityEvent(DbEntityEvent.ofAdd(entity));
     }
 
     /**

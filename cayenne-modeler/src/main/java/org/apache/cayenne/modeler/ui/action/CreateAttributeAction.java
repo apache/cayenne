@@ -109,7 +109,7 @@ public class CreateAttributeAction extends AppAction {
      */
     public void addEmbAttribute(Embeddable embeddable, EmbeddableAttribute attr) {
         embeddable.addAttribute(attr);
-        getProjectSession().fireEmbeddableAttributeEvent(EmbeddableAttributeEvent.ofAdd(this, attr, embeddable));
+        getProjectSession().fireEmbeddableAttributeEvent(EmbeddableAttributeEvent.ofAdd(attr, embeddable));
     }
 
     /**
@@ -117,7 +117,7 @@ public class CreateAttributeAction extends AppAction {
      */
     public void addObjAttribute(ObjEntity objEntity, ObjAttribute attr) {
         objEntity.addAttribute(attr);
-        getProjectSession().fireObjAttributeEvent(ObjAttributeEvent.ofAdd(this, attr, objEntity));
+        getProjectSession().fireObjAttributeEvent(ObjAttributeEvent.ofAdd(attr, objEntity));
     }
 
     /**
@@ -125,7 +125,7 @@ public class CreateAttributeAction extends AppAction {
      */
     public void addDbAttribute(DbEntity dbEntity, DbAttribute attr) {
         dbEntity.addAttribute(attr);
-        getProjectSession().fireDbAttributeEvent(DbAttributeEvent.ofAdd(this, attr, dbEntity));
+        getProjectSession().fireDbAttributeEvent(DbAttributeEvent.ofAdd(attr, dbEntity));
     }
 
     /**

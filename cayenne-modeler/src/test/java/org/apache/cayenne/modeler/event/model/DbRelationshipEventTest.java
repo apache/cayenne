@@ -30,12 +30,11 @@ public class DbRelationshipEventTest {
 
     @Test
     public void testRelationship() {
-        Object src = new Object();
         DbEntity entity = new DbEntity("e");
         DbRelationship r = new DbRelationship("xyz");
-        DbRelationshipEvent e = DbRelationshipEvent.ofChange(src, r, entity);
+        DbRelationshipEvent e = DbRelationshipEvent.ofChange(r, entity);
 
-        assertSame(r, e.getRelationship());
-        assertSame(entity, e.getEntity());
+        assertSame(r, e.relationship());
+        assertSame(entity, e.entity());
     }
 }

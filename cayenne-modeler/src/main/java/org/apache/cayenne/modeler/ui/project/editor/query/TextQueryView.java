@@ -151,7 +151,7 @@ public abstract class TextQueryView<Q extends NamedQuery> extends BaseQueryMainT
             return;
         }
         query.setComment(text);
-        session.fireQueryEvent(QueryEvent.ofChange(this, query));
+        session.fireQueryEvent(QueryEvent.ofChange(query));
     }
 
     /**

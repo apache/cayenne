@@ -51,6 +51,7 @@ public class OverrideEmbeddableAttributeTableModel extends CMTableModel {
 
     private ObjAttributeTableCellEditor cellEditor;
     private CMTable table;
+    private final ObjAttributeInfoDialog dialog;
 
     protected List<EmbeddableAttribute> embeddableList;
 
@@ -60,13 +61,14 @@ public class OverrideEmbeddableAttributeTableModel extends CMTableModel {
 
     public OverrideEmbeddableAttributeTableModel(
             ProjectSession session,
-            Object eventSource,
+            ObjAttributeInfoDialog dialog,
             Collection<EmbeddableAttribute> embAttr,
             ObjAttribute attr) {
 
-        super(session, eventSource, new ArrayList<Object>(embAttr));
+        super(session, new ArrayList<Object>(embAttr));
         this.embeddableList = new ArrayList<>(embAttr);
         this.attr = attr;
+        this.dialog = dialog;
         this.isAttributeOverrideChange = false;
         Map<String, String> overrideAttr;
         if (attr instanceof EmbeddedAttribute) {
@@ -103,7 +105,7 @@ public class OverrideEmbeddableAttributeTableModel extends CMTableModel {
             attribute.setDbAttributeName(value != null ? value.toString() : null);
             fireTableCellUpdated(row, col);
             this.isAttributeOverrideChange = true;
-            ((ObjAttributeInfoDialog) eventSource).getSaveButton().setEnabled(true);
+            dialog.getSaveButton().setEnabled(true);
 
             if (value != null) {
                 DbEntity currentEnt = attr.getEntity().getDbEntity();

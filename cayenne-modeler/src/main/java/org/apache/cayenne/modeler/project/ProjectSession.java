@@ -684,21 +684,20 @@ public class ProjectSession {
     }
 
     /**
-     * Informs all listeners of the ProjectEvent. Does not send the event to its
-     * originator.
+     * Informs all listeners of the ProjectEvent.
      */
     public void fireProjectEvent(ProjectEvent e) {
         setDirty(true);
 
-        if (e.getType() == ModelEvent.Type.REMOVE) {
+        if (e.type() == ModelEvent.Type.REMOVE) {
             navigationHistory.forgetObject(e);
         }
 
         for (ProjectListener listener : listeners.getListeners(ProjectListener.class)) {
-            if (Objects.requireNonNull(e.getType()) == ModelEvent.Type.CHANGE) {
+            if (Objects.requireNonNull(e.type()) == ModelEvent.Type.CHANGE) {
                 listener.projectChanged(e);
             } else {
-                throw new IllegalArgumentException("Invalid ProjectEvent type: " + e.getType());
+                throw new IllegalArgumentException("Invalid ProjectEvent type: " + e.type());
             }
         }
     }
@@ -716,18 +715,17 @@ public class ProjectSession {
     }
 
     /**
-     * Informs all listeners of the DataMapEvent. Does not send the event to its
-     * originator.
+     * Informs all listeners of the DataMapEvent.
      */
     public void fireDataMapEvent(DataMapEvent e) {
         setDirty(true);
 
-        if (e.getType() == ModelEvent.Type.REMOVE) {
+        if (e.type() == ModelEvent.Type.REMOVE) {
             navigationHistory.forgetObject(e);
         }
 
         for (DataMapListener eventListener : listeners.getListeners(DataMapListener.class)) {
-            switch (e.getType()) {
+            switch (e.type()) {
                 case ADD:
                     eventListener.dataMapAdded(e);
                     break;
@@ -738,7 +736,7 @@ public class ProjectSession {
                     eventListener.dataMapRemoved(e);
                     break;
                 default:
-                    throw new IllegalArgumentException("Invalid DataMapEvent type: " + e.getType());
+                    throw new IllegalArgumentException("Invalid DataMapEvent type: " + e.type());
             }
         }
     }
@@ -746,12 +744,12 @@ public class ProjectSession {
     public void fireObjEntityEvent(ObjEntityEvent e) {
         setDirty(true);
 
-        if (e.getType() == ModelEvent.Type.REMOVE) {
+        if (e.type() == ModelEvent.Type.REMOVE) {
             navigationHistory.forgetObject(e);
         }
 
         for (ObjEntityListener listener : listeners.getListeners(ObjEntityListener.class)) {
-            switch (e.getType()) {
+            switch (e.type()) {
                 case ADD:
                     listener.objEntityAdded(e);
                     break;
@@ -762,7 +760,7 @@ public class ProjectSession {
                     listener.objEntityRemoved(e);
                     break;
                 default:
-                    throw new IllegalArgumentException("Invalid ObjEntityEvent type: " + e.getType());
+                    throw new IllegalArgumentException("Invalid ObjEntityEvent type: " + e.type());
             }
         }
     }
@@ -770,12 +768,12 @@ public class ProjectSession {
     public void fireDbEntityEvent(DbEntityEvent e) {
         setDirty(true);
 
-        if (e.getType() == ModelEvent.Type.REMOVE) {
+        if (e.type() == ModelEvent.Type.REMOVE) {
             navigationHistory.forgetObject(e);
         }
 
         for (DbEntityListener listener : listeners.getListeners(DbEntityListener.class)) {
-            switch (e.getType()) {
+            switch (e.type()) {
                 case ADD:
                     listener.dbEntityAdded(e);
                     break;
@@ -786,7 +784,7 @@ public class ProjectSession {
                     listener.dbEntityRemoved(e);
                     break;
                 default:
-                    throw new IllegalArgumentException("Invalid DbEntityEvent type: " + e.getType());
+                    throw new IllegalArgumentException("Invalid DbEntityEvent type: " + e.type());
             }
         }
     }
@@ -794,12 +792,12 @@ public class ProjectSession {
     public void fireQueryEvent(QueryEvent e) {
         setDirty(true);
 
-        if (e.getType() == ModelEvent.Type.REMOVE) {
+        if (e.type() == ModelEvent.Type.REMOVE) {
             navigationHistory.forgetObject(e);
         }
 
         for (QueryListener eventListener : listeners.getListeners(QueryListener.class)) {
-            switch (e.getType()) {
+            switch (e.type()) {
                 case ADD:
                     eventListener.queryAdded(e);
                     break;
@@ -810,7 +808,7 @@ public class ProjectSession {
                     eventListener.queryRemoved(e);
                     break;
                 default:
-                    throw new IllegalArgumentException("Invalid ProcedureEvent type: " + e.getType());
+                    throw new IllegalArgumentException("Invalid ProcedureEvent type: " + e.type());
             }
         }
     }
@@ -818,12 +816,12 @@ public class ProjectSession {
     public void fireProcedureEvent(ProcedureEvent e) {
         setDirty(true);
 
-        if (e.getType() == ModelEvent.Type.REMOVE) {
+        if (e.type() == ModelEvent.Type.REMOVE) {
             navigationHistory.forgetObject(e);
         }
 
         for (ProcedureListener eventListener : listeners.getListeners(ProcedureListener.class)) {
-            switch (e.getType()) {
+            switch (e.type()) {
                 case ADD:
                     eventListener.procedureAdded(e);
                     break;
@@ -834,14 +832,13 @@ public class ProjectSession {
                     eventListener.procedureRemoved(e);
                     break;
                 default:
-                    throw new IllegalArgumentException("Invalid ProcedureEvent type: " + e.getType());
+                    throw new IllegalArgumentException("Invalid ProcedureEvent type: " + e.type());
             }
         }
     }
 
     /**
-     * Informs all listeners of the ProcedureEvent. Does not send the event to
-     * its originator.
+     * Informs all listeners of the ProcedureEvent.
      */
     public void fireProcedureParameterEvent(ProcedureParameterEvent e) {
         setDirty(true);
@@ -849,7 +846,7 @@ public class ProjectSession {
         EventListener[] list = listeners.getListeners(ProcedureParameterListener.class);
         for (EventListener eventListener : list) {
             ProcedureParameterListener listener = (ProcedureParameterListener) eventListener;
-            switch (e.getType()) {
+            switch (e.type()) {
                 case ADD:
                     listener.procedureParameterAdded(e);
                     break;
@@ -860,7 +857,7 @@ public class ProjectSession {
                     listener.procedureParameterRemoved(e);
                     break;
                 default:
-                    throw new IllegalArgumentException("Invalid ProcedureParameterEvent type: " + e.getType());
+                    throw new IllegalArgumentException("Invalid ProcedureParameterEvent type: " + e.type());
             }
         }
     }
@@ -880,7 +877,7 @@ public class ProjectSession {
         setDirty(true);
 
         for (DbAttributeListener l : listeners.getListeners(DbAttributeListener.class)) {
-            switch (e.getType()) {
+            switch (e.type()) {
                 case ADD:
                     l.dbAttributeAdded(e);
                     break;
@@ -891,7 +888,7 @@ public class ProjectSession {
                     l.dbAttributeRemoved(e);
                     break;
                 default:
-                    throw new IllegalArgumentException("Invalid DbAttributeEvent type: " + e.getType());
+                    throw new IllegalArgumentException("Invalid DbAttributeEvent type: " + e.type());
             }
         }
     }
@@ -903,7 +900,7 @@ public class ProjectSession {
         setDirty(true);
 
         for (ObjAttributeListener listener : listeners.getListeners(ObjAttributeListener.class)) {
-            switch (e.getType()) {
+            switch (e.type()) {
                 case ADD:
                     listener.objAttributeAdded(e);
                     break;
@@ -914,7 +911,7 @@ public class ProjectSession {
                     listener.objAttributeRemoved(e);
                     break;
                 default:
-                    throw new IllegalArgumentException("Invalid ObjAttributeEvent type: " + e.getType());
+                    throw new IllegalArgumentException("Invalid ObjAttributeEvent type: " + e.type());
             }
         }
     }
@@ -926,7 +923,7 @@ public class ProjectSession {
         setDirty(true);
 
         for (DbRelationshipListener listener : listeners.getListeners(DbRelationshipListener.class)) {
-            switch (e.getType()) {
+            switch (e.type()) {
                 case ADD:
                     listener.dbRelationshipAdded(e);
                     break;
@@ -937,7 +934,7 @@ public class ProjectSession {
                     listener.dbRelationshipRemoved(e);
                     break;
                 default:
-                    throw new IllegalArgumentException("Invalid DbRelationshipEvent type: " + e.getType());
+                    throw new IllegalArgumentException("Invalid DbRelationshipEvent type: " + e.type());
             }
         }
     }
@@ -949,7 +946,7 @@ public class ProjectSession {
         setDirty(true);
 
         for (ObjRelationshipListener listener : listeners.getListeners(ObjRelationshipListener.class)) {
-            switch (e.getType()) {
+            switch (e.type()) {
                 case ADD:
                     listener.objRelationshipAdded(e);
                     break;
@@ -960,7 +957,7 @@ public class ProjectSession {
                     listener.objRelationshipRemoved(e);
                     break;
                 default:
-                    throw new IllegalArgumentException("Invalid ObjRelationshipEvent type: " + e.getType());
+                    throw new IllegalArgumentException("Invalid ObjRelationshipEvent type: " + e.type());
             }
         }
     }
@@ -1006,7 +1003,7 @@ public class ProjectSession {
         setDirty(true);
         for (EmbeddableListener listener : listeners.getListeners(EmbeddableListener.class)) {
 
-            switch (e.getType()) {
+            switch (e.type()) {
                 case ADD:
                     listener.embeddableAdded(e, map);
                     break;
@@ -1017,7 +1014,7 @@ public class ProjectSession {
                     listener.embeddableRemoved(e, map);
                     break;
                 default:
-                    throw new IllegalArgumentException("Invalid RelationshipEvent type: " + e.getType());
+                    throw new IllegalArgumentException("Invalid RelationshipEvent type: " + e.type());
             }
         }
     }
@@ -1026,7 +1023,7 @@ public class ProjectSession {
         setDirty(true);
         for (EmbeddableAttributeListener listener : listeners.getListeners(EmbeddableAttributeListener.class)) {
 
-            switch (e.getType()) {
+            switch (e.type()) {
                 case ADD:
                     listener.embeddableAttributeAdded(e);
                     break;
@@ -1037,7 +1034,7 @@ public class ProjectSession {
                     listener.embeddableAttributeRemoved(e);
                     break;
                 default:
-                    throw new IllegalArgumentException("Invalid RelationshipEvent type: " + e.getType());
+                    throw new IllegalArgumentException("Invalid RelationshipEvent type: " + e.type());
             }
         }
     }

@@ -102,8 +102,7 @@ public class RemoveRelationshipAction extends RemoveAction implements MultipleOb
 
 		for (ObjRelationship rel : rels) {
 			entity.removeRelationship(rel.getName());
-			ObjRelationshipEvent e = ObjRelationshipEvent.ofRemove(app.getFrame(),
-					rel, entity);
+			ObjRelationshipEvent e = ObjRelationshipEvent.ofRemove(rel, entity);
 			session.fireObjRelationshipEvent(e);
 		}
 	}
@@ -114,8 +113,7 @@ public class RemoveRelationshipAction extends RemoveAction implements MultipleOb
 		for(int i = 0; i < rels.length; i++) {
 			rels[i] = entity.getRelationship(rels[i].getName());
 			entity.removeRelationship(rels[i].getName());
-			DbRelationshipEvent e = DbRelationshipEvent.ofRemove(app.getFrame(),
-					rels[i], entity);
+			DbRelationshipEvent e = DbRelationshipEvent.ofRemove(rels[i], entity);
 			session.fireDbRelationshipEvent(e);
 		}
 

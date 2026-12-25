@@ -21,37 +21,26 @@ package org.apache.cayenne.modeler.event.model;
 
 import org.apache.cayenne.map.ProcedureParameter;
 
-public class ProcedureParameterEvent extends ModelEvent {
+public record ProcedureParameterEvent(Type type, ProcedureParameter parameter, String oldName) implements ModelEvent {
 
-    private final ProcedureParameter parameter;
-
-    public static ProcedureParameterEvent ofAdd(Object source, ProcedureParameter parameter) {
-        return new ProcedureParameterEvent(source, parameter, Type.ADD, null);
+    public static ProcedureParameterEvent ofAdd(ProcedureParameter parameter) {
+        return new ProcedureParameterEvent(Type.ADD, parameter, null);
     }
 
-    public static ProcedureParameterEvent ofChange(Object source, ProcedureParameter parameter) {
-        return new ProcedureParameterEvent(source, parameter, Type.CHANGE, null);
+    public static ProcedureParameterEvent ofChange(ProcedureParameter parameter) {
+        return new ProcedureParameterEvent(Type.CHANGE, parameter, null);
     }
 
-    public static ProcedureParameterEvent ofChange(Object source, ProcedureParameter parameter, String oldName) {
-        return new ProcedureParameterEvent(source, parameter, Type.CHANGE, oldName);
+    public static ProcedureParameterEvent ofChange(ProcedureParameter parameter, String oldName) {
+        return new ProcedureParameterEvent(Type.CHANGE, parameter, oldName);
     }
 
-    public static ProcedureParameterEvent ofRemove(Object source, ProcedureParameter parameter) {
-        return new ProcedureParameterEvent(source, parameter, Type.REMOVE, null);
-    }
-
-    private ProcedureParameterEvent(Object source, ProcedureParameter parameter, Type type, String oldName) {
-        super(source, type, oldName);
-        this.parameter = parameter;
-    }
-
-    public ProcedureParameter getParameter() {
-        return parameter;
+    public static ProcedureParameterEvent ofRemove(ProcedureParameter parameter) {
+        return new ProcedureParameterEvent(Type.REMOVE, parameter, null);
     }
 
     @Override
-    public String getNewName() {
-        return (parameter != null) ? parameter.getName() : null;
+    public String newName() {
+        return parameter.getName();
     }
 }

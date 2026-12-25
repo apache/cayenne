@@ -49,7 +49,7 @@ public class SchemaUpdateDialog extends DefaultsUpdateDialog {
             if (doAll || Util.isEmptyString(entity.getSchema())) {
                 if (!Objects.equals(defaultSchema, entity.getSchema())) {
                     entity.setSchema(defaultSchema);
-                    session.fireDbEntityEvent(DbEntityEvent.ofChange(this, entity));
+                    session.fireDbEntityEvent(DbEntityEvent.ofChange(entity));
                 }
             }
         }
@@ -58,7 +58,7 @@ public class SchemaUpdateDialog extends DefaultsUpdateDialog {
             if (doAll || Util.isEmptyString(procedure.getSchema())) {
                 if (!Objects.equals(defaultSchema, procedure.getSchema())) {
                     procedure.setSchema(defaultSchema);
-                    session.fireProcedureEvent(ProcedureEvent.ofChange(this, procedure));
+                    session.fireProcedureEvent(ProcedureEvent.ofChange(procedure));
                 }
             }
         }

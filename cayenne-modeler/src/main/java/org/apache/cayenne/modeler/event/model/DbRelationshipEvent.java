@@ -19,50 +19,33 @@
 
 package org.apache.cayenne.modeler.event.model;
 
-import org.apache.cayenne.modeler.event.model.DbRelationshipEvent;
 import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.map.DbRelationship;
 
-/**
- * Represents events resulted from DbRelationship changes in CayenneModeler.
- */
-public class DbRelationshipEvent extends ModelEvent {
+public record DbRelationshipEvent(
+        Type type,
+        DbRelationship relationship,
+        DbEntity entity,
+        String oldName) implements ModelEvent {
 
-    private final DbRelationship relationship;
-    private final DbEntity entity;
-
-    public static DbRelationshipEvent ofAdd(Object src, DbRelationship rel, DbEntity entity) {
-        return new DbRelationshipEvent(src, rel, entity, Type.ADD, null);
+    public static DbRelationshipEvent ofAdd(DbRelationship relationship, DbEntity entity) {
+        return new DbRelationshipEvent(Type.ADD, relationship, entity, null);
     }
 
-    public static DbRelationshipEvent ofChange(Object src, DbRelationship rel, DbEntity entity) {
-        return new DbRelationshipEvent(src, rel, entity, Type.CHANGE, null);
+    public static DbRelationshipEvent ofChange(DbRelationship relationship, DbEntity entity) {
+        return new DbRelationshipEvent(Type.CHANGE, relationship, entity, null);
     }
 
-    public static DbRelationshipEvent ofChange(Object src, DbRelationship rel, DbEntity entity, String oldName) {
-        return new DbRelationshipEvent(src, rel, entity, Type.CHANGE, oldName);
+    public static DbRelationshipEvent ofChange(DbRelationship relationship, DbEntity entity, String oldName) {
+        return new DbRelationshipEvent(Type.CHANGE, relationship, entity, oldName);
     }
 
-    public static DbRelationshipEvent ofRemove(Object src, DbRelationship rel, DbEntity entity) {
-        return new DbRelationshipEvent(src, rel, entity, Type.REMOVE, null);
-    }
-
-    private DbRelationshipEvent(Object src, DbRelationship rel, DbEntity entity, Type type, String oldName) {
-        super(src, type, oldName);
-        this.relationship = rel;
-        this.entity = entity;
-    }
-
-    public DbRelationship getRelationship() {
-        return relationship;
-    }
-
-    public DbEntity getEntity() {
-        return entity;
+    public static DbRelationshipEvent ofRemove(DbRelationship relationship, DbEntity entity) {
+        return new DbRelationshipEvent(Type.REMOVE, relationship, entity, null);
     }
 
     @Override
-    public String getNewName() {
-        return (relationship != null) ? relationship.getName() : null;
+    public String newName() {
+        return relationship.getName();
     }
 }

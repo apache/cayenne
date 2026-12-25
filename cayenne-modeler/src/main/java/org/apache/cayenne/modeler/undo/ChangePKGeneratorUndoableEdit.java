@@ -75,7 +75,7 @@ public class ChangePKGeneratorUndoableEdit extends CayenneUndoableEdit {
     }
 
     private void fireEvents() {
-        session.fireDbEntityEvent(DbEntityEvent.ofChange(this, dbEntity));
+        session.fireDbEntityEvent(DbEntityEvent.ofChange(dbEntity));
         session.goTo(dbEntity);
     }
 

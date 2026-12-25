@@ -64,7 +64,7 @@ public class UpdateInspectionsAction extends AppAction {
             undoManager.addEdit(new UpdateInspectionsUndoableEdit(getProjectSession(), oldDisabledInspections,
                     config));
         }
-        getProjectSession().fireProjectEvent(ProjectEvent.ofChange(e.getSource(), project));
+        getProjectSession().fireProjectEvent(ProjectEvent.ofChange(project));
     }
 
     public UpdateInspectionsAction putConfig(ValidationConfig config) {

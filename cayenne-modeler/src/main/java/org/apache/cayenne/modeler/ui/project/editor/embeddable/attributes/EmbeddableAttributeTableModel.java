@@ -37,8 +37,8 @@ public class EmbeddableAttributeTableModel extends CMTableModel {
     static final int OBJ_ATTRIBUTE_TYPE = 1;
     static final int DB_ATTRIBUTE = 2;
 
-    public EmbeddableAttributeTableModel(Embeddable embeddable, ProjectSession session, Object eventSource) {
-        super(session, eventSource, new ArrayList<>(embeddable.getAttributes()));
+    public EmbeddableAttributeTableModel(Embeddable embeddable, ProjectSession session) {
+        super(session, new ArrayList<>(embeddable.getAttributes()));
         this.embeddable = embeddable;
     }
 
@@ -83,7 +83,7 @@ public class EmbeddableAttributeTableModel extends CMTableModel {
         }
 
         session.fireEmbeddableAttributeEvent(
-                EmbeddableAttributeEvent.ofChange(eventSource, attribute, embeddable, renamedFrom));
+                EmbeddableAttributeEvent.ofChange(attribute, embeddable, renamedFrom));
     }
 
     public int getColumnCount() {

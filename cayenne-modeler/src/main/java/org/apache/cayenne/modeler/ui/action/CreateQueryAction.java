@@ -53,6 +53,6 @@ public class CreateQueryAction extends AppAction {
      */
     public void addQuery(DataMap dataMap, NamedQuery query) {
         dataMap.addNamedQuery(query);
-        getProjectSession().fireQueryEvent(QueryEvent.ofAdd(this, query, dataMap));
+        getProjectSession().fireQueryEvent(QueryEvent.ofAdd(query, dataMap));
     }
 }

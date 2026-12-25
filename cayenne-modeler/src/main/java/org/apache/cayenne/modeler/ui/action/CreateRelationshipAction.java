@@ -75,7 +75,7 @@ public class CreateRelationshipAction extends AppAction {
     public void addObjRelationship(ObjEntity objEntity, ObjRelationship rel) {
         rel.setSourceEntity(objEntity);
         objEntity.addRelationship(rel);
-        getProjectSession().fireObjRelationshipEvent(ObjRelationshipEvent.ofAdd(this, rel, objEntity));
+        getProjectSession().fireObjRelationshipEvent(ObjRelationshipEvent.ofAdd(rel, objEntity));
     }
 
     /**
@@ -83,7 +83,7 @@ public class CreateRelationshipAction extends AppAction {
      */
     public void addDbRelationship(DbEntity dbEntity, DbRelationship rel) {
         dbEntity.addRelationship(rel);
-        getProjectSession().fireDbRelationshipEvent(DbRelationshipEvent.ofAdd(this, rel, dbEntity));
+        getProjectSession().fireDbRelationshipEvent(DbRelationshipEvent.ofAdd(rel, dbEntity));
     }
 
     /**

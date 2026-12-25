@@ -129,7 +129,7 @@ public class EmbeddableMainView extends ProjectPanel implements EmbeddableDispla
             }
 
             // completely new name, set new name for embeddable
-            EmbeddableEvent e = EmbeddableEvent.ofChange(this, embeddable, embeddable
+            EmbeddableEvent e = EmbeddableEvent.ofChange(embeddable, embeddable
                     .getClassName());
             String oldName = embeddable.getClassName();
             embeddable.setClassName(newClassName);
@@ -152,7 +152,7 @@ public class EmbeddableMainView extends ProjectPanel implements EmbeddableDispla
                         ObjAttribute atribute = attrIt.next();
                         if (atribute.getType()==null || atribute.getType().equals(oldName)) {
                             atribute.setType(newClassName);
-                            ObjAttributeEvent ev = ObjAttributeEvent.ofChange(this, atribute, atribute
+                            ObjAttributeEvent ev = ObjAttributeEvent.ofChange(atribute, atribute
                                     .getEntity());
                             session.fireObjAttributeEvent(ev);
                         }
@@ -204,6 +204,6 @@ public class EmbeddableMainView extends ProjectPanel implements EmbeddableDispla
         }
 
         embeddable.setComment(comment);
-        session.fireEmbeddableEvent(EmbeddableEvent.ofChange(this, embeddable), session.getSelectedDataMap());
+        session.fireEmbeddableEvent(EmbeddableEvent.ofChange(embeddable), session.getSelectedDataMap());
     }
 }

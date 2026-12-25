@@ -210,13 +210,13 @@ public class ObjAttributePanel extends ProjectPanel implements ObjEntityDisplayL
         int ind = -1;
         List<ObjAttribute> list = model.getObjectList();
         for (int i = 0; i < list.size(); i++) {
-            if (list.get(i) == e.getAttribute()) {
+            if (list.get(i) == e.attribute()) {
                 ind = i;
             }
         }
 
         table.select(ind);
-        if (e.getOldName() != null) {
+        if (e.oldName() != null) {
             removeDuplicateAttribute(e);
         }
     }
@@ -224,13 +224,13 @@ public class ObjAttributePanel extends ProjectPanel implements ObjEntityDisplayL
     public void objAttributeAdded(ObjAttributeEvent e) {
         ObjAttributeTableModel model = (ObjAttributeTableModel) table.getModel();
 
-        model.addRow(e.getAttribute());
+        model.addRow(e.attribute());
         model.fireTableDataChanged();
 
         int ind = -1;
         List<ObjAttribute> list = model.getObjectList();
         for (int i = 0; i < list.size(); i++) {
-            if (list.get(i) == e.getAttribute()) {
+            if (list.get(i) == e.attribute()) {
                 ind = i;
             }
         }
@@ -244,7 +244,7 @@ public class ObjAttributePanel extends ProjectPanel implements ObjEntityDisplayL
         List<ObjAttribute> list = model.getObjectList();
 
         for (int i = 0; i < list.size(); i++) {
-            if (list.get(i) == e.getAttribute()) {
+            if (list.get(i) == e.attribute()) {
                 ind = i;
             }
         }
@@ -257,15 +257,15 @@ public class ObjAttributePanel extends ProjectPanel implements ObjEntityDisplayL
     }
 
     public void removeDuplicateAttribute(ObjAttributeEvent e) {
-        Collection<ObjEntity> objEntities = ObjEntityOps.subentities(e.getEntity());
+        Collection<ObjEntity> objEntities = ObjEntityOps.subentities(e.entity());
 
         for (ObjEntity objEntity : objEntities) {
-            if (objEntity.getDeclaredAttribute(e.getAttribute().getName()) != null) {
+            if (objEntity.getDeclaredAttribute(e.attribute().getName()) != null) {
 
                 JOptionPane pane = new JOptionPane(
                         String.format("'%s' and '%s' can't both have attribute '%s'. " +
                                         "Would you like to delete this attribute from the '%s'?",
-                                objEntity.getName(), e.getEntity().getName(), e.getAttribute().getName(), objEntity.getName()),
+                                objEntity.getName(), e.entity().getName(), e.attribute().getName(), objEntity.getName()),
                         JOptionPane.QUESTION_MESSAGE,
                         JOptionPane.YES_NO_OPTION);
 
@@ -276,8 +276,8 @@ public class ObjAttributePanel extends ProjectPanel implements ObjEntityDisplayL
                 Object selectedValue = pane.getValue();
                 shouldDelete = selectedValue != null && selectedValue.equals(JOptionPane.YES_OPTION);
                 if (shouldDelete) {
-                    objEntity.removeAttribute(e.getAttribute().getName());
-                    objEntity.removeAttributeOverride(e.getAttribute().getName());
+                    objEntity.removeAttribute(e.attribute().getName());
+                    objEntity.removeAttributeOverride(e.attribute().getName());
                 }
             }
         }
@@ -305,7 +305,7 @@ public class ObjAttributePanel extends ProjectPanel implements ObjEntityDisplayL
             TableCellEditor cellEditor = table.getCellEditor(table.getEditingRow(), table.getEditingColumn());
             cellEditor.stopCellEditing();
         }
-        ObjAttributeTableModel model = new ObjAttributeTableModel(entity, session, this);
+        ObjAttributeTableModel model = new ObjAttributeTableModel(entity, session);
         table.setModel(model);
         table.setRowHeight(25);
         table.setRowMargin(3);
@@ -329,27 +329,19 @@ public class ObjAttributePanel extends ProjectPanel implements ObjEntityDisplayL
      * Refreshes attributes view for the updated entity
      */
     public void objEntityChanged(ObjEntityEvent e) {
-        if (e.getSource() == this) {
-            return;
-        }
-
         if (!(table.getModel() instanceof ObjAttributeTableModel model)) {
             // probably means this panel hasn't been loaded yet...
             return;
         }
 
-        if (model.getDbEntity() != e.getEntity().getDbEntity()) {
+        if (model.getDbEntity() != e.entity().getDbEntity()) {
             model.resetDbEntity();
             setUpTableStructure();
         }
     }
 
     public void objEntityAdded(ObjEntityEvent e) {
-        if (e.getSource() == this) {
-            return;
-        }
-
-        this.rebuildTable(e.getEntity());
+        this.rebuildTable(e.entity());
     }
 
     public void objEntityRemoved(ObjEntityEvent e) {

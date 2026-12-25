@@ -58,8 +58,8 @@ public class ProcedureParameterTableModel extends CMTableModel<ProcedureParamete
 
     protected Procedure procedure;
 
-    public ProcedureParameterTableModel(Procedure procedure, ProjectSession session, Object eventSource) {
-        super(session, eventSource, new ArrayList<>(procedure.getCallParameters()));
+    public ProcedureParameterTableModel(Procedure procedure, ProjectSession session) {
+        super(session, new ArrayList<>(procedure.getCallParameters()));
         this.procedure = procedure;
     }
 
@@ -100,7 +100,7 @@ public class ProcedureParameterTableModel extends CMTableModel<ProcedureParamete
                 break;
         }
         session.fireProcedureParameterEvent(
-                ProcedureParameterEvent.ofChange(eventSource, parameter, renamedFrom));
+                ProcedureParameterEvent.ofChange(parameter, renamedFrom));
     }
 
     protected void setPrecision(String newVal, ProcedureParameter parameter) {

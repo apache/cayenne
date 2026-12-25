@@ -129,19 +129,16 @@ public class ObjEntityPropertiesView extends ProjectPanel implements ObjEntityDi
     @Override
     public void objEntityChanged(ObjEntityEvent e) {
         attributePanel.objEntityChanged(e);
-        relationshipPanel.objEntityChanged(e);
     }
 
     @Override
     public void objEntityAdded(ObjEntityEvent e) {
         attributePanel.objEntityAdded(e);
-        relationshipPanel.objEntityAdded(e);
     }
 
     @Override
     public void objEntityRemoved(ObjEntityEvent e) {
         attributePanel.objEntityRemoved(e);
-        relationshipPanel.objEntityRemoved(e);
     }
 
     @Override

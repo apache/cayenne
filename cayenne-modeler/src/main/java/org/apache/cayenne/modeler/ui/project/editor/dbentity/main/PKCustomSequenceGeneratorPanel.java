@@ -106,7 +106,7 @@ public class PKCustomSequenceGeneratorPanel extends ProjectPanel {
         DbKeyGenerator generator = session.getSelectedDbEntity().getPrimaryKeyGenerator();
         if (!Objects.equals(generator.getKeyCacheSize(), cacheSize)) {
             generator.setKeyCacheSize(cacheSize);
-            session.fireDbEntityEvent(DbEntityEvent.ofChange(this, generator.getDbEntity()));
+            session.fireDbEntityEvent(DbEntityEvent.ofChange(generator.getDbEntity()));
         }
     }
 
@@ -124,7 +124,7 @@ public class PKCustomSequenceGeneratorPanel extends ProjectPanel {
         DbKeyGenerator generator = session.getSelectedDbEntity().getPrimaryKeyGenerator();
         if (!Objects.equals(text, generator.getGeneratorName())) {
             generator.setGeneratorName(text);
-            session.fireDbEntityEvent(DbEntityEvent.ofChange(this, generator.getDbEntity()));
+            session.fireDbEntityEvent(DbEntityEvent.ofChange(generator.getDbEntity()));
         }
     }
 }

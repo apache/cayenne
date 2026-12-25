@@ -21,50 +21,41 @@ package org.apache.cayenne.modeler.event.model;
 
 import java.util.Objects;
 
-import java.util.EventObject;
-
 /**
- * Superclass of project model change events.
+ * A change of a project object.
  */
-public abstract class ModelEvent extends EventObject {
+public sealed interface ModelEvent permits
+        DataMapEvent,
+        DbAttributeEvent,
+        DbEntityEvent,
+        DbRelationshipEvent,
+        EmbeddableAttributeEvent,
+        EmbeddableEvent,
+        ObjAttributeEvent,
+        ObjEntityEvent,
+        ObjRelationshipEvent,
+        ProcedureEvent,
+        ProcedureParameterEvent,
+        ProjectEvent,
+        QueryEvent {
 
-    /**
-     * Categorizes a model change. Set once at construction time via the
-     * {@code ofAdd / ofChange / ofRemove} factory methods on each subclass.
-     */
-    public enum Type {
+    enum Type {
         CHANGE, ADD, REMOVE
     }
 
-    private final Type type;
-    private final String oldName;
-
-    protected ModelEvent(Object source, Type type, String oldName) {
-        super(source);
-        if (type == null) {
-            throw new NullPointerException("Null event type");
-        }
-        this.type = type;
-        this.oldName = oldName;
-    }
-
-    public Type getType() {
-        return type;
-    }
+    Type type();
 
     /**
-     * @return the previous name when this event records a rename, or {@code null} otherwise.
+     * Returns the previous name of the object if the event records a rename, or null otherwise.
      */
-    public String getOldName() {
-        return oldName;
-    }
-
-    public boolean isNameChange() {
-        return oldName != null && !Objects.equals(oldName, getNewName());
-    }
+    String oldName();
 
     /**
-     * Returns the new name of the object that caused this event.
+     * Returns the current name of the object, or null if it has no name.
      */
-    public abstract String getNewName();
+    String newName();
+
+    default boolean isNameChange() {
+        return oldName() != null && !Objects.equals(oldName(), newName());
+    }
 }

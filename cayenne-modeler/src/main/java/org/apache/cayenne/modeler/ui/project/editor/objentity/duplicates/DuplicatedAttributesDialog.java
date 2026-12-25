@@ -169,7 +169,7 @@ public class DuplicatedAttributesDialog extends AppDialog {
             duplicatedAttributes.add(attributeInfo);
         }
 
-        attributesTable.setModel(new DuplicatedAttributeTableModel(session, this, duplicatedAttributes));
+        attributesTable.setModel(new DuplicatedAttributeTableModel(session, duplicatedAttributes));
 
     }
 
@@ -191,8 +191,8 @@ public class DuplicatedAttributesDialog extends AppDialog {
         /**
          * Constructor for CMTableModel.
          */
-        public DuplicatedAttributeTableModel(ProjectSession session, Object eventSource, List objectList) {
-            super(session, eventSource, objectList);
+        public DuplicatedAttributeTableModel(ProjectSession session, List objectList) {
+            super(session, objectList);
         }
 
         public void setUpdatedValueAt(Object newValue, int row, int column) {

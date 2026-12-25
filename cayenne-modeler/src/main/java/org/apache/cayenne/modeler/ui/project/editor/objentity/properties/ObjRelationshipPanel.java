@@ -23,8 +23,6 @@ import org.apache.cayenne.map.ObjEntity;
 import org.apache.cayenne.map.ObjRelationship;
 import org.apache.cayenne.modeler.event.display.EditorPart;
 import org.apache.cayenne.modeler.event.model.ObjRelationshipEvent;
-import org.apache.cayenne.modeler.event.model.ObjEntityEvent;
-import org.apache.cayenne.modeler.event.model.ObjEntityListener;
 import org.apache.cayenne.modeler.event.model.ObjRelationshipListener;
 import org.apache.cayenne.modeler.toolkit.table.BooleanTableCellRenderer;
 import org.apache.cayenne.modeler.toolkit.ProjectPanel;
@@ -64,7 +62,7 @@ import java.util.stream.Stream;
 /**
  * Displays ObjRelationships for the edited ObjEntity.
  */
-public class ObjRelationshipPanel extends ProjectPanel implements ObjEntityDisplayListener, ObjEntityListener, ObjRelationshipListener {
+public class ObjRelationshipPanel extends ProjectPanel implements ObjEntityDisplayListener, ObjRelationshipListener {
 
     private static final ImageIcon INHERITANCE_ICON = IconFactory.buildIcon("icon-inheritance.png");
 
@@ -149,7 +147,6 @@ public class ObjRelationshipPanel extends ProjectPanel implements ObjEntityDispl
 
         session.addObjEntityDisplayListener(this);
         session.addEditorHighlightsListener(h -> table.highlightRows(h::ofMember));
-        session.addObjEntityListener(this);
         session.addObjRelationshipListener(this);
 
         table.getSelectionModel().addListSelectionListener(this::valueChanged);
@@ -224,64 +221,24 @@ public class ObjRelationshipPanel extends ProjectPanel implements ObjEntityDispl
         parentPanel.getToolBar().getComponentAtIndex(2).setEnabled(entity.getSuperEntity() == null);
     }
 
-    public void objEntityChanged(ObjEntityEvent e) {
-    }
-
-    public void objEntityAdded(ObjEntityEvent e) {
-        reloadEntityList(e);
-    }
-
-    public void objEntityRemoved(ObjEntityEvent e) {
-        reloadEntityList(e);
-    }
-
     public void objRelationshipChanged(ObjRelationshipEvent e) {
-        table.select(e.getRelationship());
+        table.select(e.relationship());
     }
 
     public void objRelationshipAdded(ObjRelationshipEvent e) {
-        rebuildTable(e.getEntity());
-        table.select(e.getRelationship());
+        rebuildTable(e.entity());
+        table.select(e.relationship());
     }
 
     public void objRelationshipRemoved(ObjRelationshipEvent e) {
         ObjRelationshipTableModel model = (ObjRelationshipTableModel) table.getModel();
-        int ind = model.getObjectList().indexOf(e.getRelationship());
-        model.removeRow(e.getRelationship());
+        int ind = model.getObjectList().indexOf(e.relationship());
+        model.removeRow(e.relationship());
         table.select(ind);
     }
 
-    /**
-     * Refresh the list of ObjEntity targets. Also refresh the table in case some
-     * ObjRelationships were deleted.
-     */
-    private void reloadEntityList(ObjEntityEvent e) {
-        if (e.getSource() != this) {
-            return;
-        }
-
-        // If current model added/removed, do nothing.
-        ObjEntity entity = session.getSelectedObjEntity();
-        if (entity == e.getEntity() || entity == null) {
-            return;
-        }
-
-        TableColumn col = table.getColumnModel().getColumn(
-                ObjRelationshipTableModel.REL_TARGET);
-        DefaultCellEditor editor = (DefaultCellEditor) col.getCellEditor();
-
-        JComboBox<?> combo = (JComboBox<?>) editor.getComponent();
-        combo.setRenderer(Renderers.entityListRendererWithIcons(entity.getDataMap()));
-
-        ObjRelationshipTableModel model = (ObjRelationshipTableModel) table.getModel();
-        model.fireTableDataChanged();
-    }
-
     protected void rebuildTable(ObjEntity entity) {
-        final ObjRelationshipTableModel model = new ObjRelationshipTableModel(
-                entity,
-                session,
-                this);
+        final ObjRelationshipTableModel model = new ObjRelationshipTableModel(entity, session);
 
         model.addTableModelListener(e -> {
             if (table.getSelectedRow() >= 0) {

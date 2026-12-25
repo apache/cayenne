@@ -50,8 +50,8 @@ public class ObjRelationshipTableModel extends CMTableModel<ObjRelationship> {
 
     private final ObjEntity entity;
 
-    public ObjRelationshipTableModel(ObjEntity entity, ProjectSession session, Object eventSource) {
-        super(session, eventSource, new ArrayList<>(entity.getRelationships()));
+    public ObjRelationshipTableModel(ObjEntity entity, ProjectSession session) {
+        super(session, new ArrayList<>(entity.getRelationships()));
         this.entity = entity;
 
         // order using local comparator
@@ -212,7 +212,7 @@ public class ObjRelationshipTableModel extends CMTableModel<ObjRelationship> {
         }
 
         session.fireObjRelationshipEvent(
-                ObjRelationshipEvent.ofChange(eventSource, relationship, entity, renamedFrom));
+                ObjRelationshipEvent.ofChange(relationship, entity, renamedFrom));
     }
 
     private boolean isInherited(int row) {

@@ -29,12 +29,10 @@ public class ProjectEventTest {
 
     @Test
     public void testConstructor1() throws Exception {
-    	Object src = new Object();
     	Project d = new Project();
-    	ProjectEvent e = ProjectEvent.ofChange(src, d);
+    	ProjectEvent e = ProjectEvent.ofChange(d);
     	
-    	assertSame(src, e.getSource());
-    	assertSame(d, e.getProject());
+    	assertSame(d, e.project());
     }
 
 }

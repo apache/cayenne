@@ -159,7 +159,7 @@ public class ObjEntityMainView extends ProjectPanel implements ObjEntityDisplayL
             DbEntity dbEntity = (DbEntity) dbEntityCombo.getSelectedItem();
             if (dbEntity != entity.getDbEntity()) {
                 entity.setDbEntity(dbEntity);
-                session.fireObjEntityEvent(ObjEntityEvent.ofChange(ObjEntityMainView.this, entity));
+                session.fireObjEntityEvent(ObjEntityEvent.ofChange(entity));
             }
         });
 
@@ -213,7 +213,7 @@ public class ObjEntityMainView extends ProjectPanel implements ObjEntityDisplayL
                 dbEntityCombo.getModel().setSelectedItem(entity.getDbEntity());
                 superClassName.setText(entity.getSuperClassName());
 
-                session.fireObjEntityEvent(ObjEntityEvent.ofChange(this, entity));
+                session.fireObjEntityEvent(ObjEntityEvent.ofChange(entity));
                 // display the entity again, as its inherited attributes and relationships are different now
                 session.goTo(entity);
             }
@@ -228,7 +228,7 @@ public class ObjEntityMainView extends ProjectPanel implements ObjEntityDisplayL
             ObjEntity entity = session.getSelectedObjEntity();
             if (entity != null) {
                 entity.setReadOnly(readOnly.isSelected());
-                session.fireObjEntityEvent(ObjEntityEvent.ofChange(this, entity));
+                session.fireObjEntityEvent(ObjEntityEvent.ofChange(entity));
             }
         });
 
@@ -238,7 +238,7 @@ public class ObjEntityMainView extends ProjectPanel implements ObjEntityDisplayL
                 entity.setDeclaredLockType(optimisticLocking.isSelected()
                         ? ObjEntity.LOCK_TYPE_OPTIMISTIC
                         : ObjEntity.LOCK_TYPE_NONE);
-                session.fireObjEntityEvent(ObjEntityEvent.ofChange(this, entity));
+                session.fireObjEntityEvent(ObjEntityEvent.ofChange(entity));
             }
         });
 
@@ -246,7 +246,7 @@ public class ObjEntityMainView extends ProjectPanel implements ObjEntityDisplayL
             ObjEntity entity = session.getSelectedObjEntity();
             if (entity != null) {
                 entity.setAbstract(isAbstract.isSelected());
-                session.fireObjEntityEvent(ObjEntityEvent.ofChange(this, entity));
+                session.fireObjEntityEvent(ObjEntityEvent.ofChange(entity));
             }
         });
     }
@@ -313,7 +313,7 @@ public class ObjEntityMainView extends ProjectPanel implements ObjEntityDisplayL
         // "ent" may be null if we quit editing by changing tree selection
         if (entity != null && !Objects.equals(entity.getClassName(), className)) {
             entity.setClassName(className);
-            session.fireObjEntityEvent(ObjEntityEvent.ofChange(this, entity));
+            session.fireObjEntityEvent(ObjEntityEvent.ofChange(entity));
         }
     }
 
@@ -327,7 +327,7 @@ public class ObjEntityMainView extends ProjectPanel implements ObjEntityDisplayL
 
         if (ent != null && !Objects.equals(ent.getSuperClassName(), text)) {
             ent.setSuperClassName(text);
-            session.fireObjEntityEvent(ObjEntityEvent.ofChange(this, ent));
+            session.fireObjEntityEvent(ObjEntityEvent.ofChange(ent));
         }
     }
 
@@ -342,7 +342,7 @@ public class ObjEntityMainView extends ProjectPanel implements ObjEntityDisplayL
                 String oldQualifier = ExpressionConvertor.asString(entity.getDeclaredQualifier());
                 if (!Objects.equals(oldQualifier, text)) {
                     entity.setDeclaredQualifier(ExpressionConvertor.fromString(text));
-                    session.fireObjEntityEvent(ObjEntityEvent.ofChange(this, entity));
+                    session.fireObjEntityEvent(ObjEntityEvent.ofChange(entity));
                 }
             } catch (IllegalArgumentException ex) {
                 // unparsable qualifier
@@ -369,7 +369,7 @@ public class ObjEntityMainView extends ProjectPanel implements ObjEntityDisplayL
             throw new ValidationException("Entity name is required.");
         } else if (entity.getDataMap().getObjEntity(newName) == null) {
             // completely new name, set new name for entity
-            ObjEntityEvent e = ObjEntityEvent.ofChange(this, entity, entity.getName());
+            ObjEntityEvent e = ObjEntityEvent.ofChange(entity, entity.getName());
             entity.getDataMap().renameObjEntity(entity, newName);
 
             session.fireObjEntityEvent(e);
@@ -441,7 +441,7 @@ public class ObjEntityMainView extends ProjectPanel implements ObjEntityDisplayL
         }
 
         entity.setComment(value);
-        session.fireObjEntityEvent(ObjEntityEvent.ofChange(this, entity));
+        session.fireObjEntityEvent(ObjEntityEvent.ofChange(entity));
     }
 
 }

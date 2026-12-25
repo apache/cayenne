@@ -30,23 +30,19 @@ public class DataMapEventTest {
 
     @Test
     public void testConstructor1() {
-        Object src = new Object();
         DataMap d = new DataMap("abc");
-        DataMapEvent e = DataMapEvent.ofChange(src, d);
+        DataMapEvent e = DataMapEvent.ofChange(d);
 
-        assertSame(src, e.getSource());
-        assertSame(d, e.getDataMap());
+        assertSame(d, e.dataMap());
     }
 
     @Test
     public void testConstructor2() {
-        Object src = new Object();
         DataMap d = new DataMap("abc");
-        DataMapEvent e = DataMapEvent.ofChange(src, d, "oldname");
+        DataMapEvent e = DataMapEvent.ofChange(d, "oldname");
 
-        assertSame(src, e.getSource());
-        assertSame(d, e.getDataMap());
-        assertEquals("oldname", e.getOldName());
+        assertSame(d, e.dataMap());
+        assertEquals("oldname", e.oldName());
     }
 }
 

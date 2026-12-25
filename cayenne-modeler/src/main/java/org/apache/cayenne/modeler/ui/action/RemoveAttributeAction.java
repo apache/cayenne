@@ -126,7 +126,6 @@ public class RemoveAttributeAction extends RemoveAction implements MultipleObjec
             entity.removeAttribute(attrib.getName());
 
             DbAttributeEvent e = DbAttributeEvent.ofRemove(
-                    app.getFrame(),
                     attrib,
                     entity);
 
@@ -142,14 +141,13 @@ public class RemoveAttributeAction extends RemoveAction implements MultipleObjec
         for (ObjAttribute attrib : attribs) {
             entity.removeAttribute(attrib.getName());
             ObjAttributeEvent e = ObjAttributeEvent.ofRemove(
-                    app.getFrame(),
                     attrib,
                     entity);
             session.fireObjAttributeEvent(e);
 
-            Collection<ObjEntity> objEntities = ObjEntityOps.subentities(e.getEntity());
+            Collection<ObjEntity> objEntities = ObjEntityOps.subentities(e.entity());
             for (ObjEntity objEntity: objEntities) {
-                objEntity.removeAttributeOverride(e.getAttribute().getName());
+                objEntity.removeAttributeOverride(e.attribute().getName());
             }
         }
     }
@@ -159,7 +157,7 @@ public class RemoveAttributeAction extends RemoveAction implements MultipleObjec
 
         for (EmbeddableAttribute attrib : attrs) {
             embeddable.removeAttribute(attrib.getName());
-            EmbeddableAttributeEvent e = EmbeddableAttributeEvent.ofRemove(app.getFrame(), attrib, embeddable);
+            EmbeddableAttributeEvent e = EmbeddableAttributeEvent.ofRemove(attrib, embeddable);
             session.fireEmbeddableAttributeEvent(e);
         }
     }

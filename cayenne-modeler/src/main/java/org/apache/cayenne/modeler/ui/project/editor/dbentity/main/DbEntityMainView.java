@@ -160,7 +160,7 @@ public class DbEntityMainView extends ProjectPanel
         }
 
         showCustomPKSequencePanel(entity, custom);
-        session.fireDbEntityEvent(DbEntityEvent.ofChange(this, entity));
+        session.fireDbEntityEvent(DbEntityEvent.ofChange(entity));
 
         edit.captureNewState();
         if (edit.hasRealChange()) {
@@ -236,7 +236,7 @@ public class DbEntityMainView extends ProjectPanel
             throw new ValidationException("Entity name is required.");
         } else if (entity.getDataMap().getDbEntity(newName) == null) {
             // completely new name, set new name for entity
-            DbEntityEvent e = DbEntityEvent.ofChange(this, entity, entity.getName());
+            DbEntityEvent e = DbEntityEvent.ofChange(entity, entity.getName());
             entity.getDataMap().renameDbEntity(entity, newName);
             session.fireDbEntityEvent(e);
         } else {
@@ -255,7 +255,7 @@ public class DbEntityMainView extends ProjectPanel
 
         if (ent != null && !Objects.equals(ent.getCatalog(), text)) {
             ent.setCatalog(text);
-            session.fireDbEntityEvent(DbEntityEvent.ofChange(this, ent));
+            session.fireDbEntityEvent(DbEntityEvent.ofChange(ent));
         }
     }
 
@@ -269,7 +269,7 @@ public class DbEntityMainView extends ProjectPanel
 
         if (ent != null && !Objects.equals(ent.getSchema(), text)) {
             ent.setSchema(text);
-            session.fireDbEntityEvent(DbEntityEvent.ofChange(this, ent));
+            session.fireDbEntityEvent(DbEntityEvent.ofChange(ent));
         }
     }
 
@@ -286,7 +286,7 @@ public class DbEntityMainView extends ProjectPanel
                 String oldQualifier = ExpressionConvertor.asString(ent.getQualifier());
                 if (!Objects.equals(oldQualifier, qualifier)) {
                     ent.setQualifier(ExpressionConvertor.fromString(qualifier));
-                    session.fireDbEntityEvent(DbEntityEvent.ofChange(this, ent));
+                    session.fireDbEntityEvent(DbEntityEvent.ofChange(ent));
                 }
             } catch (IllegalArgumentException ex) {
                 // unparsable qualifier
@@ -304,6 +304,6 @@ public class DbEntityMainView extends ProjectPanel
         }
 
         entity.setComment(value);
-        session.fireDbEntityEvent(DbEntityEvent.ofChange(this, entity));
+        session.fireDbEntityEvent(DbEntityEvent.ofChange(entity));
     }
 }

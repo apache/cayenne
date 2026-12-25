@@ -19,43 +19,28 @@
 
 package org.apache.cayenne.modeler.event.model;
 
-import org.apache.cayenne.modeler.event.model.ObjEntityEvent;
 import org.apache.cayenne.map.ObjEntity;
 
-/**
- * Represents events resulted from ObjEntity changes in CayenneModeler.
- */
-public class ObjEntityEvent extends ModelEvent {
+public record ObjEntityEvent(Type type, ObjEntity entity, String oldName) implements ModelEvent {
 
-    private final ObjEntity entity;
-
-    public static ObjEntityEvent ofAdd(Object src, ObjEntity entity) {
-        return new ObjEntityEvent(src, entity, Type.ADD, null);
+    public static ObjEntityEvent ofAdd(ObjEntity entity) {
+        return new ObjEntityEvent(Type.ADD, entity, null);
     }
 
-    public static ObjEntityEvent ofChange(Object src, ObjEntity entity) {
-        return new ObjEntityEvent(src, entity, Type.CHANGE, null);
+    public static ObjEntityEvent ofChange(ObjEntity entity) {
+        return new ObjEntityEvent(Type.CHANGE, entity, null);
     }
 
-    public static ObjEntityEvent ofChange(Object src, ObjEntity entity, String oldName) {
-        return new ObjEntityEvent(src, entity, Type.CHANGE, oldName);
+    public static ObjEntityEvent ofChange(ObjEntity entity, String oldName) {
+        return new ObjEntityEvent(Type.CHANGE, entity, oldName);
     }
 
-    public static ObjEntityEvent ofRemove(Object src, ObjEntity entity) {
-        return new ObjEntityEvent(src, entity, Type.REMOVE, null);
-    }
-
-    private ObjEntityEvent(Object src, ObjEntity entity, Type type, String oldName) {
-        super(src, type, oldName);
-        this.entity = entity;
-    }
-
-    public ObjEntity getEntity() {
-        return entity;
+    public static ObjEntityEvent ofRemove(ObjEntity entity) {
+        return new ObjEntityEvent(Type.REMOVE, entity, null);
     }
 
     @Override
-    public String getNewName() {
-        return (entity != null) ? entity.getName() : null;
+    public String newName() {
+        return entity.getName();
     }
 }

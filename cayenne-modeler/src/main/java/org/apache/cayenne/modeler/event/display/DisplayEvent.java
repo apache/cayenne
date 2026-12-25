@@ -51,21 +51,15 @@ public sealed interface DisplayEvent permits
      * editor then scrolls to the table row of a displayed member, such as an attribute, and focuses it. The event is
      * delivered even if the object is displayed already.
      */
-    default boolean revealing() {
-        return false;
-    }
+    boolean revealing();
 
     /**
      * Returns the part of the editor to go to when revealing the object, or null to go to the object itself.
      */
-    default EditorPart editorPart() {
-        return null;
-    }
+    EditorPart editorPart();
 
     /**
      * Returns what to highlight in the editor of the object. It is up to the initiator of the navigation.
      */
-    default EditorHighlights highlights() {
-        return EditorHighlights.NONE;
-    }
+    EditorHighlights highlights();
 }

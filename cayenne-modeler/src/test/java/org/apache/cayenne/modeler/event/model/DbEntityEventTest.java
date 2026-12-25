@@ -32,38 +32,34 @@ public class DbEntityEventTest {
 
     @Test
     public void testConstructor1() {
-        Object src = new Object();
         DbEntity d = new DbEntity("abc");
-        DbEntityEvent e = DbEntityEvent.ofChange(src, d);
+        DbEntityEvent e = DbEntityEvent.ofChange(d);
 
-        assertSame(src, e.getSource());
-        assertSame(d, e.getEntity());
+        assertSame(d, e.entity());
     }
 
     @Test
     public void testConstructor2() {
-        Object src = new Object();
         DbEntity d = new DbEntity("abc");
-        DbEntityEvent e = DbEntityEvent.ofChange(src, d, "oldname");
+        DbEntityEvent e = DbEntityEvent.ofChange(d, "oldname");
 
-        assertSame(src, e.getSource());
-        assertSame(d, e.getEntity());
-        assertEquals("oldname", e.getOldName());
+        assertSame(d, e.entity());
+        assertEquals("oldname", e.oldName());
     }
 
     @Test
     public void testNameChange1() {
         DbEntity d = new DbEntity("abc");
-        DbEntityEvent e = DbEntityEvent.ofChange(new Object(), d, "xyz");
-        assertEquals(d.getName(), e.getNewName());
+        DbEntityEvent e = DbEntityEvent.ofChange(d, "xyz");
+        assertEquals(d.getName(), e.newName());
         assertTrue(e.isNameChange());
     }
 
     @Test
 	public void testNameChange2() {
         DbEntity d = new DbEntity("abc");
-		DbEntityEvent e = DbEntityEvent.ofChange(new Object(), d, "abc");
-		assertEquals(d.getName(), e.getNewName());
+		DbEntityEvent e = DbEntityEvent.ofChange(d, "abc");
+		assertEquals(d.getName(), e.newName());
 		assertFalse(e.isNameChange());
 	}
 }

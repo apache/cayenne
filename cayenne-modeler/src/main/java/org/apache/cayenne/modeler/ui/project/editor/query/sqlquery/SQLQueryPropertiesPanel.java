@@ -86,7 +86,7 @@ class SQLQueryPropertiesPanel extends RawQueryPropertiesPanel<NamedSQLQuery> {
         if (template != null) {
             // the root of a query that fetches data rows is the DataMap
             template.setRoot(entity != null ? entity : session.getSelectedDataMap());
-            session.fireQueryEvent(QueryEvent.ofChange(this, template));
+            session.fireQueryEvent(QueryEvent.ofChange(template));
         }
     }
 

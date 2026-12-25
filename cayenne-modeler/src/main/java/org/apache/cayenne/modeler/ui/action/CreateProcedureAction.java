@@ -60,7 +60,7 @@ public class CreateProcedureAction extends AppAction {
      */
     public void addProcedure(DataMap map, Procedure procedure) {
         map.addProcedure(procedure);
-        getProjectSession().fireProcedureEvent(ProcedureEvent.ofAdd(this, procedure));
+        getProjectSession().fireProcedureEvent(ProcedureEvent.ofAdd(procedure));
     }
 
     /**

@@ -87,7 +87,7 @@ public class CreateObjEntityAction extends AppAction {
 
         merger.synchronizeWithDbEntity(entity);
 
-        session.fireObjEntityEvent(ObjEntityEvent.ofAdd(this, entity));
+        session.fireObjEntityEvent(ObjEntityEvent.ofAdd(entity));
         session.goToNew(entity);
 
         app.getUndoManager().addEdit(new CreateObjEntityUndoableEdit(getProjectSession(), dataMap, entity));
@@ -98,7 +98,7 @@ public class CreateObjEntityAction extends AppAction {
      */
     public void addObjEntity(DataMap dataMap, ObjEntity entity) {
         dataMap.addObjEntity(entity);
-        getProjectSession().fireObjEntityEvent(ObjEntityEvent.ofAdd(this, entity));
+        getProjectSession().fireObjEntityEvent(ObjEntityEvent.ofAdd(entity));
     }
 
     /**

@@ -59,8 +59,8 @@ public class ObjAttributeTableModel extends CMTableModel<ObjAttribute> {
     private final ObjEntity entity;
     private DbEntity dbEntity;
 
-    public ObjAttributeTableModel(ObjEntity entity, ProjectSession session, Object eventSource) {
-        super(session, eventSource, new ArrayList<>(entity.getAttributes()));
+    public ObjAttributeTableModel(ObjEntity entity, ProjectSession session) {
+        super(session, new ArrayList<>(entity.getAttributes()));
         this.entity = entity;
         this.dbEntity = entity.getDbEntity();
 
@@ -245,7 +245,7 @@ public class ObjAttributeTableModel extends CMTableModel<ObjAttribute> {
 
         entity.updateAttribute(attributeNew);
 
-        session.fireObjEntityEvent(ObjEntityEvent.ofChange(this, entity));
+        session.fireObjEntityEvent(ObjEntityEvent.ofChange(entity));
         return attributeNew;
     }
 
@@ -309,7 +309,7 @@ public class ObjAttributeTableModel extends CMTableModel<ObjAttribute> {
                 break;
         }
 
-        session.fireObjAttributeEvent(ObjAttributeEvent.ofChange(eventSource, attribute, entity, oldName));
+        session.fireObjAttributeEvent(ObjAttributeEvent.ofChange(attribute, entity, oldName));
     }
 
     public boolean isCellEditable(int row, int col) {

@@ -22,58 +22,45 @@ package org.apache.cayenne.modeler.event.model;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.NamedQuery;
 
-public class QueryEvent extends ModelEvent {
+/**
+ * @param dataMap DataMap that contains the query. May be null.
+ */
+public record QueryEvent(
+        Type type,
+        NamedQuery query,
+        DataMap dataMap,
+        String oldName) implements ModelEvent {
 
-    private final NamedQuery query;
-    private final DataMap map;
-
-    public static QueryEvent ofAdd(Object source, NamedQuery query) {
-        return new QueryEvent(source, query, null, Type.ADD, null);
+    public static QueryEvent ofAdd(NamedQuery query) {
+        return new QueryEvent(Type.ADD, query, null, null);
     }
 
-    public static QueryEvent ofAdd(Object source, NamedQuery query, DataMap map) {
-        return new QueryEvent(source, query, map, Type.ADD, null);
+    public static QueryEvent ofAdd(NamedQuery query, DataMap dataMap) {
+        return new QueryEvent(Type.ADD, query, dataMap, null);
     }
 
-    public static QueryEvent ofChange(Object source, NamedQuery query) {
-        return new QueryEvent(source, query, null, Type.CHANGE, null);
+    public static QueryEvent ofChange(NamedQuery query) {
+        return new QueryEvent(Type.CHANGE, query, null, null);
     }
 
-    public static QueryEvent ofChange(Object source, NamedQuery query, String oldName) {
-        return new QueryEvent(source, query, null, Type.CHANGE, oldName);
+    public static QueryEvent ofChange(NamedQuery query, String oldName) {
+        return new QueryEvent(Type.CHANGE, query, null, oldName);
     }
 
-    public static QueryEvent ofChange(Object source, NamedQuery query, String oldName, DataMap map) {
-        return new QueryEvent(source, query, map, Type.CHANGE, oldName);
+    public static QueryEvent ofChange(NamedQuery query, String oldName, DataMap dataMap) {
+        return new QueryEvent(Type.CHANGE, query, dataMap, oldName);
     }
 
-    public static QueryEvent ofRemove(Object source, NamedQuery query) {
-        return new QueryEvent(source, query, null, Type.REMOVE, null);
+    public static QueryEvent ofRemove(NamedQuery query) {
+        return new QueryEvent(Type.REMOVE, query, null, null);
     }
 
-    public static QueryEvent ofRemove(Object source, NamedQuery query, DataMap map) {
-        return new QueryEvent(source, query, map, Type.REMOVE, null);
-    }
-
-    private QueryEvent(Object source, NamedQuery query, DataMap map, Type type, String oldName) {
-        super(source, type, oldName);
-        this.query = query;
-        this.map = map;
-    }
-
-    public NamedQuery getQuery() {
-        return query;
-    }
-
-    /**
-     * @return DataMap that contains the query.
-     */
-    public DataMap getDataMap() {
-        return map;
+    public static QueryEvent ofRemove(NamedQuery query, DataMap dataMap) {
+        return new QueryEvent(Type.REMOVE, query, dataMap, null);
     }
 
     @Override
-    public String getNewName() {
-        return (query != null) ? query.getName() : null;
+    public String newName() {
+        return query.getName();
     }
 }

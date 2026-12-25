@@ -110,8 +110,8 @@ public class LiveValidatorTest {
     private void change() throws InterruptedException, InvocationTargetException {
         // two changes of one edit are checked once
         SwingUtilities.invokeAndWait(() -> {
-            validator.objAttributeChanged(ObjAttributeEvent.ofChange(this, name, artist));
-            validator.objAttributeChanged(ObjAttributeEvent.ofChange(this, name, artist));
+            validator.objAttributeChanged(ObjAttributeEvent.ofChange(name, artist));
+            validator.objAttributeChanged(ObjAttributeEvent.ofChange(name, artist));
         });
         SwingUtilities.invokeAndWait(() -> {
         });

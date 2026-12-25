@@ -51,13 +51,13 @@ public class UpdateInspectionsUndoableEdit extends CayenneUndoableEdit {
     public void redo() throws CannotRedoException {
         Project project = session.project();
         newConfig.applyTo(project);
-        session.fireProjectEvent(ProjectEvent.ofChange(this, project));
+        session.fireProjectEvent(ProjectEvent.ofChange(project));
     }
 
     @Override
     public void undo() throws CannotUndoException {
         Project project = session.project();
         project.setDisabledInspections(oldDisabledInspections);
-        session.fireProjectEvent(ProjectEvent.ofChange(this, project));
+        session.fireProjectEvent(ProjectEvent.ofChange(project));
     }
 }

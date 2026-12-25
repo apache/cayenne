@@ -19,50 +19,33 @@
 
 package org.apache.cayenne.modeler.event.model;
 
-import org.apache.cayenne.modeler.event.model.ObjAttributeEvent;
 import org.apache.cayenne.map.ObjAttribute;
 import org.apache.cayenne.map.ObjEntity;
 
-/**
- * Represents events resulted from ObjAttribute changes in CayenneModeler.
- */
-public class ObjAttributeEvent extends ModelEvent {
+public record ObjAttributeEvent(
+        Type type,
+        ObjAttribute attribute,
+        ObjEntity entity,
+        String oldName) implements ModelEvent {
 
-    private final ObjAttribute attribute;
-    private final ObjEntity entity;
-
-    public static ObjAttributeEvent ofAdd(Object src, ObjAttribute attr, ObjEntity entity) {
-        return new ObjAttributeEvent(src, attr, entity, Type.ADD, null);
+    public static ObjAttributeEvent ofAdd(ObjAttribute attribute, ObjEntity entity) {
+        return new ObjAttributeEvent(Type.ADD, attribute, entity, null);
     }
 
-    public static ObjAttributeEvent ofChange(Object src, ObjAttribute attr, ObjEntity entity) {
-        return new ObjAttributeEvent(src, attr, entity, Type.CHANGE, null);
+    public static ObjAttributeEvent ofChange(ObjAttribute attribute, ObjEntity entity) {
+        return new ObjAttributeEvent(Type.CHANGE, attribute, entity, null);
     }
 
-    public static ObjAttributeEvent ofChange(Object src, ObjAttribute attr, ObjEntity entity, String oldName) {
-        return new ObjAttributeEvent(src, attr, entity, Type.CHANGE, oldName);
+    public static ObjAttributeEvent ofChange(ObjAttribute attribute, ObjEntity entity, String oldName) {
+        return new ObjAttributeEvent(Type.CHANGE, attribute, entity, oldName);
     }
 
-    public static ObjAttributeEvent ofRemove(Object src, ObjAttribute attr, ObjEntity entity) {
-        return new ObjAttributeEvent(src, attr, entity, Type.REMOVE, null);
-    }
-
-    private ObjAttributeEvent(Object src, ObjAttribute attr, ObjEntity entity, Type type, String oldName) {
-        super(src, type, oldName);
-        this.attribute = attr;
-        this.entity = entity;
-    }
-
-    public ObjAttribute getAttribute() {
-        return attribute;
-    }
-
-    public ObjEntity getEntity() {
-        return entity;
+    public static ObjAttributeEvent ofRemove(ObjAttribute attribute, ObjEntity entity) {
+        return new ObjAttributeEvent(Type.REMOVE, attribute, entity, null);
     }
 
     @Override
-    public String getNewName() {
-        return (attribute != null) ? attribute.getName() : null;
+    public String newName() {
+        return attribute.getName();
     }
 }

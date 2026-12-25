@@ -106,7 +106,7 @@ public class ProcedureTab extends ProjectPanel implements ProcedureDisplayListen
             Procedure procedure = session.getSelectedProcedure();
             if (procedure != null && !ignoreChange) {
                 procedure.setReturningValue(returnsValue.isSelected());
-                session.fireProcedureEvent(ProcedureEvent.ofChange(ProcedureTab.this, procedure));
+                session.fireProcedureEvent(ProcedureEvent.ofChange(procedure));
             }
         });
 
@@ -162,7 +162,7 @@ public class ProcedureTab extends ProjectPanel implements ProcedureDisplayListen
         } else if (procedure.getDataMap().getProcedure(newName) == null) {
             // completely new name, set new name for entity
             String oldName = procedure.getName();
-            ProcedureEvent e = ProcedureEvent.ofChange(this, procedure, oldName);
+            ProcedureEvent e = ProcedureEvent.ofChange(procedure, oldName);
             DataMap map = procedure.getDataMap();
             procedure.setName(newName);
             map.removeProcedure(oldName);
@@ -187,7 +187,7 @@ public class ProcedureTab extends ProjectPanel implements ProcedureDisplayListen
 
         if (procedure != null && !Objects.equals(procedure.getSchema(), text)) {
             procedure.setSchema(text);
-            session.fireProcedureEvent(ProcedureEvent.ofChange(this, procedure));
+            session.fireProcedureEvent(ProcedureEvent.ofChange(procedure));
         }
     }
 
@@ -200,7 +200,7 @@ public class ProcedureTab extends ProjectPanel implements ProcedureDisplayListen
 
         if (procedure != null && !Objects.equals(procedure.getCatalog(), text)) {
             procedure.setCatalog(text);
-            session.fireProcedureEvent(ProcedureEvent.ofChange(this, procedure));
+            session.fireProcedureEvent(ProcedureEvent.ofChange(procedure));
         }
     }
 
@@ -212,6 +212,6 @@ public class ProcedureTab extends ProjectPanel implements ProcedureDisplayListen
         }
 
         procedure.setComment(comment);
-        session.fireProcedureEvent(ProcedureEvent.ofChange(this, procedure));
+        session.fireProcedureEvent(ProcedureEvent.ofChange(procedure));
     }
 }

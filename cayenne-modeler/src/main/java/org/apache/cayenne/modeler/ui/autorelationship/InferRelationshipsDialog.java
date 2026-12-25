@@ -326,7 +326,7 @@ public class InferRelationshipsDialog extends ProjectDialog {
         for (InferredRelationship temp : selectedEntities) {
             DbRelationship rel = new DbRelationship(uniqueRelName(temp.getSource(), temp.getName()));
 
-            DbRelationshipEvent e = DbRelationshipEvent.ofAdd(app.getFrame(), rel, temp.getSource());
+            DbRelationshipEvent e = DbRelationshipEvent.ofAdd(rel, temp.getSource());
             session.fireDbRelationshipEvent(e);
 
             rel.setSourceEntity(temp.getSource());

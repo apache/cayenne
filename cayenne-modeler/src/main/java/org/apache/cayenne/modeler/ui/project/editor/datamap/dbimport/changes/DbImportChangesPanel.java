@@ -567,7 +567,7 @@ public class DbImportChangesPanel extends AppPanel implements DockTool {
                 return;
             }
 
-            pending = pending.stream().filter(l -> l.changes().dataMap() != e.getDataMap()).toList();
+            pending = pending.stream().filter(l -> l.changes().dataMap() != e.dataMap()).toList();
             if (pending.isEmpty()) {
                 clear();
             } else {
@@ -577,62 +577,62 @@ public class DbImportChangesPanel extends AppPanel implements DockTool {
 
         @Override
         public void dbEntityChanged(DbEntityEvent e) {
-            dataMapEdited(e.getEntity().getDataMap());
+            dataMapEdited(e.entity().getDataMap());
         }
 
         @Override
         public void dbEntityAdded(DbEntityEvent e) {
-            dataMapEdited(e.getEntity().getDataMap());
+            dataMapEdited(e.entity().getDataMap());
         }
 
         @Override
         public void dbEntityRemoved(DbEntityEvent e) {
-            dataMapEdited(e.getEntity().getDataMap());
+            dataMapEdited(e.entity().getDataMap());
         }
 
         @Override
         public void dbAttributeChanged(DbAttributeEvent e) {
-            dataMapEdited(e.getEntity().getDataMap());
+            dataMapEdited(e.entity().getDataMap());
         }
 
         @Override
         public void dbAttributeAdded(DbAttributeEvent e) {
-            dataMapEdited(e.getEntity().getDataMap());
+            dataMapEdited(e.entity().getDataMap());
         }
 
         @Override
         public void dbAttributeRemoved(DbAttributeEvent e) {
-            dataMapEdited(e.getEntity().getDataMap());
+            dataMapEdited(e.entity().getDataMap());
         }
 
         @Override
         public void dbRelationshipChanged(DbRelationshipEvent e) {
-            dataMapEdited(e.getEntity().getDataMap());
+            dataMapEdited(e.entity().getDataMap());
         }
 
         @Override
         public void dbRelationshipAdded(DbRelationshipEvent e) {
-            dataMapEdited(e.getEntity().getDataMap());
+            dataMapEdited(e.entity().getDataMap());
         }
 
         @Override
         public void dbRelationshipRemoved(DbRelationshipEvent e) {
-            dataMapEdited(e.getEntity().getDataMap());
+            dataMapEdited(e.entity().getDataMap());
         }
 
         @Override
         public void procedureChanged(ProcedureEvent e) {
-            dataMapEdited(e.getProcedure().getDataMap());
+            dataMapEdited(e.procedure().getDataMap());
         }
 
         @Override
         public void procedureAdded(ProcedureEvent e) {
-            dataMapEdited(e.getProcedure().getDataMap());
+            dataMapEdited(e.procedure().getDataMap());
         }
 
         @Override
         public void procedureRemoved(ProcedureEvent e) {
-            dataMapEdited(e.getProcedure().getDataMap());
+            dataMapEdited(e.procedure().getDataMap());
         }
 
         @Override

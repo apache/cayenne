@@ -175,7 +175,7 @@ public class DataMapMainView extends ProjectPanel {
         }
 
         dataMap.setDefaultLockType(lockType);
-        session.fireDataMapEvent(DataMapEvent.ofChange(this, dataMap));
+        session.fireDataMapEvent(DataMapEvent.ofChange(dataMap));
     }
 
     void setQuoteSQLIdentifiers(boolean flag) {
@@ -188,7 +188,7 @@ public class DataMapMainView extends ProjectPanel {
         if (dataMap.isQuotingSQLIdentifiers() != flag) {
             dataMap.setQuotingSQLIdentifiers(flag);
 
-            session.fireDataMapEvent(DataMapEvent.ofChange(this, dataMap));
+            session.fireDataMapEvent(DataMapEvent.ofChange(dataMap));
         }
     }
 
@@ -210,7 +210,7 @@ public class DataMapMainView extends ProjectPanel {
 
         dataMap.setDefaultPackage(newDefaultPackage);
 
-        session.fireDataMapEvent(DataMapEvent.ofChange(this, dataMap));
+        session.fireDataMapEvent(DataMapEvent.ofChange(dataMap));
     }
 
     void setDefaultCatalog(String newCatalog) {
@@ -230,7 +230,7 @@ public class DataMapMainView extends ProjectPanel {
         }
 
         dataMap.setDefaultCatalog(newCatalog);
-        session.fireDataMapEvent(DataMapEvent.ofChange(this, dataMap));
+        session.fireDataMapEvent(DataMapEvent.ofChange(dataMap));
     }
 
     void setDefaultSchema(String newSchema) {
@@ -250,7 +250,7 @@ public class DataMapMainView extends ProjectPanel {
         }
 
         dataMap.setDefaultSchema(newSchema);
-        session.fireDataMapEvent(DataMapEvent.ofChange(this, dataMap));
+        session.fireDataMapEvent(DataMapEvent.ofChange(dataMap));
     }
 
     void setDefaultSuperclass(String newSuperclass) {
@@ -270,7 +270,7 @@ public class DataMapMainView extends ProjectPanel {
         }
 
         dataMap.setDefaultSuperclass(newSuperclass);
-        session.fireDataMapEvent(DataMapEvent.ofChange(this, dataMap));
+        session.fireDataMapEvent(DataMapEvent.ofChange(dataMap));
     }
 
     void setDataMapName(String newName) {
@@ -299,7 +299,7 @@ public class DataMapMainView extends ProjectPanel {
         }
 
         // completely new name, set new name for the map
-        DataMapEvent e = DataMapEvent.ofChange(this, map, oldName);
+        DataMapEvent e = DataMapEvent.ofChange(map, oldName);
         app.getPrefsManager().stageDataMapRename(session.project(), map, newName);
         map.setName(newName);
 
@@ -377,7 +377,7 @@ public class DataMapMainView extends ProjectPanel {
         }
         if (!currentComment.equals(comment)) {
             dataMap.setComment(comment);
-            session.fireDataMapEvent(DataMapEvent.ofChange(this, dataMap));
+            session.fireDataMapEvent(DataMapEvent.ofChange(dataMap));
         }
     }
 }

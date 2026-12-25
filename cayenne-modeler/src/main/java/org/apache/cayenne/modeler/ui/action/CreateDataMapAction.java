@@ -37,25 +37,25 @@ import java.awt.event.ActionEvent;
 public class CreateDataMapAction extends AppAction {
     
     /**
-     * Adds a new DataMap to the project. Unlike {@link #addDataMap(Object, ProjectSession, DataMap)}, that also
+     * Adds a new DataMap to the project. Unlike {@link #addDataMap(ProjectSession, DataMap)}, that also
      * restores a DataMap on undo, starts with no preferences, even if a deleted DataMap had the same name.
      */
-    public static void addNewDataMap(Object src, ProjectSession session, DataMap map) {
+    public static void addNewDataMap(ProjectSession session, DataMap map) {
         map.setProject(session.project());
         session.app().getPrefsManager().clearDataMapPrefs(map);
-        addDataMap(src, session, map);
+        addDataMap(session, map);
     }
 
     /**
      * Adds a DataMap to the project, with no navigation to it.
      */
-    public static void addDataMap(Object src, ProjectSession session, DataMap map) {
+    public static void addDataMap(ProjectSession session, DataMap map) {
 
         Project project = session.project();
         map.setProject(project);
         project.getDataMaps().add(map);
 
-        session.fireDataMapEvent(DataMapEvent.ofAdd(src, map));
+        session.fireDataMapEvent(DataMapEvent.ofAdd(map));
     }
 
     public CreateDataMapAction(Application application) {
@@ -74,7 +74,7 @@ public class CreateDataMapAction extends AppAction {
 
         DataMap map = new DataMap();
         map.setName(NameBuilder.of(map, project).build());
-        addNewDataMap(this, session, map);
+        addNewDataMap(session, map);
         session.goToNew(map);
 
         app.getUndoManager().addEdit(new CreateDataMapUndoableEdit(session, project, map));

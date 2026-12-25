@@ -279,7 +279,7 @@ public class DbImportChangesPanelTest {
         show(loaded(map));
         assertEquals("", panel.warning());
 
-        session.dbEntityListener.dbEntityChanged(DbEntityEvent.ofChange(this, map.getDbEntity("GALLERY")));
+        session.dbEntityListener.dbEntityChanged(DbEntityEvent.ofChange(map.getDbEntity("GALLERY")));
 
         assertEquals(
                 "“datamap” was edited after this import, so some changes may be out of date.",
@@ -294,10 +294,10 @@ public class DbImportChangesPanelTest {
         DataMap b = addMap("b");
         show(loaded(a), loaded(b));
 
-        session.dataMapListener.dataMapRemoved(DataMapEvent.ofRemove(this, a));
+        session.dataMapListener.dataMapRemoved(DataMapEvent.ofRemove(a));
         assertEquals("3 changes", panel.status());
 
-        session.dataMapListener.dataMapRemoved(DataMapEvent.ofRemove(this, b));
+        session.dataMapListener.dataMapRemoved(DataMapEvent.ofRemove(b));
         assertEquals("No changes to review", panel.message());
     }
 

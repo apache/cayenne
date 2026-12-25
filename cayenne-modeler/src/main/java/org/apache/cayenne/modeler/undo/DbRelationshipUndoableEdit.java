@@ -52,7 +52,7 @@ public class DbRelationshipUndoableEdit extends CayenneUndoableEdit {
         DbEntity dbEntity = currRel.getSourceEntity();
         dbEntity.removeRelationship(currRel.getName());
         dbEntity.addRelationship(relToFire);
-        session.fireDbRelationshipEvent(DbRelationshipEvent.ofAdd(this, relToFire, relToFire.getSourceEntity()));
+        session.fireDbRelationshipEvent(DbRelationshipEvent.ofAdd(relToFire, relToFire.getSourceEntity()));
     }
 
     @Override

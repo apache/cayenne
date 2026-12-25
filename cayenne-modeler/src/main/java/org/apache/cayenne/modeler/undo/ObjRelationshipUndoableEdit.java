@@ -51,7 +51,7 @@ public class ObjRelationshipUndoableEdit extends CayenneUndoableEdit {
         ObjEntity objEntity = currRel.getSourceEntity();
         objEntity.removeRelationship(currRel.getName());
         objEntity.addRelationship(relToFire);
-        session.fireObjRelationshipEvent(ObjRelationshipEvent.ofAdd(this, relToFire, relToFire.getSourceEntity()));
+        session.fireObjRelationshipEvent(ObjRelationshipEvent.ofAdd(relToFire, relToFire.getSourceEntity()));
     }
 
     @Override

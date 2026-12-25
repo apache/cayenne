@@ -248,10 +248,7 @@ public class ProcedureParameterTab extends ProjectPanel implements ProcedurePara
     }
 
     protected void rebuildTable(Procedure procedure) {
-        ProcedureParameterTableModel model = new ProcedureParameterTableModel(
-                procedure,
-                session,
-                this);
+        ProcedureParameterTableModel model = new ProcedureParameterTableModel(procedure, session);
 
         table.setModel(model);
         table.setRowHeight(25);
@@ -287,18 +284,18 @@ public class ProcedureParameterTab extends ProjectPanel implements ProcedurePara
     }
 
     public void procedureParameterAdded(ProcedureParameterEvent e) {
-        rebuildTable(e.getParameter().getProcedure());
-        table.select(e.getParameter());
+        rebuildTable(e.parameter().getProcedure());
+        table.select(e.parameter());
     }
 
     public void procedureParameterChanged(ProcedureParameterEvent e) {
-        table.select(e.getParameter());
+        table.select(e.parameter());
     }
 
     public void procedureParameterRemoved(ProcedureParameterEvent e) {
         ProcedureParameterTableModel model = (ProcedureParameterTableModel) table.getModel();
-        int ind = model.getObjectList().indexOf(e.getParameter());
-        model.removeRow(e.getParameter());
+        int ind = model.getObjectList().indexOf(e.parameter());
+        model.removeRow(e.parameter());
         table.select(ind);
     }
 
@@ -320,7 +317,7 @@ public class ProcedureParameterTab extends ProjectPanel implements ProcedurePara
             // note that 'setCallParameters' is donw by copy internally
             parameter.getProcedure().setCallParameters(model.getObjectList());
             session.fireProcedureEvent(
-                    ProcedureEvent.ofChange(this, parameter.getProcedure())
+                    ProcedureEvent.ofChange(parameter.getProcedure())
             );
         }
     }

@@ -165,7 +165,7 @@ public class InspectionsTab extends ProjectPanel
 
     @Override
     public void projectChanged(ProjectEvent e) {
-        refreshFromProject(e.getProject());
+        refreshFromProject(e.project());
     }
 
     private void refreshFromProject(Project project) {

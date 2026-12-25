@@ -135,20 +135,20 @@ public class DbAttributePanel extends ProjectPanel implements DbEntityDisplayLis
 
     @Override
     public void dbAttributeChanged(DbAttributeEvent e) {
-        table.select(e.getAttribute());
+        table.select(e.attribute());
     }
 
     @Override
     public void dbAttributeAdded(DbAttributeEvent e) {
-        rebuildTable(e.getEntity());
-        table.select(e.getAttribute());
+        rebuildTable(e.entity());
+        table.select(e.attribute());
     }
 
     @Override
     public void dbAttributeRemoved(DbAttributeEvent e) {
         DbAttributeTableModel model = (DbAttributeTableModel) table.getModel();
-        int ind = model.getObjectList().indexOf(e.getAttribute());
-        model.removeRow(e.getAttribute());
+        int ind = model.getObjectList().indexOf(e.attribute());
+        model.removeRow(e.attribute());
         table.select(ind);
     }
 
@@ -174,7 +174,7 @@ public class DbAttributePanel extends ProjectPanel implements DbEntityDisplayLis
             cellEditor.stopCellEditing();
         }
 
-        DbAttributeTableModel model = new DbAttributeTableModel(ent, session, this);
+        DbAttributeTableModel model = new DbAttributeTableModel(ent, session);
         table.setModel(model);
         table.setRowHeight(25);
         table.setRowMargin(3);

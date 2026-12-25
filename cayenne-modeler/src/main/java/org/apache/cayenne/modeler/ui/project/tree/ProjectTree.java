@@ -398,13 +398,13 @@ public class ProjectTree extends JTree
 
         DefaultMutableTreeNode node = getProjectModel().getNodeForObjectPath(
                 session.project(),
-                e.getProcedure().getDataMap());
+                e.procedure().getDataMap());
 
         if (node == null) {
             return;
         }
 
-        Procedure procedure = e.getProcedure();
+        Procedure procedure = e.procedure();
         DefaultMutableTreeNode currentNode = new DefaultMutableTreeNode(procedure, false);
         positionNode(node, currentNode, ProjectComparators.forDataMapChildren());
     }
@@ -414,7 +414,7 @@ public class ProjectTree extends JTree
         if (e.isNameChange()) {
             Object[] path = new Object[]{
                     session.project(),
-                    e.getProcedure().getDataMap(), e.getProcedure()
+                    e.procedure().getDataMap(), e.procedure()
             };
 
             updateNode(path);
@@ -425,7 +425,7 @@ public class ProjectTree extends JTree
 
     @Override
     public void procedureRemoved(ProcedureEvent e) {
-        removeNode(session.project(), e.getProcedure().getDataMap(), e.getProcedure());
+        removeNode(session.project(), e.procedure().getDataMap(), e.procedure());
     }
 
     @Override
@@ -433,13 +433,13 @@ public class ProjectTree extends JTree
 
         DefaultMutableTreeNode node = getProjectModel().getNodeForObjectPath(
                 session.project(),
-                e.getDataMap());
+                e.dataMap());
 
         if (node == null) {
             return;
         }
 
-        NamedQuery query = e.getQuery();
+        NamedQuery query = e.query();
         DefaultMutableTreeNode currentNode = new DefaultMutableTreeNode(query, false);
         positionNode(node, currentNode, ProjectComparators.forDataMapChildren());
     }
@@ -449,7 +449,7 @@ public class ProjectTree extends JTree
         if (e.isNameChange()) {
             Object[] path = new Object[]{
                     session.project(),
-                    e.getQuery().getDataMap(), e.getQuery()
+                    e.query().getDataMap(), e.query()
             };
 
             updateNode(path);
@@ -460,12 +460,12 @@ public class ProjectTree extends JTree
 
     @Override
     public void queryRemoved(QueryEvent e) {
-        removeNode(session.project(), e.getDataMap(), e.getQuery());
+        removeNode(session.project(), e.dataMap(), e.query());
     }
 
     @Override
     public void projectChanged(ProjectEvent e) {
-        Object[] path = new Object[]{e.getProject()};
+        Object[] path = new Object[]{e.project()};
         updateNode(path);
         if (e.isNameChange()) {
             positionNode(ProjectComparators.forNamedObjects(), path);
@@ -478,7 +478,7 @@ public class ProjectTree extends JTree
 
         Object[] path = new Object[]{
                 session.project(),
-                e.getDataMap()
+                e.dataMap()
         };
 
         updateNode(path);
@@ -496,50 +496,50 @@ public class ProjectTree extends JTree
                 session.project();
         DefaultMutableTreeNode projectNode = getProjectModel().getNodeForObjectPath(project);
 
-        DefaultMutableTreeNode newMapNode = ProjectTreeFactory.wrapProjectNode(e.getDataMap());
+        DefaultMutableTreeNode newMapNode = ProjectTreeFactory.wrapProjectNode(e.dataMap());
 
-        session.entityResolver().addDataMap(e.getDataMap());
+        session.entityResolver().addDataMap(e.dataMap());
 
         positionNode(projectNode, newMapNode, ProjectComparators.forProjectChildren());
     }
 
     @Override
     public void dataMapRemoved(DataMapEvent e) {
-        DataMap map = e.getDataMap();
+        DataMap map = e.dataMap();
         Project project = session.project();
         removeNode(project, map);
 
-        session.entityResolver().removeDataMap(e.getDataMap());
+        session.entityResolver().removeDataMap(e.dataMap());
     }
 
     @Override
     public void objEntityChanged(ObjEntityEvent e) {
-        entityChanged(e.getEntity(), e.isNameChange());
+        entityChanged(e.entity(), e.isNameChange());
     }
 
     @Override
     public void objEntityAdded(ObjEntityEvent e) {
-        entityAdded(e.getEntity());
+        entityAdded(e.entity());
     }
 
     @Override
     public void objEntityRemoved(ObjEntityEvent e) {
-        entityRemoved(e.getEntity(), e.getSource());
+        entityRemoved(e.entity());
     }
 
     @Override
     public void dbEntityChanged(DbEntityEvent e) {
-        entityChanged(e.getEntity(), e.isNameChange());
+        entityChanged(e.entity(), e.isNameChange());
     }
 
     @Override
     public void dbEntityAdded(DbEntityEvent e) {
-        entityAdded(e.getEntity());
+        entityAdded(e.entity());
     }
 
     @Override
     public void dbEntityRemoved(DbEntityEvent e) {
-        entityRemoved(e.getEntity(), e.getSource());
+        entityRemoved(e.entity());
     }
 
     /**
@@ -577,18 +577,14 @@ public class ProjectTree extends JTree
         positionNode(mapNode, currentNode, ProjectComparators.forDataMapChildren());
     }
 
-    private void entityRemoved(Entity<?, ?, ?> entity, Object source) {
-        if (source == this) {
-            return;
-        }
-
+    private void entityRemoved(Entity<?, ?, ?> entity) {
         // remove from DataMap tree
         removeNode(session.project(), entity.getDataMap(), entity);
     }
 
     @Override
     public void embeddableAdded(EmbeddableEvent e, DataMap map) {
-        Embeddable embeddable = e.getEmbeddable();
+        Embeddable embeddable = e.embeddable();
 
         DefaultMutableTreeNode mapNode = getProjectModel().getNodeForObjectPath(
                 session.project(),
@@ -607,7 +603,7 @@ public class ProjectTree extends JTree
         if (e.isNameChange()) {
             Object[] path = new Object[]{
                     session.project(),
-                    map, e.getEmbeddable()
+                    map, e.embeddable()
             };
 
             updateNode(path);
@@ -618,10 +614,7 @@ public class ProjectTree extends JTree
 
     @Override
     public void embeddableRemoved(EmbeddableEvent e, DataMap map) {
-        if (e.getSource() == this) {
-            return;
-        }
-        removeNode(session.project(), map, e.getEmbeddable());
+        removeNode(session.project(), map, e.embeddable());
     }
 
     /**

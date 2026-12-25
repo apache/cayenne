@@ -21,37 +21,28 @@ package org.apache.cayenne.modeler.event.model;
 
 import org.apache.cayenne.project.Project;
 
-/**
- * Represents events resulted from DataDomain changes in CayenneModeler.
- */
-public class ProjectEvent extends ModelEvent {
+public record ProjectEvent(Type type, Project project) implements ModelEvent {
 
-    private final Project project;
-
-    public static ProjectEvent ofAdd(Object src, Project project) {
-        return new ProjectEvent(src, project, Type.ADD, null);
+    public static ProjectEvent ofAdd(Project project) {
+        return new ProjectEvent(Type.ADD, project);
     }
 
-    public static ProjectEvent ofChange(Object src, Project project) {
-        return new ProjectEvent(src, project, Type.CHANGE, null);
+    public static ProjectEvent ofChange(Project project) {
+        return new ProjectEvent(Type.CHANGE, project);
     }
 
-    public static ProjectEvent ofRemove(Object src, Project project) {
-        return new ProjectEvent(src, project, Type.REMOVE, null);
-    }
-
-    private ProjectEvent(Object src, Project project, Type type, String oldName) {
-        super(src, type, oldName);
-        this.project = project;
-    }
-
-    public Project getProject() {
-        return project;
+    public static ProjectEvent ofRemove(Project project) {
+        return new ProjectEvent(Type.REMOVE, project);
     }
 
     // a project has no name
     @Override
-    public String getNewName() {
+    public String oldName() {
+        return null;
+    }
+
+    @Override
+    public String newName() {
         return null;
     }
 }

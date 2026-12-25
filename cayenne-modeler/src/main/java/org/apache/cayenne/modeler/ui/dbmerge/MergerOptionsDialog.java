@@ -332,8 +332,8 @@ public class MergerOptionsDialog extends ProjectDialog {
 
         // mark the model as unsaved
         session.setDirty(true);
-        session.fireDataMapEvent(DataMapEvent.ofRemove(app.getFrame(), dataMap));
-        session.fireDataMapEvent(DataMapEvent.ofAdd(app.getFrame(), dataMap));
+        session.fireDataMapEvent(DataMapEvent.ofRemove(dataMap));
+        session.fireDataMapEvent(DataMapEvent.ofAdd(dataMap));
         session.goTo(dataMap);
     }
 

@@ -21,44 +21,34 @@ package org.apache.cayenne.modeler.event.model;
 import org.apache.cayenne.map.Embeddable;
 import org.apache.cayenne.map.EmbeddableAttribute;
 
-public class EmbeddableAttributeEvent extends ModelEvent {
+public record EmbeddableAttributeEvent(
+        Type type,
+        EmbeddableAttribute embeddableAttribute,
+        Embeddable embeddable,
+        String oldName) implements ModelEvent {
 
-    private final EmbeddableAttribute embeddableAttribute;
-    private final Embeddable embeddable;
-
-    public static EmbeddableAttributeEvent ofAdd(Object source, EmbeddableAttribute attr, Embeddable embeddable) {
-        return new EmbeddableAttributeEvent(source, attr, embeddable, Type.ADD, null);
+    public static EmbeddableAttributeEvent ofAdd(EmbeddableAttribute embeddableAttribute, Embeddable embeddable) {
+        return new EmbeddableAttributeEvent(Type.ADD, embeddableAttribute, embeddable, null);
     }
 
-    public static EmbeddableAttributeEvent ofChange(Object source, EmbeddableAttribute attr, Embeddable embeddable) {
-        return new EmbeddableAttributeEvent(source, attr, embeddable, Type.CHANGE, null);
+    public static EmbeddableAttributeEvent ofChange(EmbeddableAttribute embeddableAttribute, Embeddable embeddable) {
+        return new EmbeddableAttributeEvent(Type.CHANGE, embeddableAttribute, embeddable, null);
     }
 
-    public static EmbeddableAttributeEvent ofChange(Object source, EmbeddableAttribute attr, Embeddable embeddable, String oldName) {
-        return new EmbeddableAttributeEvent(source, attr, embeddable, Type.CHANGE, oldName);
+    public static EmbeddableAttributeEvent ofChange(
+            EmbeddableAttribute embeddableAttribute,
+            Embeddable embeddable,
+            String oldName) {
+
+        return new EmbeddableAttributeEvent(Type.CHANGE, embeddableAttribute, embeddable, oldName);
     }
 
-    public static EmbeddableAttributeEvent ofRemove(Object source, EmbeddableAttribute attr, Embeddable embeddable) {
-        return new EmbeddableAttributeEvent(source, attr, embeddable, Type.REMOVE, null);
-    }
-
-    private EmbeddableAttributeEvent(
-            Object source, EmbeddableAttribute attr, Embeddable embeddable, Type type, String oldName) {
-        super(source, type, oldName);
-        this.embeddableAttribute = attr;
-        this.embeddable = embeddable;
-    }
-
-    public EmbeddableAttribute getEmbeddableAttribute() {
-        return embeddableAttribute;
-    }
-
-    public Embeddable getEmbeddable() {
-        return embeddable;
+    public static EmbeddableAttributeEvent ofRemove(EmbeddableAttribute embeddableAttribute, Embeddable embeddable) {
+        return new EmbeddableAttributeEvent(Type.REMOVE, embeddableAttribute, embeddable, null);
     }
 
     @Override
-    public String getNewName() {
-        return (embeddableAttribute != null) ? embeddableAttribute.getName() : null;
+    public String newName() {
+        return embeddableAttribute.getName();
     }
 }

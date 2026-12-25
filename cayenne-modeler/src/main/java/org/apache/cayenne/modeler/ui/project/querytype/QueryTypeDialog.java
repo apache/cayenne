@@ -110,7 +110,7 @@ public class QueryTypeDialog extends ProjectDialog {
 
         app.getUndoManager().addEdit(new CreateQueryUndoableEdit(session, project, dataMap, query));
 
-        session.fireQueryEvent(QueryEvent.ofAdd(this, query, dataMap));
+        session.fireQueryEvent(QueryEvent.ofAdd(query, dataMap));
         session.goTo(query);
         dispose();
     }

@@ -20,37 +20,26 @@ package org.apache.cayenne.modeler.event.model;
 
 import org.apache.cayenne.map.Embeddable;
 
-public class EmbeddableEvent extends ModelEvent {
+public record EmbeddableEvent(Type type, Embeddable embeddable, String oldName) implements ModelEvent {
 
-    private final Embeddable embeddable;
-
-    public static EmbeddableEvent ofAdd(Object source, Embeddable embeddable) {
-        return new EmbeddableEvent(source, embeddable, Type.ADD, null);
+    public static EmbeddableEvent ofAdd(Embeddable embeddable) {
+        return new EmbeddableEvent(Type.ADD, embeddable, null);
     }
 
-    public static EmbeddableEvent ofChange(Object source, Embeddable embeddable) {
-        return new EmbeddableEvent(source, embeddable, Type.CHANGE, null);
+    public static EmbeddableEvent ofChange(Embeddable embeddable) {
+        return new EmbeddableEvent(Type.CHANGE, embeddable, null);
     }
 
-    public static EmbeddableEvent ofChange(Object source, Embeddable embeddable, String oldClassName) {
-        return new EmbeddableEvent(source, embeddable, Type.CHANGE, oldClassName);
+    public static EmbeddableEvent ofChange(Embeddable embeddable, String oldName) {
+        return new EmbeddableEvent(Type.CHANGE, embeddable, oldName);
     }
 
-    public static EmbeddableEvent ofRemove(Object source, Embeddable embeddable) {
-        return new EmbeddableEvent(source, embeddable, Type.REMOVE, null);
-    }
-
-    private EmbeddableEvent(Object source, Embeddable embeddable, Type type, String oldName) {
-        super(source, type, oldName);
-        this.embeddable = embeddable;
-    }
-
-    public Embeddable getEmbeddable() {
-        return embeddable;
+    public static EmbeddableEvent ofRemove(Embeddable embeddable) {
+        return new EmbeddableEvent(Type.REMOVE, embeddable, null);
     }
 
     @Override
-    public String getNewName() {
-        return (embeddable != null) ? embeddable.getClassName() : null;
+    public String newName() {
+        return embeddable.getClassName();
     }
 }

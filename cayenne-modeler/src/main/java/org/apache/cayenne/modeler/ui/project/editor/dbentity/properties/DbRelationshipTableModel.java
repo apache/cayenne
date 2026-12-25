@@ -47,10 +47,9 @@ public class DbRelationshipTableModel extends CMTableModel<DbRelationship> {
 
     protected DbEntity entity;
 
-    public DbRelationshipTableModel(DbEntity entity, ProjectSession session,
-                                    Object eventSource) {
+    public DbRelationshipTableModel(DbEntity entity, ProjectSession session) {
 
-        super(session, eventSource, new ArrayList<>(entity.getRelationships()));
+        super(session, new ArrayList<>(entity.getRelationships()));
         this.entity = entity;
     }
 
@@ -136,7 +135,7 @@ public class DbRelationshipTableModel extends CMTableModel<DbRelationship> {
             if (clash != null && clash != rel) {
                 throw new IllegalArgumentException("Duplicate relationship name: " + newName);
             }
-            DbRelationshipEvent e = DbRelationshipEvent.ofChange(eventSource, rel, entity, oldName);
+            DbRelationshipEvent e = DbRelationshipEvent.ofChange(rel, entity, oldName);
             entity.renameRelationship(rel, newName);
             session.fireDbRelationshipEvent(e);
             fireTableCellUpdated(row, column);
@@ -162,7 +161,7 @@ public class DbRelationshipTableModel extends CMTableModel<DbRelationship> {
             }
 
             rel.setForeignKey(flag);
-            session.fireDbRelationshipEvent(DbRelationshipEvent.ofChange(eventSource, rel, entity));
+            session.fireDbRelationshipEvent(DbRelationshipEvent.ofChange(rel, entity));
         } else if (column == CARDINALITY) {
             rel.setToMany((Boolean) aValue);
             // a to-many never holds the FK, and the to-one of a one-to-many always does
@@ -171,12 +170,12 @@ public class DbRelationshipTableModel extends CMTableModel<DbRelationship> {
             } else if (!isForeignKeyEditable(rel)) {
                 rel.setForeignKey(true);
             }
-            session.fireDbRelationshipEvent(DbRelationshipEvent.ofChange(eventSource, rel, entity));
+            session.fireDbRelationshipEvent(DbRelationshipEvent.ofChange(rel, entity));
 
             updateDependentObjRelationships(rel);
         } else if (column == COMMENTS) {
             rel.setComment((String) aValue);
-            session.fireDbRelationshipEvent(DbRelationshipEvent.ofChange(eventSource, rel, entity));
+            session.fireDbRelationshipEvent(DbRelationshipEvent.ofChange(rel, entity));
         }
         fireTableRowsUpdated(row, row);
     }

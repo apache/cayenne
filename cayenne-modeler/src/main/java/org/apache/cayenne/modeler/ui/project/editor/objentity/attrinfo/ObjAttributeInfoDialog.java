@@ -609,9 +609,9 @@ public class ObjAttributeInfoDialog extends ProjectDialog implements TreeSelecti
         model.getEntity().removeAttribute(attribute.getName());
         model.getEntity().addAttribute(attributeSaved);
 
-        session.fireObjEntityEvent(ObjEntityEvent.ofChange(this, model.getEntity()));
+        session.fireObjEntityEvent(ObjEntityEvent.ofChange(model.getEntity()));
 
-        session.fireObjAttributeEvent(ObjAttributeEvent.ofChange(this, attributeSaved, model.getEntity()));
+        session.fireObjAttributeEvent(ObjAttributeEvent.ofChange(attributeSaved, model.getEntity()));
         session.goTo(attributeSaved);
     }
 

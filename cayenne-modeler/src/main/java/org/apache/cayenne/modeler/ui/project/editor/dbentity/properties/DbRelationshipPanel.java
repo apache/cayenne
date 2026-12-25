@@ -217,10 +217,7 @@ public class DbRelationshipPanel extends ProjectPanel implements DbEntityDisplay
     }
 
     protected void rebuildTable(DbEntity entity) {
-        DbRelationshipTableModel model = new DbRelationshipTableModel(
-                entity,
-                session,
-                this);
+        DbRelationshipTableModel model = new DbRelationshipTableModel(entity, session);
         model.addTableModelListener(this);
         table.setModel(model);
         table.setRowHeight(25);
@@ -251,25 +248,27 @@ public class DbRelationshipPanel extends ProjectPanel implements DbEntityDisplay
     }
 
     public void dbRelationshipChanged(DbRelationshipEvent e) {
-        if (e.getSource() != this) {
-            if (!(table.getModel() instanceof DbRelationshipTableModel)) {
-                rebuildTable(e.getEntity());
-            }
+        if (!(table.getModel() instanceof DbRelationshipTableModel)) {
+            rebuildTable(e.entity());
+        }
 
-            table.select(e.getRelationship());
-            DbRelationshipTableModel model = (DbRelationshipTableModel) table.getModel();
-            model.fireTableDataChanged();
+        table.select(e.relationship());
+
+        // the event may come from an edit in this very table, so refresh the rows without dropping the selection
+        DbRelationshipTableModel model = (DbRelationshipTableModel) table.getModel();
+        if (model.getRowCount() > 0) {
+            model.fireTableRowsUpdated(0, model.getRowCount() - 1);
         }
     }
 
     public void dbRelationshipAdded(DbRelationshipEvent e) {
-        rebuildTable(e.getEntity());
-        table.select(e.getRelationship());
+        rebuildTable(e.entity());
+        table.select(e.relationship());
     }
 
     public void dbRelationshipRemoved(DbRelationshipEvent e) {
         DbRelationshipTableModel model = (DbRelationshipTableModel) table.getModel();
-        DbRelationship relationship = e.getRelationship();
+        DbRelationship relationship = e.relationship();
         int ind = model.getObjectList().indexOf(relationship);
         model.removeRelationship(relationship);
         table.select(ind);
@@ -280,8 +279,7 @@ public class DbRelationshipPanel extends ProjectPanel implements DbEntityDisplay
      * relationships were deleted.
      */
     private void reloadEntityList(DbEntityEvent e) {
-        if (e.getSource() == this
-                || session.getSelectedDbEntity() == e.getEntity()  // If current model added/removed, do nothing.
+        if (session.getSelectedDbEntity() == e.entity()  // If current model added/removed, do nothing.
                 || session.getSelectedDbEntity() == null) { // If this is just loading new currentDbEntity, do nothing
             return;
         }

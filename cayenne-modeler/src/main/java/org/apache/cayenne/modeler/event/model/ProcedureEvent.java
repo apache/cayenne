@@ -21,41 +21,26 @@ package org.apache.cayenne.modeler.event.model;
 
 import org.apache.cayenne.map.Procedure;
 
-/**
- * An event generated when a Procedure object is added to a DataMap,
- * removed from a DataMap, or changed within a DataMap.
- */
-public class ProcedureEvent extends ModelEvent {
+public record ProcedureEvent(Type type, Procedure procedure, String oldName) implements ModelEvent {
 
-    private final Procedure procedure;
-
-    public static ProcedureEvent ofAdd(Object source, Procedure procedure) {
-        return new ProcedureEvent(source, procedure, Type.ADD, null);
+    public static ProcedureEvent ofAdd(Procedure procedure) {
+        return new ProcedureEvent(Type.ADD, procedure, null);
     }
 
-    public static ProcedureEvent ofChange(Object source, Procedure procedure) {
-        return new ProcedureEvent(source, procedure, Type.CHANGE, null);
+    public static ProcedureEvent ofChange(Procedure procedure) {
+        return new ProcedureEvent(Type.CHANGE, procedure, null);
     }
 
-    public static ProcedureEvent ofChange(Object source, Procedure procedure, String oldName) {
-        return new ProcedureEvent(source, procedure, Type.CHANGE, oldName);
+    public static ProcedureEvent ofChange(Procedure procedure, String oldName) {
+        return new ProcedureEvent(Type.CHANGE, procedure, oldName);
     }
 
-    public static ProcedureEvent ofRemove(Object source, Procedure procedure) {
-        return new ProcedureEvent(source, procedure, Type.REMOVE, null);
-    }
-
-    private ProcedureEvent(Object source, Procedure procedure, Type type, String oldName) {
-        super(source, type, oldName);
-        this.procedure = procedure;
-    }
-
-    public Procedure getProcedure() {
-        return procedure;
+    public static ProcedureEvent ofRemove(Procedure procedure) {
+        return new ProcedureEvent(Type.REMOVE, procedure, null);
     }
 
     @Override
-    public String getNewName() {
-        return (procedure != null) ? procedure.getName() : null;
+    public String newName() {
+        return procedure.getName();
     }
 }

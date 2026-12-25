@@ -49,7 +49,7 @@ public class CatalogUpdateDialog extends DefaultsUpdateDialog {
                 if (!Objects.equals(defaultCatalog, entity.getCatalog())) {
                     entity.setCatalog(defaultCatalog);
                     // any way to batch events, a big change will flood the app with entity events?
-                    session.fireDbEntityEvent(DbEntityEvent.ofChange(this, entity));
+                    session.fireDbEntityEvent(DbEntityEvent.ofChange(entity));
                 }
             }
         }
@@ -59,7 +59,7 @@ public class CatalogUpdateDialog extends DefaultsUpdateDialog {
                 if (!Objects.equals(defaultCatalog, procedure.getCatalog())) {
                     procedure.setCatalog(defaultCatalog);
                     // any way to batch events, a big change will flood the app with procedure events?
-                    session.fireProcedureEvent(ProcedureEvent.ofChange(this, procedure));
+                    session.fireProcedureEvent(ProcedureEvent.ofChange(procedure));
                 }
             }
         }

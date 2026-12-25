@@ -30,12 +30,11 @@ public class DbAttributeEventTest {
 
     @Test
     public void testAttribute() {
-        Object src = new Object();
         DbEntity entity = new DbEntity("e");
         DbAttribute a = new DbAttribute("xyz");
-        DbAttributeEvent e = DbAttributeEvent.ofChange(src, a, entity);
+        DbAttributeEvent e = DbAttributeEvent.ofChange(a, entity);
 
-        assertSame(a, e.getAttribute());
-        assertSame(entity, e.getEntity());
+        assertSame(a, e.attribute());
+        assertSame(entity, e.entity());
     }
 }

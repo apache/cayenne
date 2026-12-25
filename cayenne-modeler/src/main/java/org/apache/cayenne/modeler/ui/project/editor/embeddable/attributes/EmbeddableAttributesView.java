@@ -147,10 +147,7 @@ public class EmbeddableAttributesView extends ProjectPanel implements
     }
 
     private void rebuildTable(Embeddable emb) {
-        EmbeddableAttributeTableModel model = new EmbeddableAttributeTableModel(
-                emb,
-                session,
-                this);
+        EmbeddableAttributeTableModel model = new EmbeddableAttributeTableModel(emb, session);
         table.setModel(model);
         table.setRowHeight(25);
         table.setRowMargin(3);
@@ -191,20 +188,20 @@ public class EmbeddableAttributesView extends ProjectPanel implements
     }
 
     public void embeddableAttributeAdded(EmbeddableAttributeEvent e) {
-        rebuildTable(e.getEmbeddable());
-        table.select(e.getEmbeddableAttribute());
+        rebuildTable(e.embeddable());
+        table.select(e.embeddableAttribute());
     }
 
     public void embeddableAttributeChanged(EmbeddableAttributeEvent e) {
-        table.select(e.getEmbeddableAttribute());
+        table.select(e.embeddableAttribute());
     }
 
     public void embeddableAttributeRemoved(EmbeddableAttributeEvent e) {
 
         EmbeddableAttributeTableModel model = (EmbeddableAttributeTableModel) table
                 .getModel();
-        int ind = model.getObjectList().indexOf(e.getEmbeddableAttribute());
-        model.removeRow(e.getEmbeddableAttribute());
+        int ind = model.getObjectList().indexOf(e.embeddableAttribute());
+        model.removeRow(e.embeddableAttribute());
         table.select(ind);
     }
 
@@ -223,13 +220,11 @@ public class EmbeddableAttributesView extends ProjectPanel implements
     }
 
     public void embeddableChanged(EmbeddableEvent e, DataMap map) {
-        if (e.getOldName() != null) {
-            map.getEmbeddable(e.getOldName()).setClassName(e
-                    .getEmbeddable()
-                    .getClassName());
-            if (map.getEmbeddableMap().containsKey(e.getOldName())) {
-                map.removeEmbeddable(e.getOldName());
-                map.addEmbeddable(e.getEmbeddable());
+        if (e.oldName() != null) {
+            map.getEmbeddable(e.oldName()).setClassName(e.embeddable().getClassName());
+            if (map.getEmbeddableMap().containsKey(e.oldName())) {
+                map.removeEmbeddable(e.oldName());
+                map.addEmbeddable(e.embeddable());
             }
         }
     }

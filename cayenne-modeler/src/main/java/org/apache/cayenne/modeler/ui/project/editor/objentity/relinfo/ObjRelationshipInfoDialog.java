@@ -312,11 +312,11 @@ public class ObjRelationshipInfoDialog extends ProjectDialog implements TreeSele
         configureRelationship();
         if (isCreate) {
             relationship.getSourceEntity().addRelationship(relationship);
-            fireObjRelationshipEvent(this);
+            fireObjRelationshipEvent();
             app.getUndoManager().addEdit(new CreateObjRelationshipUndoableEdit(
                     session, relationship.getSourceEntity(), new ObjRelationship[]{relationship}));
         } else {
-            session.fireObjRelationshipEvent(ObjRelationshipEvent.ofChange(this, relationship,
+            session.fireObjRelationshipEvent(ObjRelationshipEvent.ofChange(relationship,
                     relationship.getSourceEntity()));
             app.getUndoManager().addEdit(undo);
         }
@@ -325,8 +325,8 @@ public class ObjRelationshipInfoDialog extends ProjectDialog implements TreeSele
         dispose();
     }
 
-    private void fireObjRelationshipEvent(Object src) {
-        session.fireObjRelationshipEvent(ObjRelationshipEvent.ofAdd(src, relationship, relationship.getSourceEntity()));
+    private void fireObjRelationshipEvent() {
+        session.fireObjRelationshipEvent(ObjRelationshipEvent.ofAdd(relationship, relationship.getSourceEntity()));
         session.goTo(relationship);
     }
 

@@ -196,7 +196,7 @@ public class RemoveAction extends AppAction {
         ProjectSession session = getProjectSession();
         for (ProcedureParameter parameter : parameters) {
             procedure.removeCallParameter(parameter.getName());
-            ProcedureParameterEvent e = ProcedureParameterEvent.ofRemove(app.getFrame(), parameter);
+            ProcedureParameterEvent e = ProcedureParameterEvent.ofRemove(parameter);
             session.fireProcedureParameterEvent(e);
         }
     }
@@ -213,8 +213,7 @@ public class RemoveAction extends AppAction {
 
                 for (EmbeddableAttribute attrib : embAttrs) {
                     embeddable.removeAttribute(attrib.getName());
-                    EmbeddableAttributeEvent e = EmbeddableAttributeEvent.ofRemove(app.getFrame(),
-                            attrib, embeddable);
+                    EmbeddableAttributeEvent e = EmbeddableAttributeEvent.ofRemove(attrib, embeddable);
                     session.fireEmbeddableAttributeEvent(e);
                 }
 
@@ -234,7 +233,7 @@ public class RemoveAction extends AppAction {
 
                 for (ObjAttribute attrib : objAttrs) {
                     entity.removeAttribute(attrib.getName());
-                    ObjAttributeEvent e = ObjAttributeEvent.ofRemove(app.getFrame(), attrib, entity);
+                    ObjAttributeEvent e = ObjAttributeEvent.ofRemove(attrib, entity);
                     session.fireObjAttributeEvent(e);
                 }
 
@@ -255,7 +254,7 @@ public class RemoveAction extends AppAction {
 
                 for (DbAttribute attrib : dbAttrs) {
                     entity.removeAttribute(attrib.getName());
-                DbAttributeEvent e = DbAttributeEvent.ofRemove(app.getFrame(), attrib, entity);
+                DbAttributeEvent e = DbAttributeEvent.ofRemove(attrib, entity);
                     session.fireDbAttributeEvent(e);
                 }
 
@@ -272,7 +271,7 @@ public class RemoveAction extends AppAction {
 				
 				for (DbRelationship rel : dbRels) {
 					entity.removeRelationship(rel.getName());
-					DbRelationshipEvent e = DbRelationshipEvent.ofRemove(app.getFrame(), rel, entity);
+					DbRelationshipEvent e = DbRelationshipEvent.ofRemove(rel, entity);
 					session.fireDbRelationshipEvent(e);
 				}
 
@@ -288,7 +287,7 @@ public class RemoveAction extends AppAction {
 			ObjEntity entity = session.getSelectedObjEntity();
 			for (ObjRelationship rel : rels) {
 				entity.removeRelationship(rel.getName());
-ObjRelationshipEvent e = ObjRelationshipEvent.ofRemove(app.getFrame(), rel, entity);
+ObjRelationshipEvent e = ObjRelationshipEvent.ofRemove(rel, entity);
 				session.fireObjRelationshipEvent(e);
 			}
 			app.getUndoManager().addEdit(new RemoveObjRelationshipUndoableEdit(session, entity, rels));
@@ -298,7 +297,7 @@ ObjRelationshipEvent e = ObjRelationshipEvent.ofRemove(app.getFrame(), rel, enti
 	public void removeDataMap(DataMap map) {
         ProjectSession session = getProjectSession();
         Project project = session.project();
-        DataMapEvent e = DataMapEvent.ofRemove(app.getFrame(), map);
+        DataMapEvent e = DataMapEvent.ofRemove(map);
 
         project.getDataMaps().remove(map);
 
@@ -311,7 +310,7 @@ ObjRelationshipEvent e = ObjRelationshipEvent.ofRemove(app.getFrame(), rel, enti
     public void removeDbEntity(DataMap map, DbEntity ent) {
         ProjectSession session = getProjectSession();
 
-        DbEntityEvent e = DbEntityEvent.ofRemove(app.getFrame(), ent);
+        DbEntityEvent e = DbEntityEvent.ofRemove(ent);
 
         map.removeDbEntity(ent.getName(), true);
         session.fireDbEntityEvent(e);
@@ -323,7 +322,7 @@ ObjRelationshipEvent e = ObjRelationshipEvent.ofRemove(app.getFrame(), rel, enti
     public void removeQuery(DataMap map, NamedQuery query) {
         ProjectSession session = getProjectSession();
 
-        QueryEvent e = QueryEvent.ofRemove(app.getFrame(), query, map);
+        QueryEvent e = QueryEvent.ofRemove(query, map);
 
         map.removeNamedQuery(query.getName());
         session.fireQueryEvent(e);
@@ -335,7 +334,7 @@ ObjRelationshipEvent e = ObjRelationshipEvent.ofRemove(app.getFrame(), rel, enti
     public void removeProcedure(DataMap map, Procedure procedure) {
         ProjectSession session = getProjectSession();
 
-        ProcedureEvent e = ProcedureEvent.ofRemove(app.getFrame(), procedure);
+        ProcedureEvent e = ProcedureEvent.ofRemove(procedure);
 
         map.removeProcedure(procedure.getName());
         session.fireProcedureEvent(e);
@@ -347,7 +346,7 @@ ObjRelationshipEvent e = ObjRelationshipEvent.ofRemove(app.getFrame(), rel, enti
     public void removeObjEntity(DataMap map, ObjEntity entity) {
         ProjectSession session = getProjectSession();
 
-    ObjEntityEvent e = ObjEntityEvent.ofRemove(app.getFrame(), entity);
+    ObjEntityEvent e = ObjEntityEvent.ofRemove(entity);
 
         map.removeObjEntity(entity.getName(), true);
         session.fireObjEntityEvent(e);
@@ -382,7 +381,7 @@ ObjRelationshipEvent e = ObjRelationshipEvent.ofRemove(app.getFrame(), rel, enti
     public void removeEmbeddable(DataMap map, Embeddable embeddable) {
         ProjectSession session = getProjectSession();
 
-        EmbeddableEvent e = EmbeddableEvent.ofRemove(app.getFrame(), embeddable);
+        EmbeddableEvent e = EmbeddableEvent.ofRemove(embeddable);
 
         map.removeEmbeddable(embeddable.getClassName());
         session.fireEmbeddableEvent(e, map);

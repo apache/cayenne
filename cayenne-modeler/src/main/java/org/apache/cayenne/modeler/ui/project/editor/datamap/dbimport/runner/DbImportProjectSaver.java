@@ -46,8 +46,8 @@ public class DbImportProjectSaver implements ProjectSaver {
     public void save(Project project) {
         DataMapOps.removeBrokenObjToDbMappings(dataMap);
 
-        session.fireDataMapEvent(DataMapEvent.ofRemove(session.app().getFrame(), dataMap));
-        session.fireDataMapEvent(DataMapEvent.ofAdd(session.app().getFrame(), dataMap));
+        session.fireDataMapEvent(DataMapEvent.ofRemove(dataMap));
+        session.fireDataMapEvent(DataMapEvent.ofAdd(dataMap));
     }
 
     @Override

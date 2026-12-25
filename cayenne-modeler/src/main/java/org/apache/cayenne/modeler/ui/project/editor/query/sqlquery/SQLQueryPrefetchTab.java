@@ -271,7 +271,7 @@ public class SQLQueryPrefetchTab extends ProjectPanel {
         table.setModel(createTableModel());
         setUpPrefetchBox(table.getColumnModel().getColumn(2));
 
-        session.fireQueryEvent(QueryEvent.ofChange(this, sqlQuery));
+        session.fireQueryEvent(QueryEvent.ofChange(sqlQuery));
     }
 
     public void removePrefetch(String prefetch) {
@@ -281,7 +281,7 @@ public class SQLQueryPrefetchTab extends ProjectPanel {
         table.setModel(createTableModel());
         setUpPrefetchBox(table.getColumnModel().getColumn(2));
 
-        session.fireQueryEvent(QueryEvent.ofChange(this, sqlQuery));
+        session.fireQueryEvent(QueryEvent.ofChange(sqlQuery));
     }
 
 }

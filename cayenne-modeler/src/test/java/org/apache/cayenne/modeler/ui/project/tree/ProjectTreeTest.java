@@ -71,7 +71,7 @@ public class ProjectTreeTest {
     @Test
     public void objectAdded_NoNavigation() {
         map.addDbEntity(artist);
-        session.fireDbEntityEvent(DbEntityEvent.ofAdd(this, artist));
+        session.fireDbEntityEvent(DbEntityEvent.ofAdd(artist));
 
         assertEquals(1, tree.getProjectModel().getNodeForObjectPath(session.project(), map).getChildCount());
         assertEquals(List.of(), displayed);
@@ -80,12 +80,12 @@ public class ProjectTreeTest {
     @Test
     public void openObjectRemoved_NoNavigation() {
         map.addDbEntity(artist);
-        session.fireDbEntityEvent(DbEntityEvent.ofAdd(this, artist));
+        session.fireDbEntityEvent(DbEntityEvent.ofAdd(artist));
         session.goTo(artist);
         displayed.clear();
 
         map.removeDbEntity("ARTIST");
-        session.fireDbEntityEvent(DbEntityEvent.ofRemove(this, artist));
+        session.fireDbEntityEvent(DbEntityEvent.ofRemove(artist));
         assertEquals(0, tree.getProjectModel().getNodeForObjectPath(session.project(), map).getChildCount());
         assertEquals(List.of(), displayed);
 
@@ -98,7 +98,7 @@ public class ProjectTreeTest {
         DbEntity painting = new DbEntity("PAINTING");
         for (DbEntity entity : List.of(artist, painting)) {
             map.addDbEntity(entity);
-            session.fireDbEntityEvent(DbEntityEvent.ofAdd(this, entity));
+            session.fireDbEntityEvent(DbEntityEvent.ofAdd(entity));
         }
 
         List<ProjectNode[]> selected = new ArrayList<>();
