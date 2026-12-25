@@ -161,13 +161,13 @@ public class RemoveUndoableEdit extends CayenneUndoableEdit {
     @Override
     public void redo() throws CannotRedoException {
         remove();
-        session.navigator().leaveRemoved(mode == REMOVE_MODE.MAP_FROM_PROJECT ? project : map, removed());
+        session.leaveRemoved(mode == REMOVE_MODE.MAP_FROM_PROJECT ? project : map, removed());
     }
 
     @Override
     public void undo() throws CannotUndoException {
         restore();
-        session.navigator().goTo(removed());
+        session.goTo(removed());
     }
 
     private ProjectNode removed() {

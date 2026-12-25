@@ -23,40 +23,24 @@ import org.apache.cayenne.project.ProjectNode;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.map.Attribute;
 import org.apache.cayenne.map.DataMap;
-import org.apache.cayenne.map.DbAttribute;
 import org.apache.cayenne.map.DbEntity;
-import org.apache.cayenne.map.DbRelationship;
 import org.apache.cayenne.map.Embeddable;
 import org.apache.cayenne.map.EmbeddableAttribute;
 import org.apache.cayenne.map.Entity;
-import org.apache.cayenne.map.ObjAttribute;
 import org.apache.cayenne.map.ObjEntity;
-import org.apache.cayenne.map.ObjRelationship;
 import org.apache.cayenne.map.Procedure;
 import org.apache.cayenne.map.ProcedureParameter;
 import org.apache.cayenne.map.NamedQuery;
 import org.apache.cayenne.map.Relationship;
-import org.apache.cayenne.modeler.event.display.DataMapDisplayEvent;
-import org.apache.cayenne.modeler.event.display.DbAttributeDisplayEvent;
-import org.apache.cayenne.modeler.event.display.DbEntityDisplayEvent;
-import org.apache.cayenne.modeler.event.display.DbRelationshipDisplayEvent;
-import org.apache.cayenne.modeler.event.display.ProjectDisplayEvent;
-import org.apache.cayenne.modeler.event.display.EmbeddableAttributeDisplayEvent;
-import org.apache.cayenne.modeler.event.display.EmbeddableDisplayEvent;
-import org.apache.cayenne.modeler.event.display.MultipleObjectsDisplayEvent;
-import org.apache.cayenne.modeler.event.display.ObjAttributeDisplayEvent;
-import org.apache.cayenne.modeler.event.display.ObjEntityDisplayEvent;
-import org.apache.cayenne.modeler.event.display.ObjRelationshipDisplayEvent;
-import org.apache.cayenne.modeler.event.display.ProcedureDisplayEvent;
-import org.apache.cayenne.modeler.event.display.ProcedureParameterDisplayEvent;
-import org.apache.cayenne.modeler.event.display.QueryDisplayEvent;
 import org.apache.cayenne.modeler.pref.PrefsAdapter;
 import org.apache.cayenne.modeler.project.ProjectSession;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.function.Function;
 import java.util.prefs.BackingStoreException;
 import java.util.prefs.Preferences;
+import java.util.stream.Stream;
 
 /**
  * Binding-style handler for the Modeler's last project selection. Loaded on project
@@ -104,42 +88,14 @@ public final class ProjectPrefs extends PrefsAdapter {
         Project project = session.project();
 
         switch (kind) {
-            case domain:
-                session.displayProject(new ProjectDisplayEvent(project));
-                break;
-            case dataMap:
-                restoreDataMap(session, project);
-                break;
-            case objEntity:
-            case dbEntity:
-                restoreEntity(session, project);
-                break;
-            case objAttributes:
-            case dbAttributes:
-                restoreAttributes(session, project);
-                break;
-            case objRelationships:
-            case joins:
-                restoreRelationships(session, project);
-                break;
-            case embeddable:
-                restoreEmbeddable(session, project);
-                break;
-            case embeddableAttributes:
-                restoreEmbeddableAttributes(session, project);
-                break;
-            case procedure:
-                restoreProcedure(session, project);
-                break;
-            case procedureParameters:
-                restoreProcedureParameters(session, project);
-                break;
-            case query:
-                restoreQuery(session, project);
-                break;
-            case multipleObjects:
-                restoreMultipleObjects(session, project);
-                break;
+            case domain -> session.goTo(project);
+            case multipleObjects -> restoreMultipleObjects(session, project);
+            default -> {
+                DataMap dataMap = project.getDataMap(prefs.get(DATA_MAP_KEY, ""));
+                if (dataMap != null) {
+                    restoreInDataMap(session, dataMap, kind);
+                }
+            }
         }
     }
 
@@ -326,176 +282,42 @@ public final class ProjectPrefs extends PrefsAdapter {
 
     // -------------------- restore helpers --------------------
 
-    private void restoreDataMap(ProjectSession session, Project project) {
-        DataMap dataMap = project.getDataMap(prefs.get(DATA_MAP_KEY, ""));
-        if (dataMap == null) {
-            return;
-        }
-        session.displayDataMap(new DataMapDisplayEvent(project, dataMap));
-    }
-
-    private void restoreEntity(ProjectSession session, Project project) {
-        DataMap dataMap = project.getDataMap(prefs.get(DATA_MAP_KEY, ""));
-        if (dataMap == null) {
-            return;
-        }
+    private void restoreInDataMap(ProjectSession session, DataMap dataMap, Kind kind) {
         Entity<?, ?, ?> entity = lookupEntity(dataMap);
-        if (entity == null) {
-            return;
-        }
-        if (entity instanceof ObjEntity) {
-            session.displayObjEntity(new ObjEntityDisplayEvent(
-                    project, dataMap, (ObjEntity) entity));
-        } else if (entity instanceof DbEntity) {
-            session.displayDbEntity(new DbEntityDisplayEvent(
-                    project, dataMap, (DbEntity) entity));
-        }
-    }
-
-    private void restoreAttributes(ProjectSession session, Project project) {
-        DataMap dataMap = project.getDataMap(prefs.get(DATA_MAP_KEY, ""));
-        if (dataMap == null) {
-            return;
-        }
-        Entity<?, ?, ?> entity = lookupEntity(dataMap);
-        if (entity == null) {
-            return;
-        }
-        Attribute<?, ?, ?>[] attrs = lookupEntityAttributes(entity);
-
-        if (entity instanceof ObjEntity) {
-            ObjEntity objEntity = (ObjEntity) entity;
-            ObjAttribute[] objAttrs = new ObjAttribute[attrs.length];
-            System.arraycopy(attrs, 0, objAttrs, 0, attrs.length);
-            session.displayObjEntity(new ObjEntityDisplayEvent(
-                    project, dataMap, objEntity));
-            session.displayObjAttribute(new ObjAttributeDisplayEvent(
-                    project, dataMap, objEntity, objAttrs));
-        } else if (entity instanceof DbEntity) {
-            DbEntity dbEntity = (DbEntity) entity;
-            DbAttribute[] dbAttrs = new DbAttribute[attrs.length];
-            System.arraycopy(attrs, 0, dbAttrs, 0, attrs.length);
-            session.displayDbEntity(new DbEntityDisplayEvent(
-                    project, dataMap, dbEntity));
-            session.displayDbAttribute(new DbAttributeDisplayEvent(
-                    project, dataMap, dbEntity, dbAttrs));
-        }
-    }
-
-    private void restoreRelationships(ProjectSession session, Project project) {
-        DataMap dataMap = project.getDataMap(prefs.get(DATA_MAP_KEY, ""));
-        if (dataMap == null) {
-            return;
-        }
-        Entity<?, ?, ?> entity = lookupEntity(dataMap);
-        if (entity == null) {
-            return;
-        }
-        Relationship<?, ?, ?>[] rels = lookupEntityRelationships(entity);
-
-        if (entity instanceof ObjEntity) {
-            ObjEntity objEntity = (ObjEntity) entity;
-            ObjRelationship[] objRels = new ObjRelationship[rels.length];
-            System.arraycopy(rels, 0, objRels, 0, rels.length);
-            session.displayObjEntity(new ObjEntityDisplayEvent(
-                    project, dataMap, objEntity));
-            session.displayObjRelationship(new ObjRelationshipDisplayEvent(
-                    project, dataMap, objEntity, objRels));
-        } else if (entity instanceof DbEntity) {
-            DbEntity dbEntity = (DbEntity) entity;
-            DbRelationship[] dbRels = new DbRelationship[rels.length];
-            System.arraycopy(rels, 0, dbRels, 0, rels.length);
-            session.displayDbEntity(new DbEntityDisplayEvent(
-                    project, dataMap, dbEntity));
-            session.displayDbRelationship(new DbRelationshipDisplayEvent(
-                    project, dataMap, dbEntity, dbRels));
-        }
-    }
-
-    private void restoreEmbeddable(ProjectSession session, Project project) {
-        DataMap dataMap = project.getDataMap(prefs.get(DATA_MAP_KEY, ""));
-        if (dataMap == null) {
-            return;
-        }
         Embeddable embeddable = dataMap.getEmbeddable(prefs.get(EMBEDDABLE_KEY, ""));
-        if (embeddable == null) {
-            return;
-        }
-        session.displayEmbeddable(new EmbeddableDisplayEvent(project, dataMap, embeddable));
-    }
-
-    private void restoreEmbeddableAttributes(ProjectSession session, Project project) {
-        DataMap dataMap = project.getDataMap(prefs.get(DATA_MAP_KEY, ""));
-        if (dataMap == null) {
-            return;
-        }
-        Embeddable embeddable = dataMap.getEmbeddable(prefs.get(EMBEDDABLE_KEY, ""));
-        if (embeddable == null) {
-            return;
-        }
-        session.displayEmbeddable(new EmbeddableDisplayEvent(project, dataMap, embeddable));
-
-        EmbeddableAttribute[] attrs = lookupEmbeddableAttributes(embeddable);
-        session.displayEmbeddableAttribute(new EmbeddableAttributeDisplayEvent(
-                project, dataMap, embeddable, attrs));
-    }
-
-    private void restoreProcedure(ProjectSession session, Project project) {
-        DataMap dataMap = project.getDataMap(prefs.get(DATA_MAP_KEY, ""));
-        if (dataMap == null) {
-            return;
-        }
         Procedure procedure = dataMap.getProcedure(prefs.get(PROCEDURE_KEY, ""));
-        if (procedure == null) {
-            return;
+
+        switch (kind) {
+            case dataMap -> session.goTo(dataMap);
+            case objEntity, dbEntity -> session.goTo(entity);
+            case objAttributes -> restoreMembers(session, entity, OBJ_ATTRS_KEY, n -> entity.getAttribute(n));
+            case dbAttributes -> restoreMembers(session, entity, DB_ATTRS_KEY, n -> entity.getAttribute(n));
+            case objRelationships -> restoreMembers(session, entity, OBJ_RELS_KEY, n -> entity.getRelationship(n));
+            case joins -> restoreMembers(session, entity, DB_RELS_KEY, n -> entity.getRelationship(n));
+            case embeddable -> session.goTo(embeddable);
+            case embeddableAttributes ->
+                    restoreMembers(session, embeddable, EMBEDDABLE_ATTRS_KEY, n -> embeddable.getAttribute(n));
+            case procedure -> session.goTo(procedure);
+            case procedureParameters ->
+                    restoreMembers(session, procedure, PROCEDURE_PARAMS_KEY, n -> lookupParameter(procedure, n));
+            case query -> session.goTo(dataMap.getNamedQuery(prefs.get(QUERY_KEY, "")));
+            default -> throw new IllegalArgumentException("Not in a DataMap: " + kind);
         }
-        session.displayProcedure(new ProcedureDisplayEvent(project, dataMap, procedure));
     }
 
-    private void restoreProcedureParameters(ProjectSession session, Project project) {
-        DataMap dataMap = project.getDataMap(prefs.get(DATA_MAP_KEY, ""));
-        if (dataMap == null) {
-            return;
+    private void restoreMembers(ProjectSession session, Object owner, String namesKey, Function<String, ?> byName) {
+        if (owner != null) {
+            session.goToAll(owner, lookupAll(namesKey, byName));
         }
-        Procedure procedure = dataMap.getProcedure(prefs.get(PROCEDURE_KEY, ""));
-        if (procedure == null) {
-            return;
-        }
-        session.displayProcedure(new ProcedureDisplayEvent(project, dataMap, procedure));
-
-        ProcedureParameter[] params = lookupProcedureParameters(procedure);
-        session.displayProcedureParameter(new ProcedureParameterDisplayEvent(
-                project, dataMap, procedure, params));
-    }
-
-    private void restoreQuery(ProjectSession session, Project project) {
-        DataMap dataMap = project.getDataMap(prefs.get(DATA_MAP_KEY, ""));
-        if (dataMap == null) {
-            return;
-        }
-        NamedQuery query = dataMap.getNamedQuery(prefs.get(QUERY_KEY, ""));
-        if (query == null) {
-            return;
-        }
-        session.displayQuery(new QueryDisplayEvent(project, dataMap, query));
     }
 
     private void restoreMultipleObjects(ProjectSession session, Project project) {
-        String parentName = prefs.get(PARENT_OBJECT_KEY, "");
-        ProjectNode parent;
-        ProjectNode[] objects;
-
-        DataMap parentMap = project.getDataMap(parentName);
-
+        DataMap parentMap = project.getDataMap(prefs.get(PARENT_OBJECT_KEY, ""));
         if (parentMap != null) {
-            parent = parentMap;
-            objects = lookupMultipleObjects(parentMap);
+            session.goToAll(parentMap, lookupAll(MULTIPLE_OBJECTS_KEY, n -> lookupInDataMap(parentMap, n)));
         } else {
-            parent = project;
-            objects = lookupMultipleObjects(project);
+            session.goToAll(project, lookupAll(MULTIPLE_OBJECTS_KEY, project::getDataMap));
         }
-
-        session.displayMultipleObjects(new MultipleObjectsDisplayEvent(parent, objects));
     }
 
     // -------------------- name lookups --------------------
@@ -507,109 +329,31 @@ public final class ProjectPrefs extends PrefsAdapter {
                 : dataMap.getDbEntity(prefs.get(DB_ENTITY_KEY, ""));
     }
 
-    private Attribute<?, ?, ?>[] lookupEntityAttributes(Entity<?, ?, ?> entity) {
-        String stored = (entity instanceof ObjEntity)
-                ? prefs.get(OBJ_ATTRS_KEY, "")
-                : prefs.get(DB_ATTRS_KEY, "");
-        List<Attribute<?, ?, ?>> result = new ArrayList<>();
-        for (String name : stored.split(",")) {
-            Attribute<?, ?, ?> attr = entity.getAttribute(name);
-            if (attr != null) {
-                result.add(attr);
-            }
-        }
-        return result.toArray(new Attribute[0]);
+    private List<?> lookupAll(String namesKey, Function<String, ?> byName) {
+        return Stream.of(prefs.get(namesKey, "").split(",")).map(byName).filter(Objects::nonNull).toList();
     }
 
-    private Relationship<?, ?, ?>[] lookupEntityRelationships(Entity<?, ?, ?> entity) {
-        String stored = (entity instanceof ObjEntity)
-                ? prefs.get(OBJ_RELS_KEY, "")
-                : prefs.get(DB_RELS_KEY, "");
-        List<Relationship<?, ?, ?>> result = new ArrayList<>();
-        for (String name : stored.split(",")) {
-            Relationship<?, ?, ?> rel = entity.getRelationship(name);
-            if (rel != null) {
-                result.add(rel);
-            }
-        }
-        return result.toArray(new Relationship[0]);
-    }
-
-    private EmbeddableAttribute[] lookupEmbeddableAttributes(Embeddable embeddable) {
-        String stored = prefs.get(EMBEDDABLE_ATTRS_KEY, "");
-        List<EmbeddableAttribute> result = new ArrayList<>();
-        if (stored.isEmpty()) {
-            return new EmbeddableAttribute[0];
-        }
-        for (String name : stored.split(",")) {
-            EmbeddableAttribute attr = embeddable.getAttribute(name);
-            if (attr != null) {
-                result.add(attr);
-            }
-        }
-        return result.toArray(new EmbeddableAttribute[0]);
-    }
-
-    private ProcedureParameter[] lookupProcedureParameters(Procedure procedure) {
-        String stored = prefs.get(PROCEDURE_PARAMS_KEY, "");
-        List<ProcedureParameter> result = new ArrayList<>();
-        if (stored.isEmpty()) {
-            return new ProcedureParameter[0];
-        }
-        for (String name : stored.split(",")) {
-            for (ProcedureParameter p : procedure.getCallParameters()) {
-                if (p.getName().equals(name)) {
-                    result.add(p);
-                }
-            }
-        }
-        return result.toArray(new ProcedureParameter[0]);
-    }
-
-    private ProjectNode[] lookupMultipleObjects(Project project) {
-        String stored = prefs.get(MULTIPLE_OBJECTS_KEY, "");
-        if (stored.isEmpty()) {
-            return new ProjectNode[0];
-        }
-        List<ProjectNode> result = new ArrayList<>();
-        for (String name : stored.split(",")) {
-            ProjectNode node = findInProject(project, name);
-            if (node != null) {
-                result.add(node);
-            }
-        }
-        return result.toArray(new ProjectNode[0]);
-    }
-
-    private ProjectNode[] lookupMultipleObjects(DataMap dataMap) {
-        String stored = prefs.get(MULTIPLE_OBJECTS_KEY, "");
-        if (stored.isEmpty()) {
-            return new ProjectNode[0];
-        }
-        List<ProjectNode> result = new ArrayList<>();
-        for (String name : stored.split(",")) {
-            if (dataMap.getObjEntity(name) != null) {
-                result.add(dataMap.getObjEntity(name));
-            } else if (dataMap.getDbEntity(name) != null) {
-                result.add(dataMap.getDbEntity(name));
-            } else if (dataMap.getEmbeddable(name) != null) {
-                result.add(dataMap.getEmbeddable(name));
-            } else if (dataMap.getProcedure(name) != null) {
-                result.add(dataMap.getProcedure(name));
-            } else if (dataMap.getNamedQuery(name) != null) {
-                result.add(dataMap.getNamedQuery(name));
-            }
-        }
-        return result.toArray(new ProjectNode[0]);
-    }
-
-    private static ProjectNode findInProject(Project project, String name) {
-        for (DataMap m : project.getDataMaps()) {
-            if (m.getName().equals(name)) {
-                return m;
+    private static ProcedureParameter lookupParameter(Procedure procedure, String name) {
+        for (ProcedureParameter p : procedure.getCallParameters()) {
+            if (name.equals(p.getName())) {
+                return p;
             }
         }
         return null;
+    }
+
+    private static ProjectNode lookupInDataMap(DataMap dataMap, String name) {
+        if (dataMap.getObjEntity(name) != null) {
+            return dataMap.getObjEntity(name);
+        } else if (dataMap.getDbEntity(name) != null) {
+            return dataMap.getDbEntity(name);
+        } else if (dataMap.getEmbeddable(name) != null) {
+            return dataMap.getEmbeddable(name);
+        } else if (dataMap.getProcedure(name) != null) {
+            return dataMap.getProcedure(name);
+        } else {
+            return dataMap.getNamedQuery(name);
+        }
     }
 
     // -------------------- name formatting --------------------

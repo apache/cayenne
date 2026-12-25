@@ -53,8 +53,22 @@ public class ProjectNavigationHistory {
         this.replayHistory = new ArrayList<>(MAX_HISTORY_SIZE);
     }
 
+    /**
+     * Records an event that opened an object. The selection of members and of multiple objects is not a part of the
+     * history.
+     */
     public void recordEvent(DisplayEvent e) {
-        recordEvent(history, e);
+        switch (e) {
+            case ProjectDisplayEvent ignored -> recordEvent(history, e);
+            case DataMapDisplayEvent ignored -> recordEvent(history, e);
+            case ObjEntityDisplayEvent ignored -> recordEvent(history, e);
+            case DbEntityDisplayEvent ignored -> recordEvent(history, e);
+            case EmbeddableDisplayEvent ignored -> recordEvent(history, e);
+            case ProcedureDisplayEvent ignored -> recordEvent(history, e);
+            case QueryDisplayEvent ignored -> recordEvent(history, e);
+            default -> {
+            }
+        }
     }
 
     public void replayLastEvent(ProjectSession session) {
@@ -65,7 +79,7 @@ public class ProjectNavigationHistory {
 
         DisplayEvent e = history.remove(history.size() - 1);
         recordEvent(replayHistory, e);
-        replay(session, e);
+        session.display(e);
     }
 
 
@@ -76,7 +90,7 @@ public class ProjectNavigationHistory {
 
         DisplayEvent e = replayHistory.remove(replayHistory.size() - 1);
         recordEvent(history, e);
-        replay(session, e);
+        session.display(e);
     }
 
     private void recordEvent(List<DisplayEvent> target, DisplayEvent e) {
@@ -91,24 +105,6 @@ public class ProjectNavigationHistory {
         }
 
         this.currentEvent = e;
-    }
-
-    private void replay(ProjectSession session, DisplayEvent e) {
-        if (e instanceof ObjEntityDisplayEvent oe) {
-            session.displayObjEntity(oe);
-        } else if (e instanceof DbEntityDisplayEvent de) {
-            session.displayDbEntity(de);
-        } else if (e instanceof EmbeddableDisplayEvent ee) {
-            session.displayEmbeddable(ee);
-        } else if (e instanceof ProcedureDisplayEvent pe) {
-            session.displayProcedure(pe);
-        } else if (e instanceof QueryDisplayEvent qe) {
-            session.displayQuery(qe);
-        } else if (e instanceof DataMapDisplayEvent dme) {
-            session.displayDataMap(dme);
-        } else if (e instanceof ProjectDisplayEvent doe) {
-            session.displayProject(doe);
-        }
     }
 
     public void forgetObject(EventObject e) {

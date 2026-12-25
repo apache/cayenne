@@ -26,7 +26,6 @@ import org.apache.cayenne.modeler.Application;
 import org.apache.cayenne.modeler.CliArgs;
 import org.apache.cayenne.modeler.event.display.EditorHighlights;
 import org.apache.cayenne.modeler.event.display.EditorPart;
-import org.apache.cayenne.modeler.event.display.MultipleObjectsDisplayEvent;
 import org.apache.cayenne.modeler.event.model.DbEntityEvent;
 import org.apache.cayenne.modeler.platform.UIInitializer;
 import org.apache.cayenne.modeler.project.ProjectSession;
@@ -82,7 +81,7 @@ public class ProjectTreeTest {
     public void openObjectRemoved_NoNavigation() {
         map.addDbEntity(artist);
         session.fireDbEntityEvent(DbEntityEvent.ofAdd(this, artist));
-        session.navigator().goTo(artist);
+        session.goTo(artist);
         displayed.clear();
 
         map.removeDbEntity("ARTIST");
@@ -90,7 +89,7 @@ public class ProjectTreeTest {
         assertEquals(0, tree.getProjectModel().getNodeForObjectPath(session.project(), map).getChildCount());
         assertEquals(List.of(), displayed);
 
-        session.navigator().leaveRemoved(map, artist);
+        session.leaveRemoved(map, artist);
         assertEquals(List.of(map), displayed);
     }
 
@@ -105,21 +104,22 @@ public class ProjectTreeTest {
         List<ProjectNode[]> selected = new ArrayList<>();
         session.addMultipleObjectsDisplayListener(e -> selected.add(e.nodes()));
 
-        session.displayMultipleObjects(new MultipleObjectsDisplayEvent(map, artist, painting));
+        session.goToAll(map, List.of(artist, painting));
 
         assertEquals(2, tree.getSelectionCount());
 
-        // the test event, and the one that the tree sends on the change of its selection. The tree ignores the latter
+        // the event of the navigation, and the one that the tree sends on the change of its selection. The tree ignores
+        // the latter
         assertEquals(2, selected.size());
     }
 
     @Test
     public void sameProject_GoesToEditorPart() {
-        session.navigator().goTo(session.project());
+        session.goTo(session.project());
 
         List<EditorPart> parts = new ArrayList<>();
         session.addProjectDisplayListener(e -> parts.add(e.editorPart()));
-        session.navigator().goTo(session.project(), EditorPart.INSPECTIONS, EditorHighlights.NONE);
+        session.goTo(session.project(), EditorPart.INSPECTIONS, EditorHighlights.NONE);
         assertEquals(List.of(EditorPart.INSPECTIONS), parts);
     }
 

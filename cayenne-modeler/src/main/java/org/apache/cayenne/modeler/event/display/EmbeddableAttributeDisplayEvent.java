@@ -31,13 +31,4 @@ public record EmbeddableAttributeDisplayEvent(
         EditorPart editorPart,
         EditorHighlights highlights,
         EmbeddableAttribute... attributes) implements DisplayEvent {
-
-    public EmbeddableAttributeDisplayEvent(
-            Project project,
-            DataMap dataMap,
-            Embeddable embeddable,
-            EmbeddableAttribute... attributes) {
-
-        this(project, dataMap, embeddable, false, null, EditorHighlights.NONE, attributes);
-    }
 }

@@ -25,7 +25,6 @@ import org.apache.cayenne.map.ProcedureParameter;
 import org.apache.cayenne.modeler.event.display.EditorPart;
 import org.apache.cayenne.modeler.event.display.ProcedureDisplayEvent;
 import org.apache.cayenne.modeler.event.display.ProcedureDisplayListener;
-import org.apache.cayenne.modeler.event.display.ProcedureParameterDisplayEvent;
 import org.apache.cayenne.modeler.event.display.TablePopupHandler;
 import org.apache.cayenne.modeler.event.model.ProcedureEvent;
 import org.apache.cayenne.modeler.event.model.ProcedureParameterEvent;
@@ -213,12 +212,7 @@ public class ProcedureParameterTab extends ProjectPanel implements ProcedurePara
 
         syncButtons();
 
-        ProcedureParameterDisplayEvent ppde = new ProcedureParameterDisplayEvent(
-                session.project(),
-                session.getSelectedDataMap(),
-                session.getSelectedProcedure(),
-                parameters);
-        session.displayProcedureParameter(ppde);
+        session.memberSelectionChanged(session.getSelectedProcedure(), parameters);
     }
 
     /**

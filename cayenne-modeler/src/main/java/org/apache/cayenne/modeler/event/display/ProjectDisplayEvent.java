@@ -25,8 +25,4 @@ public record ProjectDisplayEvent(
         boolean revealing,
         EditorPart editorPart,
         EditorHighlights highlights) implements DisplayEvent {
-
-    public ProjectDisplayEvent(Project project) {
-        this(project, false, null, EditorHighlights.NONE);
-    }
 }

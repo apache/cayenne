@@ -31,8 +31,8 @@ import org.apache.cayenne.map.DbJoin;
 import org.apache.cayenne.map.DbRelationship;
 import org.apache.cayenne.modeler.Application;
 import org.apache.cayenne.modeler.CliArgs;
-import org.apache.cayenne.modeler.event.display.DataMapDisplayEvent;
-import org.apache.cayenne.modeler.event.display.ProjectDisplayEvent;
+import org.apache.cayenne.modeler.event.display.EditorHighlights;
+import org.apache.cayenne.modeler.event.display.EditorPart;
 import org.apache.cayenne.modeler.event.model.DataMapEvent;
 import org.apache.cayenne.modeler.event.model.DataMapListener;
 import org.apache.cayenne.modeler.event.model.DbAttributeListener;
@@ -364,13 +364,8 @@ public class DbImportChangesPanelTest {
         }
 
         @Override
-        public void displayDataMap(DataMapDisplayEvent e) {
-            displayed.add(e.dataMap());
-        }
-
-        @Override
-        public void displayProject(ProjectDisplayEvent e) {
-            displayed.add(e.project());
+        public void goTo(Object object, EditorPart editorPart, EditorHighlights highlights) {
+            displayed.add(object);
         }
 
         @Override

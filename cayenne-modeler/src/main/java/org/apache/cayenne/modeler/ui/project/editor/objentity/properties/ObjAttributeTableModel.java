@@ -29,8 +29,6 @@ import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.map.EmbeddedAttribute;
 import org.apache.cayenne.map.ObjAttribute;
 import org.apache.cayenne.map.ObjEntity;
-import org.apache.cayenne.modeler.event.display.ObjAttributeDisplayEvent;
-import org.apache.cayenne.modeler.event.display.ObjEntityDisplayEvent;
 import org.apache.cayenne.modeler.event.model.ObjAttributeEvent;
 import org.apache.cayenne.modeler.event.model.ObjEntityEvent;
 import org.apache.cayenne.modeler.project.DbEntityOps;
@@ -216,14 +214,15 @@ public class ObjAttributeTableModel extends CMTableModel<ObjAttribute> {
         parent.addAttribute(attribute);
     }
 
-    private void setObjAttributeType(ObjAttribute attribute, Object value) {
+    // returns the attribute that the entity has now, as another class is needed when an embeddable type is set or unset
+    private ObjAttribute setObjAttributeType(ObjAttribute attribute, Object value) {
         String newType = value != null ? value.toString() : null;
         attribute.setType(newType);
 
         boolean embedded = newType != null && session.entityResolver().getEmbeddable(newType) != null;
         if (embedded == attribute instanceof EmbeddedAttribute) {
             // the attribute is already of the right class, no need to rebuild it
-            return;
+            return attribute;
         }
 
         ObjAttribute attributeNew;
@@ -247,22 +246,7 @@ public class ObjAttributeTableModel extends CMTableModel<ObjAttribute> {
         entity.updateAttribute(attributeNew);
 
         session.fireObjEntityEvent(ObjEntityEvent.ofChange(this, entity));
-
-        session.displayObjEntity(new ObjEntityDisplayEvent(
-                session.project(),
-                session.getSelectedDataMap(),
-                session.getSelectedObjEntity()));
-
-        session.fireObjAttributeEvent(ObjAttributeEvent.ofChange(
-                this,
-                attributeNew,
-                entity));
-
-        session.displayObjAttribute(new ObjAttributeDisplayEvent(
-                session.project(),
-                session.getSelectedDataMap(),
-                session.getSelectedObjEntity(),
-                attributeNew));
+        return attributeNew;
     }
 
     private void setColumnLocking(ObjAttribute attribute, Object value) {
@@ -302,7 +286,8 @@ public class ObjAttributeTableModel extends CMTableModel<ObjAttribute> {
                 fireTableCellUpdated(row, column);
                 break;
             case OBJ_ATTRIBUTE_TYPE:
-                setObjAttributeType(attribute, value);
+                attribute = setObjAttributeType(attribute, value);
+                objectList.set(row, attribute);
                 fireTableCellUpdated(row, column);
                 break;
             case DB_ATTRIBUTE:

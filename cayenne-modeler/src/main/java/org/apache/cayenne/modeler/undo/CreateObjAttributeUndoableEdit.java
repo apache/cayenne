@@ -21,29 +21,23 @@ package org.apache.cayenne.modeler.undo;
 import javax.swing.undo.CannotRedoException;
 import javax.swing.undo.CannotUndoException;
 
-import org.apache.cayenne.project.Project;
-import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.ObjAttribute;
 import org.apache.cayenne.map.ObjEntity;
-import org.apache.cayenne.modeler.event.display.ObjEntityDisplayEvent;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.ui.action.CreateAttributeAction;
 import org.apache.cayenne.modeler.ui.action.RemoveAttributeAction;
 
+import java.util.List;
+
 public class CreateObjAttributeUndoableEdit extends CayenneUndoableEdit {
 
-    private final Project project;
-    private final DataMap dataMap;
     private final ObjEntity objEntity;
-    private final ObjAttribute attribute;
+    private final ObjAttribute[] attributes;
 
-    public CreateObjAttributeUndoableEdit(ProjectSession session, Project project, DataMap map,
-            ObjEntity objEntity, ObjAttribute attribute) {
+    public CreateObjAttributeUndoableEdit(ProjectSession session, ObjEntity objEntity, ObjAttribute[] attributes) {
         super(session);
-        this.project = project;
-        this.dataMap = map;
         this.objEntity = objEntity;
-        this.attribute = attribute;
+        this.attributes = attributes;
     }
 
     @Override
@@ -54,13 +48,16 @@ public class CreateObjAttributeUndoableEdit extends CayenneUndoableEdit {
     @Override
     public void redo() throws CannotRedoException {
         CreateAttributeAction action = globalActions.getAction(CreateAttributeAction.class);
-        action.createObjAttribute(dataMap, objEntity, attribute);
+        for (ObjAttribute attr : attributes) {
+            action.addObjAttribute(objEntity, attr);
+        }
+        session.goToAll(objEntity, List.of(attributes));
     }
 
     @Override
     public void undo() throws CannotUndoException {
         RemoveAttributeAction action = globalActions.getAction(RemoveAttributeAction.class);
-        action.removeObjAttributes(objEntity, new ObjAttribute[] {attribute});
-        session.displayObjEntity(new ObjEntityDisplayEvent(project, dataMap, objEntity));
+        action.removeObjAttributes(objEntity, attributes);
+        session.goTo(objEntity);
     }
 }

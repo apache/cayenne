@@ -75,8 +75,10 @@ public class PasteUndoableEdit extends CayenneUndoableEdit {
     @Override
     public void undo() throws CannotUndoException {
         remove();
-        if (isPastedToTree()) {
-            session.navigator().leaveRemoved((ProjectNode) where, (ProjectNode) content);
+        if (where instanceof Project || where instanceof DataMap) {
+            session.leaveRemoved((ProjectNode) where, (ProjectNode) content);
+        } else {
+            session.goTo(where);
         }
     }
 
@@ -89,14 +91,7 @@ public class PasteUndoableEdit extends CayenneUndoableEdit {
     }
 
     /**
-     * Returns whether the object has its own node in the project tree, unlike the members, such as attributes.
-     */
-    boolean isPastedToTree() {
-        return where instanceof Project || where instanceof DataMap;
-    }
-
-    /**
-     * Pastes the object again, with no navigation to an object of a project or a DataMap.
+     * Pastes the object again, with no navigation.
      */
     void paste() {
         globalActions.getAction(PasteAction.class).paste(where, content);

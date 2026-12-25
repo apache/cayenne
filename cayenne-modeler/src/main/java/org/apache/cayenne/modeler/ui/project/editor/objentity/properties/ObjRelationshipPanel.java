@@ -41,7 +41,6 @@ import org.apache.cayenne.modeler.ui.action.RemoveAttributeRelationshipAction;
 import org.apache.cayenne.modeler.ui.project.editor.objentity.relinfo.ObjRelationshipInfoDialog;
 import org.apache.cayenne.modeler.event.display.ObjEntityDisplayEvent;
 import org.apache.cayenne.modeler.event.display.ObjEntityDisplayListener;
-import org.apache.cayenne.modeler.event.display.ObjRelationshipDisplayEvent;
 import org.apache.cayenne.modeler.event.display.TablePopupHandler;
 import org.apache.cayenne.modeler.pref.adapters.CMTablePrefs;
 import org.apache.cayenne.modeler.toolkit.table.CMTable;
@@ -182,7 +181,7 @@ public class ObjRelationshipPanel extends ProjectPanel implements ObjEntityDispl
      * Navigates to the entity on the other end of the relationship.
      */
     private void openTarget(ObjEntity target) {
-        session.navigator().goTo(target);
+        session.goTo(target);
     }
 
     /**
@@ -470,11 +469,7 @@ public class ObjRelationshipPanel extends ProjectPanel implements ObjEntityDispl
             editMenu.setEnabled(editEnabled);
         }
 
-        session.displayObjRelationship(new ObjRelationshipDisplayEvent(
-                session.getSelectedProject(),
-                session.getSelectedDataMap(),
-                session.getSelectedObjEntity(),
-                rels));
+        session.memberSelectionChanged(session.getSelectedObjEntity(), rels);
 
         parentPanel.updateActions(rels);
     }

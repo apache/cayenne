@@ -214,6 +214,12 @@ public class CMTable extends JTable {
         SwingUtilities.invokeLater(() -> {
             ComponentRevealer.reveal(this);
 
+            if (getSelectedRowCount() > 1) {
+                // focusing a cell would unselect the rest of the rows
+                scrollToSelectedRow();
+                return;
+            }
+
             int row = getSelectedRow();
             int column = convertColumnIndexToView(modelColumn);
             if (row >= 0 && column >= 0) {

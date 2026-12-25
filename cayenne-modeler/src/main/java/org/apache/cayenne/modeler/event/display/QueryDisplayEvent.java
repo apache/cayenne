@@ -31,8 +31,4 @@ public record QueryDisplayEvent(
         boolean revealing,
         EditorPart editorPart,
         EditorHighlights highlights) implements DisplayEvent {
-
-    public QueryDisplayEvent(Project project, DataMap dataMap, NamedQuery query) {
-        this(project, dataMap, query, false, null, EditorHighlights.NONE);
-    }
 }

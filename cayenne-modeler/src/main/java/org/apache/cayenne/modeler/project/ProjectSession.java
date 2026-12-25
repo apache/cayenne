@@ -52,8 +52,8 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
-
-
+import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 /**
  * Per-project state and event hub. Tracks selection, dispatches model/display events,
@@ -62,18 +62,20 @@ import java.util.Set;
  * <p>Lives between project-open and project-close. Components that need to react to project
  * changes (selection, model edits) subscribe to events on this class. Components that need
  * to react to dirty-flag transitions register a {@link ProjectDirtyListener}.
+ *
+ * <p>The code that wants to display an object calls one of the {@code goTo..(..)} methods. The project tree and the
+ * tables of the editors report what the user selected in them with {@code ..SelectionChanged(..)}.
  */
 public class ProjectSession {
 
     protected final Application app;
     private final List<ProjectDirtyListener> dirtyListeners;
-    private final ProjectNavigator navigator;
 
     private ProjectNavigationHistory navigationHistory;
     private EventListenerList listeners;
     private boolean dirty;
     private Project project;
-    private State state;
+    private ProjectSelection selection;
     private EntityResolver entityResolver;
     private ProjectFileChangeTracker fileChangeTracker;
     private ValidationState validation;
@@ -81,7 +83,6 @@ public class ProjectSession {
     public ProjectSession(Application app) {
         this.app = app;
         this.dirtyListeners = new ArrayList<>();
-        this.navigator = new ProjectNavigator(this);
     }
 
     public Application app() {
@@ -90,13 +91,6 @@ public class ProjectSession {
 
     public Project project() {
         return project;
-    }
-
-    /**
-     * Returns the navigator, that goes to any object of the open project.
-     */
-    public ProjectNavigator navigator() {
-        return navigator;
     }
 
     /**
@@ -124,20 +118,8 @@ public class ProjectSession {
      * Returns currently selected object, null if there are none, List if there are several
      */
     public Object getSelectedObject() {
-        if (getSelectedObjEntity() != null) {
-            return getSelectedObjEntity();
-        } else if (getSelectedDbEntity() != null) {
-            return getSelectedDbEntity();
-        } else if (getSelectedEmbeddable() != null) {
-            return getSelectedEmbeddable();
-        } else if (getSelectedQuery() != null) {
-            return getSelectedQuery();
-        } else if (getSelectedProcedure() != null) {
-            return getSelectedProcedure();
-        } else if (getSelectedDataMap() != null) {
-            return getSelectedDataMap();
-        } else if (getSelectedProject() != null) {
-            return getSelectedProject();
+        if (selection.object != null) {
+            return selection.object;
         } else if (getSelectedPaths() != null) { // multiple objects
             ProjectNode[] paths = getSelectedPaths();
 
@@ -167,7 +149,7 @@ public class ProjectSession {
         this.project = project;
 
         this.navigationHistory = new ProjectNavigationHistory();
-        this.state = new State();
+        this.selection = new ProjectSelection();
         this.listeners = new EventListenerList();
 
         if (fileChangeTracker != null) {
@@ -184,6 +166,7 @@ public class ProjectSession {
 
         GlobalActions globalActions = app.getActionManager();
 
+        addProjectDisplayListener(e -> globalActions.projectSelected());
         addDataMapDisplayListener(e -> globalActions.dataMapSelected());
         addObjEntityDisplayListener(e -> globalActions.objEntitySelected());
         addDbEntityDisplayListener(e -> globalActions.dbEntitySelected());
@@ -213,7 +196,7 @@ public class ProjectSession {
             fileChangeTracker = null;
         }
 
-        this.state = null;
+        this.selection = null;
         this.listeners = null;
         this.navigationHistory = null;
     }
@@ -236,13 +219,12 @@ public class ProjectSession {
         return dirty;
     }
 
-
     public Project getSelectedProject() {
-        return state.project;
+        return selection.project;
     }
 
     public DataMap getSelectedDataMap() {
-        return state.dataMap;
+        return selection.dataMap;
     }
 
     /**
@@ -250,7 +232,7 @@ public class ProjectSession {
      * project. Other selected nodes are ignored.
      */
     public List<DataMap> getSelectedDataMaps() {
-        if (state.paths == null) {
+        if (selection.nodes == null) {
             return switch (getSelectedObject()) {
                 case DataMap dataMap -> List.of(dataMap);
                 case Project selectedProject -> new ArrayList<>(selectedProject.getDataMaps());
@@ -259,7 +241,7 @@ public class ProjectSession {
         }
 
         Set<DataMap> dataMaps = new LinkedHashSet<>();
-        for (ProjectNode node : state.paths) {
+        for (ProjectNode node : selection.nodes) {
             switch (node) {
                 case DataMap dataMap -> dataMaps.add(dataMap);
                 case Project selectedProject -> dataMaps.addAll(selectedProject.getDataMaps());
@@ -271,55 +253,55 @@ public class ProjectSession {
     }
 
     public ObjEntity getSelectedObjEntity() {
-        return state.objEntity;
+        return selection.object(ObjEntity.class);
     }
 
     public Embeddable getSelectedEmbeddable() {
-        return state.embeddable;
+        return selection.object(Embeddable.class);
     }
 
     public DbEntity getSelectedDbEntity() {
-        return state.dbEntity;
+        return selection.object(DbEntity.class);
     }
 
     public ObjAttribute[] getSelectedObjAttributes() {
-        return state.objAttributes;
+        return selection.objAttributes;
     }
 
     public DbAttribute[] getSelectedDbAttributes() {
-        return state.dbAttributes;
+        return selection.dbAttributes;
     }
 
     public EmbeddableAttribute[] getSelectedEmbeddableAttributes() {
-        return state.embeddableAttributes;
+        return selection.embeddableAttributes;
     }
 
     public ObjRelationship[] getSelectedObjRelationships() {
-        return state.objRelationships;
+        return selection.objRelationships;
     }
 
     public DbRelationship[] getSelectedDbRelationships() {
-        return state.joins;
+        return selection.dbRelationships;
     }
 
     public NamedQuery getSelectedQuery() {
-        return state.query;
+        return selection.object(NamedQuery.class);
     }
 
     public Procedure getSelectedProcedure() {
-        return state.procedure;
+        return selection.object(Procedure.class);
     }
 
     public ProcedureParameter[] getSelectedProcedureParameters() {
-        return state.procedureParameters;
+        return selection.procedureParameters;
     }
 
     public ProjectNode[] getSelectedPaths() {
-        return state.paths;
+        return selection.nodes;
     }
 
     public ProjectNode getSelectedParentPath() {
-        return state.parentPath;
+        return selection.parent;
     }
 
     public void addProjectDisplayListener(ProjectDisplayListener listener) {
@@ -478,30 +460,228 @@ public class ProjectSession {
         listeners.add(MultipleObjectsDisplayListener.class, listener);
     }
 
-    public void displayProject(ProjectDisplayEvent e) {
-        boolean changed = e.project() != state.project || (
-                state.dataMap != null || state.dbEntity != null || state.objEntity != null || state.procedure != null || state.query != null || state.embeddable != null
-        );
+    /**
+     * Goes to a project object. Does nothing if the object is null, or is no longer in the project.
+     */
+    public void goTo(Object object) {
+        goTo(object, null, EditorHighlights.NONE);
+    }
 
-        if (changed) {
-            state = new State();
-            state.project = e.project();
-            navigationHistory.recordEvent(e);
-        }
+    /**
+     * Goes to a part of the editor of a project object: a tab, a table cell or a field. Does nothing if the object is
+     * null, or is no longer in the project.
+     *
+     * @param editorPart the part to go to, or null to go to the object itself
+     * @param highlights what to highlight in the editor of the object, or of its owner if the object is a member
+     */
+    public void goTo(Object object, EditorPart editorPart, EditorHighlights highlights) {
+        Object target = ProjectObjects.current(project(), object);
+        Object owner = ProjectObjects.ownerOf(target);
 
-        if (changed || e.revealing()) {
-            for (ProjectDisplayListener listener : listeners.getListeners(ProjectDisplayListener.class)) {
-                listener.projectSelected(e);
-            }
-
-            if (e.project() == null) {
-                app.getActionManager().projectOpened();
-            } else {
-                app.getActionManager().projectSelected();
-            }
+        if (owner == target) {
+            displayObject(target, false, false, true, editorPart, highlights);
+        } else {
+            // the editor of the owner is opened first, and then goes to the member
+            displayObject(owner, false, false, true, null, highlights);
+            goToMembers(owner, List.of(target), editorPart, highlights);
         }
     }
 
+    /**
+     * Goes to an object that was just created: to the first tab of its editor, no matter what tab was open before.
+     */
+    public void goToNew(Object object) {
+        displayObject(ProjectObjects.current(project(), object), true, false, true, null, EditorHighlights.NONE);
+    }
+
+    /**
+     * Goes to several objects at once and selects them. The objects that are no longer in the project are ignored, and
+     * if there are none left, goes to their parent.
+     *
+     * @param parent the project or the DataMap the objects are in, or the owner of the members, such as attributes
+     */
+    public void goToAll(Object parent, List<?> objects) {
+        List<Object> present = objects.stream()
+                .map(o -> ProjectObjects.current(project(), o))
+                .filter(Objects::nonNull)
+                .toList();
+
+        if (present.isEmpty()) {
+            goTo(parent);
+        } else if (present.size() == 1) {
+            goTo(present.getFirst());
+        } else if (parent instanceof Project || parent instanceof DataMap) {
+            display(new MultipleObjectsDisplayEvent(
+                    (ProjectNode) parent, present.toArray(ProjectNode[]::new)));
+        } else {
+            displayObject(parent, false, false, true, null, EditorHighlights.NONE);
+            goToMembers(parent, present, null, EditorHighlights.NONE);
+        }
+    }
+
+    // the members may be of different types, e.g. both attributes and relationships of an entity
+    private void goToMembers(Object owner, List<?> members, EditorPart part, EditorHighlights highlights) {
+        Stream.<ProjectNode[]>of(
+                        members.stream().filter(ObjAttribute.class::isInstance).toArray(ObjAttribute[]::new),
+                        members.stream().filter(DbAttribute.class::isInstance).toArray(DbAttribute[]::new),
+                        members.stream().filter(ObjRelationship.class::isInstance).toArray(ObjRelationship[]::new),
+                        members.stream().filter(DbRelationship.class::isInstance).toArray(DbRelationship[]::new),
+                        members.stream().filter(EmbeddableAttribute.class::isInstance)
+                                .toArray(EmbeddableAttribute[]::new),
+                        members.stream().filter(ProcedureParameter.class::isInstance)
+                                .toArray(ProcedureParameter[]::new))
+                .filter(m -> m.length > 0)
+                .forEach(m -> displayMembers(owner, m, true, part, highlights));
+    }
+
+    /**
+     * Goes to the neighbor of an object that was just removed, if that object, or something in it, is still open.
+     *
+     * @param parent  the project or the DataMap the object was in
+     * @param removed the removed object
+     */
+    public void leaveRemoved(ProjectNode parent, ProjectNode removed) {
+        if (getSelectedObject() == removed || getSelectedDataMap() == removed) {
+            goTo(ProjectObjects.neighborOf(parent, removed));
+        }
+    }
+
+    /**
+     * Called by the project tree when the user selects an object in it. Everything else should use
+     * {@link #goTo(Object)}.
+     */
+    public void treeSelectionChanged(ProjectNode object) {
+        displayObject(object, false, true, false, null, EditorHighlights.NONE);
+    }
+
+    /**
+     * Called by the project tree when the user selects several objects in it.
+     *
+     * @param parent the parent of the objects, or null if they have different parents
+     */
+    public void treeSelectionChanged(ProjectNode parent, ProjectNode[] objects) {
+        display(new MultipleObjectsDisplayEvent(parent, objects));
+    }
+
+    /**
+     * Called by the tables of the editors when the user selects attributes, relationships or parameters in them.
+     *
+     * @param members the selected members, an empty array if there are none
+     */
+    public void memberSelectionChanged(ProjectNode owner, ProjectNode[] members) {
+        displayMembers(owner, members, false, null, EditorHighlights.NONE);
+    }
+
+    private void displayObject(
+            Object object,
+            boolean firstTab,
+            boolean unselectMembers,
+            boolean revealing,
+            EditorPart part,
+            EditorHighlights highlights) {
+
+        Project project = project();
+
+        DisplayEvent event = switch (object) {
+            case ObjEntity e -> new ObjEntityDisplayEvent(
+                    project, e.getDataMap(), e, firstTab, unselectMembers, revealing, part, highlights);
+            case DbEntity e -> new DbEntityDisplayEvent(
+                    project, e.getDataMap(), e, firstTab, unselectMembers, revealing, part, highlights);
+            case Embeddable e -> new EmbeddableDisplayEvent(
+                    project, e.getDataMap(), e, firstTab, revealing, part, highlights);
+            case Procedure p -> new ProcedureDisplayEvent(
+                    project, p.getDataMap(), p, firstTab, revealing, part, highlights);
+            case NamedQuery q -> new QueryDisplayEvent(
+                    project, q.getDataMap(), q, revealing, part, highlights);
+            case DataMap m -> new DataMapDisplayEvent(
+                    project, m, firstTab, revealing, part, highlights);
+            case Project p -> new ProjectDisplayEvent(p, revealing, part, highlights);
+            // removed from the project, or not a displayed object
+            case null, default -> null;
+        };
+
+        if (event != null) {
+            display(event);
+        }
+    }
+
+    private void displayMembers(
+            Object owner,
+            ProjectNode[] members,
+            boolean revealing,
+            EditorPart part,
+            EditorHighlights highlights) {
+
+        Project project = project();
+        DataMap map = ProjectObjects.dataMapOf(owner);
+
+        display(switch (members) {
+            case ObjAttribute[] a -> new ObjAttributeDisplayEvent(
+                    project, map, (ObjEntity) owner, revealing, part, highlights, a);
+            case DbAttribute[] a -> new DbAttributeDisplayEvent(
+                    project, map, (DbEntity) owner, revealing, part, highlights, a);
+            case ObjRelationship[] r -> new ObjRelationshipDisplayEvent(
+                    project, map, (ObjEntity) owner, revealing, part, highlights, r);
+            case DbRelationship[] r -> new DbRelationshipDisplayEvent(
+                    project, map, (DbEntity) owner, revealing, part, highlights, r);
+            case EmbeddableAttribute[] a -> new EmbeddableAttributeDisplayEvent(
+                    project, map, (Embeddable) owner, revealing, part, highlights, a);
+            case ProcedureParameter[] p -> new ProcedureParameterDisplayEvent(
+                    project, map, (Procedure) owner, revealing, part, highlights, p);
+            default -> throw new IllegalArgumentException("Unexpected members: " + members.getClass().getName());
+        });
+    }
+
+    /**
+     * The single place where the selection changes and the display listeners are notified of it.
+     */
+    void display(DisplayEvent event) {
+        boolean changed = selection.change(event);
+
+        if (changed) {
+            navigationHistory.recordEvent(event);
+        }
+
+        // the editor has something to do even if the object is open already
+        if (changed || event.mainTabFocus() || event.revealing()) {
+            notifyDisplayListeners(event);
+        }
+    }
+
+    private void notifyDisplayListeners(DisplayEvent event) {
+        switch (event) {
+            case ProjectDisplayEvent e -> notifyListeners(ProjectDisplayListener.class, l -> l.projectSelected(e));
+            case DataMapDisplayEvent e -> notifyListeners(DataMapDisplayListener.class, l -> l.dataMapSelected(e));
+            case ObjEntityDisplayEvent e ->
+                    notifyListeners(ObjEntityDisplayListener.class, l -> l.objEntitySelected(e));
+            case DbEntityDisplayEvent e -> notifyListeners(DbEntityDisplayListener.class, l -> l.dbEntitySelected(e));
+            case EmbeddableDisplayEvent e ->
+                    notifyListeners(EmbeddableDisplayListener.class, l -> l.embeddableSelected(e));
+            case ProcedureDisplayEvent e ->
+                    notifyListeners(ProcedureDisplayListener.class, l -> l.procedureSelected(e));
+            case QueryDisplayEvent e -> notifyListeners(QueryDisplayListener.class, l -> l.querySelected(e));
+            case ObjAttributeDisplayEvent e ->
+                    notifyListeners(ObjAttributeDisplayListener.class, l -> l.objAttributeSelected(e));
+            case DbAttributeDisplayEvent e ->
+                    notifyListeners(DbAttributeDisplayListener.class, l -> l.dbAttributeSelected(e));
+            case ObjRelationshipDisplayEvent e ->
+                    notifyListeners(ObjRelationshipDisplayListener.class, l -> l.currentObjRelationshipChanged(e));
+            case DbRelationshipDisplayEvent e ->
+                    notifyListeners(DbRelationshipDisplayListener.class, l -> l.dbRelationshipSelected(e));
+            case EmbeddableAttributeDisplayEvent e ->
+                    notifyListeners(EmbeddableAttributeDisplayListener.class, l -> l.embeddableAttributeSelected(e));
+            case ProcedureParameterDisplayEvent e ->
+                    notifyListeners(ProcedureParameterDisplayListener.class, l -> l.procedureParameterSelected(e));
+            case MultipleObjectsDisplayEvent e ->
+                    notifyListeners(MultipleObjectsDisplayListener.class, l -> l.multipleObjectsSelected(e));
+        }
+    }
+
+    private <T extends EventListener> void notifyListeners(Class<T> type, Consumer<T> notifier) {
+        for (T listener : listeners.getListeners(type)) {
+            notifier.accept(listener);
+        }
+    }
 
     /**
      * Informs all listeners of the ProjectEvent. Does not send the event to its
@@ -519,28 +699,6 @@ public class ProjectSession {
                 listener.projectChanged(e);
             } else {
                 throw new IllegalArgumentException("Invalid ProjectEvent type: " + e.getType());
-            }
-        }
-    }
-
-    public void displayDataMap(DataMapDisplayEvent e) {
-        boolean changed = e.dataMap() != state.dataMap || (
-                state.dbEntity != null || state.objEntity != null || state.procedure != null || state.query != null || state.embeddable != null
-        );
-
-        if (changed) {
-            state = new State();
-            state.project = e.project();
-            state.dataMap = e.dataMap();
-
-            navigationHistory.recordEvent(e);
-        }
-
-        // Always deliver events that explicitly request main tab focus (e.g. "Create DataMap"),
-        // even when selection is unchanged — otherwise the tab switch would be silently skipped.
-        if (changed || e.mainTabFocus() || e.revealing()) {
-            for (DataMapDisplayListener listener : listeners.getListeners(DataMapDisplayListener.class)) {
-                listener.dataMapSelected(e);
             }
         }
     }
@@ -707,132 +865,12 @@ public class ProjectSession {
         }
     }
 
-
     public void rewindBackwards() {
         navigationHistory.replayLastEvent(this);
     }
 
     public void rewindForward() {
         navigationHistory.replayNextEvent(this);
-    }
-
-    public void displayObjEntity(ObjEntityDisplayEvent e) {
-        boolean changed = e.entity() != state.objEntity;
-
-        if (changed) {
-            state = new State();
-            state.project = e.project();
-            state.dataMap = e.dataMap();
-            state.objEntity = e.entity();
-
-            navigationHistory.recordEvent(e);
-        }
-
-        // Always deliver events that explicitly request main tab focus (e.g. "Create ObjEntity"),
-        // even when selection is unchanged — otherwise the tab switch would be silently skipped.
-        if (changed || e.mainTabFocus() || e.revealing()) {
-            for (ObjEntityDisplayListener l : listeners.getListeners(ObjEntityDisplayListener.class)) {
-                l.objEntitySelected(e);
-            }
-        }
-    }
-
-    public void displayEmbeddable(EmbeddableDisplayEvent e) {
-        boolean changed = e.embeddable() != state.embeddable;
-
-        if (changed) {
-            state = new State();
-            state.project = e.project();
-            state.dataMap = e.dataMap();
-            state.embeddable = e.embeddable();
-            navigationHistory.recordEvent(e);
-        }
-
-        // Always deliver events that explicitly request main tab focus (e.g. "Create Embeddable"),
-        // even when selection is unchanged — otherwise the tab switch would be silently skipped.
-        if (changed || e.mainTabFocus() || e.revealing()) {
-            for (EmbeddableDisplayListener l : listeners.getListeners(EmbeddableDisplayListener.class)) {
-                l.embeddableSelected(e);
-            }
-        }
-    }
-
-    public void displayQuery(QueryDisplayEvent e) {
-        boolean changed = e.query() != state.query;
-
-        if (changed) {
-            state = new State();
-            state.project = e.project();
-            state.dataMap = e.dataMap();
-            state.query = e.query();
-            navigationHistory.recordEvent(e);
-        }
-
-        if (changed || e.revealing()) {
-            for (QueryDisplayListener l : listeners.getListeners(QueryDisplayListener.class)) {
-                l.querySelected(e);
-            }
-        }
-    }
-
-    public void displayProcedure(ProcedureDisplayEvent e) {
-        boolean changed = e.procedure() != state.procedure;
-
-        if (changed) {
-            state = new State();
-            state.project = e.project();
-            state.dataMap = e.dataMap();
-            state.procedure = e.procedure();
-            navigationHistory.recordEvent(e);
-        }
-
-        // Always deliver events that explicitly request a tab reset (e.g. validator error click),
-        // even when selection is unchanged — otherwise the tab switch would be silently skipped.
-        if (changed || e.tabReset() || e.revealing()) {
-            for (ProcedureDisplayListener l : listeners.getListeners(ProcedureDisplayListener.class)) {
-                l.procedureSelected(e);
-            }
-        }
-    }
-
-    public void displayProcedureParameter(ProcedureParameterDisplayEvent e) {
-        boolean changed = !Arrays.equals(e.parameters(), state.procedureParameters);
-
-        if (changed) {
-            if (state.procedure != e.procedure()) {
-                state = new State();
-                state.project = e.project();
-                state.dataMap = e.dataMap();
-                state.procedure = e.procedure();
-            }
-            state.procedureParameters = e.parameters();
-        }
-
-        if (changed || e.revealing()) {
-            for (ProcedureParameterDisplayListener l : listeners.getListeners(ProcedureParameterDisplayListener.class)) {
-                l.procedureParameterSelected(e);
-            }
-        }
-    }
-
-    public void displayDbEntity(DbEntityDisplayEvent e) {
-        boolean changed = e.entity() != state.dbEntity;
-
-        if (changed) {
-            state = new State();
-            state.project = e.project();
-            state.dataMap = e.dataMap();
-            state.dbEntity = e.entity();
-            navigationHistory.recordEvent(e);
-        }
-
-        // Always deliver events that explicitly request main tab focus (e.g. "Create DbEntity"),
-        // even when selection is unchanged — otherwise the tab switch would be silently skipped.
-        if (changed || e.mainTabFocus() || e.revealing()) {
-            for (DbEntityDisplayListener l : listeners.getListeners(DbEntityDisplayListener.class)) {
-                l.dbEntitySelected(e);
-            }
-        }
     }
 
     /**
@@ -854,27 +892,6 @@ public class ProjectSession {
                     break;
                 default:
                     throw new IllegalArgumentException("Invalid DbAttributeEvent type: " + e.getType());
-            }
-        }
-    }
-
-    public void displayDbAttribute(DbAttributeDisplayEvent e) {
-        boolean changed = !Arrays.equals(e.attributes(), state.dbAttributes);
-
-        if (changed) {
-            if (e.entity() != state.dbEntity) {
-                state = new State();
-                state.project = e.project();
-                state.dataMap = e.dataMap();
-                state.dbEntity = e.entity();
-            }
-            state.dbAttributes = new DbAttribute[e.attributes().length];
-            System.arraycopy(e.attributes(), 0, state.dbAttributes, 0, state.dbAttributes.length);
-        }
-
-        if (changed || e.revealing()) {
-            for (DbAttributeDisplayListener l : listeners.getListeners(DbAttributeDisplayListener.class)) {
-                l.dbAttributeSelected(e);
             }
         }
     }
@@ -902,48 +919,6 @@ public class ProjectSession {
         }
     }
 
-    public void displayObjAttribute(ObjAttributeDisplayEvent e) {
-        boolean changed = !Arrays.equals(e.attributes(), state.objAttributes);
-
-        if (changed) {
-            if (e.entity() != state.objEntity) {
-                state = new State();
-                state.project = e.project();
-                state.dataMap = e.dataMap();
-                state.objEntity = e.entity();
-            }
-            state.objAttributes = new ObjAttribute[e.attributes().length];
-            System.arraycopy(e.attributes(), 0, state.objAttributes, 0, state.objAttributes.length);
-        }
-
-        if (changed || e.revealing()) {
-            for (ObjAttributeDisplayListener l : listeners.getListeners(ObjAttributeDisplayListener.class)) {
-                l.objAttributeSelected(e);
-            }
-        }
-    }
-
-    public void displayEmbeddableAttribute(EmbeddableAttributeDisplayEvent ev) {
-        boolean changed = !Arrays.equals(ev.attributes(), state.embeddableAttributes);
-
-        if (changed) {
-            if (ev.embeddable() != state.embeddable) {
-                state = new State();
-                state.project = ev.project();
-                state.dataMap = ev.dataMap();
-                state.embeddable = ev.embeddable();
-            }
-            state.embeddableAttributes = new EmbeddableAttribute[ev.attributes().length];
-            System.arraycopy(ev.attributes(), 0, state.embeddableAttributes, 0, state.embeddableAttributes.length);
-        }
-
-        if (changed || ev.revealing()) {
-            for (EmbeddableAttributeDisplayListener l : listeners.getListeners(EmbeddableAttributeDisplayListener.class)) {
-                l.embeddableAttributeSelected(ev);
-            }
-        }
-    }
-
     /**
      * Notifies all listeners of the change(add, remove) and does the change.
      */
@@ -967,27 +942,6 @@ public class ProjectSession {
         }
     }
 
-    public void displayDbRelationship(DbRelationshipDisplayEvent e) {
-        boolean changed = !Arrays.equals(e.relationships(), state.joins);
-
-        if (changed) {
-            if (e.entity() != state.dbEntity) {
-                state = new State();
-                state.project = e.project();
-                state.dataMap = e.dataMap();
-                state.dbEntity = e.entity();
-            }
-            state.joins = new DbRelationship[e.relationships().length];
-            System.arraycopy(e.relationships(), 0, state.joins, 0, state.joins.length);
-        }
-
-        if (changed || e.revealing()) {
-            for (DbRelationshipDisplayListener listener : listeners.getListeners(DbRelationshipDisplayListener.class)) {
-                listener.dbRelationshipSelected(e);
-            }
-        }
-    }
-
     /**
      * Notifies all listeners of the change(add, remove) and does the change.
      */
@@ -1007,37 +961,6 @@ public class ProjectSession {
                     break;
                 default:
                     throw new IllegalArgumentException("Invalid ObjRelationshipEvent type: " + e.getType());
-            }
-        }
-    }
-
-    public void displayMultipleObjects(MultipleObjectsDisplayEvent e) {
-        state = new State();
-        state.paths = e.nodes();
-        state.parentPath = e.parentNode();
-
-        for (MultipleObjectsDisplayListener l : listeners.getListeners(MultipleObjectsDisplayListener.class)) {
-            l.multipleObjectsSelected(e);
-        }
-    }
-
-    public void displayObjRelationship(ObjRelationshipDisplayEvent e) {
-        boolean changed = !Arrays.equals(e.relationships(), state.objRelationships);
-
-        if (changed) {
-            if (e.entity() != state.objEntity) {
-                state = new State();
-                state.project = e.project();
-                state.dataMap = e.dataMap();
-                state.objEntity = e.entity();
-            }
-            state.objRelationships = new ObjRelationship[e.relationships().length];
-            System.arraycopy(e.relationships(), 0, state.objRelationships, 0, state.objRelationships.length);
-        }
-
-        if (changed || e.revealing()) {
-            for (ObjRelationshipDisplayListener l : listeners.getListeners(ObjRelationshipDisplayListener.class)) {
-                l.currentObjRelationshipChanged(e);
             }
         }
     }
@@ -1122,38 +1045,6 @@ public class ProjectSession {
     public void fireProjectBeforeSaveEvent(ProjectBeforeSaveEvent e) {
         for (ProjectBeforeSaveListener listener : listeners.getListeners(ProjectBeforeSaveListener.class)) {
             listener.projectWillBeSaved(e);
-        }
-    }
-
-    static class State {
-
-        Project project;
-        DataMap dataMap;
-        ObjEntity objEntity;
-        DbEntity dbEntity;
-        Embeddable embeddable;
-
-        EmbeddableAttribute[] embeddableAttributes;
-
-        ObjAttribute[] objAttributes;
-        DbAttribute[] dbAttributes;
-        ObjRelationship[] objRelationships;
-        DbRelationship[] joins;
-
-        Procedure procedure;
-        ProcedureParameter[] procedureParameters;
-        NamedQuery query;
-        ProjectNode[] paths;
-        ProjectNode parentPath;
-
-        State() {
-            // life is much easier if these guys are never null
-            embeddableAttributes = new EmbeddableAttribute[0];
-            dbAttributes = new DbAttribute[0];
-            joins = new DbRelationship[0];
-            procedureParameters = new ProcedureParameter[0];
-            objAttributes = new ObjAttribute[0];
-            objRelationships = new ObjRelationship[0];
         }
     }
 }

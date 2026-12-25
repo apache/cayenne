@@ -76,8 +76,7 @@ public class DbEntitySyncAction extends AppAction {
                 return;
             }
 
-            DbEntitySyncUndoableEdit undoableEdit = new DbEntitySyncUndoableEdit(session,
-                    session.project(), session.getSelectedDataMap());
+            DbEntitySyncUndoableEdit undoableEdit = new DbEntitySyncUndoableEdit(session);
 
             // filter out inherited entities, as we need to add attributes only to the roots
             filterInheritedEntities(entities);

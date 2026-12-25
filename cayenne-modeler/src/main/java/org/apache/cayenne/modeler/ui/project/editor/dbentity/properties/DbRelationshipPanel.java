@@ -37,7 +37,6 @@ import org.apache.cayenne.modeler.ui.action.RemoveAttributeRelationshipAction;
 import org.apache.cayenne.modeler.ui.dbrelationship.DbRelationshipDialog;
 import org.apache.cayenne.modeler.event.display.DbEntityDisplayEvent;
 import org.apache.cayenne.modeler.event.display.DbEntityDisplayListener;
-import org.apache.cayenne.modeler.event.display.DbRelationshipDisplayEvent;
 import org.apache.cayenne.modeler.event.display.TablePopupHandler;
 import org.apache.cayenne.modeler.pref.adapters.CMTablePrefs;
 import org.apache.cayenne.modeler.toolkit.table.BoardTableCellRenderer;
@@ -160,7 +159,7 @@ public class DbRelationshipPanel extends ProjectPanel implements DbEntityDisplay
      * Navigates to the entity on the other end of the relationship.
      */
     private void openTarget(DbEntity target) {
-        session.navigator().goTo(target);
+        session.goTo(target);
     }
 
     @Override
@@ -354,11 +353,7 @@ public class DbRelationshipPanel extends ProjectPanel implements DbEntityDisplay
             editMenu.setEnabled(editEnabled);
         }
 
-        session.displayDbRelationship(new DbRelationshipDisplayEvent(
-                session.getSelectedProject(),
-                session.getSelectedDataMap(),
-                session.getSelectedDbEntity(),
-                rels));
+        session.memberSelectionChanged(session.getSelectedDbEntity(), rels);
 
         parentPanel.updateActions(rels);
     }

@@ -35,15 +35,15 @@ public abstract class BaseRemovePropertyUndoableEdit extends CayenneUndoableEdit
     }
 
     protected void focusObjEntity(){
-        session.navigator().goTo(objEntity);
+        session.goTo(objEntity);
     }
 
     protected void focusDBEntity(){
-        session.navigator().goTo(dbEntity);
+        session.goTo(dbEntity);
     }
 
     protected void focusEmbeddable() {
-        session.navigator().goTo(embeddable);
+        session.goTo(embeddable);
     }
 
 }

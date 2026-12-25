@@ -206,7 +206,7 @@ public class ImportEOModelAction extends AppAction {
                 session.fireQueryEvent(QueryEvent.ofRemove(src, q));
             }
 
-            session.navigator().goTo(map);
+            session.goTo(map);
         } else {
             // fix DataMap name, as there maybe a map with the same name already
             ProjectNode root = session.project();
@@ -216,7 +216,7 @@ public class ImportEOModelAction extends AppAction {
                     .build());
 
             CreateDataMapAction.addNewDataMap(app.getFrame(), session, map);
-            session.navigator().goTo(map);
+            session.goTo(map);
         }
     }
 

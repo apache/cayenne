@@ -25,7 +25,6 @@ import org.apache.cayenne.modeler.toolkit.ComponentRevealer;
 import org.apache.cayenne.modeler.toolkit.FieldHighlighter;
 import org.apache.cayenne.modeler.toolkit.ProjectPanel;
 import org.apache.cayenne.modeler.ui.project.editor.EditorForm;
-import org.apache.cayenne.modeler.ui.project.editor.query.ExistingSelectionProcessor;
 import com.jgoodies.forms.builder.DefaultFormBuilder;
 import com.jgoodies.forms.layout.FormLayout;
 import org.apache.cayenne.map.Procedure;
@@ -44,12 +43,11 @@ import org.apache.cayenne.validation.ValidationException;
 
 import javax.swing.*;
 import java.awt.*;
-import java.util.EventObject;
 
 /**
  * A panel for editing stored procedure general settings, such as name, schema, etc.
  */
-public class ProcedureTab extends ProjectPanel implements ProcedureDisplayListener, ExistingSelectionProcessor {
+public class ProcedureTab extends ProjectPanel implements ProcedureDisplayListener {
 
     protected CMUndoableTextField name;
     protected CMUndoableTextField schema;
@@ -114,13 +112,6 @@ public class ProcedureTab extends ProjectPanel implements ProcedureDisplayListen
 
         session.addProcedureDisplayListener(this);
         session.addEditorHighlightsListener(this::highlight);
-    }
-
-    public void processExistingSelection(EventObject e) {
-        ProcedureDisplayEvent pde = new ProcedureDisplayEvent(session.project(),
-                session.getSelectedDataMap(),
-                session.getSelectedProcedure());
-        session.displayProcedure(pde);
     }
 
     /**

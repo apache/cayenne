@@ -54,13 +54,13 @@ public class CreateObjEntityUndoableEdit extends CayenneUndoableEdit {
                 .getAction(CreateObjEntityAction.class);
 
         action.addObjEntity(map, objEntity);
-        session.navigator().goTo(objEntity);
+        session.goTo(objEntity);
     }
 
     @Override
     public void undo() throws CannotUndoException {
         RemoveAction action = globalActions.getAction(RemoveAction.class);
         action.removeObjEntity(map, objEntity);
-        session.navigator().leaveRemoved(map, objEntity);
+        session.leaveRemoved(map, objEntity);
     }
 }

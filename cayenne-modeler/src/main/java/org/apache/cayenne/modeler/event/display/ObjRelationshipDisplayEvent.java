@@ -32,13 +32,4 @@ public record ObjRelationshipDisplayEvent(
         EditorPart editorPart,
         EditorHighlights highlights,
         ObjRelationship... relationships) implements DisplayEvent {
-
-    public ObjRelationshipDisplayEvent(
-            Project project,
-            DataMap dataMap,
-            ObjEntity entity,
-            ObjRelationship... relationships) {
-
-        this(project, dataMap, entity, false, null, EditorHighlights.NONE, relationships);
-    }
 }

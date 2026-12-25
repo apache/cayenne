@@ -22,7 +22,6 @@ import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.Embeddable;
 import org.apache.cayenne.map.EmbeddableAttribute;
 import org.apache.cayenne.modeler.event.display.EditorPart;
-import org.apache.cayenne.modeler.event.display.EmbeddableAttributeDisplayEvent;
 import org.apache.cayenne.modeler.event.display.EmbeddableDisplayEvent;
 import org.apache.cayenne.modeler.event.display.EmbeddableDisplayListener;
 import org.apache.cayenne.modeler.event.display.TablePopupHandler;
@@ -144,13 +143,7 @@ public class EmbeddableAttributesView extends ProjectPanel implements
             }
         }
 
-        EmbeddableAttributeDisplayEvent ev = new EmbeddableAttributeDisplayEvent(
-                session.project(),
-                session.getSelectedDataMap(),
-                session.getSelectedEmbeddable(),
-                attrs);
-
-        session.displayEmbeddableAttribute(ev);
+        session.memberSelectionChanged(session.getSelectedEmbeddable(), attrs);
     }
 
     private void rebuildTable(Embeddable emb) {

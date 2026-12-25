@@ -32,13 +32,4 @@ public record DbAttributeDisplayEvent(
         EditorPart editorPart,
         EditorHighlights highlights,
         DbAttribute... attributes) implements DisplayEvent {
-
-    public DbAttributeDisplayEvent(
-            Project project,
-            DataMap dataMap,
-            DbEntity entity,
-            DbAttribute... attributes) {
-
-        this(project, dataMap, entity, false, null, EditorHighlights.NONE, attributes);
-    }
 }

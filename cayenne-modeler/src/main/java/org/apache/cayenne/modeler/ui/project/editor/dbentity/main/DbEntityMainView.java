@@ -42,16 +42,14 @@ import org.apache.cayenne.modeler.ui.action.DbEntityCounterpartAction;
 import org.apache.cayenne.modeler.ui.action.DbEntitySyncAction;
 import org.apache.cayenne.modeler.ui.project.editor.EditorForm;
 import org.apache.cayenne.modeler.ui.project.editor.ExpressionConvertor;
-import org.apache.cayenne.modeler.ui.project.editor.query.ExistingSelectionProcessor;
 import org.apache.cayenne.validation.ValidationException;
 
 import javax.swing.*;
 import java.awt.*;
-import java.util.EventObject;
 import java.util.Objects;
 
 public class DbEntityMainView extends ProjectPanel
-        implements ExistingSelectionProcessor, DbEntityDisplayListener {
+        implements DbEntityDisplayListener {
 
     private final CMUndoableTextField name;
     private final CMUndoableTextField catalog;
@@ -175,13 +173,6 @@ public class DbEntityMainView extends ProjectPanel
         customPKSequencePanel.setVisible(visible);
         // the panel appearing or collapsing shifts everything below it
         customPKSequencePanel.getParent().revalidate();
-    }
-
-    public void processExistingSelection(EventObject e) {
-        DbEntityDisplayEvent ede = new DbEntityDisplayEvent(session.project(),
-                session.getSelectedDataMap(),
-                session.getSelectedDbEntity());
-        session.displayDbEntity(ede);
     }
 
     public void dbEntitySelected(DbEntityDisplayEvent e) {

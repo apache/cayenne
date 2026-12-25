@@ -36,8 +36,4 @@ public record DbEntityDisplayEvent(
         boolean revealing,
         EditorPart editorPart,
         EditorHighlights highlights) implements DisplayEvent {
-
-    public DbEntityDisplayEvent(Project project, DataMap dataMap, DbEntity entity) {
-        this(project, dataMap, entity, false, false, false, null, EditorHighlights.NONE);
-    }
 }

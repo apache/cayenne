@@ -27,6 +27,8 @@ import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.ui.action.CreateAttributeAction;
 import org.apache.cayenne.modeler.ui.action.RemoveAttributeAction;
 
+import java.util.List;
+
 public class RemoveEmbeddableAttributeUndoableEdit extends BaseRemovePropertyUndoableEdit {
 
     private final EmbeddableAttribute[] attributes;
@@ -49,9 +51,9 @@ public class RemoveEmbeddableAttributeUndoableEdit extends BaseRemovePropertyUnd
     public void undo() throws CannotUndoException {
         CreateAttributeAction action = globalActions.getAction(CreateAttributeAction.class);
         for (EmbeddableAttribute attr : attributes) {
-            action.createEmbAttribute(embeddable, attr);
+            action.addEmbAttribute(embeddable, attr);
         }
-        focusEmbeddable();
+        session.goToAll(embeddable, List.of(attributes));
     }
 
     @Override

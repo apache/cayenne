@@ -23,8 +23,6 @@ import org.apache.cayenne.modeler.event.model.DbEntityEvent;
 import org.apache.cayenne.map.DbAttribute;
 import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.map.DbKeyGenerator;
-import org.apache.cayenne.project.Project;
-import org.apache.cayenne.modeler.event.display.DbEntityDisplayEvent;
 import org.apache.cayenne.modeler.project.ProjectSession;
 
 import javax.swing.undo.CannotRedoException;
@@ -78,8 +76,7 @@ public class ChangePKGeneratorUndoableEdit extends CayenneUndoableEdit {
 
     private void fireEvents() {
         session.fireDbEntityEvent(DbEntityEvent.ofChange(this, dbEntity));
-        Project project = session.project();
-        session.displayDbEntity(new DbEntityDisplayEvent(project, dbEntity.getDataMap(), dbEntity));
+        session.goTo(dbEntity);
     }
 
     public boolean hasRealChange() {

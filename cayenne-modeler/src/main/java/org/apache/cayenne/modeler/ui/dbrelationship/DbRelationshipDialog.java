@@ -30,7 +30,6 @@ import org.apache.cayenne.map.DbJoin;
 import org.apache.cayenne.map.DbRelationship;
 import org.apache.cayenne.map.ObjAttribute;
 import org.apache.cayenne.map.ObjRelationship;
-import org.apache.cayenne.modeler.event.display.DbRelationshipDisplayEvent;
 import org.apache.cayenne.modeler.event.model.DbRelationshipEvent;
 import org.apache.cayenne.modeler.pref.adapters.CMTablePrefs;
 import org.apache.cayenne.modeler.project.DbRelationshipOps;
@@ -406,14 +405,7 @@ public class DbRelationshipDialog extends ProjectDialog {
             }
 
             session.fireDbRelationshipEvent(DbRelationshipEvent.ofAdd(this, relationship, dbEntity));
-
-            DbRelationshipDisplayEvent rde = new DbRelationshipDisplayEvent(
-                    session.project(),
-                    session.getSelectedDataMap(),
-                    dbEntity,
-                    relationship);
-
-            session.displayDbRelationship(rde);
+            session.goTo(relationship);
             app.getUndoManager().addEdit(
                     new CreateDbRelationshipUndoableEdit(session, relationship.getSourceEntity(),
                             new DbRelationship[]{relationship}));

@@ -21,7 +21,6 @@ package org.apache.cayenne.modeler.ui.action;
 
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.modeler.Application;
-import org.apache.cayenne.modeler.event.display.ProjectDisplayEvent;
 import org.apache.cayenne.modeler.toolkit.AppAction;
 import org.apache.cayenne.modeler.ui.MainFrame;
 
@@ -63,6 +62,6 @@ public class NewProjectAction extends AppAction {
         getProjectSession().setDirty(true);
 
         // select the new project
-        getProjectSession().displayProject(new ProjectDisplayEvent(project));
+        getProjectSession().goTo(project);
     }
 }

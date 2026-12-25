@@ -19,58 +19,45 @@
 
 package org.apache.cayenne.modeler.undo;
 
-import org.apache.cayenne.project.Project;
-import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.Procedure;
 import org.apache.cayenne.map.ProcedureParameter;
 import org.apache.cayenne.modeler.ui.action.CreateProcedureParameterAction;
 import org.apache.cayenne.modeler.ui.action.RemoveProcedureParameterAction;
 import org.apache.cayenne.modeler.project.ProjectSession;
-import org.apache.cayenne.modeler.event.display.ProcedureDisplayEvent;
 
 import javax.swing.undo.CannotRedoException;
 import javax.swing.undo.CannotUndoException;
 
 public class CreateProcedureParameterUndoableEdit extends CayenneUndoableEdit {
 
-    private Project project;
-    private DataMap dataMap;
-    private Procedure procedure;
-    private ProcedureParameter parameter;
+    private final Procedure procedure;
+    private final ProcedureParameter parameter;
 
-    public CreateProcedureParameterUndoableEdit(ProjectSession session,
-            Project project, DataMap dataMap, Procedure procedure, ProcedureParameter parameter) {
+    public CreateProcedureParameterUndoableEdit(
+            ProjectSession session,
+            Procedure procedure,
+            ProcedureParameter parameter) {
 
         super(session);
-        this.project = project;
-        this.dataMap = dataMap;
         this.procedure = procedure;
         this.parameter = parameter;
     }
 
     @Override
-    public void undo() throws CannotUndoException {
-        RemoveProcedureParameterAction action = globalActions.getAction(RemoveProcedureParameterAction.class);
-
-        if (procedure != null) {
-            action.removeProcedureParameters(procedure, new ProcedureParameter[] {
-                    parameter
-            });
-
-            session.displayProcedure(new ProcedureDisplayEvent(project, dataMap, procedure));
-        }
+    public String getPresentationName() {
+        return "Create Procedure Parameter";
     }
 
     @Override
     public void redo() throws CannotRedoException {
-        CreateProcedureParameterAction action = globalActions.getAction(CreateProcedureParameterAction.class);
-        if (procedure != null) {
-            action.createProcedureParameter(procedure, parameter);
-        }
+        globalActions.getAction(CreateProcedureParameterAction.class).addProcedureParameter(procedure, parameter);
+        session.goTo(parameter);
     }
 
     @Override
-    public String getPresentationName() {
-        return "Create Procedure Parameter";
+    public void undo() throws CannotUndoException {
+        RemoveProcedureParameterAction action = globalActions.getAction(RemoveProcedureParameterAction.class);
+        action.removeProcedureParameters(procedure, new ProcedureParameter[]{parameter});
+        session.goTo(procedure);
     }
 }

@@ -19,8 +19,6 @@
 package org.apache.cayenne.modeler.undo;
 
 import org.apache.cayenne.dbsync.merge.context.EntityMergeResult;
-import org.apache.cayenne.project.Project;
-import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.ObjAttribute;
 import org.apache.cayenne.map.ObjEntity;
 import org.apache.cayenne.map.ObjRelationship;
@@ -41,14 +39,9 @@ public class DbEntitySyncUndoableEdit extends CompoundEdit {
     }
 
     private final ProjectSession session;
-    private Project project;
-    private DataMap map;
 
-    public DbEntitySyncUndoableEdit(ProjectSession session, Project project, DataMap map) {
-        super();
+    public DbEntitySyncUndoableEdit(ProjectSession session) {
         this.session = session;
-        this.project = project;
-        this.map = map;
     }
 
     /**
@@ -61,12 +54,14 @@ public class DbEntitySyncUndoableEdit extends CompoundEdit {
             addEdit(new RemoveObjAttributeUndoableEdit(session, entity, removed));
         }
 
-        for (ObjAttribute attribute : changes.addedAttributes()) {
-            addEdit(new CreateObjAttributeUndoableEdit(session, project, map, entity, attribute));
+        if (!changes.addedAttributes().isEmpty()) {
+            ObjAttribute[] added = changes.addedAttributes().toArray(ObjAttribute[]::new);
+            addEdit(new CreateObjAttributeUndoableEdit(session, entity, added));
         }
 
-        for (ObjRelationship relationship : changes.addedRelationships()) {
-            addEdit(new CreateObjRelationshipUndoableEdit(session, entity, new ObjRelationship[]{relationship}));
+        if (!changes.addedRelationships().isEmpty()) {
+            ObjRelationship[] added = changes.addedRelationships().toArray(ObjRelationship[]::new);
+            addEdit(new CreateObjRelationshipUndoableEdit(session, entity, added));
         }
     }
 

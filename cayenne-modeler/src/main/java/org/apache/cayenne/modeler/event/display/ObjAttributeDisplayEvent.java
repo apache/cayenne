@@ -32,13 +32,4 @@ public record ObjAttributeDisplayEvent(
         EditorPart editorPart,
         EditorHighlights highlights,
         ObjAttribute... attributes) implements DisplayEvent {
-
-    public ObjAttributeDisplayEvent(
-            Project project,
-            DataMap dataMap,
-            ObjEntity entity,
-            ObjAttribute... attributes) {
-
-        this(project, dataMap, entity, false, null, EditorHighlights.NONE, attributes);
-    }
 }

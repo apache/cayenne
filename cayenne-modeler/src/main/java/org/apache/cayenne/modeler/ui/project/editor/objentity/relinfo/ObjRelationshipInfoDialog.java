@@ -29,7 +29,6 @@ import org.apache.cayenne.map.DeleteRule;
 import org.apache.cayenne.map.ObjAttribute;
 import org.apache.cayenne.map.ObjEntity;
 import org.apache.cayenne.map.ObjRelationship;
-import org.apache.cayenne.modeler.event.display.ObjRelationshipDisplayEvent;
 import org.apache.cayenne.modeler.event.model.ObjRelationshipEvent;
 import org.apache.cayenne.modeler.project.ProjectComparators;
 import org.apache.cayenne.modeler.project.ProjectSession;
@@ -328,14 +327,7 @@ public class ObjRelationshipInfoDialog extends ProjectDialog implements TreeSele
 
     private void fireObjRelationshipEvent(Object src) {
         session.fireObjRelationshipEvent(ObjRelationshipEvent.ofAdd(src, relationship, relationship.getSourceEntity()));
-
-        ObjRelationshipDisplayEvent rde = new ObjRelationshipDisplayEvent(
-                session.project(),
-                session.getSelectedDataMap(),
-                relationship.getSourceEntity(),
-                relationship);
-
-        session.displayObjRelationship(rde);
+        session.goTo(relationship);
     }
 
     /**

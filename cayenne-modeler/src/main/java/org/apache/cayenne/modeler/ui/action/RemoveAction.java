@@ -167,7 +167,7 @@ public class RemoveAction extends AppAction {
 
         if (dialog.shouldDelete(type, name)) {
             app.getUndoManager().addEdit(remove(object));
-            getProjectSession().navigator().leaveRemoved(parent, object);
+            getProjectSession().leaveRemoved(parent, object);
         }
     }
 
@@ -176,7 +176,7 @@ public class RemoveAction extends AppAction {
         ProjectNode parent = commonParent != null ? commonParent : session.project();
 
         // leave the objects before removing them, as it takes the tree long to drop thousands of selected nodes
-        session.navigator().goTo(parent);
+        session.goTo(parent);
 
         List<RemoveUndoableEdit> edits = new ArrayList<>();
         for (ProjectNode object : objects) {
@@ -189,7 +189,7 @@ public class RemoveAction extends AppAction {
         app.getUndoManager().addEdit(new RemoveCompoundUndoableEdit(session, parent, edits));
 
         // the parent is already open, but its editor may still show the removed objects
-        session.navigator().goTo(parent);
+        session.goTo(parent);
     }
 
     private void removeProcedureParameters(Procedure procedure, ProcedureParameter[] parameters) {

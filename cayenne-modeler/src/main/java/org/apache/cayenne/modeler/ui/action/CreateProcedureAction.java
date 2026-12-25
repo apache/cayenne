@@ -19,7 +19,6 @@
 
 package org.apache.cayenne.modeler.ui.action;
 
-import org.apache.cayenne.modeler.event.display.EditorHighlights;
 import org.apache.cayenne.project.ProjectNode;
 import org.apache.cayenne.modeler.event.model.ProcedureEvent;
 import org.apache.cayenne.dbsync.naming.NameBuilder;
@@ -27,7 +26,6 @@ import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.Procedure;
 import org.apache.cayenne.modeler.Application;
 import org.apache.cayenne.modeler.project.ProjectSession;
-import org.apache.cayenne.modeler.event.display.ProcedureDisplayEvent;
 import org.apache.cayenne.modeler.toolkit.AppAction;
 import org.apache.cayenne.modeler.undo.CreateProcedureUndoableEdit;
 
@@ -52,8 +50,7 @@ public class CreateProcedureAction extends AppAction {
         procedure.setSchema(map.getDefaultSchema());
         procedure.setCatalog(map.getDefaultCatalog());
         addProcedure(map, procedure);
-        session.displayProcedure(new ProcedureDisplayEvent(
-                session.project(), map, procedure, true, false, null, EditorHighlights.NONE));
+        session.goToNew(procedure);
 
         app.getUndoManager().addEdit(new CreateProcedureUndoableEdit(session, map, procedure));
     }

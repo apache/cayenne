@@ -30,7 +30,7 @@ public class ProjectDisplayEventTest {
     @Test
 	public void project() throws Exception {
 		Project d = new Project();
-		ProjectDisplayEvent e = new ProjectDisplayEvent(d);
+		ProjectDisplayEvent e = new ProjectDisplayEvent(d, false, null, EditorHighlights.NONE);
 		assertSame(d, e.project());
 	}
 

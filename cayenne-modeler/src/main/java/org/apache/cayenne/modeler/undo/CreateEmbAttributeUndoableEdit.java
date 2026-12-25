@@ -27,6 +27,8 @@ import org.apache.cayenne.modeler.ui.action.CreateAttributeAction;
 import org.apache.cayenne.modeler.ui.action.RemoveAttributeAction;
 import org.apache.cayenne.modeler.project.ProjectSession;
 
+import java.util.List;
+
 public class CreateEmbAttributeUndoableEdit extends CayenneUndoableEdit {
 
     private Embeddable embeddable;
@@ -49,8 +51,9 @@ public class CreateEmbAttributeUndoableEdit extends CayenneUndoableEdit {
         CreateAttributeAction action = globalActions
                 .getAction(CreateAttributeAction.class);
         for (EmbeddableAttribute attr : attrs) {
-            action.createEmbAttribute(embeddable, attr);
+            action.addEmbAttribute(embeddable, attr);
         }
+        session.goToAll(embeddable, List.of(attrs));
     }
 
     @Override
@@ -58,5 +61,6 @@ public class CreateEmbAttributeUndoableEdit extends CayenneUndoableEdit {
         RemoveAttributeAction action = globalActions
                 .getAction(RemoveAttributeAction.class);
         action.removeEmbeddableAttributes(embeddable, attrs);
+        session.goTo(embeddable);
     }
 }

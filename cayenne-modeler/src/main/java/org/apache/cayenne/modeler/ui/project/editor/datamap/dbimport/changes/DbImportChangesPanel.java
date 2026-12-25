@@ -358,7 +358,7 @@ public class DbImportChangesPanel extends AppPanel implements DockTool {
             ProjectNode goTo = goToAfterApply();
             applying = List.of();
             clear();
-            session.navigator().goTo(goTo);
+            session.goTo(goTo);
 
             showWarnings(errors);
             showMessage(

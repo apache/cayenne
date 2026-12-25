@@ -26,7 +26,6 @@ import org.apache.cayenne.map.Procedure;
 import org.apache.cayenne.map.ProcedureParameter;
 import org.apache.cayenne.modeler.Application;
 import org.apache.cayenne.modeler.project.ProjectSession;
-import org.apache.cayenne.modeler.event.display.ProcedureParameterDisplayEvent;
 import org.apache.cayenne.modeler.toolkit.AppAction;
 import org.apache.cayenne.modeler.undo.CreateProcedureParameterUndoableEdit;
 
@@ -36,22 +35,6 @@ public class CreateProcedureParameterAction extends AppAction {
 
     public CreateProcedureParameterAction(Application application) {
         super(application, "Create Parameter");
-    }
-
-    /**
-     * Fires events when an proc parameter was added
-     */
-    static void fireProcedureParameterEvent(
-            Object src,
-            ProjectSession session,
-            Procedure procedure,
-            ProcedureParameter parameter) {
-        session.fireProcedureParameterEvent(ProcedureParameterEvent.ofAdd(src, parameter));
-
-        session.displayProcedureParameter(new ProcedureParameterDisplayEvent(session.project(),
-                session.getSelectedDataMap(),
-                procedure,
-                parameter));
     }
 
     @Override
@@ -71,20 +54,20 @@ public class CreateProcedureParameterAction extends AppAction {
             ProcedureParameter parameter = new ProcedureParameter();
             parameter.setName(NameBuilder.of(parameter, procedure).build());
 
-            createProcedureParameter(procedure, parameter);
+            addProcedureParameter(procedure, parameter);
+            session.goTo(parameter);
 
             app.getUndoManager().addEdit(
-                    new CreateProcedureParameterUndoableEdit(session,
-                            session.project(), session.getSelectedDataMap(),
-                            procedure, parameter
-                    )
-            );
+                    new CreateProcedureParameterUndoableEdit(session, procedure, parameter));
         }
     }
 
-    public void createProcedureParameter(Procedure procedure, ProcedureParameter parameter) {
+    /**
+     * Adds a parameter to a Procedure, with no navigation to it.
+     */
+    public void addProcedureParameter(Procedure procedure, ProcedureParameter parameter) {
         procedure.addCallParameter(parameter);
-        fireProcedureParameterEvent(this, getProjectSession(), procedure, parameter);
+        getProjectSession().fireProcedureParameterEvent(ProcedureParameterEvent.ofAdd(this, parameter));
     }
 
     /**

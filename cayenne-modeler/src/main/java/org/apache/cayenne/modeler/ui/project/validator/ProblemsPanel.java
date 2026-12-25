@@ -414,14 +414,14 @@ public class ProblemsPanel extends AppPanel implements DockTool {
     }
 
     void goTo(ValidationFailure failure) {
-        session.navigator().goTo(
+        session.goTo(
                 failure.getSource(),
                 InspectionParts.partOf(ValidationState.inspectionOf(failure)),
                 new ProblemHighlights(state, ProjectObjects.ownerOf(failure.getSource())));
     }
 
     private void goToObject(Object object) {
-        session.navigator().goTo(object, null, new ProblemHighlights(state, object));
+        session.goTo(object, null, new ProblemHighlights(state, object));
     }
 
     private void turnOff(Inspection inspection) {

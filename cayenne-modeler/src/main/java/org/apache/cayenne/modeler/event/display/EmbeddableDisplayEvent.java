@@ -33,8 +33,4 @@ public record EmbeddableDisplayEvent(
         boolean revealing,
         EditorPart editorPart,
         EditorHighlights highlights) implements DisplayEvent {
-
-    public EmbeddableDisplayEvent(Project project, DataMap dataMap, Embeddable embeddable) {
-        this(project, dataMap, embeddable, false, false, null, EditorHighlights.NONE);
-    }
 }

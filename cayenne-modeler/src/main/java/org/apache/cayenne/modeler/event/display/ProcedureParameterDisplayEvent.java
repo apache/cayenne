@@ -32,13 +32,4 @@ public record ProcedureParameterDisplayEvent(
         EditorPart editorPart,
         EditorHighlights highlights,
         ProcedureParameter... parameters) implements DisplayEvent {
-
-    public ProcedureParameterDisplayEvent(
-            Project project,
-            DataMap dataMap,
-            Procedure procedure,
-            ProcedureParameter... parameters) {
-
-        this(project, dataMap, procedure, false, null, EditorHighlights.NONE, parameters);
-    }
 }

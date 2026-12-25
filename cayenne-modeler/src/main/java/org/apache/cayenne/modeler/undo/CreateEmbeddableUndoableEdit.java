@@ -49,14 +49,14 @@ public class CreateEmbeddableUndoableEdit extends CayenneUndoableEdit {
                 .getAction(CreateEmbeddableAction.class);
 
         action.addEmbeddable(dataMap, embeddable);
-        session.navigator().goTo(embeddable);
+        session.goTo(embeddable);
     }
 
     @Override
     public void undo() throws CannotUndoException {
         RemoveAction action = globalActions.getAction(RemoveAction.class);
         action.removeEmbeddable(dataMap, embeddable);
-        session.navigator().leaveRemoved(dataMap, embeddable);
+        session.leaveRemoved(dataMap, embeddable);
     }
 
 }

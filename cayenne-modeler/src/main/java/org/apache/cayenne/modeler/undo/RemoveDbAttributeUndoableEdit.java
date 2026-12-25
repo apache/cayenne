@@ -27,6 +27,8 @@ import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.ui.action.CreateAttributeAction;
 import org.apache.cayenne.modeler.ui.action.RemoveAttributeAction;
 
+import java.util.List;
+
 public class RemoveDbAttributeUndoableEdit extends BaseRemovePropertyUndoableEdit {
 
     private final DbAttribute[] attributes;
@@ -48,9 +50,9 @@ public class RemoveDbAttributeUndoableEdit extends BaseRemovePropertyUndoableEdi
     public void undo() throws CannotUndoException {
         CreateAttributeAction action = globalActions.getAction(CreateAttributeAction.class);
         for (DbAttribute attr : attributes) {
-            action.createDbAttribute(dbEntity.getDataMap(), dbEntity, attr);
+            action.addDbAttribute(dbEntity, attr);
         }
-        focusDBEntity();
+        session.goToAll(dbEntity, List.of(attributes));
     }
 
     @Override

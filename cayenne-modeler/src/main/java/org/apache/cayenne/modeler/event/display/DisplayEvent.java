@@ -22,7 +22,29 @@ package org.apache.cayenne.modeler.event.display;
 /**
  * A request to display a project object.
  */
-public interface DisplayEvent {
+public sealed interface DisplayEvent permits
+        DataMapDisplayEvent,
+        DbAttributeDisplayEvent,
+        DbEntityDisplayEvent,
+        DbRelationshipDisplayEvent,
+        EmbeddableAttributeDisplayEvent,
+        EmbeddableDisplayEvent,
+        MultipleObjectsDisplayEvent,
+        ObjAttributeDisplayEvent,
+        ObjEntityDisplayEvent,
+        ObjRelationshipDisplayEvent,
+        ProcedureDisplayEvent,
+        ProcedureParameterDisplayEvent,
+        ProjectDisplayEvent,
+        QueryDisplayEvent {
+
+    /**
+     * Returns whether to switch the editor of the object to its first tab, e.g. for an object that was just created.
+     * The event is delivered even if the object is displayed already.
+     */
+    default boolean mainTabFocus() {
+        return false;
+    }
 
     /**
      * Returns whether the user asked to go to the object from elsewhere, such as a problem or a search result. The

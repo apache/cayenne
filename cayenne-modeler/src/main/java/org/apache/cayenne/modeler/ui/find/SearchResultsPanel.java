@@ -102,7 +102,7 @@ public class SearchResultsPanel extends AppPanel implements DockTool {
     }
 
     void goTo(Object object) {
-        session.navigator().goTo(object);
+        session.goTo(object);
     }
 
     @Override

@@ -21,7 +21,6 @@ package org.apache.cayenne.modeler.ui.project.editor.objentity.main;
 
 import com.jgoodies.forms.builder.DefaultFormBuilder;
 import com.jgoodies.forms.layout.FormLayout;
-import org.apache.cayenne.project.Project;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.map.EntityResolver;
@@ -51,19 +50,17 @@ import org.apache.cayenne.modeler.ui.project.editor.EditorForm;
 import org.apache.cayenne.modeler.ui.project.editor.ExpressionConvertor;
 import org.apache.cayenne.modeler.ui.project.editor.objentity.classname.ClassNameUpdaterController;
 import org.apache.cayenne.modeler.ui.project.editor.objentity.duplicates.DuplicatedAttributesDialog;
-import org.apache.cayenne.modeler.ui.project.editor.query.ExistingSelectionProcessor;
 import org.apache.cayenne.validation.ValidationException;
 
 import javax.swing.*;
 import java.awt.*;
 import java.util.Arrays;
-import java.util.EventObject;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
-public class ObjEntityMainView extends ProjectPanel implements ObjEntityDisplayListener, ExistingSelectionProcessor {
+public class ObjEntityMainView extends ProjectPanel implements ObjEntityDisplayListener {
 
     private static final ObjEntity NO_INHERITANCE = new ObjEntity("Direct Mapping to Table/View");
 
@@ -216,18 +213,15 @@ public class ObjEntityMainView extends ProjectPanel implements ObjEntityDisplayL
                 dbEntityCombo.getModel().setSelectedItem(entity.getDbEntity());
                 superClassName.setText(entity.getSuperClassName());
 
-                // fire both ObjEntityEvent and ObjEntityDisplayEvent;
-                // the latter is to update attribute and relationship display
-                Project project = session.project();
-                DataMap map = session.getSelectedDataMap();
                 session.fireObjEntityEvent(ObjEntityEvent.ofChange(this, entity));
-                session.displayObjEntity(new ObjEntityDisplayEvent(project, map, entity));
+                // display the entity again, as its inherited attributes and relationships are different now
+                session.goTo(entity);
             }
         });
 
         tableLabel.addActionListener(e -> {
             // Jump to DbEntity of the current ObjEntity
-            session.navigator().goTo(session.getSelectedObjEntity().getDbEntity());
+            session.goTo(session.getSelectedObjEntity().getDbEntity());
         });
 
         readOnly.addItemListener(e -> {
@@ -395,15 +389,6 @@ public class ObjEntityMainView extends ProjectPanel implements ObjEntityDisplayL
     void toggleEnabled(boolean directTableMapping) {
         superClassName.setEnabled(directTableMapping);
         superclassLabel.setEnabled(directTableMapping);
-    }
-
-    public void processExistingSelection(EventObject e) {
-
-        ObjEntityDisplayEvent ede = new ObjEntityDisplayEvent(
-                session.project(),
-                session.getSelectedDataMap(),
-                session.getSelectedObjEntity());
-        session.displayObjEntity(ede);
     }
 
     public void objEntitySelected(ObjEntityDisplayEvent e) {

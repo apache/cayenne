@@ -35,6 +35,6 @@ public class ShowInspectionsAction extends AppAction {
     @Override
     public void performAction(ActionEvent e) {
         ProjectSession session = getProjectSession();
-        session.navigator().goTo(session.project(), EditorPart.INSPECTIONS, EditorHighlights.NONE);
+        session.goTo(session.project(), EditorPart.INSPECTIONS, EditorHighlights.NONE);
     }
 }

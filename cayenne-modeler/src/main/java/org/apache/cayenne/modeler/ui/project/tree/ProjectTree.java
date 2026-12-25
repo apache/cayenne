@@ -22,10 +22,8 @@ package org.apache.cayenne.modeler.ui.project.tree;
 import org.apache.cayenne.project.ProjectNode;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.map.DataMap;
-import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.map.Embeddable;
 import org.apache.cayenne.map.Entity;
-import org.apache.cayenne.map.ObjEntity;
 import org.apache.cayenne.map.Procedure;
 import org.apache.cayenne.map.NamedQuery;
 import org.apache.cayenne.modeler.event.display.DataMapDisplayEvent;
@@ -34,7 +32,6 @@ import org.apache.cayenne.modeler.event.display.DbEntityDisplayEvent;
 import org.apache.cayenne.modeler.event.display.DbEntityDisplayListener;
 import org.apache.cayenne.modeler.event.display.ProjectDisplayEvent;
 import org.apache.cayenne.modeler.event.display.ProjectDisplayListener;
-import org.apache.cayenne.modeler.event.display.EditorHighlights;
 import org.apache.cayenne.modeler.event.display.EmbeddableDisplayEvent;
 import org.apache.cayenne.modeler.event.display.EmbeddableDisplayListener;
 import org.apache.cayenne.modeler.event.display.MultipleObjectsDisplayEvent;
@@ -277,8 +274,7 @@ public class ProjectTree extends JTree
                             projectParentPath = createProjectPath(parentPath);
                         }
 
-                        session.displayMultipleObjects(new MultipleObjectsDisplayEvent(
-                                projectParentPath, projectPaths));
+                        session.treeSelectionChanged(projectParentPath, projectPaths);
                     } else if (paths.length == 1) {
                         processSelection(paths[0]);
                     }
@@ -642,54 +638,12 @@ public class ProjectTree extends JTree
         Object[] data = getUserObjects(currentNode);
         if (data.length == 0) {
             // this should clear the right-side panel
-            session.displayProject(new ProjectDisplayEvent(
-                    session.project()));
+            session.treeSelectionChanged(session.project());
             return;
         }
 
-        Project project = session.project();
-        Object obj = data[data.length - 1];
-        if (obj instanceof Project selected) {
-            session.displayProject(new ProjectDisplayEvent(selected));
-        } else if (obj instanceof DataMap dm) {
-            session.displayDataMap(new DataMapDisplayEvent(
-                    project,
-                    dm));
-        } else if (obj instanceof ObjEntity oe) {
-            session.displayObjEntity(new ObjEntityDisplayEvent(
-                    project,
-                    (DataMap) data[data.length - 2],
-                    oe,
-                    false,
-                    true,
-                    false,
-                    null,
-                    EditorHighlights.NONE));
-        } else if (obj instanceof DbEntity de) {
-            session.displayDbEntity(new DbEntityDisplayEvent(
-                    project,
-                    (DataMap) data[data.length - 2],
-                    de,
-                    false,
-                    true,
-                    false,
-                    null,
-                    EditorHighlights.NONE));
-        } else if (obj instanceof Embeddable emb) {
-            session.displayEmbeddable(new EmbeddableDisplayEvent(
-                    project,
-                    (DataMap) data[data.length - 2],
-                    emb));
-        } else if (obj instanceof Procedure proc) {
-            session.displayProcedure(new ProcedureDisplayEvent(
-                    project,
-                    (DataMap) data[data.length - 2],
-                    proc));
-        } else if (obj instanceof NamedQuery qd) {
-            session.displayQuery(new QueryDisplayEvent(
-                    project,
-                    (DataMap) data[data.length - 2],
-                    qd));
+        if (data[data.length - 1] instanceof ProjectNode selected) {
+            session.treeSelectionChanged(selected);
         }
 
         scrollPathToVisible(path);

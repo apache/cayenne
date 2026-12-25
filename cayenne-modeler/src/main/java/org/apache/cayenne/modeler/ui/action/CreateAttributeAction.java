@@ -20,11 +20,9 @@
 package org.apache.cayenne.modeler.ui.action;
 
 import org.apache.cayenne.project.ProjectNode;
-import org.apache.cayenne.project.Project;
 import org.apache.cayenne.db.TypesMapping;
 import org.apache.cayenne.dbsync.naming.NameBuilder;
 import org.apache.cayenne.map.Attribute;
-import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.DbAttribute;
 import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.map.Embeddable;
@@ -37,9 +35,6 @@ import org.apache.cayenne.modeler.event.model.DbAttributeEvent;
 import org.apache.cayenne.modeler.event.model.EmbeddableAttributeEvent;
 import org.apache.cayenne.modeler.Application;
 import org.apache.cayenne.modeler.project.ProjectSession;
-import org.apache.cayenne.modeler.event.display.DbAttributeDisplayEvent;
-import org.apache.cayenne.modeler.event.display.EmbeddableAttributeDisplayEvent;
-import org.apache.cayenne.modeler.event.display.ObjAttributeDisplayEvent;
 import org.apache.cayenne.modeler.toolkit.AppAction;
 import org.apache.cayenne.modeler.undo.CreateDbAttributeUndoableEdit;
 import org.apache.cayenne.modeler.undo.CreateObjAttributeUndoableEdit;
@@ -49,45 +44,6 @@ import java.awt.event.ActionEvent;
 
 
 public class CreateAttributeAction extends AppAction {
-
-    static void fireEmbeddableAttributeEvent(Object src, ProjectSession session, Embeddable embeddable, EmbeddableAttribute attr) {
-
-        session.fireEmbeddableAttributeEvent(EmbeddableAttributeEvent.ofAdd(src, attr, embeddable));
-
-        Project project = session.project();
-        EmbeddableAttributeDisplayEvent e = new EmbeddableAttributeDisplayEvent(
-                project, session.getSelectedDataMap(), embeddable, attr);
-
-        session.displayEmbeddableAttribute(e);
-    }
-
-    /**
-     * Fires events when an obj attribute was added
-     */
-    static void fireObjAttributeEvent(Object src, ProjectSession session, DataMap map, ObjEntity objEntity,
-                                      ObjAttribute attr) {
-
-        session.fireObjAttributeEvent(ObjAttributeEvent.ofAdd(src, attr, objEntity));
-
-        Project project = session.project();
-
-        ObjAttributeDisplayEvent ade = new ObjAttributeDisplayEvent(project, map, objEntity, attr);
-
-        session.displayObjAttribute(ade);
-    }
-
-    /**
-     * Fires events when a db attribute was added
-     */
-    static void fireDbAttributeEvent(Object src, ProjectSession session, DataMap map, DbEntity dbEntity,
-                                     DbAttribute attr) {
-        session.fireDbAttributeEvent(DbAttributeEvent.ofAdd(src, attr, dbEntity));
-
-        Project project = session.project();
-        DbAttributeDisplayEvent ade = new DbAttributeDisplayEvent(project, map, dbEntity, attr);
-
-        session.displayDbAttribute(ade);
-    }
 
     public CreateAttributeAction(Application application) {
         super(application, "Create Attribute");
@@ -113,7 +69,8 @@ public class CreateAttributeAction extends AppAction {
                     .of(attr, embeddable)
                     .build());
 
-            createEmbAttribute(embeddable, attr);
+            addEmbAttribute(embeddable, attr);
+            session.goTo(attr);
 
             app.getUndoManager().addEdit(
                     new CreateEmbAttributeUndoableEdit(getProjectSession(), embeddable, new EmbeddableAttribute[]{attr}));
@@ -126,11 +83,11 @@ public class CreateAttributeAction extends AppAction {
             ObjAttribute attr = new ObjAttribute();
             attr.setName(NameBuilder.of(attr, objEntity).build());
 
-            createObjAttribute(session.getSelectedDataMap(), objEntity, attr);
+            addObjAttribute(objEntity, attr);
+            session.goTo(attr);
 
             app.getUndoManager().addEdit(
-                    new CreateObjAttributeUndoableEdit(session, session.project(),
-                            session.getSelectedDataMap(), objEntity, attr));
+                    new CreateObjAttributeUndoableEdit(session, objEntity, new ObjAttribute[]{attr}));
         } else if (getProjectSession().getSelectedDbEntity() != null) {
             DbEntity dbEntity = getProjectSession().getSelectedDbEntity();
 
@@ -139,27 +96,36 @@ public class CreateAttributeAction extends AppAction {
             attr.setType(TypesMapping.NOT_DEFINED);
             attr.setEntity(dbEntity);
 
-            createDbAttribute(session.getSelectedDataMap(), dbEntity, attr);
+            addDbAttribute(dbEntity, attr);
+            session.goTo(attr);
 
             app.getUndoManager().addEdit(
-                    new CreateDbAttributeUndoableEdit(session, session.project(),
-                            session.getSelectedDataMap(), dbEntity, attr));
+                    new CreateDbAttributeUndoableEdit(session, dbEntity, attr));
         }
     }
 
-    public void createEmbAttribute(Embeddable embeddable, EmbeddableAttribute attr) {
+    /**
+     * Adds an attribute to an Embeddable, with no navigation to it.
+     */
+    public void addEmbAttribute(Embeddable embeddable, EmbeddableAttribute attr) {
         embeddable.addAttribute(attr);
-        fireEmbeddableAttributeEvent(this, getProjectSession(), embeddable, attr);
+        getProjectSession().fireEmbeddableAttributeEvent(EmbeddableAttributeEvent.ofAdd(this, attr, embeddable));
     }
 
-    public void createObjAttribute(DataMap map, ObjEntity objEntity, ObjAttribute attr) {
+    /**
+     * Adds an attribute to an ObjEntity, with no navigation to it.
+     */
+    public void addObjAttribute(ObjEntity objEntity, ObjAttribute attr) {
         objEntity.addAttribute(attr);
-        fireObjAttributeEvent(this, getProjectSession(), map, objEntity, attr);
+        getProjectSession().fireObjAttributeEvent(ObjAttributeEvent.ofAdd(this, attr, objEntity));
     }
 
-    public void createDbAttribute(DataMap map, DbEntity dbEntity, DbAttribute attr) {
+    /**
+     * Adds an attribute to a DbEntity, with no navigation to it.
+     */
+    public void addDbAttribute(DbEntity dbEntity, DbAttribute attr) {
         dbEntity.addAttribute(attr);
-        fireDbAttributeEvent(this, getProjectSession(), map, dbEntity, attr);
+        getProjectSession().fireDbAttributeEvent(DbAttributeEvent.ofAdd(this, attr, dbEntity));
     }
 
     /**

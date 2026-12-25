@@ -22,7 +22,6 @@ import com.jgoodies.forms.builder.PanelBuilder;
 import com.jgoodies.forms.layout.CellConstraints;
 import com.jgoodies.forms.layout.FormLayout;
 import com.jgoodies.forms.layout.RowSpec;
-import org.apache.cayenne.project.Project;
 import org.apache.cayenne.map.DbAttribute;
 import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.map.DbRelationship;
@@ -30,8 +29,6 @@ import org.apache.cayenne.map.Embeddable;
 import org.apache.cayenne.map.EmbeddableAttribute;
 import org.apache.cayenne.map.EmbeddedAttribute;
 import org.apache.cayenne.map.ObjAttribute;
-import org.apache.cayenne.modeler.event.display.ObjAttributeDisplayEvent;
-import org.apache.cayenne.modeler.event.display.ObjEntityDisplayEvent;
 import org.apache.cayenne.modeler.event.model.ObjAttributeEvent;
 import org.apache.cayenne.modeler.event.model.ObjEntityEvent;
 import org.apache.cayenne.modeler.toolkit.columnview.ColumnViewPanel;
@@ -614,16 +611,8 @@ public class ObjAttributeInfoDialog extends ProjectDialog implements TreeSelecti
 
         session.fireObjEntityEvent(ObjEntityEvent.ofChange(this, model.getEntity()));
 
-        Project project = session.project();
-        ObjEntityDisplayEvent event = new ObjEntityDisplayEvent(project,
-                session.getSelectedDataMap(), session.getSelectedObjEntity());
-        session.displayObjEntity(event);
-
         session.fireObjAttributeEvent(ObjAttributeEvent.ofChange(this, attributeSaved, model.getEntity()));
-
-        ObjAttributeDisplayEvent eventAttr = new ObjAttributeDisplayEvent(project,
-                session.getSelectedDataMap(), session.getSelectedObjEntity(), attributeSaved);
-        session.displayObjAttribute(eventAttr);
+        session.goTo(attributeSaved);
     }
 
     private Map<String, String> getCurrentOverrideAttribute() {

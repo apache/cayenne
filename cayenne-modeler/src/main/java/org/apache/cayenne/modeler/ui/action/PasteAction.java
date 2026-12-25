@@ -131,18 +131,18 @@ public class PasteAction extends AppAction implements FlavorListener {
     }
 
     /**
-     * Goes to the pasted object, or if there are many, to the object they were pasted to. The members, such as
-     * attributes, are displayed when they are pasted.
+     * Goes to the pasted objects, or if there are many of them in a project or a DataMap, to that project or DataMap.
      */
     public void goToPasted(Object where, List<?> objects) {
-        if (where instanceof Project || where instanceof DataMap) {
-            getProjectSession().navigator().goTo(objects.size() == 1 ? objects.getFirst() : where);
+        if (objects.size() > 1 && (where instanceof Project || where instanceof DataMap)) {
+            getProjectSession().goTo(where);
+        } else {
+            getProjectSession().goToAll(where, objects);
         }
     }
 
     /**
-     * Pastes a single object. There is no navigation to the objects of a project or a DataMap, see
-     * {@link #goToPasted(Object, List)}.
+     * Pastes a single object, with no navigation to it, see {@link #goToPasted(Object, List)}.
      */
     public void paste(Object where, Object content) {
 
@@ -304,9 +304,7 @@ public class PasteAction extends AppAction implements FlavorListener {
                         .preferredName(attr.getName())
                         .build());
 
-                dbEntity.addAttribute(attr);
-                CreateAttributeAction.fireDbAttributeEvent(this, session, session
-                        .getSelectedDataMap(), dbEntity, attr);
+                actions.getAction(CreateAttributeAction.class).addDbAttribute(dbEntity, attr);
             } else if (content instanceof DbRelationship rel) {
                 rel.setName(NameBuilder
                         .of(rel, dbEntity)
@@ -314,12 +312,7 @@ public class PasteAction extends AppAction implements FlavorListener {
                         .dupesPattern(COPY_PATTERN)
                         .build());
 
-                dbEntity.addRelationship(rel);
-                CreateRelationshipAction.fireDbRelationshipEvent(
-                        this,
-                        session,
-                        dbEntity,
-                        rel);
+                actions.getAction(CreateRelationshipAction.class).addDbRelationship(dbEntity, rel);
             }
         } else if (where instanceof ObjEntity objEntity) {
 
@@ -330,9 +323,7 @@ public class PasteAction extends AppAction implements FlavorListener {
                         .dupesPattern(COPY_PATTERN)
                         .build());
 
-                objEntity.addAttribute(attr);
-                CreateAttributeAction.fireObjAttributeEvent(this, session, session
-                        .getSelectedDataMap(), objEntity, attr);
+                actions.getAction(CreateAttributeAction.class).addObjAttribute(objEntity, attr);
             } else if (content instanceof ObjRelationship rel) {
                 rel.setName(NameBuilder
                         .of(rel, objEntity)
@@ -340,12 +331,7 @@ public class PasteAction extends AppAction implements FlavorListener {
                         .dupesPattern(COPY_PATTERN)
                         .build());
 
-                objEntity.addRelationship(rel);
-                CreateRelationshipAction.fireObjRelationshipEvent(
-                        this,
-                        session,
-                        objEntity,
-                        rel);
+                actions.getAction(CreateRelationshipAction.class).addObjRelationship(objEntity, rel);
             }
         } else if (where instanceof Embeddable embeddable) {
 
@@ -356,12 +342,7 @@ public class PasteAction extends AppAction implements FlavorListener {
                         .dupesPattern(COPY_PATTERN)
                         .build());
 
-                embeddable.addAttribute(attr);
-                CreateAttributeAction.fireEmbeddableAttributeEvent(
-                        this,
-                        session,
-                        embeddable,
-                        attr);
+                actions.getAction(CreateAttributeAction.class).addEmbAttribute(embeddable, attr);
             }
 
         } else if (where instanceof Procedure procedure) {
@@ -375,12 +356,7 @@ public class PasteAction extends AppAction implements FlavorListener {
                         .dupesPattern(COPY_PATTERN)
                         .build());
 
-                procedure.addCallParameter(param);
-                CreateProcedureParameterAction.fireProcedureParameterEvent(
-                        this,
-                        session,
-                        procedure,
-                        param);
+                actions.getAction(CreateProcedureParameterAction.class).addProcedureParameter(procedure, param);
             }
 
         }

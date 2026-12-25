@@ -32,13 +32,4 @@ public record DbRelationshipDisplayEvent(
         EditorPart editorPart,
         EditorHighlights highlights,
         DbRelationship... relationships) implements DisplayEvent {
-
-    public DbRelationshipDisplayEvent(
-            Project project,
-            DataMap dataMap,
-            DbEntity entity,
-            DbRelationship... relationships) {
-
-        this(project, dataMap, entity, false, null, EditorHighlights.NONE, relationships);
-    }
 }

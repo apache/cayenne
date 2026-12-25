@@ -19,14 +19,12 @@
 
 package org.apache.cayenne.modeler.ui.action;
 
-import org.apache.cayenne.modeler.event.display.EditorHighlights;
 import org.apache.cayenne.project.ProjectNode;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.dbsync.naming.NameBuilder;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.modeler.Application;
 import org.apache.cayenne.modeler.project.ProjectSession;
-import org.apache.cayenne.modeler.event.display.DataMapDisplayEvent;
 import org.apache.cayenne.modeler.event.model.DataMapEvent;
 import org.apache.cayenne.modeler.toolkit.AppAction;
 import org.apache.cayenne.modeler.undo.CreateDataMapUndoableEdit;
@@ -77,7 +75,7 @@ public class CreateDataMapAction extends AppAction {
         DataMap map = new DataMap();
         map.setName(NameBuilder.of(map, project).build());
         addNewDataMap(this, session, map);
-        session.displayDataMap(new DataMapDisplayEvent(project, map, true, false, null, EditorHighlights.NONE));
+        session.goToNew(map);
 
         app.getUndoManager().addEdit(new CreateDataMapUndoableEdit(session, project, map));
     }

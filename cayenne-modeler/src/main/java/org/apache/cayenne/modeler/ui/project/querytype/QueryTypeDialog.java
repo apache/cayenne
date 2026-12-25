@@ -26,7 +26,6 @@ import org.apache.cayenne.dbsync.naming.NameBuilder;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.ObjEntity;
 import org.apache.cayenne.map.NamedQuery;
-import org.apache.cayenne.modeler.event.display.QueryDisplayEvent;
 import org.apache.cayenne.modeler.event.model.QueryEvent;
 import org.apache.cayenne.modeler.toolkit.buttons.CMButtonPanel;
 import org.apache.cayenne.modeler.toolkit.ProjectDialog;
@@ -112,7 +111,7 @@ public class QueryTypeDialog extends ProjectDialog {
         app.getUndoManager().addEdit(new CreateQueryUndoableEdit(session, project, dataMap, query));
 
         session.fireQueryEvent(QueryEvent.ofAdd(this, query, dataMap));
-        session.displayQuery(new QueryDisplayEvent(project, dataMap, query));
+        session.goTo(query);
         dispose();
     }
 

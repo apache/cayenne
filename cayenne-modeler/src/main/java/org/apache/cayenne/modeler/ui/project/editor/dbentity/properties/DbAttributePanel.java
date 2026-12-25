@@ -22,7 +22,6 @@ import org.apache.cayenne.db.TypesMapping;
 import org.apache.cayenne.map.DbAttribute;
 import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.modeler.event.display.EditorPart;
-import org.apache.cayenne.modeler.event.display.DbAttributeDisplayEvent;
 import org.apache.cayenne.modeler.event.display.DbEntityDisplayEvent;
 import org.apache.cayenne.modeler.event.display.DbEntityDisplayListener;
 import org.apache.cayenne.modeler.event.display.TablePopupHandler;
@@ -232,11 +231,7 @@ public class DbAttributePanel extends ProjectPanel implements DbEntityDisplayLis
             }
         }
 
-        session.displayDbAttribute(new DbAttributeDisplayEvent(
-                session.getSelectedProject(),
-                session.getSelectedDataMap(),
-                session.getSelectedDbEntity(),
-                attrs));
+        session.memberSelectionChanged(session.getSelectedDbEntity(), attrs);
 
         parentPanel.updateActions(attrs);
     }

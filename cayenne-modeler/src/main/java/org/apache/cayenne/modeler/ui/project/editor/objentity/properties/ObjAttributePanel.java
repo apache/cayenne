@@ -23,7 +23,6 @@ import org.apache.cayenne.map.Embeddable;
 import org.apache.cayenne.map.ObjAttribute;
 import org.apache.cayenne.map.ObjEntity;
 import org.apache.cayenne.modeler.event.display.EditorPart;
-import org.apache.cayenne.modeler.event.display.ObjAttributeDisplayEvent;
 import org.apache.cayenne.modeler.event.display.ObjEntityDisplayEvent;
 import org.apache.cayenne.modeler.event.display.ObjEntityDisplayListener;
 import org.apache.cayenne.modeler.event.display.TablePopupHandler;
@@ -482,11 +481,7 @@ public class ObjAttributePanel extends ProjectPanel implements ObjEntityDisplayL
             editMenu.setEnabled(editEnabled);
         }
 
-        session.displayObjAttribute(new ObjAttributeDisplayEvent(
-                session.getSelectedProject(),
-                session.getSelectedDataMap(),
-                session.getSelectedObjEntity(),
-                attrs));
+        session.memberSelectionChanged(session.getSelectedObjEntity(), attrs);
 
         parentPanel.updateActions(attrs);
     }

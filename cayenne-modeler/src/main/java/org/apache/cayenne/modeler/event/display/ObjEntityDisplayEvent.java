@@ -36,8 +36,4 @@ public record ObjEntityDisplayEvent(
         boolean revealing,
         EditorPart editorPart,
         EditorHighlights highlights) implements DisplayEvent {
-
-    public ObjEntityDisplayEvent(Project project, DataMap dataMap, ObjEntity entity) {
-        this(project, dataMap, entity, false, false, false, null, EditorHighlights.NONE);
-    }
 }

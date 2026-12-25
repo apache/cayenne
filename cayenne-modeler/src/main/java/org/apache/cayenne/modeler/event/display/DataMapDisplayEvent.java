@@ -32,8 +32,4 @@ public record DataMapDisplayEvent(
         boolean revealing,
         EditorPart editorPart,
         EditorHighlights highlights) implements DisplayEvent {
-
-    public DataMapDisplayEvent(Project project, DataMap dataMap) {
-        this(project, dataMap, false, false, null, EditorHighlights.NONE);
-    }
 }

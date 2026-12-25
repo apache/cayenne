@@ -21,13 +21,13 @@ package org.apache.cayenne.modeler.undo;
 import javax.swing.undo.CannotRedoException;
 import javax.swing.undo.CannotUndoException;
 
-import org.apache.cayenne.project.Project;
 import org.apache.cayenne.map.ObjEntity;
 import org.apache.cayenne.map.ObjRelationship;
-import org.apache.cayenne.modeler.event.display.ObjEntityDisplayEvent;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.ui.action.CreateRelationshipAction;
 import org.apache.cayenne.modeler.ui.action.RemoveRelationshipAction;
+
+import java.util.List;
 
 public class CreateObjRelationshipUndoableEdit extends CayenneUndoableEdit {
 
@@ -49,15 +49,15 @@ public class CreateObjRelationshipUndoableEdit extends CayenneUndoableEdit {
     public void redo() throws CannotRedoException {
         CreateRelationshipAction action = globalActions.getAction(CreateRelationshipAction.class);
         for (ObjRelationship rel : relationships) {
-            action.createObjRelationship(objEntity, rel);
+            action.addObjRelationship(objEntity, rel);
         }
+        session.goToAll(objEntity, List.of(relationships));
     }
 
     @Override
     public void undo() throws CannotUndoException {
         RemoveRelationshipAction action = globalActions.getAction(RemoveRelationshipAction.class);
-        Project project = session.project();
         action.removeObjRelationships(objEntity, relationships);
-        session.displayObjEntity(new ObjEntityDisplayEvent(project, objEntity.getDataMap(), objEntity));
+        session.goTo(objEntity);
     }
 }

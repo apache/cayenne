@@ -27,6 +27,8 @@ import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.ui.action.CreateRelationshipAction;
 import org.apache.cayenne.modeler.ui.action.RemoveRelationshipAction;
 
+import java.util.List;
+
 public class RemoveDbRelationshipUndoableEdit extends BaseRemovePropertyUndoableEdit {
 
     private final DbRelationship[] relationships;
@@ -53,8 +55,8 @@ public class RemoveDbRelationshipUndoableEdit extends BaseRemovePropertyUndoable
     public void undo() throws CannotUndoException {
         CreateRelationshipAction action = globalActions.getAction(CreateRelationshipAction.class);
         for (DbRelationship rel : relationships) {
-            action.createDbRelationship(dbEntity, rel);
+            action.addDbRelationship(dbEntity, rel);
         }
-        focusDBEntity();
+        session.goToAll(dbEntity, List.of(relationships));
     }
 }

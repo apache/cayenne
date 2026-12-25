@@ -19,9 +19,7 @@
 
 package org.apache.cayenne.modeler.ui.action;
 
-import org.apache.cayenne.dbsync.merge.context.EntityMergeSupport;
 import org.apache.cayenne.project.ProjectNode;
-import org.apache.cayenne.project.Project;
 import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.map.DbRelationship;
 import org.apache.cayenne.map.Entity;
@@ -31,43 +29,13 @@ import org.apache.cayenne.map.Relationship;
 import org.apache.cayenne.modeler.event.model.ObjRelationshipEvent;
 import org.apache.cayenne.modeler.event.model.DbRelationshipEvent;
 import org.apache.cayenne.modeler.Application;
-import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.toolkit.AppAction;
 import org.apache.cayenne.modeler.ui.dbrelationship.DbRelationshipDialog;
 import org.apache.cayenne.modeler.ui.project.editor.objentity.relinfo.ObjRelationshipInfoDialog;
-import org.apache.cayenne.modeler.event.display.DbRelationshipDisplayEvent;
-import org.apache.cayenne.modeler.event.display.ObjRelationshipDisplayEvent;
 
 import java.awt.event.ActionEvent;
 
 public class CreateRelationshipAction extends AppAction {
-
-    /**
-     * Fires events when a obj rel was added
-     */
-    static void fireObjRelationshipEvent(Object src, ProjectSession session, ObjEntity objEntity,
-                                         ObjRelationship rel) {
-
-        session.fireObjRelationshipEvent(ObjRelationshipEvent.ofAdd(src, rel, objEntity));
-
-        Project project = session.project();
-        ObjRelationshipDisplayEvent rde = new ObjRelationshipDisplayEvent(project, session.getSelectedDataMap(), objEntity, rel);
-
-        session.displayObjRelationship(rde);
-    }
-
-    /**
-     * Fires events when a db rel was added
-     */
-    static void fireDbRelationshipEvent(Object src, ProjectSession session, DbEntity dbEntity, DbRelationship rel) {
-
-        session.fireDbRelationshipEvent(DbRelationshipEvent.ofAdd(src, rel, dbEntity));
-
-        Project project = session.project();
-        DbRelationshipDisplayEvent rde = new DbRelationshipDisplayEvent(project, session.getSelectedDataMap(), dbEntity, rel);
-
-        session.displayDbRelationship(rde);
-    }
 
     public CreateRelationshipAction(Application application) {
         super(application, "Create Relationship");
@@ -116,23 +84,6 @@ public class CreateRelationshipAction extends AppAction {
     public void addDbRelationship(DbEntity dbEntity, DbRelationship rel) {
         dbEntity.addRelationship(rel);
         getProjectSession().fireDbRelationshipEvent(DbRelationshipEvent.ofAdd(this, rel, dbEntity));
-    }
-
-    public void createObjRelationship(ObjEntity objEntity, ObjRelationship rel) {
-        ProjectSession session = getProjectSession();
-
-        rel.setSourceEntity(objEntity);
-        rel.setDeleteRule(EntityMergeSupport.defaultDeleteRule(rel));
-
-        objEntity.addRelationship(rel);
-        fireObjRelationshipEvent(this, session, objEntity, rel);
-    }
-
-    public void createDbRelationship(DbEntity dbEntity, DbRelationship rel) {
-        ProjectSession session = getProjectSession();
-        dbEntity.addRelationship(rel);
-
-        fireDbRelationshipEvent(this, session, dbEntity, rel);
     }
 
     /**
