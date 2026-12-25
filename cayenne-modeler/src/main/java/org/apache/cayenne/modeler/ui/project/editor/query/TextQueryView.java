@@ -26,8 +26,10 @@ import javax.swing.JSplitPane;
 import javax.swing.UIManager;
 
 import org.apache.cayenne.map.NamedQuery;
+import org.apache.cayenne.modeler.event.display.EditorHighlights;
 import org.apache.cayenne.modeler.event.display.EditorPart;
-import org.apache.cayenne.modeler.ui.project.editor.EditorComponents;
+import org.apache.cayenne.modeler.toolkit.ComponentRevealer;
+import org.apache.cayenne.modeler.toolkit.FieldHighlighter;
 import org.apache.cayenne.modeler.event.model.QueryEvent;
 import org.apache.cayenne.modeler.pref.adapters.SplitPanePrefs;
 import org.apache.cayenne.modeler.project.ProjectSession;
@@ -50,20 +52,13 @@ public abstract class TextQueryView<Q extends NamedQuery> extends BaseQueryMainT
 
     private final CMUndoableTextField comment;
 
-    /**
-     * The components of the editor. Subclasses add the components of their own.
-     */
-    protected final EditorComponents components;
-
     protected TextQueryView(ProjectSession session) {
         super(session);
         this.name = new CMUndoableTextField(app.getUndoManager());
         this.comment = new CMUndoableTextField(app.getUndoManager());
         name.addCommitListener(this::setQueryName);
         comment.addCommitListener(this::setQueryComment);
-
-        this.components = new EditorComponents(session)
-                .field(EditorPart.NAME, name);
+        session.addEditorHighlightsListener(this::highlight);
     }
 
     /**
@@ -130,6 +125,24 @@ public abstract class TextQueryView<Q extends NamedQuery> extends BaseQueryMainT
     protected void initNameAndComment(Q query) {
         name.setText(query.getName());
         comment.setText(query.getComment());
+    }
+
+    /**
+     * Highlights the fields of the editor. Subclasses add the fields of their own.
+     */
+    protected void highlight(EditorHighlights highlights) {
+        FieldHighlighter.highlight(name, highlights.ofPart(EditorPart.NAME));
+    }
+
+    /**
+     * Goes to a part of the editor. Subclasses add the parts of their own.
+     *
+     * @param part the part to go to, or null for none
+     */
+    protected void reveal(EditorPart part) {
+        if (part == EditorPart.NAME) {
+            ComponentRevealer.revealLater(name);
+        }
     }
 
     private void setQueryComment(String text) {

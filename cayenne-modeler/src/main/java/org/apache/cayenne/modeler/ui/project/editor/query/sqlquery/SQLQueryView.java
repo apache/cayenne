@@ -32,9 +32,12 @@ import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.db.Dialects;
 import org.apache.cayenne.map.ObjEntity;
 import org.apache.cayenne.map.NamedSQLQuery;
+import org.apache.cayenne.modeler.event.display.EditorHighlights;
 import org.apache.cayenne.modeler.event.display.EditorPart;
 import org.apache.cayenne.modeler.project.ProjectComparators;
 import org.apache.cayenne.modeler.project.ProjectSession;
+import org.apache.cayenne.modeler.toolkit.ComponentRevealer;
+import org.apache.cayenne.modeler.toolkit.FieldHighlighter;
 import org.apache.cayenne.modeler.toolkit.text.QueryStatusLine;
 import org.apache.cayenne.modeler.toolkit.text.QueryTextEditor;
 import org.apache.cayenne.modeler.ui.project.editor.EditorForm;
@@ -62,9 +65,6 @@ public class SQLQueryView extends TextQueryView<NamedSQLQuery> {
         this.properties = new SQLQueryPropertiesPanel(session);
         initLayout(scripts, statusLine, null, null, propertiesPanel());
         initBindings();
-
-        components.field(EditorPart.QUERY_ROOT, queryRoot)
-                .field(EditorPart.CACHE_GROUP, properties.getCacheGroupsField());
     }
 
     // the root of the query, followed by the rest of its properties
@@ -85,7 +85,8 @@ public class SQLQueryView extends TextQueryView<NamedSQLQuery> {
     private void initBindings() {
         session.addQueryDisplayListener(e -> {
             initFromModel();
-            components.objectDisplayed(e);
+            highlight(e.highlights());
+            reveal(e.editorPart());
             revealScript(e.editorPart());
         });
 
@@ -98,6 +99,22 @@ public class SQLQueryView extends TextQueryView<NamedSQLQuery> {
                 statusLine.clear();
             }
         });
+    }
+
+    @Override
+    protected void highlight(EditorHighlights highlights) {
+        super.highlight(highlights);
+        FieldHighlighter.highlight(queryRoot, highlights.ofPart(EditorPart.QUERY_ROOT));
+        FieldHighlighter.highlight(properties.getCacheGroupsField(), highlights.ofPart(EditorPart.CACHE_GROUP));
+    }
+
+    @Override
+    protected void reveal(EditorPart part) {
+        switch (part) {
+            case QUERY_ROOT -> ComponentRevealer.revealLater(queryRoot);
+            case CACHE_GROUP -> ComponentRevealer.revealLater(properties.getCacheGroupsField());
+            case null, default -> super.reveal(part);
+        }
     }
 
     void initFromModel() {

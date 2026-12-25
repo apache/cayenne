@@ -19,8 +19,10 @@
 
 package org.apache.cayenne.modeler.ui.project.editor.procedure;
 
+import org.apache.cayenne.modeler.event.display.EditorHighlights;
 import org.apache.cayenne.modeler.event.display.EditorPart;
-import org.apache.cayenne.modeler.ui.project.editor.EditorComponents;
+import org.apache.cayenne.modeler.toolkit.ComponentRevealer;
+import org.apache.cayenne.modeler.toolkit.FieldHighlighter;
 import org.apache.cayenne.modeler.ui.project.editor.EditorForm;
 import org.apache.cayenne.modeler.ui.project.editor.query.LabelCapsRenderer;
 import org.apache.cayenne.modeler.ui.project.editor.query.RawQueryPropertiesPanel;
@@ -60,17 +62,11 @@ public class ProcedureQueryView extends ProjectPanel {
     protected CMUndoableTextField comment;
     protected JComboBox<Procedure> queryRoot;
     protected SelectPropertiesPanel<NamedProcedureQuery> properties;
-    private final EditorComponents components;
 
     public ProcedureQueryView(ProjectSession session) {
         super(session);
         initLayout();
         initBindings();
-
-        this.components = new EditorComponents(session)
-                .field(EditorPart.NAME, name)
-                .field(EditorPart.QUERY_ROOT, queryRoot)
-                .field(EditorPart.CACHE_GROUP, properties.getCacheGroupsField());
     }
 
     private void initLayout() {
@@ -120,6 +116,7 @@ public class ProcedureQueryView extends ProjectPanel {
     }
 
     private void initBindings() {
+        session.addEditorHighlightsListener(this::highlight);
 
         queryRoot.addActionListener(new ActionListener() {
 
@@ -133,8 +130,25 @@ public class ProcedureQueryView extends ProjectPanel {
 
         session.addQueryDisplayListener(e -> {
             initFromModel();
-            components.objectDisplayed(e);
+            highlight(e.highlights());
+            reveal(e.editorPart());
         });
+    }
+
+    private void highlight(EditorHighlights highlights) {
+        FieldHighlighter.highlight(name, highlights.ofPart(EditorPart.NAME));
+        FieldHighlighter.highlight(queryRoot, highlights.ofPart(EditorPart.QUERY_ROOT));
+        FieldHighlighter.highlight(properties.getCacheGroupsField(), highlights.ofPart(EditorPart.CACHE_GROUP));
+    }
+
+    private void reveal(EditorPart part) {
+        switch (part) {
+            case NAME -> ComponentRevealer.revealLater(name);
+            case QUERY_ROOT -> ComponentRevealer.revealLater(queryRoot);
+            case CACHE_GROUP -> ComponentRevealer.revealLater(properties.getCacheGroupsField());
+            case null, default -> {
+            }
+        }
     }
 
     /**

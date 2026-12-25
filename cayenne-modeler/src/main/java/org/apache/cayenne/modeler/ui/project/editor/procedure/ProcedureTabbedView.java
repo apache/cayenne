@@ -21,7 +21,7 @@ package org.apache.cayenne.modeler.ui.project.editor.procedure;
 
 import org.apache.cayenne.map.ProcedureParameter;
 import org.apache.cayenne.modeler.event.display.EditorPart;
-import org.apache.cayenne.modeler.ui.project.editor.EditorComponents;
+import org.apache.cayenne.modeler.toolkit.ComponentRevealer;
 import org.apache.cayenne.modeler.event.display.ProcedureDisplayEvent;
 import org.apache.cayenne.modeler.event.display.ProcedureParameterDisplayEvent;
 import org.apache.cayenne.modeler.toolkit.ProjectTabbedPane;
@@ -38,7 +38,6 @@ public class ProcedureTabbedView extends ProjectTabbedPane {
 
     private final ProcedureTab procedurePanel;
     private final ProcedureParameterTab procedureParameterPanel;
-    private final EditorComponents components;
 
     public ProcedureTabbedView(ProjectSession session) {
         super(session);
@@ -46,9 +45,6 @@ public class ProcedureTabbedView extends ProjectTabbedPane {
         procedureParameterPanel = new ProcedureParameterTab(session);
         initLayout();
         initBindings();
-
-        this.components = new EditorComponents(session)
-                .area(EditorPart.MEMBERS, procedureParameterPanel);
     }
 
     private void initLayout() {
@@ -82,7 +78,9 @@ public class ProcedureTabbedView extends ProjectTabbedPane {
                 this.setSelectedIndex(0);
             }
             this.setVisible(true);
-            components.objectDisplayed(e);
+            if (e.editorPart() == EditorPart.MEMBERS) {
+                ComponentRevealer.revealLater(procedureParameterPanel);
+            }
         }
     }
 

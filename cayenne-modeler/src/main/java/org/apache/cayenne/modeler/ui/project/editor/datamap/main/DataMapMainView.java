@@ -24,8 +24,10 @@ import com.jgoodies.forms.layout.FormLayout;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.ObjEntity;
+import org.apache.cayenne.modeler.event.display.EditorHighlights;
 import org.apache.cayenne.modeler.event.display.EditorPart;
-import org.apache.cayenne.modeler.ui.project.editor.EditorComponents;
+import org.apache.cayenne.modeler.toolkit.ComponentRevealer;
+import org.apache.cayenne.modeler.toolkit.FieldHighlighter;
 import org.apache.cayenne.modeler.event.model.DataMapEvent;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.toolkit.ProjectPanel;
@@ -61,7 +63,6 @@ public class DataMapMainView extends ProjectPanel {
     private final JButton updateDefaultPackage;
     private final JButton updateDefaultSuperclass;
     private final JButton updateDefaultLockType;
-    private final EditorComponents components;
 
     public DataMapMainView(ProjectSession session) {
         super(session);
@@ -80,10 +81,6 @@ public class DataMapMainView extends ProjectPanel {
         updateDefaultLockType = new JButton("Update...");
         initLayout();
         initBindings();
-
-        this.components = new EditorComponents(session)
-                .field(EditorPart.NAME, name)
-                .field(EditorPart.JAVA_PACKAGE, defaultPackage);
     }
 
     private void initLayout() {
@@ -108,6 +105,7 @@ public class DataMapMainView extends ProjectPanel {
     }
 
     private void initBindings() {
+        session.addEditorHighlightsListener(this::highlight);
         name.addCommitListener(this::setDataMapName);
         defaultCatalog.addCommitListener(this::setDefaultCatalog);
         defaultSchema.addCommitListener(this::setDefaultSchema);
@@ -127,9 +125,24 @@ public class DataMapMainView extends ProjectPanel {
             DataMap map = e.dataMap();
             if (map != null) {
                 initFromModel(map);
-                components.objectDisplayed(e);
+                highlight(e.highlights());
+                reveal(e.editorPart());
             }
         });
+    }
+
+    private void highlight(EditorHighlights highlights) {
+        FieldHighlighter.highlight(name, highlights.ofPart(EditorPart.NAME));
+        FieldHighlighter.highlight(defaultPackage, highlights.ofPart(EditorPart.JAVA_PACKAGE));
+    }
+
+    private void reveal(EditorPart part) {
+        switch (part) {
+            case NAME -> ComponentRevealer.revealLater(name);
+            case JAVA_PACKAGE -> ComponentRevealer.revealLater(defaultPackage);
+            case null, default -> {
+            }
+        }
     }
 
     /**

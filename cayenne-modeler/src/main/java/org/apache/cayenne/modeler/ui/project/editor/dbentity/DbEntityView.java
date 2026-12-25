@@ -22,7 +22,7 @@ package org.apache.cayenne.modeler.ui.project.editor.dbentity;
 import org.apache.cayenne.map.DbAttribute;
 import org.apache.cayenne.map.DbRelationship;
 import org.apache.cayenne.modeler.event.display.EditorPart;
-import org.apache.cayenne.modeler.ui.project.editor.EditorComponents;
+import org.apache.cayenne.modeler.toolkit.ComponentRevealer;
 import org.apache.cayenne.modeler.event.display.DbAttributeDisplayEvent;
 import org.apache.cayenne.modeler.event.display.DbEntityDisplayEvent;
 import org.apache.cayenne.modeler.event.display.DbRelationshipDisplayEvent;
@@ -45,7 +45,6 @@ public class DbEntityView extends ProjectTabbedPane {
 
     private final Component entityPanel;
     private final DbEntityPropertiesView attributeRelationshipTab;
-    private final EditorComponents components;
     private int lastTabIndex;
 
     public DbEntityView(ProjectSession session) {
@@ -54,9 +53,6 @@ public class DbEntityView extends ProjectTabbedPane {
         this.attributeRelationshipTab = new DbEntityPropertiesView(session);
         initLayout();
         initBindings();
-
-        this.components = new EditorComponents(session)
-                .area(EditorPart.MEMBERS, attributeRelationshipTab);
     }
 
     private void initLayout() {
@@ -100,7 +96,9 @@ public class DbEntityView extends ProjectTabbedPane {
         setVisible(true);
         setSelectedIndex(lastTabIndex);
 
-        components.objectDisplayed(e);
+        if (e.editorPart() == EditorPart.MEMBERS) {
+            ComponentRevealer.revealLater(attributeRelationshipTab);
+        }
     }
 
     private void currentDbRelationshipChanged(DbRelationshipDisplayEvent e) {

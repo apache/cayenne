@@ -19,8 +19,10 @@
 
 package org.apache.cayenne.modeler.ui.project.editor.procedure;
 
+import org.apache.cayenne.modeler.event.display.EditorHighlights;
 import org.apache.cayenne.modeler.event.display.EditorPart;
-import org.apache.cayenne.modeler.ui.project.editor.EditorComponents;
+import org.apache.cayenne.modeler.toolkit.ComponentRevealer;
+import org.apache.cayenne.modeler.toolkit.FieldHighlighter;
 import org.apache.cayenne.modeler.toolkit.ProjectPanel;
 import org.apache.cayenne.modeler.ui.project.editor.EditorForm;
 import org.apache.cayenne.modeler.ui.project.editor.query.ExistingSelectionProcessor;
@@ -55,16 +57,12 @@ public class ProcedureTab extends ProjectPanel implements ProcedureDisplayListen
     protected CMUndoableTextField comment;
     protected JCheckBox returnsValue;
     protected boolean ignoreChange;
-    private final EditorComponents components;
 
     public ProcedureTab(ProjectSession session) {
         super(session);
 
         initView();
         initController();
-
-        this.components = new EditorComponents(session)
-                .field(EditorPart.NAME, name);
     }
 
     private void initView() {
@@ -115,6 +113,7 @@ public class ProcedureTab extends ProjectPanel implements ProcedureDisplayListen
         });
 
         session.addProcedureDisplayListener(this);
+        session.addEditorHighlightsListener(this::highlight);
     }
 
     public void processExistingSelection(EventObject e) {
@@ -142,7 +141,18 @@ public class ProcedureTab extends ProjectPanel implements ProcedureDisplayListen
         returnsValue.setSelected(procedure.isReturningValue());
         ignoreChange = false;
 
-        components.objectDisplayed(e);
+        highlight(e.highlights());
+        reveal(e.editorPart());
+    }
+
+    private void highlight(EditorHighlights highlights) {
+        FieldHighlighter.highlight(name, highlights.ofPart(EditorPart.NAME));
+    }
+
+    private void reveal(EditorPart part) {
+        if (part == EditorPart.NAME) {
+            ComponentRevealer.revealLater(name);
+        }
     }
 
     void setProcedureName(String newName) {

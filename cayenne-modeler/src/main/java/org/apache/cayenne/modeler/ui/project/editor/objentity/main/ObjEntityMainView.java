@@ -27,8 +27,10 @@ import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.map.EntityResolver;
 import org.apache.cayenne.map.ObjAttribute;
 import org.apache.cayenne.map.ObjEntity;
+import org.apache.cayenne.modeler.event.display.EditorHighlights;
 import org.apache.cayenne.modeler.event.display.EditorPart;
-import org.apache.cayenne.modeler.ui.project.editor.EditorComponents;
+import org.apache.cayenne.modeler.toolkit.ComponentRevealer;
+import org.apache.cayenne.modeler.toolkit.FieldHighlighter;
 import org.apache.cayenne.modeler.event.display.ObjEntityDisplayEvent;
 import org.apache.cayenne.modeler.event.display.ObjEntityDisplayListener;
 import org.apache.cayenne.modeler.event.model.ObjEntityEvent;
@@ -79,7 +81,6 @@ public class ObjEntityMainView extends ProjectPanel implements ObjEntityDisplayL
     private final CMUndoableTextField comment;
     // borderless clickable button used as a label; needs to be a field to wire its listener in initBindings()
     private final JButton tableLabel;
-    private final EditorComponents components;
 
     public ObjEntityMainView(ProjectSession session) {
         super(session);
@@ -96,12 +97,6 @@ public class ObjEntityMainView extends ProjectPanel implements ObjEntityDisplayL
         tableLabel = new JButton("Table/View:");
         initLayout();
         initBindings();
-
-        this.components = new EditorComponents(session)
-                .field(EditorPart.NAME, name)
-                .field(EditorPart.DB_MAPPING, dbEntityCombo)
-                .field(EditorPart.JAVA_CLASS, className)
-                .field(EditorPart.JAVA_SUPER_CLASS, superClassName);
     }
 
     private void initLayout() {
@@ -159,6 +154,7 @@ public class ObjEntityMainView extends ProjectPanel implements ObjEntityDisplayL
         comment.addCommitListener(this::setComment);
 
         session.addObjEntityDisplayListener(this);
+        session.addEditorHighlightsListener(this::highlight);
 
         dbEntityCombo.addActionListener(e -> {
             // Change DbEntity for current ObjEntity
@@ -417,7 +413,26 @@ public class ObjEntityMainView extends ProjectPanel implements ObjEntityDisplayL
         }
 
         initFromModel(entity);
-        components.objectDisplayed(e);
+        highlight(e.highlights());
+        reveal(e.editorPart());
+    }
+
+    private void highlight(EditorHighlights highlights) {
+        FieldHighlighter.highlight(name, highlights.ofPart(EditorPart.NAME));
+        FieldHighlighter.highlight(dbEntityCombo, highlights.ofPart(EditorPart.DB_MAPPING));
+        FieldHighlighter.highlight(className, highlights.ofPart(EditorPart.JAVA_CLASS));
+        FieldHighlighter.highlight(superClassName, highlights.ofPart(EditorPart.JAVA_SUPER_CLASS));
+    }
+
+    private void reveal(EditorPart part) {
+        switch (part) {
+            case NAME -> ComponentRevealer.revealLater(name);
+            case DB_MAPPING -> ComponentRevealer.revealLater(dbEntityCombo);
+            case JAVA_CLASS -> ComponentRevealer.revealLater(className);
+            case JAVA_SUPER_CLASS -> ComponentRevealer.revealLater(superClassName);
+            case null, default -> {
+            }
+        }
     }
 
     private List<ObjAttribute> getDuplicatedAttributes(ObjEntity superEntity) {

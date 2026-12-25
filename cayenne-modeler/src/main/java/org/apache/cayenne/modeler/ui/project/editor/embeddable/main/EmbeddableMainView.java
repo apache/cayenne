@@ -25,8 +25,10 @@ import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.Embeddable;
 import org.apache.cayenne.map.ObjAttribute;
 import org.apache.cayenne.map.ObjEntity;
+import org.apache.cayenne.modeler.event.display.EditorHighlights;
 import org.apache.cayenne.modeler.event.display.EditorPart;
-import org.apache.cayenne.modeler.ui.project.editor.EditorComponents;
+import org.apache.cayenne.modeler.toolkit.ComponentRevealer;
+import org.apache.cayenne.modeler.toolkit.FieldHighlighter;
 import org.apache.cayenne.modeler.event.model.ObjAttributeEvent;
 import org.apache.cayenne.modeler.event.model.EmbeddableEvent;
 import org.apache.cayenne.modeler.service.action.GlobalActions;
@@ -50,19 +52,16 @@ public class EmbeddableMainView extends ProjectPanel implements EmbeddableDispla
 
     protected CMUndoableTextField className;
     protected CMUndoableTextField comment;
-    private final EditorComponents components;
 
     public EmbeddableMainView(ProjectSession session) {
         super(session);
         initView();
         initController();
-
-        this.components = new EditorComponents(session)
-                .field(EditorPart.NAME, className);
     }
 
     private void initController() {
         session.addEmbeddableDisplayListener(this);
+        session.addEditorHighlightsListener(this::highlight);
     }
 
     private void initView() {
@@ -178,7 +177,18 @@ public class EmbeddableMainView extends ProjectPanel implements EmbeddableDispla
             return;
         }
         initFromModel(embeddable);
-        components.objectDisplayed(e);
+        highlight(e.highlights());
+        reveal(e.editorPart());
+    }
+
+    private void highlight(EditorHighlights highlights) {
+        FieldHighlighter.highlight(className, highlights.ofPart(EditorPart.NAME));
+    }
+
+    private void reveal(EditorPart part) {
+        if (part == EditorPart.NAME) {
+            ComponentRevealer.revealLater(className);
+        }
     }
 
     private void initFromModel(Embeddable embeddable) {

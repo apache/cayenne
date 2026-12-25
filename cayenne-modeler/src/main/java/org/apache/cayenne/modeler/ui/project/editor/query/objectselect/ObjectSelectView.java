@@ -25,8 +25,11 @@ import java.util.regex.Pattern;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.Entity;
 import org.apache.cayenne.map.NamedSelectQuery;
+import org.apache.cayenne.modeler.event.display.EditorHighlights;
 import org.apache.cayenne.modeler.event.display.EditorPart;
 import org.apache.cayenne.modeler.project.ProjectSession;
+import org.apache.cayenne.modeler.toolkit.ComponentRevealer;
+import org.apache.cayenne.modeler.toolkit.FieldHighlighter;
 import org.apache.cayenne.projecttools.SelectQueryInfo;
 import org.apache.cayenne.modeler.ui.project.editor.query.ObjectQueryPropertiesPanel;
 import org.apache.cayenne.modeler.ui.project.editor.query.TextQueryView;
@@ -57,17 +60,30 @@ public class ObjectSelectView extends TextQueryView<NamedSelectQuery> {
         this.properties = new ObjectQueryPropertiesPanel(session);
         initLayout(editor, statusLine, pathBrowser, "objectSelect/editorSplit", properties);
         initBindings();
-
-        // the editor shows the problems of the query String on its own, as it is typed
-        components.field(EditorPart.CACHE_GROUP, properties.getCacheGroupsField())
-                .area(EditorPart.QUERY_TEXT, editor);
     }
 
     private void initBindings() {
         session.addQueryDisplayListener(e -> {
             initFromModel();
-            components.objectDisplayed(e);
+            highlight(e.highlights());
+            reveal(e.editorPart());
         });
+    }
+
+    // the query String is not highlighted here, as its editor shows the problems on its own, as it is typed
+    @Override
+    protected void highlight(EditorHighlights highlights) {
+        super.highlight(highlights);
+        FieldHighlighter.highlight(properties.getCacheGroupsField(), highlights.ofPart(EditorPart.CACHE_GROUP));
+    }
+
+    @Override
+    protected void reveal(EditorPart part) {
+        switch (part) {
+            case CACHE_GROUP -> ComponentRevealer.revealLater(properties.getCacheGroupsField());
+            case QUERY_TEXT -> ComponentRevealer.revealLater(editor);
+            case null, default -> super.reveal(part);
+        }
     }
 
     private void initFromModel() {

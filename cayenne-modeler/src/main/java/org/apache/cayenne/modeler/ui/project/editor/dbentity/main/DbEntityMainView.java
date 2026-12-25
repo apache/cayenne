@@ -23,8 +23,10 @@ import com.jgoodies.forms.builder.DefaultFormBuilder;
 import com.jgoodies.forms.layout.FormLayout;
 import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.map.DbKeyGenerator;
+import org.apache.cayenne.modeler.event.display.EditorHighlights;
 import org.apache.cayenne.modeler.event.display.EditorPart;
-import org.apache.cayenne.modeler.ui.project.editor.EditorComponents;
+import org.apache.cayenne.modeler.toolkit.ComponentRevealer;
+import org.apache.cayenne.modeler.toolkit.FieldHighlighter;
 import org.apache.cayenne.modeler.event.display.DbEntityDisplayEvent;
 import org.apache.cayenne.modeler.event.display.DbEntityDisplayListener;
 import org.apache.cayenne.modeler.event.model.DbEntityEvent;
@@ -64,7 +66,6 @@ public class DbEntityMainView extends ProjectPanel
     private final PKCustomSequenceGeneratorPanel customPKSequencePanel;
 
     private final JToolBar toolBar;
-    private final EditorComponents components;
 
     public DbEntityMainView(ProjectSession session) {
         super(session);
@@ -80,9 +81,6 @@ public class DbEntityMainView extends ProjectPanel
         customPKSequencePanel = new PKCustomSequenceGeneratorPanel(session);
         initLayout();
         initBindings();
-
-        this.components = new EditorComponents(session)
-                .field(EditorPart.NAME, name);
     }
 
     private void initLayout() {
@@ -133,6 +131,7 @@ public class DbEntityMainView extends ProjectPanel
         qualifier.addCommitListener(this::setQualifier);
         comment.addCommitListener(this::setComment);
         session.addDbEntityDisplayListener(this);
+        session.addEditorHighlightsListener(this::highlight);
         customPKSequence.addActionListener(e -> setCustomPKSequence(customPKSequence.isSelected()));
     }
 
@@ -217,7 +216,18 @@ public class DbEntityMainView extends ProjectPanel
             toolBar.getComponentAtIndex(5).setEnabled(true);
         }
 
-        components.objectDisplayed(e);
+        highlight(e.highlights());
+        reveal(e.editorPart());
+    }
+
+    private void highlight(EditorHighlights highlights) {
+        FieldHighlighter.highlight(name, highlights.ofPart(EditorPart.NAME));
+    }
+
+    private void reveal(EditorPart part) {
+        if (part == EditorPart.NAME) {
+            ComponentRevealer.revealLater(name);
+        }
     }
 
     void setEntityName(String newName) {
