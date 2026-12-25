@@ -334,7 +334,7 @@ public class MergerOptionsDialog extends ProjectDialog {
         session.setDirty(true);
         session.fireDataMapEvent(DataMapEvent.ofRemove(dataMap));
         session.fireDataMapEvent(DataMapEvent.ofAdd(dataMap));
-        session.goTo(dataMap);
+        session.navigateTo(dataMap);
     }
 
     private void storeSQLAction() {

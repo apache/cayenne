@@ -60,7 +60,7 @@ public class ProjectNavigationHistoryTest {
 
         artistEvent = displayEvent(project, map, artist);
         paintingEvent = displayEvent(project, map, painting);
-        mapEvent = new DataMapDisplayEvent(project, map, false, false, null, EditorHighlights.NONE);
+        mapEvent = new DataMapDisplayEvent(project, map, false, null, EditorHighlights.NONE);
 
         displayed = new ArrayList<>();
         Application app = new Application(DIBootstrap.createInjector(binder -> {
@@ -111,6 +111,6 @@ public class ProjectNavigationHistoryTest {
     }
 
     private static DisplayEvent displayEvent(Project project, DataMap map, DbEntity entity) {
-        return new DbEntityDisplayEvent(project, map, entity, false, false, false, null, EditorHighlights.NONE);
+        return new DbEntityDisplayEvent(project, map, entity, false, false, null, EditorHighlights.NONE);
     }
 }

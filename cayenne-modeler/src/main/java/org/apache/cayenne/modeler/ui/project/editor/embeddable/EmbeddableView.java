@@ -79,15 +79,6 @@ public class EmbeddableView extends ProjectTabbedPane {
     }
 
     private void currentEmbeddableChanged(EmbeddableDisplayEvent e) {
-        Embeddable emb = e.embeddable();
-        if (e.mainTabFocus() && emb != null) {
-
-            if (getSelectedComponent() != embeddablePanel) {
-                setSelectedComponent(embeddablePanel);
-                embeddablePanel.setVisible(true);
-            }
-        }
-
         resetRemoveButtons();
         setVisible(e.embeddable() != null);
     }

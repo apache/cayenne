@@ -355,10 +355,10 @@ public class DbImportChangesPanel extends AppPanel implements DockTool {
             app.getUndoManager().discardAllEdits();
 
             String names = applying.stream().map(DataMap::getName).collect(Collectors.joining(", "));
-            ProjectNode goTo = goToAfterApply();
+            ProjectNode target = targetAfterApply();
             applying = List.of();
             clear();
-            session.goTo(goTo);
+            session.navigateTo(target);
 
             showWarnings(errors);
             showMessage(
@@ -368,7 +368,7 @@ public class DbImportChangesPanel extends AppPanel implements DockTool {
     }
 
     // an import replaces the nodes of its DataMaps in the project tree, so what was open there has to be opened again
-    private ProjectNode goToAfterApply() {
+    private ProjectNode targetAfterApply() {
         DataMap open = session.getSelectedDataMap();
         if (applying.size() == 1) {
             return applying.getFirst();

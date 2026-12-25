@@ -52,7 +52,7 @@ public class RemoveDbAttributeUndoableEdit extends BaseRemovePropertyUndoableEdi
         for (DbAttribute attr : attributes) {
             action.addDbAttribute(dbEntity, attr);
         }
-        session.goToAll(dbEntity, List.of(attributes));
+        session.navigateToAll(dbEntity, List.of(attributes));
     }
 
     @Override

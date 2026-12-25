@@ -139,14 +139,14 @@ public class ProjectPrefsTest {
             }
 
             @Override
-            public void goTo(Object object) {
+            public void navigateTo(Object object) {
                 if (object != null) {
                     restored.add(object);
                 }
             }
 
             @Override
-            public void goToAll(Object parent, List<?> objects) {
+            public void navigateToAll(Object parent, List<?> objects) {
                 restored.add(parent);
                 restored.addAll(objects);
             }

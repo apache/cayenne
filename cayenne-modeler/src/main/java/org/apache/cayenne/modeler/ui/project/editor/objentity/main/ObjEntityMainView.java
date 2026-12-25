@@ -215,13 +215,13 @@ public class ObjEntityMainView extends ProjectPanel implements ObjEntityDisplayL
 
                 session.fireObjEntityEvent(ObjEntityEvent.ofChange(entity));
                 // display the entity again, as its inherited attributes and relationships are different now
-                session.goTo(entity);
+                session.navigateTo(entity);
             }
         });
 
         tableLabel.addActionListener(e -> {
             // Jump to DbEntity of the current ObjEntity
-            session.goTo(session.getSelectedObjEntity().getDbEntity());
+            session.navigateTo(session.getSelectedObjEntity().getDbEntity());
         });
 
         readOnly.addItemListener(e -> {

@@ -97,8 +97,8 @@ public class ProjectSessionTest {
     }
 
     @Test
-    public void goTo_Member() {
-        session.goTo(attribute);
+    public void navigateTo_Member() {
+        session.navigateTo(attribute);
 
         // the owner goes first
         assertEquals(2, events.size());
@@ -111,74 +111,67 @@ public class ProjectSessionTest {
     }
 
     @Test
-    public void goTo_EditorPart() {
-        session.goTo(attribute, EditorPart.TYPE, EditorHighlights.NONE);
+    public void navigateTo_EditorPart() {
+        session.navigateTo(attribute, EditorPart.TYPE, EditorHighlights.NONE);
         assertEquals(EditorPart.TYPE, events.get(1).editorPart());
     }
 
     @Test
-    public void goTo_Removed() {
+    public void navigateTo_Removed() {
         project.getDataMaps().remove(map);
-        session.goTo(attribute);
-        session.goTo(entity);
-        session.goTo(null);
+        session.navigateTo(attribute);
+        session.navigateTo(entity);
+        session.navigateTo(null);
         assertEquals(List.of(), events);
     }
 
     @Test
-    public void goTo_RemovedEntity() {
+    public void navigateTo_RemovedEntity() {
         map.removeDbEntity("ARTIST");
-        session.goTo(attribute);
-        session.goTo(entity);
+        session.navigateTo(attribute);
+        session.navigateTo(entity);
         assertEquals(List.of(), events);
     }
 
     @Test
-    public void goTo_RemovedMember() {
+    public void navigateTo_RemovedMember() {
         entity.removeAttribute("NAME");
-        session.goTo(attribute);
+        session.navigateTo(attribute);
         assertEquals(List.of(), events);
     }
 
     @Test
-    public void goTo_ReplacedMember() {
+    public void navigateTo_ReplacedMember() {
         DbAttribute edited = new DbAttribute("NAME", Types.CHAR, entity);
         entity.removeAttribute("NAME");
         entity.addAttribute(edited);
 
-        session.goTo(attribute);
+        session.navigateTo(attribute);
         assertSame(edited, ((DbAttributeDisplayEvent) events.get(1)).attributes()[0]);
     }
 
     @Test
-    public void leaveRemoved() {
+    public void navigateFromRemoved() {
         DbEntity other = new DbEntity("PAINTING");
         selected = other;
-        session.leaveRemoved(map, other);
+        session.navigateFromRemoved(map, other);
         assertSame(entity, ((DbEntityDisplayEvent) events.getFirst()).entity());
     }
 
     @Test
-    public void leaveRemoved_NotOpen() {
+    public void navigateFromRemoved_NotOpen() {
         DbEntity other = new DbEntity("PAINTING");
         selected = entity;
-        session.leaveRemoved(map, other);
+        session.navigateFromRemoved(map, other);
         assertEquals(List.of(), events);
     }
 
     @Test
-    public void goToNew() {
-        session.goToNew(entity);
-        assertEquals(1, events.size());
-        assertTrue(((DbEntityDisplayEvent) events.getFirst()).mainTabFocus());
-    }
-
-    @Test
-    public void goToAll_Members() {
+    public void navigateToAll_Members() {
         DbAttribute other = new DbAttribute("DOB", Types.DATE, entity);
         entity.addAttribute(other);
 
-        session.goToAll(entity, List.of(attribute, other));
+        session.navigateToAll(entity, List.of(attribute, other));
 
         // the owner goes first, and then all the members at once
         assertEquals(2, events.size());
@@ -189,23 +182,23 @@ public class ProjectSessionTest {
     }
 
     @Test
-    public void goToAll_AllRemoved() {
+    public void navigateToAll_AllRemoved() {
         entity.removeAttribute("NAME");
-        session.goToAll(entity, List.of(attribute));
+        session.navigateToAll(entity, List.of(attribute));
         assertEquals(1, events.size());
         assertSame(entity, ((DbEntityDisplayEvent) events.getFirst()).entity());
     }
 
     @Test
-    public void memberSelectionChanged() {
-        session.memberSelectionChanged(entity, new DbAttribute[]{attribute});
+    public void navigateWithinTable() {
+        session.navigateWithinTable(entity, new DbAttribute[]{attribute});
         assertEquals(1, events.size());
         assertFalse(events.getFirst().revealing());
     }
 
     @Test
-    public void memberSelectionChanged_None() {
-        session.memberSelectionChanged(entity, new DbAttribute[0]);
+    public void navigateWithinTable_None() {
+        session.navigateWithinTable(entity, new DbAttribute[0]);
         assertEquals(0, ((DbAttributeDisplayEvent) events.getFirst()).attributes().length);
     }
 }

@@ -109,7 +109,7 @@ public class SearchResultsPanelTest {
         }, CliArgs.parse(new String[0]));
         panel = new SearchResultsPanel(app, new ProjectSession(app)) {
             @Override
-            void goTo(Object object) {
+            void navigateTo(Object object) {
                 visited.add(object);
             }
         };

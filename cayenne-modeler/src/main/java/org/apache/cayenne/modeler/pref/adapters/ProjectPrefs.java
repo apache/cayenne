@@ -88,7 +88,7 @@ public final class ProjectPrefs extends PrefsAdapter {
         Project project = session.project();
 
         switch (kind) {
-            case domain -> session.goTo(project);
+            case domain -> session.navigateTo(project);
             case multipleObjects -> restoreMultipleObjects(session, project);
             default -> {
                 DataMap dataMap = project.getDataMap(prefs.get(DATA_MAP_KEY, ""));
@@ -288,35 +288,35 @@ public final class ProjectPrefs extends PrefsAdapter {
         Procedure procedure = dataMap.getProcedure(prefs.get(PROCEDURE_KEY, ""));
 
         switch (kind) {
-            case dataMap -> session.goTo(dataMap);
-            case objEntity, dbEntity -> session.goTo(entity);
+            case dataMap -> session.navigateTo(dataMap);
+            case objEntity, dbEntity -> session.navigateTo(entity);
             case objAttributes -> restoreMembers(session, entity, OBJ_ATTRS_KEY, n -> entity.getAttribute(n));
             case dbAttributes -> restoreMembers(session, entity, DB_ATTRS_KEY, n -> entity.getAttribute(n));
             case objRelationships -> restoreMembers(session, entity, OBJ_RELS_KEY, n -> entity.getRelationship(n));
             case joins -> restoreMembers(session, entity, DB_RELS_KEY, n -> entity.getRelationship(n));
-            case embeddable -> session.goTo(embeddable);
+            case embeddable -> session.navigateTo(embeddable);
             case embeddableAttributes ->
                     restoreMembers(session, embeddable, EMBEDDABLE_ATTRS_KEY, n -> embeddable.getAttribute(n));
-            case procedure -> session.goTo(procedure);
+            case procedure -> session.navigateTo(procedure);
             case procedureParameters ->
                     restoreMembers(session, procedure, PROCEDURE_PARAMS_KEY, n -> lookupParameter(procedure, n));
-            case query -> session.goTo(dataMap.getNamedQuery(prefs.get(QUERY_KEY, "")));
+            case query -> session.navigateTo(dataMap.getNamedQuery(prefs.get(QUERY_KEY, "")));
             default -> throw new IllegalArgumentException("Not in a DataMap: " + kind);
         }
     }
 
     private void restoreMembers(ProjectSession session, Object owner, String namesKey, Function<String, ?> byName) {
         if (owner != null) {
-            session.goToAll(owner, lookupAll(namesKey, byName));
+            session.navigateToAll(owner, lookupAll(namesKey, byName));
         }
     }
 
     private void restoreMultipleObjects(ProjectSession session, Project project) {
         DataMap parentMap = project.getDataMap(prefs.get(PARENT_OBJECT_KEY, ""));
         if (parentMap != null) {
-            session.goToAll(parentMap, lookupAll(MULTIPLE_OBJECTS_KEY, n -> lookupInDataMap(parentMap, n)));
+            session.navigateToAll(parentMap, lookupAll(MULTIPLE_OBJECTS_KEY, n -> lookupInDataMap(parentMap, n)));
         } else {
-            session.goToAll(project, lookupAll(MULTIPLE_OBJECTS_KEY, project::getDataMap));
+            session.navigateToAll(project, lookupAll(MULTIPLE_OBJECTS_KEY, project::getDataMap));
         }
     }
 

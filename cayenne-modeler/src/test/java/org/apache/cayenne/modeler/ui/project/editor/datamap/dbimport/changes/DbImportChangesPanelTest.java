@@ -364,7 +364,7 @@ public class DbImportChangesPanelTest {
         }
 
         @Override
-        public void goTo(Object object, EditorPart editorPart, EditorHighlights highlights) {
+        public void navigateTo(Object object, EditorPart editorPart, EditorHighlights highlights) {
             displayed.add(object);
         }
 

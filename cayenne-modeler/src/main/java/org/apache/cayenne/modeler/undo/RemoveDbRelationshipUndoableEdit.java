@@ -57,6 +57,6 @@ public class RemoveDbRelationshipUndoableEdit extends BaseRemovePropertyUndoable
         for (DbRelationship rel : relationships) {
             action.addDbRelationship(dbEntity, rel);
         }
-        session.goToAll(dbEntity, List.of(relationships));
+        session.navigateToAll(dbEntity, List.of(relationships));
     }
 }

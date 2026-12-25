@@ -19,17 +19,19 @@
 
 package org.apache.cayenne.modeler.ui.action;
 
-import org.apache.cayenne.project.ProjectNode;
 import org.apache.cayenne.dbsync.naming.NameBuilder;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.map.Entity;
 import org.apache.cayenne.modeler.Application;
 import org.apache.cayenne.modeler.event.display.DbEntityDisplayEvent;
+import org.apache.cayenne.modeler.event.display.EditorHighlights;
+import org.apache.cayenne.modeler.event.display.EditorPart;
 import org.apache.cayenne.modeler.event.model.DbEntityEvent;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.toolkit.AppAction;
 import org.apache.cayenne.modeler.undo.CreateDbEntityUndoableEdit;
+import org.apache.cayenne.project.ProjectNode;
 
 import java.awt.event.ActionEvent;
 
@@ -55,7 +57,7 @@ public class CreateDbEntityAction extends AppAction {
         entity.setCatalog(map.getDefaultCatalog());
         entity.setSchema(map.getDefaultSchema());
         addDbEntity(map, entity);
-        session.goToNew(entity);
+        session.navigateTo(entity, EditorPart.NAME, EditorHighlights.NONE);
 
         app.getUndoManager().addEdit(new CreateDbEntityUndoableEdit(session, map, entity));
     }

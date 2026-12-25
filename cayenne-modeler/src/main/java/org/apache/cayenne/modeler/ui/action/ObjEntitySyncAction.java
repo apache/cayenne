@@ -79,7 +79,7 @@ public class ObjEntitySyncAction extends AppAction {
             if (merger.synchronizeWithDbEntity(entity).hasChanges()) {
                 session
                         .fireObjEntityEvent(ObjEntityEvent.ofChange(entity));
-                session.goTo(entity);
+                session.navigateTo(entity);
             }
         }
     }

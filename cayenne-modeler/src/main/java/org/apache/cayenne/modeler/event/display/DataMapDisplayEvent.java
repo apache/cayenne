@@ -22,13 +22,9 @@ package org.apache.cayenne.modeler.event.display;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.map.DataMap;
 
-/**
- * @param mainTabFocus whether to switch to the main tab of the editor
- */
 public record DataMapDisplayEvent(
         Project project,
         DataMap dataMap,
-        boolean mainTabFocus,
         boolean revealing,
         EditorPart editorPart,
         EditorHighlights highlights) implements DisplayEvent {

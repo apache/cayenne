@@ -274,7 +274,7 @@ public class ProjectTree extends JTree
                             projectParentPath = createProjectPath(parentPath);
                         }
 
-                        session.treeSelectionChanged(projectParentPath, projectPaths);
+                        session.navigateWithinTree(projectParentPath, projectPaths);
                     } else if (paths.length == 1) {
                         processSelection(paths[0]);
                     }
@@ -631,12 +631,12 @@ public class ProjectTree extends JTree
         Object[] data = getUserObjects(currentNode);
         if (data.length == 0) {
             // this should clear the right-side panel
-            session.treeSelectionChanged(session.project());
+            session.navigateWithinTree(session.project());
             return;
         }
 
         if (data[data.length - 1] instanceof ProjectNode selected) {
-            session.treeSelectionChanged(selected);
+            session.navigateWithinTree(selected);
         }
 
         scrollPathToVisible(path);

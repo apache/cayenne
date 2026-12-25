@@ -612,7 +612,7 @@ public class ObjAttributeInfoDialog extends ProjectDialog implements TreeSelecti
         session.fireObjEntityEvent(ObjEntityEvent.ofChange(model.getEntity()));
 
         session.fireObjAttributeEvent(ObjAttributeEvent.ofChange(attributeSaved, model.getEntity()));
-        session.goTo(attributeSaved);
+        session.navigateTo(attributeSaved);
     }
 
     private Map<String, String> getCurrentOverrideAttribute() {

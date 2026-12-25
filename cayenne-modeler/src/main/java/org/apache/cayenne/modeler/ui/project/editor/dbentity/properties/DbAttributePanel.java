@@ -231,7 +231,7 @@ public class DbAttributePanel extends ProjectPanel implements DbEntityDisplayLis
             }
         }
 
-        session.memberSelectionChanged(session.getSelectedDbEntity(), attrs);
+        session.navigateWithinTable(session.getSelectedDbEntity(), attrs);
 
         parentPanel.updateActions(attrs);
     }

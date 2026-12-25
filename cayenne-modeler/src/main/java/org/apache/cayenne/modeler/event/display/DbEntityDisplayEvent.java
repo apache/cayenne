@@ -24,14 +24,12 @@ import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.DbEntity;
 
 /**
- * @param mainTabFocus       whether to switch to the main tab of the editor
  * @param unselectAttributes whether to clear the selection in the tables of attributes and relationships
  */
 public record DbEntityDisplayEvent(
         Project project,
         DataMap dataMap,
         DbEntity entity,
-        boolean mainTabFocus,
         boolean unselectAttributes,
         boolean revealing,
         EditorPart editorPart,

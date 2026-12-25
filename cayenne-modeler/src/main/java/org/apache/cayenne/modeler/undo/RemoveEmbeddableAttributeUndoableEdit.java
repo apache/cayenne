@@ -53,7 +53,7 @@ public class RemoveEmbeddableAttributeUndoableEdit extends BaseRemovePropertyUnd
         for (EmbeddableAttribute attr : attributes) {
             action.addEmbAttribute(embeddable, attr);
         }
-        session.goToAll(embeddable, List.of(attributes));
+        session.navigateToAll(embeddable, List.of(attributes));
     }
 
     @Override

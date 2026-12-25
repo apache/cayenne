@@ -69,16 +69,16 @@ public class PasteUndoableEdit extends CayenneUndoableEdit {
     @Override
     public void redo() throws CannotRedoException {
         paste();
-        globalActions.getAction(PasteAction.class).goToPasted(where, List.of(content));
+        globalActions.getAction(PasteAction.class).navigateToPasted(where, List.of(content));
     }
 
     @Override
     public void undo() throws CannotUndoException {
         remove();
         if (where instanceof Project || where instanceof DataMap) {
-            session.leaveRemoved((ProjectNode) where, (ProjectNode) content);
+            session.navigateFromRemoved((ProjectNode) where, (ProjectNode) content);
         } else {
-            session.goTo(where);
+            session.navigateTo(where);
         }
     }
 

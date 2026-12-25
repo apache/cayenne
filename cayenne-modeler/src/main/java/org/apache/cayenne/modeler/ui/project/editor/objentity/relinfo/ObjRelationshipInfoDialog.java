@@ -327,7 +327,7 @@ public class ObjRelationshipInfoDialog extends ProjectDialog implements TreeSele
 
     private void fireObjRelationshipEvent() {
         session.fireObjRelationshipEvent(ObjRelationshipEvent.ofAdd(relationship, relationship.getSourceEntity()));
-        session.goTo(relationship);
+        session.navigateTo(relationship);
     }
 
     /**

@@ -74,7 +74,7 @@ not a combo box next to separate add/rename/delete buttons; those actions go in 
   error outline, a table row a light red tint; either has the messages as its tooltip. A problem with no field of its
   own is not marked.
 - **The initiator of the navigation decides how its target looks.** It passes the editor part and the highlights to
-  `ProjectSession.goTo(..)`; the editors know nothing about validation or search.
+  `ProjectSession.navigateTo(..)`; the editors know nothing about validation or search.
 - **Going to a problem** lands on what the inspection checks: the tab, the field, or the table cell, not just the
   object.
 - **Full runs** cover the whole project and happen only on open, on save and on Validate (⇧⌘V). Their results go
@@ -114,12 +114,12 @@ that finds problems). Closing the project hides the dock, but doesn't forget its
 ## 9. Navigation
 
 - **Whoever starts an operation decides where it ends.** An action, an undo edit or an import adds or removes all its
-  objects first, and then goes to the result with one `ProjectSession.goTo(..)`, no matter how many objects it
+  objects first, and then goes to the result with one `ProjectSession.navigateTo(..)`, no matter how many objects it
   changed.
 - **Model events don't navigate.** The project tree and the editors update what they show on `fire..Event(..)`, but
   adding or removing an object never opens another one.
-- **There is one way to open an object: `ProjectSession.goTo(..)`**, or `goToNew(..)` for a created object and
-  `goToAll(..)` for several ones. Only the project tree and the tables of the editors call
-  `..SelectionChanged(..)`, to report what the user selected in them.
-- After removing one object, go to its neighbor with `ProjectSession.leaveRemoved(..)`; after removing many, go to
-  their parent.
+- **There is one way to open an object: `ProjectSession.navigateTo(..)`**, or `navigateToAll(..)` for several
+  ones. A created object is opened on its name field, with `EditorPart.NAME`. Only the project tree and the tables of
+  the editors call `navigateWithinTree(..)` and `navigateWithinTable(..)`, when the user selects something in them.
+- After removing one object, go to its neighbor with `ProjectSession.navigateFromRemoved(..)`; after removing many, go
+  to their parent.

@@ -55,7 +55,7 @@ public class CreateProcedureParameterAction extends AppAction {
             parameter.setName(NameBuilder.of(parameter, procedure).build());
 
             addProcedureParameter(procedure, parameter);
-            session.goTo(parameter);
+            session.navigateTo(parameter);
 
             app.getUndoManager().addEdit(
                     new CreateProcedureParameterUndoableEdit(session, procedure, parameter));

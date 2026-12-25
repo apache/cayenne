@@ -35,6 +35,6 @@ public class NavigateForwardAction extends NavigateAction {
 
     @Override
     protected void navigate(ProjectSession session) {
-        session.rewindForward();
+        session.navigateForward();
     }
 }

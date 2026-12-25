@@ -405,7 +405,7 @@ public class DbRelationshipDialog extends ProjectDialog {
             }
 
             session.fireDbRelationshipEvent(DbRelationshipEvent.ofAdd(relationship, dbEntity));
-            session.goTo(relationship);
+            session.navigateTo(relationship);
             app.getUndoManager().addEdit(
                     new CreateDbRelationshipUndoableEdit(session, relationship.getSourceEntity(),
                             new DbRelationship[]{relationship}));

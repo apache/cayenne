@@ -62,6 +62,6 @@ public class NewProjectAction extends AppAction {
         getProjectSession().setDirty(true);
 
         // select the new project
-        getProjectSession().goTo(project);
+        getProjectSession().navigateTo(project);
     }
 }

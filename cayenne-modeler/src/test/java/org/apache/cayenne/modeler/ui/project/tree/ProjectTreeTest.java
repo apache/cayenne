@@ -81,7 +81,7 @@ public class ProjectTreeTest {
     public void openObjectRemoved_NoNavigation() {
         map.addDbEntity(artist);
         session.fireDbEntityEvent(DbEntityEvent.ofAdd(artist));
-        session.goTo(artist);
+        session.navigateTo(artist);
         displayed.clear();
 
         map.removeDbEntity("ARTIST");
@@ -89,7 +89,7 @@ public class ProjectTreeTest {
         assertEquals(0, tree.getProjectModel().getNodeForObjectPath(session.project(), map).getChildCount());
         assertEquals(List.of(), displayed);
 
-        session.leaveRemoved(map, artist);
+        session.navigateFromRemoved(map, artist);
         assertEquals(List.of(map), displayed);
     }
 
@@ -104,7 +104,7 @@ public class ProjectTreeTest {
         List<ProjectNode[]> selected = new ArrayList<>();
         session.addMultipleObjectsDisplayListener(e -> selected.add(e.nodes()));
 
-        session.goToAll(map, List.of(artist, painting));
+        session.navigateToAll(map, List.of(artist, painting));
 
         assertEquals(2, tree.getSelectionCount());
 
@@ -115,11 +115,11 @@ public class ProjectTreeTest {
 
     @Test
     public void sameProject_GoesToEditorPart() {
-        session.goTo(session.project());
+        session.navigateTo(session.project());
 
         List<EditorPart> parts = new ArrayList<>();
         session.addProjectDisplayListener(e -> parts.add(e.editorPart()));
-        session.goTo(session.project(), EditorPart.INSPECTIONS, EditorHighlights.NONE);
+        session.navigateTo(session.project(), EditorPart.INSPECTIONS, EditorHighlights.NONE);
         assertEquals(List.of(EditorPart.INSPECTIONS), parts);
     }
 

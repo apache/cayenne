@@ -85,13 +85,6 @@ public class DbEntityView extends ProjectTabbedPane {
             return;
         }
 
-        if (e.mainTabFocus()) {
-            if (getSelectedComponent() != entityPanel) {
-                setSelectedComponent(entityPanel);
-                entityPanel.setVisible(true);
-            }
-        }
-
         resetRemoveButtons();
         setVisible(true);
         setSelectedIndex(lastTabIndex);

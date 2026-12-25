@@ -18,19 +18,21 @@
  */
 package org.apache.cayenne.modeler.ui.action;
 
-import org.apache.cayenne.project.ProjectNode;
 import org.apache.cayenne.dbsync.filter.NamePatternMatcher;
 import org.apache.cayenne.dbsync.merge.context.EntityMergeSupport;
-import org.apache.cayenne.dbsync.naming.NameBuilder;
 import org.apache.cayenne.dbsync.naming.DefaultObjectNameGenerator;
+import org.apache.cayenne.dbsync.naming.NameBuilder;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.map.ObjEntity;
 import org.apache.cayenne.modeler.Application;
+import org.apache.cayenne.modeler.event.display.EditorHighlights;
+import org.apache.cayenne.modeler.event.display.EditorPart;
 import org.apache.cayenne.modeler.event.model.ObjEntityEvent;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.toolkit.AppAction;
 import org.apache.cayenne.modeler.undo.CreateObjEntityUndoableEdit;
+import org.apache.cayenne.project.ProjectNode;
 
 import java.awt.event.ActionEvent;
 
@@ -88,7 +90,7 @@ public class CreateObjEntityAction extends AppAction {
         merger.synchronizeWithDbEntity(entity);
 
         session.fireObjEntityEvent(ObjEntityEvent.ofAdd(entity));
-        session.goToNew(entity);
+        session.navigateTo(entity, EditorPart.NAME, EditorHighlights.NONE);
 
         app.getUndoManager().addEdit(new CreateObjEntityUndoableEdit(getProjectSession(), dataMap, entity));
     }

@@ -51,13 +51,13 @@ public class CreateDbRelationshipUndoableEdit extends CayenneUndoableEdit {
         for (DbRelationship rel : relationships) {
             action.addDbRelationship(dbEntity, rel);
         }
-        session.goToAll(dbEntity, List.of(relationships));
+        session.navigateToAll(dbEntity, List.of(relationships));
     }
 
     @Override
     public void undo() throws CannotUndoException {
         RemoveRelationshipAction action = globalActions.getAction(RemoveRelationshipAction.class);
         action.removeDbRelationships(dbEntity, relationships);
-        session.goTo(dbEntity);
+        session.navigateTo(dbEntity);
     }
 }

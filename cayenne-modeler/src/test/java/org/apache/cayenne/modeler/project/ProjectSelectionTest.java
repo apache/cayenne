@@ -62,7 +62,7 @@ public class ProjectSelectionTest {
     public void change_ToDataMapOfObject() {
         selection.change(entity(artist));
 
-        assertTrue(selection.change(new DataMapDisplayEvent(project, map, false, false, null, EditorHighlights.NONE)));
+        assertTrue(selection.change(new DataMapDisplayEvent(project, map, false, null, EditorHighlights.NONE)));
         assertSame(map, selection.object);
         assertNull(selection.object(DbEntity.class));
     }
@@ -107,7 +107,7 @@ public class ProjectSelectionTest {
     }
 
     private DbEntityDisplayEvent entity(DbEntity entity) {
-        return new DbEntityDisplayEvent(project, map, entity, false, false, false, null, EditorHighlights.NONE);
+        return new DbEntityDisplayEvent(project, map, entity, false, false, null, EditorHighlights.NONE);
     }
 
     private DbAttributeDisplayEvent attributes(DbEntity entity, DbAttribute... attributes) {

@@ -40,13 +40,13 @@ public class RemoveCompoundUndoableEdit extends CayenneUndoableEdit {
     @Override
     public void undo() {
         edits.reversed().forEach(RemoveUndoableEdit::restore);
-        session.goTo(parent);
+        session.navigateTo(parent);
     }
 
     @Override
     public void redo() {
         edits.forEach(RemoveUndoableEdit::remove);
-        session.goTo(parent);
+        session.navigateTo(parent);
     }
 
     @Override

@@ -46,13 +46,13 @@ public class CreateDbAttributeUndoableEdit extends CayenneUndoableEdit {
     @Override
     public void redo() throws CannotRedoException {
         globalActions.getAction(CreateAttributeAction.class).addDbAttribute(dbEntity, attribute);
-        session.goTo(attribute);
+        session.navigateTo(attribute);
     }
 
     @Override
     public void undo() throws CannotUndoException {
         RemoveAttributeAction action = globalActions.getAction(RemoveAttributeAction.class);
         action.removeDbAttributes(dbEntity.getDataMap(), dbEntity, new DbAttribute[]{attribute});
-        session.goTo(dbEntity);
+        session.navigateTo(dbEntity);
     }
 }

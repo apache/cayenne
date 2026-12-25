@@ -51,13 +51,13 @@ public class CreateProcedureParameterUndoableEdit extends CayenneUndoableEdit {
     @Override
     public void redo() throws CannotRedoException {
         globalActions.getAction(CreateProcedureParameterAction.class).addProcedureParameter(procedure, parameter);
-        session.goTo(parameter);
+        session.navigateTo(parameter);
     }
 
     @Override
     public void undo() throws CannotUndoException {
         RemoveProcedureParameterAction action = globalActions.getAction(RemoveProcedureParameterAction.class);
         action.removeProcedureParameters(procedure, new ProcedureParameter[]{parameter});
-        session.goTo(procedure);
+        session.navigateTo(procedure);
     }
 }

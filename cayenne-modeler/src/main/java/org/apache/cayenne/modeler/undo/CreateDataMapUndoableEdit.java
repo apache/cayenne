@@ -46,13 +46,13 @@ public class CreateDataMapUndoableEdit extends CayenneUndoableEdit {
     @Override
     public void redo() throws CannotRedoException {
         CreateDataMapAction.addDataMap(session, map);
-        session.goTo(map);
+        session.navigateTo(map);
     }
 
     @Override
     public void undo() throws CannotUndoException {
         RemoveAction action = globalActions.getAction(RemoveAction.class);
         action.removeDataMap(map);
-        session.leaveRemoved(project, map);
+        session.navigateFromRemoved(project, map);
     }
 }

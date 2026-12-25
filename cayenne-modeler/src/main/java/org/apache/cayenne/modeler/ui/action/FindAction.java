@@ -73,7 +73,7 @@ public class FindAction extends AppAction {
         if (found.isEmpty()) {
             markNotFound(source);
         } else {
-            session.goTo(found.getFirst());
+            session.navigateTo(found.getFirst());
         }
     }
 

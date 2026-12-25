@@ -35,6 +35,6 @@ public abstract class BaseViewEntityAction extends AppAction {
 
     @Override
     public void performAction(ActionEvent e) {
-        getProjectSession().goTo(getEntity());
+        getProjectSession().navigateTo(getEntity());
     }
 }

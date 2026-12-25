@@ -178,7 +178,7 @@ public class ObjRelationshipPanel extends ProjectPanel implements ObjEntityDispl
      * Navigates to the entity on the other end of the relationship.
      */
     private void openTarget(ObjEntity target) {
-        session.goTo(target);
+        session.navigateTo(target);
     }
 
     /**
@@ -426,7 +426,7 @@ public class ObjRelationshipPanel extends ProjectPanel implements ObjEntityDispl
             editMenu.setEnabled(editEnabled);
         }
 
-        session.memberSelectionChanged(session.getSelectedObjEntity(), rels);
+        session.navigateWithinTable(session.getSelectedObjEntity(), rels);
 
         parentPanel.updateActions(rels);
     }

@@ -70,7 +70,7 @@ public class CreateAttributeAction extends AppAction {
                     .build());
 
             addEmbAttribute(embeddable, attr);
-            session.goTo(attr);
+            session.navigateTo(attr);
 
             app.getUndoManager().addEdit(
                     new CreateEmbAttributeUndoableEdit(getProjectSession(), embeddable, new EmbeddableAttribute[]{attr}));
@@ -84,7 +84,7 @@ public class CreateAttributeAction extends AppAction {
             attr.setName(NameBuilder.of(attr, objEntity).build());
 
             addObjAttribute(objEntity, attr);
-            session.goTo(attr);
+            session.navigateTo(attr);
 
             app.getUndoManager().addEdit(
                     new CreateObjAttributeUndoableEdit(session, objEntity, new ObjAttribute[]{attr}));
@@ -97,7 +97,7 @@ public class CreateAttributeAction extends AppAction {
             attr.setEntity(dbEntity);
 
             addDbAttribute(dbEntity, attr);
-            session.goTo(attr);
+            session.navigateTo(attr);
 
             app.getUndoManager().addEdit(
                     new CreateDbAttributeUndoableEdit(session, dbEntity, attr));

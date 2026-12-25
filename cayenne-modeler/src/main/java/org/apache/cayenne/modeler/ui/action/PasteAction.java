@@ -120,7 +120,7 @@ public class PasteAction extends AppAction implements FlavorListener {
                         ? edits.getFirst()
                         : new PasteCompoundUndoableEdit(getProjectSession(), edits);
                 app.getUndoManager().addEdit(edit);
-                goToPasted(edits.getFirst().where(), objects);
+                navigateToPasted(edits.getFirst().where(), objects);
             }
         } catch (UnsupportedFlavorException ufe) {
             // do nothing
@@ -133,16 +133,16 @@ public class PasteAction extends AppAction implements FlavorListener {
     /**
      * Goes to the pasted objects, or if there are many of them in a project or a DataMap, to that project or DataMap.
      */
-    public void goToPasted(Object where, List<?> objects) {
+    public void navigateToPasted(Object where, List<?> objects) {
         if (objects.size() > 1 && (where instanceof Project || where instanceof DataMap)) {
-            getProjectSession().goTo(where);
+            getProjectSession().navigateTo(where);
         } else {
-            getProjectSession().goToAll(where, objects);
+            getProjectSession().navigateToAll(where, objects);
         }
     }
 
     /**
-     * Pastes a single object, with no navigation to it, see {@link #goToPasted(Object, List)}.
+     * Pastes a single object, with no navigation to it, see {@link #navigateToPasted(Object, List)}.
      */
     public void paste(Object where, Object content) {
 

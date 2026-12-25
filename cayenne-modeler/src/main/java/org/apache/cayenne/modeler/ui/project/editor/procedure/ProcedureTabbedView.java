@@ -76,9 +76,6 @@ public class ProcedureTabbedView extends ProjectTabbedPane {
         if (e.procedure() == null)
             setVisible(false);
         else {
-            if (e.mainTabFocus()) {
-                this.setSelectedIndex(0);
-            }
             this.setVisible(true);
             if (e.editorPart() == EditorPart.MEMBERS) {
                 ComponentRevealer.revealLater(procedureParameterPanel);

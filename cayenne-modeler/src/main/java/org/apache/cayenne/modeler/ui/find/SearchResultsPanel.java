@@ -101,8 +101,8 @@ public class SearchResultsPanel extends AppPanel implements DockTool {
         add(emptyPanel, EMPTY_CARD);
     }
 
-    void goTo(Object object) {
-        session.goTo(object);
+    void navigateTo(Object object) {
+        session.navigateTo(object);
     }
 
     @Override
@@ -183,7 +183,7 @@ public class SearchResultsPanel extends AppPanel implements DockTool {
 
     private ObjectRow row(int level, Object object) {
         return new ObjectRow(level, object, IconFactory.iconForObject(object), Renderers.objectName(object),
-                () -> goTo(object));
+                () -> navigateTo(object));
     }
 
     private ObjectRow groupRow(int level, Object object, int count) {

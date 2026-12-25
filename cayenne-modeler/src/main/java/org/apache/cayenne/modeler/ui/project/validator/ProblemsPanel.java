@@ -343,7 +343,7 @@ public class ProblemsPanel extends AppPanel implements DockTool {
             ValidationFailure failure) {
 
         ObjectRow row = new ObjectRow(level, key, IconFactory.iconForObject(object), name,
-                failure != null ? () -> goTo(failure) : () -> goToObject(object)).count(count);
+                failure != null ? () -> navigateTo(failure) : () -> navigateToObject(object)).count(count);
 
         // nothing to collapse if the only problem is on the header
         if (count > (failure != null ? 1 : 0)) {
@@ -359,7 +359,7 @@ public class ProblemsPanel extends AppPanel implements DockTool {
         boolean named = !(source instanceof DataMap) && (level == 1 || source != ProjectObjects.ownerOf(source));
         return addProblem(
                 new ObjectRow(level, failure, named ? IconFactory.iconForObject(source) : null,
-                        named ? Renderers.objectName(source) : "", () -> goTo(failure)),
+                        named ? Renderers.objectName(source) : "", () -> navigateTo(failure)),
                 failure);
     }
 
@@ -413,15 +413,15 @@ public class ProblemsPanel extends AppPanel implements DockTool {
         rebuildRows();
     }
 
-    void goTo(ValidationFailure failure) {
-        session.goTo(
+    void navigateTo(ValidationFailure failure) {
+        session.navigateTo(
                 failure.getSource(),
                 InspectionParts.partOf(ValidationState.inspectionOf(failure)),
                 new ProblemHighlights(state, ProjectObjects.ownerOf(failure.getSource())));
     }
 
-    private void goToObject(Object object) {
-        session.goTo(object, null, new ProblemHighlights(state, object));
+    private void navigateToObject(Object object) {
+        session.navigateTo(object, null, new ProblemHighlights(state, object));
     }
 
     private void turnOff(Inspection inspection) {

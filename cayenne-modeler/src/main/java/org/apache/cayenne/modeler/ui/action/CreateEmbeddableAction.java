@@ -18,16 +18,18 @@
  ****************************************************************/
 package org.apache.cayenne.modeler.ui.action;
 
-import org.apache.cayenne.project.ProjectNode;
 import org.apache.cayenne.dbsync.naming.NameBuilder;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.Embeddable;
 import org.apache.cayenne.map.ObjEntity;
-import org.apache.cayenne.modeler.event.model.EmbeddableEvent;
 import org.apache.cayenne.modeler.Application;
+import org.apache.cayenne.modeler.event.display.EditorHighlights;
+import org.apache.cayenne.modeler.event.display.EditorPart;
+import org.apache.cayenne.modeler.event.model.EmbeddableEvent;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.toolkit.AppAction;
 import org.apache.cayenne.modeler.undo.CreateEmbeddableUndoableEdit;
+import org.apache.cayenne.project.ProjectNode;
 
 import java.awt.event.ActionEvent;
 
@@ -52,7 +54,7 @@ public class CreateEmbeddableAction extends AppAction {
         String nameWithPackage = dataMap.getNameWithDefaultPackage(baseName);
         embeddable.setClassName(nameWithPackage);
         addEmbeddable(dataMap, embeddable);
-        session.goToNew(embeddable);
+        session.navigateTo(embeddable, EditorPart.NAME, EditorHighlights.NONE);
 
         app.getUndoManager().addEdit(new CreateEmbeddableUndoableEdit(session, dataMap, embeddable));
     }

@@ -94,13 +94,6 @@ public class ObjEntityView extends ProjectTabbedPane {
             return;
         }
 
-        if (e.mainTabFocus()) {
-            if (getSelectedComponent() != entityPanel) {
-                setSelectedComponent(entityPanel);
-                entityPanel.setVisible(true);
-            }
-        }
-
         resetRemoveButtons();
         setVisible(true);
 

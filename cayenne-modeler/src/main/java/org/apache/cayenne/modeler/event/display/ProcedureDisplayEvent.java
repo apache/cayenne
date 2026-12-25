@@ -23,14 +23,10 @@ import org.apache.cayenne.project.Project;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.Procedure;
 
-/**
- * @param mainTabFocus whether to switch to the main tab of the editor
- */
 public record ProcedureDisplayEvent(
         Project project,
         DataMap dataMap,
         Procedure procedure,
-        boolean mainTabFocus,
         boolean revealing,
         EditorPart editorPart,
         EditorHighlights highlights) implements DisplayEvent {

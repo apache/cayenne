@@ -159,7 +159,7 @@ public class DbRelationshipPanel extends ProjectPanel implements DbEntityDisplay
      * Navigates to the entity on the other end of the relationship.
      */
     private void openTarget(DbEntity target) {
-        session.goTo(target);
+        session.navigateTo(target);
     }
 
     @Override
@@ -351,7 +351,7 @@ public class DbRelationshipPanel extends ProjectPanel implements DbEntityDisplay
             editMenu.setEnabled(editEnabled);
         }
 
-        session.memberSelectionChanged(session.getSelectedDbEntity(), rels);
+        session.navigateWithinTable(session.getSelectedDbEntity(), rels);
 
         parentPanel.updateActions(rels);
     }

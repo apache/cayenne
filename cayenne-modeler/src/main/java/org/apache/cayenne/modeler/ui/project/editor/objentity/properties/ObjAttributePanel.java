@@ -473,7 +473,7 @@ public class ObjAttributePanel extends ProjectPanel implements ObjEntityDisplayL
             editMenu.setEnabled(editEnabled);
         }
 
-        session.memberSelectionChanged(session.getSelectedObjEntity(), attrs);
+        session.navigateWithinTable(session.getSelectedObjEntity(), attrs);
 
         parentPanel.updateActions(attrs);
     }

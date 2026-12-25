@@ -39,14 +39,6 @@ public sealed interface DisplayEvent permits
         QueryDisplayEvent {
 
     /**
-     * Returns whether to switch the editor of the object to its first tab, e.g. for an object that was just created.
-     * The event is delivered even if the object is displayed already.
-     */
-    default boolean mainTabFocus() {
-        return false;
-    }
-
-    /**
      * Returns whether the user asked to go to the object from elsewhere, such as a problem or a search result. The
      * editor then scrolls to the table row of a displayed member, such as an attribute, and focuses it. The event is
      * delivered even if the object is displayed already.

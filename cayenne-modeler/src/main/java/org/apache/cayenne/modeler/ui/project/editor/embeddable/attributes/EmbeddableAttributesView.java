@@ -143,7 +143,7 @@ public class EmbeddableAttributesView extends ProjectPanel implements
             }
         }
 
-        session.memberSelectionChanged(session.getSelectedEmbeddable(), attrs);
+        session.navigateWithinTable(session.getSelectedEmbeddable(), attrs);
     }
 
     private void rebuildTable(Embeddable emb) {

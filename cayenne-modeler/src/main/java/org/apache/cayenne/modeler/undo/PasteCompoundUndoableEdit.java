@@ -38,13 +38,13 @@ public class PasteCompoundUndoableEdit extends CayenneUndoableEdit {
     @Override
     public void undo() {
         edits.reversed().forEach(PasteUndoableEdit::remove);
-        session.goTo(edits.getFirst().where());
+        session.navigateTo(edits.getFirst().where());
     }
 
     @Override
     public void redo() {
         edits.forEach(PasteUndoableEdit::paste);
-        globalActions.getAction(PasteAction.class).goToPasted(
+        globalActions.getAction(PasteAction.class).navigateToPasted(
                 edits.getFirst().where(),
                 edits.stream().map(PasteUndoableEdit::content).toList());
     }

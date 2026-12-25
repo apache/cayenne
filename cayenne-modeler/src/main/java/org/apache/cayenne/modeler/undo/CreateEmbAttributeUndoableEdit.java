@@ -53,7 +53,7 @@ public class CreateEmbAttributeUndoableEdit extends CayenneUndoableEdit {
         for (EmbeddableAttribute attr : attrs) {
             action.addEmbAttribute(embeddable, attr);
         }
-        session.goToAll(embeddable, List.of(attrs));
+        session.navigateToAll(embeddable, List.of(attrs));
     }
 
     @Override
@@ -61,6 +61,6 @@ public class CreateEmbAttributeUndoableEdit extends CayenneUndoableEdit {
         RemoveAttributeAction action = globalActions
                 .getAction(RemoveAttributeAction.class);
         action.removeEmbeddableAttributes(embeddable, attrs);
-        session.goTo(embeddable);
+        session.navigateTo(embeddable);
     }
 }

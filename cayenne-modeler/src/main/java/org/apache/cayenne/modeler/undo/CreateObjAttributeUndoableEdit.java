@@ -51,13 +51,13 @@ public class CreateObjAttributeUndoableEdit extends CayenneUndoableEdit {
         for (ObjAttribute attr : attributes) {
             action.addObjAttribute(objEntity, attr);
         }
-        session.goToAll(objEntity, List.of(attributes));
+        session.navigateToAll(objEntity, List.of(attributes));
     }
 
     @Override
     public void undo() throws CannotUndoException {
         RemoveAttributeAction action = globalActions.getAction(RemoveAttributeAction.class);
         action.removeObjAttributes(objEntity, attributes);
-        session.goTo(objEntity);
+        session.navigateTo(objEntity);
     }
 }

@@ -57,6 +57,6 @@ public class RemoveObjRelationshipUndoableEdit extends BaseRemovePropertyUndoabl
         for (ObjRelationship rel : relationships) {
             action.addObjRelationship(objEntity, rel);
         }
-        session.goToAll(objEntity, List.of(relationships));
+        session.navigateToAll(objEntity, List.of(relationships));
     }
 }

@@ -63,8 +63,9 @@ import java.util.stream.Stream;
  * changes (selection, model edits) subscribe to events on this class. Components that need
  * to react to dirty-flag transitions register a {@link ProjectDirtyListener}.
  *
- * <p>The code that wants to display an object calls one of the {@code goTo..(..)} methods. The project tree and the
- * tables of the editors report what the user selected in them with {@code ..SelectionChanged(..)}.
+ * <p>What is open in the editors is changed with the {@code navigate..(..)} methods. {@code navigateWithinTree(..)} and
+ * {@code navigateWithinTable(..)} are only for the project tree and the tables of the editors, when the user selects
+ * something in them.
  */
 public class ProjectSession {
 
@@ -312,16 +313,8 @@ public class ProjectSession {
         listeners.add(ProjectListener.class, listener);
     }
 
-    public void removeProjectListener(ProjectListener listener) {
-        listeners.remove(ProjectListener.class, listener);
-    }
-
     public void addEditorHighlightsListener(EditorHighlightsListener listener) {
         listeners.add(EditorHighlightsListener.class, listener);
-    }
-
-    public void removeEditorHighlightsListener(EditorHighlightsListener listener) {
-        listeners.remove(EditorHighlightsListener.class, listener);
     }
 
     public void addDataMapDisplayListener(DataMapDisplayListener listener) {
@@ -348,16 +341,8 @@ public class ProjectSession {
         listeners.add(ProjectAfterSaveListener.class, listener);
     }
 
-    public void removeProjectSavedListener(ProjectAfterSaveListener listener) {
-        listeners.remove(ProjectAfterSaveListener.class, listener);
-    }
-
     public void addObjEntityListener(ObjEntityListener listener) {
         listeners.add(ObjEntityListener.class, listener);
-    }
-
-    public void removeObjEntityListener(ObjEntityListener listener) {
-        listeners.remove(ObjEntityListener.class, listener);
     }
 
     public void addDbEntityDisplayListener(DbEntityDisplayListener listener) {
@@ -392,10 +377,6 @@ public class ProjectSession {
         listeners.add(ObjAttributeListener.class, listener);
     }
 
-    public void removeObjAttributeListener(ObjAttributeListener listener) {
-        listeners.remove(ObjAttributeListener.class, listener);
-    }
-
     public void addObjAttributeDisplayListener(ObjAttributeDisplayListener listener) {
         listeners.add(ObjAttributeDisplayListener.class, listener);
     }
@@ -414,10 +395,6 @@ public class ProjectSession {
 
     public void addObjRelationshipListener(ObjRelationshipListener listener) {
         listeners.add(ObjRelationshipListener.class, listener);
-    }
-
-    public void removeObjRelationshipListener(ObjRelationshipListener listener) {
-        listeners.remove(ObjRelationshipListener.class, listener);
     }
 
     public void addObjRelationshipDisplayListener(ObjRelationshipDisplayListener listener) {
@@ -463,8 +440,8 @@ public class ProjectSession {
     /**
      * Goes to a project object. Does nothing if the object is null, or is no longer in the project.
      */
-    public void goTo(Object object) {
-        goTo(object, null, EditorHighlights.NONE);
+    public void navigateTo(Object object) {
+        navigateTo(object, null, EditorHighlights.NONE);
     }
 
     /**
@@ -474,24 +451,17 @@ public class ProjectSession {
      * @param editorPart the part to go to, or null to go to the object itself
      * @param highlights what to highlight in the editor of the object, or of its owner if the object is a member
      */
-    public void goTo(Object object, EditorPart editorPart, EditorHighlights highlights) {
+    public void navigateTo(Object object, EditorPart editorPart, EditorHighlights highlights) {
         Object target = ProjectObjects.current(project(), object);
         Object owner = ProjectObjects.ownerOf(target);
 
         if (owner == target) {
-            displayObject(target, false, false, true, editorPart, highlights);
+            displayObject(target, false, true, editorPart, highlights);
         } else {
             // the editor of the owner is opened first, and then goes to the member
-            displayObject(owner, false, false, true, null, highlights);
-            goToMembers(owner, List.of(target), editorPart, highlights);
+            displayObject(owner, false, true, null, highlights);
+            navigateToMembers(owner, List.of(target), editorPart, highlights);
         }
-    }
-
-    /**
-     * Goes to an object that was just created: to the first tab of its editor, no matter what tab was open before.
-     */
-    public void goToNew(Object object) {
-        displayObject(ProjectObjects.current(project(), object), true, false, true, null, EditorHighlights.NONE);
     }
 
     /**
@@ -500,27 +470,28 @@ public class ProjectSession {
      *
      * @param parent the project or the DataMap the objects are in, or the owner of the members, such as attributes
      */
-    public void goToAll(Object parent, List<?> objects) {
+    public void navigateToAll(Object parent, List<?> objects) {
         List<Object> present = objects.stream()
                 .map(o -> ProjectObjects.current(project(), o))
                 .filter(Objects::nonNull)
                 .toList();
 
         if (present.isEmpty()) {
-            goTo(parent);
+            navigateTo(parent);
         } else if (present.size() == 1) {
-            goTo(present.getFirst());
+            navigateTo(present.getFirst());
         } else if (parent instanceof Project || parent instanceof DataMap) {
             display(new MultipleObjectsDisplayEvent(
-                    (ProjectNode) parent, present.toArray(ProjectNode[]::new)));
+                    (ProjectNode) parent,
+                    present.stream().map(ProjectNode.class::cast).toArray(ProjectNode[]::new)));
         } else {
-            displayObject(parent, false, false, true, null, EditorHighlights.NONE);
-            goToMembers(parent, present, null, EditorHighlights.NONE);
+            displayObject(parent, false, true, null, EditorHighlights.NONE);
+            navigateToMembers(parent, present, null, EditorHighlights.NONE);
         }
     }
 
     // the members may be of different types, e.g. both attributes and relationships of an entity
-    private void goToMembers(Object owner, List<?> members, EditorPart part, EditorHighlights highlights) {
+    private void navigateToMembers(Object owner, List<?> members, EditorPart part, EditorHighlights highlights) {
         Stream.<ProjectNode[]>of(
                         members.stream().filter(ObjAttribute.class::isInstance).toArray(ObjAttribute[]::new),
                         members.stream().filter(DbAttribute.class::isInstance).toArray(DbAttribute[]::new),
@@ -540,18 +511,18 @@ public class ProjectSession {
      * @param parent  the project or the DataMap the object was in
      * @param removed the removed object
      */
-    public void leaveRemoved(ProjectNode parent, ProjectNode removed) {
+    public void navigateFromRemoved(ProjectNode parent, ProjectNode removed) {
         if (getSelectedObject() == removed || getSelectedDataMap() == removed) {
-            goTo(ProjectObjects.neighborOf(parent, removed));
+            navigateTo(ProjectObjects.neighborOf(parent, removed));
         }
     }
 
     /**
      * Called by the project tree when the user selects an object in it. Everything else should use
-     * {@link #goTo(Object)}.
+     * {@link #navigateTo(Object)}.
      */
-    public void treeSelectionChanged(ProjectNode object) {
-        displayObject(object, false, true, false, null, EditorHighlights.NONE);
+    public void navigateWithinTree(ProjectNode object) {
+        displayObject(object, true, false, null, EditorHighlights.NONE);
     }
 
     /**
@@ -559,7 +530,7 @@ public class ProjectSession {
      *
      * @param parent the parent of the objects, or null if they have different parents
      */
-    public void treeSelectionChanged(ProjectNode parent, ProjectNode[] objects) {
+    public void navigateWithinTree(ProjectNode parent, ProjectNode[] objects) {
         display(new MultipleObjectsDisplayEvent(parent, objects));
     }
 
@@ -568,13 +539,12 @@ public class ProjectSession {
      *
      * @param members the selected members, an empty array if there are none
      */
-    public void memberSelectionChanged(ProjectNode owner, ProjectNode[] members) {
+    public void navigateWithinTable(ProjectNode owner, ProjectNode[] members) {
         displayMembers(owner, members, false, null, EditorHighlights.NONE);
     }
 
     private void displayObject(
             Object object,
-            boolean firstTab,
             boolean unselectMembers,
             boolean revealing,
             EditorPart part,
@@ -584,17 +554,17 @@ public class ProjectSession {
 
         DisplayEvent event = switch (object) {
             case ObjEntity e -> new ObjEntityDisplayEvent(
-                    project, e.getDataMap(), e, firstTab, unselectMembers, revealing, part, highlights);
+                    project, e.getDataMap(), e, unselectMembers, revealing, part, highlights);
             case DbEntity e -> new DbEntityDisplayEvent(
-                    project, e.getDataMap(), e, firstTab, unselectMembers, revealing, part, highlights);
+                    project, e.getDataMap(), e, unselectMembers, revealing, part, highlights);
             case Embeddable e -> new EmbeddableDisplayEvent(
-                    project, e.getDataMap(), e, firstTab, revealing, part, highlights);
+                    project, e.getDataMap(), e, revealing, part, highlights);
             case Procedure p -> new ProcedureDisplayEvent(
-                    project, p.getDataMap(), p, firstTab, revealing, part, highlights);
+                    project, p.getDataMap(), p, revealing, part, highlights);
             case NamedQuery q -> new QueryDisplayEvent(
                     project, q.getDataMap(), q, revealing, part, highlights);
             case DataMap m -> new DataMapDisplayEvent(
-                    project, m, firstTab, revealing, part, highlights);
+                    project, m, revealing, part, highlights);
             case Project p -> new ProjectDisplayEvent(p, revealing, part, highlights);
             // removed from the project, or not a displayed object
             case null, default -> null;
@@ -643,7 +613,7 @@ public class ProjectSession {
         }
 
         // the editor has something to do even if the object is open already
-        if (changed || event.mainTabFocus() || event.revealing()) {
+        if (changed || event.revealing()) {
             notifyDisplayListeners(event);
         }
     }
@@ -862,11 +832,11 @@ public class ProjectSession {
         }
     }
 
-    public void rewindBackwards() {
+    public void navigateBack() {
         navigationHistory.replayLastEvent(this);
     }
 
-    public void rewindForward() {
+    public void navigateForward() {
         navigationHistory.replayNextEvent(this);
     }
 
@@ -985,10 +955,6 @@ public class ProjectSession {
 
     public void addDirtyListener(ProjectDirtyListener listener) {
         dirtyListeners.add(listener);
-    }
-
-    public void removeDirtyListener(ProjectDirtyListener listener) {
-        dirtyListeners.remove(listener);
     }
 
     public void addEmbeddableAttributeListener(EmbeddableAttributeListener listener) {

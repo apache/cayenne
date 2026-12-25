@@ -212,7 +212,7 @@ public class ProcedureParameterTab extends ProjectPanel implements ProcedurePara
 
         syncButtons();
 
-        session.memberSelectionChanged(session.getSelectedProcedure(), parameters);
+        session.navigateWithinTable(session.getSelectedProcedure(), parameters);
     }
 
     /**

@@ -52,7 +52,7 @@ public class RemoveObjAttributeUndoableEdit extends BaseRemovePropertyUndoableEd
         for (ObjAttribute attr : attributes) {
             action.addObjAttribute(objEntity, attr);
         }
-        session.goToAll(objEntity, List.of(attributes));
+        session.navigateToAll(objEntity, List.of(attributes));
     }
 
     @Override
