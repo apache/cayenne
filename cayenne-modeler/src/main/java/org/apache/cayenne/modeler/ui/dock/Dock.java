@@ -19,6 +19,7 @@
 package org.apache.cayenne.modeler.ui.dock;
 
 import com.formdev.flatlaf.FlatClientProperties;
+import com.formdev.flatlaf.util.UIScale;
 import org.apache.cayenne.modeler.pref.adapters.DockPrefs;
 import org.apache.cayenne.modeler.toolkit.buttons.GlyphButtons;
 
@@ -28,17 +29,27 @@ import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JComponent;
+import javax.swing.JLabel;
+import javax.swing.JLayeredPane;
 import javax.swing.JPanel;
+import javax.swing.JRootPane;
 import javax.swing.JTabbedPane;
 import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import java.awt.BorderLayout;
 import java.awt.Component;
+import java.awt.Container;
 import java.awt.KeyboardFocusManager;
+import java.awt.Point;
+import java.awt.Rectangle;
+import java.awt.dnd.DragSource;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -48,8 +59,9 @@ import java.util.function.Consumer;
 
 /**
  * The bottom dock of the main frame. Shows the open {@link DockTool}s as tabs, one at a time. The dock is mounted in
- * the frame only while it has open tools. The open tools and the selected tool are saved in the preferences. They are
- * restored when a project opens, and closed, but not forgotten, when it closes.
+ * the frame only while it has open tools. The tabs can be reordered by dragging. The open tools, their order and the
+ * selected tool are saved in the preferences. They are restored when a project opens, and closed, but not forgotten,
+ * when it closes.
  */
 public class Dock extends JPanel {
 
@@ -60,12 +72,16 @@ public class Dock extends JPanel {
     private final JPanel toolbarSlot;
     private final JButton closeAllButton;
     private final Map<String, DockTool> tools;
+    private final TabDragHandler dragHandler;
 
     // the last focused component outside the dock, where Esc returns the focus
     private Component editorFocus;
 
     // set while the tools are closed without saving that in the preferences
     private boolean keepPrefs;
+
+    // set while the tabs are being rearranged and their state is inconsistent
+    private boolean moving;
 
     /**
      * @param mount called with the dock to place it in the frame, and with null to remove it
@@ -78,6 +94,7 @@ public class Dock extends JPanel {
         this.toolbarSlot = new JPanel(new BorderLayout());
         this.closeAllButton = GlyphButtons.glyph("\u2212", 22);
         this.tools = new LinkedHashMap<>();
+        this.dragHandler = new TabDragHandler();
 
         initLayout();
         initBindings();
@@ -114,6 +131,10 @@ public class Dock extends JPanel {
                 FlatClientProperties.TABBED_PANE_TAB_CLOSE_CALLBACK,
                 (BiConsumer<JTabbedPane, Integer>) (pane, i) -> close(idAt(i)));
         tabs.addChangeListener(e -> sync());
+
+        tabs.addMouseListener(dragHandler);
+        tabs.addMouseMotionListener(dragHandler);
+
         closeAllButton.addActionListener(e -> {
             closeAll();
             focusEditor();
@@ -149,7 +170,7 @@ public class Dock extends JPanel {
         for (String id : prefs.getOpen()) {
             DockTool tool = tools.get(id);
             if (tool != null && indexOf(id) < 0) {
-                tabs.addTab(tool.title(), tool.icon(), tool.component());
+                insertTab(tool, tabs.getTabCount());
             }
         }
 
@@ -167,10 +188,39 @@ public class Dock extends JPanel {
     public void show(String id) {
         DockTool tool = tool(id);
         if (indexOf(id) < 0) {
-            tabs.addTab(tool.title(), tool.icon(), tool.component());
+            insertTab(tool, tabs.getTabCount());
         }
 
         tabs.setSelectedIndex(indexOf(id));
+        sync();
+    }
+
+    /**
+     * Moves the tab of an open tool to the given position. The selected tool does not change.
+     */
+    public void move(String id, int index) {
+        int from = indexOf(id);
+        if (from < 0 || from == index) {
+            return;
+        }
+
+        Component selected = tabs.getSelectedComponent();
+
+        moving = true;
+        try {
+            // move the tabs around the tool instead of the tool itself. The dragged tool is the selected one, so it
+            // stays in place and doesn't lose the focus
+            int step = from < index ? 1 : -1;
+            for (int i = from; i != index; i += step) {
+                DockTool neighbor = tools.get(idAt(i + step));
+                tabs.removeTabAt(i + step);
+                insertTab(neighbor, i);
+            }
+            tabs.setSelectedComponent(selected);
+        } finally {
+            moving = false;
+        }
+
         sync();
     }
 
@@ -254,6 +304,15 @@ public class Dock extends JPanel {
 
     // applies the state to the frame and the header, saves it and notifies the listeners
     private void sync() {
+        if (moving) {
+            return;
+        }
+
+        // the tools may be closed in the middle of a drag, and a removed dock would not get the mouse release
+        if (tabs.getTabCount() == 0) {
+            dragHandler.stop();
+        }
+
         mount.accept(tabs.getTabCount() > 0 ? this : null);
 
         int selected = tabs.getSelectedIndex();
@@ -283,6 +342,10 @@ public class Dock extends JPanel {
         }
     }
 
+    private void insertTab(DockTool tool, int index) {
+        tabs.insertTab(tool.title(), tool.icon(), tool.component(), null, index);
+    }
+
     private DockTool tool(String id) {
         DockTool tool = tools.get(id);
         if (tool == null) {
@@ -304,5 +367,132 @@ public class Dock extends JPanel {
             }
         }
         throw new IllegalStateException("No dock tool at tab " + index);
+    }
+
+    // reorders the tabs while one of them is being dragged
+    private class TabDragHandler extends MouseAdapter {
+
+        private String pressedId;
+        private int pressedX;
+
+        // the mouse position within the pressed tab
+        private int offsetX;
+
+        // the copy of the dragged tab that follows the mouse, present only during the drag
+        private JLabel floatingTab;
+
+        @Override
+        public void mousePressed(MouseEvent e) {
+            stop();
+
+            int i = SwingUtilities.isLeftMouseButton(e) ? tabs.indexAtLocation(e.getX(), e.getY()) : -1;
+            if (i >= 0) {
+                Rectangle bounds = tabs.getBoundsAt(i);
+                if (!isCloseButton(bounds, e.getX())) {
+                    pressedId = idAt(i);
+                    pressedX = e.getX();
+                    offsetX = e.getX() - bounds.x;
+                }
+            }
+        }
+
+        @Override
+        public void mouseReleased(MouseEvent e) {
+            stop();
+        }
+
+        @Override
+        public void mouseDragged(MouseEvent e) {
+            if (pressedId == null) {
+                return;
+            }
+
+            // the tool may get closed in the middle of the drag
+            int from = indexOf(pressedId);
+            if (from < 0) {
+                stop();
+                return;
+            }
+
+            if (floatingTab == null) {
+                if (Math.abs(e.getX() - pressedX) < DragSource.getDragThreshold()) {
+                    return;
+                }
+                floatingTab = createFloatingTab(from);
+            }
+
+            move(pressedId, dropIndex(from, e.getX()));
+            moveFloatingTab(e.getX());
+        }
+
+        void stop() {
+            pressedId = null;
+
+            if (floatingTab != null) {
+                Container parent = floatingTab.getParent();
+                if (parent != null) {
+                    parent.remove(floatingTab);
+                    parent.repaint();
+                }
+                floatingTab = null;
+            }
+        }
+
+        private JLabel createFloatingTab(int index) {
+            JLabel label = new JLabel(tabs.getTitleAt(index), tabs.getIconAt(index), JLabel.LEADING);
+            label.setFont(tabs.getFont());
+            label.setOpaque(true);
+            label.setBackground(tabs.getBackground());
+            label.setBorder(BorderFactory.createCompoundBorder(
+                    BorderFactory.createLineBorder(UIManager.getColor("Component.borderColor")),
+                    BorderFactory.createEmptyBorder(0, UIScale.scale(11), 0, 0)));
+            label.setSize(tabs.getBoundsAt(index).getSize());
+
+            JRootPane root = SwingUtilities.getRootPane(tabs);
+            if (root != null) {
+                root.getLayeredPane().add(label, JLayeredPane.DRAG_LAYER);
+            }
+            return label;
+        }
+
+        // slides the floating tab along the tab strip
+        private void moveFloatingTab(int mouseX) {
+            if (floatingTab.getParent() != null) {
+                int x = Math.max(0, Math.min(mouseX - offsetX, tabs.getWidth() - floatingTab.getWidth()));
+                Point location = new Point(x, tabs.getBoundsAt(indexOf(pressedId)).y);
+                floatingTab.setLocation(SwingUtilities.convertPoint(tabs, location, floatingTab.getParent()));
+            }
+        }
+
+        // a neighbor is passed when the mouse is over it, and would be over the dragged tab after they are swapped.
+        // Otherwise, tabs of different widths would be swapped back and forth on every mouse move
+        private int dropIndex(int from, int x) {
+            int width = tabs.getBoundsAt(from).width;
+
+            int to = from;
+            while (to + 1 < tabs.getTabCount()) {
+                Rectangle next = tabs.getBoundsAt(to + 1);
+                if (x < Math.max(next.x, next.x + next.width - width)) {
+                    break;
+                }
+                to++;
+            }
+
+            while (to > 0 && to <= from) {
+                Rectangle previous = tabs.getBoundsAt(to - 1);
+                if (x >= previous.x + Math.min(previous.width, width)) {
+                    break;
+                }
+                to--;
+            }
+
+            return to;
+        }
+
+        // FlatLaf paints the close button within the tab and gives no access to its bounds, so approximate it with the
+        // width of the icon and the right tab inset
+        private boolean isCloseButton(Rectangle tab, int x) {
+            return x >= tab.x + tab.width - UIScale.scale(28);
+        }
     }
 }
