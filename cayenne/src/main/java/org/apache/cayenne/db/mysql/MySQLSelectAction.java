@@ -29,10 +29,17 @@ import org.apache.cayenne.db.generic.GenericSelectAction;
  */
 class MySQLSelectAction extends GenericSelectAction {
 
-    MySQLSelectAction(TranslatedSelect translated, Database database, RowReaderFactory rowReaderFactory) {
-        super(translated, database, rowReaderFactory);
-    }
+    private final int streamingFetchSize;
 
+    MySQLSelectAction(
+            TranslatedSelect translated,
+            Database database,
+            RowReaderFactory rowReaderFactory,
+            int streamingFetchSize) {
+
+        super(translated, database, rowReaderFactory);
+        this.streamingFetchSize = streamingFetchSize;
+    }
 
     /**
      * Streams an iterated result when the iterator has the connection to itself.
@@ -44,9 +51,9 @@ class MySQLSelectAction extends GenericSelectAction {
             return fetchSize;
         }
 
-        // Integer.MIN_VALUE is an indicator specific to MySQL that switches the ResultSet to the streaming mode.
-        // It saves memory, as the driver does not batch the results. But it also speeds up large queries (> ~ 2-3K rows;
-        // up to 40% faster in our benchmarks). It makes small queries slower, so can't use it as a default.
-        return context.isIteratedResult() && context.isExclusiveConnection() ? Integer.MIN_VALUE : 0;
+        // Streaming saves memory, as the driver does not read the entire result upfront. But it also speeds up large
+        // queries (> ~ 2-3K rows; up to 40% faster in our benchmarks with the MySQL driver). It makes small queries
+        // slower, so can't use it as a default.
+        return context.isIteratedResult() && context.isExclusiveConnection() ? streamingFetchSize : 0;
     }
 }

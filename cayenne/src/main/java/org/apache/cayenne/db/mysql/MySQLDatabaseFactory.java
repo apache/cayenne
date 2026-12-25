@@ -120,7 +120,16 @@ public class MySQLDatabaseFactory extends BaseDatabaseFactory {
                 deleteBatchTranslator,
                 createExtendedTypes(),
                 rowReaderFactory,
-                runtimeProperties.getBoolean(RuntimeProperties.CI_PROPERTY, false));
+                runtimeProperties.getBoolean(RuntimeProperties.CI_PROPERTY, false),
+                streamingFetchSize(md));
+    }
+
+    // the fetch size that switches the JDBC driver to streaming the results
+    static int streamingFetchSize(DatabaseMetaData md) throws SQLException {
+        // Integer.MIN_VALUE is a special value that turns on streaming in the MySQL driver. The MariaDB driver rejects
+        // it, and streams with any positive fetch size, i.e. the number of rows to keep in memory
+        String driverName = md.getDriverName();
+        return driverName != null && driverName.toUpperCase().contains("MARIADB") ? 100 : Integer.MIN_VALUE;
     }
 
     @Override

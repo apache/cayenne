@@ -45,6 +45,15 @@ public class MySQLSelectActionTest {
     }
 
     private void execute(int statementFetchSize, boolean iterated, boolean exclusiveConnection) throws Exception {
+        execute(statementFetchSize, iterated, exclusiveConnection, Integer.MIN_VALUE);
+    }
+
+    private void execute(
+            int statementFetchSize,
+            boolean iterated,
+            boolean exclusiveConnection,
+            int streamingFetchSize) throws Exception {
+
         ResolvedSelect query = ResolvedQueries.select(statementFetchSize);
         TranslatedSelect select = new TranslatedSelect(
                 query,
@@ -60,7 +69,8 @@ public class MySQLSelectActionTest {
         context.setExclusiveConnection(exclusiveConnection);
 
         RowReaderFactory rowReaderFactory = (columns, segments, q, database) -> rs -> null;
-        new MySQLSelectAction(select, TestDatabase.genericDatabase(), rowReaderFactory).execute(connection, context);
+        new MySQLSelectAction(select, TestDatabase.genericDatabase(), rowReaderFactory, streamingFetchSize)
+                .execute(connection, context);
     }
 
     @Test
@@ -73,6 +83,12 @@ public class MySQLSelectActionTest {
     public void noFetchSizeOnIteratorWithExclusiveConnectionStreams() throws Exception {
         execute(0, true, true);
         assertEquals(List.of("setFetchSize(" + Integer.MIN_VALUE + ")", "executeQuery"), connection.getCalls());
+    }
+
+    @Test
+    public void noFetchSizeOnIteratorWithExclusiveConnectionStreamsWithDriverSpecificFetchSize() throws Exception {
+        execute(0, true, true, 100);
+        assertEquals(List.of("setFetchSize(100)", "executeQuery"), connection.getCalls());
     }
 
     @Test

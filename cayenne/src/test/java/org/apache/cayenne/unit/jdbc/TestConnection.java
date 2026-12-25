@@ -60,6 +60,7 @@ public class TestConnection implements Connection {
     private final Deque<SQLException> prepareFailures = new ArrayDeque<>();
     private RuntimeException queryFailure;
     private String databaseProductName = "";
+    private String driverName = "";
     private final Map<String, ResultSet> metaDataResults = new HashMap<>();
     private int numberCommits;
     private int numberRollbacks;
@@ -95,6 +96,14 @@ public class TestConnection implements Connection {
      */
     public TestConnection databaseProductName(String name) {
         this.databaseProductName = name;
+        return this;
+    }
+
+    /**
+     * Sets the driver name reported by the {@link DatabaseMetaData} of this connection.
+     */
+    public TestConnection driverName(String name) {
+        this.driverName = name;
         return this;
     }
 
@@ -278,6 +287,7 @@ public class TestConnection implements Connection {
                         return metaDataResults.getOrDefault(method.getName(), new TestResultSet(""));
                     }
                     if (method.getName().equals("getDatabaseProductName")) return databaseProductName;
+                    if (method.getName().equals("getDriverName")) return driverName;
                     if (rt == String.class) return "";
                     if (rt == Connection.class) return this;
                     return null;

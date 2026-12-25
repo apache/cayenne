@@ -50,7 +50,12 @@ import java.sql.Types;
 public class MySQLDatabase extends GenericDatabase {
 
     private final boolean caseInsensitiveCollations;
+    private final int streamingFetchSize;
 
+    /**
+     * @param streamingFetchSize the fetch size that makes the JDBC driver stream a result instead of reading it in
+     *                           memory. It is different in the MySQL and MariaDB drivers
+     */
     public MySQLDatabase(
             String name,
             DataSource dataSource,
@@ -64,7 +69,8 @@ public class MySQLDatabase extends GenericDatabase {
             BatchTranslator<DeleteBatch> deleteBatchTranslator,
             ExtendedTypes extendedTypes,
             RowReaderFactory rowReaderFactory,
-            boolean caseInsensitiveCollations) {
+            boolean caseInsensitiveCollations,
+            int streamingFetchSize) {
         super(
                 name,
                 dataSource,
@@ -81,6 +87,7 @@ public class MySQLDatabase extends GenericDatabase {
                 new IdentifierQuotes("`", "`"));
 
         this.caseInsensitiveCollations = caseInsensitiveCollations;
+        this.streamingFetchSize = streamingFetchSize;
 
         setSupportsBatchUpdates(true);
         setSupportsGeneratedKeys(true);
@@ -127,7 +134,7 @@ public class MySQLDatabase extends GenericDatabase {
     @Override
     protected void executeSelect(TranslatedSelect select, Connection connection, StatementContext context)
             throws Exception {
-        new MySQLSelectAction(select, this, rowReaderFactory).execute(connection, context);
+        new MySQLSelectAction(select, this, rowReaderFactory, streamingFetchSize).execute(connection, context);
     }
 
     @Override
