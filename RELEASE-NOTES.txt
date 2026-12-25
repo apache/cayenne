@@ -66,7 +66,6 @@ CAY-3097 Oracle: CHAR column comparisons in EXISTS / ANY / ALL subqueries never 
 CAY-3099 CayenneModeler: "Configure Connection" for a DataMap fails unless the database is reachable
 CAY-3100 CayenneModeler: connection dialog preselects the last-used DataSource, not the DataMap's own
 CAY-3106 DB columns that start with digits produce invalid ObjAttributes
-CAY-3118 Iterated queries fail on MariaDB with "invalid fetch size"
 
 ----------------------------------
 Release: 5.0-RC2
@@ -88,6 +87,7 @@ CAY-3104 Modeler: project validation is quadratic in the number of failures
 CAY-3107 Disjoint prefetch query doesn't translate "dbid: paths"
 CAY-3108 "dbid:" paths lose path aliases
 CAY-3115 DB import reports column type changes when nothing changed
+CAY-3118 Iterated queries fail on MariaDB with "invalid fetch size"
 
 ----------------------------------
 Release: 5.0-RC1
