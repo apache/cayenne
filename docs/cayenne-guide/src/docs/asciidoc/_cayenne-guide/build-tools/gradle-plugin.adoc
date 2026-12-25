@@ -47,18 +47,20 @@ NOTE: Cayenne Gradle plugin is experimental and it's API may still change.
 
 ==== cgen
 
-Cgen task generates Java classes based on your DataMap, it has same configuration parameters as in Maven Plugin version, described in xref:tablecgen[Table, “cgen required parameters”.]. If you provided the default project via `cayenne.defaultProject`, you can skip `cgen` configuration as default settings will suffice in common case. If the project has more than one DataMap, specify the one to generate the classes for with `dataMap`.
-
-Here is how you can change settings of the default `cgen` task:
+Cgen task generates Java classes based on your DataMap. It has the same parameters as the <<cgen,Maven goal>>:
+`cayenneProject`, `dataMap` and `additionalProjects`. If you provided the default project via `cayenne.defaultProject`,
+and it has a single DataMap, you can skip `cgen` configuration. If the project has more than one DataMap, specify the
+one to generate the classes for:
 
 [source, Groovy]
 ----
 cgen {
-    mode = 'all'
-    overwrite = true
-    createPropertyNames = true
+    dataMap 'datamap'
 }
 ----
+
+The class generation settings are defined in the Cayenne project file. See
+<<cgen_settings,Class Generation Settings>>.
 
 ==== cdbimport
 
@@ -80,50 +82,12 @@ cdbimport {
         username 'root'
         password ''
     }
-
-    dbImport {
-        // additional settings
-        defaultPackage 'org.apache.cayenne.test'
-
-        // DB filter configuration
-        catalog 'catalog-1'
-        schema 'schema-1'
-
-        catalog {
-            name 'catalog-2'
-
-            includeTable 'table0', {
-                excludeColumns '_column_'
-            }
-
-            includeTables 'table1', 'table2', 'table3'
-
-            includeTable 'table4', {
-                includeColumns 'id', 'type', 'data'
-            }
-
-            excludeTable '^GENERATED_.*'
-        }
-
-        catalog {
-            name 'catalog-3'
-            schema {
-                name 'schema-2'
-                includeTable 'test_table'
-                includeTable 'test_table2', {
-                    excludeColumn '__excluded'
-                }
-            }
-        }
-
-        includeProcedure 'procedure_test_1'
-
-        includeColumns 'id', 'version'
-
-        tableTypes 'TABLE', 'VIEW'
-    }
 }
 ----
+
+The naming strategy can be set with `dbImport { namingStrategy 'com.example.MyNameGenerator' }`. The rest of the
+reverse engineering settings are defined in the Cayenne project file. See <<re-filtering,DB Import Filtering>> and
+<<re-relationships-loading-control,Other DB Import Settings>>.
 
 ==== cdbgen
 

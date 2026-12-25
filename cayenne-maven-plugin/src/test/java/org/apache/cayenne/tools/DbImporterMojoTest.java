@@ -18,15 +18,13 @@
  ****************************************************************/
 package org.apache.cayenne.tools;
 
+import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.dbsync.reverse.dbimport.DbImportConfiguration;
-import org.apache.cayenne.project.dbimport.Catalog;
-import org.apache.cayenne.project.dbimport.IncludeTable;
-import org.apache.cayenne.project.dbimport.Schema;
 import org.apache.cayenne.test.jdbc.SQLReader;
-import org.apache.cayenne.tools.dbimport.MavenSchemaContainer;
 import org.apache.maven.api.plugin.testing.InjectMojo;
 import org.apache.maven.api.plugin.testing.MojoTest;
 import org.apache.maven.plugin.MojoExecutionException;
+import org.apache.maven.plugin.logging.SystemStreamLog;
 import org.codehaus.plexus.util.FileUtils;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -43,12 +41,14 @@ import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.util.Iterator;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 import static org.apache.cayenne.util.Util.isBlank;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -71,18 +71,34 @@ public class DbImporterMojoTest {
     }
 
     @Test
-    public void toParameters_MeaningfulPkTables(
-            @InjectMojo(goal = "cdbimport", pom = "src/test/resources/org/apache/cayenne/tools/dbimporter-pom1.xml") DbImporterMojo mojo1,
-            @InjectMojo(goal = "cdbimport", pom = "src/test/resources/org/apache/cayenne/tools/dbimporter-pom2.xml") DbImporterMojo mojo2,
-            @InjectMojo(goal = "cdbimport", pom = "src/test/resources/org/apache/cayenne/tools/dbimporter-pom3.xml") DbImporterMojo mojo3) throws Exception {
+    public void toParameters_CayenneProject(
+            @InjectMojo(goal = "cdbimport", pom = "src/test/resources/org/apache/cayenne/tools/dbimporter-pom1.xml")
+            DbImporterMojo mojo) {
 
-        DbImportConfiguration parameters1 = mojo1.createConfig(NOPLogger.NOP_LOGGER);
-        assertNull(parameters1.getMeaningfulPkTables());
         assertPathEquals("target/test/org/apache/cayenne/tools/cayenne-dbimporter-map1.xml",
-                parameters1.getCayenneProject().getPath());
+                mojo.createConfig(NOPLogger.NOP_LOGGER).getCayenneProject().getPath());
+    }
 
-        assertEquals("x,b*", mojo2.createConfig(NOPLogger.NOP_LOGGER).getMeaningfulPkTables());
-        assertEquals("*", mojo3.createConfig(NOPLogger.NOP_LOGGER).getMeaningfulPkTables());
+    @Test
+    public void ignoredSettings(
+            @InjectMojo(goal = "cdbimport", pom = "src/test/resources/org/apache/cayenne/tools/dbimporter-pom2.xml")
+            DbImporterMojo mojo) {
+
+        List<String> warnings = new ArrayList<>();
+        mojo.setLog(new SystemStreamLog() {
+            @Override
+            public void warn(CharSequence content) {
+                warnings.add(content.toString());
+            }
+        });
+
+        DbImportConfiguration config = mojo.createConfig(new MavenLogger(mojo));
+
+        assertEquals("org.example.CustomNameGenerator", config.getNamingStrategy());
+        assertNull(config.getMeaningfulPkTables());
+        assertEquals(List.of("The following 'cdbimport' settings are no longer supported in the build file and are "
+                + "ignored: excludeTable, meaningfulPkTables, schema. "
+                + "Define them in the <dbImport> section of the DataMap in the Cayenne project file."), warnings);
     }
 
     @Test
@@ -180,20 +196,6 @@ public class DbImporterMojoTest {
             @InjectMojo(goal = "cdbimport", pom = "src/test/resources/org/apache/cayenne/tools/dbimport/testOneToOne-pom.xml")
             DbImporterMojo mojo) throws Exception {
         test(mojo, "testOneToOne");
-    }
-
-    @Test
-    public void excludeRelationship(
-            @InjectMojo(goal = "cdbimport", pom = "src/test/resources/org/apache/cayenne/tools/dbimport/testExcludeRelationship-pom.xml")
-            DbImporterMojo mojo) throws Exception {
-        test(mojo, "testExcludeRelationship");
-    }
-
-    @Test
-    public void excludeRelationshipFirst(
-            @InjectMojo(goal = "cdbimport", pom = "src/test/resources/org/apache/cayenne/tools/dbimport/testExcludeRelationshipFirst-pom.xml")
-            DbImporterMojo mojo) throws Exception {
-        test(mojo, "testExcludeRelationshipFirst");
     }
 
     @Test
@@ -402,73 +404,15 @@ public class DbImporterMojoTest {
     }
 
     @Test
-    public void filteringConfig(
-            @InjectMojo(goal = "cdbimport", pom = "src/test/resources/org/apache/cayenne/tools/config/pom-01.xml")
-            DbImporterMojo cdbImport) throws Exception {
-
-        assertEquals(2, cdbImport.getDbImport().getCatalogs().size());
-        Iterator<Catalog> iterator = cdbImport.getDbImport().getCatalogs().iterator();
-        assertEquals("catalog-name-01", iterator.next().getName());
-
-        Catalog catalog = iterator.next();
-        assertEquals("catalog-name-02", catalog.getName());
-        Iterator<Schema> schemaIterator = catalog.getSchemas().iterator();
-
-        assertEquals("schema-name-01", schemaIterator.next().getName());
-
-        Schema schema = schemaIterator.next();
-        assertEquals("schema-name-02", schema.getName());
-
-        Iterator<IncludeTable> includeTableIterator = schema.getIncludeTables().iterator();
-        assertEquals("incTable-01", includeTableIterator.next().getPattern());
-
-        IncludeTable includeTable = includeTableIterator.next();
-        assertEquals("incTable-02", includeTable.getPattern());
-        assertEquals("includeColumn-01", includeTable.getIncludeColumns().iterator().next().getPattern());
-        assertEquals("excludeColumn-01", includeTable.getExcludeColumns().iterator().next().getPattern());
-
-        assertEquals("includeColumn-02", schema.getIncludeColumns().iterator().next().getPattern());
-        assertEquals("excludeColumn-02", schema.getExcludeColumns().iterator().next().getPattern());
-
-        assertEquals("includeColumn-03", catalog.getIncludeColumns().iterator().next().getPattern());
-        assertEquals("excludeColumn-03", catalog.getExcludeColumns().iterator().next().getPattern());
-
-        schemaIterator = cdbImport.getDbImport().getSchemas().iterator();
-        schema = schemaIterator.next();
-        assertEquals("schema-name-03", schema.getName());
-
-        schema = schemaIterator.next();
-        assertEquals("schema-name-04", schema.getName());
-
-        includeTableIterator = schema.getIncludeTables().iterator();
-        assertEquals("incTable-04", includeTableIterator.next().getPattern());
-        assertEquals("excTable-04", schema.getExcludeTables().iterator().next().getPattern());
-
-        includeTable = includeTableIterator.next();
-        assertEquals("incTable-05", includeTable.getPattern());
-        assertEquals("includeColumn-04", includeTable.getIncludeColumns().iterator().next().getPattern());
-        assertEquals("excludeColumn-04", includeTable.getExcludeColumns().iterator().next().getPattern());
-
-        assertEquals("includeColumn-04", schema.getIncludeColumns().iterator().next().getPattern());
-        assertEquals("excludeColumn-04", schema.getExcludeColumns().iterator().next().getPattern());
-
-        assertEquals("includeColumn-03", catalog.getIncludeColumns().iterator().next().getPattern());
-        assertEquals("excludeColumn-03", catalog.getExcludeColumns().iterator().next().getPattern());
-    }
-
-    @Test
     public void supportsCatalogsOnReverseEngineering(
             @InjectMojo(goal = "cdbimport", pom = "src/test/resources/org/apache/cayenne/tools/dbimport/testSupportsCatalogsOnReverseEngineering-pom.xml")
             DbImporterMojo cdbImport) throws Exception {
-        MavenSchemaContainer catalog = new MavenSchemaContainer();
-        catalog.setName("DbImporterMojoTest2");
-        cdbImport.getDbImportConfig().addCatalog(catalog);
-
         String expectedMessage = "Your database does not support catalogs on reverse engineering. " +
-                "It allows to connect to only one at the moment. Please don't note catalogs in <dbimport> configuration.";
+                "It allows to connect to only one at the moment. Please don't note catalogs in <dbImport> configuration.";
 
         MojoExecutionException ex = assertThrows(MojoExecutionException.class, cdbImport::execute);
-        assertEquals(expectedMessage, ex.getCause().getMessage());
+        CayenneRuntimeException cause = assertInstanceOf(CayenneRuntimeException.class, ex.getCause());
+        assertEquals(expectedMessage, cause.getUnlabeledMessage());
     }
 
     private void assertPathEquals(String expectedPath, String actualPath) {

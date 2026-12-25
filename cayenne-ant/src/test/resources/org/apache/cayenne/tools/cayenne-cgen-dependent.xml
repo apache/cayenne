@@ -16,5 +16,13 @@
 			<dbAttributePair source="MY_PARENT_GROUP_ID" target="GROUP_ID"/>
 		</dbRelationship>
 		<objRelationship name="parentGroup" source="MyArtGroup" target="ArtGroup" deleteRule="nullify" dbRelationshipPath="parentArtGroup"/>
+		<cgen>
+			<name>Default</name>
+			<destDir>.</destDir>
+			<mode>entity</mode>
+			<makePairs>true</makePairs>
+			<usePkgPath>true</usePkgPath>
+			<superPkg>org.apache.cayenne.testdo.cgen2.auto</superPkg>
+		</cgen>
 	</dataMap>
 </project>

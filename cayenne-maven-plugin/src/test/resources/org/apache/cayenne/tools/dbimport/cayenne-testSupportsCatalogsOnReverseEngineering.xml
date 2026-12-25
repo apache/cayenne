@@ -2,5 +2,11 @@
 <project xmlns="http://cayenne.apache.org/schema/15/project"
 	 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	 xsi:schemaLocation="http://cayenne.apache.org/schema/15/project https://cayenne.apache.org/schema/15/project.xsd">
-	<dataMap name="testSupportsCatalogsOnReverseEngineering"/>
+	<dataMap name="testSupportsCatalogsOnReverseEngineering">
+		<dbImport>
+			<catalog>
+				<name>DbImporterMojoTest1</name>
+			</catalog>
+		</dbImport>
+	</dataMap>
 </project>

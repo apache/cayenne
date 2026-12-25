@@ -29,7 +29,14 @@
 				<artifactId>cayenne-maven-plugin</artifactId>
 				<configuration>
 					<dbimport>
+						<namingStrategy>org.example.CustomNameGenerator</namingStrategy>
 						<meaningfulPkTables>x,b*</meaningfulPkTables>
+						<schema>
+							<name>SCHEMA_01</name>
+							<excludeTable>T1</excludeTable>
+						</schema>
+						<excludeTable>T2</excludeTable>
+						<excludeTable>T3</excludeTable>
 					</dbimport>
 				</configuration>
 			</plugin>

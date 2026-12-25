@@ -18,19 +18,13 @@
  ****************************************************************/
 package org.apache.cayenne.tools;
 
-import org.apache.cayenne.db.Database;
 import org.apache.cayenne.dbsync.DbSyncModule;
-import org.apache.cayenne.db.DatabaseFactories;
 import org.apache.cayenne.dbsync.reverse.configuration.ToolsModule;
 import org.apache.cayenne.dbsync.reverse.dbimport.DbImportAction;
 import org.apache.cayenne.dbsync.reverse.dbimport.DbImportConfiguration;
-import org.apache.cayenne.dbsync.reverse.dbimport.DbImportConfigurationValidator;
 import org.apache.cayenne.dbsync.reverse.dbimport.DbImportModule;
-import org.apache.cayenne.dbsync.reverse.filters.FiltersConfigBuilder;
 import org.apache.cayenne.di.ClassLoaderManager;
 import org.apache.cayenne.di.Injector;
-import org.apache.cayenne.project.dbimport.DbImport;
-import org.apache.cayenne.tools.dbimport.MavenDbImport;
 import org.apache.cayenne.util.Util;
 import org.apache.cayenne.di.DIBootstrap;
 import org.apache.cayenne.di.Module;
@@ -43,12 +37,14 @@ import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
 import org.apache.maven.plugins.annotations.ResolutionScope;
 import org.apache.maven.project.MavenProject;
+import org.codehaus.plexus.configuration.PlexusConfiguration;
 import org.slf4j.Logger;
 
-import javax.sql.DataSource;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * Maven mojo to reverse engineer datamap from DB.
@@ -109,10 +105,12 @@ public class DbImporterMojo extends AbstractMojo {
     private File map;
 
     /**
-     * An object that contains reverse engineering rules.
+     * Contains a single optional "namingStrategy" tag, with the name of a Java class implementing
+     * {@link org.apache.cayenne.dbsync.naming.ObjectNameGenerator}. The rest of the reverse engineering settings are
+     * defined in the Cayenne project file. If present here, they are ignored with a warning.
      */
-    @Parameter(name = "dbimport", property = "dbimport", alias = "dbImport")
-    private MavenDbImport dbImportConfig = new MavenDbImport();
+    @Parameter(name = "dbimport", alias = "dbImport")
+    private PlexusConfiguration dbImportConfig;
 
     @Parameter(defaultValue = "${project}" )
     private MavenProject project;
@@ -139,32 +137,7 @@ public class DbImporterMojo extends AbstractMojo {
         modules.add(binder -> binder.bind(ClassLoaderManager.class).toInstance(classLoaderManager));
         Injector injector = DIBootstrap.createInjector(modules);
 
-        DbImport dbImport = getDbImport();
-        final DbImportConfiguration config = createConfig(dbImport, logger);
-
-        DatabaseFactories databaseFactories = injector.getInstance(DatabaseFactories.class);
-        try {
-            DataSource dataSource = config.createDataSource();
-            Database database = databaseFactories.database(config.getDialect(), null, dataSource, null);
-            config.setFiltersConfig(new FiltersConfigBuilder(dbImport)
-                    .dataSource(dataSource)
-                    .database(database)
-                    .build());
-        } catch (Exception e) {
-            throw new MojoExecutionException("Error getting dataSource", e);
-        }
-
-        final DbImportConfigurationValidator validator = new DbImportConfigurationValidator(
-                dbImport, config, injector);
-
-        // TODO: "validator.validate()" creates an adapter (detecting the DB type), then "DbImportAction.execute()"
-        //   does it again. The adapter should be created once and shared to avoid this extra operation
-
-        try {
-            validator.validate();
-        } catch (Exception ex) {
-            throw new MojoExecutionException(ex.getMessage(), ex);
-        }
+        DbImportConfiguration config = createConfig(logger);
 
         try {
             injector.getInstance(DbImportAction.class).execute(config);
@@ -183,37 +156,45 @@ public class DbImporterMojo extends AbstractMojo {
     }
 
     DbImportConfiguration createConfig(Logger logger) {
-        return createConfig(getDbImport(), logger);
-    }
-
-    DbImportConfiguration createConfig(DbImport dbImport, Logger logger) {
 
         DbImportConfiguration config = new DbImportConfiguration();
-        if (dbImport.getCatalogs().size() == 0 && dbImport.isEmptyContainer()) {
-            config.setUseDataMapDbImport(true);
-        }
         config.setDialect(dialect);
-        config.setDefaultPackage(dbImport.getDefaultPackage());
         config.setDriver(dataSource.getDriver());
-        config.setForceDataMapCatalog(dbImport.isForceDataMapCatalog());
-        config.setForceDataMapSchema(dbImport.isForceDataMapSchema());
         config.setLogger(logger);
-        config.setMeaningfulPkTables(dbImport.getMeaningfulPkTables());
-        config.setNamingStrategy(dbImportConfig.getNamingStrategy());
+        config.setNamingStrategy(namingStrategy(logger));
         config.setPassword(dataSource.getPassword());
-        config.setSkipRelationshipsLoading(dbImport.getSkipRelationshipsLoading());
-        config.setSkipPrimaryKeyLoading(dbImport.getSkipPrimaryKeyLoading());
-        config.setStripFromTableNames(dbImport.getStripFromTableNames());
-        config.setTableTypes(dbImport.getTableTypes());
         config.setCayenneProject(cayenneProject);
         config.setDataMapName(dataMap);
         config.setUrl(dataSource.getUrl());
         config.setUsername(dataSource.getUsername());
-        config.setUseJava7Types(dbImport.isUseJava7Types());
 
         return config;
     }
 
+    // reads the only supported tag of "dbimport", and warns about the rest of them
+    private String namingStrategy(Logger logger) {
+        if (dbImportConfig == null) {
+            return null;
+        }
+
+        String namingStrategy = null;
+        Set<String> ignored = new TreeSet<>();
+        for (PlexusConfiguration child : dbImportConfig.getChildren()) {
+            if ("namingStrategy".equals(child.getName())) {
+                namingStrategy = child.getValue();
+            } else {
+                ignored.add(child.getName());
+            }
+        }
+
+        if (!ignored.isEmpty()) {
+            logger.warn("The following 'cdbimport' settings are no longer supported in the build file and are ignored: "
+                    + String.join(", ", ignored)
+                    + ". Define them in the <dbImport> section of the DataMap in the Cayenne project file.");
+        }
+
+        return namingStrategy;
+    }
 
     public File getCayenneProject() {
         return cayenneProject;
@@ -239,26 +220,12 @@ public class DbImporterMojo extends AbstractMojo {
         }
     }
 
-    public void setDbimport(MavenDbImport dbImportConfig) {
+    public void setDbimport(PlexusConfiguration dbImportConfig) {
         this.dbImportConfig = dbImportConfig;
     }
 
-    public void setDbImport(MavenDbImport dbImportConfig) {
+    public void setDbImport(PlexusConfiguration dbImportConfig) {
         this.dbImportConfig = dbImportConfig;
-    }
-
-    /**
-     * @since 6.0
-     */
-    public MavenDbImport getDbImportConfig() {
-        return dbImportConfig;
-    }
-
-    /**
-     * Returns reverse engineering settings built from the "dbimport" configuration.
-     */
-    public DbImport getDbImport() {
-        return dbImportConfig.toDbImport();
     }
 
     public DbImportDataSourceConfig getDataSource() {

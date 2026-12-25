@@ -19,9 +19,6 @@
 
 package org.apache.cayenne.tools;
 
-import org.apache.cayenne.gen.CgenConfiguration;
-import org.apache.cayenne.gen.TemplateType;
-import org.apache.cayenne.map.DataMap;
 import org.apache.tools.ant.Location;
 import org.apache.tools.ant.Project;
 import org.junit.jupiter.api.BeforeAll;
@@ -35,14 +32,15 @@ import java.io.FileInputStream;
 import java.io.InputStreamReader;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 import java.util.regex.Pattern;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
+/**
+ * Each test checks the output of one of the cgen configurations of the project.
+ */
 public class CayenneGeneratorTaskTest {
 
 	@TempDir
@@ -51,19 +49,16 @@ public class CayenneGeneratorTaskTest {
 	private static File baseDir;
 	private static File map;
 	private static File mapEmbeddables;
-	private static File template;
 
 	@BeforeAll
 	static void setUpClass() throws Exception {
 		baseDir = tempDir.toFile();
 		map = new File(baseDir, "cayenne-testmap.xml");
 		mapEmbeddables = new File(baseDir, "cayenne-embeddable.xml");
-		template = new File(baseDir, "velotemplate.vm");
 
 		Files.copy(CayenneGeneratorTaskTest.class.getResourceAsStream("/cayenne-testmap.xml"), map.toPath());
 		Files.copy(CayenneGeneratorTaskTest.class.getResourceAsStream("/cayenne-embeddable.xml"),
 				mapEmbeddables.toPath());
-		Files.copy(CayenneGeneratorTaskTest.class.getResourceAsStream("/org/apache/cayenne/tools/velotemplate.vm"), template.toPath());
 	}
 
 	protected CayenneGeneratorTask task;
@@ -85,16 +80,11 @@ public class CayenneGeneratorTaskTest {
 	 */
 	@Test
 	public void singleClassesCustTemplate() throws Exception {
-		// prepare destination directory
-		File mapDir = new File(baseDir, "single-classes-custtempl");
-		assertTrue(mapDir.mkdirs());
+		// the destination directory of the cgen configuration
+		File mapDir = new File(baseDir, "single-classes-cust-template");
 
 		// setup task
-		task.setDestDir(mapDir);
 		task.setCayenneProject(map);
-		task.setMakepairs(false);
-		task.setUsepkgpath(true);
-		task.setTemplate(template.getPath());
 
 		// run task
 		task.execute();
@@ -108,80 +98,16 @@ public class CayenneGeneratorTaskTest {
 		assertFalse(_a.exists());
 	}
 
-    @Test
-    public void transferPluginDataToCgenConfiguration() throws Exception {
-		// prepare destination directory
-		File mapDir = new File(baseDir.toURI());
-
-		// setup task
-		task.setDestDir(mapDir);
-		task.setCayenneProject(map);
-		task.setEncoding("UTF-8");
-		task.setMode("all");
-		task.setOutputPattern("pattern");
-		task.setSuperpkg("superPkg");
-		task.setMakepairs(true);
-		task.setCreatepropertynames(true);
-		task.setOverwrite(true);
-		task.setUsepkgpath(true);
-		task.setTemplate(template.getPath());
-
-		// run task
-		task.execute();
-
-		List<CgenConfiguration> configurations = task.buildConfigurations(new DataMap());
-		for (CgenConfiguration cgenConfiguration : configurations) {
-
-			// check results
-			assertEquals("UTF-8", cgenConfiguration.getEncoding());
-			assertEquals("all", cgenConfiguration.getArtifactsGenerationMode());
-			assertEquals("pattern", cgenConfiguration.getOutputPattern());
-			assertEquals("superPkg", cgenConfiguration.getSuperPkg());
-			assertTrue(cgenConfiguration.isMakePairs());
-			assertTrue(cgenConfiguration.isCreatePropertyNames());
-			assertTrue(cgenConfiguration.isOverwrite());
-			assertTrue(cgenConfiguration.isUsePkgPath());
-
-			assertTrue(cgenConfiguration.getTemplate().isFile());
-			assertEquals(template.getPath(), convertPath(cgenConfiguration.getTemplate().getData()));
-			assertEquals(TemplateType.ENTITY_SUBCLASS, cgenConfiguration.getTemplate().getType());
-
-			assertTrue(cgenConfiguration.getSuperTemplate().isFile());
-			assertEquals(TemplateType.ENTITY_SUPERCLASS.defaultTemplate().getData(), cgenConfiguration.getSuperTemplate().getData());
-			assertEquals(TemplateType.ENTITY_SUPERCLASS, cgenConfiguration.getSuperTemplate().getType());
-
-			assertTrue(cgenConfiguration.getEmbeddableTemplate().isFile());
-			assertEquals(TemplateType.EMBEDDABLE_SUBCLASS.defaultTemplate().getData(), cgenConfiguration.getEmbeddableTemplate().getData());
-			assertEquals(TemplateType.EMBEDDABLE_SUBCLASS, cgenConfiguration.getEmbeddableTemplate().getType());
-
-			assertTrue(cgenConfiguration.getEmbeddableSuperTemplate().isFile());
-			assertEquals(TemplateType.EMBEDDABLE_SUPERCLASS.defaultTemplate().getData(), cgenConfiguration.getEmbeddableSuperTemplate().getData());
-			assertEquals(TemplateType.EMBEDDABLE_SUPERCLASS, cgenConfiguration.getEmbeddableSuperTemplate().getType());
-
-			assertTrue(cgenConfiguration.getDataMapTemplate().isFile());
-			assertEquals(TemplateType.DATAMAP_SUBCLASS.defaultTemplate().getData(), cgenConfiguration.getDataMapTemplate().getData());
-			assertEquals(TemplateType.DATAMAP_SUBCLASS, cgenConfiguration.getDataMapTemplate().getType());
-
-			assertTrue(cgenConfiguration.getDataMapSuperTemplate().isFile());
-			assertEquals(TemplateType.DATAMAP_SUPERCLASS.defaultTemplate().getData(), cgenConfiguration.getDataMapSuperTemplate().getData());
-			assertEquals(TemplateType.DATAMAP_SUPERCLASS, cgenConfiguration.getDataMapSuperTemplate().getType());
-		}
-	}
-
     /**
      * Test single classes generation including full package path.
      */
     @Test
     public void singleClasses1() throws Exception {
-        // prepare destination directory
-        File mapDir = new File(baseDir, "single-classes-tree");
-        assertTrue(mapDir.mkdirs());
+        // the destination directory of the cgen configuration
+        File mapDir = new File(baseDir, "single-classes1");
 
 		// setup task
-		task.setDestDir(mapDir);
 		task.setCayenneProject(map);
-		task.setMakepairs(false);
-		task.setUsepkgpath(true);
 
 		// run task
 		task.execute();
@@ -198,15 +124,11 @@ public class CayenneGeneratorTaskTest {
 	/** Test single classes generation ignoring package path. */
 	@Test
 	public void singleClasses2() throws Exception {
-		// prepare destination directory
-		File mapDir = new File(baseDir, "single-classes-flat");
-		assertTrue(mapDir.mkdirs());
+		// the destination directory of the cgen configuration
+		File mapDir = new File(baseDir, "single-classes2");
 
 		// setup task
-		task.setDestDir(mapDir);
 		task.setCayenneProject(map);
-		task.setMakepairs(false);
-		task.setUsepkgpath(false);
 
 		// run task
 		task.execute();
@@ -229,15 +151,11 @@ public class CayenneGeneratorTaskTest {
 	 */
 	@Test
 	public void pairs1() throws Exception {
-		// prepare destination directory
-		File mapDir = new File(baseDir, "pairs-tree");
-		assertTrue(mapDir.mkdirs());
+		// the destination directory of the cgen configuration
+		File mapDir = new File(baseDir, "pairs1");
 
 		// setup task
-		task.setDestDir(mapDir);
 		task.setCayenneProject(map);
-		task.setMakepairs(true);
-		task.setUsepkgpath(true);
 
 		// run task
 		task.execute();
@@ -255,15 +173,11 @@ public class CayenneGeneratorTaskTest {
 	/** Test pairs generation in the same directory. */
 	@Test
 	public void pairs2() throws Exception {
-		// prepare destination directory
-		File mapDir = new File(baseDir, "pairs-flat");
-		assertTrue(mapDir.mkdirs());
+		// the destination directory of the cgen configuration
+		File mapDir = new File(baseDir, "pairs2");
 
 		// setup task
-		task.setDestDir(mapDir);
 		task.setCayenneProject(map);
-		task.setMakepairs(true);
-		task.setUsepkgpath(false);
 
 		// run task
 		task.execute();
@@ -287,16 +201,11 @@ public class CayenneGeneratorTaskTest {
 	 */
 	@Test
 	public void pairs3() throws Exception {
-		// prepare destination directory
-		File mapDir = new File(baseDir, "pairs-tree-split");
-		assertTrue(mapDir.mkdirs());
+		// the destination directory of the cgen configuration
+		File mapDir = new File(baseDir, "pairs3");
 
 		// setup task
-		task.setDestDir(mapDir);
 		task.setCayenneProject(map);
-		task.setMakepairs(true);
-		task.setUsepkgpath(true);
-		task.setSuperpkg("org.apache.cayenne.testdo.testmap.superart");
 
 		// run task
 		task.execute();
@@ -313,16 +222,11 @@ public class CayenneGeneratorTaskTest {
 
 	@Test
 	public void pairsEmbeddable3() throws Exception {
-		// prepare destination directory
-		File mapDir = new File(baseDir, "pairs-embeddables3-split");
-		assertTrue(mapDir.mkdirs());
+		// the destination directory of the cgen configuration
+		File mapDir = new File(baseDir, "pairs-embeddables3");
 
 		// setup task
-		task.setDestDir(mapDir);
 		task.setCayenneProject(mapEmbeddables);
-		task.setMakepairs(true);
-		task.setUsepkgpath(true);
-		task.setSuperpkg("org.apache.cayenne.testdo.embeddable.auto");
 
 		// run task
 		task.execute();

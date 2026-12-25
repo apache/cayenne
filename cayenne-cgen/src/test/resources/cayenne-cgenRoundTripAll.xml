@@ -21,6 +21,7 @@
 			<dataMapTemplate><![CDATA[datamap subclass template]]></dataMapTemplate>
 			<dataMapSuperTemplate><![CDATA[datamap superclass template]]></dataMapSuperTemplate>
 			<outputPattern>*.groovy</outputPattern>
+			<encoding>UTF-16</encoding>
 			<makePairs>false</makePairs>
 			<usePkgPath>false</usePkgPath>
 			<overwrite>true</overwrite>

@@ -56,5 +56,16 @@
 		<objRelationship name="childrenRel" source="TestEntity" target="TestEntity" deleteRule="deny" dbRelationshipPath="childrenRel"/>
 		<objRelationship name="parentRel" source="TestEntity" target="TestEntity" deleteRule="nullify" dbRelationshipPath="parentRel"/>
 		<objRelationship name="additionalRel" source="TestEntity" target="TestRelEntity" deleteRule="deny" dbRelationshipPath="additionalRel"/>
+		<cgen>
+			<name>Default</name>
+			<excludeEntities>NotIncludedEntity,TestExcludedEntity</excludeEntities>
+			<destDir>../../../../target/cayenneGeneratedClasses</destDir>
+			<mode>all</mode>
+			<outputPattern>*.txt</outputPattern>
+			<encoding>UTF-8</encoding>
+			<makePairs>true</makePairs>
+			<usePkgPath>true</usePkgPath>
+			<superPkg>superPkg</superPkg>
+		</cgen>
 	</dataMap>
 </project>

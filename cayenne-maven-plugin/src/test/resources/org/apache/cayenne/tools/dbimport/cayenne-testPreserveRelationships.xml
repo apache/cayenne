@@ -23,5 +23,8 @@
 		</dbRelationship>
 		<objRelationship name="parent" source="Child" target="Parent" deleteRule="nullify" dbRelationshipPath="parent"/>
 		<objRelationship name="parent" source="Parent" target="Child" deleteRule="nullify" dbRelationshipPath="parent"/>
+		<dbImport>
+			<skipRelationshipsLoading>true</skipRelationshipsLoading>
+		</dbImport>
 	</dataMap>
 </project>

@@ -71,7 +71,6 @@ public class CgenConfiguration {
      * @since 5.0 renamed from querySuperTemplate
      */
     private CgenTemplate dataMapSuperTemplate;
-    private String encoding;
 
     public CgenConfiguration() {
         this(new Cgen(), false);
@@ -417,11 +416,11 @@ public class CgenConfiguration {
     }
 
     public String getEncoding() {
-        return encoding;
+        return descriptor.getEncoding();
     }
 
     public void setEncoding(String encoding) {
-        this.encoding = encoding;
+        descriptor.setEncoding(encoding);
     }
 
     public boolean isCreatePropertyNames() {
@@ -545,6 +544,7 @@ public class CgenConfiguration {
                 && isCreatePKProperties()
                 && !isCreatePropertyNames()
                 && "*.java".equals(getOutputPattern())
+                && (getEncoding() == null || getEncoding().isEmpty())
                 && getTemplate().equals(TemplateType.ENTITY_SUBCLASS.defaultTemplate())
                 && getSuperTemplate().equals(TemplateType.ENTITY_SUPERCLASS.defaultTemplate())
                 && (getSuperPkg() == null || getSuperPkg().isEmpty())

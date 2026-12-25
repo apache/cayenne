@@ -22,5 +22,10 @@
 		</dbRelationship>
 		<objRelationship name="parent" source="Child" target="Parent" deleteRule="nullify" dbRelationshipPath="parent"/>
 		<objRelationship name="children" source="Parent" target="Child" deleteRule="deny" dbRelationshipPath="children"/>
+		<dbImport>
+			<schema>
+				<name>SCHEMA_01</name>
+			</schema>
+		</dbImport>
 	</dataMap>
 </project>

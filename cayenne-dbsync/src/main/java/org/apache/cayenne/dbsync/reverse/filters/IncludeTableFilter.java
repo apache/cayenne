@@ -29,39 +29,17 @@ public class IncludeTableFilter implements Comparable<IncludeTableFilter> {
 
     public final PatternFilter columnsFilter;
 
-    // TODO: CAY-2391 relationship excludes match generated relationship names. A limited, temporary feature,
-    // only available in the Maven, Gradle and Ant configs, waiting for a better solution
-    /**
-     * @since 4.1
-     */
-    public final PatternFilter relationshipFilter;
-
     public IncludeTableFilter(String pattern) {
-        this(pattern, PatternFilter.INCLUDE_EVERYTHING, PatternFilter.INCLUDE_EVERYTHING);
+        this(pattern, PatternFilter.INCLUDE_EVERYTHING);
     }
 
     public IncludeTableFilter(String pattern, PatternFilter columnsFilter) {
-        this(pattern, columnsFilter, PatternFilter.INCLUDE_EVERYTHING);
-    }
-
-    /**
-     * @since 4.1
-     */
-    public IncludeTableFilter(String pattern, PatternFilter columnsFilter, PatternFilter relationshipFilter) {
         this.pattern = PatternFilter.pattern(pattern);
         this.columnsFilter = columnsFilter;
-        this.relationshipFilter = relationshipFilter;
     }
 
     public boolean isIncludeColumn(String name) {
         return columnsFilter.isIncluded(name);
-    }
-
-    /**
-     * @since 4.1
-     */
-    public boolean isIncludeRelationship(String name) {
-        return relationshipFilter.isIncluded(name);
     }
 
     @Override
@@ -86,8 +64,7 @@ public class IncludeTableFilter implements Comparable<IncludeTableFilter> {
         IncludeTableFilter that = (IncludeTableFilter) o;
 
         if (!Objects.equals(pattern, that.pattern)) return false;
-        if (!Objects.equals(columnsFilter, that.columnsFilter)) return false;
-        return Objects.equals(relationshipFilter, that.relationshipFilter);
+        return Objects.equals(columnsFilter, that.columnsFilter);
     }
 
     @Override

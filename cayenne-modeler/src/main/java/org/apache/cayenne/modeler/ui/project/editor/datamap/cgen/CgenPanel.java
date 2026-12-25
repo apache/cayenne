@@ -445,11 +445,11 @@ public class CgenPanel extends ProjectPanel implements ObjEntityListener, Embedd
     }
 
     private void generateAction() {
-        CgenOps.applyPreferences(configuration, session);
         ClassGenerationAction generator = session.app()
                 .createToolsInjector()
                 .getInstance(ClassGenerationActionFactory.class)
                 .createAction(configuration, NOPLogger.NOP_LOGGER);
+        CgenOps.applyPreferences(generator, session);
 
         try {
             generator.prepareArtifacts();

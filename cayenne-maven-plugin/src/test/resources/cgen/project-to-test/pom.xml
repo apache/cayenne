@@ -31,15 +31,6 @@
 				<configuration>
 					<cayenneProject>src/test/resources/cgen/cayenne-testDomain.xml</cayenneProject>
 					<dataMap>testDomainMap</dataMap>
-					<destDir>target/cayenneGeneratedClasses</destDir>
-					<outputPattern>*.txt</outputPattern>
-					<makePairs>true</makePairs>
-					<usePkgPath>true</usePkgPath>
-					<superPkg>superPkg</superPkg>
-					<encoding>UTF-8</encoding>
-					<includeEntities>Test*</includeEntities>
-					<excludeEntities>TestExcludedEntity</excludeEntities>
-					<mode>all</mode>
 				</configuration>
 			</plugin>
 		</plugins>

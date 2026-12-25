@@ -32,5 +32,16 @@
 		<objEntity name="Table2" className="Table2" dbEntityName="TABLE2">
 			<objAttribute name="t1Name" type="java.lang.String" dbAttributePath="T1_NAME"/>
 		</objEntity>
+		<dbImport>
+			<includeTable>
+				<name>.*</name>
+			</includeTable>
+			<includeProcedure>PROC</includeProcedure>
+			<forceDataMapCatalog>false</forceDataMapCatalog>
+			<forceDataMapSchema>false</forceDataMapSchema>
+			<skipPrimaryKeyLoading>false</skipPrimaryKeyLoading>
+			<skipRelationshipsLoading>false</skipRelationshipsLoading>
+			<useJava7Types>false</useJava7Types>
+		</dbImport>
 	</dataMap>
 </project>

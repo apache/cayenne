@@ -41,12 +41,21 @@ in the project, use the following Antlib:
 
 ==== cgen
 
+This is an Ant counterpart of "cgen" goal of cayenne-maven-plugin described above. It has the same parameters:
+
+[source, XML]
+----
+ <cgen cayenneProject="${context.dir}/WEB-INF/cayenne-project.xml"
+    dataMap="datamap"/>
+----
+
 ==== cdbgen
 
 ==== cdbimport
 
-This is an Ant counterpart of "cdbimport" goal of cayenne-maven-plugin described above. It has exactly the same
-properties. Here is a usage example:
+This is an Ant counterpart of "cdbimport" goal of cayenne-maven-plugin described above. It has the same
+parameters, except that the DB connection settings and `namingStrategy` are the attributes of the task. Here is a usage
+example:
 
 [source, XML]
 ----
@@ -54,6 +63,5 @@ properties. Here is a usage example:
     dataMap="datamap"
     driver="com.mysql.jdbc.Driver"
     url="jdbc:mysql://127.0.0.1/mydb"
-    username="sa"
-    defaultPackage="com.example.cayenne"/>
+    username="sa"/>
 ----

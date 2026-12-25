@@ -38,5 +38,15 @@
 		</dbRelationship>
 		<objRelationship name="par1" source="Child" target="Parent" deleteRule="nullify" dbRelationshipPath="par"/>
 		<objRelationship name="children" source="Parent" target="Child" deleteRule="deny" dbRelationshipPath="children"/>
+		<dbImport>
+			<schema>
+				<name>SCHEMA_01</name>
+			</schema>
+			<forceDataMapCatalog>false</forceDataMapCatalog>
+			<forceDataMapSchema>false</forceDataMapSchema>
+			<skipPrimaryKeyLoading>false</skipPrimaryKeyLoading>
+			<skipRelationshipsLoading>false</skipRelationshipsLoading>
+			<useJava7Types>false</useJava7Types>
+		</dbImport>
 	</dataMap>
 </project>

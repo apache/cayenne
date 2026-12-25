@@ -18,115 +18,104 @@
  ****************************************************************/
 package org.apache.cayenne.tools;
 
-import javax.sql.DataSource;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 
 import org.apache.cayenne.project.DataSourceDescriptor;
-import org.apache.cayenne.db.DatabaseFactories;
-import org.apache.cayenne.db.Database;
 import org.apache.cayenne.dbsync.DbSyncModule;
-import org.apache.cayenne.dbsync.naming.DefaultObjectNameGenerator;
 import org.apache.cayenne.dbsync.reverse.configuration.ToolsModule;
 import org.apache.cayenne.dbsync.reverse.dbimport.DbImportAction;
 import org.apache.cayenne.dbsync.reverse.dbimport.DbImportConfiguration;
-import org.apache.cayenne.dbsync.reverse.dbimport.DbImportConfigurationValidator;
 import org.apache.cayenne.dbsync.reverse.dbimport.DbImportModule;
-import org.apache.cayenne.dbsync.reverse.filters.FiltersConfigBuilder;
 import org.apache.cayenne.di.Injector;
-import org.apache.cayenne.project.dbimport.Catalog;
-import org.apache.cayenne.project.dbimport.DbImport;
-import org.apache.cayenne.tools.dbimport.AntFilterContainer;
-import org.apache.cayenne.tools.dbimport.AntIncludeTable;
-import org.apache.cayenne.tools.dbimport.AntPatternParam;
-import org.apache.cayenne.tools.dbimport.AntSchemaContainer;
-import org.apache.cayenne.tools.dbimport.AntTextElement;
 import org.apache.cayenne.util.Util;
 import org.apache.cayenne.di.DIBootstrap;
 import org.apache.cayenne.di.Module;
 import org.apache.cayenne.di.spi.ModuleLoader;
 import org.apache.tools.ant.BuildException;
+import org.apache.tools.ant.DynamicConfigurator;
 import org.apache.tools.ant.Project;
 import org.apache.tools.ant.Task;
 import org.slf4j.Logger;
 
-public class DbImporterTask extends Task {
+public class DbImporterTask extends Task implements DynamicConfigurator {
+
+    // the settings that could be defined in the build file before 6.0. Ant passes the names in lower case
+    private static final Set<String> IGNORED_SETTINGS = Set.of(
+            "catalog",
+            "defaultpackage",
+            "excludecolumn",
+            "excludeprocedure",
+            "excluderelationship",
+            "excludetable",
+            "forcedatamapcatalog",
+            "forcedatamapschema",
+            "includecolumn",
+            "includeprocedure",
+            "includetable",
+            "meaningfulpktables",
+            "schema",
+            "skipprimarykeyloading",
+            "skiprelationshipsloading",
+            "stripfromtablenames",
+            "tabletype");
 
     private final DbImportConfiguration config;
-
-    // reverse engineering config is flattened into the task
-    private final AntSchemaContainer filters;
-    private final List<AntSchemaContainer> catalogs;
-    private final List<String> tableTypes;
-    private boolean skipRelationshipsLoading;
-    private boolean skipPrimaryKeyLoading;
+    private final Set<String> ignoredSettings;
 
     public DbImporterTask() {
         this.config = new DbImportConfiguration();
-        this.config.setUseJava7Types(false);
-        this.config.setNamingStrategy(DefaultObjectNameGenerator.class.getName());
-
-        this.filters = new AntSchemaContainer();
-        this.catalogs = new ArrayList<>();
-        this.tableTypes = new ArrayList<>();
-    }
-
-    public void addConfiguredIncludeColumn(AntPatternParam includeColumn) {
-        filters.addConfiguredIncludeColumn(includeColumn);
-    }
-
-    public void addConfiguredExcludeColumn(AntPatternParam excludeColumn) {
-        filters.addConfiguredExcludeColumn(excludeColumn);
-    }
-
-    public void addConfiguredIncludeTable(AntIncludeTable includeTable) {
-        filters.addConfiguredIncludeTable(includeTable);
-    }
-
-    public void addConfiguredExcludeTable(AntPatternParam excludeTable) {
-        filters.addConfiguredExcludeTable(excludeTable);
+        this.ignoredSettings = new TreeSet<>();
     }
 
     /**
-     * @since 4.1
+     * Called by Ant for the attributes that have no setters. Ignores the reverse engineering settings that are now
+     * defined in the Cayenne project file.
+     *
+     * @since 6.0
      */
-    public void addConfiguredExcludeRelationship(AntPatternParam excludeRelationship) {
-        filters.addConfiguredExcludeRelationship(excludeRelationship);
+    @Override
+    public void setDynamicAttribute(String name, String value) {
+        if (!ignore(name)) {
+            throw new BuildException("cdbimport doesn't support the \"" + name + "\" attribute");
+        }
     }
 
-    public void addConfiguredIncludeProcedure(AntPatternParam includeProcedure) {
-        filters.addConfiguredIncludeProcedure(includeProcedure);
+    /**
+     * Called by Ant for the nested elements. Ignores the reverse engineering settings that are now defined in the
+     * Cayenne project file.
+     *
+     * @since 6.0
+     */
+    @Override
+    public Object createDynamicElement(String name) {
+        // null results in Ant reporting an unsupported element
+        return ignore(name) ? new IgnoredElement() : null;
     }
 
-    public void addConfiguredExcludeProcedure(AntPatternParam excludeProcedure) {
-        filters.addConfiguredExcludeProcedure(excludeProcedure);
-    }
+    private boolean ignore(String name) {
+        if (!IGNORED_SETTINGS.contains(name)) {
+            return false;
+        }
 
-    public void setSkipRelationshipsLoading(boolean skipRelationshipsLoading) {
-        this.skipRelationshipsLoading = skipRelationshipsLoading;
-    }
-
-    public void setSkipPrimaryKeyLoading(boolean skipPrimaryKeyLoading) {
-        this.skipPrimaryKeyLoading = skipPrimaryKeyLoading;
-    }
-
-    public void addConfiguredTableType(AntTextElement type) {
-        tableTypes.add(type.getName());
-    }
-
-    public void addConfiguredSchema(AntFilterContainer schema) {
-        filters.addConfiguredSchema(schema);
-    }
-
-    public void addConfiguredCatalog(AntSchemaContainer catalog) {
-        catalogs.add(catalog);
+        ignoredSettings.add(name);
+        return true;
     }
 
     @Override
     public void execute() {
         Logger logger = new AntLogger(this);
-        DbImport dbImport = getDbImport();
+        validateAttributes();
+
+        if (!ignoredSettings.isEmpty()) {
+            logger.warn("The following 'cdbimport' settings are no longer supported in the build file and are ignored: "
+                    + String.join(", ", ignoredSettings)
+                    + ". Define them in the <dbImport> section of the DataMap in the Cayenne project file.");
+        }
+
         List<Module> modules = new ArrayList<>(
                 new ModuleLoader().load(CayenneToolsModuleProvider.class, DbImporterTask.class.getClassLoader()));
         modules.add(new DbSyncModule());
@@ -134,35 +123,7 @@ public class DbImporterTask extends Task {
         modules.add(new DbImportModule());
         Injector injector = DIBootstrap.createInjector(modules);
 
-        if (dbImport.getCatalogs().size() == 0 && dbImport.isEmptyContainer()) {
-            config.setUseDataMapDbImport(true);
-        }
-
-        try {
-            DataSource dataSource = config.createDataSource();
-            Database database = injector.getInstance(DatabaseFactories.class)
-                    .database(config.getDialect(), null, dataSource, null);
-            config.setFiltersConfig(new FiltersConfigBuilder(dbImport)
-                    .dataSource(dataSource)
-                    .database(database)
-                    .build());
-        } catch (Exception e) {
-            throw new BuildException("Error getting dataSource", e);
-        }
-
-        validateAttributes();
-
         config.setLogger(logger);
-        config.setSkipRelationshipsLoading(dbImport.getSkipRelationshipsLoading());
-        config.setSkipPrimaryKeyLoading(dbImport.getSkipPrimaryKeyLoading());
-        config.setTableTypes(dbImport.getTableTypes());
-
-        DbImportConfigurationValidator validator = new DbImportConfigurationValidator(dbImport, config, injector);
-        try {
-            validator.validate();
-        } catch (Exception ex) {
-            throw new BuildException(ex.getMessage(), ex);
-        }
 
         try {
             injector.getInstance(DbImportAction.class).execute(config);
@@ -207,29 +168,8 @@ public class DbImporterTask extends Task {
         }
     }
 
-    /**
-     * @since 4.0
-     */
-    public void setDefaultPackage(String defaultPackage) {
-        config.setDefaultPackage(defaultPackage);
-    }
-
-    /**
-     * @since 4.0
-     */
-    public void setMeaningfulPkTables(String meaningfulPkTables) {
-        config.setMeaningfulPkTables(meaningfulPkTables);
-    }
-
     public void setNamingStrategy(String namingStrategy) {
         config.setNamingStrategy(namingStrategy);
-    }
-
-    /**
-     * @since 4.0
-     */
-    public void setStripFromTableNames(String pattern) {
-        config.setStripFromTableNames(pattern);
     }
 
     /**
@@ -266,33 +206,6 @@ public class DbImporterTask extends Task {
 
     public void setUserName(String username) {
         config.setUsername(username);
-    }
-
-    /**
-     * @since 4.0
-     */
-    public void setUseJava7Types(boolean flag) {
-        config.setUseJava7Types(flag);
-    }
-
-    public void setForceDataMapCatalog(boolean flag) {
-        config.setForceDataMapCatalog(flag);
-    }
-
-    public void setForceDataMapSchema(boolean flag) {
-        config.setForceDataMapSchema(flag);
-    }
-
-    /**
-     * Returns reverse engineering settings built from the task configuration.
-     */
-    public DbImport getDbImport() {
-        DbImport dbImport = filters.fill(new DbImport());
-        catalogs.forEach(c -> dbImport.addCatalog(c.fill(new Catalog())));
-        tableTypes.forEach(dbImport::addTableType);
-        dbImport.setSkipRelationshipsLoading(skipRelationshipsLoading);
-        dbImport.setSkipPrimaryKeyLoading(skipPrimaryKeyLoading);
-        return dbImport;
     }
 
     /**
@@ -337,5 +250,25 @@ public class DbImporterTask extends Task {
 
     public DbImportConfiguration toParameters() {
         return config;
+    }
+
+    /**
+     * An ignored element, with any attributes, text and nested elements.
+     *
+     * @since 6.0
+     */
+    public static class IgnoredElement implements DynamicConfigurator {
+
+        @Override
+        public void setDynamicAttribute(String name, String value) {
+        }
+
+        @Override
+        public Object createDynamicElement(String name) {
+            return new IgnoredElement();
+        }
+
+        public void addText(String text) {
+        }
     }
 }

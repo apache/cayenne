@@ -51,6 +51,7 @@ public class CgenTest {
         assertFalse(descriptor.isCreatePropertyNames());
         assertTrue(descriptor.isCreatePKProperties());
         assertEquals("*.java", descriptor.getOutputPattern());
+        assertNull(descriptor.getEncoding());
         assertNull(descriptor.getSuperPkg());
         assertNull(descriptor.getExternalToolConfig());
         assertNull(descriptor.getTemplate());
@@ -75,6 +76,7 @@ public class CgenTest {
         original.setCreatePropertyNames(true);
         original.setCreatePKProperties(false);
         original.setOutputPattern("*.groovy");
+        original.setEncoding("UTF-16");
         original.setSuperPkg("org.example.auto");
         original.setExternalToolConfig("tools.properties");
         original.setTemplate("subclass");
@@ -97,6 +99,7 @@ public class CgenTest {
         assertTrue(copy.isCreatePropertyNames());
         assertFalse(copy.isCreatePKProperties());
         assertEquals("*.groovy", copy.getOutputPattern());
+        assertEquals("UTF-16", copy.getEncoding());
         assertEquals("org.example.auto", copy.getSuperPkg());
         assertEquals("tools.properties", copy.getExternalToolConfig());
         assertEquals("subclass", copy.getTemplate());
@@ -199,6 +202,7 @@ public class CgenTest {
         descriptor.setCreatePropertyNames(true);
         descriptor.setCreatePKProperties(false);
         descriptor.setOutputPattern("*.groovy");
+        descriptor.setEncoding("UTF-16");
         descriptor.setSuperPkg("org.example.auto");
         descriptor.setExternalToolConfig("tools.properties");
         descriptor.setTemplate("custom/subclass.vm");
@@ -224,6 +228,7 @@ public class CgenTest {
                 \t<dataMapTemplate>datamap subclass</dataMapTemplate>
                 \t<dataMapSuperTemplate>datamap superclass</dataMapSuperTemplate>
                 \t<outputPattern>*.groovy</outputPattern>
+                \t<encoding>UTF-16</encoding>
                 \t<makePairs>false</makePairs>
                 \t<usePkgPath>false</usePkgPath>
                 \t<overwrite>true</overwrite>

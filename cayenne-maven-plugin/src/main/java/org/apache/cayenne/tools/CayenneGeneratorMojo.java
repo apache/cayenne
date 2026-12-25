@@ -19,16 +19,12 @@
 
 package org.apache.cayenne.tools;
 
-import org.apache.cayenne.dbsync.filter.NamePatternMatcher;
 import org.apache.cayenne.dbsync.reverse.configuration.ToolsModule;
 import org.apache.cayenne.di.Injector;
-import org.apache.cayenne.gen.ArtifactsGenerationMode;
 import org.apache.cayenne.gen.CgenConfigList;
 import org.apache.cayenne.gen.CgenConfiguration;
-import org.apache.cayenne.gen.CgenTemplate;
 import org.apache.cayenne.gen.ClassGenerationAction;
 import org.apache.cayenne.gen.ClassGenerationActionFactory;
-import org.apache.cayenne.gen.TemplateType;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.di.DIBootstrap;
 import org.apache.cayenne.di.spi.ModuleLoader;
@@ -44,8 +40,10 @@ import org.slf4j.LoggerFactory;
 
 import java.io.File;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.TreeMap;
 
 /**
  * Maven mojo to perform class generation from data cgenConfiguration. This class is an Maven
@@ -73,56 +71,10 @@ public class CayenneGeneratorMojo extends AbstractMojo {
     private File[] additionalProjects;
 
     /**
-     * Default destination directory for Java classes (ignoring their package names).
+     * Destination directory for Java classes of the DataMaps without cgen configuration.
      */
-    @Parameter(defaultValue = "${project.build.sourceDirectory}")
+    @Parameter(defaultValue = "${project.build.sourceDirectory}", readonly = true)
     private File defaultDir;
-
-    /**
-     * Destination directory for Java classes (ignoring their package names).
-     */
-    @Parameter
-    private File destDir;
-
-    /**
-     * Specify generated file encoding if different from the default on current
-     * platform. Target encoding must be supported by the JVM running Maven
-     * build. Standard encodings supported by Java on all platforms are
-     * US-ASCII, ISO-8859-1, UTF-8, UTF-16BE, UTF-16LE, UTF-16. See Sun Java
-     * Docs for java.nio.charset.Charset for more information.
-     */
-    @Parameter
-    private String encoding;
-
-    /**
-     * Entities (expressed as a perl5 regex) to exclude from template
-     * generation. (Default is to include all entities in the DataMap).
-     */
-    @Parameter
-    private String excludeEntities;
-
-    /**
-     * Entities (expressed as a perl5 regex) to include in template generation.
-     * (Default is to include all entities in the DataMap).
-     */
-    @Parameter
-    private String includeEntities;
-
-    /**
-     * @since 4.1
-     * Embeddables (expressed as a perl5 regex) to exclude from template
-     * generation. (Default is to include all embeddables in the DataMap).
-     */
-    @Parameter
-    private String excludeEmbeddables;
-
-    /**
-     * If set to <code>true</code>, will generate subclass/superclass pairs,
-     * with all generated code included in superclass (default is
-     * <code>true</code>).
-     */
-    @Parameter
-    private Boolean makePairs;
 
     /**
      * Cayenne project file with the DataMap to use.
@@ -148,130 +100,92 @@ public class CayenneGeneratorMojo extends AbstractMojo {
     @Deprecated(since = "6.0")
     private File map;
 
-    /**
-     * Specifies generator iteration target. &quot;entity&quot; performs one
-     * iteration for each selected entity. &quot;datamap&quot; performs one
-     * iteration per datamap (This is always one iteration since cgen currently
-     * supports specifying one-and-only-one datamap).
-     * (Default is &quot;entity&quot;)
-     */
-    @Parameter
-    private String mode;
+    // The parameters below are not supported since 6.0 and are defined in the Cayenne project file instead. Maven
+    // doesn't report unknown parameters to the plugin, so these are only kept to print a warning when they are present.
 
-    /**
-     * Name of file for generated output. (Default is &quot;*.java&quot;)
-     */
     @Parameter
-    private String outputPattern;
+    @Deprecated(since = "6.0")
+    private String createPKProperties;
 
-    /**
-     * If set to <code>true</code>, will overwrite older versions of generated
-     * classes. Ignored unless makepairs is set to <code>false</code>.
-     */
     @Parameter
-    private Boolean overwrite;
+    @Deprecated(since = "6.0")
+    private String createPropertyNames;
 
-    /**
-     * Java package name of generated superclasses. Ignored unless
-     * <code>makepairs</code> set to <code>true</code>. If omitted, each
-     * superclass will be assigned the same package as subclass. Note that
-     * having superclass in a different package would only make sense when
-     * <code>usepkgpath</code> is set to <code>true</code>. Otherwise classes
-     * from different packages will end up in the same directory.
-     */
     @Parameter
-    private String superPkg;
-
-    /**
-     * Location of Velocity template file for Entity superclass generation.
-     * Ignored unless <code>makepairs</code> set to <code>true</code>. If
-     * omitted, default template is used.
-     */
-    @Parameter
-    private String superTemplate;
-
-    /**
-     * Location of Velocity template file for Entity class generation. If
-     * omitted, default template is used.
-     */
-    @Parameter
-    private String template;
-
-    /**
-     * Location of Velocity template file for Embeddable superclass generation.
-     * Ignored unless <code>makepairs</code> set to <code>true</code>. If
-     * omitted, default template is used.
-     */
-    @Parameter
-    private String embeddableSuperTemplate;
-
-    /**
-     * Location of Velocity template file for Embeddable class generation. If
-     * omitted, default template is used.
-     */
-    @Parameter
-    private String embeddableTemplate;
-
-    /**
-     * If set to <code>true</code> (default), a directory tree will be generated
-     * in "destDir" corresponding to the class package structure, if set to
-     * <code>false</code>, classes will be generated in &quot;destDir&quot;
-     * ignoring their package.
-     */
-    @Parameter
-    private Boolean usePkgPath;
-
-    /**
-     * If set to <code>true</code>, will generate String Property names.
-     * Default is <code>false</code>.
-     */
-    @Parameter
-    private Boolean createPropertyNames;
-
-    /**
-     * Location of Velocity template file for DataMap class generation.
-     * DataMap class provides utilities for usage of the Cayenne queries stored in the DataMap.
-     * If omitted, default template is used.
-     *
-     * @since 5.0 renamed from queryTemplate
-     */
-    @Parameter
-    private String dataMapTemplate;
-
-    /**
-     * Location of Velocity template file for DataMap superclass generation.
-     * DataMap class provides utilities for usage of the Cayenne queries stored in the DataMap.
-     * If omitted, default template is used.
-     * Ignored unless <code>makepairs</code> set to <code>true</code>.
-     *
-     * @since 5.0 renamed from querySuperTemplate
-     */
-    @Parameter
+    @Deprecated(since = "6.0")
     private String dataMapSuperTemplate;
 
-    /**
-     * If set to <code>true</code>, will generate Properties for PK attributes.
-     * Default is <code>false</code>.
-     *
-     * @see org.apache.cayenne.exp.property.IdProperty and its implementations
-     * @since 4.1
-     */
     @Parameter
-    private Boolean createPKProperties;
+    @Deprecated(since = "6.0")
+    private String dataMapTemplate;
 
-    /**
-     * Optional path (classpath or filesystem) to external velocity tool configuration file
-     *
-     * @since 4.2
-     */
     @Parameter
+    @Deprecated(since = "6.0")
+    private String destDir;
+
+    @Parameter
+    @Deprecated(since = "6.0")
+    private String embeddableSuperTemplate;
+
+    @Parameter
+    @Deprecated(since = "6.0")
+    private String embeddableTemplate;
+
+    @Parameter
+    @Deprecated(since = "6.0")
+    private String encoding;
+
+    @Parameter
+    @Deprecated(since = "6.0")
+    private String excludeEmbeddables;
+
+    @Parameter
+    @Deprecated(since = "6.0")
+    private String excludeEntities;
+
+    @Parameter
+    @Deprecated(since = "6.0")
     private String externalToolConfig;
+
+    @Parameter
+    @Deprecated(since = "6.0")
+    private String includeEntities;
+
+    @Parameter
+    @Deprecated(since = "6.0")
+    private String makePairs;
+
+    @Parameter
+    @Deprecated(since = "6.0")
+    private String mode;
+
+    @Parameter
+    @Deprecated(since = "6.0")
+    private String outputPattern;
+
+    @Parameter
+    @Deprecated(since = "6.0")
+    private String overwrite;
+
+    @Parameter
+    @Deprecated(since = "6.0")
+    private String superPkg;
+
+    @Parameter
+    @Deprecated(since = "6.0")
+    private String superTemplate;
+
+    @Parameter
+    @Deprecated(since = "6.0")
+    private String template;
+
+    @Parameter
+    @Deprecated(since = "6.0")
+    private String usePkgPath;
 
     private transient Injector injector;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(CayenneGeneratorMojo.class);
-
-    private boolean useConfigFromDataMap;
 
     public void execute() throws MojoExecutionException, MojoFailureException {
         // Create the destination directory if necessary.
@@ -287,6 +201,8 @@ public class CayenneGeneratorMojo extends AbstractMojo {
         DbImporterMojo.checkRemovedParameter(additionalMaps, "additionalMaps", "'additionalProjects'");
 
         Logger logger = new MavenLogger(this);
+        warnOfIgnoredParameters(logger);
+
         CayenneGeneratorMapLoaderAction loaderAction = new CayenneGeneratorMapLoaderAction(injector);
         loaderAction.setProjectFile(cayenneProject);
         loaderAction.setDataMapName(dataMap);
@@ -295,19 +211,7 @@ public class CayenneGeneratorMojo extends AbstractMojo {
         try {
             DataMap dataMap = loaderAction.getMainDataMap();
             for (ClassGenerationAction action : createActions(dataMap, logger)) {
-                CayenneGeneratorEntityFilterAction filterEntityAction = new CayenneGeneratorEntityFilterAction();
-                filterEntityAction.setNameFilter(NamePatternMatcher.build(logger, includeEntities, excludeEntities));
-
-                CayenneGeneratorEmbeddableFilterAction filterEmbeddableAction = new CayenneGeneratorEmbeddableFilterAction();
-                filterEmbeddableAction.setNameFilter(NamePatternMatcher.build(logger, null, excludeEmbeddables));
-
-                if (!hasConfig() && useConfigFromDataMap) {
-                    action.prepareArtifacts();
-                } else {
-                    action.addEntities(filterEntityAction.getFilteredEntities(dataMap));
-                    action.addEmbeddables(filterEmbeddableAction.getFilteredEmbeddables(dataMap));
-                    action.addDataMap(dataMap);
-                }
+                action.prepareArtifacts();
                 action.execute();
             }
         } catch (Exception e) {
@@ -315,12 +219,35 @@ public class CayenneGeneratorMojo extends AbstractMojo {
         }
     }
 
-    private boolean hasConfig() {
-        return destDir != null || encoding != null || excludeEntities != null || excludeEmbeddables != null || includeEntities != null ||
-                makePairs != null || mode != null || outputPattern != null || overwrite != null || superPkg != null ||
-                superTemplate != null || template != null || embeddableTemplate != null || embeddableSuperTemplate != null ||
-                usePkgPath != null || createPropertyNames != null || dataMapTemplate != null ||
-                dataMapSuperTemplate != null || createPKProperties != null || externalToolConfig != null;
+    private void warnOfIgnoredParameters(Logger logger) {
+        Map<String, String> parameters = new TreeMap<>();
+        parameters.put("createPKProperties", createPKProperties);
+        parameters.put("createPropertyNames", createPropertyNames);
+        parameters.put("dataMapSuperTemplate", dataMapSuperTemplate);
+        parameters.put("dataMapTemplate", dataMapTemplate);
+        parameters.put("destDir", destDir);
+        parameters.put("embeddableSuperTemplate", embeddableSuperTemplate);
+        parameters.put("embeddableTemplate", embeddableTemplate);
+        parameters.put("encoding", encoding);
+        parameters.put("excludeEmbeddables", excludeEmbeddables);
+        parameters.put("excludeEntities", excludeEntities);
+        parameters.put("externalToolConfig", externalToolConfig);
+        parameters.put("includeEntities", includeEntities);
+        parameters.put("makePairs", makePairs);
+        parameters.put("mode", mode);
+        parameters.put("outputPattern", outputPattern);
+        parameters.put("overwrite", overwrite);
+        parameters.put("superPkg", superPkg);
+        parameters.put("superTemplate", superTemplate);
+        parameters.put("template", template);
+        parameters.put("usePkgPath", usePkgPath);
+        parameters.values().removeIf(Objects::isNull);
+
+        if (!parameters.isEmpty()) {
+            logger.warn("The following 'cgen' settings are no longer supported in the build file and are ignored: "
+                    + String.join(", ", parameters.keySet())
+                    + ". Define them in the <cgen> section of the DataMap in the Cayenne project file.");
+        }
     }
 
     private List<ClassGenerationAction> createActions(DataMap dataMap, Logger logger) {
@@ -333,63 +260,12 @@ public class CayenneGeneratorMojo extends AbstractMojo {
 
     List<CgenConfiguration> buildConfigurations(DataMap dataMap) {
         CgenConfigList cgenConfigList = new CgenConfigList(dataMap);
-        if (hasConfig()) {
-            LOGGER.info("Using cgen config from pom.xml");
-            return Collections.singletonList(cgenConfigFromPom(dataMap));
-        } else if (!cgenConfigList.isEmpty()) {
-            LOGGER.info("Using cgen config from dataMap");
-            useConfigFromDataMap = true;
-            return cgenConfigList.getAll();
-        } else {
+        if (cgenConfigList.isEmpty()) {
             LOGGER.info("Using default cgen config.");
-            CgenConfiguration cgenConfiguration = new CgenConfiguration();
-            cgenConfiguration.setDataMap(dataMap);
-            cgenConfiguration.setOutputDir(defaultDir.toPath());
-            return Collections.singletonList(cgenConfiguration);
+            return List.of(CgenConfiguration.createDefault(dataMap, defaultDir.toPath()));
         }
-    }
 
-    private CgenConfiguration cgenConfigFromPom(DataMap dataMap) {
-        CgenConfiguration cgenConfiguration = new CgenConfiguration();
-        cgenConfiguration.setDataMap(dataMap);
-        cgenConfiguration.setOutputDir(destDir != null ? destDir.toPath() : defaultDir.toPath());
-        cgenConfiguration.setEncoding(encoding != null ? encoding : cgenConfiguration.getEncoding());
-        cgenConfiguration.setMakePairs(makePairs != null ? makePairs : cgenConfiguration.isMakePairs());
-        if (mode != null && mode.equals("datamap")) {
-            replaceDatamapGenerationMode();
-        }
-        cgenConfiguration.setArtifactsGenerationMode(mode != null ? mode : cgenConfiguration.getArtifactsGenerationMode());
-        cgenConfiguration.setOutputPattern(outputPattern != null ? outputPattern : cgenConfiguration.getOutputPattern());
-        cgenConfiguration.setOverwrite(overwrite != null ? overwrite : cgenConfiguration.isOverwrite());
-        cgenConfiguration.setSuperPkg(superPkg != null ? superPkg : cgenConfiguration.getSuperPkg());
-        cgenConfiguration.setSuperTemplate(superTemplate != null ? new CgenTemplate(superTemplate, true, TemplateType.ENTITY_SUPERCLASS) : cgenConfiguration.getSuperTemplate());
-        cgenConfiguration.setTemplate(template != null ? new CgenTemplate(template, true, TemplateType.ENTITY_SUBCLASS) : cgenConfiguration.getTemplate());
-        cgenConfiguration.setEmbeddableSuperTemplate(embeddableSuperTemplate != null ? new CgenTemplate(embeddableSuperTemplate, true, TemplateType.EMBEDDABLE_SUPERCLASS) : cgenConfiguration.getEmbeddableSuperTemplate());
-        cgenConfiguration.setEmbeddableTemplate(embeddableTemplate != null ? new CgenTemplate(embeddableTemplate, true, TemplateType.EMBEDDABLE_SUBCLASS) : cgenConfiguration.getEmbeddableTemplate());
-        cgenConfiguration.setUsePkgPath(usePkgPath != null ? usePkgPath : cgenConfiguration.isUsePkgPath());
-        cgenConfiguration.setCreatePropertyNames(createPropertyNames != null ? createPropertyNames : cgenConfiguration.isCreatePropertyNames());
-        cgenConfiguration.setDataMapTemplate(dataMapTemplate != null ? new CgenTemplate(dataMapTemplate, true, TemplateType.DATAMAP_SUBCLASS) : cgenConfiguration.getDataMapTemplate());
-        cgenConfiguration.setDataMapSuperTemplate(dataMapSuperTemplate != null ? new CgenTemplate(dataMapSuperTemplate, true, TemplateType.DATAMAP_SUPERCLASS) : cgenConfiguration.getDataMapSuperTemplate());
-        cgenConfiguration.setCreatePKProperties(createPKProperties != null ? createPKProperties : cgenConfiguration.isCreatePKProperties());
-        cgenConfiguration.setExternalToolConfig(externalToolConfig != null ? externalToolConfig : cgenConfiguration.getExternalToolConfig());
-        if (!cgenConfiguration.isMakePairs()) {
-            if (template == null) {
-                cgenConfiguration.setTemplate(TemplateType.ENTITY_SINGLE_CLASS.defaultTemplate());
-            }
-            if (embeddableTemplate == null) {
-                cgenConfiguration.setEmbeddableTemplate(TemplateType.EMBEDDABLE_SINGLE_CLASS.defaultTemplate());
-            }
-            if (dataMapTemplate == null) {
-                cgenConfiguration.setDataMapTemplate(TemplateType.DATAMAP_SINGLE_CLASS.defaultTemplate());
-            }
-        }
-        return cgenConfiguration;
-    }
-
-    private void replaceDatamapGenerationMode() {
-        this.mode = ArtifactsGenerationMode.ALL.getLabel();
-        this.excludeEntities = "*";
-        this.excludeEmbeddables = "*";
-        this.includeEntities = "";
+        LOGGER.info("Using cgen config from dataMap");
+        return cgenConfigList.getAll();
     }
 }

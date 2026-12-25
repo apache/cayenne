@@ -29,6 +29,9 @@ may be later customized by the user. If "makePairs" is set to "false", a single 
 By creating custom templates, you can use cgen to generate other output (such as web pages, reports, specialized code
 templates) based on DataMap information.
 
+"makePairs", the templates and the rest of the class generation settings are defined in the Cayenne project file. See
+<<cgen_settings,Class Generation Settings>>. The plugin itself only needs to know which DataMap to use.
+
 [#tablecgen.table.table-bordered]
 .cgen required parameters
 [cols="1,1,4"]
@@ -58,66 +61,6 @@ ${project.basedir}/src/main/resources/cayenne-project.xml
 .^|dataMap
 .^|String
 .^|The name of the project DataMap to generate the classes for. Can be omitted if the project has a single DataMap.
-
-.^|destDir
-.^|File
-.^|Root destination directory for Java classes (ignoring their package names). The default is "src/main/java".
-
-.^|embeddableTemplate
-.^|String
-.^|Location of a custom Velocity template file for Embeddable class generation. If omitted, default template is used.
-
-.^|embeddableSuperTemplate
-.^|String
-.^|Location of a custom Velocity template file for Embeddable superclass generation. Ignored unless "makepairs" set to "true". If omitted, default template is used.
-
-.^|encoding
-.^|String
-.^|Generated files encoding if different from the default on current platform. Target encoding must be supported by the JVM running the build. Standard encodings supported by Java on all platforms are US-ASCII, ISO-8859-1, UTF-8, UTF-16BE, UTF-16LE, UTF-16. See javadocs for java.nio.charset.Charset for more information.
-
-.^|excludeEntities
-.^|String
-.^|A comma-separated list of ObjEntity patterns (expressed as a perl5 regex) to exclude from template generation. By default none of the DataMap entities are excluded.
-
-.^|includeEntities
-.^|String
-.^|A comma-separated list of ObjEntity patterns (expressed as a perl5 regex) to include from template generation. By default all DataMap entities are included.
-
-.^|makePairs
-.^|boolean
-.^|If "true" (a recommended default), will generate subclass/superclass pairs, with all generated code placed in superclass.
-
-.^|mode
-.^|String
-.^|Specifies class generator iteration target. There are three possible values: "entity" (default), "datamap", "all". "entity" performs one generator iteration for each included ObjEntity, applying either standard to custom entity templates. "datamap" performs a single iteration, applying DataMap templates. "All" is a combination of entity and datamap.
-
-.^|overwrite
-.^|boolean
-.^|Only has effect when "makePairs" is set to "false". If "overwrite" is "true", will overwrite older versions of generated classes.
-
-.^|superPkg
-.^|String
-.^|Java package name of all generated superclasses. If omitted, each superclass will be placed in the subpackage of its subclass called "auto". Doesn't have any effect if either "makepairs" or "usePkgPath" are false (both are true by default).
-
-.^|superTemplate
-.^|String
-.^|Location of a custom Velocity template file for ObjEntity superclass generation. Only has effect if "makepairs" set to "true". If omitted, default template is used.
-
-.^|template
-.^|String
-.^|Location of a custom Velocity template file for ObjEntity class generation. If omitted, default template is used.
-
-.^|usePkgPath
-.^|boolean
-.^|If set to "true" (default), a directory tree will be generated in "destDir" corresponding to the class package structure, if set to "false", classes will be generated in "destDir" ignoring their package.
-
-.^|createPropertyNames
-.^|boolean
-.^|If set to "true", will generate String Property names. Default is "false"
-
-.^|createPKProperties
-.^|boolean
-.^|If set to "true", will generate PK attributes as Properties. Default is "false".
 |===
 
 Example - a typical class generation scenario, where pairs of classes are generated with default Maven source destination and superclass package:
@@ -176,7 +119,7 @@ Example - a typical class generation scenario, where pairs of classes are genera
 .^|dbimport
 .^|XML
 .^|No
-.^|An object that contains detailed reverse engineering rules about what DB objects should be processed. For full information about this parameter see <<re-filtering,DB Import Filtering>> and <<re-relationships-loading-control,Other DB Import Settings>>.
+.^|Contains a single optional element, `namingStrategy`. It is the class name of the strategy used for mapping database names to object names. Default is `o.a.c.dbsync.naming.DefaultObjectNameGenerator`.
 |===
 
 [#cdbimportDataSource.table.table-bordered]
@@ -206,91 +149,8 @@ Example - a typical class generation scenario, where pairs of classes are genera
 .^|Database user password.
 |===
 
-[#dbimportParameters.table.table-bordered]
-.<dbimport> parameters
-[cols="3,1,4"]
-|===
-|Name |Type|Description
-
-.^|defaultPackage
-.^|String
-.^|A Java package that will be set as the imported DataMap default and a package of all the persistent Java classes. This is a required attribute if the DataMap itself does not already contain a default package, as otherwise all the persistent classes will be mapped with no package, and will not compile.
-
-.^|forceDataMapCatalog
-.^|boolean
-.^|Automatically tagging each DbEntity with the actual DB catalog/schema (default behavior) may sometimes be undesirable. If this is the case then setting `forceDataMapCatalog` to `true` will set DbEntity catalog to one in the DataMap. Default value is `false`.
-
-.^|forceDataMapSchema
-.^|boolean
-.^|Automatically tagging each DbEntity with the actual DB catalog/schema (default behavior) may sometimes be undesirable. If this is the case then setting `forceDataMapSchema` to `true` will set DbEntity schema to one in the DataMap. Default value is `false`.
-
-.^|meaningfulPkTables
-.^|String
-.^|A comma-separated list of Perl5 patterns that defines which imported tables should have their primary key columns mapped as ObjAttributes. "*" would indicate all tables.
-
-.^|namingStrategy
-.^|String
-.^|The class name of the naming strategy used for mapping database names to object entity names. Default is `o.a.c.dbsync.naming.DefaultObjectNameGenerator`.
-
-.^|skipPrimaryKeyLoading
-.^|boolean
-.^|Whether to load primary keys. Default "false".
-
-.^|skipRelationshipsLoading
-.^|boolean
-.^|Whether to load relationships. Default "false".
-
-.^|stripFromTableNames
-.^|String
-a|Regex that matches the part of the table name that needs to be stripped off when generating ObjEntity name. Here are some examples:
-[source,XML]
-----
-<!-- Strip prefix -->
-<stripFromTableNames>^myt_</stripFromTableNames>
-
-<!-- Strip suffix -->
-<stripFromTableNames>_s$</stripFromTableNames>
-
-<!-- Strip multiple occurrences in the middle -->
-<stripFromTableNames>_abc</stripFromTableNames>
-----
-
-.^|useJava7Types
-.^|boolean
-.^|Whether _DATE_, _TIME_ and _TIMESTAMP_ data types should be mapped as `java.util.Date` or `java.time.* classes`. Default is "false", i.e. `java.time.*` will be used.
-
-.^|tableTypes
-.^|Collection<String>
-a|Collection of table types to import. By default "TABLE" and "VIEW" types are used.
-Typical types are:
-
-* TABLE
-* VIEW
-* SYSTEM TABLE
-* GLOBAL TEMPORARY
-* LOCAL TEMPORARY
-* ALIAS
-* SYNONYM
-
-.^|filters configuration
-.^|XML
-a|Detailed reverse engineering rules about what DB objects should be processed. For full information about this parameter see <<re-filtering,DB Import Filtering>>. Here is some simple example:
-[source,XML]
-----
-<dbimport>
-	<catalog name="test_catalog">
-		<schema name="test_schema">
-			<includeTable>.*</includeTable>
-			<excludeTable>test_table</excludeTable>
-		</schema>
-	</catalog>
-
-	<includeProcedure pattern=".*"/>
-</dbimport>
-----
-
-
-|===
+The rest of the reverse engineering settings, such as the filters of the DB objects, are defined in the Cayenne project
+file. See <<re-filtering,DB Import Filtering>> and <<re-relationships-loading-control,Other DB Import Settings>>.
 
 Example - loading a DB schema from a local HSQLDB database (essentially a reverse operation compared to the cdbgen example above) :
 
@@ -310,9 +170,6 @@ Example - loading a DB schema from a local HSQLDB database (essentially a revers
                     <driver>com.mysql.jdbc.Driver</driver>
                     <username>sa</username>
                 </dataSource>
-                <dbimport>
-                    <defaultPackage>com.example.cayenne</defaultPackage>
-                </dbimport>
             </configuration>
             <goals>
                 <goal>cdbimport</goal>

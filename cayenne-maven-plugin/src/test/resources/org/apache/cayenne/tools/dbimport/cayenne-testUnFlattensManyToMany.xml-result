@@ -79,5 +79,13 @@
 		<objRelationship name="aBs" source="B" target="AB" deleteRule="deny" dbRelationshipPath="aBs"/>
 		<objRelationship name="ys" source="X" target="Y" dbRelationshipPath="xIes.y"/>
 		<objRelationship name="xes" source="Y" target="X" dbRelationshipPath="xIes.x"/>
+		<dbImport>
+			<defaultPackage>org.not.my.home</defaultPackage>
+			<forceDataMapCatalog>false</forceDataMapCatalog>
+			<forceDataMapSchema>false</forceDataMapSchema>
+			<skipPrimaryKeyLoading>false</skipPrimaryKeyLoading>
+			<skipRelationshipsLoading>false</skipRelationshipsLoading>
+			<useJava7Types>false</useJava7Types>
+		</dbImport>
 	</dataMap>
 </project>

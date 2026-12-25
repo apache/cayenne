@@ -18,15 +18,14 @@
  ****************************************************************/
 package org.apache.cayenne.tools;
 
-import org.apache.cayenne.gen.CgenConfiguration;
-import org.apache.cayenne.gen.TemplateType;
-import org.apache.cayenne.map.DataMap;
 import org.apache.maven.api.plugin.testing.InjectMojo;
 import org.apache.maven.api.plugin.testing.MojoTest;
+import org.apache.maven.plugin.logging.SystemStreamLog;
 import org.junit.jupiter.api.Test;
 
 import java.io.File;
 import java.nio.file.Files;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -36,8 +35,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @MojoTest
 public class CayenneGeneratorMojoTest {
-
-    public static final String TEST_TEMPLATE_PATH = "src/test/resources/cgen/project-to-test/testTemplate.vm";
 
     @Test
     public void cgenExecution(@InjectMojo(goal = "cgen", pom = "src/test/resources/cgen/project-to-test/pom.xml")
@@ -77,46 +74,27 @@ public class CayenneGeneratorMojoTest {
     }
 
     @Test
-    public void transferPluginDataToCgenConfiguration(
-            @InjectMojo(goal = "cgen", pom = "src/test/resources/cgen/project-to-test/pomTransferPluginToCgen.xml")
+    public void ignoredSettings(
+            @InjectMojo(goal = "cgen", pom = "src/test/resources/cgen/project-to-test/ignored-settings-pom.xml")
             CayenneGeneratorMojo myMojo) throws Exception {
-        assertNotNull(myMojo);
+        List<String> warnings = new ArrayList<>();
+        myMojo.setLog(new SystemStreamLog() {
+            @Override
+            public void warn(CharSequence content) {
+                warnings.add(content.toString());
+            }
+        });
+
         myMojo.execute();
-        List<CgenConfiguration> cgenConfigurations = myMojo.buildConfigurations(new DataMap());
-        for (CgenConfiguration cgenConfiguration : cgenConfigurations) {
-            assertEquals("UTF-8", cgenConfiguration.getEncoding());
-            assertEquals("all", cgenConfiguration.getArtifactsGenerationMode());
-            assertEquals("pattern", cgenConfiguration.getOutputPattern());
-            assertEquals("superPkg", cgenConfiguration.getSuperPkg());
-            assertTrue(cgenConfiguration.isMakePairs());
-            assertTrue(cgenConfiguration.isCreatePropertyNames());
-            assertTrue(cgenConfiguration.isOverwrite());
-            assertTrue(cgenConfiguration.isUsePkgPath());
 
-            assertTrue(cgenConfiguration.getTemplate().isFile());
-            assertEquals(TEST_TEMPLATE_PATH, cgenConfiguration.getTemplate().getData());
-            assertEquals(TemplateType.ENTITY_SUBCLASS, cgenConfiguration.getTemplate().getType());
+        assertEquals(List.of("The following 'cgen' settings are no longer supported in the build file and are ignored: "
+                + "createPropertyNames, dataMapSuperTemplate, dataMapTemplate, destDir, embeddableSuperTemplate, "
+                + "embeddableTemplate, encoding, makePairs, mode, outputPattern, overwrite, superPkg, superTemplate, "
+                + "template, usePkgPath. "
+                + "Define them in the <cgen> section of the DataMap in the Cayenne project file."), warnings);
 
-            assertTrue(cgenConfiguration.getSuperTemplate().isFile());
-            assertEquals(TEST_TEMPLATE_PATH, cgenConfiguration.getSuperTemplate().getData());
-            assertEquals(TemplateType.ENTITY_SUPERCLASS, cgenConfiguration.getSuperTemplate().getType());
-
-            assertTrue(cgenConfiguration.getEmbeddableTemplate().isFile());
-            assertEquals(TEST_TEMPLATE_PATH, cgenConfiguration.getEmbeddableTemplate().getData());
-            assertEquals(TemplateType.EMBEDDABLE_SUBCLASS, cgenConfiguration.getEmbeddableTemplate().getType());
-
-            assertTrue(cgenConfiguration.getEmbeddableSuperTemplate().isFile());
-            assertEquals(TEST_TEMPLATE_PATH, cgenConfiguration.getEmbeddableSuperTemplate().getData());
-            assertEquals(TemplateType.EMBEDDABLE_SUPERCLASS, cgenConfiguration.getEmbeddableSuperTemplate().getType());
-
-            assertTrue(cgenConfiguration.getDataMapTemplate().isFile());
-            assertEquals(TEST_TEMPLATE_PATH, cgenConfiguration.getDataMapTemplate().getData());
-            assertEquals(TemplateType.DATAMAP_SUBCLASS, cgenConfiguration.getDataMapTemplate().getType());
-
-            assertTrue(cgenConfiguration.getDataMapSuperTemplate().isFile());
-            assertEquals(TEST_TEMPLATE_PATH, cgenConfiguration.getDataMapSuperTemplate().getData());
-            assertEquals(TemplateType.DATAMAP_SUPERCLASS, cgenConfiguration.getDataMapSuperTemplate().getType());
-        }
+        assertTrue(new File("target/cgenClasses/ObjEntity1.txt").exists());
+        assertFalse(new File("target/ignoredSettingsClasses").exists());
     }
 
     @Test
@@ -139,47 +117,5 @@ public class CayenneGeneratorMojoTest {
         assertFalse(notIncludedEntity.exists());
         assertFalse(notIncludedSuperDataMap.exists());
         assertFalse(notIncludedEmbeddable.exists());
-    }
-
-    @Test
-    public void cgenWithDmAndPomConfigs(
-            @InjectMojo(goal = "cgen", pom = "src/test/resources/cgen/project-to-test/datamap-and-pom.xml")
-            CayenneGeneratorMojo myMojo) throws Exception {
-        assertNotNull(myMojo);
-        myMojo.execute();
-
-        File objEntity1 = new File("target/resultClasses/ObjEntity1.txt");
-        assertTrue(objEntity1.exists());
-        File embeddable = new File("target/resultClasses/Embeddable.txt");
-        assertTrue(embeddable.exists());
-        File dataMap = new File("target/resultClasses/TestCgen.txt");
-        assertTrue(dataMap.exists());
-
-        File objEntity = new File("target/resultClasses/ObjEntity.txt");
-        assertFalse(objEntity.exists());
-        File superObjEntity1 = new File("target/resultClasses/auto/_ObjEntity.txt");
-        assertFalse(superObjEntity1.exists());
-        File superDataMap = new File("target/resultClasses/auto/_TestCgen.txt");
-        assertFalse(superDataMap.exists());
-    }
-
-    @Test
-    public void datamapModeReplace(
-            @InjectMojo(goal = "cgen", pom = "src/test/resources/cgen/project-to-test/replaceDatamapMode-pom.xml")
-            CayenneGeneratorMojo myMojo) throws Exception {
-        assertNotNull(myMojo);
-        myMojo.execute();
-
-        File objEntity1 = new File("target/testForMode/ObjEntity1.txt");
-        assertFalse(objEntity1.exists());
-        File embeddable = new File("target/testForMode/Embeddable.txt");
-        assertFalse(embeddable.exists());
-        File objEntity = new File("target/testForMode/ObjEntity.txt");
-        assertFalse(objEntity.exists());
-        File dataMap = new File("target/testForMode/TestCgen.txt");
-        assertTrue(dataMap.exists());
-
-        File superDataMap = new File("target/testForMode/superPkg/_TestCgen.txt");
-        assertTrue(superDataMap.exists());
     }
 }

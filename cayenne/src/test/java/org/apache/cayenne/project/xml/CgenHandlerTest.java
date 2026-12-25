@@ -50,6 +50,7 @@ public class CgenHandlerTest extends BaseHandlerTest {
                     ]]></dataMapTemplate>
                     <dataMapSuperTemplate>datamap-superclass.vm</dataMapSuperTemplate>
                     <outputPattern>*.groovy</outputPattern>
+                    <encoding>UTF-16</encoding>
                     <makePairs>false</makePairs>
                     <skipRelationshipsLoading>true</skipRelationshipsLoading>
                     <usePkgPath>false</usePkgPath>
@@ -87,6 +88,7 @@ public class CgenHandlerTest extends BaseHandlerTest {
         assertEquals("\n            datamap subclass\n        ", descriptor.getDataMapTemplate());
         assertEquals("datamap-superclass.vm", descriptor.getDataMapSuperTemplate());
         assertEquals("*.groovy", descriptor.getOutputPattern());
+        assertEquals("UTF-16", descriptor.getEncoding());
         assertFalse(descriptor.isMakePairs());
         assertFalse(descriptor.isUsePkgPath());
         assertTrue(descriptor.isOverwrite());

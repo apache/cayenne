@@ -1,0 +1,104 @@
+// Licensed to the Apache Software Foundation (ASF) under one or more
+// contributor license agreements. See the NOTICE file distributed with
+// this work for additional information regarding copyright ownership.
+// The ASF licenses this file to you under the Apache License, Version
+// 2.0 (the "License"); you may not use this file except in compliance
+// with the License. You may obtain a copy of the License at
+//
+// https://www.apache.org/licenses/LICENSE-2.0 Unless required by
+// applicable law or agreed to in writing, software distributed under the
+// License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR
+// CONDITIONS OF ANY KIND, either express or implied. See the License for
+// the specific language governing permissions and limitations under the
+// License.
+
+[#cgen_settings]
+=== Class Generation Settings
+
+The class generation settings are stored in the Cayenne project file, in the `<cgen>` element of a DataMap. They are
+used by the Modeler as well as the Maven, Gradle and Ant tasks. Use the "Class Generation" tab of the DataMap in the
+Modeler to change them, or edit the project file:
+
+[source,xml]
+----
+<dataMap name="datamap">
+    ...
+    <cgen>
+        <excludeEntities>AuditLog,Settings</excludeEntities>
+        <destDir>../java</destDir>
+        <mode>all</mode>
+        <encoding>UTF-8</encoding>
+        <superPkg>com.example.model.auto</superPkg>
+    </cgen>
+</dataMap>
+----
+
+A DataMap can have more than one `<cgen>`, each with its own name. If there are none, the pairs of classes for all
+entities and embeddables are generated in the main Java source directory of the build.
+
+[#tablecgenSettings.table.table-bordered]
+.<cgen> elements, in the order they must appear in the file
+[cols="2,5"]
+|===
+|Name |Description
+
+.^|name
+.^|Name of the configuration. Must be unique within the DataMap. The default is "Default".
+
+.^|excludeEntities
+.^|A comma-separated list of the ObjEntity names to exclude from class generation. By default, all entities are included.
+
+.^|excludeEmbeddables
+.^|A comma-separated list of the Embeddable class names to exclude from class generation. By default, all embeddables are included.
+
+.^|destDir
+.^|Root destination directory for Java classes (ignoring their package names). A relative path is resolved against the directory of the project file, e.g. "../java". The default is the directory of the project file.
+
+.^|mode
+.^|What to generate. "entity" (default) generates the classes of the entities and embeddables. "all" additionally generates a class for the DataMap itself.
+
+.^|template
+.^|A custom Velocity template for ObjEntity classes. The element contains the text of the template. If omitted, the default template is used.
+
+.^|superTemplate
+.^|A custom Velocity template for ObjEntity superclasses. Only has effect if "makePairs" is "true".
+
+.^|embeddableTemplate
+.^|A custom Velocity template for Embeddable classes.
+
+.^|embeddableSuperTemplate
+.^|A custom Velocity template for Embeddable superclasses. Only has effect if "makePairs" is "true".
+
+.^|dataMapTemplate
+.^|A custom Velocity template for the DataMap class. Only has effect if "mode" is "all".
+
+.^|dataMapSuperTemplate
+.^|A custom Velocity template for the DataMap superclass. Only has effect if "mode" is "all" and "makePairs" is "true".
+
+.^|outputPattern
+.^|File name pattern, with "*" standing for the class name. The default is "*.java".
+
+.^|encoding
+.^|Encoding of the generated files, e.g. "UTF-8". If omitted, the default encoding of the platform is used.
+
+.^|makePairs
+.^|If "true" (the recommended default), generates subclass/superclass pairs, with all generated code placed in the superclass.
+
+.^|usePkgPath
+.^|If "true" (default), a directory tree corresponding to the class package structure is created in "destDir". If "false", all classes are placed directly in "destDir".
+
+.^|overwrite
+.^|Only has effect when "makePairs" is "false". If "true", overwrites the existing versions of the generated classes. The default is "false".
+
+.^|createPropertyNames
+.^|If "true", generates String constants with the property names. The default is "false".
+
+.^|superPkg
+.^|Java package name of all generated superclasses. If omitted, each superclass is placed in the subpackage of its subclass called "auto". Doesn't have any effect if either "makePairs" or "usePkgPath" is "false".
+
+.^|createPKProperties
+.^|If "true" (default), generates Properties for the PK attributes.
+
+.^|externalToolConfig
+.^|Location of a custom Velocity tools configuration.
+|===

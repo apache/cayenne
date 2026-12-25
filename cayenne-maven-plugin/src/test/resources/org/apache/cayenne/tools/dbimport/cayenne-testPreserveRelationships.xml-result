@@ -31,5 +31,12 @@
 		</objEntity>
 		<objEntity name="Parent" className="Parent" dbEntityName="PARENT">
 		</objEntity>
+		<dbImport>
+			<forceDataMapCatalog>false</forceDataMapCatalog>
+			<forceDataMapSchema>false</forceDataMapSchema>
+			<skipPrimaryKeyLoading>false</skipPrimaryKeyLoading>
+			<skipRelationshipsLoading>true</skipRelationshipsLoading>
+			<useJava7Types>false</useJava7Types>
+		</dbImport>
 	</dataMap>
 </project>

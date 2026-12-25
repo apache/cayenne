@@ -19,235 +19,83 @@
 
 package org.apache.cayenne.tools;
 
-import groovy.lang.Reference;
-import org.apache.cayenne.dbsync.filter.NamePatternMatcher;
+import groovy.lang.MissingMethodException;
+import groovy.lang.MissingPropertyException;
 import org.apache.cayenne.dbsync.reverse.configuration.ToolsModule;
 import org.apache.cayenne.di.Injector;
-import org.apache.cayenne.gen.ArtifactsGenerationMode;
 import org.apache.cayenne.gen.CgenConfiguration;
 import org.apache.cayenne.gen.CgenConfigList;
 import org.apache.cayenne.gen.ClassGenerationAction;
 import org.apache.cayenne.gen.ClassGenerationActionFactory;
-import org.apache.cayenne.gen.CgenTemplate;
-import org.apache.cayenne.gen.TemplateType;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.di.DIBootstrap;
 import org.apache.cayenne.di.spi.ModuleLoader;
 import org.apache.cayenne.di.Module;
-import org.gradle.api.Action;
 import org.gradle.api.GradleException;
-import org.gradle.api.InvalidUserDataException;
-import org.gradle.api.plugins.JavaPlugin;
-import org.gradle.api.tasks.*;
+import org.gradle.api.tasks.InputFile;
+import org.gradle.api.tasks.InputFiles;
+import org.gradle.api.tasks.SourceSet;
+import org.gradle.api.tasks.SourceSetContainer;
+import org.gradle.api.tasks.TaskAction;
 import org.slf4j.LoggerFactory;
 
 import java.io.File;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * @since 4.0
  */
 public class CgenTask extends BaseCayenneTask {
 
+    // the settings that could be defined in the build file before 6.0
+    private static final Set<String> IGNORED_SETTINGS = Set.of(
+            "createPKProperties",
+            "createPropertyNames",
+            "dataMapSuperTemplate",
+            "dataMapTemplate",
+            "destDir",
+            "embeddableSuperTemplate",
+            "embeddableTemplate",
+            "encoding",
+            "excludeEmbeddables",
+            "excludeEntities",
+            "externalToolConfig",
+            "includeEntities",
+            "makePairs",
+            "mode",
+            "outputPattern",
+            "overwrite",
+            "superPkg",
+            "superTemplate",
+            "template",
+            "usePkgPath");
+
     /**
      * Additional Cayenne project files, with the DataMaps the generated DataMap refers to.
      */
     private List<File> additionalProjects = new ArrayList<>();
 
-    /**
-     * Destination directory for Java classes (ignoring their package names).
-     */
-    private File destDir;
-
-    /**
-     * Specify generated file encoding if different from the default on current
-     * platform. Target encoding must be supported by the JVM running Maven
-     * build. Standard encodings supported by Java on all platforms are
-     * US-ASCII, ISO-8859-1, UTF-8, UTF-16BE, UTF-16LE, UTF-16. See Sun Java
-     * Docs for java.nio.charset.Charset for more information.
-     */
-    @Input
-    @Optional
-    private String encoding;
-
-    /**
-     * Entities (expressed as a perl5 regex) to exclude from template
-     * generation. (Default is to include all entities in the DataMap).
-     */
-    @Input
-    @Optional
-    private String excludeEntities;
-
-    /**
-     * Entities (expressed as a perl5 regex) to include in template generation.
-     * (Default is to include all entities in the DataMap).
-     */
-    @Input
-    @Optional
-    private String includeEntities;
-
-    /**
-     * @since 4.1
-     * Embeddables (expressed as a perl5 regex) to exclude from template
-     * generation. (Default is to include all embeddables in the DataMap).
-     */
-    @Input
-    @Optional
-    private String excludeEmbeddables;
-
-    /**
-     * If set to <code>true</code>, will generate subclass/superclass pairs,
-     * with all generated code included in superclass (default is
-     * <code>true</code>).
-     */
-    @Input
-    @Optional
-    private Boolean makePairs;
-
-    /**
-     * Specifies generator iteration target. &quot;entity&quot; performs one
-     * iteration for each selected entity. &quot;datamap&quot; performs one
-     * iteration per datamap (This is always one iteration since cgen currently
-     * supports specifying one-and-only-one datamap).
-     * (Default is &quot;entity&quot;)
-     */
-    @Input
-    @Optional
-    private String mode;
-
-    /**
-     * Name of file for generated output. (Default is &quot;*.java&quot;)
-     */
-    @Input
-    @Optional
-    private String outputPattern;
-
-    /**
-     * If set to <code>true</code>, will overwrite older versions of generated
-     * classes. Ignored unless makepairs is set to <code>false</code>.
-     */
-    @Input
-    @Optional
-    private Boolean overwrite;
-
-    /**
-     * Java package name of generated superclasses. Ignored unless
-     * <code>makepairs</code> set to <code>true</code>. If omitted, each
-     * superclass will be assigned the same package as subclass. Note that
-     * having superclass in a different package would only make sense when
-     * <code>usepkgpath</code> is set to <code>true</code>. Otherwise classes
-     * from different packages will end up in the same directory.
-     */
-    @Input
-    @Optional
-    private String superPkg;
-
-    /**
-     * Location of Velocity template file for Entity superclass generation.
-     * Ignored unless <code>makepairs</code> set to <code>true</code>. If
-     * omitted, default template is used.
-     */
-    @Input
-    @Optional
-    private String superTemplate;
-
-    /**
-     * Location of Velocity template file for Entity class generation. If
-     * omitted, default template is used.
-     */
-    @Input
-    @Optional
-    private String template;
-
-    /**
-     * Location of Velocity template file for Embeddable superclass generation.
-     * Ignored unless <code>makepairs</code> set to <code>true</code>. If
-     * omitted, default template is used.
-     */
-    @Input
-    @Optional
-    private String embeddableSuperTemplate;
-
-    /**
-     * Location of Velocity template file for Embeddable class generation. If
-     * omitted, default template is used.
-     */
-    @Input
-    @Optional
-    private String embeddableTemplate;
-
-    /**
-     * If set to <code>true</code> (default), a directory tree will be generated
-     * in "destDir" corresponding to the class package structure, if set to
-     * <code>false</code>, classes will be generated in &quot;destDir&quot;
-     * ignoring their package.
-     */
-    @Input
-    @Optional
-    private Boolean usePkgPath;
-
-    /**
-     * If set to <code>true</code>, will generate String Property names.
-     * Default is <code>false</code>.
-     */
-    @Input
-    @Optional
-    private Boolean createPropertyNames;
-
-    /**
-     * Location of Velocity template file for DataMap class generation.
-     * DataMap class provides utilities for usage of the Cayenne queries stored in the DataMap.
-     * If omitted, default template is used.
-     *
-     * @since 5.0 renamed from queryTemplate
-     */
-    @Input
-    @Optional
-    private String dataMapTemplate;
-
-    /**
-     * Location of Velocity template file for DataMap superclass generation.
-     * DataMap class provides utilities for usage of the Cayenne queries stored in the DataMap.
-     * If omitted, default template is used.
-     * Ignored unless <code>makepairs</code> set to <code>true</code>.
-     *
-     * @since 5.0 renamed from querySuperTemplate
-     */
-    @Input
-    @Optional
-    private String dataMapSuperTemplate;
-
-    /**
-     * If set to <code>true</code>, will generate PK attributes as Properties.
-     * Default is <code>false</code>.
-     *
-     * @since 4.1
-     */
-    @Input
-    @Optional
-    private Boolean createPKProperties;
-
-    /**
-     * Optional path (classpath or filesystem) to external velocity tool configuration file
-     *
-     * @since 4.2
-     */
-    @Input
-    @Optional
-    private String externalToolConfig;
-
-
-    private String destDirName;
-
-    private boolean useConfigFromDataMap;
+    private final Set<String> ignoredSettings = new TreeSet<>();
 
     private transient Injector injector;
 
+    public CgenTask() {
+        // the output directory and the templates are defined in the Cayenne project, so Gradle can't track them. The
+        // files that didn't change are not rewritten.
+        getOutputs().upToDateWhen(task -> false);
+    }
+
     @TaskAction
     public void generate() {
+
+        if (!ignoredSettings.isEmpty()) {
+            getLogger().warn("The following 'cgen' settings are no longer supported in the build file and are ignored: "
+                    + String.join(", ", ignoredSettings)
+                    + ". Define them in the <cgen> section of the DataMap in the Cayenne project file.");
+        }
 
         List<Module> modules = new ArrayList<>(
                 new ModuleLoader().load(CayenneToolsModuleProvider.class, CgenTask.class.getClassLoader()));
@@ -262,19 +110,7 @@ public class CgenTask extends BaseCayenneTask {
 
             DataMap dataMap = loaderAction.getMainDataMap();
             for (ClassGenerationAction generator : this.createGenerators(dataMap)) {
-                CayenneGeneratorEntityFilterAction filterEntityAction = new CayenneGeneratorEntityFilterAction();
-                filterEntityAction.setNameFilter(NamePatternMatcher.build(getLogger(), includeEntities, excludeEntities));
-
-                CayenneGeneratorEmbeddableFilterAction filterEmbeddableAction = new CayenneGeneratorEmbeddableFilterAction();
-                filterEmbeddableAction.setNameFilter(NamePatternMatcher.build(getLogger(), null, excludeEmbeddables));
-
-                if (!hasConfig() && useConfigFromDataMap) {
-                    generator.prepareArtifacts();
-                } else {
-                    generator.addEntities(filterEntityAction.getFilteredEntities(dataMap));
-                    generator.addEmbeddables(filterEmbeddableAction.getFilteredEmbeddables(dataMap));
-                    generator.addDataMap(dataMap);
-                }
+                generator.prepareArtifacts();
                 generator.execute();
             }
         } catch (Exception exception) {
@@ -282,10 +118,6 @@ public class CgenTask extends BaseCayenneTask {
         }
     }
 
-    /**
-     * Factory method to create internal class generator. Called from
-     * constructor.
-     */
     List<ClassGenerationAction> createGenerators(DataMap dataMap) {
         List<ClassGenerationAction> generators = new ArrayList<>();
         for (CgenConfiguration configuration : buildConfigurations(dataMap)) {
@@ -296,121 +128,31 @@ public class CgenTask extends BaseCayenneTask {
     }
 
     List<CgenConfiguration> buildConfigurations(DataMap dataMap) {
-        CgenConfiguration cgenConfiguration;
         CgenConfigList cgenConfigList = new CgenConfigList(dataMap);
-        if (hasConfig()) {
-            getLogger().info("Using cgen config from pom.xml");
-            return Collections.singletonList(cgenConfigFromPom(dataMap));
-        } else if (!cgenConfigList.isEmpty()) {
-            getLogger().info("Using cgen config from " + dataMap.getName());
-            useConfigFromDataMap = true;
-            return cgenConfigList.getAll();
-        } else {
+        if (cgenConfigList.isEmpty()) {
             getLogger().info("Using default cgen config.");
-            cgenConfiguration = new CgenConfiguration();
-            if(getDestDirFile() != null) {
-                cgenConfiguration.setOutputDir(getDestDirFile().toPath());
-            }
-            cgenConfiguration.setDataMap(dataMap);
-            return Collections.singletonList(cgenConfiguration);
+            File defaultDir = defaultDir();
+            return List.of(CgenConfiguration.createDefault(dataMap, defaultDir != null ? defaultDir.toPath() : null));
         }
+
+        getLogger().info("Using cgen config from " + dataMap.getName());
+        return cgenConfigList.getAll();
     }
 
-    private CgenConfiguration cgenConfigFromPom(DataMap dataMap) {
-        CgenConfiguration cgenConfiguration = new CgenConfiguration();
-        cgenConfiguration.setDataMap(dataMap);
-        if(getDestDirFile() != null) {
-            cgenConfiguration.setOutputDir(getDestDirFile().toPath());
-        }
-        cgenConfiguration.setEncoding(encoding != null ? encoding : cgenConfiguration.getEncoding());
-        cgenConfiguration.setMakePairs(makePairs != null ? makePairs : cgenConfiguration.isMakePairs());
-        if (mode != null && mode.equals("datamap")) {
-            replaceDatamapGenerationMode();
-        }
-        cgenConfiguration.setArtifactsGenerationMode(mode != null ? mode : cgenConfiguration.getArtifactsGenerationMode());
-        cgenConfiguration.setOutputPattern(outputPattern != null ? outputPattern : cgenConfiguration.getOutputPattern());
-        cgenConfiguration.setOverwrite(overwrite != null ? overwrite : cgenConfiguration.isOverwrite());
-        cgenConfiguration.setSuperPkg(superPkg != null ? superPkg : cgenConfiguration.getSuperPkg());
-        cgenConfiguration.setSuperTemplate(superTemplate != null ? new CgenTemplate(superTemplate, true,TemplateType.ENTITY_SUPERCLASS) : cgenConfiguration.getSuperTemplate());
-        cgenConfiguration.setTemplate(template != null ? new CgenTemplate(template, true,TemplateType.ENTITY_SUBCLASS) : cgenConfiguration.getTemplate());
-        cgenConfiguration.setEmbeddableSuperTemplate(embeddableSuperTemplate != null ? new CgenTemplate(embeddableSuperTemplate,true,TemplateType.EMBEDDABLE_SUPERCLASS) : cgenConfiguration.getEmbeddableSuperTemplate());
-        cgenConfiguration.setEmbeddableTemplate(embeddableTemplate != null ? new CgenTemplate(embeddableTemplate,true,TemplateType.EMBEDDABLE_SUBCLASS) : cgenConfiguration.getEmbeddableTemplate());
-        cgenConfiguration.setUsePkgPath(usePkgPath != null ? usePkgPath : cgenConfiguration.isUsePkgPath());
-        cgenConfiguration.setCreatePropertyNames(createPropertyNames != null ? createPropertyNames : cgenConfiguration.isCreatePropertyNames());
-        cgenConfiguration.setDataMapTemplate(dataMapTemplate != null ? new CgenTemplate(dataMapTemplate,true,TemplateType.DATAMAP_SUBCLASS) : cgenConfiguration.getDataMapTemplate());
-        cgenConfiguration.setDataMapSuperTemplate(dataMapSuperTemplate != null ? new CgenTemplate(dataMapSuperTemplate,true,TemplateType.DATAMAP_SUPERCLASS) : cgenConfiguration.getDataMapSuperTemplate());
-        cgenConfiguration.setCreatePKProperties(createPKProperties != null ? createPKProperties : cgenConfiguration.isCreatePKProperties());
-        cgenConfiguration.setExternalToolConfig(externalToolConfig != null ? externalToolConfig : cgenConfiguration.getExternalToolConfig());
-        if (!cgenConfiguration.isMakePairs()) {
-            if (template == null) {
-                cgenConfiguration.setTemplate(TemplateType.ENTITY_SINGLE_CLASS.defaultTemplate());
-            }
-            if (embeddableTemplate == null) {
-                cgenConfiguration.setEmbeddableTemplate(TemplateType.EMBEDDABLE_SINGLE_CLASS.defaultTemplate());
-            }
-            if (dataMapTemplate == null) {
-                cgenConfiguration.setDataMapTemplate(TemplateType.DATAMAP_SINGLE_CLASS.defaultTemplate());
-            }
-        }
-        return cgenConfiguration;
-    }
-
-    private void replaceDatamapGenerationMode() {
-        this.mode = ArtifactsGenerationMode.ALL.getLabel();
-        this.excludeEntities = "*";
-        this.excludeEmbeddables = "*";
-        this.includeEntities = "";
-    }
-
-    private boolean hasConfig() {
-        return destDir != null || destDirName != null || encoding != null || excludeEntities != null || excludeEmbeddables != null || includeEntities != null ||
-                makePairs != null || mode != null || outputPattern != null || overwrite != null || superPkg != null ||
-                superTemplate != null || template != null || embeddableTemplate != null || embeddableSuperTemplate != null ||
-                usePkgPath != null || createPropertyNames != null || dataMapTemplate != null ||
-                dataMapSuperTemplate != null || createPKProperties != null || externalToolConfig != null;
-    }
-
-    @OutputDirectory
-    protected File getDestDirFile() {
-        final Reference<File> javaSourceDir = new Reference<>(null);
-
-        if (destDir != null) {
-            javaSourceDir.set(destDir);
-        } else if (destDirName != null) {
-            javaSourceDir.set(getProject().file(destDirName));
-        } else {
-            getProject().getPlugins().withType(JavaPlugin.class, new Action<JavaPlugin>() {
-                @Override
-                public void execute(final JavaPlugin plugin) {
-                    SourceSetContainer sourceSets = (SourceSetContainer) getProject().getProperties().get("sourceSets");
-
-                    Set<File> sourceDirs = sourceSets.getByName("main").getJava().getSrcDirs();
-                    if (sourceDirs != null && !sourceDirs.isEmpty()) {
-                        // find java directory, if there is no such dir, take first
-                        for (File dir : sourceDirs) {
-                            if (dir.getName().endsWith("java")) {
-                                javaSourceDir.set(dir);
-                                break;
-                            }
-                        }
-
-                        if (javaSourceDir.get() == null) {
-                            javaSourceDir.set(sourceDirs.iterator().next());
-                        }
-                    }
-                }
-            });
+    // the main Java source directory, or null if this is not a Java project
+    private File defaultDir() {
+        SourceSetContainer sourceSets = getProject().getExtensions().findByType(SourceSetContainer.class);
+        SourceSet main = sourceSets != null ? sourceSets.findByName(SourceSet.MAIN_SOURCE_SET_NAME) : null;
+        if (main == null) {
+            return null;
         }
 
-        if (javaSourceDir.get() == null) {
-            throw new InvalidUserDataException("cgen.destDir is not set and there is no Java source sets found.");
-        }
-
-        if (!javaSourceDir.get().exists()) {
-            javaSourceDir.get().mkdirs();
-        }
-
-        return javaSourceDir.get();
+        // find java directory, if there is no such dir, take first
+        Set<File> sourceDirs = main.getJava().getSrcDirs();
+        return sourceDirs.stream()
+                .filter(dir -> dir.getName().endsWith("java"))
+                .findFirst()
+                .orElseGet(() -> sourceDirs.stream().findFirst().orElse(null));
     }
 
     @InputFile
@@ -418,31 +160,6 @@ public class CgenTask extends BaseCayenneTask {
         return super.getCayenneProjectFile();
     }
 
-    @Optional
-    @OutputDirectory
-    public File getDestDir() {
-        return destDir;
-    }
-
-    public void setDestDir(File destDir) {
-        this.destDir = destDir;
-    }
-
-    public void setDestDir(String destDir) {
-        this.destDirName = destDir;
-    }
-
-    public void destDir(String destDir) {
-        setDestDir(destDir);
-    }
-
-    public void destDir(File destDir) {
-        setDestDir(destDir);
-    }
-
-    /**
-     * @since 6.0
-     */
     @InputFiles
     public List<File> getAdditionalProjects() {
         return additionalProjects;
@@ -482,255 +199,38 @@ public class CgenTask extends BaseCayenneTask {
         setAdditionalMaps(additionalMaps);
     }
 
-    public String getEncoding() {
-        return encoding;
-    }
-
-    public void setEncoding(String encoding) {
-        this.encoding = encoding;
-    }
-
-    public void encoding(String encoding) {
-        setEncoding(encoding);
-    }
-
-    public String getExcludeEntities() {
-        return excludeEntities;
-    }
-
-    public void setExcludeEntities(String excludeEntities) {
-        this.excludeEntities = excludeEntities;
-    }
-
-    public void excludeEntities(String excludeEntities) {
-        setExcludeEntities(excludeEntities);
-    }
-
-    public String getIncludeEntities() {
-        return includeEntities;
-    }
-
-    public void setIncludeEntities(String includeEntities) {
-        this.includeEntities = includeEntities;
-    }
-
-    public void includeEntities(String includeEntities) {
-        setIncludeEntities(includeEntities);
-    }
-
-    public String getExcludeEmbeddables() {
-        return excludeEmbeddables;
-    }
-
-    public void setExcludeEmbeddables(String excludeEmbeddables) {
-        this.excludeEmbeddables = excludeEmbeddables;
-    }
-
-    public Boolean getCreatePKProperties() {
-        return createPKProperties;
-    }
-
-    public String getExternalToolConfig() {
-        return externalToolConfig;
-    }
-
-    public void setDataMapTemplate(String dataMapTemplate) {
-        this.dataMapTemplate = dataMapTemplate;
-    }
-
-    public void dataMapTemplate(String dataMapTemplate) {
-        this.dataMapTemplate = dataMapTemplate;
-    }
-
-    public String getDataMapTemplate() {
-        return dataMapTemplate;
-    }
-
-    public void setDataMapSuperTemplate(String dataMapSuperTemplate) {
-        this.dataMapSuperTemplate = dataMapSuperTemplate;
-    }
-
-    public void dataMapSuperTemplate(String dataMapSuperTemplate) {
-        this.dataMapSuperTemplate = dataMapSuperTemplate;
-    }
-
-    public String getDataMapSuperTemplate() {
-        return dataMapSuperTemplate;
+    /**
+     * Called by Groovy when assigning an unknown property. Ignores the settings that are now defined in the Cayenne
+     * project file.
+     *
+     * @since 6.0
+     */
+    public void propertyMissing(String name, Object value) {
+        if (!ignore(name)) {
+            throw new MissingPropertyException(name, CgenTask.class);
+        }
     }
 
     /**
-     * @param excludeEmbeddables pattern to use for embeddable exclusion
-     * @since 4.1
+     * Called by Groovy when calling an unknown method. Ignores the settings that are now defined in the Cayenne
+     * project file.
+     *
+     * @since 6.0
      */
-    public void excludeEmbeddables(String excludeEmbeddables) {
-        setExcludeEmbeddables(excludeEmbeddables);
+    public Object methodMissing(String name, Object args) {
+        if (!ignore(name)) {
+            throw new MissingMethodException(name, CgenTask.class, (Object[]) args);
+        }
+
+        return null;
     }
 
-    @Internal
-    public Boolean isMakePairs() {
-        return makePairs;
-    }
+    private boolean ignore(String name) {
+        if (!IGNORED_SETTINGS.contains(name)) {
+            return false;
+        }
 
-    public Boolean getMakePairs() {
-        return makePairs;
-    }
-
-    public void setMakePairs(Boolean makePairs) {
-        this.makePairs = makePairs;
-    }
-
-    public void makePairs(boolean makePairs) {
-        setMakePairs(makePairs);
-    }
-
-    public String getMode() {
-        return mode;
-    }
-
-    public void setMode(String mode) {
-        this.mode = mode;
-    }
-
-    public void mode(String mode) {
-        setMode(mode);
-    }
-
-    public String getOutputPattern() {
-        return outputPattern;
-    }
-
-    public void setOutputPattern(String outputPattern) {
-        this.outputPattern = outputPattern;
-    }
-
-    public void outputPattern(String outputPattern) {
-        setOutputPattern(outputPattern);
-    }
-
-    @Internal
-    public Boolean isOverwrite() {
-        return overwrite;
-    }
-
-    public Boolean getOverwrite() {
-        return overwrite;
-    }
-
-    public void setOverwrite(Boolean overwrite) {
-        this.overwrite = overwrite;
-    }
-
-    public void overwrite(boolean overwrite) {
-        setOverwrite(overwrite);
-    }
-
-    public String getSuperPkg() {
-        return superPkg;
-    }
-
-    public void setSuperPkg(String superPkg) {
-        this.superPkg = superPkg;
-    }
-
-    public void superPkg(String superPkg) {
-        setSuperPkg(superPkg);
-    }
-
-    public String getSuperTemplate() {
-        return superTemplate;
-    }
-
-    public void setSuperTemplate(String superTemplate) {
-        this.superTemplate = superTemplate;
-    }
-
-    public void superTemplate(String superTemplate) {
-        setSuperTemplate(superTemplate);
-    }
-
-    public String getTemplate() {
-        return template;
-    }
-
-    public void setTemplate(String template) {
-        this.template = template;
-    }
-
-    public void template(String template) {
-        setTemplate(template);
-    }
-
-    public String getEmbeddableSuperTemplate() {
-        return embeddableSuperTemplate;
-    }
-
-    public void setEmbeddableSuperTemplate(String embeddableSuperTemplate) {
-        this.embeddableSuperTemplate = embeddableSuperTemplate;
-    }
-
-    public void embeddableSuperTemplate(String embeddableSuperTemplate) {
-        setEmbeddableSuperTemplate(embeddableSuperTemplate);
-    }
-
-    public String getEmbeddableTemplate() {
-        return embeddableTemplate;
-    }
-
-    public void setEmbeddableTemplate(String embeddableTemplate) {
-        this.embeddableTemplate = embeddableTemplate;
-    }
-
-    public void embeddableTemplate(String embeddableTemplate) {
-        setEmbeddableTemplate(embeddableTemplate);
-    }
-
-    @Internal
-    public Boolean isUsePkgPath() {
-        return usePkgPath;
-    }
-
-    public Boolean getUsePkgPath() {
-        return usePkgPath;
-    }
-
-    public void setUsePkgPath(Boolean usePkgPath) {
-        this.usePkgPath = usePkgPath;
-    }
-
-    public void usePkgPath(boolean usePkgPath) {
-        setUsePkgPath(usePkgPath);
-    }
-
-    @Internal
-    public Boolean isCreatePropertyNames() {
-        return createPropertyNames;
-    }
-
-    public Boolean getCreatePropertyNames() {
-        return createPropertyNames;
-    }
-
-    public void setCreatePropertyNames(Boolean createPropertyNames) {
-        this.createPropertyNames = createPropertyNames;
-    }
-
-    public void createPropertyNames(boolean createPropertyNames) {
-        setCreatePropertyNames(createPropertyNames);
-    }
-
-    public void setCreatePKProperties(Boolean createPKProperties) {
-        this.createPKProperties = createPKProperties;
-    }
-
-    public void createPKProperties(boolean createPKProperties) {
-        setCreatePKProperties(createPKProperties);
-    }
-
-    public void setExternalToolConfig(String externalToolConfig) {
-        this.externalToolConfig = externalToolConfig;
-    }
-
-    public void externalToolConfig(String externalToolConfig) {
-        setExternalToolConfig(externalToolConfig);
+        ignoredSettings.add(name);
+        return true;
     }
 }

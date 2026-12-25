@@ -71,6 +71,7 @@ public class Cgen {
     private boolean createPropertyNames;
     private boolean createPKProperties;
     private String outputPattern;
+    private String encoding;
     private String superPkg;
     private String externalToolConfig;
     private String template;
@@ -103,6 +104,7 @@ public class Cgen {
         this.createPropertyNames = original.createPropertyNames;
         this.createPKProperties = original.createPKProperties;
         this.outputPattern = original.outputPattern;
+        this.encoding = original.encoding;
         this.superPkg = original.superPkg;
         this.externalToolConfig = original.externalToolConfig;
         this.template = original.template;
@@ -192,6 +194,17 @@ public class Cgen {
 
     public void setOutputPattern(String outputPattern) {
         this.outputPattern = outputPattern;
+    }
+
+    /**
+     * Returns the charset name of the generated files. Null means the JVM default.
+     */
+    public String getEncoding() {
+        return encoding;
+    }
+
+    public void setEncoding(String encoding) {
+        this.encoding = encoding;
     }
 
     public String getSuperPkg() {
@@ -309,6 +322,7 @@ public class Cgen {
                 DEFAULT_DATA_MAP_SINGLE_CLASS_TEMPLATE);
         encodeTemplate(encoder, "dataMapSuperTemplate", dataMapSuperTemplate, DEFAULT_DATA_MAP_SUPER_TEMPLATE, null);
         encoder.textTag("outputPattern", outputPattern)
+                .textTag("encoding", encoding)
                 .textTag("makePairs", Boolean.toString(makePairs))
                 .textTag("usePkgPath", Boolean.toString(usePkgPath))
                 .textTag("overwrite", Boolean.toString(overwrite))

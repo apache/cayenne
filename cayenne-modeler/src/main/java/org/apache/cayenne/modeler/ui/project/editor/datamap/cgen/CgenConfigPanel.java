@@ -30,7 +30,9 @@ import org.apache.cayenne.modeler.project.CgenOps;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.toolkit.ProjectPanel;
 import org.apache.cayenne.modeler.toolkit.checkbox.CMCheckBox;
+import org.apache.cayenne.modeler.toolkit.combobox.CMUndoableComboBox;
 import org.apache.cayenne.modeler.toolkit.text.CMUndoableTextField;
+import org.apache.cayenne.modeler.ui.preferences.general.GeneralPrefsPanel;
 import org.apache.cayenne.modeler.ui.project.editor.datamap.cgen.templateeditor.TemplateEditor;
 import org.apache.cayenne.util.Util;
 import org.apache.cayenne.validation.ValidationException;
@@ -56,6 +58,8 @@ public class CgenConfigPanel extends ProjectPanel {
     private static final String NEED_TO_SAVE_PROJECT_MSG =
             "You should save project to use relative path as an output directory.";
 
+    private static final String DEFAULT_ENCODING = "Default";
+
     private final CgenPanel cgen;
 
     private final CMUndoableTextField outputFolder;
@@ -67,6 +71,7 @@ public class CgenConfigPanel extends ProjectPanel {
     private final JCheckBox pkProperties;
     private final CMUndoableTextField superPkg;
     private final CMUndoableTextField outputPattern;
+    private final CMUndoableComboBox<String> encoding;
     private final JButton editSuperclassTemplateBtn;
     private final JButton editSubclassTemplateBtn;
     private final JButton editEmbeddableTemplateBtn;
@@ -104,6 +109,7 @@ public class CgenConfigPanel extends ProjectPanel {
 
         this.superPkg = new CMUndoableTextField(app.getUndoManager());
         this.outputPattern = new CMUndoableTextField(app.getUndoManager());
+        this.encoding = new CMUndoableComboBox<>(app.getUndoManager());
         this.outputFolder = new CMUndoableTextField(app.getUndoManager()) {
             @Override
             public void setText(String text) {
@@ -170,6 +176,7 @@ public class CgenConfigPanel extends ProjectPanel {
             cgen.setSelected(true);
         }
         outputPattern.setText(cgenConfiguration.getOutputPattern());
+        initEncoding(cgenConfiguration.getEncoding());
         pairs.setSelected(cgenConfiguration.isMakePairs());
         usePackagePath.setSelected(cgenConfiguration.isUsePkgPath());
         overwrite.setSelected(cgenConfiguration.isOverwrite());
@@ -177,6 +184,25 @@ public class CgenConfigPanel extends ProjectPanel {
         pkProperties.setSelected(cgenConfiguration.isCreatePKProperties());
         superPkg.setText(cgenConfiguration.getSuperPkg());
         updateTemplatesLabels(cgenConfiguration);
+    }
+
+    // replaces the model, as opposed to changing the selection, to avoid firing the selection and undo events
+    private void initEncoding(String selected) {
+        DefaultComboBoxModel<String> model = new DefaultComboBoxModel<>();
+        model.addElement(DEFAULT_ENCODING);
+        for (String standard : GeneralPrefsPanel.STANDARD_ENCODINGS) {
+            model.addElement(standard);
+        }
+
+        boolean isDefault = selected == null || selected.isBlank();
+
+        // keep a non-standard encoding found in the project
+        if (!isDefault && model.getIndexOf(selected) < 0) {
+            model.addElement(selected);
+        }
+
+        model.setSelectedItem(isDefault ? DEFAULT_ENCODING : selected);
+        encoding.setModel(model);
     }
 
     public void updateTemplatesLabels(CgenConfiguration configuration) {
@@ -238,6 +264,7 @@ public class CgenConfigPanel extends ProjectPanel {
 
     private void initLayout() {
         superPkg.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "<class package>.auto");
+        encoding.setToolTipText("The encoding of the generated files");
         selectOutputFolder.setToolTipText("Select the output directory");
 
         JPanel sections = new JPanel();
@@ -282,7 +309,7 @@ public class CgenConfigPanel extends ProjectPanel {
         CellConstraints cc = new CellConstraints();
         PanelBuilder builder = new PanelBuilder(new FormLayout(
                 "right:pref, $lcgap, fill:50dlu:grow, $ugap, right:pref, $lcgap, fill:50dlu:grow, $lcgap, pref",
-                "p, $lgap, p"));
+                "p, $lgap, p, $lgap, p"));
 
         builder.addLabel("Directory:", cc.xy(1, 1));
         builder.add(outputFolder, cc.xyw(3, 1, 5));
@@ -292,6 +319,9 @@ public class CgenConfigPanel extends ProjectPanel {
         builder.add(outputPattern, cc.xy(3, 3));
         builder.addLabel("Superclass Package:", cc.xy(5, 3));
         builder.add(superPkg, cc.xyw(7, 3, 3));
+
+        builder.addLabel("Encoding:", cc.xy(1, 5));
+        builder.add(encoding, cc.xy(3, 5));
         return builder.getPanel();
     }
 
@@ -342,6 +372,12 @@ public class CgenConfigPanel extends ProjectPanel {
 
         outputPattern.addCommitListener(text -> {
             cgenConfiguration.setOutputPattern(text);
+            cgen.checkCgenConfigDirty();
+        });
+
+        encoding.addActionListener(val -> {
+            Object selected = encoding.getSelectedItem();
+            cgenConfiguration.setEncoding(DEFAULT_ENCODING.equals(selected) ? null : (String) selected);
             cgen.checkCgenConfigDirty();
         });
 

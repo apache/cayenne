@@ -398,6 +398,7 @@ public class SchemaConformanceTest {
         custom.setCreatePKProperties(false);
         custom.setOutputPattern("*.groovy");
         custom.setSuperPkg("org.example.auto");
+        custom.setEncoding("UTF-16");
         custom.setExternalToolConfig("tools.properties");
         custom.setTemplate("custom/subclass.vm");
         custom.setSuperTemplate("custom/superclass.vm");

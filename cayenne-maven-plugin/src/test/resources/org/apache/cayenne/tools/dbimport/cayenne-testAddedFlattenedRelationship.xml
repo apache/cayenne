@@ -7,5 +7,10 @@
 			<dbAttribute name="ID" type="INTEGER" primaryKey="true" mandatory="true" length="10"/>
 		</dbEntity>
 		<objEntity name="A" className="A" dbEntityName="A"/>
+		<dbImport>
+			<schema>
+				<name>SCHEMA_01</name>
+			</schema>
+		</dbImport>
 	</dataMap>
 </project>

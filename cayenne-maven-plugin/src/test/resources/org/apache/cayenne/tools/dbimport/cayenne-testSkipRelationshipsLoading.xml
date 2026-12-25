@@ -34,5 +34,8 @@
 		</dbRelationship>
 		<objRelationship name="a" source="AB" target="A" deleteRule="nullify" dbRelationshipPath="a"/>
 		<objRelationship name="abs" source="B" target="AB" deleteRule="deny" dbRelationshipPath="abs"/>
+		<dbImport>
+			<skipRelationshipsLoading>true</skipRelationshipsLoading>
+		</dbImport>
 	</dataMap>
 </project>

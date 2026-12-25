@@ -76,17 +76,7 @@ public class DbImportTaskTest {
             DbImportConfig doCall(DbImportConfig config) {
                 assertNotNull(config);
 
-                config.setDefaultPackage("com.example.package");
-                config.setMeaningfulPkTables("pk_tables");
                 config.setNamingStrategy("com.example.naming");
-                config.setSkipPrimaryKeyLoading(true);
-                config.setSkipRelationshipsLoading(true);
-                config.setStripFromTableNames("strip");
-                config.tableTypes("view", "alias");
-
-                config.setForceDataMapCatalog(true);
-                config.setForceDataMapSchema(true);
-                config.setUseJava7Types(true);
 
                 return config;
             }
@@ -103,18 +93,9 @@ public class DbImportTaskTest {
         assertEquals("username", dbImportConfiguration.getUsername());
         assertEquals("password", dbImportConfiguration.getPassword());
 
-        assertEquals("com.example.package", dbImportConfiguration.getDefaultPackage());
-        assertEquals("pk_tables", dbImportConfiguration.getMeaningfulPkTables());
         assertEquals("com.example.naming", dbImportConfiguration.getNamingStrategy());
-        assertTrue(dbImportConfiguration.getDbLoaderConfig().isSkipPrimaryKeyLoading());
-        assertTrue(dbImportConfiguration.getDbLoaderConfig().isSkipRelationshipsLoading());
-        assertEquals("strip", dbImportConfiguration.getStripFromTableNames());
         assertEquals("password", dbImportConfiguration.getPassword());
-        assertArrayEquals(new String[]{"view", "alias"}, dbImportConfiguration.getDbLoaderConfig().getTableTypes());
 
-        assertTrue(dbImportConfiguration.isForceDataMapCatalog());
-        assertTrue(dbImportConfiguration.isForceDataMapSchema());
-        assertTrue(dbImportConfiguration.isUseJava7Types());
         assertEquals(projectFile, dbImportConfiguration.getCayenneProject());
         assertEquals("map", dbImportConfiguration.getDataMapName());
     }

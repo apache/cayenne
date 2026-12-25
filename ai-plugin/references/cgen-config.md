@@ -42,7 +42,7 @@ Reference for the embedded `<cgen>` block inside a DataMap that drives `cgen_run
 
 `<cgen>` goes last in the DataMap, after `<dbImport>` if there is one. A DataMap may have several `<cgen>` blocks with different `<name>`s; `cgen_run` uses the first one.
 
-Every child element is optional; a missing one takes its default. The children that are present must follow this order: `<name>`, `<excludeEntities>`, `<excludeEmbeddables>`, `<destDir>`, `<mode>`, `<template>`, `<superTemplate>`, `<embeddableTemplate>`, `<embeddableSuperTemplate>`, `<dataMapTemplate>`, `<dataMapSuperTemplate>`, `<outputPattern>`, `<makePairs>`, `<usePkgPath>`, `<overwrite>`, `<createPropertyNames>`, `<superPkg>`, `<createPKProperties>`, `<externalToolConfig>`. Write the values without surrounding whitespace, and `true` / `false` in lowercase. The tables below group the fields by topic, not in this order.
+Every child element is optional; a missing one takes its default. The children that are present must follow this order: `<name>`, `<excludeEntities>`, `<excludeEmbeddables>`, `<destDir>`, `<mode>`, `<template>`, `<superTemplate>`, `<embeddableTemplate>`, `<embeddableSuperTemplate>`, `<dataMapTemplate>`, `<dataMapSuperTemplate>`, `<outputPattern>`, `<encoding>`, `<makePairs>`, `<usePkgPath>`, `<overwrite>`, `<createPropertyNames>`, `<superPkg>`, `<createPKProperties>`, `<externalToolConfig>`. Write the values without surrounding whitespace, and `true` / `false` in lowercase. The tables below group the fields by topic, not in this order.
 
 ## Field reference
 
@@ -73,6 +73,7 @@ Every child element is optional; a missing one takes its default. The children t
 | Field | Default | Meaning |
 |---|---|---|
 | `<outputPattern>` | `*.java` | File name pattern. `*` is replaced by the class name. Change to `*.kt` for Kotlin templates. |
+| `<encoding>` | (empty) | Encoding of the generated files, e.g. `UTF-8`. By default, the platform encoding is used (in CayenneModeler, the one from its Preferences). |
 | `<usePkgPath>` | `true` | When `true`, generated files go into subdirectories matching their Java package (`com/example/Artist.java`). When `false`, all files are flat in `destDir`. |
 | `<superPkg>` | (empty) | Override package for generated superclasses (`_Artist`). By default, the package of the subclass plus `.auto`. |
 

@@ -18,18 +18,25 @@
  ****************************************************************/
 package org.apache.cayenne.tools;
 
+import org.apache.tools.ant.BuildException;
 import org.apache.tools.ant.Location;
 import org.apache.tools.ant.Project;
+import org.apache.tools.ant.ProjectHelper;
+import org.apache.tools.ant.UnknownElement;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.File;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class CgenWithConfigTest {
@@ -65,7 +72,6 @@ public class CgenWithConfigTest {
     @Test
     public void cgenWithDmConfig() {
         File mapDir = new File(baseDir, "cgenConfigTest");
-        assertTrue(mapDir.mkdirs());
 
         task.setCayenneProject(map);
 
@@ -87,72 +93,37 @@ public class CgenWithConfigTest {
     }
 
     @Test
-    public void cgenWithDmAndPomConfigs() {
-        File mapDir = new File(baseDir, "cgenDmPomTest");
-        assertTrue(mapDir.mkdirs());
+    public void ignoredSettings() throws Exception {
+        CayenneGeneratorTask task = getCgen("build-cgen-ignored-settings.xml");
 
-        task.setDestDir(mapDir);
-        task.setCayenneProject(map);
-        task.setExcludeEntities("ObjEntity1");
-        task.setMode("entity");
-        task.setMakepairs(false);
-        task.setOutputPattern("*.txt");
-
-        // run task
+        BuildLog log = new BuildLog();
+        task.getProject().addBuildListener(log);
         task.execute();
 
-        // check results
-        File entity = new File(mapDir, convertPath("ObjEntity.txt"));
-        assertTrue(entity.isFile());
+        assertEquals(List.of("The following 'cgen' settings are no longer supported in the build file and are ignored: "
+                + "destdir, excludeentities, makepairs, outputpattern, superpkg. "
+                + "Define them in the <cgen> section of the DataMap in the Cayenne project file."), log.warnings);
 
-        File embeddable = new File(mapDir, convertPath("Embeddable.txt"));
-        assertTrue(embeddable.isFile());
-
-        File datamap = new File(mapDir, convertPath("CgenTest.txt"));
-        assertFalse(datamap.exists());
-
-        File notIncludedEntity = new File(mapDir, "ObjEntity1.txt");
-        assertFalse(notIncludedEntity.exists());
-
-        File notIncludeSuperDatamap = new File(mapDir, convertPath("_CgenTest.txt"));
-        assertFalse(notIncludeSuperDatamap.exists());
-
-        File notIncludedSuperEntity = new File(mapDir, convertPath("_ObjEntity.txt"));
-        assertFalse(notIncludedSuperEntity.exists());
+        assertTrue(new File(baseDir, "cgenConfigTest/ObjEntity1.txt").isFile());
+        assertFalse(new File(baseDir, "ignoredSettings").exists());
     }
 
     @Test
-    public void replaceDatamapMode() {
-        File mapDir = new File(baseDir, "cgenReplaceMode");
-        assertTrue(mapDir.mkdirs());
+    public void unknownAttribute() {
+        BuildException e = assertThrows(BuildException.class, () -> getCgen("build-cgen-unknown-attribute.xml"));
+        assertTrue(e.getMessage().contains("nosuchattribute"), e.getMessage());
+    }
 
-        task.setDestDir(mapDir);
-        task.setCayenneProject(map);
-        task.setMode("datamap");
-        task.setMakepairs(true);
-        task.setOutputPattern("*.txt");
+    private CayenneGeneratorTask getCgen(String buildFile) throws IOException {
+        File file = new File(baseDir, buildFile);
+        Files.copy(getClass().getResourceAsStream(buildFile), file.toPath());
 
-        // run task
-        task.execute();
+        Project project = new Project();
+        ProjectHelper.configureProject(project, file);
 
-        // check results
-        File notIncludedEntity = new File(mapDir, convertPath("ObjEntity.txt"));
-        assertFalse(notIncludedEntity.isFile());
-
-        File notIncludedEmbeddable = new File(mapDir, convertPath("Embeddable.txt"));
-        assertFalse(notIncludedEmbeddable.isFile());
-
-        File datamap = new File(mapDir, convertPath("CgenTest.txt"));
-        assertTrue(datamap.exists());
-
-        File notIncludedEntity1 = new File(mapDir, "ObjEntity1.txt");
-        assertFalse(notIncludedEntity1.exists());
-
-        File includeSuperDatamap = new File(mapDir, convertPath("auto/_CgenTest.txt"));
-        assertTrue(includeSuperDatamap.exists());
-
-        File notIncludedSuperEntity = new File(mapDir, convertPath("auto/_ObjEntity.txt"));
-        assertFalse(notIncludedSuperEntity.exists());
+        UnknownElement task = (UnknownElement) project.getTargets().get("dist").getTasks()[0];
+        task.maybeConfigure();
+        return (CayenneGeneratorTask) task.getRealThing();
     }
 
     private String convertPath(String unixPath) {

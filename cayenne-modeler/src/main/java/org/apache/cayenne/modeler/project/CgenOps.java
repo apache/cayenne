@@ -22,6 +22,7 @@ package org.apache.cayenne.modeler.project;
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.gen.CgenConfigList;
 import org.apache.cayenne.gen.CgenConfiguration;
+import org.apache.cayenne.gen.ClassGenerationAction;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.modeler.pref.adapters.GeneralPrefs;
 import org.apache.cayenne.project.Project;
@@ -57,12 +58,13 @@ public class CgenOps {
     }
 
     /**
-     * Applies the Modeler preferences, that are not a part of the stored settings, to a configuration about to
-     * generate classes.
+     * Applies the Modeler preferences to an action about to generate classes. They are only used for the settings that
+     * are not defined in the project.
      */
-    public static void applyPreferences(CgenConfiguration configuration, ProjectSession session) {
+    public static void applyPreferences(ClassGenerationAction action, ProjectSession session) {
         Preferences preferences = session.app().getPrefsLocator().appNode(GeneralPrefs.NODE);
-        configuration.setEncoding(new GeneralPrefs(preferences).getEncoding());
+        String encoding = new GeneralPrefs(preferences).getEncoding();
+        action.setDefaultEncoding(encoding == null || encoding.isEmpty() ? null : encoding);
     }
 
     /**

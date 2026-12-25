@@ -41,6 +41,7 @@ final class CgenHandler extends NamespaceAwareNestedTagHandler {
     private static final String DATA_MAP_TEMPLATE_TAG = "dataMapTemplate";
     private static final String DATA_MAP_SUPER_TEMPLATE_TAG = "dataMapSuperTemplate";
     private static final String OUTPUT_PATTERN_TAG = "outputPattern";
+    private static final String ENCODING_TAG = "encoding";
     private static final String MAKE_PAIRS_TAG = "makePairs";
     private static final String USE_PKG_PATH_TAG = "usePkgPath";
     private static final String OVERWRITE_TAG = "overwrite";
@@ -67,8 +68,9 @@ final class CgenHandler extends NamespaceAwareNestedTagHandler {
             }
             case NAME_TAG, EXCLUDE_ENTITIES_TAG, EXCLUDE_EMBEDDABLES_TAG, DEST_DIR_TAG, MODE_TAG, TEMPLATE_TAG,
                  SUPER_TEMPLATE_TAG, EMBEDDABLE_TEMPLATE_TAG, EMBEDDABLE_SUPER_TEMPLATE_TAG, DATA_MAP_TEMPLATE_TAG,
-                 DATA_MAP_SUPER_TEMPLATE_TAG, OUTPUT_PATTERN_TAG, MAKE_PAIRS_TAG, USE_PKG_PATH_TAG, OVERWRITE_TAG,
-                 CREATE_PROPERTY_NAMES_TAG, SUPER_PKG_TAG, CREATE_PK_PROPERTIES_TAG, EXTERNAL_TOOL_CONFIG_TAG -> true;
+                 DATA_MAP_SUPER_TEMPLATE_TAG, OUTPUT_PATTERN_TAG, ENCODING_TAG, MAKE_PAIRS_TAG, USE_PKG_PATH_TAG,
+                 OVERWRITE_TAG, CREATE_PROPERTY_NAMES_TAG, SUPER_PKG_TAG, CREATE_PK_PROPERTIES_TAG,
+                 EXTERNAL_TOOL_CONFIG_TAG -> true;
             default -> false;
         };
     }
@@ -95,6 +97,7 @@ final class CgenHandler extends NamespaceAwareNestedTagHandler {
             case DATA_MAP_TEMPLATE_TAG -> descriptor.setDataMapTemplate(data);
             case DATA_MAP_SUPER_TEMPLATE_TAG -> descriptor.setDataMapSuperTemplate(data);
             case OUTPUT_PATTERN_TAG -> descriptor.setOutputPattern(data);
+            case ENCODING_TAG -> descriptor.setEncoding(data);
             case MAKE_PAIRS_TAG -> descriptor.setMakePairs("true".equals(data));
             case USE_PKG_PATH_TAG -> descriptor.setUsePkgPath("true".equals(data));
             case OVERWRITE_TAG -> descriptor.setOverwrite("true".equals(data));

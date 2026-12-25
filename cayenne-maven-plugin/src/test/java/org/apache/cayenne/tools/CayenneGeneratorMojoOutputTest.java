@@ -33,7 +33,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 /**
- * Tests the layout and the content of the files produced by the "cgen" goal with the default templates.
+ * Tests the layout and the content of the files produced by the "cgen" goal. Each test checks the output of one of the
+ * cgen configurations of the project.
  */
 @MojoTest
 public class CayenneGeneratorMojoOutputTest {
@@ -55,7 +56,7 @@ public class CayenneGeneratorMojoOutputTest {
      */
     @Test
     public void singleClassesCustTemplate(
-            @InjectMojo(goal = "cgen", pom = POM_DIR + "single-classes-cust-template-pom.xml")
+            @InjectMojo(goal = "cgen", pom = POM_DIR + "testmap-pom.xml")
             CayenneGeneratorMojo mojo) throws Exception {
         run(mojo, "single-classes-cust-template");
 
@@ -66,7 +67,7 @@ public class CayenneGeneratorMojoOutputTest {
 
     /** Test single classes generation including full package path. */
     @Test
-    public void singleClasses1(@InjectMojo(goal = "cgen", pom = POM_DIR + "single-classes1-pom.xml")
+    public void singleClasses1(@InjectMojo(goal = "cgen", pom = POM_DIR + "testmap-pom.xml")
                                CayenneGeneratorMojo mojo) throws Exception {
         run(mojo, "single-classes1");
 
@@ -77,7 +78,7 @@ public class CayenneGeneratorMojoOutputTest {
 
     /** Test single classes generation ignoring package path. */
     @Test
-    public void singleClasses2(@InjectMojo(goal = "cgen", pom = POM_DIR + "single-classes2-pom.xml")
+    public void singleClasses2(@InjectMojo(goal = "cgen", pom = POM_DIR + "testmap-pom.xml")
                                CayenneGeneratorMojo mojo) throws Exception {
         run(mojo, "single-classes2");
 
@@ -88,7 +89,7 @@ public class CayenneGeneratorMojoOutputTest {
 
     /** Test pairs generation including full package path. */
     @Test
-    public void pairs1(@InjectMojo(goal = "cgen", pom = POM_DIR + "pairs1-pom.xml")
+    public void pairs1(@InjectMojo(goal = "cgen", pom = POM_DIR + "testmap-pom.xml")
                        CayenneGeneratorMojo mojo) throws Exception {
         run(mojo, "pairs1");
 
@@ -100,7 +101,7 @@ public class CayenneGeneratorMojoOutputTest {
 
     /** Test pairs generation in the same directory. */
     @Test
-    public void pairs2(@InjectMojo(goal = "cgen", pom = POM_DIR + "pairs2-pom.xml")
+    public void pairs2(@InjectMojo(goal = "cgen", pom = POM_DIR + "testmap-pom.xml")
                        CayenneGeneratorMojo mojo) throws Exception {
         run(mojo, "pairs2");
 
@@ -113,7 +114,7 @@ public class CayenneGeneratorMojoOutputTest {
      * Test pairs generation including full package path with superclass and subclass in different packages.
      */
     @Test
-    public void pairs3(@InjectMojo(goal = "cgen", pom = POM_DIR + "pairs3-pom.xml")
+    public void pairs3(@InjectMojo(goal = "cgen", pom = POM_DIR + "testmap-pom.xml")
                        CayenneGeneratorMojo mojo) throws Exception {
         run(mojo, "pairs3");
 
@@ -124,7 +125,7 @@ public class CayenneGeneratorMojoOutputTest {
     }
 
     @Test
-    public void pairsEmbeddable3(@InjectMojo(goal = "cgen", pom = POM_DIR + "pairs-embeddables3-pom.xml")
+    public void pairsEmbeddable3(@InjectMojo(goal = "cgen", pom = POM_DIR + "embeddable-pom.xml")
                                  CayenneGeneratorMojo mojo) throws Exception {
         run(mojo, "pairs-embeddables3");
 

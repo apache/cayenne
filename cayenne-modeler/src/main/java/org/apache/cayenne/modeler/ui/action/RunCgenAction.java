@@ -80,8 +80,8 @@ public class RunCgenAction extends AppAction {
                     configs = List.of(CgenOps.createDefaultCgenConfiguration(dataMap, session));
                 }
                 for (CgenConfiguration config : configs) {
-                    CgenOps.applyPreferences(config, session);
                     ClassGenerationAction action = actionFactory.createAction(config, NOPLogger.NOP_LOGGER);
+                    CgenOps.applyPreferences(action, session);
                     action.prepareArtifacts();
                     action.execute();
                 }

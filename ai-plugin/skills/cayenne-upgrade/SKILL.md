@@ -37,6 +37,8 @@ Recreating those parts in code is this skill's job — an upgrade isn't done unt
 - `${CLAUDE_PLUGIN_ROOT}/references/project-layout.md` — locate the project descriptor.
 - `${CLAUDE_PLUGIN_ROOT}/references/runtime-api.md` — for recreating DataNodes in code (as Databases).
 - `${CLAUDE_PLUGIN_ROOT}/references/query-api.md` — for replacing removed queries.
+- `${CLAUDE_PLUGIN_ROOT}/references/cgen-config.md` and `${CLAUDE_PLUGIN_ROOT}/references/dbimport-config.md` — for
+  moving the class generation and DB import settings from the build files to the project.
 
 ## Step 1 — Resolve the project path
 
@@ -126,6 +128,35 @@ If a change says that a custom DB import naming strategy was removed, its class 
 the user that DB import now uses the default names, and that the new objects can be renamed with the
 `cayenne-model-naming` skill. The existing names don't change. Do not suggest moving the strategy to the Maven, Gradle
 or Ant build file: `namingStrategy` still works there, but is not the recommended way.
+
+### Class generation and DB import settings of the build files
+
+The upgrade tool doesn't look at the build files, so do this check even if it reported no changes. Since 6.0 the class
+generation and DB import settings are only read from the project XML. In the build files, `cgen` supports
+`cayenneProject`, `dataMap`, `additionalProjects`, and `cdbimport` supports `cayenneProject`, `dataMap`, `dialect`,
+`namingStrategy` and the DB connection settings. Everything else is ignored with a warning, which can silently change
+the generated classes or import unwanted tables.
+
+Find the `cgen` and `cdbimport` configurations in `pom.xml`, `build.gradle(.kts)` and Ant `build.xml`. If they have any
+other settings, move them to `<cgen>` (see `cgen-config.md`) and `<dbImport>` (see `dbimport-config.md`) of the DataMap
+they are for, and delete them from the build file:
+
+- Previously, if the build file had any of these settings, the `<cgen>` / `<dbImport>` of the DataMap was not used by
+  that build. If the DataMap already has one and it differs, show the user both and ask which values to keep.
+- `destDir` — make it relative to the directory of the project file. If the build file didn't set it, use the path to
+  the main Java source directory, as it was the default.
+- `excludeEntities`, `includeEntities`, `excludeEmbeddables` (Ant `excludeEmbeddablesPattern`) — these are patterns.
+  Match them against the names in the DataMap, and list the exact names of everything that is not generated in
+  `<excludeEntities>` / `<excludeEmbeddables>`.
+- `template` and the other templates — these are file paths. Put the text of the file in the element, in CDATA.
+- `makePairs` "false" — also set the single class templates, unless there are custom ones (see `cgen-config.md`).
+- `mode` "datamap" — use `all`, and exclude all entities and embeddables.
+- `includeTable` — the pattern goes in `<name>`. For the rest of the filters it is the text of the element. The
+  `<pattern>` element and the `pattern` attribute are not supported in the project.
+- `<schema>NAME</schema>`, `<catalog>NAME</catalog>` — the name goes in a nested `<name>`.
+- `tableType` — goes inside `<tableTypes>`.
+- `excludeRelationship` — has no replacement. Tell the user that these relationships will now be imported. Don't set
+  `skipRelationshipsLoading` instead of it, as it turns off all relationships.
 
 ## Step 6 — Code changes beyond the project XML
 

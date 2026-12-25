@@ -114,6 +114,7 @@ public class CgenRoundTripTest {
                 \t\t\t<dataMapTemplate>datamap subclass template</dataMapTemplate>
                 \t\t\t<dataMapSuperTemplate>datamap superclass template</dataMapSuperTemplate>
                 \t\t\t<outputPattern>*.groovy</outputPattern>
+                \t\t\t<encoding>UTF-16</encoding>
                 \t\t\t<makePairs>false</makePairs>
                 \t\t\t<usePkgPath>false</usePkgPath>
                 \t\t\t<overwrite>true</overwrite>

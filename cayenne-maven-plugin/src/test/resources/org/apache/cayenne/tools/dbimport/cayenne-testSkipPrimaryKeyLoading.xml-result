@@ -36,5 +36,12 @@
 			<objAttribute name="id" type="int" dbAttributePath="ID"/>
 		</objEntity>
 		<objEntity name="NewName" className="NewName" dbEntityName="A"/>
+		<dbImport>
+			<forceDataMapCatalog>false</forceDataMapCatalog>
+			<forceDataMapSchema>false</forceDataMapSchema>
+			<skipPrimaryKeyLoading>true</skipPrimaryKeyLoading>
+			<skipRelationshipsLoading>false</skipRelationshipsLoading>
+			<useJava7Types>false</useJava7Types>
+		</dbImport>
 	</dataMap>
 </project>

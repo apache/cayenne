@@ -258,7 +258,6 @@ public class DbImportRunTool {
         config.setDialect(connector.getDialect());
         config.setDataMapName(dataMapName);
         config.setCayenneProject(projectFile.toFile());
-        config.setUseDataMapDbImport(true);
         return config;
     }
 

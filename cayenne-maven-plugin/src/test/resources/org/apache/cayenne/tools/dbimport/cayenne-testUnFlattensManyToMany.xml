@@ -34,5 +34,8 @@
 		</dbRelationship>
 		<objRelationship name="a" source="AB" target="A" deleteRule="nullify" dbRelationshipPath="a"/>
 		<objRelationship name="aBs" source="B" target="AB" deleteRule="deny" dbRelationshipPath="aBs"/>
+		<dbImport>
+			<defaultPackage>org.not.my.home</defaultPackage>
+		</dbImport>
 	</dataMap>
 </project>

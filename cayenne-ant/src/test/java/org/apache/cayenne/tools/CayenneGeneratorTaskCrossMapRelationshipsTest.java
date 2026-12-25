@@ -79,13 +79,6 @@ public class CayenneGeneratorTaskCrossMapRelationshipsTest {
 		// setup task
 		task.setCayenneProject(project);
 		task.setAdditionalProjects(additionalProjectsPath);
-		task.setMakepairs(true);
-		task.setOverwrite(false);
-		task.setMode("entity");
-		task.setIncludeEntities("MyArtGroup");
-		task.setDestDir(destDir);
-		task.setSuperpkg("org.apache.cayenne.testdo.cgen2.auto");
-		task.setUsepkgpath(true);
 
 		// run task
 		task.execute();

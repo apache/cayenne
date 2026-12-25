@@ -64,6 +64,7 @@ public class ClassGenerationAction {
     private final Map<TemplateType, Template> templates;
 
     protected Context context;
+    private String defaultEncoding;
 
     /**
      * Optionally allows user-defined tools besides {@link ImportUtils} for working with velocity templates.<br/>
@@ -229,6 +230,16 @@ public class ClassGenerationAction {
                 .map(embeddable -> configuration.getDataMap().getEmbeddable(embeddable))
                 .collect(Collectors.toList()));
         addDataMap(configuration.getDataMap());
+    }
+
+    /**
+     * Sets the encoding of the generated files to use when the configuration doesn't define one. If it is null too, the
+     * JVM default is used.
+     *
+     * @since 6.0
+     */
+    public void setDefaultEncoding(String defaultEncoding) {
+        this.defaultEncoding = defaultEncoding;
     }
 
     /**
@@ -432,7 +443,7 @@ public class ClassGenerationAction {
         @Override
         public void close() throws IOException {
 
-            String encoding = configuration.getEncoding();
+            String encoding = configuration.getEncoding() != null ? configuration.getEncoding() : defaultEncoding;
             Charset charset = encoding != null ? Charset.forName(encoding) : Charset.defaultCharset();
             byte[] generated = buffer.toString().getBytes(charset);
 

@@ -196,8 +196,8 @@ public class DefaultDbImportAction implements DbImportAction {
     }
 
     /**
-     * Copies the reverse engineering settings of the target DataMap to the import configuration, if
-     * {@link DbImportConfiguration#isUseDataMapDbImport()} is true.
+     * Copies the reverse engineering settings of the target DataMap to the import configuration. If there are none,
+     * the database is imported completely.
      *
      * @param targetDataMap the existing DataMap to import into, or null
      * @since 6.0
@@ -206,18 +206,25 @@ public class DefaultDbImportAction implements DbImportAction {
                                                   DbImportConfiguration config,
                                                   DataSource dataSource,
                                                   Database database) throws SQLException {
-        DbImport dataMapDbImport = targetDataMap != null
+        DbImport dbImport = targetDataMap != null
                 ? targetDataMap.getDbImport()
                 : null;
-        if (config.isUseDataMapDbImport() && dataMapDbImport != null) {
-            putDbImportToConfig(dataMapDbImport, config, dataSource, database);
-        }
-        if (dataMapDbImport != null && !config.isUseDataMapDbImport()) {
-            logger.warn("Found several dbimport configs. DataMap dbimport config was skipped. " +
-                    "Configuration selected from build file");
-        }
-        if (dataMapDbImport == null && config.isUseDataMapDbImport()) {
+        if (dbImport == null) {
             logger.warn("Missing dbimport config. Database is imported completely.");
+            dbImport = new DbImport();
+        }
+
+        checkCatalogs(dbImport, database);
+        putDbImportToConfig(dbImport, config, dataSource, database);
+    }
+
+    private static void checkCatalogs(DbImport dbImport, Database database) {
+        if (database != null
+                && !database.getIntrospectionHints().supportsCrossCatalogAccess()
+                && dbImport.getCatalogs().stream().anyMatch(c -> c.getName() != null)) {
+            throw new CayenneRuntimeException("Your database does not support catalogs on reverse engineering. "
+                    + "It allows to connect to only one at the moment. "
+                    + "Please don't note catalogs in <dbImport> configuration.");
         }
     }
 

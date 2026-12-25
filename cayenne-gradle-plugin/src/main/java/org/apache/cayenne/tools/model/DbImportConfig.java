@@ -19,200 +19,55 @@
 
 package org.apache.cayenne.tools.model;
 
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.LinkedList;
+import groovy.lang.MissingMethodException;
+import groovy.lang.MissingPropertyException;
 
-import groovy.lang.Closure;
-import org.apache.cayenne.project.dbimport.DbImport;
-import org.apache.cayenne.project.dbimport.Schema;
+import java.util.Set;
+import java.util.TreeSet;
 
 /**
+ * The "dbImport" block of the "cdbimport" task. The naming strategy is its only setting. The rest of the reverse
+ * engineering settings are defined in the Cayenne project file.
+ *
  * @since 4.0
  */
-public class DbImportConfig extends SchemaContainer {
+public class DbImportConfig {
 
-    private boolean skipRelationshipsLoading;
+    // the settings that could be defined in the build file before 6.0
+    private static final Set<String> IGNORED_SETTINGS = Set.of(
+            "catalog",
+            "defaultPackage",
+            "excludeColumn",
+            "excludeColumns",
+            "excludeProcedure",
+            "excludeProcedures",
+            "excludeRelationship",
+            "excludeRelationships",
+            "excludeTable",
+            "excludeTables",
+            "forceDataMapCatalog",
+            "forceDataMapSchema",
+            "includeColumn",
+            "includeColumns",
+            "includeProcedure",
+            "includeProcedures",
+            "includeTable",
+            "includeTables",
+            "meaningfulPkTables",
+            "schema",
+            "skipPrimaryKeyLoading",
+            "skipRelationshipsLoading",
+            "stripFromTableNames",
+            "tableType",
+            "tableTypes");
 
-    private boolean skipPrimaryKeyLoading;
-
-    private String defaultPackage;
-
-    /**
-     * <p>
-     * Automatically tagging each DbEntity with the actual DB catalog/schema (default behavior) may sometimes be undesirable.
-     * If this is the case then setting forceDataMapCatalog to true will set DbEntity catalog to one in the DataMap.
-     * </p>
-     * <p>
-     * Default value is <b>false</b>.
-     * </p>
-     */
-    private boolean forceDataMapCatalog;
-
-    /**
-     * <p>
-     * Automatically tagging each DbEntity with the actual DB catalog/schema (default behavior) may sometimes be undesirable.
-     * If this is the case then setting forceDataMapSchema to true will set DbEntity schema to one in the DataMap.
-     * </p>
-     * <p>
-     * Default value is <b>false</b>.
-     * </p>
-     */
-    private boolean forceDataMapSchema;
-
-    /**
-     * <p>
-     * A comma-separated list of Perl5 patterns that defines which imported tables should have their primary key columns
-     * mapped as ObjAttributes.
-     * </p>
-     * <p><b>"*"</b> would indicate all tables.</p>
-     */
-    private String meaningfulPkTables;
+    private final Set<String> ignoredSettings = new TreeSet<>();
 
     /**
-     * <p>
-     * Object layer naming generator implementation.
-     * Should be fully qualified Java class name implementing "org.apache.cayenne.dbsync.naming.ObjectNameGenerator".
-     * </p>
-     * <p>
-     * The default is "org.apache.cayenne.dbsync.naming.DefaultObjectNameGenerator".
-     * </p>
+     * The name of a Java class implementing "org.apache.cayenne.dbsync.naming.ObjectNameGenerator". The default is
+     * "org.apache.cayenne.dbsync.naming.DefaultObjectNameGenerator".
      */
-    private String namingStrategy = "org.apache.cayenne.dbsync.naming.DefaultObjectNameGenerator";
-
-    /**
-     * A regular expression that should match the part of the table name to strip before generating DB names.
-     */
-    private String stripFromTableNames = "";
-
-    /**
-     * Use old Java 7 date types
-     */
-    private boolean useJava7Types = false;
-
-    /**
-     * Typical types are: <ul>
-     * <li> "TABLE"
-     * <li> "VIEW"
-     * <li> "SYSTEM TABLE"
-     * <li> "GLOBAL TEMPORARY",
-     * <li> "LOCAL TEMPORARY"
-     * <li> "ALIAS"
-     * <li> "SYNONYM"
-     * </ul>
-     */
-    private Collection<String> tableTypes = new LinkedList<>();
-
-    private Collection<SchemaContainer> catalogs = new LinkedList<>();
-
-    public void catalog(String name) {
-        catalogs.add(new SchemaContainer(name));
-    }
-
-    public void catalog(Closure<?> closure) {
-        catalogs.add(configure(closure, new SchemaContainer()));
-    }
-
-    public void catalog(String name, Closure<?> closure) {
-        catalogs.add(configure(closure, new SchemaContainer(name)));
-    }
-
-    public DbImport toDbImport() {
-        final DbImport dbImport = new DbImport();
-        dbImport.setSkipRelationshipsLoading(skipRelationshipsLoading);
-        dbImport.setSkipPrimaryKeyLoading(skipPrimaryKeyLoading);
-        dbImport.setForceDataMapCatalog(forceDataMapCatalog);
-        dbImport.setForceDataMapSchema(forceDataMapSchema);
-        dbImport.setDefaultPackage(defaultPackage);
-        dbImport.setMeaningfulPkTables(meaningfulPkTables);
-        dbImport.setStripFromTableNames(stripFromTableNames);
-        dbImport.setUseJava7Types(useJava7Types);
-        dbImport.setTableTypes(tableTypes);
-
-        for(SchemaContainer catalog : catalogs) {
-            dbImport.addCatalog(catalog.toCatalog());
-        }
-
-        for(FilterContainer schema : schemas) {
-            dbImport.addSchema(schema.fillContainer(new Schema()));
-        }
-
-        fillContainer(dbImport);
-
-        return dbImport;
-    }
-
-    public boolean isSkipRelationshipsLoading() {
-        return skipRelationshipsLoading;
-    }
-
-    public void setSkipRelationshipsLoading(boolean skipRelationshipsLoading) {
-        this.skipRelationshipsLoading = skipRelationshipsLoading;
-    }
-
-    public void skipRelationshipsLoading(boolean skipRelationshipsLoading) {
-        setSkipRelationshipsLoading(skipRelationshipsLoading);
-    }
-
-    public boolean isSkipPrimaryKeyLoading() {
-        return skipPrimaryKeyLoading;
-    }
-
-    public void setSkipPrimaryKeyLoading(boolean skipPrimaryKeyLoading) {
-        this.skipPrimaryKeyLoading = skipPrimaryKeyLoading;
-    }
-
-    public void skipPrimaryKeyLoading(boolean skipPrimaryKeyLoading) {
-        setSkipPrimaryKeyLoading(skipPrimaryKeyLoading);
-    }
-
-    public String getDefaultPackage() {
-        return defaultPackage;
-    }
-
-    public void setDefaultPackage(String defaultPackage) {
-        this.defaultPackage = defaultPackage;
-    }
-
-    public void defaultPackage(String defaultPackage) {
-        setDefaultPackage(defaultPackage);
-    }
-
-    public boolean isForceDataMapCatalog() {
-        return forceDataMapCatalog;
-    }
-
-    public void setForceDataMapCatalog(boolean forceDataMapCatalog) {
-        this.forceDataMapCatalog = forceDataMapCatalog;
-    }
-
-    public void forceDataMapCatalog(boolean forceDataMapCatalog) {
-        setForceDataMapCatalog(forceDataMapCatalog);
-    }
-
-    public boolean isForceDataMapSchema() {
-        return forceDataMapSchema;
-    }
-
-    public void setForceDataMapSchema(boolean forceDataMapSchema) {
-        this.forceDataMapSchema = forceDataMapSchema;
-    }
-
-    public void forceDataMapSchema(boolean forceDataMapSchema) {
-        setForceDataMapSchema(forceDataMapSchema);
-    }
-
-    public String getMeaningfulPkTables() {
-        return meaningfulPkTables;
-    }
-
-    public void setMeaningfulPkTables(String meaningfulPkTables) {
-        this.meaningfulPkTables = meaningfulPkTables;
-    }
-
-    public void meaningfulPkTables(String meaningfulPkTables) {
-        setMeaningfulPkTables(meaningfulPkTables);
-    }
+    private String namingStrategy;
 
     public String getNamingStrategy() {
         return namingStrategy;
@@ -226,43 +81,45 @@ public class DbImportConfig extends SchemaContainer {
         setNamingStrategy(namingStrategy);
     }
 
-    public String getStripFromTableNames() {
-        return stripFromTableNames;
+    /**
+     * Returns the names of the settings found in the build file, that are now defined in the Cayenne project file.
+     *
+     * @since 6.0
+     */
+    public Set<String> getIgnoredSettings() {
+        return ignoredSettings;
     }
 
-    public void setStripFromTableNames(String stripFromTableNames) {
-        this.stripFromTableNames = stripFromTableNames;
+    /**
+     * Called by Groovy when assigning an unknown property.
+     *
+     * @since 6.0
+     */
+    public void propertyMissing(String name, Object value) {
+        if (!ignore(name)) {
+            throw new MissingPropertyException(name, DbImportConfig.class);
+        }
     }
 
-    public void stripFromTableNames(String stripFromTableNames) {
-        setStripFromTableNames(stripFromTableNames);
+    /**
+     * Called by Groovy when calling an unknown method.
+     *
+     * @since 6.0
+     */
+    public Object methodMissing(String name, Object args) {
+        if (!ignore(name)) {
+            throw new MissingMethodException(name, DbImportConfig.class, (Object[]) args);
+        }
+
+        return null;
     }
 
-    public boolean isUseJava7Types() {
-        return useJava7Types;
-    }
+    private boolean ignore(String name) {
+        if (!IGNORED_SETTINGS.contains(name)) {
+            return false;
+        }
 
-    public void setUseJava7Types(boolean useJava7Types) {
-        this.useJava7Types = useJava7Types;
-    }
-
-    public void useJava7Types(boolean useJava7Types) {
-        setUseJava7Types(useJava7Types);
-    }
-
-    public Collection<String> getTableTypes() {
-        return tableTypes;
-    }
-
-    public void setTableTypes(Collection<String> tableTypes) {
-        this.tableTypes = tableTypes;
-    }
-
-    public void tableType(String tableType) {
-        tableTypes.add(tableType);
-    }
-
-    public void tableTypes(String... tableTypes) {
-        this.tableTypes.addAll(Arrays.asList(tableTypes));
+        ignoredSettings.add(name);
+        return true;
     }
 }

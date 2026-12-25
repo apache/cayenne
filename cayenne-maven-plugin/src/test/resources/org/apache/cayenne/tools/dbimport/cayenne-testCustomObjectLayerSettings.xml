@@ -9,5 +9,12 @@
 		</dbEntity>
 		<objEntity name="ExistingTable" className="ExistingTable" dbEntityName="EXISTING_TABLE">
 		</objEntity>
+		<dbImport>
+			<schema>
+				<name>SCHEMA_01</name>
+			</schema>
+			<meaningfulPkTables>^*$</meaningfulPkTables>
+			<stripFromTableNames>^xyz_</stripFromTableNames>
+		</dbImport>
 	</dataMap>
 </project>

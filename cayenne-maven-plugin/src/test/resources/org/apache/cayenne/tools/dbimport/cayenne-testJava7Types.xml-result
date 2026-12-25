@@ -33,5 +33,15 @@
 			<objAttribute name="time" type="java.util.Date" dbAttributePath="time"/>
 			<objAttribute name="timestamp" type="java.util.Date" dbAttributePath="timestamp"/>
 		</objEntity>
+		<dbImport>
+			<schema>
+				<name>SCHEMA_01</name>
+			</schema>
+			<forceDataMapCatalog>false</forceDataMapCatalog>
+			<forceDataMapSchema>false</forceDataMapSchema>
+			<skipPrimaryKeyLoading>false</skipPrimaryKeyLoading>
+			<skipRelationshipsLoading>false</skipRelationshipsLoading>
+			<useJava7Types>true</useJava7Types>
+		</dbImport>
 	</dataMap>
 </project>

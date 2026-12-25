@@ -15,51 +15,114 @@
 [[re-relationships-loading-control]]
 === Other DB Import Settings
 
+Like the filters, the rest of the reverse engineering settings are stored in the `<dbImport>` element of a DataMap and
+can be changed in the "DB Import" tab of the DataMap in the Modeler.
+
+[#dbimportSettings.table.table-bordered]
+.<dbImport> elements
+[cols="2,5"]
+|===
+|Name |Description
+
+.^|defaultPackage
+.^|A Java package that will be set as the imported DataMap default and a package of all the persistent Java classes. This is a required attribute if the DataMap itself does not already contain a default package, as otherwise all the persistent classes will be mapped with no package, and will not compile.
+
+.^|forceDataMapCatalog
+.^|Automatically tagging each DbEntity with the actual DB catalog/schema (default behavior) may sometimes be undesirable. If this is the case then setting `forceDataMapCatalog` to `true` will set DbEntity catalog to one in the DataMap. Default value is `false`.
+
+.^|forceDataMapSchema
+.^|Automatically tagging each DbEntity with the actual DB catalog/schema (default behavior) may sometimes be undesirable. If this is the case then setting `forceDataMapSchema` to `true` will set DbEntity schema to one in the DataMap. Default value is `false`.
+
+.^|meaningfulPkTables
+.^|A comma-separated list of Perl5 patterns that defines which imported tables should have their primary key columns mapped as ObjAttributes. "*" would indicate all tables.
+
+.^|skipPrimaryKeyLoading
+.^|If "true", primary keys are not loaded. Default is "false". See <<skipPrimaryKeyLoading>>.
+
+.^|skipRelationshipsLoading
+.^|If "true", relationships are not loaded. Default is "false". See <<skipRelationshipsLoading>>.
+
+.^|stripFromTableNames
+a|Regex that matches the part of the table name that needs to be stripped off when generating ObjEntity name. Here are some examples:
+[source,XML]
+----
+<!-- Strip prefix -->
+<stripFromTableNames>^myt_</stripFromTableNames>
+
+<!-- Strip suffix -->
+<stripFromTableNames>_s$</stripFromTableNames>
+
+<!-- Strip multiple occurrences in the middle -->
+<stripFromTableNames>_abc</stripFromTableNames>
+----
+
+.^|useJava7Types
+.^|Whether _DATE_, _TIME_ and _TIMESTAMP_ data types should be mapped as `java.util.Date` or `java.time.* classes`. Default is "false", i.e. `java.time.*` will be used.
+
+.^|tableTypes
+a|Collection of table types to import. By default "TABLE" and "VIEW" types are used.
+Typical types are:
+
+* TABLE
+* VIEW
+* SYSTEM TABLE
+* GLOBAL TEMPORARY
+* LOCAL TEMPORARY
+* ALIAS
+* SYNONYM
+|===
+
+==== Relationships
+
 In databases relations are defined via foreign keys and there are a lot of different politics according to the level of relationships and ways how those relationships could be modeled in database. Anyway, cdbimport is able to recognize basic patterns of relationships, such as OneToMany, OneToOne and ManyToMany.
 
+[#skipRelationshipsLoading]
 ==== Skip Relationships Loading
 
 You are able to skip relationships loading by the `<skipRelationshipsLoading>` element.
 
 [source, XML]
 ----
-<dbimport>
-        <skipRelationshipsLoading>true</skipRelationshipsLoading>
-</dbimport>
+<dbImport>
+    <skipRelationshipsLoading>true</skipRelationshipsLoading>
+</dbImport>
 ----
 
+[#skipPrimaryKeyLoading]
 ==== Skip Primary Keys Loading
 
 Another useful Cayenne reverse engineering property is `<skipPrimaryKeyLoading>`. If you decide to support all relationships at the application layer and avoid their management in database, you’ll find useful to turn off primary keys synchronization at all.
 
 [source, XML]
 ----
- <dbimport>
-        <skipPrimaryKeyLoading>true</skipPrimaryKeyLoading>
- </dbimport>
+<dbImport>
+    <skipPrimaryKeyLoading>true</skipPrimaryKeyLoading>
+</dbImport>
 ----
 
 ==== Table Types
 
-By default, cdbimport imports tables and views. Some databases may support other table-like objects, e.g. `SYSTEM TABLE, GLOBAL TEMPORARY, LOCAL TEMPORARY, ALIAS, SYNONYM`, etc. To control which types should be included `<tableType></tableType>` element is used. Some examples:
+By default, cdbimport imports tables and views. Some databases may support other table-like objects, e.g. `SYSTEM TABLE, GLOBAL TEMPORARY, LOCAL TEMPORARY, ALIAS, SYNONYM`, etc. To control which types should be included `<tableTypes>` element is used. Some examples:
 
 Import tables only (skip views and others and other types):
 
 [source, XML]
 ----
-<dbimport>
+<dbImport>
+    <tableTypes>
         <tableType>TABLE</tableType>
-</dbimport>
+    </tableTypes>
+</dbImport>
 ----
 
 Tables and views (the default option):
 
 [source, XML]
 ----
- <dbimport>
+<dbImport>
+    <tableTypes>
         <tableType>TABLE</tableType>
-        <tableType>VIEWS</tableType>
-</dbimport>
+        <tableType>VIEW</tableType>
+    </tableTypes>
+</dbImport>
 ----
-
-

@@ -25,9 +25,7 @@
     <target name="dist">
         <cdbimport cayenneProject="cayenne-build-include-table.xml" dataMap="build-include-table"
                    driver="org.apache.derby.jdbc.EmbeddedDriver"
-                   url="jdbc:derby:memory:DbImporterMojoTest;create=true">
-            <includeTable>Parent</includeTable>
-        </cdbimport>
+                   url="jdbc:derby:memory:DbImporterMojoTest;create=true"/>
     </target>
 
 

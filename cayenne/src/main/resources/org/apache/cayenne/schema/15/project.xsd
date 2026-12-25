@@ -528,6 +528,7 @@
                 <xs:element name="dataMapTemplate" minOccurs="0" type="xs:string"/>
                 <xs:element name="dataMapSuperTemplate" minOccurs="0" type="xs:string"/>
                 <xs:element name="outputPattern" minOccurs="0" type="xs:string"/>
+                <xs:element name="encoding" minOccurs="0" type="xs:string"/>
                 <xs:element name="makePairs" minOccurs="0" type="xs:boolean"/>
                 <xs:element name="usePkgPath" minOccurs="0" type="xs:boolean"/>
                 <xs:element name="overwrite" minOccurs="0" type="xs:boolean"/>

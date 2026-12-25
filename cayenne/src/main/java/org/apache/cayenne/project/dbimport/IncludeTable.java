@@ -35,8 +35,6 @@ public class IncludeTable extends PatternParam implements XMLSerializable {
 
     private final List<ExcludeColumn> excludeColumns = new ArrayList<>();
 
-    private final List<ExcludeRelationship> excludeRelationship = new ArrayList<>();
-
     public IncludeTable() {
     }
 
@@ -70,33 +68,12 @@ public class IncludeTable extends PatternParam implements XMLSerializable {
         this.excludeColumns.addAll(excludeColumns);
     }
 
-    /**
-     * @since 4.1
-     */
-    public List<ExcludeRelationship> getExcludeRelationship() {
-        return excludeRelationship;
-    }
-
-    /**
-     * @since 4.1
-     */
-    public void setExcludeRelationship (Collection<ExcludeRelationship> excludeRelationship) {
-        this.excludeRelationship.addAll(excludeRelationship);
-    }
-
     public void addIncludeColumn(IncludeColumn includeColumn) {
         this.includeColumns.add(includeColumn);
     }
 
     public void addExcludeColumn(ExcludeColumn excludeColumn) {
         this.excludeColumns.add(excludeColumn);
-    }
-
-    /**
-     * @since 4.1
-     */
-    public void addExcludeRelationship(ExcludeRelationship excludeRelationship){
-        this.excludeRelationship.add(excludeRelationship);
     }
 
     @Override
@@ -122,12 +99,6 @@ public class IncludeTable extends PatternParam implements XMLSerializable {
         if (excludeColumns != null && !excludeColumns.isEmpty()) {
             for (ExcludeColumn excludeColumn : excludeColumns) {
                 excludeColumn.toString(res, prefix);
-            }
-        }
-
-        if(excludeRelationship != null && !excludeRelationship.isEmpty()) {
-            for(ExcludeRelationship excludeRelationship : excludeRelationship) {
-                excludeRelationship.toString(res, prefix);
             }
         }
 

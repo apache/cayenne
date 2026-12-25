@@ -38,12 +38,6 @@
                         <driver>org.apache.derby.jdbc.EmbeddedDriver</driver>
                         <url>jdbc:derby:memory:DbImporterMojoTest;create=true</url>
                     </dataSource>
-
-                    <dbimport>
-                        <excludeTable>^V_.*</excludeTable>
-                    </dbimport>
-
-
                 </configuration>
             </plugin>
         </plugins>

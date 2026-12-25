@@ -20,6 +20,7 @@ package org.apache.cayenne.tools;
 
 import org.apache.cayenne.dbsync.reverse.dbimport.DbImportConfiguration;
 import org.apache.cayenne.test.jdbc.SQLReader;
+import org.apache.tools.ant.BuildException;
 import org.apache.tools.ant.Project;
 import org.apache.tools.ant.ProjectHelper;
 import org.apache.tools.ant.UnknownElement;
@@ -37,16 +38,13 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.Statement;
+import java.util.List;
 
-import static org.apache.cayenne.dbsync.reverse.dbimport.DbImportUtils.assertCatalog;
-import static org.apache.cayenne.dbsync.reverse.dbimport.DbImportUtils.assertCatalogAndSchema;
-import static org.apache.cayenne.dbsync.reverse.dbimport.DbImportUtils.assertFlat;
-import static org.apache.cayenne.dbsync.reverse.dbimport.DbImportUtils.assertSchema;
-import static org.apache.cayenne.dbsync.reverse.dbimport.DbImportUtils.assertSkipRelationshipsLoading;
-import static org.apache.cayenne.dbsync.reverse.dbimport.DbImportUtils.assertTableTypes;
 import static org.apache.cayenne.util.Util.isBlank;
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 // TODO: we are only testing on Derby. We may need to dynamically switch between DBs 
@@ -68,33 +66,32 @@ public class DbImporterTaskTest {
     }
 
     @Test
-    public void loadCatalog() throws Exception {
-        assertCatalog(getCdbImport("build-catalog.xml").getDbImport());
+    public void ignoredSettings() throws Exception {
+        DbImporterTask task = getCdbImport("build-ignored-settings.xml");
+        assertEquals("org.example.CustomNameGenerator", task.toParameters().getNamingStrategy());
+
+        BuildLog log = new BuildLog();
+        task.getProject().addBuildListener(log);
+
+        // the warning is printed before connecting to the DB, and there's no DB driver here
+        task.setDriver("org.example.NoSuchDriver");
+        assertThrows(BuildException.class, task::execute);
+
+        assertEquals(List.of("The following 'cdbimport' settings are no longer supported in the build file and are "
+                + "ignored: catalog, defaultpackage, excludetable, skiprelationshipsloading. "
+                + "Define them in the <dbImport> section of the DataMap in the Cayenne project file."), log.warnings);
     }
 
     @Test
-    public void loadSchema() throws Exception {
-        assertSchema(getCdbImport("build-schema.xml").getDbImport());
+    public void unknownAttribute() {
+        BuildException e = assertThrows(BuildException.class, () -> getCdbImport("build-unknown-attribute.xml"));
+        assertTrue(e.getMessage().contains("nosuchattribute"), e.getMessage());
     }
 
     @Test
-    public void loadCatalogAndSchema() throws Exception {
-        assertCatalogAndSchema(getCdbImport("build-catalog-and-schema.xml").getDbImport());
-    }
-
-    @Test
-    public void loadFlat() throws Exception {
-        assertFlat(getCdbImport("build-flat.xml").getDbImport());
-    }
-
-    @Test
-    public void skipRelationshipsLoading() throws Exception {
-        assertSkipRelationshipsLoading(getCdbImport("build-skip-relationships-loading.xml").getDbImport());
-    }
-
-    @Test
-    public void tableTypes() throws Exception {
-        assertTableTypes(getCdbImport("build-table-types.xml").getDbImport());
+    public void unknownElement() {
+        BuildException e = assertThrows(BuildException.class, () -> getCdbImport("build-unknown-element.xml"));
+        assertTrue(e.getMessage().toLowerCase().contains("nosuchelement"), e.getMessage());
     }
 
     @Test
@@ -104,6 +101,8 @@ public class DbImporterTaskTest {
 
     @Test
     public void includeTable() throws Exception {
+        Files.copy(getClass().getResourceAsStream("cayenne-build-include-table.xml"),
+                tempDir.resolve("cayenne-build-include-table.xml"));
         test("build-include-table.xml");
     }
 

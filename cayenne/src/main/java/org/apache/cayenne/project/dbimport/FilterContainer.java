@@ -41,8 +41,6 @@ public abstract class FilterContainer {
 
     private final List<ExcludeProcedure> excludeProcedureCollection = new ArrayList<>();
 
-    private final List<ExcludeRelationship> excludeRelationshipCollection = new ArrayList<>();
-
     public FilterContainer() {
     }
 
@@ -92,13 +90,6 @@ public abstract class FilterContainer {
         return excludeProcedureCollection;
     }
 
-    /**
-     * @since 4.1
-     */
-    public List<ExcludeRelationship> getExcludeRelationship() {
-        return excludeRelationshipCollection;
-    }
-
     public void addIncludeColumn(IncludeColumn includeColumn) {
         this.includeColumnCollection.add(includeColumn);
     }
@@ -121,13 +112,6 @@ public abstract class FilterContainer {
 
     public void addExcludeProcedure(ExcludeProcedure excludeProcedure) {
         this.excludeProcedureCollection.add(excludeProcedure);
-    }
-
-    /**
-     * @since 4.1
-     */
-    public void addExcludeRelationship(ExcludeRelationship excludeRelationship) {
-        this.excludeRelationshipCollection.add(excludeRelationship);
     }
 
     public void clearIncludeTables() {
@@ -154,13 +138,6 @@ public abstract class FilterContainer {
         excludeColumnCollection.clear();
     }
 
-    /**
-     * @since 4.1
-     */
-    public void clearExcludeRelationships() {
-        excludeRelationshipCollection.clear();
-    }
-
     public String getName() {
         return name;
     }
@@ -172,7 +149,7 @@ public abstract class FilterContainer {
     public boolean isEmptyContainer() {
         return includeColumnCollection.isEmpty()    && excludeColumnCollection.isEmpty()
             && includeTableCollection.isEmpty()     && excludeTableCollection.isEmpty()
-            && includeProcedureCollection.isEmpty() && excludeProcedureCollection.isEmpty() && excludeRelationshipCollection.isEmpty();
+            && includeProcedureCollection.isEmpty() && excludeProcedureCollection.isEmpty();
     }
 
     static boolean isBlank(List<?> collection) {
@@ -191,7 +168,6 @@ public abstract class FilterContainer {
         appendCollection(res, prefix, excludeColumnCollection);
         appendCollection(res, prefix, includeProcedureCollection);
         appendCollection(res, prefix, excludeProcedureCollection);
-        appendCollection(res, prefix, excludeRelationshipCollection);
 
         return res;
     }

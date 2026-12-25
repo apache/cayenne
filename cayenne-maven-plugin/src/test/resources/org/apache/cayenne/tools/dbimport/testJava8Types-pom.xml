@@ -40,11 +40,6 @@
                         <driver>org.apache.derby.jdbc.EmbeddedDriver</driver>
                         <url>jdbc:derby:memory:DbImporterMojoTest;create=true</url>
                     </dataSource>
-                    <dbimport>
-                        <schema>SCHEMA_01</schema>
-                        <useJava7Types>false</useJava7Types>
-                    </dbimport>
-
                 </configuration>
             </plugin>
         </plugins>

@@ -18,78 +18,64 @@
  ****************************************************************/
 package org.apache.cayenne.tools;
 
-import org.apache.cayenne.dbsync.filter.NamePatternMatcher;
 import org.apache.cayenne.dbsync.reverse.configuration.ToolsModule;
 import org.apache.cayenne.di.Injector;
-import org.apache.cayenne.gen.ArtifactsGenerationMode;
 import org.apache.cayenne.gen.CgenConfigList;
 import org.apache.cayenne.gen.CgenConfiguration;
-import org.apache.cayenne.gen.CgenTemplate;
 import org.apache.cayenne.gen.ClassGenerationAction;
 import org.apache.cayenne.gen.ClassGenerationActionFactory;
-import org.apache.cayenne.gen.TemplateType;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.di.DIBootstrap;
 import org.apache.cayenne.di.spi.ModuleLoader;
 import org.apache.cayenne.di.Module;
 import org.apache.tools.ant.BuildException;
+import org.apache.tools.ant.DynamicAttribute;
 import org.apache.tools.ant.types.Path;
 import org.slf4j.LoggerFactory;
 
 import java.io.File;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * An Ant task to perform class generation based on CayenneDataMap.
  *
  * @since 3.0
  */
-public class CayenneGeneratorTask extends CayenneTask {
+public class CayenneGeneratorTask extends CayenneTask implements DynamicAttribute {
+
+    // the settings that could be defined in the build file before 6.0. Ant passes the names in lower case
+    private static final Set<String> IGNORED_SETTINGS = Set.of(
+            "createpkproperties",
+            "createpropertynames",
+            "datamapsupertemplate",
+            "datamaptemplate",
+            "destdir",
+            "embeddablesupertemplate",
+            "embeddabletemplate",
+            "encoding",
+            "excludeembeddablespattern",
+            "excludeentities",
+            "externaltoolconfig",
+            "includeentities",
+            "makepairs",
+            "mode",
+            "outputpattern",
+            "overwrite",
+            "superpkg",
+            "supertemplate",
+            "template",
+            "usepkgpath");
+
+    private final Set<String> ignoredSettings = new TreeSet<>();
 
     private AntLogger logger;
 
-    protected String includeEntitiesPattern;
-    protected String excludeEntitiesPattern;
-    /**
-     * @since 4.1
-     */
-    protected String excludeEmbeddablesPattern;
-
     protected File[] additionalProjects;
-    protected File destDir;
-    protected String encoding;
-    protected Boolean makepairs;
-    protected String mode;
-    protected String outputPattern;
-    protected Boolean overwrite;
-    protected String superpkg;
-    protected String supertemplate;
-    protected String template;
-    protected String embeddabletemplate;
-    protected String embeddablesupertemplate;
-    protected String datamaptemplate;
-    protected String datamapsupertemplate;
-    protected Boolean usepkgpath;
-    protected Boolean createpropertynames;
-
-    private boolean useConfigFromDataMap;
 
     private transient Injector injector;
-
-    /**
-     * Create PK attributes as Properties
-     *
-     * @since 4.1
-     */
-    protected Boolean createpkproperties;
-
-    /**
-     * Optional path (classpath or filesystem) to external velocity tool configuration file
-     * @since 4.2
-     */
-    protected String externaltoolconfig;
 
     public CayenneGeneratorTask() {
     }
@@ -109,6 +95,12 @@ public class CayenneGeneratorTask extends CayenneTask {
         injector = DIBootstrap.createInjector(modules);
 
         logger = new AntLogger(this);
+        if (!ignoredSettings.isEmpty()) {
+            logger.warn("The following 'cgen' settings are no longer supported in the build file and are ignored: "
+                    + String.join(", ", ignoredSettings)
+                    + ". Define them in the <cgen> section of the DataMap in the Cayenne project file.");
+        }
+
         CayenneGeneratorMapLoaderAction loadAction = new CayenneGeneratorMapLoaderAction(injector);
 
         loadAction.setProjectFile(cayenneProject);
@@ -119,18 +111,7 @@ public class CayenneGeneratorTask extends CayenneTask {
 
             DataMap dataMap = loadAction.getMainDataMap();
             for (ClassGenerationAction action : createActions(dataMap)) {
-                CayenneGeneratorEntityFilterAction filterEntityAction = new CayenneGeneratorEntityFilterAction();
-                filterEntityAction.setNameFilter(NamePatternMatcher.build(logger, includeEntitiesPattern, excludeEntitiesPattern));
-
-                CayenneGeneratorEmbeddableFilterAction filterEmbeddableAction = new CayenneGeneratorEmbeddableFilterAction();
-                filterEmbeddableAction.setNameFilter(NamePatternMatcher.build(logger, null, excludeEmbeddablesPattern));
-                if (!hasConfig() && useConfigFromDataMap) {
-                    action.prepareArtifacts();
-                } else {
-                    action.addEntities(filterEntityAction.getFilteredEntities(dataMap));
-                    action.addEmbeddables(filterEmbeddableAction.getFilteredEmbeddables(dataMap));
-                    action.addDataMap(dataMap);
-                }
+                action.prepareArtifacts();
                 action.execute();
             }
         } catch (Exception e) {
@@ -148,75 +129,30 @@ public class CayenneGeneratorTask extends CayenneTask {
         return actions;
     }
 
-    private boolean hasConfig() {
-        return destDir != null || encoding != null || excludeEntitiesPattern != null || excludeEmbeddablesPattern != null || includeEntitiesPattern != null ||
-                makepairs != null || mode != null || outputPattern != null || overwrite != null || superpkg != null ||
-                supertemplate != null || template != null || embeddabletemplate != null || embeddablesupertemplate != null ||
-                usepkgpath != null || createpropertynames != null || datamaptemplate != null ||
-                datamapsupertemplate != null || createpkproperties != null || externaltoolconfig != null;
-    }
-
     List<CgenConfiguration> buildConfigurations(DataMap dataMap) {
         CgenConfigList cgenConfigList = new CgenConfigList(dataMap);
-        if (hasConfig()) {
-            logger.info("Using cgen config from pom.xml");
-            return Collections.singletonList(cgenConfigFromPom(dataMap));
-        } else if (!cgenConfigList.isEmpty()) {
-            logger.info("Using cgen config from dataMap");
-            useConfigFromDataMap = true;
-            return cgenConfigList.getAll();
-        } else {
+        if (cgenConfigList.isEmpty()) {
             logger.info("Using default cgen config.");
-            CgenConfiguration cgenConfiguration = new CgenConfiguration();
-            cgenConfiguration.setDataMap(dataMap);
-            return Collections.singletonList(cgenConfiguration);
+            return List.of(CgenConfiguration.createDefault(dataMap, null));
         }
+
+        logger.info("Using cgen config from dataMap");
+        return cgenConfigList.getAll();
     }
 
-    private CgenConfiguration cgenConfigFromPom(DataMap dataMap){
-        CgenConfiguration cgenConfiguration = new CgenConfiguration();
-        cgenConfiguration.setDataMap(dataMap);
-        if(destDir != null) {
-            cgenConfiguration.setOutputDir(destDir.toPath());
+    /**
+     * Called by Ant for the attributes that have no setters. Ignores the class generation settings that are now
+     * defined in the Cayenne project file.
+     *
+     * @since 6.0
+     */
+    @Override
+    public void setDynamicAttribute(String name, String value) {
+        if (!IGNORED_SETTINGS.contains(name)) {
+            throw new BuildException("cgen doesn't support the \"" + name + "\" attribute");
         }
-        cgenConfiguration.setEncoding(encoding != null ? encoding : cgenConfiguration.getEncoding());
-        cgenConfiguration.setMakePairs(makepairs != null ? makepairs : cgenConfiguration.isMakePairs());
-        if(mode != null && mode.equals("datamap")) {
-            replaceDatamapGenerationMode();
-        }
-        cgenConfiguration.setArtifactsGenerationMode(mode != null ? mode : cgenConfiguration.getArtifactsGenerationMode());
-        cgenConfiguration.setOutputPattern(outputPattern != null ? outputPattern : cgenConfiguration.getOutputPattern());
-        cgenConfiguration.setOverwrite(overwrite != null ? overwrite : cgenConfiguration.isOverwrite());
-        cgenConfiguration.setSuperPkg(superpkg != null ? superpkg : cgenConfiguration.getSuperPkg());
-        cgenConfiguration.setSuperTemplate(supertemplate != null ? new CgenTemplate(supertemplate,true,TemplateType.ENTITY_SUPERCLASS) : cgenConfiguration.getSuperTemplate());
-        cgenConfiguration.setTemplate(template != null ? new CgenTemplate(template,true,TemplateType.ENTITY_SUBCLASS) :  cgenConfiguration.getTemplate());
-        cgenConfiguration.setEmbeddableSuperTemplate(embeddablesupertemplate != null ? new CgenTemplate(embeddablesupertemplate,true,TemplateType.EMBEDDABLE_SUPERCLASS) : cgenConfiguration.getEmbeddableSuperTemplate());
-        cgenConfiguration.setEmbeddableTemplate(embeddabletemplate != null ? new CgenTemplate(embeddabletemplate,true,TemplateType.EMBEDDABLE_SUBCLASS) : cgenConfiguration.getEmbeddableTemplate());
-        cgenConfiguration.setUsePkgPath(usepkgpath != null ? usepkgpath : cgenConfiguration.isUsePkgPath());
-        cgenConfiguration.setCreatePropertyNames(createpropertynames != null ? createpropertynames : cgenConfiguration.isCreatePropertyNames());
-        cgenConfiguration.setDataMapTemplate(datamaptemplate != null ? new CgenTemplate(datamaptemplate,true,TemplateType.DATAMAP_SUBCLASS) : cgenConfiguration.getDataMapTemplate());
-        cgenConfiguration.setDataMapSuperTemplate(datamapsupertemplate != null ? new CgenTemplate(datamapsupertemplate,true,TemplateType.DATAMAP_SUPERCLASS) : cgenConfiguration.getDataMapSuperTemplate());
-        cgenConfiguration.setCreatePKProperties(createpkproperties != null ? createpkproperties : cgenConfiguration.isCreatePKProperties());
-        cgenConfiguration.setExternalToolConfig(externaltoolconfig != null ? externaltoolconfig : cgenConfiguration.getExternalToolConfig());
-        if(!cgenConfiguration.isMakePairs()) {
-            if(template == null) {
-                cgenConfiguration.setTemplate(TemplateType.ENTITY_SINGLE_CLASS.defaultTemplate());
-            }
-            if(embeddabletemplate == null) {
-                cgenConfiguration.setEmbeddableTemplate(TemplateType.EMBEDDABLE_SINGLE_CLASS.defaultTemplate());
-            }
-            if(datamaptemplate == null) {
-                cgenConfiguration.setDataMapTemplate(TemplateType.DATAMAP_SINGLE_CLASS.defaultTemplate());
-            }
-        }
-        return cgenConfiguration;
-    }
 
-    private void replaceDatamapGenerationMode() {
-        this.mode = ArtifactsGenerationMode.ALL.getLabel();
-        this.excludeEntitiesPattern = "*";
-        this.excludeEmbeddablesPattern = "*";
-        this.includeEntitiesPattern = "";
+        ignoredSettings.add(name);
     }
 
     /**
@@ -252,142 +188,4 @@ public class CayenneGeneratorTask extends CayenneTask {
     public void setAdditionalMaps(Path additionalMapsPath) {
         throw removedAttribute("additionalMaps", "'additionalProjects'");
     }
-
-    /**
-     * Sets the destDir.
-     */
-    public void setDestDir(File destDir) {
-        this.destDir = destDir;
-    }
-
-    /**
-     * Sets <code>overwrite</code> property.
-     */
-    public void setOverwrite(boolean overwrite) {
-        this.overwrite = overwrite;
-    }
-
-    /**
-     * Sets <code>makepairs</code> property.
-     */
-    public void setMakepairs(boolean makepairs) {
-        this.makepairs = makepairs;
-    }
-
-    /**
-     * Sets <code>template</code> property.
-     */
-    public void setTemplate(String template) {
-        this.template = template;
-    }
-
-    /**
-     * Sets <code>supertemplate</code> property.
-     */
-    public void setSupertemplate(String supertemplate) {
-        this.supertemplate = supertemplate;
-    }
-
-    /**
-     * Sets <code>datamaptemplate</code> property.
-     * @since 5.0 querytemplate renamed to datamaptemplate
-     */
-    public void setDataMapTemplate(String datamaptemplate) {
-        this.datamaptemplate = datamaptemplate;
-    }
-
-    /**
-     * Sets <code>datamapsupertemplate</code> property.
-     * @since 5.0 querysupertemplate renamed to datamapsupertemplate
-     */
-    public void setDataMapSupertemplate(String datamapsupertemplate) {
-        this.datamapsupertemplate = datamapsupertemplate;
-    }
-
-    /**
-     * Sets <code>usepkgpath</code> property.
-     */
-    public void setUsepkgpath(boolean usepkgpath) {
-        this.usepkgpath = usepkgpath;
-    }
-
-    /**
-     * Sets <code>superpkg</code> property.
-     */
-    public void setSuperpkg(String superpkg) {
-        this.superpkg = superpkg;
-    }
-
-    /**
-     * Sets <code>encoding</code> property that allows to generate files using non-default
-     * encoding.
-     */
-    public void setEncoding(String encoding) {
-        this.encoding = encoding;
-    }
-
-    /**
-     * Sets <code>excludeEntitiesPattern</code> property.
-     */
-    public void setExcludeEntities(String excludeEntitiesPattern) {
-        this.excludeEntitiesPattern = excludeEntitiesPattern;
-    }
-
-    /**
-     * Sets <code>includeEntitiesPattern</code> property.
-     */
-    public void setIncludeEntities(String includeEntitiesPattern) {
-        this.includeEntitiesPattern = includeEntitiesPattern;
-    }
-
-    /**
-     * Sets <code>excludeEmbeddablesPattern</code> property.
-     */
-    public void setExcludeEmbeddablesPattern(String excludeEmbeddablesPattern) {
-        this.excludeEmbeddablesPattern = excludeEmbeddablesPattern;
-    }
-
-    /**
-     * Sets <code>outputPattern</code> property.
-     */
-    public void setOutputPattern(String outputPattern) {
-        this.outputPattern = outputPattern;
-    }
-
-    /**
-     * Sets <code>mode</code> property.
-     */
-    public void setMode(String mode) {
-        this.mode = mode;
-    }
-
-    /**
-     * Sets <code>createpropertynames</code> property.
-     */
-    public void setCreatepropertynames(boolean createpropertynames) {
-        this.createpropertynames = createpropertynames;
-    }
-
-    public void setEmbeddabletemplate(String embeddabletemplate) {
-        this.embeddabletemplate = embeddabletemplate;
-    }
-
-    public void setEmbeddablesupertemplate(String embeddablesupertemplate) {
-        this.embeddablesupertemplate = embeddablesupertemplate;
-    }
-
-    /**
-     * @since 4.1
-     */
-    public void setCreatepkproperties(boolean createpkproperties) {
-        this.createpkproperties = createpkproperties;
-    }
-
-    /**
-     * @since 4.2
-     */
-    public void setExternaltoolconfig(String externaltoolconfig) {
-    	this.externaltoolconfig = externaltoolconfig;
-    }
-
 }

@@ -20,17 +20,20 @@
 package org.apache.cayenne.tools;
 
 import org.apache.cayenne.gen.CgenConfiguration;
-import org.apache.cayenne.gen.CgenTemplate;
 import org.apache.cayenne.map.DataMap;
+import org.apache.cayenne.map.ObjEntity;
+import org.apache.cayenne.project.cgen.Cgen;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.gradle.api.Project;
 import org.gradle.testfixtures.ProjectBuilder;
 
 import java.io.File;
+import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class CgenTaskTest {
@@ -38,50 +41,46 @@ public class CgenTaskTest {
     @TempDir
     File temp;
 
-    DataMap dataMap = new DataMap();
-
     private CgenTask createCgenTask() {
         Project project = ProjectBuilder.builder().withProjectDir(temp).build();
-        CgenTask task = project.getTasks().create("cgenTask", CgenTask.class);
-        task.setDestDir(new File(temp, "out"));
-        return task;
+        project.getPlugins().apply("java");
+        return project.getTasks().create("cgenTask", CgenTask.class);
+    }
+
+    private static DataMap dataMap() {
+        DataMap dataMap = new DataMap("map");
+        ObjEntity entity = new ObjEntity("Artist");
+        entity.setClassName("org.example.Artist");
+        dataMap.addObjEntity(entity);
+        return dataMap;
     }
 
     @Test
-    public void generatorCreation() {
-        CgenTask task = createCgenTask();
-        task.setEmbeddableSuperTemplate("superTemplate");
-        task.setEmbeddableTemplate("template");
-        task.setEncoding("UTF-8");
-        task.setExcludeEntities("entity1");
-        task.setIncludeEntities("entity2");
-        task.setMode("entity");
-        task.setOutputPattern("pattern");
-        task.setSuperPkg("org.example.model.auto");
-        task.setSuperTemplate("superTemplate");
-        task.setTemplate("org/apache/cayenne/tools/velotemplate.vm");
-        task.setMakePairs(true);
-        task.setCreatePropertyNames(true);
-        task.setOverwrite(true);
-        task.setUsePkgPath(true);
+    public void defaultConfiguration() {
+        List<CgenConfiguration> configurations = createCgenTask().buildConfigurations(dataMap());
 
-        for (CgenConfiguration configuration : task.buildConfigurations(dataMap)) {
-
-            CgenTemplate cgenTemplate = configuration.getTemplate();
-            assertNotNull(configuration.getEmbeddableSuperTemplate());
-            assertNotNull(configuration.getEmbeddableTemplate());
-
-            assertEquals("UTF-8", configuration.getEncoding());
-            assertEquals("entity", configuration.getArtifactsGenerationMode());
-            assertEquals("pattern", configuration.getOutputPattern());
-            assertEquals("org.example.model.auto", configuration.getSuperPkg());
-            assertTrue(cgenTemplate.isFile());
-            assertEquals("org/apache/cayenne/tools/velotemplate.vm", cgenTemplate.getData());
-            assertTrue(configuration.isMakePairs());
-            assertTrue(configuration.isCreatePropertyNames());
-            assertTrue(configuration.isOverwrite());
-            assertTrue(configuration.isUsePkgPath());
-        }
+        assertEquals(1, configurations.size());
+        assertEquals(Set.of("Artist"), Set.copyOf(configurations.getFirst().getEntities()));
+        assertTrue(configurations.getFirst().requireOutputDirectory().endsWith("src/main/java"));
     }
 
+    @Test
+    public void dataMapConfigurations() {
+        Cgen first = new Cgen();
+        first.setName("first");
+        first.setEncoding("UTF-16");
+        Cgen second = new Cgen();
+        second.setName("second");
+
+        DataMap dataMap = dataMap();
+        dataMap.addCgen(first);
+        dataMap.addCgen(second);
+
+        List<CgenConfiguration> configurations = createCgenTask().buildConfigurations(dataMap);
+
+        assertEquals(2, configurations.size());
+        assertSame(first, configurations.get(0).getDescriptor());
+        assertSame(second, configurations.get(1).getDescriptor());
+        assertEquals("UTF-16", configurations.get(0).getEncoding());
+    }
 }

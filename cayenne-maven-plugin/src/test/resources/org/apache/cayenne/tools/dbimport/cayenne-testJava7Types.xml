@@ -4,5 +4,11 @@
 	 xsi:schemaLocation="http://cayenne.apache.org/schema/15/project https://cayenne.apache.org/schema/15/project.xsd">
 	<dataMap name="testJava7Types"
 		 defaultSchema="SCHEMA_01">
+		<dbImport>
+			<schema>
+				<name>SCHEMA_01</name>
+			</schema>
+			<useJava7Types>true</useJava7Types>
+		</dbImport>
 	</dataMap>
 </project>

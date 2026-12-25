@@ -152,8 +152,7 @@ final class DbImportRules {
     static boolean canFlip(PatternParam rule) {
         return !(rule instanceof IncludeTable table)
                 || (table.getIncludeColumns().isEmpty()
-                && table.getExcludeColumns().isEmpty()
-                && table.getExcludeRelationship().isEmpty());
+                && table.getExcludeColumns().isEmpty());
     }
 
     /**

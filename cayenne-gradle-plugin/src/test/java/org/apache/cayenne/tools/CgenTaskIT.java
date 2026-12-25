@@ -59,32 +59,36 @@ public class CgenTaskIT extends BaseTaskIT {
     }
 
     @Test
-    public void classGeneratingWithCustomConfigSuccess() throws Exception {
+    public void ignoredSettings() throws Exception {
 
         GradleRunner runner = createRunner(
-                "cgen_custom_config",
+                "cgen_ignored_settings",
                 "cgen",
                 "-PprojectFile=cayenne-test_datamap.xml"
         );
         BuildResult result = runner.build();
 
-        String generatedDirectoryPath = projectDir.getAbsolutePath() + "/customDirectory/org/example/cayenne/persistent/";
+        // the same as with the default config
+        Path generatedDirectory = projectDir.toPath().resolve("src/main/java/org/example/cayenne/persistent");
+        assertTrue(Files.exists(generatedDirectory.resolve("Artist.java")));
+        assertTrue(Files.exists(generatedDirectory.resolve("auto/_Artist.java")));
+        assertFalse(Files.exists(projectDir.toPath().resolve("customDirectory")));
 
-        String generatedClassPath = generatedDirectoryPath + "City.groovy";
-        String excludedClassPath = generatedDirectoryPath + "Artist.groovy";
-        String generatedParentClassPath = generatedDirectoryPath + "auto/_City.groovy";
-        String excludedParentClassPath = generatedDirectoryPath + "auto/_Artist.groovy";
-
-        File generatedClass = new File(generatedClassPath);
-        File excludedClass = new File(excludedClassPath);
-        File generatedParentClass = new File(generatedParentClassPath);
-        File excludedParentClass = new File(excludedParentClassPath);
-
-        assertTrue(generatedClass.exists());
-        assertTrue(!excludedClass.exists());
-        assertTrue(!excludedParentClass.exists());
-        assertTrue(!generatedParentClass.exists());
+        assertTrue(result.getOutput().contains("The following 'cgen' settings are no longer supported in the build "
+                + "file and are ignored: destDir, excludeEntities, makePairs, outputPattern."), result.getOutput());
         assertEquals(TaskOutcome.SUCCESS, result.task(":cgen").getOutcome());
+    }
+
+    @Test
+    public void unknownSetting() throws Exception {
+        GradleRunner runner = createRunner(
+                "cgen_unknown_setting",
+                "cgen",
+                "-PprojectFile=cayenne-test_datamap.xml"
+        );
+
+        BuildResult result = runner.buildAndFail();
+        assertTrue(result.getOutput().contains("noSuchSetting"), result.getOutput());
     }
 
     @Test
@@ -113,68 +117,6 @@ public class CgenTaskIT extends BaseTaskIT {
         assertFalse(Files.exists(generatedDataMap));
         assertFalse(Files.exists(generatedNotIncludedEmbeddable));
         assertFalse(Files.exists(generatedNotIncludedEntity));
-        assertEquals(TaskOutcome.SUCCESS, result.task(":cgen").getOutcome());
-    }
-
-    @Test
-    public void withConfigsInDmAndPom() throws Exception {
-        GradleRunner runner = createRunner(
-                "cgen_with_configs",
-                "cgen",
-                "-PprojectFile=cayenne-cgenMap.xml"
-        );
-
-        BuildResult result = runner.forwardOutput().build();
-
-        String generatedDirectoryPath = projectDir.getAbsolutePath() + "/customDirectory/";
-
-        String generatedClassPath = generatedDirectoryPath + "ObjEntity.groovy";
-        Path generatedClass = Paths.get(generatedClassPath);
-        assertTrue(Files.exists(generatedClass));
-
-        String notIncludedEntity = generatedDirectoryPath + "ObjEntity1.groovy";
-        Path generatedNotIncludedEntity = Paths.get(notIncludedEntity);
-        assertFalse(Files.exists(generatedNotIncludedEntity));
-
-        String includedDataMap = generatedDirectoryPath + "CgenMap.groovy";
-        Path generatedIncludedDataMap = Paths.get(includedDataMap);
-        assertTrue(Files.exists(generatedIncludedDataMap));
-
-        assertEquals(TaskOutcome.SUCCESS, result.task(":cgen").getOutcome());
-    }
-
-    @Test
-    public void replaceDatamapMode() throws Exception {
-        GradleRunner runner = createRunner(
-                "cgen_replaceDatamapMode",
-                "cgen",
-                "-PprojectFile=cayenne-cgenMap.xml"
-        );
-
-        BuildResult result = runner.forwardOutput().build();
-
-        String generatedDirectoryPath = projectDir.getAbsolutePath() + "/customDirectory/";
-
-        String notIncludedEntity = generatedDirectoryPath + "ObjEntity.txt";
-        Path generatedNotIncludedEntity = Paths.get(notIncludedEntity);
-        assertFalse(Files.exists(generatedNotIncludedEntity));
-
-        String notIncludedEntity1 = generatedDirectoryPath + "ObjEntity1.txt";
-        Path generatedNotIncludedEntity1 = Paths.get(notIncludedEntity1);
-        assertFalse(Files.exists(generatedNotIncludedEntity1));
-
-        String notIncludedEmbeddable = generatedDirectoryPath + "Embeddable.txt";
-        Path generatedNotIncludedEmbeddable = Paths.get(notIncludedEmbeddable);
-        assertFalse(Files.exists(generatedNotIncludedEmbeddable));
-
-        String includedDataMap = generatedDirectoryPath + "CgenMap.txt";
-        Path generatedIncludedDataMap = Paths.get(includedDataMap);
-        assertTrue(Files.exists(generatedIncludedDataMap));
-
-        String includedSuperDataMap = generatedDirectoryPath + "auto/_CgenMap.txt";
-        Path generatedIncludedSuperDataMap = Paths.get(includedSuperDataMap);
-        assertTrue(Files.exists(generatedIncludedSuperDataMap));
-
         assertEquals(TaskOutcome.SUCCESS, result.task(":cgen").getOutcome());
     }
 }

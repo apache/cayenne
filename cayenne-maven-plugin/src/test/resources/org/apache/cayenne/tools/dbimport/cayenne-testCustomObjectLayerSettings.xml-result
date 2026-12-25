@@ -43,5 +43,17 @@
 		<objEntity name="PrefixedNewTable" className="PrefixedNewTable" dbEntityName="XYZ_PREFIXED_NEW_TABLE">
 			<objAttribute name="id" type="int" dbAttributePath="ID"/>
 		</objEntity>
+		<dbImport>
+			<schema>
+				<name>SCHEMA_01</name>
+			</schema>
+			<forceDataMapCatalog>false</forceDataMapCatalog>
+			<forceDataMapSchema>false</forceDataMapSchema>
+			<meaningfulPkTables>^*$</meaningfulPkTables>
+			<skipPrimaryKeyLoading>false</skipPrimaryKeyLoading>
+			<skipRelationshipsLoading>false</skipRelationshipsLoading>
+			<stripFromTableNames>^xyz_</stripFromTableNames>
+			<useJava7Types>false</useJava7Types>
+		</dbImport>
 	</dataMap>
 </project>

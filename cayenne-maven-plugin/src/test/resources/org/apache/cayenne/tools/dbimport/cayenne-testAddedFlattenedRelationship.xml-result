@@ -47,5 +47,15 @@
 		</dbRelationship>
 		<objRelationship name="bs" source="A" target="B" dbRelationshipPath="aBs.b"/>
 		<objRelationship name="as" source="B" target="A" dbRelationshipPath="aBs.a"/>
+		<dbImport>
+			<schema>
+				<name>SCHEMA_01</name>
+			</schema>
+			<forceDataMapCatalog>false</forceDataMapCatalog>
+			<forceDataMapSchema>false</forceDataMapSchema>
+			<skipPrimaryKeyLoading>false</skipPrimaryKeyLoading>
+			<skipRelationshipsLoading>false</skipRelationshipsLoading>
+			<useJava7Types>false</useJava7Types>
+		</dbImport>
 	</dataMap>
 </project>

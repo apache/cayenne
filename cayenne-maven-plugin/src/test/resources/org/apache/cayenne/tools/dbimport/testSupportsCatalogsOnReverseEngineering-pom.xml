@@ -41,12 +41,6 @@
                     </dataSource>
 
                     <dialect>postgres</dialect>
-
-                    <dbimport>
-                        <catalog>DbImporterMojoTest1</catalog>
-                    </dbimport>
-
-
                 </configuration>
             </plugin>
         </plugins>

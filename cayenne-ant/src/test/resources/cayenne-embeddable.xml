@@ -24,5 +24,13 @@
 			</embeddedAttribute>
 			<objAttribute name="name" type="java.lang.String" dbAttributePath="NAME"/>
 		</objEntity>
+		<cgen>
+			<name>pairs-embeddables3</name>
+			<destDir>pairs-embeddables3</destDir>
+			<mode>entity</mode>
+			<makePairs>true</makePairs>
+			<usePkgPath>true</usePkgPath>
+			<superPkg>org.apache.cayenne.testdo.embeddable.auto</superPkg>
+		</cgen>
 	</dataMap>
 </project>

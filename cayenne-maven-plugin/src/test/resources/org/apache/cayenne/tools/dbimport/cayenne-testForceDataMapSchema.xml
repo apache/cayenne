@@ -5,5 +5,13 @@
 	<dataMap name="testForceDataMapSchema"
 		 defaultPackage="com.example.test"
 		 defaultCatalog="XCATALOG">
+		<dbImport>
+			<schema>
+				<name>SCHEMA_01</name>
+			</schema>
+			<defaultPackage>com.example.test</defaultPackage>
+			<forceDataMapCatalog>true</forceDataMapCatalog>
+			<forceDataMapSchema>true</forceDataMapSchema>
+		</dbImport>
 	</dataMap>
 </project>

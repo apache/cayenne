@@ -39,7 +39,7 @@ import java.util.List;
 
 public class GeneralPrefsPanel extends AppPanel {
 
-    static final String[] STANDARD_ENCODINGS = {
+    public static final String[] STANDARD_ENCODINGS = {
             "ISO-8859-1", "US-ASCII", "UTF-8", "UTF-16", "UTF-16BE", "UTF-16LE"
     };
 

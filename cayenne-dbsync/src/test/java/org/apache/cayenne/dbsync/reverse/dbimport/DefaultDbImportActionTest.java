@@ -274,7 +274,6 @@ public class DefaultDbImportActionTest {
         DataMap map = new DataMap("map");
         map.setDbImport(dbImport());
         DbImportConfiguration config = new DbImportConfiguration();
-        config.setUseDataMapDbImport(true);
         config.setNamingStrategy("org.example.NameGenerator");
 
         DefaultDbImportAction action = buildDbImportAction(null, null, null);
@@ -294,24 +293,8 @@ public class DefaultDbImportActionTest {
     }
 
     @Test
-    public void dataMapDbImportSkipped() throws Exception {
-        DataMap map = new DataMap("map");
-        map.setDbImport(dbImport());
-        DbImportConfiguration config = new DbImportConfiguration();
-
-        DefaultDbImportAction action = buildDbImportAction(null, null, null);
-        action.applyDataMapDbImport(map, config, null, null);
-
-        assertNull(config.getDefaultPackage());
-        assertFalse(config.getDbLoaderConfig().isSkipPrimaryKeyLoading());
-        assertEquals(List.of("Found several dbimport configs. DataMap dbimport config was skipped. "
-                + "Configuration selected from build file"), logger.warnings);
-    }
-
-    @Test
     public void dataMapDbImportMissing() throws Exception {
         DbImportConfiguration config = new DbImportConfiguration();
-        config.setUseDataMapDbImport(true);
 
         DefaultDbImportAction action = buildDbImportAction(null, null, null);
         action.applyDataMapDbImport(new DataMap("map"), config, null, null);

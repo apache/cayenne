@@ -44,5 +44,13 @@
 		</dbRelationship>
 		<objRelationship name="a1s" source="A" target="A" dbRelationshipPath="aAs.a1"/>
 		<objRelationship name="a2s" source="A" target="A" dbRelationshipPath="aAs1.a2"/>
+		<dbImport>
+			<defaultPackage>org.not.my.home</defaultPackage>
+			<forceDataMapCatalog>false</forceDataMapCatalog>
+			<forceDataMapSchema>false</forceDataMapSchema>
+			<skipPrimaryKeyLoading>false</skipPrimaryKeyLoading>
+			<skipRelationshipsLoading>false</skipRelationshipsLoading>
+			<useJava7Types>false</useJava7Types>
+		</dbImport>
 	</dataMap>
 </project>

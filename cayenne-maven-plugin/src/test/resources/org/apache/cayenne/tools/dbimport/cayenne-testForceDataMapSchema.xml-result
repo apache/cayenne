@@ -49,5 +49,16 @@
 			<objAttribute name="col4" type="java.lang.String" dbAttributePath="COL4"/>
 			<objAttribute name="col5" type="java.time.LocalDate" dbAttributePath="COL5"/>
 		</objEntity>
+		<dbImport>
+			<schema>
+				<name>SCHEMA_01</name>
+			</schema>
+			<defaultPackage>com.example.test</defaultPackage>
+			<forceDataMapCatalog>true</forceDataMapCatalog>
+			<forceDataMapSchema>true</forceDataMapSchema>
+			<skipPrimaryKeyLoading>false</skipPrimaryKeyLoading>
+			<skipRelationshipsLoading>false</skipRelationshipsLoading>
+			<useJava7Types>false</useJava7Types>
+		</dbImport>
 	</dataMap>
 </project>

@@ -38,7 +38,6 @@ import org.apache.cayenne.project.dbimport.Catalog;
 import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.project.dbimport.ExcludeColumn;
 import org.apache.cayenne.project.dbimport.ExcludeProcedure;
-import org.apache.cayenne.project.dbimport.ExcludeRelationship;
 import org.apache.cayenne.project.dbimport.ExcludeTable;
 import org.apache.cayenne.project.dbimport.FilterContainer;
 import org.apache.cayenne.project.dbimport.IncludeColumn;
@@ -187,7 +186,6 @@ public final class FiltersConfigBuilder {
         for (IncludeTable includeTable : includeTables) {
             IncludeTableFilter filter = new IncludeTableFilter(includeTable.getPattern()
                     , transform(includeTable.getIncludeColumns(), includeTable.getExcludeColumns(), origins)
-                    , transform(Collections.emptyList(), includeTable.getExcludeRelationship(), origins)
             );
             origins.includeTablePattern(includeTable, filter.pattern);
             includeTableFilters.add(filter);
@@ -270,7 +268,6 @@ public final class FiltersConfigBuilder {
         addEmptyElements(engineering);
 
         compactColumnFilters(engineering);
-        compactRelationshipFilters(engineering);
         compactTableFilter(engineering);
         compactProcedureFilter(engineering);
         compactSchemas(engineering);
@@ -327,44 +324,6 @@ public final class FiltersConfigBuilder {
         for (Schema schema : engineering.getSchemas()) {
             schema.getIncludeTables().addAll(engIncludeTables);
             schema.getExcludeTables().addAll(engExcludeTables);
-        }
-    }
-
-    // TODO: CAY-2391 relationship excludes match generated relationship names. A limited, temporary feature,
-    // only available in the Maven, Gradle and Ant configs, waiting for a better solution
-    private static void compactRelationshipFilters(DbImport engineering) {
-        Collection<ExcludeRelationship> engExcludeRelationship = engineering.getExcludeRelationship();
-
-        for(Catalog catalog : engineering.getCatalogs()){
-            Collection<ExcludeRelationship> catalogExcludeRelationship = catalog.getExcludeRelationship();
-
-            for(Schema schema : catalog.getSchemas()){
-                Collection<ExcludeRelationship> schemaExcludeRelationship = schema.getExcludeRelationship();
-
-                for(IncludeTable includeTable : schema.getIncludeTables()) {
-                    includeTable.getExcludeRelationship().addAll(engExcludeRelationship);
-                    includeTable.getExcludeRelationship().addAll(catalogExcludeRelationship);
-                    includeTable.getExcludeRelationship().addAll(schemaExcludeRelationship);
-                }
-            }
-
-            for(IncludeTable includeTable : catalog.getIncludeTables()) {
-                includeTable.getExcludeRelationship().addAll(engExcludeRelationship);
-                includeTable.getExcludeRelationship().addAll(catalogExcludeRelationship);
-            }
-        }
-
-        for (Schema schema : engineering.getSchemas()) {
-            Collection<ExcludeRelationship> schemaExcludeRelationship = schema.getExcludeRelationship();
-
-            for (IncludeTable includeTable : schema.getIncludeTables()) {
-                includeTable.getExcludeRelationship().addAll(engExcludeRelationship);
-                includeTable.getExcludeRelationship().addAll(schemaExcludeRelationship);
-            }
-        }
-
-        for (IncludeTable includeTable : engineering.getIncludeTables()) {
-            includeTable.getExcludeRelationship().addAll(engExcludeRelationship);
         }
     }
 
@@ -427,12 +386,10 @@ public final class FiltersConfigBuilder {
             catalog.clearExcludeProcedures();
             catalog.clearIncludeColumns();
             catalog.clearExcludeColumns();
-            catalog.clearExcludeRelationships();
 
             for (Schema schema : catalog.getSchemas()) {
                 schema.clearIncludeColumns();
                 schema.clearExcludeColumns();
-                schema.clearExcludeRelationships();
             }
         }
 
@@ -442,7 +399,6 @@ public final class FiltersConfigBuilder {
         engineering.clearExcludeProcedures();
         engineering.clearIncludeColumns();
         engineering.clearExcludeColumns();
-        engineering.clearExcludeRelationships();
 
         engineering.getSchemas().clear();
     }
@@ -525,7 +481,6 @@ public final class FiltersConfigBuilder {
                 containers.put(includeTable, container);
                 recordNested(includeTable, container, includeTable.getIncludeColumns());
                 recordNested(includeTable, container, includeTable.getExcludeColumns());
-                recordNested(includeTable, container, includeTable.getExcludeRelationship());
             }
 
             recordRules(container, container.getExcludeTables());
@@ -533,7 +488,6 @@ public final class FiltersConfigBuilder {
             recordRules(container, container.getExcludeColumns());
             recordRules(container, container.getIncludeProcedures());
             recordRules(container, container.getExcludeProcedures());
-            recordRules(container, container.getExcludeRelationship());
         }
 
         private void recordRules(FilterContainer container, Collection<? extends PatternParam> rules) {
@@ -575,7 +529,6 @@ public final class FiltersConfigBuilder {
                 IncludeTable includeTableCopy = new IncludeTable(includeTable.getPattern());
                 includeTableCopy.getIncludeColumns().addAll(includeTable.getIncludeColumns());
                 includeTableCopy.getExcludeColumns().addAll(includeTable.getExcludeColumns());
-                includeTableCopy.getExcludeRelationship().addAll(includeTable.getExcludeRelationship());
                 includeTables.put(includeTableCopy, includeTable);
                 to.addIncludeTable(includeTableCopy);
             }
@@ -585,7 +538,6 @@ public final class FiltersConfigBuilder {
             to.getExcludeColumns().addAll(from.getExcludeColumns());
             to.getIncludeProcedures().addAll(from.getIncludeProcedures());
             to.getExcludeProcedures().addAll(from.getExcludeProcedures());
-            to.getExcludeRelationship().addAll(from.getExcludeRelationship());
 
             copiedContainers.add(to);
             return to;

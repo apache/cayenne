@@ -19,50 +19,32 @@ The first thing you usually want to control during reverse engineering is what e
 
 Briefly, you are able to include/exclude tables, columns and procedures and do it at several levels: default, catalog, schema. Although everything defined at the top level (default rules) will be applied for the nested elements, all rules from the most specific areas will override general rules (i.e. rules from schemas override rules from catalogs and even more override default rules).
 
+The filters are stored in the Cayenne project file, in the `<dbImport>` element of a DataMap. They are used by the Modeler as well as the Maven, Gradle and Ant "cdbimport" tasks. Use the "DB Import" tab of the DataMap in the Modeler to change them, or edit the project file as shown below. If a DataMap has no `<dbImport>`, the entire database is imported.
+
 The following use-cases will provide you a better understanding of how filtering works and how you could use it.
 
 ==== Process everything from schema/catalog
 
-The simplest example of reverse engineering is processing tables from one schema of catalog and there are several options to do this. Basic syntax is described below:
+The simplest example of reverse engineering is processing tables from one schema or catalog. To specify the schema to import:
 
 [source, XML]
 ----
-<dbimport>
-    <!-- Ant/Maven in case you only want to specify the schema to import -->
-    <schema>SCHEMA_NAME</schema>
-
-    <!-- Maven way in case you have nested elements in the schema  -->
+<dbImport>
     <schema>
         <name>SCHEMA_NAME</name>
-        ...
     </schema>
-
-    <!-- Ant way in case you have nested elements in the schema -->
-    <schema name="SCHEMA_NAME">
-        ...
-    </schema>
-</dbimport>
+</dbImport>
 ----
 
-The same options are available for catalogs:
+The same option is available for catalogs:
 
 [source, XML]
 ----
-<dbimport>
-    <!-- Ant/Maven in case you only want to specify the catalog to import -->
-    <catalog>CATALOG_NAME</catalog>
-
-    <!-- Maven way in case you have nested elements in the catalog -->
+<dbImport>
     <catalog>
         <name>CATALOG_NAME</name>
-        ...
     </catalog>
-
-    <!-- Ant way in case you have nested elements in the catalog -->
-    <catalog name="CATALOG_NAME">
-        ...
-    </catalog>
-</dbimport>
+</dbImport>
 ----
 
 NOTE: Current version of reverse engineering doesn't support catalog filtering for Postgres database.
@@ -73,28 +55,42 @@ Cayenne supports combination of different schemas and catalogs, and it filters d
 
 [source, XML]
 ----
-<dbimport>
+<dbImport>
 
     <catalog>
         <name>shop_01</name>
-        <schema>schema-name-01</schema>
-        <schema>schema-name-02</schema>
-        <schema>schema-name-03</schema>
+        <schema>
+            <name>schema-name-01</name>
+        </schema>
+        <schema>
+            <name>schema-name-02</name>
+        </schema>
+        <schema>
+            <name>schema-name-03</name>
+        </schema>
     </catalog>
 
     <catalog>
         <name>shop_02</name>
-        <schema>schema-name-01</schema>
+        <schema>
+            <name>schema-name-01</name>
+        </schema>
     </catalog>
 
     <catalog>
         <name>shop_03</name>
-        <schema>schema-name-01</schema>
-        <schema>schema-name-02</schema>
-        <schema>schema-name-03</schema>
+        <schema>
+            <name>schema-name-01</name>
+        </schema>
+        <schema>
+            <name>schema-name-02</name>
+        </schema>
+        <schema>
+            <name>schema-name-03</name>
+        </schema>
     </catalog>
 
-</dbimport>
+</dbImport>
 ----
 
 In the example above, Cayenne reverse engineering process contains three catalogs named as shop_01, shop_02 and shop_03, each of which has their own schemas. Cayenne will load all data only from the declared catalogs and schemas.
@@ -103,58 +99,76 @@ If you want to load everything from database, you could simply declare catalog s
 
 [source, XML]
 ----
-<dbimport>
+<dbImport>
 
-    <catalog>shop_01</catalog>
-    <catalog>shop_02</catalog>
-    <catalog>shop_03</catalog>
+    <catalog>
+        <name>shop_01</name>
+    </catalog>
+    <catalog>
+        <name>shop_02</name>
+    </catalog>
+    <catalog>
+        <name>shop_03</name>
+    </catalog>
 
-</dbimport>
+</dbImport>
 ----
 
 If you want to do reverse engineering for specific schemas, just remove unwanted schemas from the catalog section. For example, if you want to process schema-name-01 and schema-name-03 schemas only, then you should change reverse engineering section like this.
 
 [source, XML]
 ----
-<dbimport>
+<dbImport>
 
     <catalog>
         <name>shop_01</name>
-        <schema>schema-name-01</schema>
-        <schema>schema-name-03</schema>
+        <schema>
+            <name>schema-name-01</name>
+        </schema>
+        <schema>
+            <name>schema-name-03</name>
+        </schema>
     </catalog>
 
     <catalog>
         <name>shop_02</name>
-        <schema>schema-name-01</schema>
+        <schema>
+            <name>schema-name-01</name>
+        </schema>
     </catalog>
 
     <catalog>
         <name>shop_03</name>
-        <schema>schema-name-01</schema>
-        <schema>schema-name-03</schema>
+        <schema>
+            <name>schema-name-01</name>
+        </schema>
+        <schema>
+            <name>schema-name-03</name>
+        </schema>
     </catalog>
 
-</dbimport>
+</dbImport>
 ----
 
-==== Including and Excluding tables, columns, procedures and relationships
+==== Including and Excluding tables, columns and procedures
 
 Cayenne reverse engineering let you fine tune table, columns and stored procedures names that you need to import to your model file. In every filter you can use regexp syntax. Here is some examples of configuration for common tasks.
 
-1)  Include tables with ‘CRM_’ prefix if you are working in that domain of application:
-
-[source, XML]
-----
-<includeTable>CRM_.*</includeTable>
-----
-
-2) Include tables with ‘_LOOKUP’ suffix
+1) Include tables with ‘CRM_’ prefix if you are working in that domain of application:
 
 [source, XML]
 ----
 <includeTable>
-    <pattern>.*_LOOKUP</pattern>
+    <name>CRM_.*</name>
+</includeTable>
+----
+
+2) Include tables with ‘_LOOKUP’ suffix:
+
+[source, XML]
+----
+<includeTable>
+    <name>.*_LOOKUP</name>
 </includeTable>
 ----
 
@@ -186,20 +200,18 @@ Cayenne reverse engineering let you fine tune table, columns and stored procedur
 [source, XML]
 ----
 <includeTable>
-    <pattern>table pattern</pattern>
+    <name>table pattern</name>
     <includeColumn>includeColumn01</includeColumn>
     <excludeColumn>excludeColumn01</excludeColumn>
 </includeTable>
 ----
 
-7) Include stored procedures:
+7) Include stored procedures. By default, they are not imported:
 
 [source, XML]
 ----
 <includeProcedure>includeProcedure01</includeProcedure>
-<includeProcedure>
-    <pattern>includeProcedure03</pattern>
-</includeProcedure>
+<includeProcedure>report_.*</includeProcedure>
 ----
 
 8) Exclude stored procedures by pattern:
@@ -207,39 +219,12 @@ Cayenne reverse engineering let you fine tune table, columns and stored procedur
 [source, XML]
 ----
 <excludeProcedure>excludeProcedure01</excludeProcedure>
-<excludeProcedure>
-    <pattern>excludeProcedure03</pattern>
-</excludeProcedure>
+<excludeProcedure>tmp_.*</excludeProcedure>
 ----
 
-9) Exclude relationships:
-[source, XML]
-----
-<excludeRelationship>excludeRelationship01</excludeRelationship>
-<excludeRelationship>
-    <pattern>excludeRelationship03</pattern>
-</excludeRelationship>
-----
+Note that `<includeTable>` contains its pattern in the `<name>` element, while the rest of the filters contain it directly.
 
-All filtering tags `<includeTable>`, `<excludeTable>`, `<includeColumn>`, `<excludeColumn>`, `<includeProcedure>`, `<excludeProcedure>` and `<excludeRelationship>` have 2 ways to pass filtering RegExp.
-
-1) text inside tag
-
-[source, XML]
-----
- <includeTable>CRM_.*</includeTable>
-----
-
-2) pattern inner tag
-
-[source, XML]
-----
-  <includeTable>
-         <pattern>.*_LOOKUP</pattern>
-     </includeTable>
-----
-
-All filtering tags can be placed inside schema and catalog tags, but also inside `<dbimport>` tag. It means that filtering rules will be applied for all schemas and catalogs.
+All filters can be placed inside `<schema>` and `<catalog>`, where they go before the `<name>`, but also directly inside `<dbImport>`. In the latter case the filtering rules are applied to all schemas and catalogs.
 
 ==== Complete filtering example
 
@@ -247,22 +232,28 @@ Initially, let’s make a small sample. Consider the following reverse engineeri
 
 [source, XML]
 ----
-<dbimport>
-    <catalog>shop-01</catalog>
-</dbimport>
+<dbImport>
+    <catalog>
+        <name>shop-01</name>
+    </catalog>
+</dbImport>
 ----
 
-In this case reverse engineering will not filter anything from the shop-01 catalog. If you really want to filter database columns, tables, stored procedures and relationships, you could do it in the following way.
+In this case reverse engineering will not filter anything from the shop-01 catalog. If you really want to filter database columns, tables and stored procedures, you could do it in the following way.
 
 [source, XML]
 ----
-<dbimport>
-    <catalog>shop-01</catalog>
+<dbImport>
     <catalog>
-        <name>shop-02</name>
-        <includeTable>includeTable-01</includeTable>
+        <name>shop-01</name>
     </catalog>
-</dbimport>
+    <catalog>
+        <includeTable>
+            <name>includeTable-01</name>
+        </includeTable>
+        <name>shop-02</name>
+    </catalog>
+</dbImport>
 ----
 
 Then Cayenne will do reverse engineering for both shop-01 and shop-02 catalogs. First catalog will not be processed for filtering, but the second catalog will be processed with “includeTable-01” filter.
@@ -271,116 +262,44 @@ Let’s assume you have a lot of table prefixes with the same names. Cayenne all
 
 [source, XML]
 ----
-<dbimport>
+<dbImport>
 
-    <catalog>shop-01</catalog>
+    <catalog>
+        <name>shop-01</name>
+    </catalog>
 
     <catalog>
         <name>shop-02</name>
     </catalog>
 
     <catalog>
-        <name>shop-03</name>
-        <includeTable>includeTable-01</includeTable>
-
         <includeTable>
-            <pattern>includeTable-02</pattern>
+            <name>includeTable-01</name>
         </includeTable>
-
         <includeTable>
-            <pattern>includeTable-03</pattern>
+            <name>includeTable-02.*</name>
             <includeColumn>includeColumn-01</includeColumn>
             <excludeColumn>excludeColumn-01</excludeColumn>
         </includeTable>
 
         <excludeTable>excludeTable-01</excludeTable>
-
-        <excludeTable>
-            <pattern>excludeTable-02</pattern>
-        </excludeTable>
+        <excludeTable>excludeTable-02.*</excludeTable>
 
         <includeColumn>includeColumn-01</includeColumn>
-
-        <includeColumn>
-            <pattern>includeColumn-02</pattern>
-        </includeColumn>
+        <includeColumn>includeColumn-02.*</includeColumn>
 
         <excludeColumn>excludeColumn-01</excludeColumn>
-
-        <excludeColumn>
-            <pattern>excludeColumn-02</pattern>
-        </excludeColumn>
+        <excludeColumn>excludeColumn-02.*</excludeColumn>
 
         <includeProcedure>includeProcedure-01</includeProcedure>
-
-        <includeProcedure>
-            <pattern>includeProcedure-02</pattern>
-        </includeProcedure>
+        <includeProcedure>includeProcedure-02.*</includeProcedure>
 
         <excludeProcedure>excludeProcedure-01</excludeProcedure>
+        <excludeProcedure>excludeProcedure-02.*</excludeProcedure>
 
-        <excludeProcedure>
-            <pattern>excludeProcedure-02</pattern>
-        </excludeProcedure>
-
-        <excludeRelationship>excludeRelationship-01</excludeRelationship>
-
-        <excludeRelationship>
-            <pattern>excludeRelationship-02</pattern>
-        </excludeRelationship>
-
+        <name>shop-03</name>
     </catalog>
-</dbimport>
+</dbImport>
 ----
 
-The example above should provide you more idea about how to use filtering and patterns in Cayenne reverse engineering. You could notice that this example demonstrates you the "name" and "pattern" configurations. Yes, you could use these as separates xml element and xml attributes.
-
-The cdbimport will execute reverse engineering task for all entities from “shop-01” and “shop-02”, including tables, views, stored procedures and table columns. As “shop-03” has variety filter tags, entities from this catalog will be filtered by cdbimport.
-
-==== Ant configuration example
-
-Here is config sample for `Ant` task:
-
-[source, XML]
-----
-<!-- inside <cdbimport> tag -->
-<catalog>shop-01</catalog>
-
-<catalog name="shop-02"/>
-
-<catalog name="shop-03">
-
-    <includeTable>includeTable-01</includeTable>
-    <includeTable pattern="includeTable-02"/>
-
-    <includeTable pattern="includeTable-03">
-        <includeColumn>includeColumn-01</includeColumn>
-        <excludeColumn>excludeColumn-01</excludeColumn>
-    </includeTable>
-
-    <excludeTable>excludeTable-01</excludeTable>
-    <excludeTable pattern="excludeTable-02"/>
-
-    <includeColumn>includeColumn-01</includeColumn>
-    <includeColumn pattern="includeColumn-02"/>
-
-    <excludeColumn>excludeColumn-01</excludeColumn>
-    <excludeColumn pattern="excludeColumn-02"/>
-
-    <includeProcedure>includeProcedure-01</includeProcedure>
-    <includeProcedure pattern="includeProcedure-02"/>
-
-    <excludeProcedure>excludeProcedure-01</excludeProcedure>
-    <excludeProcedure pattern="excludeProcedure-02"/>
-
-    <excludeRelationship>excludeRelationship-01</excludeRelationship>
-    <excludeRelationship pattern="excludeRelationship-02"/>
-
-</catalog>
-----
-
-NOTE: In Ant task configuration all filter tags located inside root tag `<cdbimport>` as there is no `<dbimport>` tag.
-
-
-
-
+The cdbimport will execute reverse engineering task for all entities from “shop-01” and “shop-02”, including tables, views and table columns. As “shop-03” has variety filter tags, entities from this catalog will be filtered by cdbimport.

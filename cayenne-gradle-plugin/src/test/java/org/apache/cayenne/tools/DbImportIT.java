@@ -25,6 +25,7 @@ import java.io.InputStreamReader;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -90,7 +91,7 @@ public class DbImportIT extends BaseTaskIT {
     public void simpleDbTaskSuccess() throws Exception {
         String dbUrl = prepareDerbyDatabase("test_map_db");
         File projectFile = new File(projectDir.getAbsolutePath() + "/cayenne-datamap.xml");
-        assertFalse(projectFile.exists());
+        copyProject("cayenne-dbimport_exclude_table.xml", projectFile);
 
         GradleRunner runner = createRunner("dbimport_simple_db", "cdbimport", "--info", "-PdbUrl=" + dbUrl);
 
@@ -112,12 +113,12 @@ public class DbImportIT extends BaseTaskIT {
     }
 
     @Test
-    public void excludeRelDbTaskSuccess() throws Exception {
+    public void ignoredSettings() throws Exception {
         String dbUrl = prepareDerbyDatabase("exclude_Table");
         File projectFile = new File(projectDir.getAbsolutePath() + "/cayenne-datamap.xml");
         assertFalse(projectFile.exists());
 
-        GradleRunner runner = createRunner("dbimport_excludeRel", "cdbimport", "--info", "-PdbUrl=" + dbUrl);
+        GradleRunner runner = createRunner("dbimport_ignored_settings", "cdbimport", "--info", "-PdbUrl=" + dbUrl);
 
         BuildResult result = runner.build();
 
@@ -129,13 +130,17 @@ public class DbImportIT extends BaseTaskIT {
         // Check few lines from reverse engineering output
         assertTrue(result.getOutput().contains("Table: SCHEMA_01.TEST1"));
         assertTrue(result.getOutput().contains("Table: SCHEMA_01.TEST2"));
+        assertTrue(result.getOutput().contains("Db Relationship : toMany (TEST1.ID, TEST2.TEST1_ID)"));
+
+        assertTrue(result.getOutput().contains("The following 'cdbimport' settings are no longer supported in the "
+                + "build file and are ignored: excludeTable, excludeTables, schema, skipRelationshipsLoading."));
     }
 
     @Test
     public void withProjectTaskSuccess() throws Exception {
         String dbUrl = prepareDerbyDatabase("test_project_db");
         File project = new File(projectDir.getAbsolutePath() + "/cayenne-project.xml");
-        assertFalse(project.exists());
+        copyProject("cayenne-dbimport_exclude_table.xml", project);
 
         GradleRunner runner = createRunner("dbimport_with_project", "cdbimport", "--info", "-PdbUrl=" + dbUrl);
 
@@ -157,6 +162,11 @@ public class DbImportIT extends BaseTaskIT {
         assertFalse(result.getOutput().contains("Create Table         PAINTING1"));
         assertTrue(result.getOutput().contains("Skip relation: '.APP.PAINTING1.ARTIST_ID -> .APP.ARTIST.ARTIST_ID # 1'"));
         assertTrue(result.getOutput().contains("Migration Complete Successfully."));
+    }
+
+    private void copyProject(String resource, File projectFile) throws Exception {
+        URL url = Objects.requireNonNull(getClass().getResource(resource), "Resource not found: " + resource);
+        Files.copy(Path.of(url.toURI()), projectFile.toPath());
     }
 
     private String prepareDerbyDatabase(String sqlFile) throws Exception {

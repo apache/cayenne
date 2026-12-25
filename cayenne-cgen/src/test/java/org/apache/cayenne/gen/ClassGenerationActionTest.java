@@ -22,6 +22,8 @@ package org.apache.cayenne.gen;
 import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -80,6 +82,24 @@ public class ClassGenerationActionTest extends CgenCase {
 				getUnitTestInjector().getInstance(MetadataUtils.class),
 				NOPLogger.NOP_LOGGER,
 				writers);
+	}
+
+	@Test
+	public void encoding() throws Exception {
+		ObjEntity entity = new ObjEntity("TE1");
+		entity.setClassName("org.example.TestClass1");
+		cgenConfiguration.setOutputDir(tempFolder.toPath());
+		Path superclass = tempFolder.toPath().resolve("org/example/auto/_TestClass1.java");
+
+		ClassGenerationAction action = newAction();
+		action.setDefaultEncoding("UTF-16LE");
+		action.execute(new EntityArtifact(entity));
+		assertTrue(Files.readString(superclass, StandardCharsets.UTF_16LE).contains("class _TestClass1"));
+
+		// the configuration takes precedence
+		cgenConfiguration.setEncoding("UTF-16BE");
+		action.execute(new EntityArtifact(entity));
+		assertTrue(Files.readString(superclass, StandardCharsets.UTF_16BE).contains("class _TestClass1"));
 	}
 
 	@Test

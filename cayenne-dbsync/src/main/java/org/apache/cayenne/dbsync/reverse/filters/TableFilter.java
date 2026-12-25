@@ -57,16 +57,6 @@ public class TableFilter {
         return include.columnsFilter;
     }
 
-    /**
-     * @since 4.1
-     */
-    public PatternFilter getIncludeTableRelationshipFilter(String tableName) {
-        IncludeTableFilter include = getIncludeTableFilter(tableName);
-        if (include == null) return null;
-
-        return include.relationshipFilter;
-    }
-
     private IncludeTableFilter getIncludeTableFilter(String tableName) {
         IncludeTableFilter include = null;
         for (IncludeTableFilter p : includes) {

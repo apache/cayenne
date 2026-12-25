@@ -10,5 +10,11 @@
 		<objEntity name="Table1" className="Table1" dbEntityName="TABLE1">
 			<objAttribute name="t1Name" type="java.lang.String" dbAttributePath="T1_NAME"/>
 		</objEntity>
+		<dbImport>
+			<includeTable>
+				<name>.*</name>
+			</includeTable>
+			<includeProcedure>PROC</includeProcedure>
+		</dbImport>
 	</dataMap>
 </project>

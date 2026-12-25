@@ -13,5 +13,10 @@
 			<comment>test</comment>
 			<objAttribute name="col2" type="java.lang.String" dbAttributePath="COL2"/>
 		</objEntity>
+		<dbImport>
+			<schema>
+				<name>SCHEMA_01</name>
+			</schema>
+		</dbImport>
 	</dataMap>
 </project>

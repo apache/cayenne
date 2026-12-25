@@ -19,87 +19,42 @@
 
 package org.apache.cayenne.tools.model;
 
-import org.apache.cayenne.project.dbimport.DbImport;
+import groovy.lang.MissingMethodException;
+import groovy.lang.MissingPropertyException;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class DbImportConfigTest {
 
     @Test
-    public void toEmptyDbImport() throws Exception {
+    public void namingStrategy() {
         DbImportConfig config = new DbImportConfig();
-        DbImport rr = config.toDbImport();
+        assertNull(config.getNamingStrategy());
 
-        assertNotNull(rr);
-
-        assertEquals(0, rr.getCatalogs().size());
-        assertEquals(0, rr.getSchemas().size());
-        assertEquals(0, rr.getIncludeTables().size());
-        assertEquals(0, rr.getExcludeTables().size());
-        assertEquals(0, rr.getIncludeColumns().size());
-        assertEquals(0, rr.getExcludeColumns().size());
-        assertEquals(0, rr.getIncludeProcedures().size());
-        assertEquals(0, rr.getExcludeProcedures().size());
-
-        assertNull(rr.getDefaultPackage());
-        assertNull(rr.getMeaningfulPkTables());
-        assertFalse(rr.getSkipPrimaryKeyLoading());
-        assertFalse(rr.getSkipRelationshipsLoading());
-        assertEquals("", rr.getStripFromTableNames());
-        assertArrayEquals(new String[0], rr.getTableTypes());
-
-        assertFalse(rr.isForceDataMapCatalog());
-        assertFalse(rr.isForceDataMapSchema());
-        assertFalse(rr.isUseJava7Types());
-
-        assertTrue(rr.isEmptyContainer());
+        config.namingStrategy("com.example.naming");
+        assertEquals("com.example.naming", config.getNamingStrategy());
+        assertEquals(Set.of(), config.getIgnoredSettings());
     }
 
     @Test
-    public void toDbImport() throws Exception {
+    public void ignoredSettings() {
         DbImportConfig config = new DbImportConfig();
+        config.propertyMissing("defaultPackage", "com.example");
+        config.methodMissing("excludeTable", new Object[]{"A"});
+        config.methodMissing("excludeTable", new Object[]{"B"});
 
-        config.catalog("catalog1");
-        config.schema("schema1");
-
-        config.setDefaultPackage("com.example.package");
-        config.setMeaningfulPkTables("pk_tables");
-        config.setSkipPrimaryKeyLoading(true);
-        config.setSkipRelationshipsLoading(true);
-        config.setStripFromTableNames("strip");
-        config.tableType("table");
-        config.tableTypes("view", "alias");
-
-        config.setForceDataMapCatalog(true);
-        config.setForceDataMapSchema(true);
-        config.setUseJava7Types(true);
-
-        DbImport rr = config.toDbImport();
-
-        assertNotNull(rr);
-
-        assertEquals(1, rr.getCatalogs().size());
-        assertEquals("catalog1", rr.getCatalogs().iterator().next().getName());
-        assertEquals(1, rr.getSchemas().size());
-        assertEquals("schema1", rr.getSchemas().iterator().next().getName());
-        assertEquals(0, rr.getIncludeTables().size());
-        assertEquals(0, rr.getExcludeTables().size());
-        assertEquals(0, rr.getIncludeColumns().size());
-        assertEquals(0, rr.getExcludeColumns().size());
-        assertEquals(0, rr.getIncludeProcedures().size());
-        assertEquals(0, rr.getExcludeProcedures().size());
-
-        assertEquals("com.example.package", rr.getDefaultPackage());
-        assertEquals("pk_tables", rr.getMeaningfulPkTables());
-        assertTrue(rr.getSkipPrimaryKeyLoading());
-        assertTrue(rr.getSkipRelationshipsLoading());
-        assertEquals("strip", rr.getStripFromTableNames());
-        assertArrayEquals(new String[]{"table", "view", "alias"}, rr.getTableTypes());
-
-        assertTrue(rr.isForceDataMapCatalog());
-        assertTrue(rr.isForceDataMapSchema());
-        assertTrue(rr.isUseJava7Types());
+        assertEquals(Set.of("defaultPackage", "excludeTable"), config.getIgnoredSettings());
     }
 
+    @Test
+    public void unknownSettings() {
+        DbImportConfig config = new DbImportConfig();
+        assertThrows(MissingPropertyException.class, () -> config.propertyMissing("unknown", "x"));
+        assertThrows(MissingMethodException.class, () -> config.methodMissing("unknown", new Object[]{"x"}));
+    }
 }

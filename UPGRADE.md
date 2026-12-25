@@ -521,6 +521,26 @@
    The `namingStrategy` parameter of the Maven, Gradle and Ant DB import is still supported. It is no longer
    overridden by the project settings.
 
+*  Per [CAY-3113](https://issues.apache.org/jira/browse/CAY-3113) the class generation and DB import settings are only
+   read from the project XML (`<cgen>` and `<dbImport>` of a DataMap). In the Maven, Gradle and Ant build files `cgen`
+   only supports `cayenneProject`, `dataMap` and `additionalProjects`, and `cdbimport` only supports `cayenneProject`,
+   `dataMap`, `dialect`, `namingStrategy` and the DB connection settings. All other parameters are ignored with a
+   warning. If your build files have any, move them to the project with the `cayenne-upgrade` AI skill, in the
+   "Class Generation" and "DB Import" tabs of the DataMap in the Modeler, or manually, and delete them from the build
+   files. Pay attention to these differences:
+
+   * `cgen` `destDir` is relative to the directory of the project file. Set it when adding a `<cgen>`, e.g. to
+     `../java`. The default is the directory of the project file, not `src/main/java`.
+   * `cgen` `includeEntities`, `excludeEntities`, `excludeEmbeddables` patterns are replaced with the exact names of the
+     excluded entities and embeddables.
+   * `cgen` templates are stored in the project as text, not as file paths.
+   * `cgen` `mode` "datamap" is replaced with "all", with all entities and embeddables excluded.
+   * `cdbimport` `excludeRelationship` is removed with no replacement. The only related option is
+     `skipRelationshipsLoading`, that turns off the import of all relationships.
+
+   When a DataMap has no `<dbImport>`, the entire database is imported. When it has no `<cgen>`, the classes are
+   generated with the default settings.
+
 ## Upgrading from 4.2 to 5.0
 
 Cayenne 5.0 removes a lot of legacy API and changes the project structure. Read (or, more likely, feed the notes below 

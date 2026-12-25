@@ -14,5 +14,8 @@
 		</objEntity>
 		<objEntity name="B" className="B" dbEntityName="B">
 		</objEntity>
+		<dbImport>
+			<skipPrimaryKeyLoading>true</skipPrimaryKeyLoading>
+		</dbImport>
 	</dataMap>
 </project>

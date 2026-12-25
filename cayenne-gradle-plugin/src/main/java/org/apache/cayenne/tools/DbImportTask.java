@@ -19,24 +19,18 @@
 
 package org.apache.cayenne.tools;
 
-import javax.sql.DataSource;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
 import groovy.lang.Closure;
-import org.apache.cayenne.db.DatabaseFactories;
-import org.apache.cayenne.db.Database;
 import org.apache.cayenne.dbsync.DbSyncModule;
 import org.apache.cayenne.dbsync.reverse.configuration.ToolsModule;
 import org.apache.cayenne.dbsync.reverse.dbimport.DbImportAction;
 import org.apache.cayenne.dbsync.reverse.dbimport.DbImportConfiguration;
-import org.apache.cayenne.dbsync.reverse.dbimport.DbImportConfigurationValidator;
 import org.apache.cayenne.dbsync.reverse.dbimport.DbImportModule;
-import org.apache.cayenne.dbsync.reverse.filters.FiltersConfigBuilder;
 import org.apache.cayenne.di.ClassLoaderManager;
 import org.apache.cayenne.di.Injector;
-import org.apache.cayenne.project.dbimport.DbImport;
 import org.apache.cayenne.tools.model.DataSourceConfig;
 import org.apache.cayenne.tools.model.DbImportConfig;
 import org.apache.cayenne.util.Util;
@@ -77,12 +71,6 @@ public class DbImportTask extends BaseCayenneTask {
     @Internal
     private DbImportConfig config = new DbImportConfig();
 
-    /**
-     * An object that contains reverse engineering rules.
-     */
-    @Internal
-    private DbImport dbImport;
-
     public DbImportTask() {
         // this task should be executed every invocation, so it is never up to date.
         getOutputs().upToDateWhen(task -> false);
@@ -103,23 +91,11 @@ public class DbImportTask extends BaseCayenneTask {
 
         final DbImportConfiguration config = createConfig();
 
-        DatabaseFactories databaseFactories = injector.getInstance(DatabaseFactories.class);
-        try {
-            DataSource dataSource = config.createDataSource();
-            Database database = databaseFactories.database(config.getDialect(), null, dataSource, null);
-            config.setFiltersConfig(new FiltersConfigBuilder(dbImport)
-                    .dataSource(dataSource)
-                    .database(database)
-                    .build());
-        } catch (Exception e) {
-            throw new TaskExecutionException(this, e);
-        }
-
-        final DbImportConfigurationValidator validator = new DbImportConfigurationValidator(dbImport, config, injector);
-        try {
-            validator.validate();
-        } catch (Exception ex) {
-            throw new TaskExecutionException(this, ex);
+        if (!this.config.getIgnoredSettings().isEmpty()) {
+            getLogger().warn("The following 'cdbimport' settings are no longer supported in the build file and are "
+                    + "ignored: "
+                    + String.join(", ", this.config.getIgnoredSettings())
+                    + ". Define them in the <dbImport> section of the DataMap in the Cayenne project file.");
         }
 
         try {
@@ -140,28 +116,14 @@ public class DbImportTask extends BaseCayenneTask {
 
     DbImportConfiguration createConfig() {
 
-        dbImport = config.toDbImport();
-
         DbImportConfiguration config = new DbImportConfiguration();
-        if (dbImport.getCatalogs().size() == 0 && dbImport.isEmptyContainer()) {
-            config.setUseDataMapDbImport(true);
-        }
         config.setDialect(dialect);
         config.setDriver(dataSource.getDriver());
         config.setLogger(getLogger());
         config.setPassword(dataSource.getPassword());
         config.setUrl(dataSource.getUrl());
         config.setUsername(dataSource.getUsername());
-        config.setSkipRelationshipsLoading(dbImport.getSkipRelationshipsLoading());
-        config.setSkipPrimaryKeyLoading(dbImport.getSkipPrimaryKeyLoading());
-        config.setStripFromTableNames(dbImport.getStripFromTableNames());
-        config.setTableTypes(dbImport.getTableTypes());
-        config.setMeaningfulPkTables(dbImport.getMeaningfulPkTables());
         config.setNamingStrategy(this.config.getNamingStrategy());
-        config.setForceDataMapCatalog(dbImport.isForceDataMapCatalog());
-        config.setForceDataMapSchema(dbImport.isForceDataMapSchema());
-        config.setDefaultPackage(dbImport.getDefaultPackage());
-        config.setUseJava7Types(dbImport.isUseJava7Types());
         config.setCayenneProject(getCayenneProjectFile());
         config.setDataMapName(getDataMap());
 
@@ -230,9 +192,5 @@ public class DbImportTask extends BaseCayenneTask {
     @Deprecated(since = "6.0")
     public void adapter(String adapter) {
         setAdapter(adapter);
-    }
-
-    public DbImport getDbImport() {
-        return dbImport;
     }
 }
