@@ -23,7 +23,6 @@ import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.modeler.ui.action.CreateDataMapAction;
 import org.apache.cayenne.modeler.ui.action.RemoveAction;
 import org.apache.cayenne.modeler.project.ProjectSession;
-import org.apache.cayenne.modeler.event.display.ProjectDisplayEvent;
 
 import javax.swing.undo.CannotRedoException;
 import javax.swing.undo.CannotUndoException;
@@ -46,15 +45,14 @@ public class CreateDataMapUndoableEdit extends CayenneUndoableEdit {
 
     @Override
     public void redo() throws CannotRedoException {
-        CreateDataMapAction.onMapCreated(this, session, map);
+        CreateDataMapAction.addDataMap(this, session, map);
+        session.navigator().goTo(map);
     }
 
     @Override
     public void undo() throws CannotUndoException {
         RemoveAction action = globalActions.getAction(RemoveAction.class);
-
-        session.displayProject(new ProjectDisplayEvent(this, project));
-
         action.removeDataMap(map);
+        session.navigator().leaveRemoved(project, map);
     }
 }

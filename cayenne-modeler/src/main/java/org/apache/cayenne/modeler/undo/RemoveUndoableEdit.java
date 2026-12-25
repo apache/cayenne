@@ -36,6 +36,7 @@ import org.apache.cayenne.modeler.ui.action.CreateProcedureAction;
 import org.apache.cayenne.modeler.ui.action.CreateQueryAction;
 import org.apache.cayenne.modeler.ui.action.CreateRelationshipAction;
 import org.apache.cayenne.modeler.ui.action.RemoveAction;
+import org.apache.cayenne.project.ProjectNode;
 
 import javax.swing.undo.CannotRedoException;
 import javax.swing.undo.CannotUndoException;
@@ -46,6 +47,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
+/**
+ * Removal of a single object: a DataMap, or an object of a DataMap.
+ */
 public class RemoveUndoableEdit extends CayenneUndoableEdit {
 
     private DataMap map;
@@ -62,7 +66,7 @@ public class RemoveUndoableEdit extends CayenneUndoableEdit {
     private final Map<ObjEntity, List<ObjRelationship>> objRelationshipMap = new HashMap<>();
 
     private enum REMOVE_MODE {
-        OBJECT_ENTITY, DB_ENTITY, QUERY, PROCEDURE, MAP_FROM_PROJECT, PROJECT, EMBEDDABLE
+        OBJECT_ENTITY, DB_ENTITY, QUERY, PROCEDURE, MAP_FROM_PROJECT, EMBEDDABLE
     }
 
     private final REMOVE_MODE mode;
@@ -100,7 +104,9 @@ public class RemoveUndoableEdit extends CayenneUndoableEdit {
         for (ObjEntity objEnt : map.getObjEntities()) {
             for (ObjRelationship rel : objEnt.getRelationships()) {
                 for (DbRelationship dbRel : rel.getDbRelationships()) {
-                    if (dbRel.getTargetEntity() == dbEntity) {
+                    // the name is checked first, as looking up an entity that is already gone is slow
+                    if (dbEntity.getName().equals(dbRel.getTargetEntityName())
+                            && dbRel.getTargetEntity() == dbEntity) {
                         dbRelationshipMap.computeIfAbsent(dbRel.getSourceEntity(), k -> new LinkedList<>());
                         dbRelationshipMap.get(dbRel.getSourceEntity()).add(dbRel);
                         break;
@@ -144,8 +150,6 @@ public class RemoveUndoableEdit extends CayenneUndoableEdit {
                 return "Remove Procedure";
             case MAP_FROM_PROJECT:
                 return "Remove DataMap";
-            case PROJECT:
-                return "Remove Project";
             case EMBEDDABLE:
                 return "Remove Embeddable";
             default:
@@ -156,6 +160,31 @@ public class RemoveUndoableEdit extends CayenneUndoableEdit {
 
     @Override
     public void redo() throws CannotRedoException {
+        remove();
+        session.navigator().leaveRemoved(mode == REMOVE_MODE.MAP_FROM_PROJECT ? project : map, removed());
+    }
+
+    @Override
+    public void undo() throws CannotUndoException {
+        restore();
+        session.navigator().goTo(removed());
+    }
+
+    private ProjectNode removed() {
+        return switch (mode) {
+            case OBJECT_ENTITY -> objEntity;
+            case DB_ENTITY -> dbEntity;
+            case QUERY -> query;
+            case PROCEDURE -> procedure;
+            case MAP_FROM_PROJECT -> map;
+            case EMBEDDABLE -> embeddable;
+        };
+    }
+
+    /**
+     * Removes the object again, with no navigation.
+     */
+    void remove() {
         RemoveAction action = globalActions.getAction(RemoveAction.class);
 
         switch (this.mode) {
@@ -180,8 +209,10 @@ public class RemoveUndoableEdit extends CayenneUndoableEdit {
         }
     }
 
-    @Override
-    public void undo() throws CannotUndoException {
+    /**
+     * Puts the object back, with no navigation.
+     */
+    void restore() {
 
         CreateRelationshipAction relationshipAction = globalActions.getAction(CreateRelationshipAction.class);
 
@@ -190,42 +221,41 @@ public class RemoveUndoableEdit extends CayenneUndoableEdit {
                 for (Entry<ObjEntity, List<ObjRelationship>> entry : objRelationshipMap.entrySet()) {
                     ObjEntity objEntity = entry.getKey();
                     for (ObjRelationship rel : entry.getValue()) {
-                        relationshipAction.createObjRelationship(objEntity, rel);
+                        relationshipAction.addObjRelationship(objEntity, rel);
                     }
                 }
                 CreateObjEntityAction action = globalActions.getAction(CreateObjEntityAction.class);
-                action.createObjEntity(map, objEntity);
+                action.addObjEntity(map, objEntity);
                 break;
             }
             case DB_ENTITY: {
                 for (Entry<DbEntity, List<DbRelationship>> entry : dbRelationshipMap.entrySet()) {
                     DbEntity dbEntity = entry.getKey();
                     for (DbRelationship rel : entry.getValue()) {
-                        relationshipAction.createDbRelationship(dbEntity, rel);
+                        relationshipAction.addDbRelationship(dbEntity, rel);
                     }
                 }
                 CreateDbEntityAction action = globalActions.getAction(CreateDbEntityAction.class);
-                action.createEntity(map, dbEntity);
+                action.addDbEntity(map, dbEntity);
                 break;
             }
             case QUERY: {
-                this.project = session.project();
                 CreateQueryAction action = globalActions.getAction(CreateQueryAction.class);
-                action.createQuery(project, map, query);
+                action.addQuery(map, query);
                 break;
             }
             case PROCEDURE: {
                 CreateProcedureAction action = globalActions.getAction(CreateProcedureAction.class);
-                action.createProcedure(map, procedure);
+                action.addProcedure(map, procedure);
                 break;
             }
             case MAP_FROM_PROJECT: {
-                CreateDataMapAction.onMapCreated(this, session, map);
+                CreateDataMapAction.addDataMap(this, session, map);
                 break;
             }
             case EMBEDDABLE: {
                 CreateEmbeddableAction action = globalActions.getAction(CreateEmbeddableAction.class);
-                action.createEmbeddable(map, embeddable);
+                action.addEmbeddable(map, embeddable);
                 break;
             }
         }

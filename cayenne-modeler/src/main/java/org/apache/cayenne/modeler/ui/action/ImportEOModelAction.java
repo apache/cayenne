@@ -39,7 +39,6 @@ import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.map.ObjEntity;
 import org.apache.cayenne.map.NamedQuery;
 import org.apache.cayenne.modeler.Application;
-import org.apache.cayenne.modeler.event.display.DataMapDisplayEvent;
 import org.apache.cayenne.modeler.event.model.DbEntityEvent;
 import org.apache.cayenne.modeler.event.model.ObjEntityEvent;
 import org.apache.cayenne.modeler.event.model.QueryEvent;
@@ -207,11 +206,7 @@ public class ImportEOModelAction extends AppAction {
                 session.fireQueryEvent(QueryEvent.ofRemove(src, q));
             }
 
-            session.displayDataMap(new DataMapDisplayEvent(
-                    app.getFrame(),
-                    session
-                            .project(),
-                    map));
+            session.navigator().goTo(map);
         } else {
             // fix DataMap name, as there maybe a map with the same name already
             ProjectNode root = session.project();
@@ -220,8 +215,8 @@ public class ImportEOModelAction extends AppAction {
                     .preferredName(map.getName())
                     .build());
 
-            CreateDataMapAction.onNewMapCreated(app.getFrame(), getProjectSession(), map);
-
+            CreateDataMapAction.addNewDataMap(app.getFrame(), session, map);
+            session.navigator().goTo(map);
         }
     }
 

@@ -110,3 +110,13 @@ selected tool.
 The dock belongs to the project. With no project open it is hidden. When a project opens, the tools that were open
 before come back (not for a new project), plus any tool with something to report (e.g. Problems after a validation
 that finds problems). Closing the project hides the dock, but doesn't forget its tools.
+
+## 9. Navigation
+
+- **Whoever starts an operation decides where it ends.** An action, an undo edit or an import adds or removes all its
+  objects first, and then goes to the result with one `ProjectNavigator.goTo(..)`, no matter how many objects it
+  changed.
+- **Model events don't navigate.** The project tree and the editors update what they show on `fire..Event(..)`, but
+  adding or removing an object never opens another one.
+- After removing one object, go to its neighbor with `ProjectNavigator.leaveRemoved(..)`; after removing many, go to
+  their parent.

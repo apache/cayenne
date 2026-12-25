@@ -18,18 +18,41 @@
  ****************************************************************/
 package org.apache.cayenne.modeler.undo;
 
-import javax.swing.undo.CompoundEdit;
+import org.apache.cayenne.modeler.project.ProjectSession;
+import org.apache.cayenne.modeler.ui.action.PasteAction;
 
-public class PasteCompoundUndoableEdit extends CompoundEdit {
-    
+import java.util.List;
 
-	@Override
-    public boolean canRedo() {
-        return true;
+/**
+ * Paste of several objects at once. Goes to where they are pasted once, instead of going to each of the objects.
+ */
+public class PasteCompoundUndoableEdit extends CayenneUndoableEdit {
+
+    private final List<PasteUndoableEdit> edits;
+
+    public PasteCompoundUndoableEdit(ProjectSession session, List<PasteUndoableEdit> edits) {
+        super(session);
+        this.edits = edits;
     }
-    
+
     @Override
-    public boolean isInProgress() {
-        return false;
+    public void undo() {
+        edits.reversed().forEach(PasteUndoableEdit::remove);
+        if (edits.getFirst().isPastedToTree()) {
+            session.navigator().goTo(edits.getFirst().where());
+        }
+    }
+
+    @Override
+    public void redo() {
+        edits.forEach(PasteUndoableEdit::paste);
+        globalActions.getAction(PasteAction.class).goToPasted(
+                edits.getFirst().where(),
+                edits.stream().map(PasteUndoableEdit::content).toList());
+    }
+
+    @Override
+    public String getPresentationName() {
+        return "Paste Objects";
     }
 }

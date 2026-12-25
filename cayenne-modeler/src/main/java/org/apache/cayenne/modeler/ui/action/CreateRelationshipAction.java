@@ -101,6 +101,23 @@ public class CreateRelationshipAction extends AppAction {
         }
     }
 
+    /**
+     * Adds an ObjRelationship to an entity, with no navigation to it.
+     */
+    public void addObjRelationship(ObjEntity objEntity, ObjRelationship rel) {
+        rel.setSourceEntity(objEntity);
+        objEntity.addRelationship(rel);
+        getProjectSession().fireObjRelationshipEvent(ObjRelationshipEvent.ofAdd(this, rel, objEntity));
+    }
+
+    /**
+     * Adds a DbRelationship to an entity, with no navigation to it.
+     */
+    public void addDbRelationship(DbEntity dbEntity, DbRelationship rel) {
+        dbEntity.addRelationship(rel);
+        getProjectSession().fireDbRelationshipEvent(DbRelationshipEvent.ofAdd(this, rel, dbEntity));
+    }
+
     public void createObjRelationship(ObjEntity objEntity, ObjRelationship rel) {
         ProjectSession session = getProjectSession();
 

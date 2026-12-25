@@ -44,7 +44,8 @@ public class CreateQueryUndoableEdit extends CayenneUndoableEdit {
     @Override
     public void redo() throws CannotRedoException {
         CreateQueryAction action = globalActions.getAction(CreateQueryAction.class);
-        action.createQuery(project, map, query);
+        action.addQuery(map, query);
+        session.navigator().goTo(query);
     }
 
     @Override
@@ -56,6 +57,7 @@ public class CreateQueryUndoableEdit extends CayenneUndoableEdit {
     public void undo() throws CannotUndoException {
         RemoveAction action = globalActions.getAction(RemoveAction.class);
         action.removeQuery(map, query);
+        session.navigator().leaveRemoved(map, query);
     }
 
 }

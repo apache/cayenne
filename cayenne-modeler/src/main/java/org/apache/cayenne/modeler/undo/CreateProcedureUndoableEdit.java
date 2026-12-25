@@ -47,12 +47,14 @@ public class CreateProcedureUndoableEdit extends CayenneUndoableEdit {
     public void redo() throws CannotRedoException {
         CreateProcedureAction action = globalActions
                 .getAction(CreateProcedureAction.class);
-        action.createProcedure(map, procedure);
+        action.addProcedure(map, procedure);
+        session.navigator().goTo(procedure);
     }
 
     @Override
     public void undo() throws CannotUndoException {
         RemoveAction action = globalActions.getAction(RemoveAction.class);
         action.removeProcedure(map, procedure);
+        session.navigator().leaveRemoved(map, procedure);
     }
 }

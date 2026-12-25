@@ -37,40 +37,31 @@ import java.awt.event.ActionEvent;
  */
 public class CreateProcedureAction extends AppAction {
 
-    /**
-     * Fires events when a procedure was added
-     */
-    static void fireProcedureEvent(Object src, ProjectSession session, DataMap dataMap, Procedure procedure) {
-        session.fireProcedureEvent(ProcedureEvent.ofAdd(src, procedure));
-        ProcedureDisplayEvent displayEvent = new ProcedureDisplayEvent(
-                src,
-                session.project(),
-                session.getSelectedDataMap(),
-                procedure,
-                true);
-        session.displayProcedure(displayEvent);
-    }
-
     public CreateProcedureAction(Application application) {
         super(application, "Create Stored Procedure");
     }
 
     @Override
     public void performAction(ActionEvent e) {
-        DataMap map = getProjectSession().getSelectedDataMap();
+        ProjectSession session = getProjectSession();
+        DataMap map = session.getSelectedDataMap();
 
         Procedure procedure = new Procedure();
         procedure.setName(NameBuilder.of(procedure, map).build());
-        createProcedure(map, procedure);
-
-        app.getUndoManager().addEdit(new CreateProcedureUndoableEdit(getProjectSession(), map, procedure));
-    }
-
-    public void createProcedure(DataMap map, Procedure procedure) {
         procedure.setSchema(map.getDefaultSchema());
         procedure.setCatalog(map.getDefaultCatalog());
+        addProcedure(map, procedure);
+        session.displayProcedure(new ProcedureDisplayEvent(this, session.project(), map, procedure, true));
+
+        app.getUndoManager().addEdit(new CreateProcedureUndoableEdit(session, map, procedure));
+    }
+
+    /**
+     * Adds a Procedure to a DataMap, with no navigation to it.
+     */
+    public void addProcedure(DataMap map, Procedure procedure) {
         map.addProcedure(procedure);
-        fireProcedureEvent(this, getProjectSession(), map, procedure);
+        getProjectSession().fireProcedureEvent(ProcedureEvent.ofAdd(this, procedure));
     }
 
     /**

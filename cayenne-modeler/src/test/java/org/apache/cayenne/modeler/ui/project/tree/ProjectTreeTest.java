@@ -1,0 +1,111 @@
+/*****************************************************************
+ *   Licensed to the Apache Software Foundation (ASF) under one
+ *  or more contributor license agreements.  See the NOTICE file
+ *  distributed with this work for additional information
+ *  regarding copyright ownership.  The ASF licenses this file
+ *  to you under the Apache License, Version 2.0 (the
+ *  "License"); you may not use this file except in compliance
+ *  with the License.  You may obtain a copy of the License at
+ *
+ *    https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing,
+ *  software distributed under the License is distributed on an
+ *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ *  KIND, either express or implied.  See the License for the
+ *  specific language governing permissions and limitations
+ *  under the License.
+ ****************************************************************/
+
+package org.apache.cayenne.modeler.ui.project.tree;
+
+import org.apache.cayenne.di.DIBootstrap;
+import org.apache.cayenne.map.DataMap;
+import org.apache.cayenne.map.DbEntity;
+import org.apache.cayenne.modeler.Application;
+import org.apache.cayenne.modeler.CliArgs;
+import org.apache.cayenne.modeler.event.model.DbEntityEvent;
+import org.apache.cayenne.modeler.platform.UIInitializer;
+import org.apache.cayenne.modeler.project.ProjectSession;
+import org.apache.cayenne.modeler.service.action.GlobalActions;
+import org.apache.cayenne.project.Project;
+import org.apache.cayenne.projecttools.DefaultProjectNodeParentGetter;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+public class ProjectTreeTest {
+
+    private DataMap map;
+    private DbEntity artist;
+    private ProjectSession session;
+    private ProjectTree tree;
+    private List<Object> displayed;
+
+    @BeforeEach
+    public void before() {
+        Project project = new Project();
+        map = new DataMap("gallery");
+        project.getDataMaps().add(map);
+
+        artist = new DbEntity("ARTIST");
+
+        session = new ProjectSession(new TestApplication());
+        session.projectOpened(project);
+
+        // the tree listens to the session, as in the running app
+        tree = new ProjectTree(session);
+
+        displayed = new ArrayList<>();
+        session.addDataMapDisplayListener(e -> displayed.add(e.getDataMap()));
+        session.addDbEntityDisplayListener(e -> displayed.add(e.getEntity()));
+    }
+
+    @Test
+    public void objectAdded_NoNavigation() {
+        map.addDbEntity(artist);
+        session.fireDbEntityEvent(DbEntityEvent.ofAdd(this, artist));
+
+        assertEquals(1, tree.getProjectModel().getNodeForObjectPath(session.project(), map).getChildCount());
+        assertEquals(List.of(), displayed);
+    }
+
+    @Test
+    public void openObjectRemoved_NoNavigation() {
+        map.addDbEntity(artist);
+        session.fireDbEntityEvent(DbEntityEvent.ofAdd(this, artist));
+        session.navigator().goTo(artist);
+        displayed.clear();
+
+        map.removeDbEntity("ARTIST");
+        session.fireDbEntityEvent(DbEntityEvent.ofRemove(this, artist));
+        assertEquals(0, tree.getProjectModel().getNodeForObjectPath(session.project(), map).getChildCount());
+        assertEquals(List.of(), displayed);
+
+        session.navigator().leaveRemoved(map, artist);
+        assertEquals(List.of(map), displayed);
+    }
+
+    static class TestApplication extends Application {
+
+        private final GlobalActions actions;
+
+        TestApplication() {
+            super(DIBootstrap.createInjector(binder -> {
+                    }),
+                    new UIInitializer() {
+                    },
+                    CliArgs.parse(new String[0]));
+            this.actions = new GlobalActions(this, new DefaultProjectNodeParentGetter());
+        }
+
+        @Override
+        public GlobalActions getActionManager() {
+            return actions;
+        }
+    }
+}

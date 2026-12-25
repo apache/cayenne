@@ -37,22 +37,6 @@ import java.awt.event.ActionEvent;
 
 public class CreateObjEntityAction extends AppAction {
 
-    static void onObjEntityCreated(
-            Object src,
-            ProjectSession session,
-            DataMap dataMap,
-            ObjEntity entity) {
-        session.fireObjEntityEvent(ObjEntityEvent.ofAdd(src, entity));
-        ObjEntityDisplayEvent displayEvent = new ObjEntityDisplayEvent(
-                src,
-                session.project(),
-                dataMap,
-                entity,
-                true,
-                false);
-        session.displayObjEntity(displayEvent);
-    }
-
     public CreateObjEntityAction(Application application) {
         super(application, "Create ObjEntity");
     }
@@ -93,6 +77,7 @@ public class CreateObjEntityAction extends AppAction {
 
         entity.setClassName(dataMap.getNameWithDefaultPackage(entity.getName()));
 
+        // the merger needs an entity that is in a DataMap
         dataMap.addObjEntity(entity);
 
         EntityMergeSupport merger = new EntityMergeSupport(
@@ -103,14 +88,18 @@ public class CreateObjEntityAction extends AppAction {
 
         merger.synchronizeWithDbEntity(entity);
 
-        onObjEntityCreated(this, session, dataMap, entity);
+        session.fireObjEntityEvent(ObjEntityEvent.ofAdd(this, entity));
+        session.displayObjEntity(new ObjEntityDisplayEvent(this, session.project(), dataMap, entity, true, false));
 
         app.getUndoManager().addEdit(new CreateObjEntityUndoableEdit(getProjectSession(), dataMap, entity));
     }
 
-    public void createObjEntity(DataMap dataMap, ObjEntity entity) {
+    /**
+     * Adds an ObjEntity to a DataMap, with no navigation to it.
+     */
+    public void addObjEntity(DataMap dataMap, ObjEntity entity) {
         dataMap.addObjEntity(entity);
-        onObjEntityCreated(this, getProjectSession(), dataMap, entity);
+        getProjectSession().fireObjEntityEvent(ObjEntityEvent.ofAdd(this, entity));
     }
 
     /**

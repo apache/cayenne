@@ -66,12 +66,11 @@ import org.apache.cayenne.modeler.undo.RemoveCompoundUndoableEdit;
 import org.apache.cayenne.modeler.undo.RemoveUndoableEdit;
 
 import javax.swing.*;
-import javax.swing.undo.CompoundEdit;
-import javax.swing.undo.UndoableEdit;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Removes currently selected object from the project. This can be Project,
@@ -122,59 +121,26 @@ public class RemoveAction extends AppAction {
         ConfirmRemoveDialog dialog = getConfirmDeleteDialog(allowAsking);
         
         if (session.getSelectedObjEntity() != null) {
-            if (dialog.shouldDelete("ObjEntity", session.getSelectedObjEntity().getName())) {
-
-                app.getUndoManager()
-                        .addEdit(new RemoveUndoableEdit(session, session.getSelectedDataMap(), session.getSelectedObjEntity()));
-                removeObjEntity(session.getSelectedDataMap(), session.getSelectedObjEntity());
-            }
+            ObjEntity entity = session.getSelectedObjEntity();
+            removeOne(dialog, "ObjEntity", entity.getName(), session.getSelectedDataMap(), entity);
         } else if (session.getSelectedDbEntity() != null) {
-            if (dialog.shouldDelete("DbEntity", session.getSelectedDbEntity().getName())) {
-
-                app.getUndoManager()
-                        .addEdit(new RemoveUndoableEdit(session, session.getSelectedDataMap(), session.getSelectedDbEntity()));
-                removeDbEntity(session.getSelectedDataMap(), session.getSelectedDbEntity());
-            }
+            DbEntity entity = session.getSelectedDbEntity();
+            removeOne(dialog, "DbEntity", entity.getName(), session.getSelectedDataMap(), entity);
         } else if (session.getSelectedQuery() != null) {
-            if (dialog.shouldDelete("query", session.getSelectedQuery().getName())) {
-
-                app.getUndoManager()
-                        .addEdit(new RemoveUndoableEdit(session, session.getSelectedDataMap(), session.getSelectedQuery()));
-                removeQuery(session.getSelectedDataMap(), session.getSelectedQuery());
-            }
+            NamedQuery query = session.getSelectedQuery();
+            removeOne(dialog, "query", query.getName(), session.getSelectedDataMap(), query);
         } else if (session.getSelectedProcedure() != null) {
-            if (dialog.shouldDelete("procedure", session.getSelectedProcedure().getName())) {
-
-                app.getUndoManager()
-                        .addEdit(new RemoveUndoableEdit(session, session.getSelectedDataMap(), session.getSelectedProcedure()));
-                removeProcedure(session.getSelectedDataMap(), session.getSelectedProcedure());
-            }
+            Procedure procedure = session.getSelectedProcedure();
+            removeOne(dialog, "procedure", procedure.getName(), session.getSelectedDataMap(), procedure);
         } else if (session.getSelectedEmbeddable() != null) {
-            if (dialog.shouldDelete("embeddable", session.getSelectedEmbeddable().getClassName())) {
-
-                app.getUndoManager()
-                        .addEdit(new RemoveUndoableEdit(session, session.getSelectedDataMap(), session.getSelectedEmbeddable()));
-                removeEmbeddable(session.getSelectedDataMap(), session.getSelectedEmbeddable());
-            }
+            Embeddable embeddable = session.getSelectedEmbeddable();
+            removeOne(dialog, "embeddable", embeddable.getClassName(), session.getSelectedDataMap(), embeddable);
         } else if (session.getSelectedDataMap() != null) {
-            if (dialog.shouldDelete("data map", session.getSelectedDataMap().getName())) {
-                app.getUndoManager()
-                        .addEdit(new RemoveUndoableEdit(session, session.getSelectedDataMap()));
-                removeDataMap(session.getSelectedDataMap());
-            }
+            DataMap map = session.getSelectedDataMap();
+            removeOne(dialog, "data map", map.getName(), session.project(), map);
         } else if (session.getSelectedPaths() != null) { // multiple deletion
             if (dialog.shouldDelete("selected objects")) {
-
-                ProjectNode[] paths = session.getSelectedPaths();
-                ProjectNode parentPath = session.getSelectedParentPath();
-
-                CompoundEdit compoundEdit = new RemoveCompoundUndoableEdit();
-                for (ProjectNode path : paths) {
-                    compoundEdit.addEdit(removeLastPathComponent(path, parentPath));
-                }
-                compoundEdit.end();
-
-                app.getUndoManager().addEdit(compoundEdit);
+                removeMany(session.getSelectedParentPath(), session.getSelectedPaths());
             }
         } else if(session.getSelectedObjRelationships().length > 0) {
       		removeObjRelationships(session, dialog, getProjectSession().getSelectedObjRelationships());
@@ -190,6 +156,40 @@ public class RemoveAction extends AppAction {
         	removeProcedureParameters(session.getSelectedProcedure(), session.getSelectedProcedureParameters());
         }
 
+    }
+
+    private void removeOne(
+            ConfirmRemoveDialog dialog,
+            String type,
+            String name,
+            ProjectNode parent,
+            ProjectNode object) {
+
+        if (dialog.shouldDelete(type, name)) {
+            app.getUndoManager().addEdit(remove(object));
+            getProjectSession().navigator().leaveRemoved(parent, object);
+        }
+    }
+
+    private void removeMany(ProjectNode commonParent, ProjectNode[] objects) {
+        ProjectSession session = getProjectSession();
+        ProjectNode parent = commonParent != null ? commonParent : session.project();
+
+        // leave the objects before removing them, as it takes the tree long to drop thousands of selected nodes
+        session.navigator().goTo(parent);
+
+        List<RemoveUndoableEdit> edits = new ArrayList<>();
+        for (ProjectNode object : objects) {
+            RemoveUndoableEdit edit = remove(object);
+            if (edit != null) {
+                edits.add(edit);
+            }
+        }
+
+        app.getUndoManager().addEdit(new RemoveCompoundUndoableEdit(session, parent, edits));
+
+        // the parent is already open, but its editor may still show the removed objects
+        session.navigator().goTo(parent);
     }
 
     private void removeProcedureParameters(Procedure procedure, ProcedureParameter[] parameters) {
@@ -405,34 +405,44 @@ ObjRelationshipEvent e = ObjRelationshipEvent.ofRemove(app.getFrame(), rel, enti
                 || (object instanceof EmbeddableAttribute);
     }
 
-    /**
-     * Removes an object, depending on its type
-     */
-    private UndoableEdit removeLastPathComponent(ProjectNode object, ProjectNode parentObject) {
-
-        UndoableEdit undo = null;
-
+    // returns null if there is nothing to remove
+    private RemoveUndoableEdit remove(ProjectNode object) {
         ProjectSession session = getProjectSession();
-        if (object instanceof DataMap) {
-            undo = new RemoveUndoableEdit(session, (DataMap) object);
-            removeDataMap((DataMap) object);
-        } else if (object instanceof DbEntity) {
-            undo = new RemoveUndoableEdit(session, ((DbEntity) object).getDataMap(), (DbEntity) object);
-            removeDbEntity(((DbEntity) object).getDataMap(), (DbEntity) object);
-        } else if (object instanceof ObjEntity) {
-            undo = new RemoveUndoableEdit(session, ((ObjEntity) object).getDataMap(), (ObjEntity) object);
-            removeObjEntity(((ObjEntity) object).getDataMap(), (ObjEntity) object);
-        } else if (object instanceof NamedQuery) {
-            undo = new RemoveUndoableEdit(session, ((NamedQuery) object).getDataMap(), (NamedQuery) object);
-            removeQuery(((NamedQuery) object).getDataMap(), (NamedQuery) object);
-        } else if (object instanceof Procedure) {
-            undo = new RemoveUndoableEdit(session, ((Procedure) object).getDataMap(), (Procedure) object);
-            removeProcedure(((Procedure) object).getDataMap(), (Procedure) object);
-        } else if (object instanceof Embeddable) {
-            undo = new RemoveUndoableEdit(session, ((Embeddable) object).getDataMap(), (Embeddable) object);
-            removeEmbeddable(((Embeddable) object).getDataMap(), (Embeddable) object);
-        }
 
-        return undo;
+        // the edit goes first, as it remembers the relationships that are removed with the object
+        return switch (object) {
+            case DataMap m -> {
+                RemoveUndoableEdit edit = new RemoveUndoableEdit(session, m);
+                removeDataMap(m);
+                yield edit;
+            }
+            case DbEntity e -> {
+                RemoveUndoableEdit edit = new RemoveUndoableEdit(session, e.getDataMap(), e);
+                removeDbEntity(e.getDataMap(), e);
+                yield edit;
+            }
+            case ObjEntity e -> {
+                RemoveUndoableEdit edit = new RemoveUndoableEdit(session, e.getDataMap(), e);
+                removeObjEntity(e.getDataMap(), e);
+                yield edit;
+            }
+            // a query has no DataMap if it was just removed together with its root entity
+            case NamedQuery q when q.getDataMap() != null -> {
+                RemoveUndoableEdit edit = new RemoveUndoableEdit(session, q.getDataMap(), q);
+                removeQuery(q.getDataMap(), q);
+                yield edit;
+            }
+            case Procedure p -> {
+                RemoveUndoableEdit edit = new RemoveUndoableEdit(session, p.getDataMap(), p);
+                removeProcedure(p.getDataMap(), p);
+                yield edit;
+            }
+            case Embeddable e -> {
+                RemoveUndoableEdit edit = new RemoveUndoableEdit(session, e.getDataMap(), e);
+                removeEmbeddable(e.getDataMap(), e);
+                yield edit;
+            }
+            default -> null;
+        };
     }
 }

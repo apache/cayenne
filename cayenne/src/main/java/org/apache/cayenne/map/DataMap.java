@@ -728,7 +728,8 @@ public class DataMap implements ProjectNode, XMLSerializable, MappingNamespace, 
                 } else {
                     for (ObjRelationship rel : objEnt.getRelationships()) {
                         for (DbRelationship dbRel : rel.getDbRelationships()) {
-                            if (dbRel.getTargetEntity() == dbEntityToDelete) {
+                            // compare by name, as the entity itself can no longer be looked up in this map
+                            if (dbEntityName.equals(dbRel.getTargetEntityName())) {
                                 rel.clearDbRelationships();
                                 break;
                             }

@@ -34,25 +34,6 @@ import java.awt.event.ActionEvent;
 
 public class CreateEmbeddableAction extends AppAction {
 
-    static void fireEmbeddableEvent(
-            Object src,
-            ProjectSession session,
-            DataMap dataMap,
-            Embeddable embeddable) {
-
-        session.fireEmbeddableEvent(
-                EmbeddableEvent.ofAdd(src, embeddable),
-                dataMap);
-        EmbeddableDisplayEvent displayEvent = new EmbeddableDisplayEvent(
-                src,
-                session.project(),
-                dataMap,
-                embeddable,
-                true);
-        session.displayEmbeddable(displayEvent);
-
-    }
-
     public CreateEmbeddableAction(Application application) {
         super(application, "Create Embeddable");
     }
@@ -64,20 +45,25 @@ public class CreateEmbeddableAction extends AppAction {
 
     @Override
     public void performAction(ActionEvent e) {
-        DataMap dataMap = getProjectSession().getSelectedDataMap();
+        ProjectSession session = getProjectSession();
+        DataMap dataMap = session.getSelectedDataMap();
 
         Embeddable embeddable = new Embeddable();
         String baseName = NameBuilder.of(embeddable, dataMap).build();
         String nameWithPackage = dataMap.getNameWithDefaultPackage(baseName);
         embeddable.setClassName(nameWithPackage);
-        createEmbeddable(dataMap, embeddable);
+        addEmbeddable(dataMap, embeddable);
+        session.displayEmbeddable(new EmbeddableDisplayEvent(this, session.project(), dataMap, embeddable, true));
 
-        app.getUndoManager().addEdit(new CreateEmbeddableUndoableEdit(getProjectSession(), dataMap, embeddable));
+        app.getUndoManager().addEdit(new CreateEmbeddableUndoableEdit(session, dataMap, embeddable));
     }
 
-    public void createEmbeddable(DataMap dataMap, Embeddable embeddable) {
+    /**
+     * Adds an Embeddable to a DataMap, with no navigation to it.
+     */
+    public void addEmbeddable(DataMap dataMap, Embeddable embeddable) {
         dataMap.addEmbeddable(embeddable);
-        fireEmbeddableEvent(this, getProjectSession(), dataMap, embeddable);
+        getProjectSession().fireEmbeddableEvent(EmbeddableEvent.ofAdd(this, embeddable), dataMap);
     }
 
     /**

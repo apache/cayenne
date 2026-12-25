@@ -79,17 +79,6 @@ public class QueryTypeDialog extends ProjectDialog {
         initBindings();
     }
 
-    /**
-     * Fires the standard "query added" notification sequence on the given session.
-     * Used both internally on Create, and externally by paste handling.
-     */
-    public static void fireQueryEvent(Object src, ProjectSession session, DataMap dataMap, NamedQuery query) {
-        session.fireQueryEvent(QueryEvent.ofAdd(src, query, dataMap));
-        session.displayQuery(new QueryDisplayEvent(src,
-                session.project(),
-                dataMap, query));
-    }
-
     private void initLayout() {
         getRootPane().setDefaultButton(createButton);
 
@@ -122,7 +111,8 @@ public class QueryTypeDialog extends ProjectDialog {
 
         app.getUndoManager().addEdit(new CreateQueryUndoableEdit(session, project, dataMap, query));
 
-        fireQueryEvent(this, session, dataMap, query);
+        session.fireQueryEvent(QueryEvent.ofAdd(this, query, dataMap));
+        session.displayQuery(new QueryDisplayEvent(this, project, dataMap, query));
         dispose();
     }
 

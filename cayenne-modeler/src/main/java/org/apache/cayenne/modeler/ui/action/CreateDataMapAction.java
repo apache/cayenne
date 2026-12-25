@@ -38,25 +38,25 @@ import java.awt.event.ActionEvent;
 public class CreateDataMapAction extends AppAction {
     
     /**
-     * Adds a new DataMap to the project. Unlike {@link #onMapCreated(Object, ProjectSession, DataMap)}, that also
+     * Adds a new DataMap to the project. Unlike {@link #addDataMap(Object, ProjectSession, DataMap)}, that also
      * restores a DataMap on undo, starts with no preferences, even if a deleted DataMap had the same name.
      */
-    public static void onNewMapCreated(Object src, ProjectSession session, DataMap map) {
+    public static void addNewDataMap(Object src, ProjectSession session, DataMap map) {
         map.setProject(session.project());
         session.app().getPrefsManager().clearDataMapPrefs(map);
-        onMapCreated(src, session, map);
+        addDataMap(src, session, map);
     }
 
-    public static void onMapCreated(Object src, ProjectSession session, DataMap map) {
+    /**
+     * Adds a DataMap to the project, with no navigation to it.
+     */
+    public static void addDataMap(Object src, ProjectSession session, DataMap map) {
 
         Project project = session.project();
         map.setProject(project);
         project.getDataMaps().add(map);
 
         session.fireDataMapEvent(DataMapEvent.ofAdd(src, map));
-
-        DataMapDisplayEvent displayEvent = new DataMapDisplayEvent(src, project, map, true);
-        session.displayDataMap(displayEvent);
     }
 
     public CreateDataMapAction(Application application) {
@@ -70,14 +70,15 @@ public class CreateDataMapAction extends AppAction {
 
     public void performAction(ActionEvent e) {
 
-        Project project = getProjectSession()
-                .project();
+        ProjectSession session = getProjectSession();
+        Project project = session.project();
 
         DataMap map = new DataMap();
         map.setName(NameBuilder.of(map, project).build());
-        onNewMapCreated(this, getProjectSession(), map);
+        addNewDataMap(this, session, map);
+        session.displayDataMap(new DataMapDisplayEvent(this, project, map, true));
 
-        app.getUndoManager().addEdit(new CreateDataMapUndoableEdit(getProjectSession(), project, map));
+        app.getUndoManager().addEdit(new CreateDataMapUndoableEdit(session, project, map));
     }
 
     /**

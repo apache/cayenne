@@ -18,10 +18,36 @@
  ****************************************************************/
 package org.apache.cayenne.modeler.undo;
 
-import javax.swing.undo.CompoundEdit;
+import org.apache.cayenne.modeler.project.ProjectSession;
+import org.apache.cayenne.project.ProjectNode;
 
+import java.util.List;
 
-public class RemoveCompoundUndoableEdit extends CompoundEdit {
+/**
+ * Removal of several objects at once. Goes to their parent once, instead of going to each of the objects.
+ */
+public class RemoveCompoundUndoableEdit extends CayenneUndoableEdit {
+
+    private final ProjectNode parent;
+    private final List<RemoveUndoableEdit> edits;
+
+    public RemoveCompoundUndoableEdit(ProjectSession session, ProjectNode parent, List<RemoveUndoableEdit> edits) {
+        super(session);
+        this.parent = parent;
+        this.edits = edits;
+    }
+
+    @Override
+    public void undo() {
+        edits.reversed().forEach(RemoveUndoableEdit::restore);
+        session.navigator().goTo(parent);
+    }
+
+    @Override
+    public void redo() {
+        edits.forEach(RemoveUndoableEdit::remove);
+        session.navigator().goTo(parent);
+    }
 
     @Override
     public String getPresentationName() {

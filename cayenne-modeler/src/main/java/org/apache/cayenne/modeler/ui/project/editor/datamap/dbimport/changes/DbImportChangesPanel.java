@@ -38,6 +38,7 @@ import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.toolkit.AppPanel;
 import org.apache.cayenne.modeler.ui.dock.DockTool;
 import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.runner.ModelerDbLoaderContext;
+import org.apache.cayenne.project.ProjectNode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -260,13 +261,6 @@ public class DbImportChangesPanel extends AppPanel implements DockTool {
     }
 
     /**
-     * Returns whether the changes are being applied to more than one DataMap.
-     */
-    public static boolean isApplyingToMany(Application app) {
-        return app.getFrame().getDock().getOpen(ID) instanceof DbImportChangesPanel panel && panel.applying.size() > 1;
-    }
-
-    /**
      * Starts the import for the given DataMaps, and shows the changes it finds in the dock in place of the previous
      * ones. If an import is running already, only shows its progress.
      */
@@ -361,13 +355,27 @@ public class DbImportChangesPanel extends AppPanel implements DockTool {
             app.getUndoManager().discardAllEdits();
 
             String names = applying.stream().map(DataMap::getName).collect(Collectors.joining(", "));
+            ProjectNode goTo = goToAfterApply();
             applying = List.of();
             clear();
+            session.navigator().goTo(goTo);
 
             showWarnings(errors);
             showMessage(
                     (applied == 0 ? "No changes" : countOf(applied)) + " applied to " + names,
                     total > selected ? countOf(total - selected) + " skipped" : "");
+        }
+    }
+
+    // an import replaces the nodes of its DataMaps in the project tree, so what was open there has to be opened again
+    private ProjectNode goToAfterApply() {
+        DataMap open = session.getSelectedDataMap();
+        if (applying.size() == 1) {
+            return applying.getFirst();
+        } else if (open == null) {
+            return session.project();
+        } else {
+            return applying.contains(open) ? open : null;
         }
     }
 

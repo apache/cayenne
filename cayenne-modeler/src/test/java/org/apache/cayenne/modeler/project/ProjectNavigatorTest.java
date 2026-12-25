@@ -51,6 +51,7 @@ public class ProjectNavigatorTest {
     private DataMap map;
     private DbEntity entity;
     private DbAttribute attribute;
+    private Object selected;
     private List<DisplayEvent> events;
     private ProjectNavigator navigator;
 
@@ -74,6 +75,16 @@ public class ProjectNavigatorTest {
             @Override
             public Project project() {
                 return project;
+            }
+
+            @Override
+            public Object getSelectedObject() {
+                return selected;
+            }
+
+            @Override
+            public DataMap getSelectedDataMap() {
+                return map;
             }
 
             @Override
@@ -140,5 +151,21 @@ public class ProjectNavigatorTest {
 
         navigator.goTo(attribute);
         assertSame(edited, ((DbAttributeDisplayEvent) events.get(1)).getAttributes()[0]);
+    }
+
+    @Test
+    public void leaveRemoved() {
+        DbEntity other = new DbEntity("PAINTING");
+        selected = other;
+        navigator.leaveRemoved(map, other);
+        assertSame(entity, ((DbEntityDisplayEvent) events.getFirst()).getEntity());
+    }
+
+    @Test
+    public void leaveRemoved_NotOpen() {
+        DbEntity other = new DbEntity("PAINTING");
+        selected = entity;
+        navigator.leaveRemoved(map, other);
+        assertEquals(List.of(), events);
     }
 }

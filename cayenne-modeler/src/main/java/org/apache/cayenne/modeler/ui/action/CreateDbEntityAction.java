@@ -35,18 +35,6 @@ import java.awt.event.ActionEvent;
 
 public class CreateDbEntityAction extends AppAction {
 
-    static void onDbEntityCreated(Object src, ProjectSession session, DbEntity entity) {
-        session.fireDbEntityEvent(DbEntityEvent.ofAdd(src, entity));
-        DbEntityDisplayEvent displayEvent = new DbEntityDisplayEvent(
-                src,
-                session.project(),
-                session.getSelectedDataMap(),
-                entity,
-                true,
-                false);
-        session.displayDbEntity(displayEvent);
-    }
-
     public CreateDbEntityAction(Application application) {
         super(application, "Create DbEntity");
     }
@@ -60,23 +48,24 @@ public class CreateDbEntityAction extends AppAction {
      * Creates new DbEntity, adds it to the current DataMap, fires DbEntityEvent and DbEntityDisplayEvent.
      */
     public void performAction(ActionEvent e) {
-        DataMap map = getProjectSession().getSelectedDataMap();
+        ProjectSession session = getProjectSession();
+        DataMap map = session.getSelectedDataMap();
         DbEntity entity = new DbEntity();
         entity.setName(NameBuilder.of(entity, map).build());
-        createEntity(map, entity);
+        entity.setCatalog(map.getDefaultCatalog());
+        entity.setSchema(map.getDefaultSchema());
+        addDbEntity(map, entity);
+        session.displayDbEntity(new DbEntityDisplayEvent(this, session.project(), map, entity, true, false));
 
-        app.getUndoManager().addEdit(new CreateDbEntityUndoableEdit(getProjectSession(), map, entity));
+        app.getUndoManager().addEdit(new CreateDbEntityUndoableEdit(session, map, entity));
     }
 
     /**
-     * Constructs and returns a new DbEntity. Entity returned is added to the
-     * DataMap.
+     * Adds a DbEntity to a DataMap, with no navigation to it.
      */
-    public void createEntity(DataMap map, DbEntity entity) {
-        entity.setCatalog(map.getDefaultCatalog());
-        entity.setSchema(map.getDefaultSchema());
+    public void addDbEntity(DataMap map, DbEntity entity) {
         map.addDbEntity(entity);
-        onDbEntityCreated(this, getProjectSession(), entity);
+        getProjectSession().fireDbEntityEvent(DbEntityEvent.ofAdd(this, entity));
     }
 
     /**

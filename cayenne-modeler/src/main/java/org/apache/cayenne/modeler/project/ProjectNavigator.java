@@ -47,6 +47,7 @@ import org.apache.cayenne.modeler.event.display.ProcedureParameterDisplayEvent;
 import org.apache.cayenne.modeler.event.display.ProjectDisplayEvent;
 import org.apache.cayenne.modeler.event.display.QueryDisplayEvent;
 import org.apache.cayenne.project.Project;
+import org.apache.cayenne.project.ProjectNode;
 
 /**
  * Goes to any object of the open project: selects it in the project tree and opens its editor. A member, such as an
@@ -148,6 +149,18 @@ public class ProjectNavigator {
             case null, default -> {
                 // removed from the project, or not a displayed object
             }
+        }
+    }
+
+    /**
+     * Goes to the neighbor of an object that was just removed, if that object, or something in it, is still open.
+     *
+     * @param parent  the project or the DataMap the object was in
+     * @param removed the removed object
+     */
+    public void leaveRemoved(ProjectNode parent, ProjectNode removed) {
+        if (session.getSelectedObject() == removed || session.getSelectedDataMap() == removed) {
+            goTo(ProjectObjects.neighborOf(parent, removed));
         }
     }
 

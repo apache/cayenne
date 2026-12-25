@@ -76,7 +76,6 @@ import org.apache.cayenne.modeler.ui.action.RunCgenAction;
 import org.apache.cayenne.modeler.ui.action.RunDbImportAction;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.project.ProjectComparators;
-import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.changes.DbImportChangesPanel;
 import org.apache.cayenne.reflect.PropertyUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -98,7 +97,6 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.Graphics;
 import java.awt.Rectangle;
-import java.awt.Toolkit;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
@@ -227,53 +225,21 @@ public class ProjectTree extends JTree
         setSelectionPath(path);
     }
 
-    /**
-     * Makes node current, visible but not selected.
-     */
-    void setSelected(DefaultMutableTreeNode node) {
-        TreePath path = new TreePath(node.getPath());
-        if (!isVisible(path)) {
-            makeVisible(path);
-        }
-    }
-
     void updateNode(DefaultMutableTreeNode node) {
         if (node != null) {
             getProjectModel().nodeChanged(node);
         }
     }
 
-    /**
-     * Removes current node from the tree. Selects a new node adjacent to the currently
-     * selected node instead.
-     */
-    void removeNode(DefaultMutableTreeNode toBeRemoved) {
-        Object selectedNode = null;
-
-        TreePath selectionPath = getSelectionPath();
-        if (selectionPath != null) {
-            selectedNode = selectionPath.getLastPathComponent();
+    // the tree only shows what is in the project. Whoever removed the object decides where to go from it, so the loss of
+    // the selection is not reported
+    private void removeNode(DefaultMutableTreeNode node) {
+        removeTreeSelectionListener(treeSelectionListener);
+        try {
+            getProjectModel().removeNodeFromParent(node);
+        } finally {
+            addTreeSelectionListener(treeSelectionListener);
         }
-
-        if (toBeRemoved == selectedNode) {
-            // first search siblings
-            DefaultMutableTreeNode newSelection = toBeRemoved.getNextSibling();
-            if (newSelection == null) {
-                newSelection = toBeRemoved.getPreviousSibling();
-                if (newSelection == null) {
-                    newSelection = (DefaultMutableTreeNode) toBeRemoved.getParent();
-                    if (newSelection == null) {
-                        newSelection = toBeRemoved.getNextNode();
-                        if (newSelection == null) {
-                            newSelection = toBeRemoved.getPreviousNode();
-                        }
-                    }
-                }
-            }
-            navigateTo(newSelection);
-        }
-
-        getProjectModel().removeNodeFromParent(toBeRemoved);
     }
 
     @Override
@@ -431,7 +397,6 @@ public class ProjectTree extends JTree
         Procedure procedure = e.getProcedure();
         DefaultMutableTreeNode currentNode = new DefaultMutableTreeNode(procedure, false);
         positionNode(node, currentNode, ProjectComparators.forDataMapChildren());
-        navigateTo(currentNode);
     }
 
     @Override
@@ -467,7 +432,6 @@ public class ProjectTree extends JTree
         NamedQuery query = e.getQuery();
         DefaultMutableTreeNode currentNode = new DefaultMutableTreeNode(query, false);
         positionNode(node, currentNode, ProjectComparators.forDataMapChildren());
-        navigateTo(currentNode);
     }
 
     @Override
@@ -527,11 +491,6 @@ public class ProjectTree extends JTree
         session.entityResolver().addDataMap(e.getDataMap());
 
         positionNode(projectNode, newMapNode, ProjectComparators.forProjectChildren());
-        if (DbImportChangesPanel.isApplyingToMany(session.app())) {
-            setSelected(newMapNode);
-        } else {
-            navigateTo(newMapNode);
-        }
     }
 
     @Override
@@ -594,10 +553,6 @@ public class ProjectTree extends JTree
         }
     }
 
-    /**
-     * Event handler for ObjEntity and DbEntity additions. Adds a tree node for the entity
-     * and make it selected.
-     */
     private void entityAdded(Entity<?, ?, ?> entity) {
 
         DefaultMutableTreeNode mapNode = getProjectModel().getNodeForObjectPath(
@@ -610,13 +565,8 @@ public class ProjectTree extends JTree
 
         DefaultMutableTreeNode currentNode = new DefaultMutableTreeNode(entity, false);
         positionNode(mapNode, currentNode, ProjectComparators.forDataMapChildren());
-        navigateTo(currentNode);
     }
 
-    /**
-     * Event handler for ObjEntity and DbEntity removals. Removes a tree node for the
-     * entity and selects its sibling.
-     */
     private void entityRemoved(Entity<?, ?, ?> entity, Object source) {
         if (source == this) {
             return;
@@ -640,7 +590,6 @@ public class ProjectTree extends JTree
 
         DefaultMutableTreeNode currentNode = new DefaultMutableTreeNode(embeddable, false);
         positionNode(mapNode, currentNode, ProjectComparators.forDataMapChildren());
-        navigateTo(currentNode);
     }
 
     @Override

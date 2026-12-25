@@ -31,6 +31,8 @@ import org.apache.cayenne.map.DbJoin;
 import org.apache.cayenne.map.DbRelationship;
 import org.apache.cayenne.modeler.Application;
 import org.apache.cayenne.modeler.CliArgs;
+import org.apache.cayenne.modeler.event.display.DataMapDisplayEvent;
+import org.apache.cayenne.modeler.event.display.ProjectDisplayEvent;
 import org.apache.cayenne.modeler.event.model.DataMapEvent;
 import org.apache.cayenne.modeler.event.model.DataMapListener;
 import org.apache.cayenne.modeler.event.model.DbAttributeListener;
@@ -55,6 +57,7 @@ import javax.swing.UnsupportedLookAndFeelException;
 import java.awt.event.InputEvent;
 import java.awt.event.MouseEvent;
 import java.sql.Types;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -217,6 +220,7 @@ public class DbImportChangesPanelTest {
         assertEquals("2 changes applied to datamap", panel.message());
         assertEquals("1 change skipped", panel.messageDetail());
         assertEquals("", panel.warning());
+        assertEquals(project.getDataMaps(), session.displayed);
     }
 
     @Test
@@ -243,6 +247,7 @@ public class DbImportChangesPanelTest {
 
         assertEquals("6 changes applied to b, c", panel.message());
         assertEquals("3 changes skipped", panel.messageDetail());
+        assertEquals(List.of(project), session.displayed);
     }
 
     @Test
@@ -342,6 +347,8 @@ public class DbImportChangesPanelTest {
      */
     private static class TestSession extends ProjectSession {
 
+        final List<Object> displayed = new ArrayList<>();
+
         private final Project project;
         private DbEntityListener dbEntityListener;
         private DataMapListener dataMapListener;
@@ -349,6 +356,21 @@ public class DbImportChangesPanelTest {
         TestSession(Application application, Project project) {
             super(application);
             this.project = project;
+        }
+
+        @Override
+        public DataMap getSelectedDataMap() {
+            return null;
+        }
+
+        @Override
+        public void displayDataMap(DataMapDisplayEvent e) {
+            displayed.add(e.getDataMap());
+        }
+
+        @Override
+        public void displayProject(ProjectDisplayEvent e) {
+            displayed.add(e.getProject());
         }
 
         @Override

@@ -18,6 +18,7 @@
  ****************************************************************/
 package org.apache.cayenne.modeler.ui.action;
 
+import org.apache.cayenne.modeler.service.action.GlobalActions;
 import org.apache.cayenne.project.ProjectNode;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.dbsync.naming.NameBuilder;
@@ -39,7 +40,6 @@ import org.apache.cayenne.modeler.Application;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.toolkit.AppAction;
 import org.apache.cayenne.modeler.toolkit.copypaste.CMTransferable;
-import org.apache.cayenne.modeler.ui.project.querytype.QueryTypeDialog;
 import org.apache.cayenne.modeler.undo.PasteCompoundUndoableEdit;
 import org.apache.cayenne.modeler.undo.PasteUndoableEdit;
 import org.apache.cayenne.modeler.ui.logconsole.LogConsole;
@@ -55,6 +55,7 @@ import java.awt.datatransfer.FlavorListener;
 import java.awt.datatransfer.UnsupportedFlavorException;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -104,29 +105,22 @@ public class PasteAction extends AppAction implements FlavorListener {
             }
 
             if (content != null && currentObject != null) {
-                Project project = getProjectSession()
-                        .project();
+                List<?> objects = content instanceof List<?> list ? list : List.of(content);
                 DataMap map = getProjectSession().getSelectedDataMap();
 
-                UndoableEdit undoableEdit;
-                if (content instanceof List) {
-                    undoableEdit = new PasteCompoundUndoableEdit();
-
-                    for (Object o : (List) content) {
-                        paste(currentObject, o);
-                        undoableEdit.addEdit(new PasteUndoableEdit(
-                                getProjectSession(),
-                                project,
-                                map,
-                                currentObject,
-                                o));
-                    }
-                } else {
-                    paste(currentObject, content);
-                    undoableEdit = new PasteUndoableEdit(getProjectSession(), project, map, currentObject, content);
+                List<PasteUndoableEdit> edits = new ArrayList<>();
+                for (Object o : objects) {
+                    // if a tree leaf is selected, another leaf is pasted to its DataMap
+                    Object where = isTreeLeaf(currentObject) && isTreeLeaf(o) ? map : currentObject;
+                    paste(where, o);
+                    edits.add(new PasteUndoableEdit(getProjectSession(), map, where, o));
                 }
 
-                app.getUndoManager().addEdit(undoableEdit);
+                UndoableEdit edit = edits.size() == 1
+                        ? edits.getFirst()
+                        : new PasteCompoundUndoableEdit(getProjectSession(), edits);
+                app.getUndoManager().addEdit(edit);
+                goToPasted(edits.getFirst().where(), objects);
             }
         } catch (UnsupportedFlavorException ufe) {
             // do nothing
@@ -136,24 +130,25 @@ public class PasteAction extends AppAction implements FlavorListener {
         }
     }
 
-    private void paste(Object where, Object content) {
-        paste(where, content, getProjectSession().project());
+    /**
+     * Goes to the pasted object, or if there are many, to the object they were pasted to. The members, such as
+     * attributes, are displayed when they are pasted.
+     */
+    public void goToPasted(Object where, List<?> objects) {
+        if (where instanceof Project || where instanceof DataMap) {
+            getProjectSession().navigator().goTo(objects.size() == 1 ? objects.getFirst() : where);
+        }
     }
 
     /**
-     * Pastes single object
+     * Pastes a single object. There is no navigation to the objects of a project or a DataMap, see
+     * {@link #goToPasted(Object, List)}.
      */
-    public void paste(
-            Object where,
-            Object content,
-            Project project) {
+    public void paste(Object where, Object content) {
 
         ProjectSession session = getProjectSession();
-
-        // Add a little intelligence - if a tree leaf is selected, we can paste to a parent datamap
-        if (isTreeLeaf(where) && isTreeLeaf(content)) {
-            where = session.getSelectedDataMap();
-        }
+        Project project = session.project();
+        GlobalActions actions = app.getActionManager();
 
         if (where instanceof Project && content instanceof DataMap dataMap) {
             // paste DataMap to DataDomain
@@ -248,7 +243,7 @@ public class PasteAction extends AppAction implements FlavorListener {
                 }
             }
 
-            CreateDataMapAction.onNewMapCreated(this, getProjectSession(), dataMap);
+            CreateDataMapAction.addNewDataMap(this, session, dataMap);
         } else if (where instanceof DataMap dataMap) {
             // paste DbEntity to DataMap
 
@@ -262,8 +257,7 @@ public class PasteAction extends AppAction implements FlavorListener {
                         .dupesPattern(COPY_PATTERN)
                         .build());
 
-                dataMap.addDbEntity(dbEntity);
-                CreateDbEntityAction.onDbEntityCreated(this, session, dbEntity);
+                actions.getAction(CreateDbEntityAction.class).addDbEntity(dataMap, dbEntity);
             } else if (content instanceof ObjEntity objEntity) {
                 // paste ObjEntity to DataMap
                 objEntity.setName(NameBuilder.of(objEntity, dataMap)
@@ -271,12 +265,7 @@ public class PasteAction extends AppAction implements FlavorListener {
                         .dupesPattern(COPY_PATTERN)
                         .build());
 
-                dataMap.addObjEntity(objEntity);
-                CreateObjEntityAction.onObjEntityCreated(
-                        this,
-                        session,
-                        dataMap,
-                        objEntity);
+                actions.getAction(CreateObjEntityAction.class).addObjEntity(dataMap, objEntity);
             } else if (content instanceof Embeddable embeddable) {
                 // paste Embeddable to DataMap
                 embeddable.setClassName(NameBuilder
@@ -285,12 +274,7 @@ public class PasteAction extends AppAction implements FlavorListener {
                         .dupesPattern(COPY_PATTERN)
                         .build());
 
-                dataMap.addEmbeddable(embeddable);
-                CreateEmbeddableAction.fireEmbeddableEvent(
-                        this,
-                        session,
-                        dataMap,
-                        embeddable);
+                actions.getAction(CreateEmbeddableAction.class).addEmbeddable(dataMap, embeddable);
             } else if (content instanceof NamedQuery query) {
 
                 query.setName(NameBuilder
@@ -300,8 +284,7 @@ public class PasteAction extends AppAction implements FlavorListener {
                         .build());
                 query.setDataMap(dataMap);
 
-                dataMap.addNamedQuery(query);
-                QueryTypeDialog.fireQueryEvent(this, session, dataMap, query);
+                actions.getAction(CreateQueryAction.class).addQuery(dataMap, query);
             } else if (content instanceof Procedure procedure) {
                 // paste Procedure to DataMap
                 procedure.setName(NameBuilder
@@ -310,12 +293,7 @@ public class PasteAction extends AppAction implements FlavorListener {
                         .preferredName(procedure.getName())
                         .build());
 
-                dataMap.addProcedure(procedure);
-                CreateProcedureAction.fireProcedureEvent(
-                        this,
-                        session,
-                        dataMap,
-                        procedure);
+                actions.getAction(CreateProcedureAction.class).addProcedure(dataMap, procedure);
             }
         } else if (where instanceof DbEntity dbEntity) {
 

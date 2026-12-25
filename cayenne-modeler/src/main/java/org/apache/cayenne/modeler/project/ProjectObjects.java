@@ -34,8 +34,11 @@ import org.apache.cayenne.map.Procedure;
 import org.apache.cayenne.map.ProcedureParameter;
 import org.apache.cayenne.map.Relationship;
 import org.apache.cayenne.project.Project;
+import org.apache.cayenne.project.ProjectNode;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 import java.util.function.Function;
 
@@ -103,6 +106,41 @@ public final class ProjectObjects {
                     currentMember(p.getProcedure().getCallParameters(), p, ProcedureParameter::getName);
             default -> object;
         };
+    }
+
+    /**
+     * Returns the object that is next to a removed one in the project tree: the one after it, the last one if there is
+     * none after it, or the parent if there is nothing left.
+     *
+     * @param parent  the project or the DataMap the object was in
+     * @param removed an object that is no longer in the parent
+     */
+    public static ProjectNode neighborOf(ProjectNode parent, ProjectNode removed) {
+        List<ProjectNode> children = new ArrayList<>();
+        Comparator<ProjectNode> order = ProjectComparators.forDataMapChildren();
+        switch (parent) {
+            case Project p -> {
+                children.addAll(p.getDataMaps());
+                order = ProjectComparators.forProjectChildren();
+            }
+            case DataMap m -> {
+                children.addAll(m.getObjEntities());
+                children.addAll(m.getEmbeddables());
+                children.addAll(m.getDbEntities());
+                children.addAll(m.getProcedures());
+                children.addAll(m.getNamedQueries());
+            }
+            default -> {
+            }
+        }
+
+        children.sort(order);
+        for (ProjectNode child : children) {
+            if (order.compare(child, removed) > 0) {
+                return child;
+            }
+        }
+        return children.isEmpty() ? parent : children.getLast();
     }
 
     private static Collection<?> siblings(DataMap map, Object owner) {

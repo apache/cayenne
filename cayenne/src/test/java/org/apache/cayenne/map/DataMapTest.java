@@ -435,6 +435,36 @@ public class DataMapTest {
         assertNull(map.getDbEntity(e2.getName()));
     }
 
+    // another DataMap has a table with the same name, and the lookup by name finds it after the removal
+    @Test
+    public void removeDbEntity_SameNameInOtherMap() {
+        DataMap map = new DataMap("m1");
+        DbEntity artist = new DbEntity("ARTIST");
+        DbEntity painting = new DbEntity("PAINTING");
+        map.addDbEntity(artist);
+        map.addDbEntity(painting);
+
+        DbRelationship toArtist = new DbRelationship("artist");
+        toArtist.setTargetEntityName("ARTIST");
+        painting.addRelationship(toArtist);
+
+        ObjEntity objPainting = new ObjEntity("Painting");
+        objPainting.setDbEntityName("PAINTING");
+        map.addObjEntity(objPainting);
+        ObjRelationship objToArtist = new ObjRelationship("artist");
+        objPainting.addRelationship(objToArtist);
+        objToArtist.addDbRelationship(toArtist);
+
+        DataMap other = new DataMap("m2");
+        other.addDbEntity(new DbEntity("ARTIST"));
+        EntityResolver resolver = new EntityResolver(List.of(map, other));
+        map.setNamespace(resolver);
+        other.setNamespace(resolver);
+
+        map.removeDbEntity("ARTIST", true);
+        assertEquals(List.of(), objToArtist.getDbRelationships());
+    }
+
     @Test
     public void childProcedures() throws Exception {
         DataMap map = new DataMap();

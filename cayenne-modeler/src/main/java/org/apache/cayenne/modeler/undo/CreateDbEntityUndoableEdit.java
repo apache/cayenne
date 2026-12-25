@@ -51,12 +51,14 @@ public class CreateDbEntityUndoableEdit extends CayenneUndoableEdit {
     @Override
     public void redo() throws CannotRedoException {
         CreateDbEntityAction action = globalActions.getAction(CreateDbEntityAction.class);
-        action.createEntity(map, entity);
+        action.addDbEntity(map, entity);
+        session.navigator().goTo(entity);
     }
 
     @Override
     public void undo() throws CannotUndoException {
         RemoveAction action = globalActions.getAction(RemoveAction.class);
         action.removeDbEntity(map, entity);
+        session.navigator().leaveRemoved(map, entity);
     }
 }

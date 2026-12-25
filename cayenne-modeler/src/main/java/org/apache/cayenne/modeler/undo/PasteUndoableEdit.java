@@ -37,21 +37,20 @@ import org.apache.cayenne.modeler.ui.action.RemoveAction;
 import org.apache.cayenne.modeler.ui.action.RemoveAttributeAction;
 import org.apache.cayenne.modeler.ui.action.RemoveProcedureParameterAction;
 import org.apache.cayenne.modeler.ui.action.RemoveRelationshipAction;
+import org.apache.cayenne.project.ProjectNode;
 
 import javax.swing.undo.CannotRedoException;
 import javax.swing.undo.CannotUndoException;
+import java.util.List;
 
 public class PasteUndoableEdit extends CayenneUndoableEdit {
 
-    private final Project project;
     private final DataMap map;
     private final Object where;
     private final Object content;
 
-    public PasteUndoableEdit(
-            ProjectSession session, Project project, DataMap map, Object where, Object content) {
+    public PasteUndoableEdit(ProjectSession session, DataMap map, Object where, Object content) {
         super(session);
-        this.project = project;
         this.map = map;
         this.where = where;
         this.content = content;
@@ -69,13 +68,44 @@ public class PasteUndoableEdit extends CayenneUndoableEdit {
 
     @Override
     public void redo() throws CannotRedoException {
-        PasteAction action = globalActions.getAction(PasteAction.class);
-
-        action.paste(where, content, project);
+        paste();
+        globalActions.getAction(PasteAction.class).goToPasted(where, List.of(content));
     }
 
     @Override
     public void undo() throws CannotUndoException {
+        remove();
+        if (isPastedToTree()) {
+            session.navigator().leaveRemoved((ProjectNode) where, (ProjectNode) content);
+        }
+    }
+
+    public Object where() {
+        return where;
+    }
+
+    Object content() {
+        return content;
+    }
+
+    /**
+     * Returns whether the object has its own node in the project tree, unlike the members, such as attributes.
+     */
+    boolean isPastedToTree() {
+        return where instanceof Project || where instanceof DataMap;
+    }
+
+    /**
+     * Pastes the object again, with no navigation to an object of a project or a DataMap.
+     */
+    void paste() {
+        globalActions.getAction(PasteAction.class).paste(where, content);
+    }
+
+    /**
+     * Removes the pasted object, with no navigation.
+     */
+    void remove() {
         RemoveAttributeAction rAttributeAction = globalActions
                 .getAction(RemoveAttributeAction.class);
 
@@ -104,9 +134,7 @@ public class PasteUndoableEdit extends CayenneUndoableEdit {
                 rAction.removeProcedure(map, proc);
             }
         } else if (where instanceof DbEntity dbEntityWhere) {
-            if (content instanceof DbEntity dbEntity) {
-                rAction.removeDbEntity(map, dbEntity);
-            } else if (content instanceof DbAttribute dbAttribute) {
+            if (content instanceof DbAttribute dbAttribute) {
                 rAttributeAction.removeDbAttributes(
                         map,
                         dbEntityWhere,
@@ -117,9 +145,7 @@ public class PasteUndoableEdit extends CayenneUndoableEdit {
                         new DbRelationship[] { dbRelationship });
             }
         } else if (where instanceof ObjEntity objEntityWhere) {
-            if (content instanceof ObjEntity objEntity) {
-                rAction.removeObjEntity(map, objEntity);
-            } else if (content instanceof ObjAttribute objAttribute) {
+            if (content instanceof ObjAttribute objAttribute) {
                 rAttributeAction.removeObjAttributes(
                         objEntityWhere,
                         new ObjAttribute[] { objAttribute });
@@ -135,9 +161,7 @@ public class PasteUndoableEdit extends CayenneUndoableEdit {
                         new ProcedureParameter[] { param });
             }
         } else if (where instanceof Embeddable embeddableWhere) {
-            if (content instanceof Embeddable embeddable) {
-                rAction.removeEmbeddable(map, embeddable);
-            } else if (content instanceof EmbeddableAttribute embeddableAttribute) {
+            if (content instanceof EmbeddableAttribute embeddableAttribute) {
                 rAttributeAction.removeEmbeddableAttributes(
                         embeddableWhere,
                         new EmbeddableAttribute[]{ embeddableAttribute });
