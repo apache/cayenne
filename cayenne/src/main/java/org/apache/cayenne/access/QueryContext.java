@@ -40,6 +40,7 @@ import java.util.Objects;
 public final class QueryContext {
 
     private ObjectContext context;
+    private final ObjectContext originContext;
     private final Query<?> query;
     private final ResolvedQuery resolvedQuery;
     private final boolean iteratedResult;
@@ -49,6 +50,7 @@ public final class QueryContext {
 
     public QueryContext(ObjectContext context, Query<?> query, ResolvedQuery resolvedQuery, boolean iteratedResult) {
         this.context = context;
+        this.originContext = context;
         this.query = query;
         this.resolvedQuery = Objects.requireNonNull(resolvedQuery, "Null resolved query");
         this.iteratedResult = iteratedResult;
@@ -65,6 +67,13 @@ public final class QueryContext {
 
     public void setContext(ObjectContext context) {
         this.context = context;
+    }
+
+    /**
+     * Returns the ObjectContext the operation was started in.
+     */
+    public ObjectContext getOriginContext() {
+        return originContext;
     }
 
     /**

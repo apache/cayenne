@@ -39,6 +39,8 @@ include::queries/objectselect.adoc[]
 
 include::queries/object-query-language.adoc[]
 
+include::queries/objectdelete.adoc[]
+
 include::queries/sql.adoc[]
 
 include::queries/sqlscripting.adoc[]

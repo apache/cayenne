@@ -114,4 +114,32 @@ public interface DDLGenerator {
      * the database metadata, or null if not known.
      */
     List<String> modifyTableDropPrimaryKey(CompiledTable table, String pkName);
+
+    /**
+     * Returns the schema that qualifies the names of temporary tables, or null if they are not qualified.
+     */
+    String temporaryTableSchema();
+
+    /**
+     * Returns the prefix that the names of temporary tables must start with, or an empty String if there is none.
+     */
+    String temporaryTablePrefix();
+
+    /**
+     * Returns the SQL statements that create the provided table as a temporary one. Its schema and name must follow
+     * {@link #temporaryTableSchema()} and {@link #temporaryTablePrefix()}. The created table is empty, private to the
+     * connection and keeps its rows at least until the end of the transaction. The statements must not commit the
+     * transaction.
+     *
+     * @throws UnsupportedOperationException if the database has no temporary tables that can be created and disposed of
+     *                                       within a transaction
+     */
+    List<String> createTemporaryTable(CompiledTable table);
+
+    /**
+     * Returns the SQL statements that dispose of a table created with {@link #createTemporaryTable(CompiledTable)}. The
+     * statements must not commit the transaction. If the database can't drop the table this way, it may be emptied
+     * instead, and used again by the same connection.
+     */
+    List<String> dropTemporaryTable(CompiledTable table);
 }

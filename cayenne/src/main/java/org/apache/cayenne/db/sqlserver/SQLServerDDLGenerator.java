@@ -179,4 +179,19 @@ public class SQLServerDDLGenerator extends GenericDDLGenerator {
         // IDENTITY can't be added to or dropped from an existing column
         return List.of();
     }
+
+    @Override
+    public String temporaryTablePrefix() {
+        return "#";
+    }
+
+    @Override
+    public List<String> createTemporaryTable(CompiledTable table) {
+        return createTemporaryTable(table, "CREATE TABLE", true, "");
+    }
+
+    @Override
+    public List<String> dropTemporaryTable(CompiledTable table) {
+        return dropTable(table);
+    }
 }

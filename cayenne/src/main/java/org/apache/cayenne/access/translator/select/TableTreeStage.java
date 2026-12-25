@@ -51,7 +51,7 @@ class TableTreeStage implements TranslationStage {
         });
     }
 
-    private JoinNodeBuilder getJoin(TableTreeNode node, NodeBuilder table) {
+    static JoinNodeBuilder getJoin(TableTreeNode node, NodeBuilder table) {
         switch (node.getJoinType()) {
             case INNER:
                 return join(table);
@@ -62,7 +62,7 @@ class TableTreeStage implements TranslationStage {
         }
     }
 
-    private NodeBuilder getJoinExpression(SelectTranslatorContext context, TableTreeNode node) {
+    static NodeBuilder getJoinExpression(SelectTranslatorContext context, TableTreeNode node) {
         List<CompiledColumnPair> joins = node.getRelationship().columnPairs();
 
         ExpressionNodeBuilder expressionNodeBuilder = null;

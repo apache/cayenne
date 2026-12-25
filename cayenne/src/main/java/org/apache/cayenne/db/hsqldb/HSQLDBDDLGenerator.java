@@ -284,4 +284,19 @@ public class HSQLDBDDLGenerator extends GenericDDLGenerator {
         IdentifierQuotes quotes = quotes(table);
         return List.of("ALTER TABLE " + quotes.quotedFQN(table) + " DROP PRIMARY KEY");
     }
+
+    @Override
+    public String temporaryTableSchema() {
+        return "SESSION";
+    }
+
+    @Override
+    public List<String> createTemporaryTable(CompiledTable table) {
+        return createTemporaryTable(table, "DECLARE LOCAL TEMPORARY TABLE", true, "ON COMMIT PRESERVE ROWS");
+    }
+
+    @Override
+    public List<String> dropTemporaryTable(CompiledTable table) {
+        return dropTable(table);
+    }
 }

@@ -257,4 +257,15 @@ public class MySQLDDLGenerator extends GenericDDLGenerator {
             }
         }
     }
+
+    @Override
+    public List<String> createTemporaryTable(CompiledTable table) {
+        return createTemporaryTable(table, "CREATE TEMPORARY TABLE", true, "");
+    }
+
+    @Override
+    public List<String> dropTemporaryTable(CompiledTable table) {
+        // unlike "DROP TABLE", doesn't commit the transaction
+        return List.of("DROP TEMPORARY TABLE " + quotes(table).quotedFQN(table));
+    }
 }

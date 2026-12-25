@@ -1,0 +1,74 @@
+// Licensed to the Apache Software Foundation (ASF) under one or more
+// contributor license agreements. See the NOTICE file distributed with
+// this work for additional information regarding copyright ownership.
+// The ASF licenses this file to you under the Apache License, Version
+// 2.0 (the "License"); you may not use this file except in compliance
+// with the License. You may obtain a copy of the License at
+//
+// https://www.apache.org/licenses/LICENSE-2.0 Unless required by
+// applicable law or agreed to in writing, software distributed under the
+// License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR
+// CONDITIONS OF ANY KIND, either express or implied. See the License for
+// the specific language governing permissions and limitations under the
+// License.
+[[delete]]
+=== ObjectDelete
+
+`ObjectDelete` deletes all the objects matching a qualifier directly in the database, without fetching them first.
+The qualifier is built with the same methods as that of <<select,ObjectSelect>>, and may span relationships:
+
+[source,java,indent=0]
+----
+include::{java-examples}/ObjectDeleteTest.java[tags=delete]
+----
+
+The query returns the number of the deleted objects of the root entity. If there is no qualifier, all the objects of
+the entity are deleted.
+
+It can also be created from a String. The only allowed form is `delete from Entity [ where expression ]`, with the same
+expressions and parameters as in the <<ql,Object Query Language>>:
+
+[source,java,indent=0]
+----
+include::{java-examples}/ObjectDeleteTest.java[tags=parse]
+----
+
+Unlike `ObjectContext.deleteObjects(..)`, the query is executed immediately, within the current transaction or its own
+one. It doesn't commit any other changes in the context.
+
+==== Delete Rules
+
+The delete rules of the model are applied in the database, on any number of levels. E.g., deleting artists also deletes
+their paintings if the rule of `Artist.paintings` is "Cascade". If there are any objects that must not exist according to
+a "Deny" rule, `DeleteDenyException` is thrown, and nothing is changed.
+
+Sometimes the rows to delete have to be remembered before anything is changed: the qualifier uses the tables affected by
+the rules, the objects are stored in more than one table, or the "Cascade" rules form a cycle. Cayenne uses temporary
+tables for that. If the database adapter doesn't support them, an exception is thrown before any changes are made. They
+require Oracle 18c or newer, and a user temporary tablespace on DB2.
+
+A query rooted in a table (`delete from db:PAINTING`) ignores the delete rules.
+
+==== Objects in Memory
+
+The deleted objects that are present in the context become transient, and their uncommitted changes are lost. The parent
+contexts and the shared cache are updated as well. The lists fetched before the delete still contain the deleted
+objects. They can be removed by checking the object state, with no need to run the select again:
+
+[source,java,indent=0]
+----
+include::{java-examples}/ObjectDeleteTest.java[tags=refreshList]
+----
+
+This also removes the objects deleted per "Cascade" rules.
+
+To find the deleted objects in memory, Cayenne reads the ids of the matching rows before deleting them. If there are too
+many rows, and none of them are expected to be in memory, this can be turned off:
+
+[source,java,indent=0]
+----
+include::{java-examples}/ObjectDeleteTest.java[tags=databaseOnly]
+----
+
+The query doesn't invoke the lifecycle callbacks of the deleted objects, is not recorded in the commit log, and doesn't
+refresh the query cache.

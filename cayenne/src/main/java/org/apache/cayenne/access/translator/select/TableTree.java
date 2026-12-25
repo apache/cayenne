@@ -62,11 +62,23 @@ class TableTree {
     private final Map<String, Integer> nextAliasSuffix;
 
     TableTree(CompiledTable root, TableTree parentTree) {
+        this(root, parentTree, null);
+    }
+
+    /**
+     * @param rootAlias an explicit alias of the root table, or null to generate it
+     */
+    TableTree(CompiledTable root, TableTree parentTree, String rootAlias) {
         this.parentTree = parentTree;
         this.usedAliases = new HashSet<>();
         this.nextAliasSuffix = new HashMap<>();
         this.tableNodes = new LinkedHashMap<>();
-        this.rootNode = new TableTreeNode(root, nextTableAlias(root));
+
+        if (rootAlias != null) {
+            // generated aliases are in lower case, so this is enough to not repeat the explicit one
+            usedAliases.add(rootAlias.toLowerCase());
+        }
+        this.rootNode = new TableTreeNode(root, rootAlias != null ? rootAlias : nextTableAlias(root));
     }
 
     void addJoinTable(CayennePath path, CompiledJoin join, JoinType joinType) {

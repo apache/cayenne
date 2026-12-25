@@ -37,6 +37,12 @@ import org.apache.cayenne.access.translator.select.BaseSQLTreeProcessor;
 public class DerbySQLTreeProcessor extends BaseSQLTreeProcessor {
 
     @Override
+    public Node process(Node node) {
+        aliasTargetTable(node);
+        return super.process(node);
+    }
+
+    @Override
     protected void onLimitOffsetNode(Node parent, LimitOffsetNode child, int index) {
         replaceChild(parent, index, new OffsetFetchNextNode(child), false);
     }

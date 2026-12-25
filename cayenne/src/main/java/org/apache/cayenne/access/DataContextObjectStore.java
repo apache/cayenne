@@ -294,6 +294,33 @@ public class DataContextObjectStore implements ObjectStore {
     }
 
     /**
+     * Handles the objects whose rows were deleted by a query of this context: they become TRANSIENT, and their
+     * uncommitted changes are dropped.
+     */
+    void objectsDeletedInDatabase(Collection<ObjectId> ids) {
+        withChangesLock(() -> {
+            for (ObjectId id : ids) {
+                Persistent object = objectMap.get(id);
+
+                // NEW objects have no rows yet
+                if (object == null || object.getPersistenceState() == PersistenceState.NEW) {
+                    continue;
+                }
+
+                objectMap.remove(id);
+                changes.remove(id);
+                trackedFlattenedPaths.remove(id);
+                withObjectLock(id, () -> {
+                    object.setObjectContext(null);
+                    object.setPersistenceState(PersistenceState.TRANSIENT);
+                    return null;
+                });
+            }
+            return null;
+        });
+    }
+
+    /**
      * Evicts a collection of Persistent objects from the ObjectStore, invalidates the underlying
      * cache snapshots. Changes objects state to TRANSIENT. This method can be used for
      * manual cleanup of Cayenne cache.

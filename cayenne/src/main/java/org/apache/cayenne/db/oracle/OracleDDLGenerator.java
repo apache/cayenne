@@ -121,4 +121,25 @@ public class OracleDDLGenerator extends GenericDDLGenerator {
         IdentifierQuotes quotes = quotes(table);
         return List.of("ALTER TABLE " + quotes.quotedFQN(table) + " MODIFY " + columnDefinition(column));
     }
+
+    @Override
+    public String temporaryTablePrefix() {
+        // required by the default DB configuration
+        return "ORA$PTT_";
+    }
+
+    /**
+     * Uses private temporary tables, available since Oracle 18c. Unlike the global ones, creating them doesn't commit
+     * the transaction. They can't have a primary key.
+     */
+    @Override
+    public List<String> createTemporaryTable(CompiledTable table) {
+        return createTemporaryTable(
+                table, "CREATE PRIVATE TEMPORARY TABLE", false, "ON COMMIT DROP DEFINITION");
+    }
+
+    @Override
+    public List<String> dropTemporaryTable(CompiledTable table) {
+        return List.of("DROP TABLE " + quotes(table).quotedFQN(table));
+    }
 }

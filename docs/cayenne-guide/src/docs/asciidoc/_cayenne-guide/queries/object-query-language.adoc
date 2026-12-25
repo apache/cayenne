@@ -76,7 +76,7 @@ The words that start the clauses are not reserved, and can be used as property n
 Any other `select` clause fetches the listed columns, like `ObjectSelect.columns(..)` of the fluent API.
 * There is no `group by` clause. Just like with the fluent `ObjectSelect.columns(..)`, when any of the columns is an aggregate
 function, all the other columns become the grouping columns.
-* Only selecting queries are supported. There is no `update` or `delete`.
+* `ObjectSelect` only takes selecting queries. For `delete` see <<delete,ObjectDelete>>.
 
 ==== Parameters
 

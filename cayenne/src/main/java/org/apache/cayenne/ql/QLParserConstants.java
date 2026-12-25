@@ -149,8 +149,8 @@ public interface QLParserConstants {
   /** Literal token values. */
   String[] tokenImage = {
     "<EOF>",
-    "\",\"",
     "\"db:\"",
+    "\",\"",
     "\"(\"",
     "\")\"",
     "\"or\"",

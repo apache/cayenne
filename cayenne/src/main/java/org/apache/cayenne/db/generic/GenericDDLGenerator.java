@@ -131,6 +131,66 @@ public class GenericDDLGenerator implements DDLGenerator {
         return List.of(sqlBuffer.toString());
     }
 
+    @Override
+    public String temporaryTableSchema() {
+        return null;
+    }
+
+    @Override
+    public String temporaryTablePrefix() {
+        return "";
+    }
+
+    /**
+     * Throws, as there is no standard way to create a temporary table. The databases that have those must override the
+     * methods that create and drop them.
+     */
+    @Override
+    public List<String> createTemporaryTable(CompiledTable table) {
+        throw new UnsupportedOperationException("Temporary tables are not supported");
+    }
+
+    @Override
+    public List<String> dropTemporaryTable(CompiledTable table) {
+        throw new UnsupportedOperationException("Temporary tables are not supported");
+    }
+
+    /**
+     * Builds a statement creating a temporary table, for the databases that support those.
+     *
+     * @param create  the beginning of the statement, up to the table name, e.g. "CREATE TEMPORARY TABLE"
+     * @param withPK  whether to declare the primary key
+     * @param options the options following the columns, or an empty String
+     */
+    protected List<String> createTemporaryTable(
+            CompiledTable table,
+            String create,
+            boolean withPK,
+            String options) {
+
+        IdentifierQuotes quotes = table.map().quotingSQLIdentifiers() ? identifierQuotes() : IdentifierQuotes.NONE;
+
+        StringBuilder buffer = new StringBuilder(create).append(' ');
+        quotes.appendFQN(buffer, table);
+        buffer.append(" (");
+        String separator = "";
+        for (CompiledColumn column : table.columns()) {
+            // no NOT NULL, as Oracle doesn't allow any constraints in these tables
+            buffer.append(separator).append(withPK
+                    ? columnDefinition(column)
+                    : quotes.quoted(column.name()) + " " + columnType(column));
+            separator = ", ";
+        }
+        if (withPK) {
+            createTableAppendPKClause(buffer, table);
+        }
+        buffer.append(')');
+        if (!options.isEmpty()) {
+            buffer.append(' ').append(options);
+        }
+        return List.of(buffer.toString());
+    }
+
     protected void createTableAppendPKClause(StringBuilder sqlBuffer, CompiledTable table) {
 
         IdentifierQuotes quotes = table.map().quotingSQLIdentifiers() ? identifierQuotes() : IdentifierQuotes.NONE;

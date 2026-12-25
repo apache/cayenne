@@ -207,4 +207,14 @@ public class PostgresDDLGenerator extends GenericDDLGenerator {
         return List.of("ALTER TABLE " + quotes.quotedFQN(table) + " ALTER COLUMN " + quotes.quoted(column.name())
                 + " SET DEFAULT NULL");
     }
+
+    @Override
+    public List<String> createTemporaryTable(CompiledTable table) {
+        return createTemporaryTable(table, "CREATE TEMPORARY TABLE", true, "ON COMMIT DROP");
+    }
+
+    @Override
+    public List<String> dropTemporaryTable(CompiledTable table) {
+        return dropTable(table);
+    }
 }

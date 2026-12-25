@@ -46,9 +46,10 @@ import org.apache.cayenne.exp.*;
 import org.apache.cayenne.query.PrefetchTreeNode;
 
 /**
-  * Parser of Cayenne expressions and queries. Has two entry points: {@link #expression()} that parses a standalone
-  * expression, and {@link #query()} that parses a full select query, whose clauses embed the same expressions.
-  * {@link #parse(String, ParseFunction)} runs either of them over a String.
+  * Parser of Cayenne expressions and queries. Has three entry points: {@link #expression()} that parses a standalone
+  * expression, {@link #select()} that parses a full select query, and {@link #delete()} that parses a delete query. The
+  * clauses of the queries embed the same expressions. {@link #parse(String, ParseFunction)} runs any of them over a
+  * String.
   *
   * @since 5.0 renamed from ExpressionParser and extended to parse queries.
   */
@@ -58,7 +59,7 @@ public class QLParser {
     private static final int PARSE_BUFFER_MAX_SIZE = 4096;
 
     /**
-     * A function run over a fresh parser, see {@link QLParser#query()} or {@link QLParser#expression()}.
+     * A function run over a fresh parser, see {@link QLParser#select()} or {@link QLParser#expression()}.
      *
      * @since 5.0
      */
@@ -274,17 +275,32 @@ Expression expression() : {}
     }
 }
 
-ParsedObjectSelect query() : {
+ParsedObjectSelect select() : {
     ParsedObjectSelect query;
 }
 {
-    query = select(true) <EOF>
+    query = selectQuery(true) <EOF>
     {
         return query;
     }
 }
 
-ParsedObjectSelect select(boolean root) : {
+ParsedObjectDelete delete() : {
+    String name;
+    boolean dbRoot = false;
+    Expression where = null;
+}
+{
+    keyword("delete") keyword("from") [ "db:" { dbRoot = true; } ] name = name()
+    [ LOOKAHEAD({ isKeyword(1, "where") }) keyword("where") orCondition()
+        { where = condition(popExpression()); } ]
+    <EOF>
+    {
+        return new ParsedObjectDelete(name, dbRoot, where);
+    }
+}
+
+ParsedObjectSelect selectQuery(boolean root) : {
     QLSelectBuilder builder = new QLSelectBuilder();
 }
 {
@@ -428,7 +444,7 @@ void subquery() : {
     ParsedObjectSelect query;
 }
 {
-    "(" query = select(false) ")"
+    "(" query = selectQuery(false) ")"
     {
         jjtree.pushNode(new SubqueryExp(query));
     }

@@ -16,36 +16,17 @@
  *  specific language governing permissions and limitations
  *  under the License.
  ****************************************************************/
-package org.apache.cayenne.tx;
 
-import java.sql.Connection;
+package org.apache.cayenne.access.translator;
+
+import org.apache.cayenne.access.jdbc.PSParameter;
+import org.apache.cayenne.query.resolved.ResolvedQuery;
 
 /**
- * Created by andrus on 9/19/16.
+ * A translated statement that changes the rows matching a qualifier, and produces nothing but an update count.
+ *
+ * @since 6.0
  */
-class DoNothingTransactionListener implements TransactionListener {
-
-    private static TransactionListener INSTANCE = new DoNothingTransactionListener();
-
-    public static TransactionListener getInstance() {
-        return INSTANCE;
-    }
-
-    private DoNothingTransactionListener() {
-    }
-
-    @Override
-    public void willCommit(Transaction tx) {
-        // do nothing...
-    }
-
-    @Override
-    public void willRollback(Transaction tx) {
-        // do nothing...
-    }
-
-    @Override
-    public void willAddConnection(Transaction tx, String connectionName, Connection connection) {
-        // do nothing...
-    }
+public record TranslatedUpdate(ResolvedQuery query, String sql, PSParameter<?>[] bindings)
+        implements TranslatedStatement {
 }

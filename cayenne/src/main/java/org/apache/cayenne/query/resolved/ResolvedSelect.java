@@ -199,6 +199,7 @@ public record ResolvedSelect(
         private Class<?> entityType;
         private String entityName;
         private String dbEntityName;
+        private CompiledTable table;
         private Expression where;
         private Expression having;
         private Collection<Ordering> orderings;
@@ -250,10 +251,20 @@ public record ResolvedSelect(
             return root(null, null, dbEntityName);
         }
 
+        /**
+         * Sets the root of the query to a table that may not be a part of the mapping, such as a temporary table.
+         */
+        public Builder table(CompiledTable table) {
+            root(null, null, null);
+            this.table = table;
+            return this;
+        }
+
         private Builder root(Class<?> entityType, String entityName, String dbEntityName) {
             this.entityType = entityType;
             this.entityName = entityName;
             this.dbEntityName = dbEntityName;
+            this.table = null;
             return this;
         }
 
@@ -352,7 +363,9 @@ public record ResolvedSelect(
         }
 
         public ResolvedSelect build(CompiledMapping mapping) {
-            Root root = resolveRoot(mapping);
+            ResolvedRoot root = table != null
+                    ? new ResolvedRoot(null, table, table.map())
+                    : ResolvedRoot.of(mapping, entityType, entityName, dbEntityName);
             List<Ordering> orderings = this.orderings != null ? new ArrayList<>(this.orderings) : List.of();
             List<Property<?>> columns = this.columns != null ? new ArrayList<>(this.columns) : List.of();
             PrefetchTreeNode prefetchTree = this.prefetchTree != null ? this.prefetchTree.deepClone() : null;
@@ -366,43 +379,15 @@ public record ResolvedSelect(
                     && prefetchTree != null
                     && !fetchingDataRows
                     && pageSize <= 0
-                    && root.entity != null
-                    ? prefetches(root.entity, prefetchTree, mapping)
+                    && root.entity() != null
+                    ? prefetches(root.entity(), prefetchTree, mapping)
                     : List.of();
 
-            return new ResolvedSelect(source, root.entity, root.table, root.dataMap, mapping,
+            return new ResolvedSelect(source, root.entity(), root.table(), root.dataMap(), mapping,
                     where, having, orderings, columns, distinct, suppressingDistinct, fetchingDataRows, fetchLimit,
                     fetchOffset, pageSize, statementFetchSize, queryTimeout, cacheStrategy, cacheGroup,
                     prefetchTree, aliases, resultSegments, prefetchPath,
                     resultPaths != null ? new ArrayList<>(resultPaths) : List.of(), prefetches);
-        }
-
-        private record Root(CompiledEntity entity, CompiledTable table, CompiledDataMap dataMap) {
-        }
-
-        private Root resolveRoot(CompiledMapping mapping) {
-            CompiledEntity entity;
-            if (entityType != null) {
-                entity = mapping.entity(entityType);
-                if (entity == null) {
-                    throw new CayenneRuntimeException("Unrecognized entity type: %s", entityType.getName());
-                }
-            } else if (entityName != null) {
-                entity = mapping.entity(entityName);
-                if (entity == null) {
-                    throw new CayenneRuntimeException("Unrecognized ObjEntity name: %s", entityName);
-                }
-            } else if (dbEntityName != null) {
-                CompiledTable table = mapping.schema().table(dbEntityName);
-                if (table == null) {
-                    throw new CayenneRuntimeException("Unrecognized DbEntity name: %s", dbEntityName);
-                }
-                return new Root(null, table, table.map());
-            } else {
-                throw new CayenneRuntimeException("Undefined root entity of the query");
-            }
-
-            return new Root(entity, entity.table(), entity.map());
         }
 
         // auto aliases
@@ -448,12 +433,12 @@ public record ResolvedSelect(
 
         // column result mapping
 
-        private ResultSegments resultSegments(List<Property<?>> columns, Root root, CompiledMapping mapping) {
+        private ResultSegments resultSegments(List<Property<?>> columns, ResolvedRoot root, CompiledMapping mapping) {
             List<ResultSegment> segments = new ArrayList<>(columns.size());
             for (Property<?> column : columns) {
                 segments.add(column.getType() != null
-                        ? typedSegment(column, root.entity, mapping)
-                        : untypedSegment(column, root.entity));
+                        ? typedSegment(column, root.entity(), mapping)
+                        : untypedSegment(column, root.entity()));
             }
             return new ResultSegments(segments, !singleColumn);
         }

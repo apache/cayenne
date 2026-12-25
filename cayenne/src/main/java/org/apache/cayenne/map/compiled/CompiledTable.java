@@ -28,6 +28,7 @@ import org.apache.cayenne.exp.path.CayennePathSegment;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -92,6 +93,22 @@ public final class CompiledTable {
         for (CompiledColumn column : columns) {
             column.table = this;
         }
+    }
+
+    /**
+     * Creates a table that is not a part of the mapping, to hold the primary keys of the rows of a given table.
+     */
+    public static CompiledTable ofPrimaryKeys(CompiledTable source, String schema, String name) {
+        List<CompiledColumn> columns = new ArrayList<>(source.primaryKey.size());
+        Map<String, CompiledColumn> columnsByName = new HashMap<>();
+        for (CompiledColumn pk : source.primaryKey) {
+            CompiledColumn column = new CompiledColumn(pk.name(), pk.jdbcType(), pk.maxLength(), pk.scale(),
+                    pk.precision(), true, true, false, pk.valueClassName());
+            columns.add(column);
+            columnsByName.put(column.name(), column);
+        }
+        return new CompiledTable(source.map, name, null, schema, "ids", null, columns, columnsByName, columns,
+                List.of(), null);
     }
 
     private static String fullyQualifiedName(String catalog, String schema, String name) {

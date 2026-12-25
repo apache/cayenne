@@ -45,9 +45,15 @@ public class ConditionalSoftDeleteDbRowOpFactory implements DeleteDbRowOpFactory
 
     @Override
     public DeleteDbRowOp createOp(Persistent object, CompiledTable table, ObjectId id) {
-        CompiledColumn column = table.column(columnName);
-        return column != null && column.jdbcType() == Types.BOOLEAN
+        CompiledColumn column = softDeleteColumn(table);
+        return column != null
                 ? new SoftDeleteDbRowOp(object, table, id, column)
                 : new DeleteDbRowOp(object, table, id);
+    }
+
+    @Override
+    public CompiledColumn softDeleteColumn(CompiledTable table) {
+        CompiledColumn column = table.column(columnName);
+        return column != null && column.jdbcType() == Types.BOOLEAN ? column : null;
     }
 }

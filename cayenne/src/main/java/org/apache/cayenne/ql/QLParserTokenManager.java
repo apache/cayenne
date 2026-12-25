@@ -28,7 +28,6 @@ import java.util.HashMap;
 import java.util.Map;
 import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.exp.*;
-import org.apache.cayenne.query.ObjectSelect;
 import org.apache.cayenne.query.PrefetchTreeNode;
 
 /** Token Manager. */
@@ -134,7 +133,7 @@ private final int jjStopStringLiteralDfa_0(int pos, long active0, long active1){
             jjmatchedKind = 77;
             return 63;
          }
-         if ((active0 & 0xf8feade0001e0064L) != 0L || (active1 & 0xedfL) != 0L)
+         if ((active0 & 0xf8feade0001e0062L) != 0L || (active1 & 0xedfL) != 0L)
          {
             jjmatchedKind = 77;
             return 83;
@@ -143,7 +142,7 @@ private final int jjStopStringLiteralDfa_0(int pos, long active0, long active1){
       case 1:
          if ((active0 & 0x80020L) != 0L || (active1 & 0x60L) != 0L)
             return 83;
-         if ((active0 & 0xf8feefe000160044L) != 0L || (active1 & 0xe9fL) != 0L)
+         if ((active0 & 0xf8feefe000160042L) != 0L || (active1 & 0xe9fL) != 0L)
          {
             jjmatchedKind = 77;
             jjmatchedPos = 1;
@@ -372,7 +371,7 @@ private int jjMoveStringLiteralDfa0_0(){
       case 43:
          return jjStopAtPos(0, 26);
       case 44:
-         return jjStopAtPos(0, 1);
+         return jjStopAtPos(0, 2);
       case 45:
          return jjStopAtPos(0, 27);
       case 47:
@@ -395,7 +394,7 @@ private int jjMoveStringLiteralDfa0_0(){
       case 99:
          return jjMoveStringLiteralDfa1_0(0x300420000000000L, 0x0L);
       case 100:
-         return jjMoveStringLiteralDfa1_0(0xc000040000000004L, 0x803L);
+         return jjMoveStringLiteralDfa1_0(0xc000040000000002L, 0x803L);
       case 101:
          return jjMoveStringLiteralDfa1_0(0x80000000000L, 0x400L);
       case 102:
@@ -461,7 +460,7 @@ private int jjMoveStringLiteralDfa1_0(long active0, long active1){
       case 97:
          return jjMoveStringLiteralDfa2_0(active0, 0xc000008000000000L, active1, 0x3L);
       case 98:
-         return jjMoveStringLiteralDfa2_0(active0, 0x20000000000004L, active1, 0xa00L);
+         return jjMoveStringLiteralDfa2_0(active0, 0x20000000000002L, active1, 0xa00L);
       case 101:
          return jjMoveStringLiteralDfa2_0(active0, 0x2808200000100000L, active1, 0x10L);
       case 103:
@@ -508,8 +507,8 @@ private int jjMoveStringLiteralDfa2_0(long old0, long active0, long old1, long a
    switch(curChar)
    {
       case 58:
-         if ((active0 & 0x4L) != 0L)
-            return jjStopAtPos(2, 2);
+         if ((active0 & 0x2L) != 0L)
+            return jjStopAtPos(2, 1);
          break;
       case 97:
          return jjMoveStringLiteralDfa3_0(active0, 0x800000000000000L, active1, 0L);
@@ -2476,7 +2475,7 @@ private int jjMoveNfa_2(int startState, int curPos)
 
 /** Token literal values. */
 public static final String[] jjstrLiteralImages = {
-"", "\54", "\144\142\72", "\50", "\51", "\157\162", "\141\156\144", 
+"", "\144\142\72", "\54", "\50", "\51", "\157\162", "\141\156\144", 
 "\156\157\164", "\41", "\75", "\75\75", "\41\75", "\74\76", "\74\75", "\74", "\76", "\76\75", 
 "\154\151\153\145", "\154\151\153\145\111\147\156\157\162\145\103\141\163\145", "\151\156", 
 "\142\145\164\167\145\145\156", "\174", "\136", "\46", "\74\74", "\76\76", "\53", "\55", "\57", "\176", null, 

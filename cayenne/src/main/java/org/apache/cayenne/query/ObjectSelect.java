@@ -226,7 +226,7 @@ public class ObjectSelect<T> implements Query<T> {
             if (params != null && params.length > 0) {
                 parser.setParameters(params);
             }
-            ObjectSelect<?> select = parser.query();
+            ObjectSelect<?> select = parser.select();
             parser.checkParametersBound();
             return select;
         });
@@ -437,6 +437,10 @@ public class ObjectSelect<T> implements Query<T> {
      * @since 5.0
      */
     public ObjectSelect<T> byIds(Collection<?> ids) {
+        return and(idsQualifier(ids));
+    }
+
+    static Expression idsQualifier(Collection<?> ids) {
         if (ids == null) {
             throw new CayenneRuntimeException("Null ids");
         }
@@ -454,7 +458,7 @@ public class ObjectSelect<T> implements Query<T> {
         }
 
         if (scalars.isEmpty() && maps.isEmpty()) {
-            return and(ExpressionFactory.expFalse());
+            return ExpressionFactory.expFalse();
         }
 
         Expression qualifier = null;
@@ -465,10 +469,10 @@ public class ObjectSelect<T> implements Query<T> {
             Expression mapsQualifier = ROOT.idMapsInCollection(maps);
             qualifier = qualifier == null ? mapsQualifier : qualifier.orExp(mapsQualifier);
         }
-        return and(qualifier);
+        return qualifier;
     }
 
-    private static Expression idQualifier(Object id) {
+    static Expression idQualifier(Object id) {
         if (id instanceof ObjectId oid) {
             return ROOT.eqIdMap(idSnapshot(oid));
         } else if (id instanceof Map<?, ?> map) {

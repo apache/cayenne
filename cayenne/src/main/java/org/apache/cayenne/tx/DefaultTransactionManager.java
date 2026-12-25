@@ -38,7 +38,7 @@ public class DefaultTransactionManager implements TransactionManager {
 
     @Override
     public <T> T performInTransaction(TransactionalOperation<T> op) {
-        return performInTransaction(op, DoNothingTransactionListener.getInstance(), TransactionDescriptor.defaultDescriptor());
+        return performInTransaction(op, null, TransactionDescriptor.defaultDescriptor());
     }
 
     @Override
@@ -51,7 +51,7 @@ public class DefaultTransactionManager implements TransactionManager {
      */
     @Override
     public <T> T performInTransaction(TransactionalOperation<T> op, TransactionDescriptor descriptor) {
-        return performInTransaction(op, DoNothingTransactionListener.getInstance(), descriptor);
+        return performInTransaction(op, null, descriptor);
     }
 
     /**
@@ -70,7 +70,7 @@ public class DefaultTransactionManager implements TransactionManager {
         // TODO: feels kinda dirty to bypass the normal handler flow. Probably an indicator that handlers need to be
         //  refactored
         return new NestedTransactionHandler(transactionFactory)
-                .handle(op, DoNothingTransactionListener.getInstance(), TransactionDescriptor.defaultDescriptor());
+                .handle(op, null, TransactionDescriptor.defaultDescriptor());
     }
 
     protected BaseTransactionHandler getHandler(TransactionDescriptor descriptor) {
@@ -180,7 +180,9 @@ public class DefaultTransactionManager implements TransactionManager {
         }
 
         protected <T> T performInTransaction(Transaction tx, TransactionalOperation<T> op, TransactionListener callback) {
-            tx.addListener(callback);
+            if (callback != null) {
+                tx.addListener(callback);
+            }
             return op.perform();
         }
 

@@ -27,6 +27,7 @@ import org.apache.cayenne.access.translator.TranslatedProcedure;
 import org.apache.cayenne.access.translator.TranslatedSQL;
 import org.apache.cayenne.access.translator.TranslatedSelect;
 import org.apache.cayenne.access.translator.TranslatedStatement;
+import org.apache.cayenne.access.translator.TranslatedUpdate;
 import org.apache.cayenne.util.ArrayUtil;
 import org.apache.cayenne.access.types.ExtendedType;
 
@@ -41,6 +42,7 @@ class SQLBindingRenderer {
     public static void appendBindings(StringBuilder buffer, TranslatedStatement statement, int batchRowThreshold) {
         switch (statement) {
             case TranslatedSelect s -> appendParameters(buffer, s.bindings());
+            case TranslatedUpdate u -> appendParameters(buffer, u.bindings());
             case TranslatedSQL s -> appendParameters(buffer, s.bindings());
             case TranslatedProcedure p -> appendCallParameters(buffer, p.params());
             case TranslatedBatch b -> appendBatch(buffer, b.bindings(), batchRowThreshold);

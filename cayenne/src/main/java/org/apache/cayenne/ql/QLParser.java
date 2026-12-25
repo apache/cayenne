@@ -32,9 +32,10 @@ import org.apache.cayenne.exp.*;
 import org.apache.cayenne.query.PrefetchTreeNode;
 
 /**
-  * Parser of Cayenne expressions and queries. Has two entry points: {@link #expression()} that parses a standalone
-  * expression, and {@link #query()} that parses a full select query, whose clauses embed the same expressions.
-  * {@link #parse(String, ParseFunction)} runs either of them over a String.
+  * Parser of Cayenne expressions and queries. Has three entry points: {@link #expression()} that parses a standalone
+  * expression, {@link #select()} that parses a full select query, and {@link #delete()} that parses a delete query. The
+  * clauses of the queries embed the same expressions. {@link #parse(String, ParseFunction)} runs any of them over a
+  * String.
   *
   * @since 5.0 renamed from ExpressionParser and extended to parse queries.
   */
@@ -44,7 +45,7 @@ public class QLParser/*@bgen(jjtree)*/implements QLParserTreeConstants, QLParser
     private static final int PARSE_BUFFER_MAX_SIZE = 4096;
 
     /**
-     * A function run over a fresh parser, see {@link QLParser#query()} or {@link QLParser#expression()}.
+     * A function run over a fresh parser, see {@link QLParser#select()} or {@link QLParser#expression()}.
      *
      * @since 5.0
      */
@@ -255,14 +256,42 @@ public class QLParser/*@bgen(jjtree)*/implements QLParserTreeConstants, QLParser
     throw new Error("Missing return statement in function");
 }
 
-  final public ParsedObjectSelect query() throws ParseException {ParsedObjectSelect query;
-    query = select(true);
+  final public ParsedObjectSelect select() throws ParseException {ParsedObjectSelect query;
+    query = selectQuery(true);
     jj_consume_token(0);
 {if ("" != null) return query;}
     throw new Error("Missing return statement in function");
 }
 
-  final public ParsedObjectSelect select(boolean root) throws ParseException {QLSelectBuilder builder = new QLSelectBuilder();
+  final public ParsedObjectDelete delete() throws ParseException {String name;
+    boolean dbRoot = false;
+    Expression where = null;
+    keyword("delete");
+    keyword("from");
+    switch ((jj_ntk==-1)?jj_ntk_f():jj_ntk) {
+    case 1:{
+      jj_consume_token(1);
+dbRoot = true;
+      break;
+      }
+    default:
+      jj_la1[0] = jj_gen;
+      ;
+    }
+    name = name();
+    if (isKeyword(1, "where")) {
+      keyword("where");
+      orCondition();
+where = condition(popExpression());
+    } else {
+      ;
+    }
+    jj_consume_token(0);
+{if ("" != null) return new ParsedObjectDelete(name, dbRoot, where);}
+    throw new Error("Missing return statement in function");
+}
+
+  final public ParsedObjectSelect selectQuery(boolean root) throws ParseException {QLSelectBuilder builder = new QLSelectBuilder();
     if (isKeyword(1, "select")) {
       selectClause(builder);
     } else {
@@ -333,22 +362,22 @@ builder.distinct();
       break;
       }
     default:
-      jj_la1[0] = jj_gen;
+      jj_la1[1] = jj_gen;
       ;
     }
     column(builder);
     label_1:
     while (true) {
       switch ((jj_ntk==-1)?jj_ntk_f():jj_ntk) {
-      case 1:{
+      case 2:{
         ;
         break;
         }
       default:
-        jj_la1[1] = jj_gen;
+        jj_la1[2] = jj_gen;
         break label_1;
       }
-      jj_consume_token(1);
+      jj_consume_token(2);
       column(builder);
     }
 }
@@ -367,8 +396,8 @@ builder.column(popExpression(), alias);
   final public void fromClause(QLSelectBuilder builder) throws ParseException {String name;
     keyword("from");
     switch ((jj_ntk==-1)?jj_ntk_f():jj_ntk) {
-    case 2:{
-      jj_consume_token(2);
+    case 1:{
+      jj_consume_token(1);
       name = name();
 builder.fromDbEntity(name);
       break;
@@ -408,7 +437,7 @@ builder.fromObjEntity(name);
       break;
       }
     default:
-      jj_la1[2] = jj_gen;
+      jj_la1[3] = jj_gen;
       jj_consume_token(-1);
       throw new ParseException();
     }
@@ -421,15 +450,15 @@ builder.fromObjEntity(name);
     label_2:
     while (true) {
       switch ((jj_ntk==-1)?jj_ntk_f():jj_ntk) {
-      case 1:{
+      case 2:{
         ;
         break;
         }
       default:
-        jj_la1[3] = jj_gen;
+        jj_la1[4] = jj_gen;
         break label_2;
       }
-      jj_consume_token(1);
+      jj_consume_token(2);
       ordering(builder);
     }
 }
@@ -477,15 +506,15 @@ builder.offset(((Number) token_source.literalValue).intValue());
     label_3:
     while (true) {
       switch ((jj_ntk==-1)?jj_ntk_f():jj_ntk) {
-      case 1:{
+      case 2:{
         ;
         break;
         }
       default:
-        jj_la1[4] = jj_gen;
+        jj_la1[5] = jj_gen;
         break label_3;
       }
-      jj_consume_token(1);
+      jj_consume_token(2);
       prefetch(builder);
     }
 }
@@ -513,7 +542,7 @@ switch (t.image) {
       break;
       }
     default:
-      jj_la1[5] = jj_gen;
+      jj_la1[6] = jj_gen;
       ;
     }
 builder.prefetch(path.image, semantics);
@@ -522,7 +551,7 @@ builder.prefetch(path.image, semantics);
 // a nested select in parentheses; pushes a single subquery node on the stack
   final public void subquery() throws ParseException {ParsedObjectSelect query;
     jj_consume_token(3);
-    query = select(false);
+    query = selectQuery(false);
     jj_consume_token(4);
 jjtree.pushNode(new SubqueryExp(query));
 }
@@ -605,7 +634,7 @@ if (jjtc000) {
       break;
       }
     default:
-      jj_la1[6] = jj_gen;
+      jj_la1[7] = jj_gen;
       if (isSubquery(1)) {
         subquery();
       } else {
@@ -617,7 +646,7 @@ if (jjtc000) {
           break;
           }
         default:
-          jj_la1[7] = jj_gen;
+          jj_la1[8] = jj_gen;
           jj_consume_token(-1);
           throw new ParseException();
         }
@@ -637,7 +666,7 @@ if (jjtc000) {
         break;
         }
       default:
-        jj_la1[8] = jj_gen;
+        jj_la1[9] = jj_gen;
         break label_4;
       }
       jj_consume_token(5);
@@ -679,7 +708,7 @@ if (jjtc001) {
         break;
         }
       default:
-        jj_la1[9] = jj_gen;
+        jj_la1[10] = jj_gen;
         break label_5;
       }
       jj_consume_token(6);
@@ -769,7 +798,7 @@ if (jjtc002) {
         break;
         }
       default:
-        jj_la1[11] = jj_gen;
+        jj_la1[12] = jj_gen;
         if (getToken(1).kind == EXISTS && isSubquery(2)) {
           jj_consume_token(EXISTS);
 ExistsExp jjtn003 = (ExistsExp)org.apache.cayenne.ql.QLParser.jjtCreate(JJTEXISTSEXP);
@@ -838,7 +867,7 @@ if (jjtc004) {
               break;
               }
             default:
-              jj_la1[10] = jj_gen;
+              jj_la1[11] = jj_gen;
               jj_consume_token(-1);
               throw new ParseException();
             }
@@ -869,7 +898,7 @@ if (jjtc005) {
             break;
             }
           default:
-            jj_la1[12] = jj_gen;
+            jj_la1[13] = jj_gen;
             if (jj_2_3(1)) {
               simpleCondition();
             } else {
@@ -911,7 +940,7 @@ if (jjtc002) {
       break;
       }
     default:
-      jj_la1[17] = jj_gen;
+      jj_la1[18] = jj_gen;
       if (jj_2_4(1)) {
         conditionExpression();
         switch ((jj_ntk==-1)?jj_ntk_f():jj_ntk) {
@@ -942,7 +971,7 @@ if (jjtc002) {
               break;
               }
             default:
-              jj_la1[13] = jj_gen;
+              jj_la1[14] = jj_gen;
               jj_consume_token(-1);
               throw new ParseException();
             }
@@ -984,7 +1013,7 @@ if (jjtc003) {
               break;
               }
             default:
-              jj_la1[14] = jj_gen;
+              jj_la1[15] = jj_gen;
               jj_consume_token(-1);
               throw new ParseException();
             }
@@ -1246,14 +1275,14 @@ if (jjtc012) {
             break;
             }
           default:
-            jj_la1[15] = jj_gen;
+            jj_la1[16] = jj_gen;
             jj_consume_token(-1);
             throw new ParseException();
           }
           break;
           }
         default:
-          jj_la1[16] = jj_gen;
+          jj_la1[17] = jj_gen;
           ;
         }
       } else {
@@ -1274,7 +1303,7 @@ if (jjtc012) {
       break;
       }
     default:
-      jj_la1[18] = jj_gen;
+      jj_la1[19] = jj_gen;
       jj_consume_token(-1);
       throw new ParseException();
     }
@@ -1394,7 +1423,7 @@ if (jjtc004) {
       break;
       }
     default:
-      jj_la1[19] = jj_gen;
+      jj_la1[20] = jj_gen;
       jj_consume_token(-1);
       throw new ParseException();
     }
@@ -1409,15 +1438,15 @@ ListExp jjtn001 = (ListExp)org.apache.cayenne.ql.QLParser.jjtCreate(JJTLISTEXP);
       label_6:
       while (true) {
         switch ((jj_ntk==-1)?jj_ntk_f():jj_ntk) {
-        case 1:{
+        case 2:{
           ;
           break;
           }
         default:
-          jj_la1[20] = jj_gen;
+          jj_la1[21] = jj_gen;
           break label_6;
         }
-        jj_consume_token(1);
+        jj_consume_token(2);
         scalarConstExpression();
       }
     } catch (Throwable jjte001) {
@@ -1476,7 +1505,7 @@ jjtree.pushNode(null);
         break;
         }
       default:
-        jj_la1[21] = jj_gen;
+        jj_la1[22] = jj_gen;
         jj_consume_token(-1);
         throw new ParseException();
       }
@@ -1485,7 +1514,7 @@ jjtree.pushNode(null);
 
   final public void stringParameter() throws ParseException {
     switch ((jj_ntk==-1)?jj_ntk_f():jj_ntk) {
-    case 2:
+    case 1:
     case 73:
     case 74:
     case 75:
@@ -1516,7 +1545,7 @@ jjtree.pushNode(null);
       break;
       }
     default:
-      jj_la1[22] = jj_gen;
+      jj_la1[23] = jj_gen;
       jj_consume_token(-1);
       throw new ParseException();
     }
@@ -1535,7 +1564,7 @@ jjtree.pushNode(token_source.literalValue);
       break;
       }
     default:
-      jj_la1[23] = jj_gen;
+      jj_la1[24] = jj_gen;
       jj_consume_token(-1);
       throw new ParseException();
     }
@@ -1557,7 +1586,7 @@ jjtree.pushNode(token_source.literalValue);
       break;
       }
     default:
-      jj_la1[24] = jj_gen;
+      jj_la1[25] = jj_gen;
       jj_consume_token(-1);
       throw new ParseException();
     }
@@ -1579,7 +1608,7 @@ jjtree.pushNode(false);
         break;
         }
       default:
-        jj_la1[25] = jj_gen;
+        jj_la1[26] = jj_gen;
         jj_consume_token(-1);
         throw new ParseException();
       }
@@ -1623,7 +1652,7 @@ jjtree.pushNode(false);
       break;
       }
     default:
-      jj_la1[26] = jj_gen;
+      jj_la1[27] = jj_gen;
       jj_consume_token(-1);
       throw new ParseException();
     }
@@ -1643,7 +1672,7 @@ jjtree.pushNode(false);
         break;
         }
       default:
-        jj_la1[27] = jj_gen;
+        jj_la1[28] = jj_gen;
         break label_7;
       }
       jj_consume_token(21);
@@ -1684,7 +1713,7 @@ if (jjtc001) {
         break;
         }
       default:
-        jj_la1[28] = jj_gen;
+        jj_la1[29] = jj_gen;
         break label_8;
       }
       jj_consume_token(22);
@@ -1725,7 +1754,7 @@ if (jjtc001) {
         break;
         }
       default:
-        jj_la1[29] = jj_gen;
+        jj_la1[30] = jj_gen;
         break label_9;
       }
       jj_consume_token(23);
@@ -1767,7 +1796,7 @@ if (jjtc001) {
         break;
         }
       default:
-        jj_la1[30] = jj_gen;
+        jj_la1[31] = jj_gen;
         break label_10;
       }
       switch ((jj_ntk==-1)?jj_ntk_f():jj_ntk) {
@@ -1828,7 +1857,7 @@ if (jjtc002) {
         break;
         }
       default:
-        jj_la1[31] = jj_gen;
+        jj_la1[32] = jj_gen;
         jj_consume_token(-1);
         throw new ParseException();
       }
@@ -1846,7 +1875,7 @@ if (jjtc002) {
         break;
         }
       default:
-        jj_la1[32] = jj_gen;
+        jj_la1[33] = jj_gen;
         break label_11;
       }
       switch ((jj_ntk==-1)?jj_ntk_f():jj_ntk) {
@@ -1907,7 +1936,7 @@ if (jjtc002) {
         break;
         }
       default:
-        jj_la1[33] = jj_gen;
+        jj_la1[34] = jj_gen;
         jj_consume_token(-1);
         throw new ParseException();
       }
@@ -1925,7 +1954,7 @@ if (jjtc002) {
         break;
         }
       default:
-        jj_la1[34] = jj_gen;
+        jj_la1[35] = jj_gen;
         break label_12;
       }
       switch ((jj_ntk==-1)?jj_ntk_f():jj_ntk) {
@@ -1986,7 +2015,7 @@ if (jjtc002) {
         break;
         }
       default:
-        jj_la1[35] = jj_gen;
+        jj_la1[36] = jj_gen;
         jj_consume_token(-1);
         throw new ParseException();
       }
@@ -2027,7 +2056,7 @@ if (jjtc001) {
         break;
         }
       default:
-        jj_la1[36] = jj_gen;
+        jj_la1[37] = jj_gen;
         jj_consume_token(-1);
         throw new ParseException();
       }
@@ -2042,7 +2071,7 @@ if (jjtc001) {
         break;
         }
       default:
-        jj_la1[37] = jj_gen;
+        jj_la1[38] = jj_gen;
         ;
       }
       numericPrimary();
@@ -2077,7 +2106,7 @@ if (jjtc001) {
         break;
         }
       default:
-        jj_la1[38] = jj_gen;
+        jj_la1[39] = jj_gen;
         jj_consume_token(-1);
         throw new ParseException();
       }
@@ -2106,7 +2135,7 @@ if (jjtc001) {
       break;
       }
     default:
-      jj_la1[39] = jj_gen;
+      jj_la1[40] = jj_gen;
       if (isKeywordWithParen(1, "enclosing")) {
         enclosing();
       } else {
@@ -2143,7 +2172,7 @@ jjtree.pushNode(token_source.literalValue);
           functionsReturningNumerics();
           break;
           }
-        case 2:
+        case 1:
         case 73:
         case 74:
         case 75:
@@ -2164,7 +2193,7 @@ jjtree.pushNode(token_source.literalValue);
           break;
           }
         default:
-          jj_la1[40] = jj_gen;
+          jj_la1[41] = jj_gen;
           jj_consume_token(-1);
           throw new ParseException();
         }
@@ -2225,7 +2254,7 @@ if (jjtc000) {
       break;
       }
     default:
-      jj_la1[41] = jj_gen;
+      jj_la1[42] = jj_gen;
       jj_consume_token(-1);
       throw new ParseException();
     }
@@ -2248,7 +2277,7 @@ if (jjtc000) {
         break;
         }
       default:
-        jj_la1[42] = jj_gen;
+        jj_la1[43] = jj_gen;
         jj_consume_token(-1);
         throw new ParseException();
       }
@@ -2256,15 +2285,15 @@ jjtn000.setFunctionName((String) token_source.literalValue);
       label_13:
       while (true) {
         switch ((jj_ntk==-1)?jj_ntk_f():jj_ntk) {
-        case 1:{
+        case 2:{
           ;
           break;
           }
         default:
-          jj_la1[43] = jj_gen;
+          jj_la1[44] = jj_gen;
           break label_13;
         }
-        jj_consume_token(1);
+        jj_consume_token(2);
         switch ((jj_ntk==-1)?jj_ntk_f():jj_ntk) {
         case CONCAT:
         case SUBSTRING:
@@ -2277,7 +2306,7 @@ jjtn000.setFunctionName((String) token_source.literalValue);
           break;
           }
         default:
-          jj_la1[44] = jj_gen;
+          jj_la1[45] = jj_gen;
           if (jj_2_9(1)) {
             numericExpression();
           } else {
@@ -2325,7 +2354,7 @@ if (jjtc000) {
         break;
         }
       default:
-        jj_la1[45] = jj_gen;
+        jj_la1[46] = jj_gen;
         jj_consume_token(-1);
         throw new ParseException();
       }
@@ -2333,15 +2362,15 @@ jjtn000.setOperator((String) token_source.literalValue);
       label_14:
       while (true) {
         switch ((jj_ntk==-1)?jj_ntk_f():jj_ntk) {
-        case 1:{
+        case 2:{
           ;
           break;
           }
         default:
-          jj_la1[46] = jj_gen;
+          jj_la1[47] = jj_gen;
           break label_14;
         }
-        jj_consume_token(1);
+        jj_consume_token(2);
         switch ((jj_ntk==-1)?jj_ntk_f():jj_ntk) {
         case CONCAT:
         case SUBSTRING:
@@ -2354,7 +2383,7 @@ jjtn000.setOperator((String) token_source.literalValue);
           break;
           }
         default:
-          jj_la1[47] = jj_gen;
+          jj_la1[48] = jj_gen;
           if (jj_2_10(1)) {
             numericExpression();
           } else {
@@ -2402,7 +2431,7 @@ if (jjtc000) {
         break;
         }
       default:
-        jj_la1[48] = jj_gen;
+        jj_la1[49] = jj_gen;
         jj_consume_token(-1);
         throw new ParseException();
       }
@@ -2410,15 +2439,15 @@ jjtn000.setFunctionName((String) token_source.literalValue);
       label_15:
       while (true) {
         switch ((jj_ntk==-1)?jj_ntk_f():jj_ntk) {
-        case 1:{
+        case 2:{
           ;
           break;
           }
         default:
-          jj_la1[49] = jj_gen;
+          jj_la1[50] = jj_gen;
           break label_15;
         }
-        jj_consume_token(1);
+        jj_consume_token(2);
         switch ((jj_ntk==-1)?jj_ntk_f():jj_ntk) {
         case CONCAT:
         case SUBSTRING:
@@ -2431,7 +2460,7 @@ jjtn000.setFunctionName((String) token_source.literalValue);
           break;
           }
         default:
-          jj_la1[50] = jj_gen;
+          jj_la1[51] = jj_gen;
           if (jj_2_11(1)) {
             numericExpression();
           } else {
@@ -2473,15 +2502,15 @@ if (jjtc000) {
       label_16:
       while (true) {
         switch ((jj_ntk==-1)?jj_ntk_f():jj_ntk) {
-        case 1:{
+        case 2:{
           ;
           break;
           }
         default:
-          jj_la1[51] = jj_gen;
+          jj_la1[52] = jj_gen;
           break label_16;
         }
-        jj_consume_token(1);
+        jj_consume_token(2);
         stringParameter();
       }
       jj_consume_token(4);
@@ -2514,16 +2543,16 @@ if (jjtc000) {
       jj_consume_token(SUBSTRING);
       jj_consume_token(3);
       stringParameter();
-      jj_consume_token(1);
+      jj_consume_token(2);
       numericExpression();
       switch ((jj_ntk==-1)?jj_ntk_f():jj_ntk) {
-      case 1:{
-        jj_consume_token(1);
+      case 2:{
+        jj_consume_token(2);
         numericExpression();
         break;
         }
       default:
-        jj_la1[52] = jj_gen;
+        jj_la1[53] = jj_gen;
         ;
       }
       jj_consume_token(4);
@@ -2674,7 +2703,7 @@ if (jjtc000) {
       break;
       }
     default:
-      jj_la1[53] = jj_gen;
+      jj_la1[54] = jj_gen;
       jj_consume_token(-1);
       throw new ParseException();
     }
@@ -2718,16 +2747,16 @@ if (jjtc000) {
       jj_consume_token(LOCATE);
       jj_consume_token(3);
       stringParameter();
-      jj_consume_token(1);
+      jj_consume_token(2);
       stringParameter();
       switch ((jj_ntk==-1)?jj_ntk_f():jj_ntk) {
-      case 1:{
-        jj_consume_token(1);
+      case 2:{
+        jj_consume_token(2);
         numericExpression();
         break;
         }
       default:
-        jj_la1[54] = jj_gen;
+        jj_la1[55] = jj_gen;
         ;
       }
       jj_consume_token(4);
@@ -2820,7 +2849,7 @@ if (jjtc000) {
       jj_consume_token(MOD);
       jj_consume_token(3);
       numericExpression();
-      jj_consume_token(1);
+      jj_consume_token(2);
       numericExpression();
       jj_consume_token(4);
     } catch (Throwable jjte000) {
@@ -2867,7 +2896,7 @@ if (jjtc000) {
       break;
       }
     default:
-      jj_la1[55] = jj_gen;
+      jj_la1[56] = jj_gen;
       jj_consume_token(-1);
       throw new ParseException();
     }
@@ -2898,7 +2927,7 @@ if (jjtc000) {
         asterisk();
         break;
         }
-      case 2:
+      case 1:
       case 73:
       case 74:
       case 75:
@@ -2911,7 +2940,7 @@ if (jjtc000) {
         break;
         }
       default:
-        jj_la1[56] = jj_gen;
+        jj_la1[57] = jj_gen;
         jj_consume_token(-1);
         throw new ParseException();
       }
@@ -3072,7 +3101,7 @@ if (jjtc000) {
       break;
       }
     default:
-      jj_la1[57] = jj_gen;
+      jj_la1[58] = jj_gen;
       jj_consume_token(-1);
       throw new ParseException();
     }
@@ -3171,7 +3200,7 @@ if (jjtc000) {
         break;
         }
       default:
-        jj_la1[58] = jj_gen;
+        jj_la1[59] = jj_gen;
         jj_consume_token(-1);
         throw new ParseException();
       }
@@ -3271,8 +3300,8 @@ if (jjtc002) {
       }
       break;
       }
-    case 2:{
-      jj_consume_token(2);
+    case 1:{
+      jj_consume_token(1);
       t = pathToken();
 DbPathExp jjtn003 = (DbPathExp)org.apache.cayenne.ql.QLParser.jjtCreate(JJTDBPATHEXP);
                                boolean jjtc003 = true;
@@ -3312,7 +3341,7 @@ if (jjtc004) {
       break;
       }
     default:
-      jj_la1[59] = jj_gen;
+      jj_la1[60] = jj_gen;
       jj_consume_token(-1);
       throw new ParseException();
     }
@@ -3442,7 +3471,7 @@ if (jjtc004) {
       break;
       }
     default:
-      jj_la1[60] = jj_gen;
+      jj_la1[61] = jj_gen;
       jj_consume_token(-1);
       throw new ParseException();
     }
@@ -3538,128 +3567,43 @@ if (jjtc004) {
     finally { jj_save(10, xla); }
   }
 
-  private boolean jj_3R_concat_754_9_105()
+  private boolean jj_3R_functionsReturningStrings_743_20_100()
  {
-    if (jj_scan_token(CONCAT)) return true;
+    if (jj_3R_substring_774_9_106()) return true;
     return false;
   }
 
-  private boolean jj_3_1()
- {
-    Token xsp;
-    xsp = jj_scanpos;
-    jj_lookingAhead = true;
-    jj_semLA = isKeyword(1, "asc");
-    jj_lookingAhead = false;
-    if (!jj_semLA || jj_3R_ordering_372_9_17()) {
-    jj_scanpos = xsp;
-    jj_lookingAhead = true;
-    jj_semLA = isKeyword(1, "desc");
-    jj_lookingAhead = false;
-    if (!jj_semLA || jj_3R_ordering_374_9_18()) return true;
-    }
-    return false;
-  }
-
-  private boolean jj_3R_ordering_372_9_17()
- {
-    if (jj_3R_keyword_311_5_25()) return true;
-    return false;
-  }
-
-  private boolean jj_3R_functionsReturningStrings_728_34_101()
- {
-    if (jj_3R_trim_764_9_107()) return true;
-    return false;
-  }
-
-  private boolean jj_3R_conditionExpression_561_9_33()
- {
-    if (jj_3R_dateTimeFunction_844_5_49()) return true;
-    return false;
-  }
-
-  private boolean jj_3_5()
- {
-    if (jj_3R_numericExpression_619_5_22()) return true;
-    return false;
-  }
-
-  private boolean jj_3R_conditionExpression_553_17_21()
- {
-    Token xsp;
-    xsp = jj_scanpos;
-    if (jj_3_5()) {
-    jj_scanpos = xsp;
-    if (jj_3R_conditionExpression_555_9_30()) {
-    jj_scanpos = xsp;
-    if (jj_3R_conditionExpression_557_17_31()) {
-    jj_scanpos = xsp;
-    if (jj_3R_conditionExpression_559_9_32()) {
-    jj_scanpos = xsp;
-    if (jj_3R_conditionExpression_561_9_33()) return true;
-    }
-    }
-    }
-    }
-    return false;
-  }
-
-  private boolean jj_3R_conditionExpression_559_9_32()
- {
-    if (jj_3R_aggregateExpression_809_9_48()) return true;
-    return false;
-  }
-
-  private boolean jj_3R_conditionExpression_555_9_30()
- {
-    if (jj_3R_stringExpression_586_5_47()) return true;
-    return false;
-  }
-
-  private boolean jj_3R_customAggregate_747_5_57()
- {
-    if (jj_scan_token(AGGREGATE)) return true;
-    return false;
-  }
-
-  private boolean jj_3R_functionsReturningStrings_728_20_100()
- {
-    if (jj_3R_substring_759_9_106()) return true;
-    return false;
-  }
-
-  private boolean jj_3R_customOperator_740_5_56()
+  private boolean jj_3R_customOperator_755_5_56()
  {
     if (jj_scan_token(OPERATOR)) return true;
     return false;
   }
 
-  private boolean jj_3R_customFunction_733_5_55()
+  private boolean jj_3R_customFunction_748_5_55()
  {
     if (jj_scan_token(FUNCTION)) return true;
     return false;
   }
 
-  private boolean jj_3R_functionsReturningStrings_728_9_99()
+  private boolean jj_3R_functionsReturningStrings_743_9_99()
  {
-    if (jj_3R_concat_754_9_105()) return true;
+    if (jj_3R_concat_769_9_105()) return true;
     return false;
   }
 
-  private boolean jj_3R_functionsReturningStrings_728_9_81()
+  private boolean jj_3R_functionsReturningStrings_743_9_81()
  {
     Token xsp;
     xsp = jj_scanpos;
-    if (jj_3R_functionsReturningStrings_728_9_99()) {
+    if (jj_3R_functionsReturningStrings_743_9_99()) {
     jj_scanpos = xsp;
-    if (jj_3R_functionsReturningStrings_728_20_100()) {
+    if (jj_3R_functionsReturningStrings_743_20_100()) {
     jj_scanpos = xsp;
-    if (jj_3R_functionsReturningStrings_728_34_101()) {
+    if (jj_3R_functionsReturningStrings_743_34_101()) {
     jj_scanpos = xsp;
-    if (jj_3R_functionsReturningStrings_728_43_102()) {
+    if (jj_3R_functionsReturningStrings_743_43_102()) {
     jj_scanpos = xsp;
-    if (jj_3R_functionsReturningStrings_728_53_103()) return true;
+    if (jj_3R_functionsReturningStrings_743_53_103()) return true;
     }
     }
     }
@@ -3667,100 +3611,100 @@ if (jjtc004) {
     return false;
   }
 
-  private boolean jj_3R_enclosing_723_5_51()
+  private boolean jj_3R_enclosing_738_5_51()
  {
-    if (jj_3R_keyword_311_5_25()) return true;
+    if (jj_3R_keyword_326_5_25()) return true;
     return false;
   }
 
-  private boolean jj_3R_numericPrimary_718_9_46()
+  private boolean jj_3R_numericPrimary_733_9_46()
  {
-    if (jj_3R_customAggregate_747_5_57()) return true;
+    if (jj_3R_customAggregate_762_5_57()) return true;
     return false;
   }
 
-  private boolean jj_3R_numericPrimary_716_9_45()
+  private boolean jj_3R_numericPrimary_731_9_45()
  {
-    if (jj_3R_customOperator_740_5_56()) return true;
+    if (jj_3R_customOperator_755_5_56()) return true;
     return false;
   }
 
-  private boolean jj_3R_numericPrimary_714_9_44()
+  private boolean jj_3R_numericPrimary_729_9_44()
  {
-    if (jj_3R_customFunction_733_5_55()) return true;
+    if (jj_3R_customFunction_748_5_55()) return true;
     return false;
   }
 
-  private boolean jj_3R_numericPrimary_712_9_43()
+  private boolean jj_3R_numericPrimary_727_9_43()
  {
-    if (jj_3R_pathExpression_1066_14_54()) return true;
+    if (jj_3R_pathExpression_1081_14_54()) return true;
     return false;
   }
 
-  private boolean jj_3R_numericPrimary_710_9_42()
+  private boolean jj_3R_numericPrimary_725_9_42()
  {
-    if (jj_3R_functionsReturningNumerics_779_9_53()) return true;
+    if (jj_3R_functionsReturningNumerics_794_9_53()) return true;
     return false;
   }
 
-  private boolean jj_3R_numericPrimary_706_12_40()
+  private boolean jj_3R_numericPrimary_721_12_40()
  {
     if (jj_scan_token(FLOAT_LITERAL)) return true;
     return false;
   }
 
-  private boolean jj_3R_numericPrimary_708_9_41()
+  private boolean jj_3R_numericPrimary_723_9_41()
  {
-    if (jj_3R_namedParameter_1059_13_52()) return true;
+    if (jj_3R_namedParameter_1074_13_52()) return true;
     return false;
   }
 
-  private boolean jj_3R_numericPrimary_704_12_39()
+  private boolean jj_3R_numericPrimary_719_12_39()
  {
     if (jj_scan_token(INT_LITERAL)) return true;
     return false;
   }
 
-  private boolean jj_3R_numericPrimary_702_13_38()
+  private boolean jj_3R_numericPrimary_717_13_38()
  {
-    if (jj_3R_enclosing_723_5_51()) return true;
+    if (jj_3R_enclosing_738_5_51()) return true;
     return false;
   }
 
-  private boolean jj_3R_numericPrimary_698_17_36()
+  private boolean jj_3R_numericPrimary_713_17_36()
  {
     if (jj_scan_token(3)) return true;
     return false;
   }
 
-  private boolean jj_3R_numericPrimary_698_17_24()
+  private boolean jj_3R_numericPrimary_713_17_24()
  {
     Token xsp;
     xsp = jj_scanpos;
-    if (jj_3R_numericPrimary_698_17_36()) {
+    if (jj_3R_numericPrimary_713_17_36()) {
     jj_scanpos = xsp;
-    if (jj_3R_numericPrimary_700_13_37()) {
+    if (jj_3R_numericPrimary_715_13_37()) {
     jj_scanpos = xsp;
     jj_lookingAhead = true;
     jj_semLA = isKeywordWithParen(1, "enclosing");
     jj_lookingAhead = false;
-    if (!jj_semLA || jj_3R_numericPrimary_702_13_38()) {
+    if (!jj_semLA || jj_3R_numericPrimary_717_13_38()) {
     jj_scanpos = xsp;
-    if (jj_3R_numericPrimary_704_12_39()) {
+    if (jj_3R_numericPrimary_719_12_39()) {
     jj_scanpos = xsp;
-    if (jj_3R_numericPrimary_706_12_40()) {
+    if (jj_3R_numericPrimary_721_12_40()) {
     jj_scanpos = xsp;
-    if (jj_3R_numericPrimary_708_9_41()) {
+    if (jj_3R_numericPrimary_723_9_41()) {
     jj_scanpos = xsp;
-    if (jj_3R_numericPrimary_710_9_42()) {
+    if (jj_3R_numericPrimary_725_9_42()) {
     jj_scanpos = xsp;
-    if (jj_3R_numericPrimary_712_9_43()) {
+    if (jj_3R_numericPrimary_727_9_43()) {
     jj_scanpos = xsp;
-    if (jj_3R_numericPrimary_714_9_44()) {
+    if (jj_3R_numericPrimary_729_9_44()) {
     jj_scanpos = xsp;
-    if (jj_3R_numericPrimary_716_9_45()) {
+    if (jj_3R_numericPrimary_731_9_45()) {
     jj_scanpos = xsp;
-    if (jj_3R_numericPrimary_718_9_46()) return true;
+    if (jj_3R_numericPrimary_733_9_46()) return true;
     }
     }
     }
@@ -3774,7 +3718,7 @@ if (jjtc004) {
     return false;
   }
 
-  private boolean jj_3R_numericPrimary_700_13_37()
+  private boolean jj_3R_numericPrimary_715_13_37()
  {
     if (jj_scan_token(SELF)) return true;
     return false;
@@ -3782,11 +3726,11 @@ if (jjtc004) {
 
   private boolean jj_3_4()
  {
-    if (jj_3R_conditionExpression_553_17_21()) return true;
+    if (jj_3R_conditionExpression_568_17_21()) return true;
     return false;
   }
 
-  private boolean jj_3R_simpleCondition_501_11_29()
+  private boolean jj_3R_simpleCondition_516_11_29()
  {
     if (jj_scan_token(FALSE)) return true;
     return false;
@@ -3794,23 +3738,23 @@ if (jjtc004) {
 
   private boolean jj_3_3()
  {
-    if (jj_3R_simpleCondition_499_11_20()) return true;
+    if (jj_3R_simpleCondition_514_11_20()) return true;
     return false;
   }
 
-  private boolean jj_3R_simpleCondition_499_11_28()
+  private boolean jj_3R_simpleCondition_514_11_28()
  {
     if (jj_scan_token(TRUE)) return true;
     return false;
   }
 
-  private boolean jj_3R_simpleCondition_499_11_20()
+  private boolean jj_3R_simpleCondition_514_11_20()
  {
     Token xsp;
     xsp = jj_scanpos;
-    if (jj_3R_simpleCondition_499_11_28()) {
+    if (jj_3R_simpleCondition_514_11_28()) {
     jj_scanpos = xsp;
-    if (jj_3R_simpleCondition_501_11_29()) {
+    if (jj_3R_simpleCondition_516_11_29()) {
     jj_scanpos = xsp;
     if (jj_3_4()) return true;
     }
@@ -3818,37 +3762,37 @@ if (jjtc004) {
     return false;
   }
 
-  private boolean jj_3R_pathExpression_1074_6_79()
+  private boolean jj_3R_pathExpression_1089_6_79()
  {
     if (jj_scan_token(75)) return true;
     return false;
   }
 
-  private boolean jj_3R_keyword_311_5_25()
+  private boolean jj_3R_keyword_326_5_25()
  {
     if (jj_scan_token(PROPERTY_PATH)) return true;
     return false;
   }
 
-  private boolean jj_3R_numericTerm_689_9_35()
+  private boolean jj_3R_numericTerm_704_9_35()
  {
     if (jj_scan_token(27)) return true;
     return false;
   }
 
-  private boolean jj_3R_pathExpression_1066_14_54()
+  private boolean jj_3R_pathExpression_1081_14_54()
  {
     Token xsp;
     xsp = jj_scanpos;
-    if (jj_3R_pathExpression_1066_14_75()) {
+    if (jj_3R_pathExpression_1081_14_75()) {
     jj_scanpos = xsp;
-    if (jj_3R_pathExpression_1068_6_76()) {
+    if (jj_3R_pathExpression_1083_6_76()) {
     jj_scanpos = xsp;
-    if (jj_3R_pathExpression_1070_6_77()) {
+    if (jj_3R_pathExpression_1085_6_77()) {
     jj_scanpos = xsp;
-    if (jj_3R_pathExpression_1072_6_78()) {
+    if (jj_3R_pathExpression_1087_6_78()) {
     jj_scanpos = xsp;
-    if (jj_3R_pathExpression_1074_6_79()) return true;
+    if (jj_3R_pathExpression_1089_6_79()) return true;
     }
     }
     }
@@ -3856,25 +3800,25 @@ if (jjtc004) {
     return false;
   }
 
-  private boolean jj_3R_pathExpression_1066_14_75()
+  private boolean jj_3R_pathExpression_1081_14_75()
  {
     if (jj_scan_token(PROPERTY_PATH)) return true;
     return false;
   }
 
-  private boolean jj_3R_pathExpression_1072_6_78()
+  private boolean jj_3R_pathExpression_1087_6_78()
  {
     if (jj_scan_token(74)) return true;
     return false;
   }
 
-  private boolean jj_3R_numericTerm_687_9_23()
+  private boolean jj_3R_numericTerm_702_9_23()
  {
     Token xsp;
     xsp = jj_scanpos;
     if (jj_3_8()) {
     jj_scanpos = xsp;
-    if (jj_3R_numericTerm_689_9_35()) return true;
+    if (jj_3R_numericTerm_704_9_35()) return true;
     }
     return false;
   }
@@ -3884,58 +3828,58 @@ if (jjtc004) {
     Token xsp;
     xsp = jj_scanpos;
     if (jj_scan_token(26)) jj_scanpos = xsp;
-    if (jj_3R_numericPrimary_698_17_24()) return true;
+    if (jj_3R_numericPrimary_713_17_24()) return true;
     return false;
   }
 
-  private boolean jj_3R_pathExpression_1070_6_77()
+  private boolean jj_3R_pathExpression_1085_6_77()
  {
-    if (jj_scan_token(2)) return true;
+    if (jj_scan_token(1)) return true;
     return false;
   }
 
-  private boolean jj_3R_pathExpression_1068_6_76()
+  private boolean jj_3R_pathExpression_1083_6_76()
  {
     if (jj_scan_token(73)) return true;
     return false;
   }
 
-  private boolean jj_3R_numericTermExt_681_9_112()
+  private boolean jj_3R_numericTermExt_696_9_112()
  {
     if (jj_scan_token(29)) return true;
     return false;
   }
 
-  private boolean jj_3R_dateTimeFunction_844_37_67()
+  private boolean jj_3R_dateTimeFunction_859_37_67()
  {
-    if (jj_3R_currentTimestamp_859_5_89()) return true;
+    if (jj_3R_currentTimestamp_874_5_89()) return true;
     return false;
   }
 
-  private boolean jj_3R_namedParameter_1059_13_52()
+  private boolean jj_3R_namedParameter_1074_13_52()
  {
     if (jj_scan_token(72)) return true;
     return false;
   }
 
-  private boolean jj_3R_numericTermExt_679_9_111()
+  private boolean jj_3R_numericTermExt_694_9_111()
  {
     Token xsp;
     xsp = jj_scanpos;
     if (jj_3_7()) {
     jj_scanpos = xsp;
-    if (jj_3R_numericTermExt_681_9_112()) return true;
+    if (jj_3R_numericTermExt_696_9_112()) return true;
     }
     return false;
   }
 
   private boolean jj_3_7()
  {
-    if (jj_3R_numericTerm_687_9_23()) return true;
+    if (jj_3R_numericTerm_702_9_23()) return true;
     return false;
   }
 
-  private boolean jj_3R_dateTimeExtractingFunction_867_5_96()
+  private boolean jj_3R_dateTimeExtractingFunction_882_5_96()
  {
     Token xsp;
     xsp = jj_scanpos;
@@ -3970,69 +3914,69 @@ if (jjtc004) {
     return false;
   }
 
-  private boolean jj_3R_multiplySubtractExp_669_5_110()
+  private boolean jj_3R_multiplySubtractExp_684_5_110()
  {
-    if (jj_3R_numericTermExt_679_9_111()) return true;
+    if (jj_3R_numericTermExt_694_9_111()) return true;
     return false;
   }
 
-  private boolean jj_3R_dateTimeFunction_844_21_66()
+  private boolean jj_3R_dateTimeFunction_859_21_66()
  {
-    if (jj_3R_currentTime_854_5_88()) return true;
+    if (jj_3R_currentTime_869_5_88()) return true;
     return false;
   }
 
-  private boolean jj_3R_currentTimestamp_859_5_89()
+  private boolean jj_3R_currentTimestamp_874_5_89()
  {
     if (jj_scan_token(CURRENT_TIMESTAMP)) return true;
     return false;
   }
 
-  private boolean jj_3R_currentTime_854_5_88()
+  private boolean jj_3R_currentTime_869_5_88()
  {
     if (jj_scan_token(CURRENT_TIME)) return true;
     return false;
   }
 
-  private boolean jj_3R_arithmeticExp_659_5_104()
+  private boolean jj_3R_arithmeticExp_674_5_104()
  {
-    if (jj_3R_multiplySubtractExp_669_5_110()) return true;
+    if (jj_3R_multiplySubtractExp_684_5_110()) return true;
     return false;
   }
 
-  private boolean jj_3R_currentDate_849_5_87()
+  private boolean jj_3R_currentDate_864_5_87()
  {
     if (jj_scan_token(CURRENT_DATE)) return true;
     return false;
   }
 
-  private boolean jj_3R_aggregateExpression_809_41_64()
+  private boolean jj_3R_aggregateExpression_824_41_64()
  {
-    if (jj_3R_count_819_9_86()) return true;
+    if (jj_3R_count_834_9_86()) return true;
     return false;
   }
 
-  private boolean jj_3R_dateTimeFunction_844_5_49()
+  private boolean jj_3R_dateTimeFunction_859_5_49()
  {
     Token xsp;
     xsp = jj_scanpos;
-    if (jj_3R_dateTimeFunction_844_5_65()) {
+    if (jj_3R_dateTimeFunction_859_5_65()) {
     jj_scanpos = xsp;
-    if (jj_3R_dateTimeFunction_844_21_66()) {
+    if (jj_3R_dateTimeFunction_859_21_66()) {
     jj_scanpos = xsp;
-    if (jj_3R_dateTimeFunction_844_37_67()) return true;
+    if (jj_3R_dateTimeFunction_859_37_67()) return true;
     }
     }
     return false;
   }
 
-  private boolean jj_3R_dateTimeFunction_844_5_65()
+  private boolean jj_3R_dateTimeFunction_859_5_65()
  {
-    if (jj_3R_currentDate_849_5_87()) return true;
+    if (jj_3R_currentDate_864_5_87()) return true;
     return false;
   }
 
-  private boolean jj_3R_sum_839_9_85()
+  private boolean jj_3R_sum_854_9_85()
  {
     if (jj_scan_token(SUM)) return true;
     return false;
@@ -4040,101 +3984,101 @@ if (jjtc004) {
 
   private boolean jj_3_2()
  {
-    if (jj_3R_scalarExpression_593_12_19()) return true;
+    if (jj_3R_scalarExpression_608_12_19()) return true;
     return false;
   }
 
-  private boolean jj_3R_bitwiseShift_648_5_90()
+  private boolean jj_3R_bitwiseShift_663_5_90()
  {
-    if (jj_3R_arithmeticExp_659_5_104()) return true;
+    if (jj_3R_arithmeticExp_674_5_104()) return true;
     return false;
   }
 
-  private boolean jj_3R_min_834_9_84()
+  private boolean jj_3R_min_849_9_84()
  {
     if (jj_scan_token(MIN)) return true;
     return false;
   }
 
-  private boolean jj_3R_aggregateExpression_809_33_63()
+  private boolean jj_3R_aggregateExpression_824_33_63()
  {
-    if (jj_3R_sum_839_9_85()) return true;
+    if (jj_3R_sum_854_9_85()) return true;
     return false;
   }
 
-  private boolean jj_3R_max_829_9_83()
+  private boolean jj_3R_max_844_9_83()
  {
     if (jj_scan_token(MAX)) return true;
     return false;
   }
 
-  private boolean jj_3R_bitwiseAnd_640_5_68()
+  private boolean jj_3R_bitwiseAnd_655_5_68()
  {
-    if (jj_3R_bitwiseShift_648_5_90()) return true;
+    if (jj_3R_bitwiseShift_663_5_90()) return true;
     return false;
   }
 
-  private boolean jj_3R_functionsReturningNumerics_779_56_74()
+  private boolean jj_3R_functionsReturningNumerics_794_56_74()
  {
-    if (jj_3R_dateTimeExtractingFunction_867_5_96()) return true;
+    if (jj_3R_dateTimeExtractingFunction_882_5_96()) return true;
     return false;
   }
 
-  private boolean jj_3R_aggregateExpression_809_25_62()
+  private boolean jj_3R_aggregateExpression_824_25_62()
  {
-    if (jj_3R_min_834_9_84()) return true;
+    if (jj_3R_min_849_9_84()) return true;
     return false;
   }
 
-  private boolean jj_3R_avg_824_9_82()
+  private boolean jj_3R_avg_839_9_82()
  {
     if (jj_scan_token(AVG)) return true;
     return false;
   }
 
-  private boolean jj_3R_count_819_9_86()
+  private boolean jj_3R_count_834_9_86()
  {
     if (jj_scan_token(COUNT)) return true;
     return false;
   }
 
-  private boolean jj_3R_bitwiseXor_632_5_50()
+  private boolean jj_3R_bitwiseXor_647_5_50()
  {
-    if (jj_3R_bitwiseAnd_640_5_68()) return true;
+    if (jj_3R_bitwiseAnd_655_5_68()) return true;
     return false;
   }
 
-  private boolean jj_3R_functionsReturningNumerics_779_48_73()
+  private boolean jj_3R_functionsReturningNumerics_794_48_73()
  {
-    if (jj_3R_mod_804_9_95()) return true;
+    if (jj_3R_mod_819_9_95()) return true;
     return false;
   }
 
-  private boolean jj_3R_aggregateExpression_809_17_61()
+  private boolean jj_3R_aggregateExpression_824_17_61()
  {
-    if (jj_3R_max_829_9_83()) return true;
+    if (jj_3R_max_844_9_83()) return true;
     return false;
   }
 
-  private boolean jj_3R_bitwiseOr_624_5_34()
+  private boolean jj_3R_bitwiseOr_639_5_34()
  {
-    if (jj_3R_bitwiseXor_632_5_50()) return true;
+    if (jj_3R_bitwiseXor_647_5_50()) return true;
     return false;
   }
 
-  private boolean jj_3R_aggregateExpression_809_9_48()
+  private boolean jj_3R_aggregateExpression_824_9_48()
  {
     Token xsp;
     xsp = jj_scanpos;
-    if (jj_3R_aggregateExpression_809_9_60()) {
+    if (jj_3R_aggregateExpression_824_9_60()) {
     jj_scanpos = xsp;
-    if (jj_3R_aggregateExpression_809_17_61()) {
+    if (jj_3R_aggregateExpression_824_17_61()) {
     jj_scanpos = xsp;
-    if (jj_3R_aggregateExpression_809_25_62()) {
+    if (jj_3R_aggregateExpression_824_25_62()) {
     jj_scanpos = xsp;
-    if (jj_3R_aggregateExpression_809_33_63()) {
+    if (jj_3R_aggregateExpression_824_33_63()) {
     jj_scanpos = xsp;
-    if (jj_3R_aggregateExpression_809_41_64()) return true;
+    if (jj_3R_aggregateExpression_824_41_64()) return true;
     }
     }
     }
@@ -4142,67 +4086,67 @@ if (jjtc004) {
     return false;
   }
 
-  private boolean jj_3R_aggregateExpression_809_9_60()
+  private boolean jj_3R_aggregateExpression_824_9_60()
  {
-    if (jj_3R_avg_824_9_82()) return true;
+    if (jj_3R_avg_839_9_82()) return true;
     return false;
   }
 
-  private boolean jj_3R_functionsReturningNumerics_779_39_72()
+  private boolean jj_3R_functionsReturningNumerics_794_39_72()
  {
-    if (jj_3R_sqrt_799_9_94()) return true;
+    if (jj_3R_sqrt_814_9_94()) return true;
     return false;
   }
 
-  private boolean jj_3R_numericExpression_619_5_22()
+  private boolean jj_3R_numericExpression_634_5_22()
  {
-    if (jj_3R_bitwiseOr_624_5_34()) return true;
+    if (jj_3R_bitwiseOr_639_5_34()) return true;
     return false;
   }
 
-  private boolean jj_3R_mod_804_9_95()
+  private boolean jj_3R_mod_819_9_95()
  {
     if (jj_scan_token(MOD)) return true;
     return false;
   }
 
-  private boolean jj_3R_functionsReturningNumerics_779_31_71()
+  private boolean jj_3R_functionsReturningNumerics_794_31_71()
  {
-    if (jj_3R_abs_794_9_93()) return true;
+    if (jj_3R_abs_809_9_93()) return true;
     return false;
   }
 
-  private boolean jj_3R_sqrt_799_9_94()
+  private boolean jj_3R_sqrt_814_9_94()
  {
     if (jj_scan_token(SQRT)) return true;
     return false;
   }
 
-  private boolean jj_3R_abs_794_9_93()
+  private boolean jj_3R_abs_809_9_93()
  {
     if (jj_scan_token(ABS)) return true;
     return false;
   }
 
-  private boolean jj_3R_scalarExpression_597_11_27()
+  private boolean jj_3R_scalarExpression_612_11_27()
  {
     if (jj_scan_token(FALSE)) return true;
     return false;
   }
 
-  private boolean jj_3R_functionsReturningNumerics_779_20_70()
+  private boolean jj_3R_functionsReturningNumerics_794_20_70()
  {
-    if (jj_3R_locate_789_9_92()) return true;
+    if (jj_3R_locate_804_9_92()) return true;
     return false;
   }
 
-  private boolean jj_3R_locate_789_9_92()
+  private boolean jj_3R_locate_804_9_92()
  {
     if (jj_scan_token(LOCATE)) return true;
     return false;
   }
 
-  private boolean jj_3R_scalarExpression_595_11_26()
+  private boolean jj_3R_scalarExpression_610_11_26()
  {
     if (jj_scan_token(TRUE)) return true;
     return false;
@@ -4210,45 +4154,45 @@ if (jjtc004) {
 
   private boolean jj_3_6()
  {
-    if (jj_3R_conditionExpression_553_17_21()) return true;
+    if (jj_3R_conditionExpression_568_17_21()) return true;
     return false;
   }
 
-  private boolean jj_3R_scalarExpression_593_12_19()
+  private boolean jj_3R_scalarExpression_608_12_19()
  {
     Token xsp;
     xsp = jj_scanpos;
     if (jj_3_6()) {
     jj_scanpos = xsp;
-    if (jj_3R_scalarExpression_595_11_26()) {
+    if (jj_3R_scalarExpression_610_11_26()) {
     jj_scanpos = xsp;
-    if (jj_3R_scalarExpression_597_11_27()) return true;
+    if (jj_3R_scalarExpression_612_11_27()) return true;
     }
     }
     return false;
   }
 
-  private boolean jj_3R_length_784_9_91()
+  private boolean jj_3R_length_799_9_91()
  {
     if (jj_scan_token(LENGTH)) return true;
     return false;
   }
 
-  private boolean jj_3R_functionsReturningNumerics_779_9_53()
+  private boolean jj_3R_functionsReturningNumerics_794_9_53()
  {
     Token xsp;
     xsp = jj_scanpos;
-    if (jj_3R_functionsReturningNumerics_779_9_69()) {
+    if (jj_3R_functionsReturningNumerics_794_9_69()) {
     jj_scanpos = xsp;
-    if (jj_3R_functionsReturningNumerics_779_20_70()) {
+    if (jj_3R_functionsReturningNumerics_794_20_70()) {
     jj_scanpos = xsp;
-    if (jj_3R_functionsReturningNumerics_779_31_71()) {
+    if (jj_3R_functionsReturningNumerics_794_31_71()) {
     jj_scanpos = xsp;
-    if (jj_3R_functionsReturningNumerics_779_39_72()) {
+    if (jj_3R_functionsReturningNumerics_794_39_72()) {
     jj_scanpos = xsp;
-    if (jj_3R_functionsReturningNumerics_779_48_73()) {
+    if (jj_3R_functionsReturningNumerics_794_48_73()) {
     jj_scanpos = xsp;
-    if (jj_3R_functionsReturningNumerics_779_56_74()) return true;
+    if (jj_3R_functionsReturningNumerics_794_56_74()) return true;
     }
     }
     }
@@ -4257,89 +4201,89 @@ if (jjtc004) {
     return false;
   }
 
-  private boolean jj_3R_functionsReturningNumerics_779_9_69()
+  private boolean jj_3R_functionsReturningNumerics_794_9_69()
  {
-    if (jj_3R_length_784_9_91()) return true;
+    if (jj_3R_length_799_9_91()) return true;
     return false;
   }
 
   private boolean jj_3_11()
  {
-    if (jj_3R_numericExpression_619_5_22()) return true;
+    if (jj_3R_numericExpression_634_5_22()) return true;
     return false;
   }
 
-  private boolean jj_3R_stringExpression_588_5_59()
+  private boolean jj_3R_stringExpression_603_5_59()
  {
-    if (jj_3R_functionsReturningStrings_728_9_81()) return true;
+    if (jj_3R_functionsReturningStrings_743_9_81()) return true;
     return false;
   }
 
-  private boolean jj_3R_upper_774_9_109()
+  private boolean jj_3R_upper_789_9_109()
  {
     if (jj_scan_token(UPPER)) return true;
     return false;
   }
 
-  private boolean jj_3R_stringExpression_586_5_47()
+  private boolean jj_3R_stringExpression_601_5_47()
  {
     Token xsp;
     xsp = jj_scanpos;
-    if (jj_3R_stringExpression_586_5_58()) {
+    if (jj_3R_stringExpression_601_5_58()) {
     jj_scanpos = xsp;
-    if (jj_3R_stringExpression_588_5_59()) return true;
+    if (jj_3R_stringExpression_603_5_59()) return true;
     }
     return false;
   }
 
-  private boolean jj_3R_stringExpression_586_5_58()
+  private boolean jj_3R_stringExpression_601_5_58()
  {
-    if (jj_3R_stringLiteral_579_5_80()) return true;
+    if (jj_3R_stringLiteral_594_5_80()) return true;
     return false;
   }
 
-  private boolean jj_3R_functionsReturningStrings_728_53_103()
+  private boolean jj_3R_functionsReturningStrings_743_53_103()
  {
-    if (jj_3R_upper_774_9_109()) return true;
+    if (jj_3R_upper_789_9_109()) return true;
     return false;
   }
 
   private boolean jj_3_10()
  {
-    if (jj_3R_numericExpression_619_5_22()) return true;
+    if (jj_3R_numericExpression_634_5_22()) return true;
     return false;
   }
 
-  private boolean jj_3R_lower_769_9_108()
+  private boolean jj_3R_lower_784_9_108()
  {
     if (jj_scan_token(LOWER)) return true;
     return false;
   }
 
-  private boolean jj_3R_stringLiteral_581_5_98()
+  private boolean jj_3R_stringLiteral_596_5_98()
  {
     if (jj_scan_token(DOUBLE_QUOTED_STRING)) return true;
     return false;
   }
 
-  private boolean jj_3R_stringLiteral_579_5_97()
+  private boolean jj_3R_stringLiteral_594_5_97()
  {
     if (jj_scan_token(SINGLE_QUOTED_STRING)) return true;
     return false;
   }
 
-  private boolean jj_3R_stringLiteral_579_5_80()
+  private boolean jj_3R_stringLiteral_594_5_80()
  {
     Token xsp;
     xsp = jj_scanpos;
-    if (jj_3R_stringLiteral_579_5_97()) {
+    if (jj_3R_stringLiteral_594_5_97()) {
     jj_scanpos = xsp;
-    if (jj_3R_stringLiteral_581_5_98()) return true;
+    if (jj_3R_stringLiteral_596_5_98()) return true;
     }
     return false;
   }
 
-  private boolean jj_3R_trim_764_9_107()
+  private boolean jj_3R_trim_779_9_107()
  {
     if (jj_scan_token(TRIM)) return true;
     return false;
@@ -4347,31 +4291,116 @@ if (jjtc004) {
 
   private boolean jj_3_9()
  {
-    if (jj_3R_numericExpression_619_5_22()) return true;
+    if (jj_3R_numericExpression_634_5_22()) return true;
     return false;
   }
 
-  private boolean jj_3R_functionsReturningStrings_728_43_102()
+  private boolean jj_3R_functionsReturningStrings_743_43_102()
  {
-    if (jj_3R_lower_769_9_108()) return true;
+    if (jj_3R_lower_784_9_108()) return true;
     return false;
   }
 
-  private boolean jj_3R_substring_759_9_106()
+  private boolean jj_3R_substring_774_9_106()
  {
     if (jj_scan_token(SUBSTRING)) return true;
     return false;
   }
 
-  private boolean jj_3R_ordering_374_9_18()
+  private boolean jj_3R_ordering_389_9_18()
  {
-    if (jj_3R_keyword_311_5_25()) return true;
+    if (jj_3R_keyword_326_5_25()) return true;
     return false;
   }
 
-  private boolean jj_3R_conditionExpression_557_17_31()
+  private boolean jj_3R_conditionExpression_572_17_31()
  {
     if (jj_scan_token(NULL)) return true;
+    return false;
+  }
+
+  private boolean jj_3R_concat_769_9_105()
+ {
+    if (jj_scan_token(CONCAT)) return true;
+    return false;
+  }
+
+  private boolean jj_3_1()
+ {
+    Token xsp;
+    xsp = jj_scanpos;
+    jj_lookingAhead = true;
+    jj_semLA = isKeyword(1, "asc");
+    jj_lookingAhead = false;
+    if (!jj_semLA || jj_3R_ordering_387_9_17()) {
+    jj_scanpos = xsp;
+    jj_lookingAhead = true;
+    jj_semLA = isKeyword(1, "desc");
+    jj_lookingAhead = false;
+    if (!jj_semLA || jj_3R_ordering_389_9_18()) return true;
+    }
+    return false;
+  }
+
+  private boolean jj_3R_ordering_387_9_17()
+ {
+    if (jj_3R_keyword_326_5_25()) return true;
+    return false;
+  }
+
+  private boolean jj_3R_functionsReturningStrings_743_34_101()
+ {
+    if (jj_3R_trim_779_9_107()) return true;
+    return false;
+  }
+
+  private boolean jj_3R_conditionExpression_576_9_33()
+ {
+    if (jj_3R_dateTimeFunction_859_5_49()) return true;
+    return false;
+  }
+
+  private boolean jj_3_5()
+ {
+    if (jj_3R_numericExpression_634_5_22()) return true;
+    return false;
+  }
+
+  private boolean jj_3R_conditionExpression_568_17_21()
+ {
+    Token xsp;
+    xsp = jj_scanpos;
+    if (jj_3_5()) {
+    jj_scanpos = xsp;
+    if (jj_3R_conditionExpression_570_9_30()) {
+    jj_scanpos = xsp;
+    if (jj_3R_conditionExpression_572_17_31()) {
+    jj_scanpos = xsp;
+    if (jj_3R_conditionExpression_574_9_32()) {
+    jj_scanpos = xsp;
+    if (jj_3R_conditionExpression_576_9_33()) return true;
+    }
+    }
+    }
+    }
+    return false;
+  }
+
+  private boolean jj_3R_conditionExpression_574_9_32()
+ {
+    if (jj_3R_aggregateExpression_824_9_48()) return true;
+    return false;
+  }
+
+  private boolean jj_3R_conditionExpression_570_9_30()
+ {
+    if (jj_3R_stringExpression_601_5_47()) return true;
+    return false;
+  }
+
+  private boolean jj_3R_customAggregate_762_5_57()
+ {
+    if (jj_scan_token(AGGREGATE)) return true;
     return false;
   }
 
@@ -4389,7 +4418,7 @@ if (jjtc004) {
   private boolean jj_lookingAhead = false;
   private boolean jj_semLA;
   private int jj_gen;
-  final private int[] jj_la1 = new int[61];
+  final private int[] jj_la1 = new int[62];
   static private int[] jj_la1_0;
   static private int[] jj_la1_1;
   static private int[] jj_la1_2;
@@ -4399,13 +4428,13 @@ if (jjtc004) {
 	   jj_la1_init_2();
 	}
 	private static void jj_la1_init_0() {
-	   jj_la1_0 = new int[] {0x0,0x2,0x4,0x2,0x2,0x0,0x0,0x8,0x20,0x40,0x180,0x0,0x180,0x600,0x1800,0x1fff80,0x1fff80,0x0,0x180,0x1e0000,0x2,0x0,0x4,0x0,0x0,0x0,0x0,0x200000,0x400000,0x800000,0x3000000,0x3000000,0xc000000,0xc000000,0x10000000,0x10000000,0x20000000,0x4000000,0x8000000,0x8,0x4,0x0,0x0,0x2,0x0,0x0,0x2,0x0,0x0,0x2,0x0,0x2,0x2,0x0,0x2,0x0,0x4,0x0,0x0,0x4,0x0,};
+	   jj_la1_0 = new int[] {0x2,0x0,0x4,0x2,0x4,0x4,0x0,0x0,0x8,0x20,0x40,0x180,0x0,0x180,0x600,0x1800,0x1fff80,0x1fff80,0x0,0x180,0x1e0000,0x4,0x0,0x2,0x0,0x0,0x0,0x0,0x200000,0x400000,0x800000,0x3000000,0x3000000,0xc000000,0xc000000,0x10000000,0x10000000,0x20000000,0x4000000,0x8000000,0x8,0x2,0x0,0x0,0x4,0x0,0x0,0x4,0x0,0x0,0x4,0x0,0x4,0x4,0x0,0x4,0x0,0x2,0x0,0x0,0x2,0x0,};
 	}
 	private static void jj_la1_init_1() {
-	   jj_la1_1 = new int[] {0x400,0x0,0xdfffe7e0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x1000,0x800,0x0,0x0,0x0,0x0,0x18,0x0,0x0,0x0,0x707c3e4,0x7c000,0x0,0x7c000,0x18,0x18,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x2000,0xf8f80000,0x7c000,0x0,0x0,0x7c000,0x0,0x0,0x7c000,0x0,0x0,0x7c000,0x0,0x0,0xf8f80000,0x0,0x3e0,0x400,0x7000000,0xf8000000,0x0,0xdfffe7e0,};
+	   jj_la1_1 = new int[] {0x0,0x400,0x0,0xdfffe7e0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x1000,0x800,0x0,0x0,0x0,0x0,0x18,0x0,0x0,0x0,0x707c3e4,0x7c000,0x0,0x7c000,0x18,0x18,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x2000,0xf8f80000,0x7c000,0x0,0x0,0x7c000,0x0,0x0,0x7c000,0x0,0x0,0x7c000,0x0,0x0,0xf8f80000,0x0,0x3e0,0x400,0x7000000,0xf8000000,0x0,0xdfffe7e0,};
 	}
 	private static void jj_la1_init_2() {
-	   jj_la1_2 = new int[] {0x0,0x0,0x201f,0x0,0x0,0x2000,0x100,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x2400000,0x2402ee0,0x2400000,0x2400000,0x0,0xe400100,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x1000,0x1000,0x0,0x0,0x0,0x0,0xc002fff,0x0,0x2400000,0x0,0x2400000,0x2400000,0x0,0x2400000,0x2400000,0x0,0x2400000,0x0,0x0,0x1f,0x0,0x0,0x3e00,0x0,0x1f,0x2e00,0x201f,};
+	   jj_la1_2 = new int[] {0x0,0x0,0x0,0x201f,0x0,0x0,0x2000,0x100,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x2400000,0x2402ee0,0x2400000,0x2400000,0x0,0xe400100,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x1000,0x1000,0x0,0x0,0x0,0x0,0xc002fff,0x0,0x2400000,0x0,0x2400000,0x2400000,0x0,0x2400000,0x2400000,0x0,0x2400000,0x0,0x0,0x1f,0x0,0x0,0x3e00,0x0,0x1f,0x2e00,0x201f,};
 	}
   final private JJCalls[] jj_2_rtns = new JJCalls[11];
   private boolean jj_rescan = false;
@@ -4422,7 +4451,7 @@ if (jjtc004) {
 	 token = new Token();
 	 jj_ntk = -1;
 	 jj_gen = 0;
-	 for (int i = 0; i < 61; i++) jj_la1[i] = -1;
+	 for (int i = 0; i < 62; i++) jj_la1[i] = -1;
 	 for (int i = 0; i < jj_2_rtns.length; i++) jj_2_rtns[i] = new JJCalls();
   }
 
@@ -4438,7 +4467,7 @@ if (jjtc004) {
 	 jj_ntk = -1;
 	 jjtree.reset();
 	 jj_gen = 0;
-	 for (int i = 0; i < 61; i++) jj_la1[i] = -1;
+	 for (int i = 0; i < 62; i++) jj_la1[i] = -1;
 	 for (int i = 0; i < jj_2_rtns.length; i++) jj_2_rtns[i] = new JJCalls();
   }
 
@@ -4449,7 +4478,7 @@ if (jjtc004) {
 	 token = new Token();
 	 jj_ntk = -1;
 	 jj_gen = 0;
-	 for (int i = 0; i < 61; i++) jj_la1[i] = -1;
+	 for (int i = 0; i < 62; i++) jj_la1[i] = -1;
 	 for (int i = 0; i < jj_2_rtns.length; i++) jj_2_rtns[i] = new JJCalls();
   }
 
@@ -4469,7 +4498,7 @@ if (jjtc004) {
 	 jj_ntk = -1;
 	 jjtree.reset();
 	 jj_gen = 0;
-	 for (int i = 0; i < 61; i++) jj_la1[i] = -1;
+	 for (int i = 0; i < 62; i++) jj_la1[i] = -1;
 	 for (int i = 0; i < jj_2_rtns.length; i++) jj_2_rtns[i] = new JJCalls();
   }
 
@@ -4479,7 +4508,7 @@ if (jjtc004) {
 	 token = new Token();
 	 jj_ntk = -1;
 	 jj_gen = 0;
-	 for (int i = 0; i < 61; i++) jj_la1[i] = -1;
+	 for (int i = 0; i < 62; i++) jj_la1[i] = -1;
 	 for (int i = 0; i < jj_2_rtns.length; i++) jj_2_rtns[i] = new JJCalls();
   }
 
@@ -4490,7 +4519,7 @@ if (jjtc004) {
 	 jj_ntk = -1;
 	 jjtree.reset();
 	 jj_gen = 0;
-	 for (int i = 0; i < 61; i++) jj_la1[i] = -1;
+	 for (int i = 0; i < 62; i++) jj_la1[i] = -1;
 	 for (int i = 0; i < jj_2_rtns.length; i++) jj_2_rtns[i] = new JJCalls();
   }
 
@@ -4626,7 +4655,7 @@ if (jjtc004) {
 	   la1tokens[jj_kind] = true;
 	   jj_kind = -1;
 	 }
-	 for (int i = 0; i < 61; i++) {
+	 for (int i = 0; i < 62; i++) {
 	   if (jj_la1[i] == jj_gen) {
 		 for (int j = 0; j < 32; j++) {
 		   if ((jj_la1_0[i] & (1<<j)) != 0) {

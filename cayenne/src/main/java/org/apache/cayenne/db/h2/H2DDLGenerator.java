@@ -122,4 +122,19 @@ public class H2DDLGenerator extends GenericDDLGenerator {
         IdentifierQuotes quotes = quotes(table);
         return List.of("ALTER TABLE " + quotes.quotedFQN(table) + " DROP PRIMARY KEY");
     }
+
+    /**
+     * Creates a table that stays in the connection to be used again. Dropping it would commit the transaction, while
+     * "ON COMMIT DROP" and a primary key make H2 lock the metadata, blocking the other connections.
+     */
+    @Override
+    public List<String> createTemporaryTable(CompiledTable table) {
+        return createTemporaryTable(
+                table, "CREATE LOCAL TEMPORARY TABLE IF NOT EXISTS", false, "TRANSACTIONAL");
+    }
+
+    @Override
+    public List<String> dropTemporaryTable(CompiledTable table) {
+        return List.of("DELETE FROM " + quotes(table).quotedFQN(table));
+    }
 }

@@ -42,7 +42,7 @@ public final class ParsedObjectSelect extends ObjectSelect<Object> {
      * Parses a query String for inspection, keeping its "$name" parameters in the parsed clauses unpruned.
      */
     public static ParsedObjectSelect parseUnbound(String ql) {
-        return QLParser.parse(ql, QLParser::query);
+        return QLParser.parse(ql, QLParser::select);
     }
 
     /**
@@ -53,7 +53,7 @@ public final class ParsedObjectSelect extends ObjectSelect<Object> {
         Objects.requireNonNull(params, "Null parameters, use parseUnbound(..) to keep the parameters of the query");
         return QLParser.parse(ql, parser -> {
             parser.setParameters(params);
-            return parser.query();
+            return parser.select();
         });
     }
 

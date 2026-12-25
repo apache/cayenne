@@ -179,4 +179,20 @@ public class DerbyDDLGenerator extends GenericDDLGenerator {
 
         return List.of("ALTER TABLE " + quotes.quotedFQN(table) + " DROP CONSTRAINT \"" + pkName + "\"");
     }
+
+    @Override
+    public String temporaryTableSchema() {
+        return "SESSION";
+    }
+
+    @Override
+    public List<String> createTemporaryTable(CompiledTable table) {
+        return createTemporaryTable(
+                table, "DECLARE GLOBAL TEMPORARY TABLE", false, "ON COMMIT PRESERVE ROWS NOT LOGGED");
+    }
+
+    @Override
+    public List<String> dropTemporaryTable(CompiledTable table) {
+        return dropTable(table);
+    }
 }

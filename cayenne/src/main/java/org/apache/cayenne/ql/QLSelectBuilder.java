@@ -167,9 +167,10 @@ class QLSelectBuilder {
      * In a query rooted in a DbEntity all the paths are DB paths, even when they are not prefixed with "db:".
      */
     private Expression rootPaths(Expression expression) {
-        if (!dbRoot) {
-            return expression;
-        }
+        return dbRoot ? dbRootPaths(expression) : expression;
+    }
+
+    static Expression dbRootPaths(Expression expression) {
         return expression.transform(o -> o instanceof ObjPathExp objPath ? dbPath(objPath) : o);
     }
 

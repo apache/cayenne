@@ -37,6 +37,12 @@ public class DB2SQLTreeProcessor extends BaseSQLTreeProcessor {
 
 
     @Override
+    public Node process(Node node) {
+        aliasTargetTable(node);
+        return super.process(node);
+    }
+
+    @Override
     protected void onLimitOffsetNode(Node parent, LimitOffsetNode child, int index) {
         Node replacement = new MaxLimitOffsetNode(child.getLimit(), child.getOffset());
         replaceChild(parent, index, replacement, false);

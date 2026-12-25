@@ -122,4 +122,14 @@ public class SQLiteDDLGenerator extends GenericDDLGenerator {
 
         super.createTableAppendPKClause(sqlBuffer, table);
     }
+
+    @Override
+    public List<String> createTemporaryTable(CompiledTable table) {
+        return createTemporaryTable(table, "CREATE TEMPORARY TABLE", true, "");
+    }
+
+    @Override
+    public List<String> dropTemporaryTable(CompiledTable table) {
+        return dropTable(table);
+    }
 }

@@ -137,11 +137,20 @@ class SelectTranslatorContext implements SQLGenerationContext {
 
     SelectTranslatorContext(ResolvedSelect select, Database database, CompiledMapping mapping,
                             SelectTranslatorContext parentContext) {
+        this(select, database, mapping, parentContext, null);
+    }
+
+    /**
+     * @param rootAlias an explicit alias of the root table, or null to generate it
+     */
+    SelectTranslatorContext(ResolvedSelect select, Database database, CompiledMapping mapping,
+                            SelectTranslatorContext parentContext, String rootAlias) {
         this.select = select;
         this.database = database;
         this.mapping = mapping;
         this.parentContext = parentContext;
-        this.tableTree = new TableTree(select.table(), parentContext == null ? null : parentContext.getTableTree());
+        this.tableTree = new TableTree(select.table(), parentContext == null ? null : parentContext.getTableTree(),
+                rootAlias);
         this.columns = new ArrayList<>();
         this.bindings = new ArrayList<>();
         this.selectBuilder = SQLBuilder.select();

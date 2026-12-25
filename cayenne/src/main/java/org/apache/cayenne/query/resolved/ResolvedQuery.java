@@ -37,7 +37,9 @@ import org.apache.cayenne.query.ResultSegments;
  *
  * @since 6.0
  */
-public sealed interface ResolvedQuery permits ResolvedSelect, ResolvedSQL, ResolvedProcedure, ResolvedBatch {
+public sealed interface ResolvedQuery permits
+        ResolvedSelect, ResolvedDelete, ResolvedUpdate, ResolvedInsertSelect, ResolvedSQL, ResolvedProcedure,
+        ResolvedBatch {
 
     /**
      * Defines default query fetch limit, which is zero, meaning that all matching rows should be fetched.

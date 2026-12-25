@@ -28,6 +28,9 @@ import org.apache.cayenne.access.sqlbuilder.sqltree.LimitOffsetNode;
 import org.apache.cayenne.access.sqlbuilder.sqltree.Node;
 import org.apache.cayenne.access.sqlbuilder.sqltree.SQLTreeProcessor;
 import org.apache.cayenne.access.sqlbuilder.sqltree.SimpleNodeTreeVisitor;
+import org.apache.cayenne.access.sqlbuilder.sqltree.DeleteNode;
+import org.apache.cayenne.access.sqlbuilder.sqltree.TableNode;
+import org.apache.cayenne.access.sqlbuilder.sqltree.UpdateNode;
 import org.apache.cayenne.access.sqlbuilder.sqltree.ValueNode;
 
 
@@ -40,6 +43,34 @@ public class BaseSQLTreeProcessor extends SimpleNodeTreeVisitor implements SQLTr
     public Node process(Node node) {
         node.visit(this);
         return node;
+    }
+
+    /**
+     * Adds an alias to the table of a DELETE or UPDATE if it has a schema and its columns are prefixed with the table
+     * name. For the databases that only resolve such a prefix within the current schema.
+     *
+     * @since 6.0
+     */
+    protected static void aliasTargetTable(Node node) {
+        if ((node instanceof DeleteNode || node instanceof UpdateNode)
+                && node.getChild(0) instanceof TableNode target
+                && target.getTable() != null
+                && target.getTable().schema() != null
+                && hasColumnOf(node, target.getTable().name())) {
+            node.replaceChild(0, new TableNode(target.getTable(), target.getTable().name()));
+        }
+    }
+
+    private static boolean hasColumnOf(Node node, String tableName) {
+        if (node instanceof ColumnNode column && tableName.equals(column.getTable())) {
+            return true;
+        }
+        for (int i = 0; i < node.getChildrenCount(); i++) {
+            if (hasColumnOf(node.getChild(i), tableName)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     protected void onValueNode(Node parent, ValueNode child, int index) {

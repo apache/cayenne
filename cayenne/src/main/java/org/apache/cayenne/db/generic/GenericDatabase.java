@@ -20,6 +20,7 @@
 package org.apache.cayenne.db.generic;
 
 import org.apache.cayenne.CayenneRuntimeException;
+import org.apache.cayenne.UpdateResult;
 import org.apache.cayenne.CayenneSqlException;
 import org.apache.cayenne.access.StatementContext;
 import org.apache.cayenne.access.jdbc.CSParameter;
@@ -35,6 +36,8 @@ import org.apache.cayenne.access.translator.TranslatedProcedure;
 import org.apache.cayenne.access.translator.TranslatedSQL;
 import org.apache.cayenne.access.translator.TranslatedSelect;
 import org.apache.cayenne.access.translator.TranslatedStatement;
+import org.apache.cayenne.access.translator.TranslatedUpdate;
+import org.apache.cayenne.access.translator.select.QualifiedUpdateTranslator;
 import org.apache.cayenne.access.translator.procedure.DefaultProcedureTranslator;
 import org.apache.cayenne.access.translator.select.DefaultSelectTranslator;
 import org.apache.cayenne.access.types.ExtendedType;
@@ -54,6 +57,9 @@ import org.apache.cayenne.query.resolved.InsertBatch;
 import org.apache.cayenne.query.resolved.ResolvedProcedure;
 import org.apache.cayenne.query.resolved.ResolvedQuery;
 import org.apache.cayenne.query.resolved.ResolvedSQL;
+import org.apache.cayenne.query.resolved.ResolvedDelete;
+import org.apache.cayenne.query.resolved.ResolvedInsertSelect;
+import org.apache.cayenne.query.resolved.ResolvedUpdate;
 import org.apache.cayenne.query.resolved.ResolvedSelect;
 import org.apache.cayenne.query.resolved.UpdateBatch;
 import org.apache.cayenne.tx.BaseTransaction;
@@ -221,6 +227,7 @@ public class GenericDatabase implements Database {
     private void execute(Connection connection, StatementContext context) throws Exception {
         switch (context.getTranslatedStatement()) {
             case TranslatedSelect select -> executeSelect(select, connection, context);
+            case TranslatedUpdate update -> executeUpdate(update, connection, context);
             case TranslatedSQL sql -> executeSQL(sql, connection, context);
             case TranslatedProcedure procedure -> executeProcedure(procedure, connection, context);
             case TranslatedBatch batch -> executeBatch(batch, connection, context);
@@ -230,6 +237,9 @@ public class GenericDatabase implements Database {
     protected TranslatedStatement translate(ResolvedQuery query, CompiledMapping mapping) {
         return switch (query) {
             case ResolvedSelect select -> selectTranslator.translate(select, this, mapping);
+            case ResolvedDelete delete -> new QualifiedUpdateTranslator(this, mapping).translate(delete);
+            case ResolvedUpdate update -> new QualifiedUpdateTranslator(this, mapping).translate(update);
+            case ResolvedInsertSelect insert -> new QualifiedUpdateTranslator(this, mapping).translate(insert);
             case ResolvedSQL sql -> sqlTranslator.translate(sql, this);
             case ResolvedProcedure procedure -> procedureTranslator.translate(procedure, this);
             case InsertBatch insert -> insertBatchTranslator.translate(insert, this);
@@ -244,6 +254,24 @@ public class GenericDatabase implements Database {
     protected void executeSelect(TranslatedSelect select, Connection connection, StatementContext context)
             throws Exception {
         new GenericSelectAction(select, this, rowReaderFactory).execute(connection, context);
+    }
+
+    /**
+     * Runs a translated update or delete on the connection, reporting its update count to the statement context.
+     */
+    protected void executeUpdate(TranslatedUpdate update, Connection connection, StatementContext context)
+            throws Exception {
+        try (PreparedStatement statement = connection.prepareStatement(update.sql())) {
+            for (PSParameter<?> binding : update.bindings()) {
+                bindParameter(statement, binding);
+            }
+
+            int queryTimeout = update.query().queryTimeout();
+            if (queryTimeout != ResolvedQuery.QUERY_TIMEOUT_DEFAULT) {
+                statement.setQueryTimeout(queryTimeout);
+            }
+            context.addResult(new UpdateResult(new int[]{statement.executeUpdate()}));
+        }
     }
 
     /**

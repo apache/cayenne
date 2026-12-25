@@ -45,6 +45,7 @@ import org.apache.cayenne.query.QueryCacheStrategy;
 import org.apache.cayenne.query.ResultSegment;
 import org.apache.cayenne.query.ResultSegments;
 import org.apache.cayenne.query.ScalarResultSegment;
+import org.apache.cayenne.query.resolved.ResolvedDelete;
 import org.apache.cayenne.query.resolved.ResolvedQuery;
 import org.apache.cayenne.query.resolved.ResolvedSelect;
 import org.apache.cayenne.reflect.DefaultConstructor;
@@ -90,8 +91,8 @@ public class RuntimeQueryAction {
     private final ResolvedQuery resolved;
 
     private List<QueryResult> response;
-    private List<QueryResult> fullResponse;
     private Map<CayennePath, List<?>> prefetchResultsByPath;
+    private ObjectDeleteAction deleteAction;
 
     // True when using a caching strategy (shared or local cache), indicating lists are immutable and need copying
     private boolean cachedResult;
@@ -129,7 +130,9 @@ public class RuntimeQueryAction {
             }
         }
 
-        interceptObjectConversion();
+        // process results
+        convertToObjectsIfNeeded();
+        updateDeletedObjectsIfNeeded();
 
         return response;
     }
@@ -144,6 +147,9 @@ public class RuntimeQueryAction {
     }
 
     private void validateIteratedQuery() {
+        if (resolved instanceof ResolvedDelete) {
+            throw new CayenneRuntimeException("Delete is not supported with iterator");
+        }
         if (resolved.pageSize() > 0) {
             throw new CayenneRuntimeException("Pagination is not supported with iterator");
         }
@@ -177,8 +183,8 @@ public class RuntimeQueryAction {
                 execContext.setExclusiveConnection(true);
                 runQuery();
                 int index = firstIteratorIndex();
-                ResultIterator<?> it = (ResultIterator<?>) fullResponse.get(index);
-                fullResponse.set(index, new TransactionResultIteratorDecorator<>(it, tx));
+                ResultIterator<?> it = (ResultIterator<?>) response.get(index);
+                response.set(index, new TransactionResultIteratorDecorator<>(it, tx));
             } catch (Throwable th) {
                 // No iterator will be returned to the caller, so nothing will ever commit this transaction. Mark it
                 // for rollback below, so that its connections are not leaked. Note that a Database marks the
@@ -198,8 +204,8 @@ public class RuntimeQueryAction {
     }
 
     private int firstIteratorIndex() {
-        for (int i = 0; i < fullResponse.size(); i++) {
-            if (fullResponse.get(i) instanceof ResultIterator) {
+        for (int i = 0; i < response.size(); i++) {
+            if (response.get(i) instanceof ResultIterator) {
                 return i;
             }
         }
@@ -227,7 +233,6 @@ public class RuntimeQueryAction {
         QueryCacheEntryFactory factory = getCacheObjectFactory();
 
         if (cache) {
-            boolean wasResponseNull = (response == null);
             List<?> cachedResults = queryCache.get(cacheKey, resolved.cacheGroup(), factory);
 
             // response may already be initialized by the factory above ...
@@ -235,11 +240,9 @@ public class RuntimeQueryAction {
             cacheHit = (response == null);
 
             // the cache may hold no list at all if the query produced no select result
-            if (response == null || wasResponseNull) {
-                response = new ArrayList<>(1);
-                if (cachedResults != null) {
-                    response.add(new SelectResult<>(cachedResults));
-                }
+            response = new ArrayList<>(1);
+            if (cachedResults != null) {
+                response.add(new SelectResult<>(cachedResults));
             }
 
             // Mark as cached result - lists need copying whether hit or miss
@@ -282,17 +285,15 @@ public class RuntimeQueryAction {
      * Gets response from the underlying Databases.
      */
     void runQueryInTransaction() {
-        if (resolved.readOnly() && BaseTransaction.getThreadTransaction() == null) {
-            transactionManager.performInTransaction(() -> {
-                runQuery();
-                return null;
-            }, descriptor -> new ReadOnlyTransaction());
-        } else {
-            transactionManager.performInTransaction(() -> {
-                runQuery();
-                return null;
-            });
-        }
+        // the factory is only used if there is no transaction in progress to join
+        TransactionFactory factory = resolved.readOnly()
+                ? descriptor -> new ReadOnlyTransaction()
+                : transactionFactory;
+
+        transactionManager.performInTransaction(() -> {
+            runQuery();
+            return null;
+        }, factory);
     }
 
     // a query with a root is routed by its DataMap, and a raw SQL statement without a root by the Database name it
@@ -325,6 +326,20 @@ public class RuntimeQueryAction {
     }
 
     private void runQuery() {
+        if (resolved instanceof ResolvedDelete delete) {
+            // the statements of a delete depend on the results of each other, so they can't be routed upfront
+            runDelete(delete);
+        } else {
+            runStatements();
+        }
+    }
+
+    private void runDelete(ResolvedDelete delete) {
+        this.deleteAction = new ObjectDeleteAction(runtime, delete, execContext.getOriginContext());
+        this.response = List.of(deleteAction.execute());
+    }
+
+    private void runStatements() {
         // whether this is null or not will driver further decisions on how to process prefetched rows
         this.prefetchResultsByPath = resolved.prefetchTree() != null && !resolved.fetchingDataRows()
                 ? new HashMap<>() : null;
@@ -342,25 +357,18 @@ public class RuntimeQueryAction {
         // run categorized queries
         execContext.getStatementContexts().forEach(Database::execute);
 
-        this.fullResponse = collectResults();
-        this.response = this.fullResponse;
-    }
-
-    /**
-     * Assembles the response from the results of the statements, in the order they were routed. Rows selected by a
-     * prefetch query are filed by their prefetch path instead, to be joined to the main result during object
-     * conversion.
-     */
-    private List<QueryResult> collectResults() {
+        // assemble the response in the order the statements were routed
         List<QueryResult> results = new ArrayList<>();
         for (List<StatementContext> nodeStatementContexts : execContext.getStatementContexts().values()) {
             for (StatementContext statementContext : nodeStatementContexts) {
                 collectResults(statementContext, results);
             }
         }
-        return results;
+        this.response = results;
     }
 
+    // rows selected by a prefetch query are filed by their prefetch path instead of being added to the results, to be
+    // joined to the main result during object conversion
     private void collectResults(StatementContext statementContext, List<QueryResult> results) {
         for (QueryResult result : statementContext.getResults()) {
             if (prefetchResultsByPath != null
@@ -375,8 +383,10 @@ public class RuntimeQueryAction {
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private void interceptObjectConversion() {
-        if (noObjectConversion()) {
+    private void convertToObjectsIfNeeded() {
+        // no context to register the objects with, or no objects requested, or a paginated result that is converted
+        // later, page by page
+        if (context == null || resolved.fetchingDataRows() || resolved.pageSize() > 0) {
             return;
         }
 
@@ -400,15 +410,14 @@ public class RuntimeQueryAction {
         }
     }
 
-    private boolean noObjectConversion() {
-        return context == null || resolved.pageSize() > 0;
+    // the objects are only changed after the delete succeeded, including the commit of its own transaction
+    private void updateDeletedObjectsIfNeeded() {
+        if (deleteAction != null) {
+            deleteAction.updateObjects();
+        }
     }
 
     private ObjectConversionStrategy<?, ?> getDefaultConverter() {
-        if (resolved.fetchingDataRows()) {
-            return new IdentityConversionStrategy();
-        }
-
         ResultSegments rsMapping = resolved.resultSegments();
         if (rsMapping == null) {
             return new SingleObjectConversionStrategy();
@@ -696,19 +705,6 @@ public class RuntimeQueryAction {
                 }
             }
             return false;
-        }
-    }
-
-    private static class IdentityConversionStrategy extends ObjectConversionStrategy<Object, Object> {
-        @Override
-        List<Object> convert(List<Object> mainRows) {
-            //noop
-            return mainRows;
-        }
-
-        @Override
-        public Object convert(Object object) {
-            return object;
         }
     }
 }

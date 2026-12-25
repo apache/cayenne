@@ -69,6 +69,22 @@ public class TableNode extends Node {
         return buffer;
     }
 
+    /**
+     * Returns the table of this node, or null if the node was created with a table name.
+     *
+     * @since 6.0
+     */
+    public CompiledTable getTable() {
+        return table;
+    }
+
+    /**
+     * @since 6.0
+     */
+    public String getAlias() {
+        return alias;
+    }
+
     @Override
     public Node copy() {
         return new TableNode(tableName, alias);

@@ -21,7 +21,9 @@ package org.apache.cayenne.access.flush.operation;
 
 import org.apache.cayenne.ObjectId;
 import org.apache.cayenne.Persistent;
+import org.apache.cayenne.map.compiled.CompiledColumn;
 import org.apache.cayenne.map.compiled.CompiledTable;
+import org.apache.cayenne.query.ObjectDelete;
 
 /**
  * A factory of delete row ops used by the commit pipeline.
@@ -39,4 +41,14 @@ public interface DeleteDbRowOpFactory {
      * @return a delete op
      */
     DeleteDbRowOp createOp(Persistent object, CompiledTable table, ObjectId id);
+
+    /**
+     * Returns a column that marks the rows of the table as deleted, or null if the rows should be deleted for real. Used
+     * by {@link ObjectDelete}, that has no individual objects to create the ops for. The column is set to true.
+     *
+     * @since 6.0
+     */
+    default CompiledColumn softDeleteColumn(CompiledTable table) {
+        return null;
+    }
 }

@@ -19,18 +19,28 @@
 
 package org.apache.cayenne.db.mysql;
 
+import org.apache.cayenne.access.sqlbuilder.SQLBuilder;
+import org.apache.cayenne.access.sqlbuilder.SelectBuilder;
 import org.apache.cayenne.access.sqlbuilder.sqltree.ChildProcessor;
+import org.apache.cayenne.access.sqlbuilder.sqltree.ColumnNode;
+import org.apache.cayenne.access.sqlbuilder.sqltree.DeleteNode;
 import org.apache.cayenne.access.sqlbuilder.sqltree.FunctionNode;
 import org.apache.cayenne.access.sqlbuilder.sqltree.LikeNode;
 import org.apache.cayenne.access.sqlbuilder.sqltree.LimitOffsetNode;
 import org.apache.cayenne.access.sqlbuilder.sqltree.MaxLimitOffsetNode;
 import org.apache.cayenne.access.sqlbuilder.sqltree.Node;
 import org.apache.cayenne.access.sqlbuilder.sqltree.NodeType;
+import org.apache.cayenne.access.sqlbuilder.sqltree.TableNode;
+import org.apache.cayenne.access.sqlbuilder.sqltree.UpdateNode;
 import org.apache.cayenne.access.translator.select.TypeAwareSQLTreeProcessor;
 import org.apache.cayenne.db.mysql.sqltree.MySQLLikeNode;
+import org.apache.cayenne.map.compiled.CompiledColumn;
+import org.apache.cayenne.map.compiled.CompiledTable;
 import org.apache.cayenne.value.GeoJson;
 import org.apache.cayenne.value.Wkt;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -62,6 +72,48 @@ public class MySQLTreeProcessor extends TypeAwareSQLTreeProcessor {
                 -> Optional.of(wrapInFunction(child, "ST_GeomFromText")));
         registerValueProcessor(GeoJson.class, (parent, child, i)
                 -> Optional.of(wrapInFunction(child, "ST_GeomFromGeoJSON")));
+    }
+
+    @Override
+    public Node process(Node node) {
+        // the target table is the first child of both statements
+        if ((node instanceof DeleteNode || node instanceof UpdateNode)
+                && node.getChild(0) instanceof TableNode target) {
+            for (int i = 1; i < node.getChildrenCount(); i++) {
+                deriveTargetTable(target.getTable(), node.getChild(i), node.getChild(i));
+            }
+        }
+        return super.process(node);
+    }
+
+    /**
+     * MySQL can't read the table changed by the statement (error 1093), unless it is read via a derived table that is
+     * materialized. DISTINCT prevents the optimizer from merging the derived table with the outer query.
+     */
+    private static void deriveTargetTable(CompiledTable target, Node node, Node root) {
+        for (int i = 0; i < node.getChildrenCount(); i++) {
+            Node child = node.getChild(i);
+            if (child instanceof TableNode table && target != null && table.getTable() == target) {
+                Map<String, CompiledColumn> columns = new LinkedHashMap<>();
+                collectColumns(root, table.getAlias(), columns);
+
+                SelectBuilder derived = SQLBuilder.select().distinct();
+                columns.values().forEach(c -> derived.result(SQLBuilder.column(c.name()).attribute(c)));
+                derived.from(SQLBuilder.table(target));
+                node.replaceChild(i, SQLBuilder.aliased(derived, table.getAlias()).build());
+            } else {
+                deriveTargetTable(target, child, root);
+            }
+        }
+    }
+
+    private static void collectColumns(Node node, String tableAlias, Map<String, CompiledColumn> columns) {
+        if (node instanceof ColumnNode column && tableAlias.equals(column.getTable())) {
+            columns.put(column.getColumn(), column.getAttribute());
+        }
+        for (int i = 0; i < node.getChildrenCount(); i++) {
+            collectColumns(node.getChild(i), tableAlias, columns);
+        }
     }
 
     protected Optional<Node> onLikeNode(Node parent, LikeNode child, int index) {

@@ -29,7 +29,7 @@ import org.apache.cayenne.query.resolved.ResolvedQuery;
  * @since 6.0
  */
 public sealed interface TranslatedStatement
-        permits TranslatedSelect, TranslatedBatch, TranslatedProcedure, TranslatedSQL {
+        permits TranslatedSelect, TranslatedUpdate, TranslatedBatch, TranslatedProcedure, TranslatedSQL {
 
     /**
      * Returns the resolved query this statement was translated from.
