@@ -27,7 +27,7 @@ import org.apache.cayenne.access.sqlbuilder.sqltree.OpExpressionNode;
 import org.apache.cayenne.access.sqlbuilder.sqltree.ThenNode;
 import org.apache.cayenne.access.sqlbuilder.sqltree.TrimmingColumnNode;
 import org.apache.cayenne.access.sqlbuilder.sqltree.ValueNode;
-import org.apache.cayenne.access.translator.select.BaseSQLTreeProcessor;
+import org.apache.cayenne.access.translator.objectquery.BaseSQLTreeProcessor;
 
 /**
  * @since 4.2

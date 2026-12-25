@@ -27,7 +27,7 @@ import org.apache.cayenne.access.sqlbuilder.sqltree.LimitOffsetNode;
 import org.apache.cayenne.access.sqlbuilder.sqltree.Node;
 import org.apache.cayenne.access.sqlbuilder.sqltree.NodeType;
 import org.apache.cayenne.access.sqlbuilder.sqltree.TrimmingColumnNode;
-import org.apache.cayenne.access.translator.select.TypeAwareSQLTreeProcessor;
+import org.apache.cayenne.access.translator.objectquery.TypeAwareSQLTreeProcessor;
 import org.apache.cayenne.db.postgres.sqltree.PositionFunctionNode;
 import org.apache.cayenne.db.postgres.sqltree.PostgresExtractFunctionNode;
 import org.apache.cayenne.db.postgres.sqltree.PostgresLikeNode;

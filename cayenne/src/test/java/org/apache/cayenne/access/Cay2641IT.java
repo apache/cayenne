@@ -19,7 +19,7 @@
 package org.apache.cayenne.access;
 
 import org.apache.cayenne.Fault;
-import org.apache.cayenne.access.translator.select.DatabaseDelegatedSelectTranslator;
+import org.apache.cayenne.access.translator.objectquery.DatabaseDelegatedSelectTranslator;
 import org.apache.cayenne.access.translator.TranslatedSelect;
 import org.apache.cayenne.db.Database;
 import org.apache.cayenne.query.ObjectSelect;

@@ -32,7 +32,7 @@ import org.apache.cayenne.access.sqlbuilder.sqltree.Node;
 import org.apache.cayenne.access.sqlbuilder.sqltree.NodeType;
 import org.apache.cayenne.access.sqlbuilder.sqltree.TableNode;
 import org.apache.cayenne.access.sqlbuilder.sqltree.UpdateNode;
-import org.apache.cayenne.access.translator.select.TypeAwareSQLTreeProcessor;
+import org.apache.cayenne.access.translator.objectquery.TypeAwareSQLTreeProcessor;
 import org.apache.cayenne.db.mysql.sqltree.MySQLLikeNode;
 import org.apache.cayenne.map.compiled.CompiledColumn;
 import org.apache.cayenne.map.compiled.CompiledTable;

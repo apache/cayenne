@@ -23,7 +23,7 @@ import org.apache.cayenne.db.Database;
 import org.apache.cayenne.Cayenne;
 import org.apache.cayenne.ObjectContext;
 import org.apache.cayenne.PersistenceState;
-import org.apache.cayenne.access.translator.select.DatabaseDelegatedSelectTranslator;
+import org.apache.cayenne.access.translator.objectquery.DatabaseDelegatedSelectTranslator;
 import org.apache.cayenne.access.translator.TranslatedSelect;
 import org.apache.cayenne.query.EntityResultSegment;
 import org.apache.cayenne.query.ObjectSelect;

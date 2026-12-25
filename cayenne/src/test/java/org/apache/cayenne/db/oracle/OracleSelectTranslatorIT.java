@@ -19,7 +19,7 @@
 
 package org.apache.cayenne.db.oracle;
 
-import org.apache.cayenne.access.translator.select.DatabaseDelegatedSelectTranslator;
+import org.apache.cayenne.access.translator.objectquery.DatabaseDelegatedSelectTranslator;
 import org.apache.cayenne.query.ObjectSelect;
 import org.apache.cayenne.testdo.testmap.Painting;
 import org.apache.cayenne.unit.CayenneProjects;

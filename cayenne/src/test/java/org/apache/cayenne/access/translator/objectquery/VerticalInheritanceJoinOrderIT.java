@@ -1,0 +1,70 @@
+/*****************************************************************
+ *   Licensed to the Apache Software Foundation (ASF) under one
+ *  or more contributor license agreements.  See the NOTICE file
+ *  distributed with this work for additional information
+ *  regarding copyright ownership.  The ASF licenses this file
+ *  to you under the Apache License, Version 2.0 (the
+ *  "License"); you may not use this file except in compliance
+ *  with the License.  You may obtain a copy of the License at
+ *
+ *    https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing,
+ *  software distributed under the License is distributed on an
+ *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ *  KIND, either express or implied.  See the License for the
+ *  specific language governing permissions and limitations
+ *  under the License.
+ ****************************************************************/
+
+package org.apache.cayenne.access.translator.objectquery;
+
+import org.apache.cayenne.db.Database;
+import org.apache.cayenne.map.compiled.CompiledMapping;
+import org.apache.cayenne.query.ObjectSelect;
+import org.apache.cayenne.testdo.inheritance_vertical.IvBase;
+import org.apache.cayenne.testdo.inheritance_vertical.IvOther;
+import org.apache.cayenne.unit.CayenneProjects;
+import org.apache.cayenne.unit.CayenneTestsEnv;
+import org.junit.jupiter.api.extension.RegisterExtension;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+public class VerticalInheritanceJoinOrderIT {
+
+    @RegisterExtension
+    static final CayenneTestsEnv env = CayenneTestsEnv.forProject(CayenneProjects.INHERITANCE_VERTICAL_PROJECT);
+
+    /**
+     * Tests that INNER joins from WHERE clause relationships are added before
+     * LEFT OUTER joins from vertical inheritance child tables in the generated SQL.
+     */
+    @Test
+    public void qualifierJoinsBeforeDependentTableLeftJoins() {
+        ObjectSelect<IvBase> q = ObjectSelect.of(IvBase.class)
+                .where(IvBase.OTHERS.dot(IvOther.NAME).eq("test"))
+                .and(IvBase.OTHERS.dot(IvOther.BASE).dot(IvBase.NAME).eq("test2"));
+
+        String sql = translateToSql(q);
+
+        assertTrue(sql.contains("JOIN IV_OTHER"), "Expected INNER JOIN to IV_OTHER, got: " + sql);
+        assertTrue(sql.contains("LEFT JOIN IV_IMPL"), "Expected LEFT JOIN to IV_IMPL, got: " + sql);
+
+        int iLeftJoin = sql.indexOf("LEFT JOIN IV_IMPL");
+        int iInnerJoinOther = sql.indexOf("JOIN IV_OTHER");
+        assertTrue(iInnerJoinOther < iLeftJoin,
+                "INNER JOIN to IV_OTHER should precede LEFT JOIN, got: " + sql);
+
+        int iInnerJoinBase = sql.indexOf("JOIN IV_BASE", iInnerJoinOther);
+        if (iInnerJoinBase > 0) {
+            assertTrue(iInnerJoinBase < iLeftJoin,
+                    "INNER JOIN to IV_BASE should precede LEFT JOIN, got: " + sql);
+        }
+    }
+
+    private String translateToSql(ObjectSelect<?> query) {
+        Database database = env.database();
+        CompiledMapping mapping = env.mapping();
+        return new DatabaseDelegatedSelectTranslator().translate(query.resolve(mapping), database, mapping).sql();
+    }
+}
