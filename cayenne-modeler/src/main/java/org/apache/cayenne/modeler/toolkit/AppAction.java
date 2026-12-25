@@ -24,7 +24,6 @@ import org.apache.cayenne.project.ProjectNode;
 import org.apache.cayenne.modeler.Application;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.toolkit.icon.IconFactory;
-import org.apache.cayenne.modeler.ui.errors.ErrorDialog;
 import org.apache.cayenne.project.Project;
 import java.util.Objects;
 import org.slf4j.Logger;
@@ -148,8 +147,8 @@ public abstract class AppAction extends AbstractAction {
         try {
             performAction(e);
         } catch (Throwable th) {
-            LOGGER.info("Action Exception: {}", getValue(Action.DEFAULT), th);
-            new ErrorDialog(app, "Unexpected Error", th).open();
+            LOGGER.error("Action Exception: {}", getValue(Action.DEFAULT), th);
+            app.getLogConsole().showLatest();
         }
     }
 

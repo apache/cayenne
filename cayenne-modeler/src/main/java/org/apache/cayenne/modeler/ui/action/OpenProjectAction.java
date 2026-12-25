@@ -25,7 +25,6 @@ import org.apache.cayenne.modeler.pref.adapters.RecentProjectsPrefs;
 import org.apache.cayenne.modeler.toolkit.AppAction;
 import org.apache.cayenne.modeler.toolkit.filechooser.FileFilters;
 import org.apache.cayenne.modeler.ui.MainFrame;
-import org.apache.cayenne.modeler.ui.errors.ErrorDialog;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.project.upgrade.UpgradeChange;
 import org.apache.cayenne.projecttools.upgrade.PreUpgradeState;
@@ -186,8 +185,8 @@ public class OpenProjectAction extends AppAction {
 
 
         } catch (Exception ex) {
-            LOGGER.warn("Error loading project file.", ex);
-            new ErrorDialog(app, "Error loading project", ex).open();
+            LOGGER.error("Error loading project file.", ex);
+            app.getLogConsole().showLatest();
         }
     }
 

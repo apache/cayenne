@@ -39,11 +39,12 @@ import org.apache.cayenne.modeler.Application;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.toolkit.AppAction;
 import org.apache.cayenne.modeler.toolkit.copypaste.CMTransferable;
-import org.apache.cayenne.modeler.ui.errors.ErrorDialog;
 import org.apache.cayenne.modeler.ui.project.querytype.QueryTypeDialog;
 import org.apache.cayenne.modeler.undo.PasteCompoundUndoableEdit;
 import org.apache.cayenne.modeler.undo.PasteUndoableEdit;
 import org.apache.cayenne.query.Query;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.swing.*;
 import javax.swing.undo.UndoableEdit;
@@ -61,6 +62,8 @@ import java.util.Map;
  * Action for pasting entities, queries etc. from the system buffer
  */
 public class PasteAction extends AppAction implements FlavorListener {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(PasteAction.class);
 
     private static final String COPY_PATTERN = "copy of %s (%d)";
 
@@ -127,7 +130,8 @@ public class PasteAction extends AppAction implements FlavorListener {
         } catch (UnsupportedFlavorException ufe) {
             // do nothing
         } catch (Exception ex) {
-            new ErrorDialog(app, "Paste Error", ex).open();
+            LOGGER.error("Paste Error", ex);
+            app.getLogConsole().showLatest();
         }
     }
 

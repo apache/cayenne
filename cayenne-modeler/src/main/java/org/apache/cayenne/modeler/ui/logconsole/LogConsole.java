@@ -32,6 +32,7 @@ import javax.swing.JComponent;
 import javax.swing.JScrollPane;
 import javax.swing.JTextPane;
 import javax.swing.JToolBar;
+import javax.swing.SwingUtilities;
 import javax.swing.text.AttributeSet;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.Document;
@@ -45,6 +46,7 @@ import java.awt.Font;
 import java.awt.Toolkit;
 import java.awt.datatransfer.Clipboard;
 import java.awt.datatransfer.StringSelection;
+import java.awt.geom.Rectangle2D;
 
 /**
  * Modeler log console — a panel with a text area filled with log messages of the application. Shown as the "Logs"
@@ -143,6 +145,26 @@ public class LogConsole extends AppPanel implements LogAppender, DockTool {
     @Override
     public JComponent toolbar() {
         return toolbar;
+    }
+
+    /**
+     * Opens the console in the main frame dock and scrolls it to the last message.
+     */
+    public void showLatest() {
+        app.getFrame().getDock().show(ID);
+
+        // the text has no size until the dock is laid out
+        SwingUtilities.invokeLater(this::scrollToEnd);
+    }
+
+    private void scrollToEnd() {
+        try {
+            Rectangle2D end = logView.modelToView2D(logView.getDocument().getLength());
+            if (end != null) {
+                logView.scrollRectToVisible(end.getBounds());
+            }
+        } catch (BadLocationException ignored) {
+        }
     }
 
     public void clear() {
