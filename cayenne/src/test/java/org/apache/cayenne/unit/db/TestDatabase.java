@@ -519,6 +519,14 @@ public abstract class TestDatabase {
     }
 
     /**
+     * Returns an SQL expression to read the timestamp column as a String with {@code ResultSet.getString(..)}. It is
+     * the column itself, unless the driver changes the value when it converts it to a String.
+     */
+    public String timestampAsString(String column) {
+        return column;
+    }
+
+    /**
      * Returns true if a TIMESTAMP column can hold a wall-clock value that does not exist in the JVM default time
      * zone because of a DST gap (e.g. 2021-03-14 02:35 in America/New_York). False for DBs whose TIMESTAMP is an
      * instant, or whose engine normalizes such values on its own.

@@ -23,6 +23,9 @@ import org.testcontainers.containers.Db2Container;
 import org.testcontainers.containers.JdbcDatabaseContainer;
 import org.testcontainers.utility.DockerImageName;
 
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.time.Duration;
 
 public class DB2DataSource extends TestContainersDataSource {
@@ -39,7 +42,19 @@ public class DB2DataSource extends TestContainersDataSource {
             Thread.sleep(40000);
         } catch (InterruptedException ignored) {
         }
+
+        createUserTemporaryTablespace(container);
         return container;
+    }
+
+    // DB2 has no user temporary tablespace by default, and global temporary tables can't be declared without it
+    private static void createUserTemporaryTablespace(JdbcDatabaseContainer<?> container) {
+        try (Connection connection = container.createConnection("");
+             Statement statement = connection.createStatement()) {
+            statement.execute("CREATE USER TEMPORARY TABLESPACE USERTEMP1");
+        } catch (SQLException e) {
+            throw new RuntimeException("Error creating a user temporary tablespace", e);
+        }
     }
 
     @Override

@@ -78,4 +78,10 @@ public class DB2TestDatabase extends TestDatabase {
     public boolean supportsPreciseTime() {
         return false;
     }
+
+    @Override
+    public String timestampAsString(String column) {
+        // "getString" of the driver goes through java.sql.Timestamp, shifting the values in a DST gap of the JVM zone
+        return "VARCHAR_FORMAT(" + column + ", 'YYYY-MM-DD HH24:MI:SS.NNNNNN')";
+    }
 }

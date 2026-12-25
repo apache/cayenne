@@ -66,6 +66,7 @@ CAY-3097 Oracle: CHAR column comparisons in EXISTS / ANY / ALL subqueries never 
 CAY-3099 CayenneModeler: "Configure Connection" for a DataMap fails unless the database is reachable
 CAY-3100 CayenneModeler: connection dialog preselects the last-used DataSource, not the DataMap's own
 CAY-3106 DB columns that start with digits produce invalid ObjAttributes
+CAY-3119 DB2: schema generation fails on nullable unique columns, java.time types don't work
 
 ----------------------------------
 Release: 5.0-RC2

@@ -115,5 +115,9 @@ public class DB2DatabaseFactory extends BaseDatabaseFactory {
         types.add(new DB2BooleanType());
         types.add(new ByteArrayType(false, false));
         types.add(new JsonType(charType, true));
+        // DB2 driver has no reliable java.time support in getObject/setObject
+        types.add(new DB2LocalDateType());
+        types.add(new DB2LocalTimeType());
+        types.add(new DB2LocalDateTimeType());
     }
 }

@@ -26,7 +26,9 @@ import org.apache.cayenne.map.compiled.CompiledColumn;
 import org.apache.cayenne.map.compiled.CompiledTable;
 
 import java.sql.Types;
+import java.util.Collection;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * The DDL generator of DB2.
@@ -135,6 +137,28 @@ public class DB2DDLGenerator extends GenericDDLGenerator {
     @Override
     protected boolean typeSupportsScale(int type) {
         return type != Types.TIME && super.typeSupportsScale(type);
+    }
+
+    /**
+     * Returns the DDL of a unique constraint, or of a unique index if any of the columns is nullable, as DB2 doesn't
+     * allow nullable columns in unique constraints. The index ignores the rows with NULLs in all of its columns, so
+     * there can be many of them, same as with the constraints of the other databases. But unlike there, two rows of a
+     * multi-column index with the same values and NULLs only in some of the columns are duplicates.
+     */
+    @Override
+    public List<String> modifyTableAddUniqueConstraint(CompiledTable table, Collection<CompiledColumn> columns) {
+        if (columns == null || columns.stream().allMatch(CompiledColumn::isMandatory)) {
+            return super.modifyTableAddUniqueConstraint(table, columns);
+        }
+
+        IdentifierQuotes quotes = quotes(table);
+        String indexName = "U_" + table.name() + "_"
+                + columns.stream().map(CompiledColumn::name).collect(Collectors.joining("_"));
+
+        return List.of("CREATE UNIQUE INDEX " + quotes.quotedFQN(table.schema(), indexName)
+                + " ON " + quotes.quotedFQN(table)
+                + " (" + columns.stream().map(c -> quotes.quoted(c.name())).collect(Collectors.joining(", "))
+                + ") EXCLUDE NULL KEYS");
     }
 
     @Override

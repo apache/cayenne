@@ -142,6 +142,21 @@ public class AlterTableDdlTest {
     }
 
     @Test
+    public void db2UniqueConstraint() {
+        DB2DDLGenerator ddl = new DB2DDLGenerator(new IdentifierQuotes("\"", "\""));
+        CompiledTable t = table(false);
+
+        assertEquals(List.of("ALTER TABLE T ADD UNIQUE (NAME)"),
+                ddl.modifyTableAddUniqueConstraint(t, List.of(t.column("NAME"))));
+        assertEquals(List.of("CREATE UNIQUE INDEX U_T_G ON T (G) EXCLUDE NULL KEYS"),
+                ddl.modifyTableAddUniqueConstraint(t, List.of(t.column("G"))));
+
+        CompiledTable quoted = table(true);
+        assertEquals(List.of("CREATE UNIQUE INDEX \"U_T_NAME_G\" ON \"T\" (\"NAME\", \"G\") EXCLUDE NULL KEYS"),
+                ddl.modifyTableAddUniqueConstraint(quoted, List.of(quoted.column("NAME"), quoted.column("G"))));
+    }
+
+    @Test
     public void firebird() {
         FirebirdDDLGenerator ddl = new FirebirdDDLGenerator(new IdentifierQuotes("\"", "\""));
         CompiledTable t = table(false);

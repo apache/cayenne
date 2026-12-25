@@ -162,7 +162,8 @@ public class DateTimeTypesTimeZoneIT {
             o.setTimestamp(value);
             context.commitChanges();
 
-            String stored = dbString("select TimestampField from LOCAL_DATETIME_TEST");
+            String stored = dbString("select " + env.testDatabase().timestampAsString("TimestampField")
+                    + " from LOCAL_DATETIME_TEST");
             assertEquals(value, LocalDateTime.from(DB_TIMESTAMP.parse(stored)), "DB value: " + stored);
         });
     }
@@ -341,7 +342,7 @@ public class DateTimeTypesTimeZoneIT {
     }
 
     /**
-     * Reads the single value of a query as the driver's own string form, bypassing all Cayenne type conversion.
+     * Reads the single value of a query as the DB or driver string form, bypassing all Cayenne type conversion.
      */
     private String dbString(String sql) throws SQLException {
         try (Connection c = env.database().getDataSource().getConnection();
