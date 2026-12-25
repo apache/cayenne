@@ -50,13 +50,17 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import javax.swing.JComponent;
 import javax.swing.LookAndFeel;
+import javax.swing.RepaintManager;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
 import java.sql.Types;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -167,6 +171,46 @@ public class DbImportChangesPanelTest {
         assertTrue(panel.applyButton().isEnabled());
         assertTrue(row(GALLERY).checkBox().isEnabled());
         assertNull(row(MAP).checkBox().getClientProperty(FlatClientProperties.SELECTED_STATE));
+    }
+
+    @Test
+    public void selection_ParentRepainted() {
+        show(loaded(addMap("datamap")));
+
+        // everything is off
+        row(MAP).checkBox().doClick();
+        assertFalse(row(PAINTING).checkBox().isSelected());
+        assertNull(row(PAINTING).checkBox().getClientProperty(FlatClientProperties.SELECTED_STATE));
+
+        // some of the changes are on
+        assertParentsRepainted(() -> row(PRICE).checkBox().doClick());
+        assertEquals(
+                FlatClientProperties.SELECTED_STATE_INDETERMINATE,
+                row(PAINTING).checkBox().getClientProperty(FlatClientProperties.SELECTED_STATE));
+
+        // everything is off again
+        assertParentsRepainted(() -> row(PRICE).checkBox().doClick());
+        assertNull(row(PAINTING).checkBox().getClientProperty(FlatClientProperties.SELECTED_STATE));
+    }
+
+    private void assertParentsRepainted(Runnable action) {
+        Set<JComponent> repainted = new HashSet<>();
+        RepaintManager originalManager = RepaintManager.currentManager(panel);
+        RepaintManager.setCurrentManager(new RepaintManager() {
+            @Override
+            public void addDirtyRegion(JComponent c, int x, int y, int w, int h) {
+                repainted.add(c);
+            }
+        });
+
+        try {
+            action.run();
+        } finally {
+            RepaintManager.setCurrentManager(originalManager);
+        }
+
+        assertTrue(repainted.contains(row(MAP).checkBox()));
+        assertTrue(repainted.contains(row(PAINTING).checkBox()));
     }
 
     @Test

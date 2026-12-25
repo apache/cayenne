@@ -206,6 +206,9 @@ class DbImportChangesRow extends JPanel {
         checkBox.putClientProperty(
                 FlatClientProperties.SELECTED_STATE,
                 partial ? FlatClientProperties.SELECTED_STATE_INDETERMINATE : null);
+
+        // FlatLaf doesn't repaint on a change of the property alone, e.g. from "off" to "partial"
+        checkBox.repaint();
         checkBox.setEnabled(covered.stream().anyMatch(c -> changes.blocker(c) == null));
 
         if (level == 0) {
