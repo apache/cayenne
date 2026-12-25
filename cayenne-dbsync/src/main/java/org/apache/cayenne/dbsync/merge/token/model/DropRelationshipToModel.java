@@ -34,6 +34,15 @@ public class DropRelationshipToModel extends AbstractToModelToken.Entity {
         this.relationship = relationship;
     }
 
+    /**
+     * Returns the relationship to remove.
+     *
+     * @since 6.0
+     */
+    public DbRelationship getRelationship() {
+        return relationship;
+    }
+
     @Override
     public MergerToken createReverse(MergerTokenFactory factory) {
         return factory.createAddRelationshipToDb(getEntity(), relationship);

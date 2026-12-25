@@ -526,7 +526,7 @@ public class ProjectTree extends JTree
         session.entityResolver().addDataMap(e.getDataMap());
 
         positionNode(projectNode, newMapNode, ProjectComparators.forProjectChildren());
-        if (session.app().getFrame().getDbImportResultDialog().isGlobalImport()) {
+        if (session.app().getFrame().getDbImportChangesPanel().isApplyingToMany()) {
             setSelected(newMapNode);
         } else {
             navigateTo(newMapNode);

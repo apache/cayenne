@@ -19,35 +19,22 @@
 
 package org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.action;
 
-import org.apache.cayenne.CayenneRuntimeException;
-import org.apache.cayenne.dbsync.reverse.dbimport.DbImportAction;
-import org.apache.cayenne.dbsync.reverse.dbimport.DbImportModule;
-import org.apache.cayenne.di.Injector;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.modeler.Application;
 import org.apache.cayenne.modeler.pref.dbconnector.DBConnector;
-import org.apache.cayenne.modeler.dbconnector.DBConnectorFactory;
-import org.apache.cayenne.modeler.project.DataMapOps;
-import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.progress.DbImportProgressDialog;
 import org.apache.cayenne.modeler.ui.action.DBConnectionAwareAction;
-import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.DbImportResultDialog;
-import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.runner.ModelerDbImportModule;
-import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.runner.ModelerDbLoaderContext;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
-import javax.swing.*;
 import java.awt.event.ActionEvent;
-import java.sql.SQLException;
-import java.util.Set;
-import java.util.concurrent.atomic.AtomicInteger;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
- * Action that imports database structure into a DataMap.
+ * Imports the DB structure. The changes that it finds are shown in the dock, and the user applies them to the DataMap
+ * from there.
  */
 public class ModelerDbImportAction extends DBConnectionAwareAction {
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(ModelerDbImportAction.class);
 
     private static final String ACTION_NAME = "Reengineer Database Schema";
     private static final String ICON_NAME = "icon-dbi-runImport.png";
@@ -62,204 +49,22 @@ public class ModelerDbImportAction extends DBConnectionAwareAction {
         return ICON_NAME;
     }
 
-    public void performAction(Set<DataMap> dataMapSet) {
-        AtomicInteger dataMapCount = new AtomicInteger(dataMapSet.size());
-        dataMapSet.forEach(dm -> startImport(dm, dataMapCount));
+    public void performAction(Collection<DataMap> dataMaps) {
+        Map<DataMap, DBConnector> connectors = new LinkedHashMap<>();
+        for (DataMap dataMap : dataMaps) {
+            DBConnector connector = getConnector(DIALOG_TITLE, dataMap);
+            if (connector != null) {
+                connectors.put(dataMap, connector);
+            }
+        }
+
+        if (!connectors.isEmpty()) {
+            app.getFrame().getDbImportChangesPanel().run(connectors);
+        }
     }
 
-    private void startImport(DataMap dataMap, AtomicInteger dataMapCount) {
-        ModelerDbLoaderContext context = new ModelerDbLoaderContext(
-                getProjectSession(),
-                app,
-                dataMap);
-
-        DBConnector connectionInfo = getConnector(DIALOG_TITLE, dataMap);
-        if (connectionInfo == null) {
-            return;
-        }
-
-        try {
-            context.setConnection(new DBConnectorFactory(app.getClassLoader()).makeDataSource(connectionInfo).getConnection());
-        } catch (SQLException ex) {
-            JOptionPane.showMessageDialog(
-                    app.getFrame(),
-                    ex.getMessage(),
-                    "Error loading schemas dialog",
-                    JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-
-        if (!context.buildConfig(connectionInfo)) {
-            try {
-                context.getConnection().close();
-            } catch (SQLException ignored) {
-            }
-            return;
-        }
-
-        DbImportResultDialog dbImportResultDialog = app.getFrame().getDbImportResultDialog();
-
-        runLoaderInThread(context, () -> {
-            app.getUndoManager().discardAllEdits();
-            try {
-                context.getConnection().close();
-
-                // TODO: this whole thing with "dataMapCount" seems like a code smell. Loader thread should simply
-                //  return when it does, and then the dialog should be shown
-                if (dataMapCount.decrementAndGet() <= 0 && !context.isInterrupted()) {
-                    if (!dbImportResultDialog.isVisible() && !dbImportResultDialog.getTableForMap().isEmpty()) {
-                        dbImportResultDialog.showDialog();
-                    }
-                }
-            } catch (SQLException ignored) {
-            }
-        });
-    }
-
-    /**
-     * Connects to DB and delegates processing to DbLoaderController, starting it asynchronously.
-     */
     @Override
     public void performAction(ActionEvent event) {
-        startImport(app.getFrame().getProjectSession().getSelectedDataMap(), new AtomicInteger(1));
-    }
-
-    private void runLoaderInThread(ModelerDbLoaderContext context, Runnable callback) {
-        Thread th = new Thread(() -> {
-            new DbImportTask(app, "Reengineering DB", context).startAndWait();
-            SwingUtilities.invokeLater(callback);
-        });
-        th.start();
-    }
-
-    static class DbImportTask {
-
-        private static final int DEFAULT_MS_TO_DECIDE_TO_POPUP = 500;
-
-        private final ModelerDbLoaderContext context;
-        private final Application application;
-        private final String title;
-        private DbImportProgressDialog dialog;
-        private Timer taskPollingTimer;
-        private boolean finished;
-
-        public DbImportTask(Application application, String title, ModelerDbLoaderContext context) {
-            this.application = application;
-            this.title = title;
-            this.context = context;
-        }
-
-        /**
-         * Starts the task and blocks the calling thread until it is done. Must not be invoked
-         * on the Swing EventDispatchThread, since blocking the EDT would prevent the progress
-         * dialog from rendering.
-         */
-        public synchronized void startAndWait() {
-            if (SwingUtilities.isEventDispatchThread()) {
-                throw new CayenneRuntimeException("Can't block EventDispatchThread. Call 'startAndWait' from another thread.");
-            }
-
-            setCanceled(false);
-            this.finished = false;
-
-            Thread task = new Thread(this::exec);
-
-            Timer progressDisplay = new Timer(DEFAULT_MS_TO_DECIDE_TO_POPUP, e -> showProgress());
-            progressDisplay.setRepeats(false);
-            progressDisplay.start();
-            task.start();
-
-            if (finished) {
-                return;
-            }
-
-            try {
-                wait();
-            } catch (InterruptedException e) {
-                setCanceled(true);
-            }
-
-            notifyAll();
-        }
-
-        private synchronized void showProgress() {
-            LOGGER.debug("will show progress...");
-
-            if (finished || isCanceled()) {
-                return;
-            }
-
-            LOGGER.debug("task still in progress, will show progress dialog...");
-            this.dialog = new DbImportProgressDialog(application, application.getFrame(), "Progress...", title);
-            this.dialog.getCancelButton().addActionListener(e -> setCanceled(true));
-            updateProgress();
-
-            this.taskPollingTimer = new Timer(500, e -> updateProgress());
-            this.taskPollingTimer.start();
-            this.dialog.setVisible(true);
-        }
-
-        private void updateProgress() {
-            if (isCanceled()) {
-                stop();
-                return;
-            }
-
-            dialog.getStatusLabel().setText(context.getStatusNote());
-            dialog.getProgressBar().setIndeterminate(true);
-        }
-
-        private synchronized void stop() {
-            if (taskPollingTimer != null) {
-                taskPollingTimer.stop();
-            }
-
-            if (dialog != null) {
-                dialog.dispose();
-            }
-
-            finished = true;
-            notifyAll();
-        }
-
-        private boolean isCanceled() {
-            return context.isStopping();
-        }
-
-        private void setCanceled(boolean canceled) {
-            if (canceled) {
-                LOGGER.debug("task canceled");
-                context.setStatusNote("Canceling..");
-            }
-            context.setStopping(canceled);
-        }
-
-        private void exec() {
-            try {
-                doExec();
-            } catch (Throwable th) {
-                setCanceled(true);
-                LOGGER.warn("task error", th);
-            } finally {
-                stop();
-            }
-        }
-
-        private void doExec() {
-            context.setStatusNote("Preparing...");
-
-            Injector injector = application.createToolsInjector(
-                    new DbImportModule(),
-                    new ModelerDbImportModule(context));
-
-            DbImportAction importer = injector.getInstance(DbImportAction.class);
-
-            try {
-                importer.execute(context.getConfig());
-            } catch (Exception e) {
-                context.processException(e, "Error importing database schema.");
-            }
-            DataMapOps.removeBrokenObjToDbMappings(context.getDataMap());
-        }
+        performAction(List.of(getProjectSession().getSelectedDataMap()));
     }
 }

@@ -23,7 +23,6 @@ import org.apache.cayenne.CayenneRuntimeException;
 import org.apache.cayenne.dbsync.reverse.dbload.DefaultDbLoaderDelegate;
 import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.map.DbRelationship;
-import org.apache.cayenne.modeler.event.model.DbEntityEvent;
 
 final class ModelerDbLoaderDelegate extends DefaultDbLoaderDelegate {
 
@@ -36,26 +35,22 @@ final class ModelerDbLoaderDelegate extends DefaultDbLoaderDelegate {
     @Override
     public void dbEntityAdded(DbEntity entity) {
         checkCanceled();
-        context.setStatusNote("Importing table '" + entity.getName() + "'...");
     }
 
     @Override
     public void dbEntityRemoved(DbEntity entity) {
         checkCanceled();
-        context.getProjectSession().fireDbEntityEvent(DbEntityEvent.ofRemove(context.getProjectSession().app().getFrame(), entity));
     }
 
     @Override
     public boolean dbRelationship(DbEntity entity) {
         checkCanceled();
-        context.setStatusNote("Load relationships for '" + entity.getName() + "'...");
         return true;
     }
 
     @Override
     public boolean dbRelationshipLoaded(DbEntity entity, DbRelationship relationship) {
         checkCanceled();
-        context.setStatusNote("Load relationship: '" + entity.getName() + "'; '" + relationship.getName() + "'...");
         return true;
     }
 

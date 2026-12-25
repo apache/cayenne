@@ -38,6 +38,15 @@ public class SetGeneratedFlagToModel extends AbstractToModelToken.EntityAndColum
         this.isGenerated = isGenerated;
     }
 
+    /**
+     * Returns whether the column becomes generated.
+     *
+     * @since 6.0
+     */
+    public boolean isGenerated() {
+        return isGenerated;
+    }
+
     @Override
     public MergerToken createReverse(MergerTokenFactory factory) {
         return factory.createSetGeneratedFlagToDb(getEntity(), getColumn(), !isGenerated);

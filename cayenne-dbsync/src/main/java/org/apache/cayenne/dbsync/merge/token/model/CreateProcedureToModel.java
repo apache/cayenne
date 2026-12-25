@@ -42,6 +42,15 @@ public class CreateProcedureToModel extends AbstractToModelToken {
         return procedure.getName();
     }
 
+    /**
+     * Returns the procedure to add.
+     *
+     * @since 6.0
+     */
+    public Procedure getProcedure() {
+        return procedure;
+    }
+
     @Override
     public MergerToken createReverse(MergerTokenFactory factory) {
         return factory.createDropProcedureToDb(procedure);

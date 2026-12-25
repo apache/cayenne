@@ -20,7 +20,9 @@
 package org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.runner;
 
 import org.apache.cayenne.CayenneRuntimeException;
+import org.apache.cayenne.dbsync.reverse.dbimport.DbImportAction;
 import org.apache.cayenne.dbsync.reverse.dbimport.DbImportConfiguration;
+import org.apache.cayenne.dbsync.reverse.dbimport.DbImportModule;
 import org.apache.cayenne.dbsync.reverse.dbload.DbLoaderDelegate;
 import org.apache.cayenne.dbsync.reverse.filters.FiltersConfigBuilder;
 import org.apache.cayenne.map.DataMap;
@@ -30,29 +32,21 @@ import org.apache.cayenne.modeler.dbconnector.DBConnectorFactory;
 import org.apache.cayenne.modeler.service.classloader.ModelerClassLoader;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.project.dbimport.DbImport;
-import org.apache.cayenne.util.Util;
 import org.apache.cayenne.db.DatabaseFactories;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import javax.sql.DataSource;
-import javax.swing.*;
-import java.sql.Connection;
 import java.sql.SQLException;
 
 public class ModelerDbLoaderContext {
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(ModelerDbLoaderContext.class);
 
     private final ProjectSession session;
     private final DataMap dataMap;
     private final Application application;
 
     private DbImportConfiguration config;
-    private Connection connection;
-    private boolean stopping;
-    private String loadStatusNote;
-    private volatile boolean isInterrupted;
+
+    // set by the UI and checked by the loader thread
+    private volatile boolean stopping;
 
     public ModelerDbLoaderContext(ProjectSession session, Application application, DataMap dataMap) {
         this.session = session;
@@ -72,22 +66,6 @@ public class ModelerDbLoaderContext {
         return application;
     }
 
-    void setConfig(DbImportConfiguration config) {
-        this.config = config;
-    }
-
-    public DbImportConfiguration getConfig() {
-        return config;
-    }
-
-    public void setConnection(Connection connection) {
-        this.connection = connection;
-    }
-
-    public Connection getConnection() {
-        return connection;
-    }
-
     public boolean isStopping() {
         return stopping;
     }
@@ -96,22 +74,28 @@ public class ModelerDbLoaderContext {
         this.stopping = stopping;
     }
 
-    public String getStatusNote() {
-        return loadStatusNote;
+    /**
+     * Reads the DB schema and compares it with the DataMap, without changing the DataMap. Should not be called on the
+     * event dispatch thread.
+     *
+     * @return the importer that holds the changes and can apply them
+     */
+    public ModelerDbImportAction load(DBConnector connectionInfo) throws Exception {
+        buildConfig(connectionInfo);
+
+        ModelerDbImportAction importer = (ModelerDbImportAction) application
+                .createToolsInjector(new DbImportModule(), new ModelerDbImportModule(this))
+                .getInstance(DbImportAction.class);
+        importer.execute(config);
+        return importer;
     }
 
-    public void setStatusNote(String loadStatusNote) {
-        this.loadStatusNote = loadStatusNote;
-    }
-
-    public boolean buildConfig(DBConnector connectionInfo) {
-        if (connectionInfo == null) {
-            return false;
-        }
+    private void buildConfig(DBConnector connectionInfo) throws Exception {
         DbImport dataMapDbImport = dataMap.getDbImport();
-        if(dataMapDbImport == null) {
-            return false;
+        if (dataMapDbImport == null) {
+            throw new CayenneRuntimeException("No DB Import configuration in “%s”", dataMap.getName());
         }
+
         // a copy, as building the filters changes the settings
         DbImport dbImport = new DbImport(dataMapDbImport);
 
@@ -133,31 +117,24 @@ public class ModelerDbLoaderContext {
             }
         };
         fillConfig(config, connectionInfo, dbImport);
-        setConfig(config);
-
-        prepareDataMap();
-
-        return true;
+        config.setDataMapName(dataMap.getName());
+        this.config = config;
     }
 
     private void fillConfig(DbImportConfiguration config, DBConnector connectionInfo,
-                            DbImport dbImport) {
+                            DbImport dbImport) throws Exception {
         config.setDialect(connectionInfo.getDialect());
         config.setUsername(connectionInfo.getUserName());
         config.setPassword(connectionInfo.getPassword());
         config.setDriver(connectionInfo.getJdbcDriver());
         config.setUrl(connectionInfo.getUrl());
 
-        try {
-            ModelerClassLoader classLoader = application.getClassLoader();
-            DatabaseFactories dialects = application.createToolsInjector().getInstance(DatabaseFactories.class);
-            config.getDbLoaderConfig().setFiltersConfig(new FiltersConfigBuilder(dbImport)
-                    .dataSource(new DBConnectorFactory(classLoader).makeDataSource(connectionInfo))
-                    .database(new DBConnectorFactory(classLoader).makeDatabase(connectionInfo, dialects))
-                    .build());
-        } catch (Exception e) {
-            processException(e, "Fail while building configs.");
-        }
+        ModelerClassLoader classLoader = application.getClassLoader();
+        DatabaseFactories dialects = application.createToolsInjector().getInstance(DatabaseFactories.class);
+        config.getDbLoaderConfig().setFiltersConfig(new FiltersConfigBuilder(dbImport)
+                .dataSource(new DBConnectorFactory(classLoader).makeDataSource(connectionInfo))
+                .database(new DBConnectorFactory(classLoader).makeDatabase(connectionInfo, dialects))
+                .build());
         config.setMeaningfulPkTables(dbImport.getMeaningfulPkTables());
         config.setDefaultPackage(dbImport.getDefaultPackage());
         config.setStripFromTableNames(dbImport.getStripFromTableNames());
@@ -172,20 +149,5 @@ public class ModelerDbLoaderContext {
         } else {
             config.setTableTypes(new String[]{"TABLE", "VIEW"});
         }
-    }
-
-    private void prepareDataMap() {
-        getConfig().setDataMapName(dataMap.getName());
-    }
-
-    public void processException(final Throwable th, final String message) {
-        LOGGER.info("Exception on reverse engineering", Util.unwindException(th));
-        isInterrupted = true;
-        SwingUtilities.invokeLater(() -> JOptionPane
-                .showMessageDialog(session.app().getFrame(), th.getMessage(), message, JOptionPane.ERROR_MESSAGE));
-    }
-
-    public boolean isInterrupted() {
-        return isInterrupted;
     }
 }

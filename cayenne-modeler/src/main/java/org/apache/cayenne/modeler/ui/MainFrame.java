@@ -41,7 +41,7 @@ import org.apache.cayenne.modeler.ui.dock.Dock;
 import org.apache.cayenne.modeler.ui.project.validator.ProblemsPanel;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.ui.project.ProjectView;
-import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.DbImportResultDialog;
+import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.changes.DbImportChangesPanel;
 import org.apache.cayenne.modeler.ui.welcome.WelcomeScreen;
 import org.apache.cayenne.modeler.toolkit.filechooser.FileFilters;
 import org.apache.cayenne.project.Project;
@@ -89,9 +89,9 @@ public class MainFrame extends AppFrame {
     private final WelcomeScreen welcomePanel;
     private final MainMenuBar menuBar;
     private final MainToolBar toolBar;
-    private final DbImportResultDialog dbImportResultDialog;
     private final Dock dock;
     private final ProblemsPanel problemsPanel;
+    private final DbImportChangesPanel dbImportChangesPanel;
 
     private ProjectView projectView;
     private Component dockComponent;
@@ -149,8 +149,8 @@ public class MainFrame extends AppFrame {
             globalActions.getAction(RevertAction.class).setEnabled(isDirty);
         });
 
-        this.dbImportResultDialog = new DbImportResultDialog(this.app, this);
         this.problemsPanel = new ProblemsPanel(this.app, session);
+        this.dbImportChangesPanel = new DbImportChangesPanel(this.app, session);
     }
 
     public ProjectSession getProjectSession() {
@@ -165,16 +165,16 @@ public class MainFrame extends AppFrame {
         return projectView;
     }
 
-    public DbImportResultDialog getDbImportResultDialog() {
-        return dbImportResultDialog;
-    }
-
     public Dock getDock() {
         return dock;
     }
 
     public ProblemsPanel getProblemsPanel() {
         return problemsPanel;
+    }
+
+    public DbImportChangesPanel getDbImportChangesPanel() {
+        return dbImportChangesPanel;
     }
 
     private void setProjectView(ProjectView projectView) {
@@ -278,6 +278,7 @@ public class MainFrame extends AppFrame {
         setTitle("");
 
         problemsPanel.projectClosed();
+        dbImportChangesPanel.projectClosed();
         dock.hideAll();
         session.projectClosed();
         app.getActionManager().projectClosed();
@@ -316,6 +317,7 @@ public class MainFrame extends AppFrame {
         // the dock opens the tools that were open before, except for a new project, and the Problems panel if there are
         // problems
         problemsPanel.projectOpened();
+        dbImportChangesPanel.projectOpened();
         if (project.getLocation() != null) {
             dock.restore();
         }

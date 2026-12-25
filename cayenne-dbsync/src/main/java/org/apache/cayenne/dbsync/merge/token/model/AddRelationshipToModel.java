@@ -59,6 +59,15 @@ public class AddRelationshipToModel extends AbstractToModelToken.Entity {
         return rel.getName() + " " + rel.getSourceEntity().getName() + "->" + rel.getTargetEntityName() + "." + attributes;
     }
 
+    /**
+     * Returns the relationship to add.
+     *
+     * @since 6.0
+     */
+    public DbRelationship getRelationship() {
+        return relationship;
+    }
+
     @Override
     public MergerToken createReverse(MergerTokenFactory factory) {
         return factory.createDropRelationshipToDb(getEntity(), relationship);

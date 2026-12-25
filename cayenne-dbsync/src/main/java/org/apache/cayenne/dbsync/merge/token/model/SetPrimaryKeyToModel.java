@@ -50,6 +50,24 @@ public class SetPrimaryKeyToModel extends AbstractToModelToken.Entity {
         }
     }
 
+    /**
+     * Returns the current primary key columns of the model.
+     *
+     * @since 6.0
+     */
+    public Collection<DbAttribute> getPrimaryKeyOriginal() {
+        return primaryKeyOriginal;
+    }
+
+    /**
+     * Returns the new primary key columns.
+     *
+     * @since 6.0
+     */
+    public Collection<DbAttribute> getPrimaryKeyNew() {
+        return primaryKeyNew;
+    }
+
     @Override
     public MergerToken createReverse(MergerTokenFactory factory) {
         return factory.createSetPrimaryKeyToDb(

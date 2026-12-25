@@ -200,6 +200,7 @@ public class Application {
         // the dock opens the tools saved in the prefs when a project opens
         frame.getDock().register(logConsole);
         frame.getDock().register(frame.getProblemsPanel());
+        frame.getDock().register(frame.getDbImportChangesPanel());
         actionManager.getAction(ShowLogConsoleAction.class).bind(frame.getDock());
         getFrame().setVisible(true);
 

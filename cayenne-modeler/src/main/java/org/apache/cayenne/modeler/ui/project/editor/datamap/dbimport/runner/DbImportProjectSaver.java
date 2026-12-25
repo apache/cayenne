@@ -21,6 +21,7 @@ package org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.runner;
 import org.apache.cayenne.di.Inject;
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.modeler.event.model.DataMapEvent;
+import org.apache.cayenne.modeler.project.DataMapOps;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.project.Project;
 import org.apache.cayenne.projecttools.ProjectSaver;
@@ -43,6 +44,8 @@ public class DbImportProjectSaver implements ProjectSaver {
 
     @Override
     public void save(Project project) {
+        DataMapOps.removeBrokenObjToDbMappings(dataMap);
+
         session.fireDataMapEvent(DataMapEvent.ofRemove(session.app().getFrame(), dataMap));
         session.fireDataMapEvent(DataMapEvent.ofAdd(session.app().getFrame(), dataMap));
     }

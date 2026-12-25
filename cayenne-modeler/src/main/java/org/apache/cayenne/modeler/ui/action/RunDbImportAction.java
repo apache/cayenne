@@ -64,7 +64,6 @@ public class RunDbImportAction extends AppAction {
             return;
         }
 
-        app.getFrame().getDbImportResultDialog().setGlobalImport(dataMaps.size() > 1);
         dbImportAction.performAction(dataMaps);
     }
 }

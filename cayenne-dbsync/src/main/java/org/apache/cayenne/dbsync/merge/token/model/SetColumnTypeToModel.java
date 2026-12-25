@@ -43,6 +43,24 @@ public class SetColumnTypeToModel extends AbstractToModelToken.Entity {
         this.columnNew = columnNew;
     }
 
+    /**
+     * Returns the column of the model, whose type is changed.
+     *
+     * @since 6.0
+     */
+    public DbAttribute getColumnOriginal() {
+        return columnOriginal;
+    }
+
+    /**
+     * Returns the column with the new type.
+     *
+     * @since 6.0
+     */
+    public DbAttribute getColumnNew() {
+        return columnNew;
+    }
+
     @Override
     public MergerToken createReverse(MergerTokenFactory factory) {
         return factory.createSetColumnTypeToDb(getEntity(), columnNew, columnOriginal);

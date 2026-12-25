@@ -136,15 +136,34 @@ public class DefaultDbImportAction implements DbImportAction {
 
     protected void commit(DbImportConfiguration config, DataMap sourceDataMap) throws Exception {
         if (hasChanges) {
-            DataMap targetDataMap = loadedDataMap;
-
-            syncDataMapProperties(targetDataMap, config);
-            applyTokens(targetDataMap, tokens, config);
-
-            saveLoaded(targetDataMap, config);
-            this.loadedDataMap = null;
-            this.hasChanges = false;
+            commit(config, tokens);
         }
+    }
+
+    /**
+     * Applies the tokens to the target DataMap and saves it. The tokens are all or some of those found by
+     * {@link #loadDataMap(DbImportConfiguration)}, in the same order.
+     *
+     * @since 6.0
+     */
+    protected void commit(DbImportConfiguration config, Collection<MergerToken> tokens) throws Exception {
+        DataMap targetDataMap = loadedDataMap;
+
+        syncDataMapProperties(targetDataMap, config);
+        applyTokens(targetDataMap, tokens, config);
+
+        saveLoaded(targetDataMap, config);
+        this.loadedDataMap = null;
+        this.hasChanges = false;
+    }
+
+    /**
+     * Applies a single token. An exception thrown from here is logged, and doesn't stop the import.
+     *
+     * @since 6.0
+     */
+    protected void applyToken(MergerToken token, MergerContext context) {
+        token.execute(context);
     }
 
     protected DataMap loadDataMap(DbImportConfiguration config) throws Exception {
@@ -434,7 +453,7 @@ public class DefaultDbImportAction implements DbImportAction {
 
         for (MergerToken token : tokens) {
             try {
-                token.execute(mergerContext);
+                applyToken(token, mergerContext);
             } catch (Throwable th) {
                 String message = "Migration Error. Can't apply changes from token: " + token.getTokenName()
                         + " (" + token.getTokenValue() + ")";
