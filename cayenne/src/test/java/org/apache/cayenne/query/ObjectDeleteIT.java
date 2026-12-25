@@ -185,6 +185,36 @@ public class ObjectDeleteIT {
     }
 
     @Test
+    public void of_EntityName() throws Exception {
+        createPaintings();
+        assertEquals(1, ObjectDelete.of().entityName("Painting").byId(1).update(env.context()));
+        assertEquals(List.of(2, 3, 4, 5), paintings());
+
+        // the delete rules are applied
+        assertEquals(List.of(3, 5), ids(tPaintingInfo));
+    }
+
+    @Test
+    public void of_TableName() throws Exception {
+        createPaintings();
+        assertEquals(1, ObjectDelete.of()
+                .entityName("db:PAINTING_INFO")
+                .where("db:PAINTING_ID = 1")
+                .update(env.context()));
+        assertEquals(List.of(3, 5), ids(tPaintingInfo));
+        assertEquals(List.of(1, 2, 3, 4, 5), paintings());
+    }
+
+    @Test
+    public void of_NoRoot() throws Exception {
+        createPaintings();
+        CayenneRuntimeException e = assertThrows(CayenneRuntimeException.class,
+                () -> ObjectDelete.of().update(env.context()));
+        assertTrue(e.getMessage().contains("Undefined root entity"), e.getMessage());
+        assertEquals(List.of(1, 2, 3, 4, 5), paintings());
+    }
+
+    @Test
     public void tableRoot() throws Exception {
         createPaintings();
         assertEquals(2, ObjectDelete.parse("delete from db:PAINTING_INFO where painting.artist.ARTIST_NAME like 'A%'")

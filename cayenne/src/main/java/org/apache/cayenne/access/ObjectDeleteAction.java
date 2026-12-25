@@ -97,7 +97,10 @@ class ObjectDeleteAction {
         this.runtime = runtime;
         this.mapping = runtime.getMapping();
         this.delete = delete;
-        this.database = RuntimeQueryAction.database(runtime, delete);
+        this.database = runtime.getDatabaseForDataMap(delete.dataMap().name());
+        if (database == null) {
+            throw new CayenneRuntimeException("No Database configured for DataMap '%s'", delete.dataMap().name());
+        }
         this.deleteOpFactory = runtime.getInjector().getInstance(DeleteDbRowOpFactory.class);
         this.translator = new QualifiedUpdateTranslator(database, mapping);
         this.memory = !delete.databaseOnly() && delete.entity() != null && context instanceof DataContext dataContext
