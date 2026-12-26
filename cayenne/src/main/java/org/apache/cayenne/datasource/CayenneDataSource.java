@@ -24,6 +24,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.sql.DataSource;
+import java.sql.Connection;
 import java.sql.Driver;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -163,6 +164,7 @@ public class CayenneDataSource {
         private Integer maxConnections;
         private Long maxQueueWaitTime;
         private String validationQuery;
+        private boolean validateConnections = true;
 
         private Builder(String url) {
             this.url = Objects.requireNonNull(url, "Null 'url'");
@@ -233,11 +235,25 @@ public class CayenneDataSource {
         }
 
         /**
-         * Sets a SQL query used by the pool to check connection health. Ignored unless {@link #pool(int, int)} is also
-         * called.
+         * Sets a SQL query used by the pool to check connection health. This is optional. Without it, the pool calls
+         * {@link Connection#isValid(int)}. Cancels the effect of {@link #noValidation()}. Ignored unless
+         * {@link #pool(int, int)} is also called.
          */
         public Builder validationQuery(String validationQuery) {
             this.validationQuery = validationQuery;
+            this.validateConnections = true;
+            return this;
+        }
+
+        /**
+         * Turns off connection health checks in the pool, so the callers may get the connections that were lost while
+         * in the pool. Cancels the effect of {@link #validationQuery(String)}.
+         *
+         * @since 6.0
+         */
+        public Builder noValidation() {
+            this.validationQuery = null;
+            this.validateConnections = false;
             return this;
         }
 
@@ -270,6 +286,7 @@ public class CayenneDataSource {
             parameters.setMaxQueueWaitTime(
                     maxQueueWaitTime != null ? maxQueueWaitTime : UnmanagedPoolingDataSource.MAX_QUEUE_WAIT_DEFAULT);
             parameters.setValidationQuery(validationQuery);
+            parameters.setValidateConnections(validateConnections);
 
             return new ManagedPoolingDataSource(new UnmanagedPoolingDataSource(nonPooling, parameters));
         }

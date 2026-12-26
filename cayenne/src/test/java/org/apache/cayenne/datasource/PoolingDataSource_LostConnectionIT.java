@@ -70,7 +70,12 @@ public class PoolingDataSource_LostConnectionIT extends BasePoolingDataSourceIT 
     }
 
     @Test
-    public void lostInPool_NothingCommitted() throws SQLException {
+    public void lostInPool_NoValidation_NothingCommitted() throws SQLException {
+        PoolingDataSourceParameters parameters = createParameters();
+        parameters.setValidateConnections(false);
+
+        dataSource.close();
+        dataSource = new UnmanagedPoolingDataSource(nonPooling, parameters);
         killPooledSessions();
 
         try (Connection c = dataSource.getConnection()) {
@@ -87,6 +92,14 @@ public class PoolingDataSource_LostConnectionIT extends BasePoolingDataSourceIT 
 
         assertEquals("a", artistName());
         assertPoolRecovers();
+    }
+
+    @Test
+    public void lostInPool_IsValid() throws SQLException {
+        killPooledSessions();
+
+        // the caller must not notice anything
+        assertAllConnectionsWork();
     }
 
     @Test

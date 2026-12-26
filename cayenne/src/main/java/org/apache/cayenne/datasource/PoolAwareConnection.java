@@ -68,27 +68,29 @@ public class PoolAwareConnection implements Connection {
     }
 
     boolean validate() {
+        return validationQuery != null ? validateWithQuery() : validateWithDriver();
+    }
 
-        if (validationQuery == null) {
-            return true;
-        }
+    private boolean validateWithQuery() {
+        try (Statement statement = connection.createStatement();
+             ResultSet rs = statement.executeQuery(validationQuery)) {
 
-        try {
-
-            try (Statement statement = connection.createStatement()) {
-
-                try (ResultSet rs = statement.executeQuery(validationQuery)) {
-
-                    if (!rs.next()) {
-                        throw new SQLException("Connection validation failed, no result for query: " + validationQuery);
-                    }
-                }
-            }
+            return rs.next();
         } catch (SQLException e) {
             return false;
         }
+    }
 
-        return true;
+    private boolean validateWithDriver() {
+        try {
+            // the timeout is in seconds. Without it, the call may hang for a long time if the DB server is unreachable
+            return connection.isValid(5);
+        } catch (SQLException e) {
+            return false;
+        } catch (AbstractMethodError e) {
+            // the method is missing in the pre-JDBC 4.0 drivers, such as jTDS, so there's no way to tell
+            return true;
+        }
     }
 
     /**

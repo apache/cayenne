@@ -135,6 +135,36 @@ public class CayenneDataSourceTest {
     }
 
     @Test
+    public void noValidation_ResetsValidationQuery() throws Exception {
+        // the last of "validationQuery" / "noValidation" wins, so a bogus query must not fail the build
+        DataSource dataSource = CayenneDataSource.of("jdbc:hsqldb:mem:cds_no_validation")
+                .userName("sa")
+                .password("")
+                .pool(1, 2)
+                .validationQuery("SELECT * FROM NO_SUCH_TABLE")
+                .noValidation()
+                .build();
+
+        try (ManagedPoolingDataSource pooling = assertInstanceOf(ManagedPoolingDataSource.class, dataSource);
+             Connection c = pooling.getConnection()) {
+            assertFalse(c.isClosed());
+        }
+    }
+
+    @Test
+    public void validationQuery_ResetsNoValidation() {
+        // the last of "validationQuery" / "noValidation" wins, so the bogus query must be executed
+        CayenneDataSource.Builder builder = CayenneDataSource.of("jdbc:hsqldb:mem:cds_validation_reset")
+                .userName("sa")
+                .password("")
+                .pool(1, 2)
+                .noValidation()
+                .validationQuery("SELECT * FROM NO_SUCH_TABLE");
+
+        assertThrows(CayenneRuntimeException.class, builder::build);
+    }
+
+    @Test
     public void driverResolvedFromUrl() throws Exception {
         DataSource dataSource = CayenneDataSource.of("jdbc:hsqldb:mem:cds_url_resolved")
                 .userName("sa")

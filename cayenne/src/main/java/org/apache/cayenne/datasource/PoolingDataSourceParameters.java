@@ -18,6 +18,8 @@
  ****************************************************************/
 package org.apache.cayenne.datasource;
 
+import java.sql.Connection;
+
 /**
  * A collection of pooling parameters used by {@link UnmanagedPoolingDataSource}.
  * 
@@ -26,6 +28,7 @@ package org.apache.cayenne.datasource;
 public class PoolingDataSourceParameters {
 
 	private String validationQuery;
+	private boolean validateConnections = true;
 	private int minConnections;
 	private int maxConnections;
 	private long maxQueueWaitTime;
@@ -54,11 +57,32 @@ public class PoolingDataSourceParameters {
 		this.maxQueueWaitTime = maxQueueWaitTime;
 	}
 
+	/**
+	 * Returns a SQL query to check connection health. If null, the connections are checked with
+	 * {@link Connection#isValid(int)}.
+	 */
 	public String getValidationQuery() {
 		return validationQuery;
 	}
 
 	public void setValidationQuery(String validationQuery) {
 		this.validationQuery = validationQuery;
+	}
+
+	/**
+	 * Returns whether the pool should check connection health before handing a connection to the caller. True by
+	 * default.
+	 *
+	 * @since 6.0
+	 */
+	public boolean isValidateConnections() {
+		return validateConnections;
+	}
+
+	/**
+	 * @since 6.0
+	 */
+	public void setValidateConnections(boolean validateConnections) {
+		this.validateConnections = validateConnections;
 	}
 }

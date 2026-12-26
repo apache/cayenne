@@ -96,6 +96,7 @@ public class UnmanagedPoolingDataSource implements DataSource, AutoCloseable {
     private final int minConnections;
     private final int maxConnections;
     private final String validationQuery;
+    private final boolean validateConnections;
 
     private final Map<PoolAwareConnection, Object> pool;
 
@@ -125,6 +126,7 @@ public class UnmanagedPoolingDataSource implements DataSource, AutoCloseable {
         this.nonPoolingDataSource = nonPoolingDataSource;
         this.maxQueueWaitTime = parameters.getMaxQueueWaitTime();
         this.validationQuery = parameters.getValidationQuery();
+        this.validateConnections = parameters.isValidateConnections();
         this.minConnections = minConnections;
         this.maxConnections = maxConnections;
         this.pool = new ConcurrentHashMap<>((int) (maxConnections / 0.75));
@@ -292,7 +294,7 @@ public class UnmanagedPoolingDataSource implements DataSource, AutoCloseable {
 
     PoolAwareConnection validateUnchecked(PoolAwareConnection c) {
 
-        if (c == null || (c.validate() && tryReset(c))) {
+        if (c == null || ((!validateConnections || c.validate()) && tryReset(c))) {
             return c;
         }
 
@@ -318,10 +320,10 @@ public class UnmanagedPoolingDataSource implements DataSource, AutoCloseable {
 
         pool.put(c, 1);
 
-        // even though we got a fresh connection, let's still validate it...
-        // This will provide consistent behavior between cached and uncached
-        // connections in respect to invalid validation queries
-        if (!c.validate()) {
+        // there's no need to check the health of a fresh connection, but if there's a validation query, let's still run
+        // it. This will provide consistent behavior between cached and uncached connections in respect to invalid
+        // validation queries
+        if (validateConnections && validationQuery != null && !c.validate()) {
             throw new BadValidationQueryException(
                     "Can't validate a fresh connection. Likely validation query is wrong: " + validationQuery);
         }

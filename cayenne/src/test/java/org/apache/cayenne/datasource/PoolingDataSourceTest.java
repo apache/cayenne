@@ -364,6 +364,41 @@ public class PoolingDataSourceTest {
 		assertEquals(1, ds.poolSize());
 	}
 
+	@Test
+	public void getConnection_IsValid() throws SQLException {
+		LostConnection physical = new LostConnection();
+		UnmanagedPoolingDataSource ds = poolOf(physical);
+
+		PoolAwareConnection c = (PoolAwareConnection) ds.getConnection();
+		assertNotSame(physical, c.getConnection());
+		assertTrue(physical.isClosed());
+		assertEquals(1, ds.poolSize());
+	}
+
+	@Test
+	public void getConnection_IsValid_NotSupported() throws SQLException {
+		TestConnection physical = new TestConnection() {
+			@Override
+			public boolean isValid(int timeout) {
+				throw new AbstractMethodError();
+			}
+		};
+		UnmanagedPoolingDataSource ds = poolOf(physical);
+
+		PoolAwareConnection c = (PoolAwareConnection) ds.getConnection();
+		assertSame(physical, c.getConnection());
+	}
+
+	@Test
+	public void getConnection_NoValidation() throws SQLException {
+		params.setValidateConnections(false);
+		LostConnection physical = new LostConnection();
+		UnmanagedPoolingDataSource ds = poolOf(physical);
+
+		PoolAwareConnection c = (PoolAwareConnection) ds.getConnection();
+		assertSame(physical, c.getConnection());
+	}
+
 	// a pool of a single connection, that is the given one at first, and a new one after it is discarded
 	private UnmanagedPoolingDataSource poolOf(TestConnection physical) {
 		params.setMinConnections(1);
@@ -387,6 +422,17 @@ public class PoolingDataSourceTest {
 			connections[i] = new ValidatedConnection(true);
 		}
 		return connections;
+	}
+
+	/**
+	 * A connection that was lost, but the driver doesn't know about it until asked to check.
+	 */
+	static class LostConnection extends TestConnection {
+
+		@Override
+		public boolean isValid(int timeout) {
+			return false;
+		}
 	}
 
 	/**

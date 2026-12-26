@@ -50,8 +50,9 @@ CayenneRuntime runtime = CayenneRuntime.of()
 ```
 
 `CayenneDataSource.of(url)` detects the driver from the URL; `driverClass(String)` pins it. Other pool settings:
-`validationQuery(String)`, `maxQueueWaitTime(long)`. `CayenneDataSource.fromProperties(Map)` reads the
-`cayenne.jdbc.*` properties.
+`maxQueueWaitTime(long)`, `validationQuery(String)` (by default, pooled connections are validated with
+`Connection.isValid(..)`), `noValidation()`. `CayenneDataSource.fromProperties(Map)` reads the `cayenne.jdbc.*`
+properties.
 
 ### 2. With an external DataSource (Spring, HikariCP, Bootique, etc.)
 

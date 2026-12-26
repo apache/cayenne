@@ -61,7 +61,7 @@ NOTE: Before 6.0 the node-specific `cayenne.jdbc.*` keys were prefixed with the 
 * `cayenne.jdbc.validation_query`
    defines a SQL string that returns some result. It will be used to
    validate connections in the pool.
-   ** Default value: none
+   ** Default value: none. The connections are validated by calling JDBC `Connection.isValid(..)`
 
 * `cayenne.querycache.size`
    An integer defining the maximum number of entries in the query cache. Note that not all QueryCache providers may respect this property.
