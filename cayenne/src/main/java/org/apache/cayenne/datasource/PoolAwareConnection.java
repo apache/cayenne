@@ -39,16 +39,23 @@ import java.util.Properties;
 import java.util.concurrent.Executor;
 
 /**
- * A Connection wrapper that interacts with the UnmanagedPoolingDataSource, allowing to recycle connections and track
- * failures.
+ * A Connection wrapper that interacts with the UnmanagedPoolingDataSource, allowing to recycle connections.
+ * <p>The physical connection is never replaced. If it turns out to be dead while still in the pool, the pool discards
+ * it and picks another one, without the caller noticing. After it is handed out to the caller, the errors are passed to
+ * the caller as is, as there may be a transaction in progress that can't be continued over another connection. The pool
+ * decides whether the connection is good for reuse when the caller closes it.
  *
  * @since 4.0
  */
 public class PoolAwareConnection implements Connection {
 
     private final UnmanagedPoolingDataSource parent;
-    private Connection connection;
+    private final Connection connection;
     private final String validationQuery;
+
+    // True if there may be changes that are neither committed nor rolled back. Statements are not tracked past their
+    // creation, so the changes made by a statement created before the last commit are not noticed
+    private boolean inTransaction;
 
     public PoolAwareConnection(UnmanagedPoolingDataSource parent, Connection connection, String validationQuery) {
         this.parent = parent;
@@ -84,33 +91,20 @@ public class PoolAwareConnection implements Connection {
         return true;
     }
 
-    void recover(SQLException reconnectCause) throws SQLException {
-
-        try {
-            connection.close();
-        } catch (SQLException e) {
-            // ignore exception, since connection is expected to be in a bad
-            // state
+    /**
+     * Rolls back the transaction that the caller left unfinished. Does not go to the DB if there is none.
+     */
+    void rollbackUnfinished() throws SQLException {
+        if (inTransaction && !connection.getAutoCommit()) {
+            connection.rollback();
         }
 
-        // TODO: autocommit, tx isolation, and other connection settings may
-        // change when resetting connection and need to be restored...
-        try {
-            connection = parent.createUnwrapped();
-        } catch (SQLException e) {
-            parent.retire(this);
-            throw reconnectCause;
-        }
+        inTransaction = false;
     }
 
     @Override
     public void clearWarnings() throws SQLException {
-        try {
-            connection.clearWarnings();
-        } catch (SQLException sqlEx) {
-            parent.retire(this);
-            throw sqlEx;
-        }
+        connection.clearWarnings();
     }
 
     @Override
@@ -120,166 +114,92 @@ public class PoolAwareConnection implements Connection {
 
     @Override
     public void commit() throws SQLException {
-        try {
-            connection.commit();
-        } catch (SQLException sqlEx) {
-            parent.retire(this);
-            throw sqlEx;
-        }
+        connection.commit();
+        inTransaction = false;
     }
 
     @Override
     public Statement createStatement() throws SQLException {
-        try {
-            return connection.createStatement();
-        } catch (SQLException sqlEx) {
-            recover(sqlEx);
-            return connection.createStatement();
-        }
+        inTransaction = true;
+        return connection.createStatement();
     }
 
     @Override
     public Statement createStatement(int resultSetType, int resultSetConcurrency) throws SQLException {
-        try {
-            return connection.createStatement(resultSetType, resultSetConcurrency);
-        } catch (SQLException e) {
-            recover(e);
-            return connection.createStatement(resultSetType, resultSetConcurrency);
-        }
+        inTransaction = true;
+        return connection.createStatement(resultSetType, resultSetConcurrency);
     }
 
     @Override
     public boolean getAutoCommit() throws SQLException {
-        try {
-            return connection.getAutoCommit();
-        } catch (SQLException sqlEx) {
-            parent.retire(this);
-            throw sqlEx;
-        }
+        return connection.getAutoCommit();
     }
 
     @Override
     public String getCatalog() throws SQLException {
-        try {
-            return connection.getCatalog();
-        } catch (SQLException sqlEx) {
-            parent.retire(this);
-            throw sqlEx;
-        }
+        return connection.getCatalog();
     }
 
     @Override
     public DatabaseMetaData getMetaData() throws SQLException {
-        try {
-            return connection.getMetaData();
-        } catch (SQLException sqlEx) {
-            parent.retire(this);
-            throw sqlEx;
-        }
+        inTransaction = true;
+        return connection.getMetaData();
     }
 
     @Override
     public int getTransactionIsolation() throws SQLException {
-        try {
-            return connection.getTransactionIsolation();
-        } catch (SQLException sqlEx) {
-            parent.retire(this);
-            throw sqlEx;
-        }
+        return connection.getTransactionIsolation();
     }
 
     @Override
     public SQLWarning getWarnings() throws SQLException {
-        try {
-            return connection.getWarnings();
-        } catch (SQLException sqlEx) {
-            parent.retire(this);
-            throw sqlEx;
-        }
+        return connection.getWarnings();
     }
 
     @Override
     public boolean isClosed() throws SQLException {
-
-        try {
-            return connection.isClosed();
-        } catch (SQLException sqlEx) {
-            parent.retire(this);
-            throw sqlEx;
-        }
+        return connection.isClosed();
     }
 
     @Override
     public boolean isReadOnly() throws SQLException {
-        try {
-            return connection.isReadOnly();
-        } catch (SQLException sqlEx) {
-            parent.retire(this);
-            throw sqlEx;
-        }
+        return connection.isReadOnly();
     }
 
     @Override
     public String nativeSQL(String sql) throws SQLException {
-        try {
-            return connection.nativeSQL(sql);
-        } catch (SQLException sqlEx) {
-            parent.retire(this);
-            throw sqlEx;
-        }
+        return connection.nativeSQL(sql);
     }
 
     @Override
     public CallableStatement prepareCall(String sql) throws SQLException {
-        try {
-            return connection.prepareCall(sql);
-        } catch (SQLException sqlEx) {
-            recover(sqlEx);
-            return connection.prepareCall(sql);
-        }
+        inTransaction = true;
+        return connection.prepareCall(sql);
     }
 
     @Override
     public CallableStatement prepareCall(String sql, int resultSetType, int resultSetConcurrency) throws SQLException {
-        try {
-            return connection.prepareCall(sql, resultSetType, resultSetConcurrency);
-        } catch (SQLException sqlEx) {
-
-            recover(sqlEx);
-            return connection.prepareCall(sql, resultSetType, resultSetConcurrency);
-        }
+        inTransaction = true;
+        return connection.prepareCall(sql, resultSetType, resultSetConcurrency);
     }
 
     @Override
     public PreparedStatement prepareStatement(String sql) throws SQLException {
-        try {
-            return connection.prepareStatement(sql);
-        } catch (SQLException sqlEx) {
-            recover(sqlEx);
-            return connection.prepareStatement(sql);
-        }
+        inTransaction = true;
+        return connection.prepareStatement(sql);
     }
 
     @Override
     public PreparedStatement prepareStatement(String sql, int resultSetType, int resultSetConcurrency)
             throws SQLException {
-        try {
-            return connection.prepareStatement(sql, resultSetType, resultSetConcurrency);
-        } catch (SQLException sqlEx) {
-
-            recover(sqlEx);
-            return connection.prepareStatement(sql, resultSetType, resultSetConcurrency);
-        }
+        inTransaction = true;
+        return connection.prepareStatement(sql, resultSetType, resultSetConcurrency);
     }
 
     @Override
     public void rollback() throws SQLException {
-        try {
-            connection.rollback();
-        } catch (SQLException sqlEx) {
-            parent.retire(this);
-            throw sqlEx;
-        }
+        connection.rollback();
+        inTransaction = false;
     }
 
     @Override
@@ -291,7 +211,6 @@ public class PoolAwareConnection implements Connection {
             try {
                 UnmanagedPoolingDataSource.sybaseAutoCommitPatch(connection, sqlEx, autoCommit);
             } catch (SQLException patchEx) {
-                parent.retire(this);
                 throw sqlEx;
             }
         }
@@ -299,52 +218,27 @@ public class PoolAwareConnection implements Connection {
 
     @Override
     public void setCatalog(String catalog) throws SQLException {
-        try {
-            connection.setCatalog(catalog);
-        } catch (SQLException sqlEx) {
-            parent.retire(this);
-            throw sqlEx;
-        }
+        connection.setCatalog(catalog);
     }
 
     @Override
     public void setReadOnly(boolean readOnly) throws SQLException {
-        try {
-            connection.setReadOnly(readOnly);
-        } catch (SQLException sqlEx) {
-            parent.retire(this);
-            throw sqlEx;
-        }
+        connection.setReadOnly(readOnly);
     }
 
     @Override
     public void setTransactionIsolation(int level) throws SQLException {
-        try {
-            connection.setTransactionIsolation(level);
-        } catch (SQLException sqlEx) {
-            parent.retire(this);
-            throw sqlEx;
-        }
+        connection.setTransactionIsolation(level);
     }
 
     @Override
     public Map<String, Class<?>> getTypeMap() throws SQLException {
-        try {
-            return connection.getTypeMap();
-        } catch (SQLException sqlEx) {
-            parent.retire(this);
-            throw sqlEx;
-        }
+        return connection.getTypeMap();
     }
 
     @Override
     public void setTypeMap(Map<String, Class<?>> map) throws SQLException {
-        try {
-            connection.setTypeMap(map);
-        } catch (SQLException sqlEx) {
-            parent.retire(this);
-            throw sqlEx;
-        }
+        connection.setTypeMap(map);
     }
 
     @Override
@@ -392,124 +286,61 @@ public class PoolAwareConnection implements Connection {
     @Override
     public CallableStatement prepareCall(String sql, int resultSetType, int resultSetConcurrency,
                                          int resultSetHoldability) throws SQLException {
-        try {
-            return connection.prepareCall(sql, resultSetType, resultSetConcurrency, resultSetHoldability);
-        } catch (SQLException e) {
-
-            recover(e);
-            return connection.prepareCall(sql, resultSetType, resultSetConcurrency, resultSetHoldability);
-        }
+        inTransaction = true;
+        return connection.prepareCall(sql, resultSetType, resultSetConcurrency, resultSetHoldability);
     }
 
     @Override
     public PreparedStatement prepareStatement(String sql, int autoGeneratedKeys) throws SQLException {
-
-        try {
-            return connection.prepareStatement(sql, autoGeneratedKeys);
-        } catch (SQLException e) {
-
-            recover(e);
-            return connection.prepareStatement(sql, autoGeneratedKeys);
-        }
+        inTransaction = true;
+        return connection.prepareStatement(sql, autoGeneratedKeys);
     }
 
     @Override
     public PreparedStatement prepareStatement(String sql, int[] columnIndexes) throws SQLException {
-        try {
-            return connection.prepareStatement(sql, columnIndexes);
-        } catch (SQLException e) {
-
-            recover(e);
-            return connection.prepareStatement(sql, columnIndexes);
-        }
+        inTransaction = true;
+        return connection.prepareStatement(sql, columnIndexes);
     }
 
     @Override
     public PreparedStatement prepareStatement(String sql, String[] columnNames) throws SQLException {
-        try {
-            return connection.prepareStatement(sql, columnNames);
-        } catch (SQLException sqlEx) {
-
-            recover(sqlEx);
-            return connection.prepareStatement(sql, columnNames);
-        }
+        inTransaction = true;
+        return connection.prepareStatement(sql, columnNames);
     }
 
     @Override
     public Array createArrayOf(String typeName, Object[] elements) throws SQLException {
-        try {
-            return connection.createArrayOf(typeName, elements);
-        } catch (SQLException sqlEx) {
-
-            recover(sqlEx);
-            return connection.createArrayOf(typeName, elements);
-        }
+        return connection.createArrayOf(typeName, elements);
     }
 
     @Override
     public Blob createBlob() throws SQLException {
-        try {
-            return connection.createBlob();
-        } catch (SQLException sqlEx) {
-
-            recover(sqlEx);
-            return connection.createBlob();
-        }
+        return connection.createBlob();
     }
 
     @Override
     public Clob createClob() throws SQLException {
-        try {
-            return connection.createClob();
-        } catch (SQLException sqlEx) {
-
-            recover(sqlEx);
-            return connection.createClob();
-        }
+        return connection.createClob();
     }
 
     @Override
     public Struct createStruct(String typeName, Object[] attributes) throws SQLException {
-        try {
-            return connection.createStruct(typeName, attributes);
-        } catch (SQLException sqlEx) {
-
-            recover(sqlEx);
-            return connection.createStruct(typeName, attributes);
-        }
+        return connection.createStruct(typeName, attributes);
     }
 
     @Override
     public Properties getClientInfo() throws SQLException {
-        try {
-            return connection.getClientInfo();
-        } catch (SQLException sqlEx) {
-
-            recover(sqlEx);
-            return connection.getClientInfo();
-        }
+        return connection.getClientInfo();
     }
 
     @Override
     public String getClientInfo(String name) throws SQLException {
-        try {
-            return connection.getClientInfo(name);
-        } catch (SQLException sqlEx) {
-
-            recover(sqlEx);
-            return connection.getClientInfo(name);
-        }
+        return connection.getClientInfo(name);
     }
 
     @Override
     public boolean isValid(int timeout) throws SQLException {
-        try {
-            return connection.isValid(timeout);
-        } catch (SQLException sqlEx) {
-
-            recover(sqlEx);
-            return connection.isValid(timeout);
-        }
+        return connection.isValid(timeout);
     }
 
     @Override
@@ -525,24 +356,12 @@ public class PoolAwareConnection implements Connection {
 
     @Override
     public NClob createNClob() throws SQLException {
-        try {
-            return connection.createNClob();
-        } catch (SQLException sqlEx) {
-
-            recover(sqlEx);
-            return connection.createNClob();
-        }
+        return connection.createNClob();
     }
 
     @Override
     public SQLXML createSQLXML() throws SQLException {
-        try {
-            return connection.createSQLXML();
-        } catch (SQLException sqlEx) {
-
-            recover(sqlEx);
-            return connection.createSQLXML();
-        }
+        return connection.createSQLXML();
     }
 
     @Override

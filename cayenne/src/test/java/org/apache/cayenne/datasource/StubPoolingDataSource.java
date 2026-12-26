@@ -29,14 +29,12 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * A pool with no connections of its own, for the tests of the code around the pool. It hands out the queued
- * connections, from {@link #getConnection()} and on reconnect, failing when there are none, and counts the calls
- * to the methods that manage the pool.
+ * connections from {@link #getConnection()}, failing when there are none, and counts the calls to the methods that
+ * manage the pool.
  */
 class StubPoolingDataSource extends UnmanagedPoolingDataSource {
 
     final Queue<Connection> connections = new ConcurrentLinkedQueue<>();
-    final Queue<Connection> reconnects = new ConcurrentLinkedQueue<>();
-    final AtomicInteger createUnwrappedCalls = new AtomicInteger();
     final AtomicInteger managePoolCalls = new AtomicInteger();
     final AtomicInteger closeCalls = new AtomicInteger();
 
@@ -56,16 +54,6 @@ class StubPoolingDataSource extends UnmanagedPoolingDataSource {
         Connection c = connections.poll();
         if (c == null) {
             throw new SQLException("No more connections");
-        }
-        return c;
-    }
-
-    @Override
-    Connection createUnwrapped() throws SQLException {
-        createUnwrappedCalls.incrementAndGet();
-        Connection c = reconnects.poll();
-        if (c == null) {
-            throw new SQLException("Can't reconnect");
         }
         return c;
     }

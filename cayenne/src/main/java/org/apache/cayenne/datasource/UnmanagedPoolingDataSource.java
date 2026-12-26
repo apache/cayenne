@@ -200,28 +200,72 @@ public class UnmanagedPoolingDataSource implements DataSource, AutoCloseable {
     }
 
     /**
-     * Closes the connection and removes it from the pool. The connection must
-     * be an unchecked connection.
+     * Closes the connection and removes it from the pool. The connection must be an unchecked connection. Does nothing
+     * if the connection was already retired.
      */
     void retire(PoolAwareConnection connection) {
-        pool.remove(connection);
+
+        if (pool.remove(connection) == null) {
+            return;
+        }
 
         poolCap.release();
 
+        Connection physical = connection.getConnection();
+
+        // without a timeout, "rollback" and "close" may hang for a long time if the DB server is unreachable
         try {
-            connection.getConnection().close();
+            physical.setNetworkTimeout(Runnable::run, 15_000);
+        } catch (SQLException | AbstractMethodError e) {
+            // the method is optional, and is missing in the pre-JDBC 4.1 drivers, such as jTDS
+            LOGGER.debug("Error setting network timeout on a connection being closed, ignoring", e);
+        }
+
+        // PostgreSQL and MySQL roll back an active transaction when its connection is closed, but this is not the case
+        // for all DBs: Oracle would commit it, and Derby would refuse to close the connection
+        try {
+            connection.rollbackUnfinished();
         } catch (SQLException e) {
-            // ignore?
+            LOGGER.debug("Error rolling back a connection being closed, ignoring", e);
+        }
+
+        try {
+            physical.close();
+        } catch (SQLException e) {
+            LOGGER.info("Error closing connection, aborting it", e);
+
+            try {
+                physical.abort(Runnable::run);
+            } catch (SQLException | AbstractMethodError abortEx) {
+                LOGGER.info("Error aborting connection, ignoring", abortEx);
+            }
         }
     }
 
     /**
-     * Returns connection back to the pool if possible. The connection must be
-     * an unchecked connection.
+     * Returns connection back to the pool, rolling back an unfinished transaction, or retires it if it can't be reused.
+     * The connection must be an unchecked connection. Does nothing if the connection was already retired.
      */
     void reclaim(PoolAwareConnection connection) {
 
-        // TODO: rollback any in-process tx?
+        if (!pool.containsKey(connection)) {
+            return;
+        }
+
+        try {
+            // the drivers close their connections after fatal errors
+            if (connection.getConnection().isClosed()) {
+                retire(connection);
+                return;
+            }
+
+            // an unfinished transaction would otherwise be committed when auto-commit is turned on for the next caller
+            connection.rollbackUnfinished();
+        } catch (SQLException e) {
+            LOGGER.debug("Error preparing a connection for reuse, discarding it", e);
+            retire(connection);
+            return;
+        }
 
         // the queue may overflow potentially and we won't be able to add the
         // object
@@ -248,7 +292,7 @@ public class UnmanagedPoolingDataSource implements DataSource, AutoCloseable {
 
     PoolAwareConnection validateUnchecked(PoolAwareConnection c) {
 
-        if (c == null || c.validate()) {
+        if (c == null || (c.validate() && tryReset(c))) {
             return c;
         }
 
@@ -282,6 +326,13 @@ public class UnmanagedPoolingDataSource implements DataSource, AutoCloseable {
                     "Can't validate a fresh connection. Likely validation query is wrong: " + validationQuery);
         }
 
+        try {
+            resetState(c);
+        } catch (SQLException e) {
+            retire(c);
+            throw e;
+        }
+
         return c;
     }
 
@@ -294,6 +345,16 @@ public class UnmanagedPoolingDataSource implements DataSource, AutoCloseable {
      */
     Connection createUnwrapped() throws SQLException {
         return nonPoolingDataSource.getConnection();
+    }
+
+    private boolean tryReset(PoolAwareConnection c) {
+        try {
+            resetState(c);
+            return true;
+        } catch (SQLException e) {
+            LOGGER.debug("Error resetting a pooled connection, discarding it", e);
+            return false;
+        }
     }
 
     /**
@@ -328,17 +389,23 @@ public class UnmanagedPoolingDataSource implements DataSource, AutoCloseable {
 
         c = uncheckNonBlocking(true);
         if (c != null) {
-            return resetState(c);
+            return c;
         }
 
         c = createUnchecked();
         if (c != null) {
-            return resetState(c);
+            return c;
         }
 
         c = uncheckBlocking();
         if (c != null) {
-            return resetState(c);
+            return c;
+        }
+
+        // the connections in use may have been discarded while we were waiting, leaving the room for a new one
+        c = createUnchecked();
+        if (c != null) {
+            return c;
         }
 
         int poolSize = poolSize();

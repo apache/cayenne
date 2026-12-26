@@ -58,6 +58,10 @@ public class TestConnection implements Connection {
     private final List<String> calls = new ArrayList<>();
     private final List<TestPreparedStatement> preparedStatements = new ArrayList<>();
     private final Deque<SQLException> prepareFailures = new ArrayDeque<>();
+    private SQLException autoCommitFailure;
+    private SQLException commitFailure;
+    private SQLException rollbackFailure;
+    private SQLException closeFailure;
     private RuntimeException queryFailure;
     private String databaseProductName = "";
     private String driverName = "";
@@ -80,6 +84,38 @@ public class TestConnection implements Connection {
      */
     public TestConnection failPrepareStatement(SQLException... failures) {
         prepareFailures.addAll(List.of(failures));
+        return this;
+    }
+
+    /**
+     * Makes the next call to "setAutoCommit" throw the given exception.
+     */
+    public TestConnection failSetAutoCommit(SQLException failure) {
+        this.autoCommitFailure = failure;
+        return this;
+    }
+
+    /**
+     * Makes every commit throw the given exception.
+     */
+    public TestConnection failCommit(SQLException failure) {
+        this.commitFailure = failure;
+        return this;
+    }
+
+    /**
+     * Makes every rollback throw the given exception.
+     */
+    public TestConnection failRollback(SQLException failure) {
+        this.rollbackFailure = failure;
+        return this;
+    }
+
+    /**
+     * Makes every "close" throw the given exception, leaving the connection open.
+     */
+    public TestConnection failClose(SQLException failure) {
+        this.closeFailure = failure;
         return this;
     }
 
@@ -209,14 +245,20 @@ public class TestConnection implements Connection {
     }
 
     @Override
-    public void commit() {
+    public void commit() throws SQLException {
         record("commit");
+        if (commitFailure != null) {
+            throw commitFailure;
+        }
         numberCommits++;
     }
 
     @Override
-    public void rollback() {
+    public void rollback() throws SQLException {
         record("rollback");
+        if (rollbackFailure != null) {
+            throw rollbackFailure;
+        }
         numberRollbacks++;
     }
 
@@ -232,20 +274,39 @@ public class TestConnection implements Connection {
     }
 
     @Override
-    public void setAutoCommit(boolean autoCommit) {
+    public void setAutoCommit(boolean autoCommit) throws SQLException {
         record("setAutoCommit(" + autoCommit + ")");
+        if (autoCommitFailure != null) {
+            SQLException failure = autoCommitFailure;
+            autoCommitFailure = null;
+            throw failure;
+        }
         this.autoCommit = autoCommit;
     }
 
     @Override
-    public void close() {
+    public void close() throws SQLException {
         record("close");
+        if (closeFailure != null) {
+            throw closeFailure;
+        }
         closed = true;
     }
 
     @Override
     public boolean isClosed() {
         return closed;
+    }
+
+    @Override
+    public void setNetworkTimeout(Executor executor, int milliseconds) {
+        record("setNetworkTimeout(" + milliseconds + ")");
+    }
+
+    @Override
+    public void abort(Executor executor) {
+        record("abort");
+        closed = true;
     }
 
     private int updateCountFor(String sql) {
@@ -321,8 +382,6 @@ public class TestConnection implements Connection {
     @Override public Struct createStruct(String typeName, Object[] attributes) { throw uoe(); }
     @Override public void setSchema(String schema) {}
     @Override public String getSchema() { return null; }
-    @Override public void abort(Executor executor) {}
-    @Override public void setNetworkTimeout(Executor executor, int milliseconds) {}
     @Override public int getNetworkTimeout() { return 0; }
     @Override public <T> T unwrap(Class<T> iface) throws SQLException { throw new SQLException("not supported"); }
     @Override public boolean isWrapperFor(Class<?> iface) { return false; }

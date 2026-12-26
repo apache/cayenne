@@ -19,9 +19,9 @@
 package org.apache.cayenne.datasource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
@@ -33,59 +33,46 @@ import org.junit.jupiter.api.Test;
 public class PoolAwareConnectionTest {
 
 	private TestConnection connection;
-	private StubPoolingDataSource parent;
+	private PoolAwareConnection paConnection;
 
 	@BeforeEach
 	public void before() {
 		connection = new TestConnection();
-		parent = new StubPoolingDataSource();
-	}
-
-	@Test
-	public void recover() throws SQLException {
-		TestConnection replacement = new TestConnection();
-		parent.reconnects.add(replacement);
-
-		PoolAwareConnection paConnection = new PoolAwareConnection(parent, connection, null);
-		paConnection.recover(new SQLException("E1"));
-
-		assertTrue(connection.isClosed());
-		assertSame(replacement, paConnection.getConnection());
-		assertEquals(1, parent.createUnwrappedCalls.get());
+		paConnection = new PoolAwareConnection(new StubPoolingDataSource(), connection, null);
 	}
 
 	@Test
 	public void prepareStatement() throws SQLException {
-		PoolAwareConnection paConnection = new PoolAwareConnection(parent, connection, null);
 		PreparedStatement st = paConnection.prepareStatement("SELECT 1");
-
 		assertSame(connection.getPreparedStatements().get(0), st);
-		assertEquals(0, parent.createUnwrappedCalls.get());
 	}
 
 	@Test
-	public void prepareStatement_Recover() throws SQLException {
-		connection.failPrepareStatement(new SQLException("E1"));
-		TestConnection replacement = new TestConnection();
-		parent.reconnects.add(replacement);
+	public void prepareStatement_Fails_InTransaction() throws SQLException {
+		paConnection.setAutoCommit(false);
+		paConnection.prepareStatement("DELETE FROM T1").executeUpdate();
 
-		PoolAwareConnection paConnection = new PoolAwareConnection(parent, connection, null);
-		PreparedStatement st = paConnection.prepareStatement("SELECT 1");
-
-		// the statement is prepared again over a new connection
-		assertSame(replacement.getPreparedStatements().get(0), st);
-	}
-
-	@Test
-	public void prepareStatement_Recover_Impossible() {
 		SQLException original = new SQLException("E1");
 		connection.failPrepareStatement(original);
-
-		// no reconnects available
-		PoolAwareConnection paConnection = new PoolAwareConnection(parent, connection, null);
-
-		SQLException thrown = assertThrows(SQLException.class, () -> paConnection.prepareStatement("SELECT 1"));
+		SQLException thrown = assertThrows(SQLException.class, () -> paConnection.prepareStatement("DELETE FROM"));
 		assertSame(original, thrown);
+		assertFalse(connection.isClosed());
+
+		// must reach the connection that has the uncommitted changes
+		paConnection.rollback();
+		assertEquals(1, connection.getNumberRollbacks());
+	}
+
+	@Test
+	public void setAutoCommit_NotSupported() {
+		SQLException original = new SQLException("E1", "0A000");
+		connection.failSetAutoCommit(original);
+
+		SQLException thrown = assertThrows(SQLException.class, () -> paConnection.setAutoCommit(false));
+		assertSame(original, thrown);
+
+		// CayenneTransaction ignores this error (CAY-179), so the connection must stay usable
+		assertFalse(connection.isClosed());
 	}
 
 }

@@ -19,12 +19,20 @@
 package org.apache.cayenne.datasource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.ArrayDeque;
+import java.util.List;
+import java.util.Queue;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 
 import javax.sql.DataSource;
 
@@ -189,6 +197,188 @@ public class PoolingDataSourceTest {
 
 		Connection c = ds.getConnection();
 		assertNotNull(c);
+	}
+
+	@Test
+	public void rollback_Fails() throws SQLException {
+		TestConnection physical = new TestConnection();
+		UnmanagedPoolingDataSource ds = poolOf(physical);
+
+		Connection c = ds.getConnection();
+		c.setAutoCommit(false);
+		c.prepareStatement("DELETE FROM T1").executeUpdate();
+
+		physical.failRollback(new SQLException("E1"));
+		assertThrows(SQLException.class, c::rollback);
+		assertFalse(physical.isClosed());
+		c.close();
+
+		assertTrue(physical.isClosed());
+		assertEquals(0, ds.poolSize());
+		assertEquals(0, ds.availableSize());
+		assertEquals(1, ds.canExpandSize());
+	}
+
+	@Test
+	public void rollback_Fails_CloseFails() throws SQLException {
+		TestConnection physical = new TestConnection();
+		UnmanagedPoolingDataSource ds = poolOf(physical);
+
+		Connection c = ds.getConnection();
+		c.setAutoCommit(false);
+		c.prepareStatement("DELETE FROM T1").executeUpdate();
+
+		physical.failRollback(new SQLException("E1")).failClose(new SQLException("E2"));
+		assertThrows(SQLException.class, c::rollback);
+		c.close();
+
+		assertEquals("abort", physical.getCalls().getLast());
+		assertTrue(physical.isClosed());
+		assertEquals(0, ds.availableSize());
+		assertEquals(1, ds.canExpandSize());
+	}
+
+	@Test
+	public void retire_InTransaction() throws SQLException {
+		TestConnection physical = new TestConnection();
+		UnmanagedPoolingDataSource ds = poolOf(physical);
+
+		PoolAwareConnection c = (PoolAwareConnection) ds.getConnection();
+		c.setAutoCommit(false);
+		c.prepareStatement("DELETE FROM T1").executeUpdate();
+		ds.retire(c);
+
+		// some DBs, e.g. Derby, refuse to close a connection with an active transaction
+		assertEquals(List.of("setNetworkTimeout(15000)", "rollback", "close"), physical.getCalls().subList(
+				physical.getCalls().size() - 3,
+				physical.getCalls().size()));
+	}
+
+	@Test
+	public void retire_Twice() throws SQLException {
+		UnmanagedPoolingDataSource ds = poolOf(new TestConnection());
+
+		PoolAwareConnection c = (PoolAwareConnection) ds.getConnection();
+		ds.retire(c);
+		ds.retire(c);
+
+		assertEquals(1, ds.canExpandSize());
+	}
+
+	@Test
+	public void commit_Fails() throws SQLException {
+		TestConnection physical = new TestConnection();
+		UnmanagedPoolingDataSource ds = poolOf(physical);
+
+		Connection c = ds.getConnection();
+		c.setAutoCommit(false);
+		c.prepareStatement("DELETE FROM T1").executeUpdate();
+
+		// e.g. a deferred constraint
+		physical.failCommit(new SQLException("E1", "23503"));
+		assertThrows(SQLException.class, c::commit);
+		c.close();
+
+		// the connection itself is fine, so should be reused
+		assertFalse(physical.isClosed());
+		assertEquals(1, physical.getNumberRollbacks());
+		assertSame(c, ds.getConnection());
+	}
+
+	@Test
+	public void close_AfterCommit() throws SQLException {
+		TestConnection physical = new TestConnection();
+		UnmanagedPoolingDataSource ds = poolOf(physical);
+
+		Connection c = ds.getConnection();
+		c.setAutoCommit(false);
+		c.prepareStatement("DELETE FROM T1").executeUpdate();
+		c.commit();
+		c.close();
+
+		assertEquals(0, physical.getNumberRollbacks());
+	}
+
+	@Test
+	public void close_InTransaction_AfterCommit() throws SQLException {
+		TestConnection physical = new TestConnection();
+		UnmanagedPoolingDataSource ds = poolOf(physical);
+
+		Connection c = ds.getConnection();
+		c.setAutoCommit(false);
+		c.prepareStatement("DELETE FROM T1").executeUpdate();
+		c.commit();
+		c.prepareStatement("DELETE FROM T2").executeUpdate();
+		c.close();
+
+		assertEquals(1, physical.getNumberRollbacks());
+	}
+
+	@Test
+	public void close_ClosedByDriver() throws SQLException {
+		TestConnection physical = new TestConnection();
+		UnmanagedPoolingDataSource ds = poolOf(physical);
+
+		Connection c = ds.getConnection();
+		physical.close();
+		c.close();
+
+		assertEquals(0, ds.poolSize());
+		assertEquals(0, ds.availableSize());
+		assertEquals(1, ds.canExpandSize());
+	}
+
+	@Test
+	public void getConnection_ResetFails() throws SQLException {
+		TestConnection physical = new TestConnection();
+		UnmanagedPoolingDataSource ds = poolOf(physical);
+
+		Connection c1 = ds.getConnection();
+		c1.setAutoCommit(false);
+		c1.close();
+
+		// went stale while in the pool
+		physical.failSetAutoCommit(new SQLException("E1", "08006"));
+
+		Connection c2 = ds.getConnection();
+		assertNotSame(c1, c2);
+		assertNotNull(c2.prepareStatement("SELECT 1"));
+		assertTrue(physical.isClosed());
+		assertEquals(1, ds.poolSize());
+	}
+
+	@Test
+	public void getConnection_DiscardedWhileWaiting() throws Exception {
+		params.setMaxQueueWaitTime(500);
+		TestConnection physical = new TestConnection();
+		UnmanagedPoolingDataSource ds = poolOf(physical);
+
+		Connection c1 = ds.getConnection();
+
+		CompletableFuture<Void> discard = CompletableFuture.runAsync(
+				() -> ds.retire((PoolAwareConnection) c1),
+				CompletableFuture.delayedExecutor(100, TimeUnit.MILLISECONDS));
+
+		assertNotNull(ds.getConnection());
+		discard.get();
+		assertEquals(1, ds.poolSize());
+	}
+
+	// a pool of a single connection, that is the given one at first, and a new one after it is discarded
+	private UnmanagedPoolingDataSource poolOf(TestConnection physical) {
+		params.setMinConnections(1);
+		params.setMaxConnections(1);
+
+		Queue<Connection> connections = new ArrayDeque<>();
+		connections.add(physical);
+		connections.add(new TestConnection());
+
+		return new UnmanagedPoolingDataSource(new TestDataSource() {
+			@Override
+			public Connection getConnection() {
+				return connections.remove();
+			}
+		}, params);
 	}
 
 	ValidatedConnection[] validConnections(int size) {

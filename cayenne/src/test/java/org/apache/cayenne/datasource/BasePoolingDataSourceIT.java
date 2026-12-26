@@ -35,13 +35,14 @@ public class BasePoolingDataSourceIT {
 
 	protected static final long QUEUE_WAIT_TIME = 1000L;
 
+    protected DataSource nonPooling;
     protected UnmanagedPoolingDataSource dataSource;
 
 	@BeforeEach
 	public void before() throws SQLException {
         DataSourceDescriptor dataSourceInfo = CayenneTestsEnv.COMMON_SCHEMA.dataSourceDescriptor();
 
-		DataSource nonPooling = CayenneDataSource.of(dataSourceInfo.getDataSourceUrl())
+		this.nonPooling = CayenneDataSource.of(dataSourceInfo.getDataSourceUrl())
 				.driverClass(dataSourceInfo.getJdbcDriver())
 				.userName(dataSourceInfo.getUserName())
 				.password(dataSourceInfo.getPassword())
