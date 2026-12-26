@@ -49,7 +49,6 @@ public class WelcomeScreen extends AppPanel implements RecentFileListener {
 
     private final RecentProjectList projectList;
     private final JScrollPane projectScroll;
-    private final JLabel projectCount;
     private final JComponent noProjects;
 
     private int contentY;
@@ -63,7 +62,6 @@ public class WelcomeScreen extends AppPanel implements RecentFileListener {
                 projectList,
                 ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED,
                 ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-        this.projectCount = secondaryLabel("");
         this.noProjects = createNoProjects();
 
         initLayout();
@@ -141,8 +139,6 @@ public class WelcomeScreen extends AppPanel implements RecentFileListener {
 
         JPanel header = row();
         header.add(title);
-        header.add(Box.createHorizontalStrut(8));
-        header.add(projectCount);
         header.add(Box.createHorizontalGlue());
         return header;
     }
@@ -184,7 +180,6 @@ public class WelcomeScreen extends AppPanel implements RecentFileListener {
         List<RecentProject> projects = prefs().getAllFiles().stream().map(RecentProject::of).toList();
 
         projectList.setProjects(projects);
-        projectCount.setText(projects.isEmpty() ? "" : String.valueOf(projects.size()));
         projectScroll.setVisible(!projects.isEmpty());
         noProjects.setVisible(projects.isEmpty());
 

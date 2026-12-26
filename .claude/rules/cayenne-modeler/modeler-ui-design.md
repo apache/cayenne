@@ -35,9 +35,13 @@ glyph is too wide for a glyph button. Don't use right-click menus as the only wa
 ## 3. Lists are rows, not grids
 
 For new lists, use a vertical box of row components (`BoxLayout` rows under section headers) instead of a
-`JTable`. This gives per-row controls, inline errors and draft rows. A section header is a bold title with a
-count, plus its `+` and other glyphs. It may collapse. A section whose only item is about the section's own object
-is one row, not a header over a row. Existing `CMTable` screens stay as they are until reworked.
+`JTable`. This gives per-row controls, inline errors and draft rows. A section header is a bold title, plus its
+`+` and other glyphs. It may collapse. A section whose only item is about the section's own object is one row, not a
+header over a row. Existing `CMTable` screens stay as they are until reworked.
+
+Show a count only if the number tells the user something they need there, e.g. how many problems are left to fix, or how
+many changes "Apply" will make. The number of items in a short list that is all visible, like the recent projects, is
+noise. This goes for any count, wherever it is placed.
 
 Column widths in a row list:
 - Auto columns measure their widest cell, clamped to a min and a max.
