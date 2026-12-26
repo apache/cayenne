@@ -43,7 +43,8 @@ Column widths in a row list:
 - Auto columns measure their widest cell, clamped to a min and a max.
 - One fill column takes the remaining width.
 - When space is short, columns shrink in a fixed order, and low-value columns hide first.
-- Names are cut at the end, paths at the start.
+- Names are cut at the end, paths in the middle, at the folder boundaries, so that the start and the
+  file name stay.
 
 ## 4. Edit in place, never in a modal
 

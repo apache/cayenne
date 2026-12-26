@@ -25,10 +25,13 @@ import org.apache.cayenne.modeler.toolkit.buttons.GlyphButtons;
 
 import javax.swing.*;
 import java.awt.*;
+import java.io.File;
+import java.util.function.ToIntFunction;
+import java.util.regex.Pattern;
 
 /**
  * Paints a row of the recent projects list: a tile with the first letter of the project name, the name over the file
- * path, and the "×" button. The projects that are no longer on disk are gray.
+ * path, and, on hover and on the selected row, the "×" button. The projects that are no longer on disk are gray.
  */
 class RecentProjectRenderer extends JPanel implements ListCellRenderer<RecentProject> {
 
@@ -46,11 +49,14 @@ class RecentProjectRenderer extends JPanel implements ListCellRenderer<RecentPro
     private static final int PADDING = 10;
     private static final int GAP = 12;
     private static final int TILE_SIZE = 34;
+    private static final int NAME_PATH_GAP = 4;
     private static final int ARC = 14;
+
+    private static final int TEXT_X = PADDING + TILE_SIZE + GAP;
 
     private RecentProject project;
     private Color rowBackground;
-    private boolean hover;
+    private boolean showRemove;
     private boolean hoverRemove;
 
     RecentProjectRenderer() {
@@ -67,7 +73,8 @@ class RecentProjectRenderer extends JPanel implements ListCellRenderer<RecentPro
 
         RecentProjectList projects = (RecentProjectList) list;
         this.project = project;
-        this.hover = projects.isHover(index);
+        boolean hover = projects.isHover(index);
+        this.showRemove = hover || isSelected;
         this.hoverRemove = projects.isHoverRemove(index);
         this.rowBackground = isSelected ? RowBackgrounds.tinted(0.15) : hover ? RowBackgrounds.tinted(0.06) : null;
 
@@ -88,15 +95,27 @@ class RecentProjectRenderer extends JPanel implements ListCellRenderer<RecentPro
                 g2.fillRoundRect(0, 0, getWidth(), getHeight(), ARC, ARC);
             }
 
-            Rectangle remove = RecentProjectList.removeBounds(getWidth());
-            int textX = PADDING + TILE_SIZE + GAP;
-
             paintTile(g2);
-            paintText(g2, textX, remove.x - GAP - textX);
-            paintRemove(g2, remove);
+            paintText(g2, TEXT_X, textWidth(getWidth()));
+            if (showRemove) {
+                paintRemove(g2, RecentProjectList.removeBounds(getWidth()));
+            }
         } finally {
             g2.dispose();
         }
+    }
+
+    // the place of the "×" is kept free even if it is not shown, so that the text doesn't change on hover
+    private static int textWidth(int rowWidth) {
+        return RecentProjectList.removeBounds(rowWidth).x - GAP - TEXT_X;
+    }
+
+    /**
+     * Returns whether the path of the project doesn't fit in a row of the given width.
+     */
+    static boolean isPathCut(RecentProjectList list, RecentProject project, int rowWidth) {
+        FontMetrics fm = list.getFontMetrics(Fonts.monospacedBeside(list, Font.PLAIN));
+        return fm.stringWidth(project.displayPath()) > textWidth(rowWidth);
     }
 
     private void paintTile(Graphics2D g2) {
@@ -127,12 +146,12 @@ class RecentProjectRenderer extends JPanel implements ListCellRenderer<RecentPro
         FontMetrics nameMetrics = g2.getFontMetrics(nameFont);
         FontMetrics pathMetrics = g2.getFontMetrics(pathFont);
 
-        int y = (getHeight() - nameMetrics.getHeight() - pathMetrics.getHeight()) / 2;
+        int y = (getHeight() - nameMetrics.getHeight() - NAME_PATH_GAP - pathMetrics.getHeight()) / 2;
         int nameY = y + nameMetrics.getAscent();
 
         g2.setFont(nameFont);
         g2.setColor(project.exists() ? getForeground() : MISSING_TEXT);
-        String name = truncateStart(project.name(), nameMetrics, width);
+        String name = truncateStart(project.name(), nameMetrics::stringWidth, width);
         FlatUIUtils.drawString(this, g2, name, x, nameY);
 
         if (!project.exists()) {
@@ -143,9 +162,9 @@ class RecentProjectRenderer extends JPanel implements ListCellRenderer<RecentPro
         g2.setFont(pathFont);
         g2.setColor(project.exists() ? WelcomeScreen.SECONDARY_TEXT : MISSING_TEXT);
         FlatUIUtils.drawString(this, g2,
-                truncateStart(project.displayPath(), pathMetrics, width),
+                truncatePath(project.displayPath(), pathMetrics::stringWidth, width),
                 x,
-                y + nameMetrics.getHeight() + pathMetrics.getAscent());
+                y + nameMetrics.getHeight() + NAME_PATH_GAP + pathMetrics.getAscent());
     }
 
     private void paintRemove(Graphics2D g2, Rectangle bounds) {
@@ -154,7 +173,7 @@ class RecentProjectRenderer extends JPanel implements ListCellRenderer<RecentPro
             g2.fillRoundRect(bounds.x, bounds.y, bounds.width, bounds.height, 8, 8);
         }
 
-        g2.setColor(hoverRemove ? getForeground() : hover ? new Color(0x4A4A4A) : new Color(0x8A8A8A));
+        g2.setColor(hoverRemove ? getForeground() : new Color(0x4A4A4A));
         g2.setFont(getFont().deriveFont(getFont().getSize2D() + 3));
         FontMetrics fm = g2.getFontMetrics();
         FlatUIUtils.drawString(this, g2, GlyphButtons.CLOSE,
@@ -162,14 +181,51 @@ class RecentProjectRenderer extends JPanel implements ListCellRenderer<RecentPro
                 bounds.y + (bounds.height - fm.getHeight()) / 2 + fm.getAscent());
     }
 
-    // the end of a path tells more than its start
-    private static String truncateStart(String text, FontMetrics fm, int width) {
-        if (fm.stringWidth(text) <= width) {
+    /**
+     * Cuts a path that is too wide in the middle, dropping whole folders. The start of a path tells which project it
+     * is, and the end tells which file, while the folders in between are mostly the same for all projects.
+     */
+    static String truncatePath(String path, ToIntFunction<String> textWidth, int width) {
+        if (textWidth.applyAsInt(path) <= width) {
+            return path;
+        }
+
+        String[] names = path.split(Pattern.quote(File.separator));
+        String start = names[0] + File.separator;
+        String end = File.separator + names[names.length - 1];
+        if (textWidth.applyAsInt(start + "…" + end) > width) {
+            return truncateStart(path, textWidth, width);
+        }
+
+        // the shorter part grows first. When it can't, the other one may still have a short name to add
+        int from = 1;
+        int to = names.length - 2;
+        while (from <= to) {
+            String longerStart = start + names[from] + File.separator;
+            String longerEnd = File.separator + names[to] + end;
+            boolean startFits = textWidth.applyAsInt(longerStart + "…" + end) <= width;
+            boolean endFits = textWidth.applyAsInt(start + "…" + longerEnd) <= width;
+
+            if (startFits && (!endFits || start.length() <= end.length())) {
+                start = longerStart;
+                from++;
+            } else if (endFits) {
+                end = longerEnd;
+                to--;
+            } else {
+                break;
+            }
+        }
+        return start + "…" + end;
+    }
+
+    private static String truncateStart(String text, ToIntFunction<String> textWidth, int width) {
+        if (textWidth.applyAsInt(text) <= width) {
             return text;
         }
 
         int start = 1;
-        while (start < text.length() && fm.stringWidth("…" + text.substring(start)) > width) {
+        while (start < text.length() && textWidth.applyAsInt("…" + text.substring(start)) > width) {
             start++;
         }
         return "…" + text.substring(start);

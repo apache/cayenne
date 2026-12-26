@@ -41,7 +41,8 @@ public class WelcomeScreen extends AppPanel implements RecentFileListener {
 
     static final Color SECONDARY_TEXT = new Color(0x5E6673);
 
-    private static final int CONTENT_WIDTH = 640;
+    // the content is as wide as the window, up to this width
+    private static final int CONTENT_MAX_WIDTH = 900;
 
     // the rows of the list stick out of the content on both sides, so that their tiles line up with the headers
     private static final int ROW_OVERHANG = 10;
@@ -112,7 +113,7 @@ public class WelcomeScreen extends AppPanel implements RecentFileListener {
             contentY = freeHeight * 2 / 5;
         }
 
-        int width = Math.min(parent.getWidth(), CONTENT_WIDTH + 2 * ROW_OVERHANG);
+        int width = Math.min(parent.getWidth(), CONTENT_MAX_WIDTH + 2 * ROW_OVERHANG);
         content.setBounds((parent.getWidth() - width) / 2, contentY, width, parent.getHeight() - contentY);
     }
 

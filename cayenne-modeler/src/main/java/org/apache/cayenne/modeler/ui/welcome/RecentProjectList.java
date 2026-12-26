@@ -32,11 +32,12 @@ import java.util.function.Consumer;
 
 /**
  * The list of recent projects. A click on a row or "Enter" opens the project, a click on the "×" of the row or "Delete"
- * removes it from the list. The projects that are no longer on disk can only be removed.
+ * removes it from the list. The "×" is shown on hover and on the selected row. The projects that are no longer on disk
+ * can only be removed.
  */
 class RecentProjectList extends JList<RecentProject> {
 
-    private static final int ROW_HEIGHT = 50;
+    private static final int ROW_HEIGHT = 58;
     private static final int REMOVE_RIGHT_MARGIN = 12;
     private static final int REMOVE_HEIGHT = 20;
 
@@ -155,17 +156,18 @@ class RecentProjectList extends JList<RecentProject> {
                 REMOVE_HEIGHT);
     }
 
+    // the full path is only shown if it is cut in the row
     @Override
     public String getToolTipText(MouseEvent e) {
         int row = rowAt(e.getPoint());
-        if (row < 0) {
+        if (row < 0 || isRemoveAt(row, e.getPoint())) {
             return null;
         }
 
         RecentProject project = getModel().getElementAt(row);
-        return isRemoveAt(row, e.getPoint())
-                ? "Remove \"" + project.name() + "\" from Recent Projects"
-                : project.file().getAbsolutePath();
+        return RecentProjectRenderer.isPathCut(this, project, getCellBounds(row, row).width)
+                ? project.file().getAbsolutePath()
+                : null;
     }
 
     private void open(int row) {
