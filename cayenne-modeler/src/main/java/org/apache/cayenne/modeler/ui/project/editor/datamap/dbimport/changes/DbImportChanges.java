@@ -38,6 +38,8 @@ import org.apache.cayenne.map.DbAttribute;
 import org.apache.cayenne.map.DbEntity;
 import org.apache.cayenne.map.DbJoin;
 import org.apache.cayenne.map.DbRelationship;
+import org.apache.cayenne.map.Procedure;
+import org.apache.cayenne.map.ProcedureParameter;
 import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.changes.DbImportChange.Kind;
 import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.changes.DbImportChange.Type;
 
@@ -54,6 +56,7 @@ import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -269,6 +272,9 @@ class DbImportChanges {
 
             addTables(tokens);
             addOthers(tokens);
+            tokens.stream()
+                    .filter(SetPrimaryKeyToModel.class::isInstance)
+                    .forEach(t -> addPrimaryKey((SetPrimaryKeyToModel) t));
             addNeeds();
         }
 
@@ -322,11 +328,10 @@ class DbImportChanges {
                     }
                     case AddColumnToModel t -> addedColumns.put(
                             key(t.getEntity().getName(), t.getColumn().getName()),
-                            addColumn(Type.ADD, t.getEntity(), t.getColumn(), typeOf(t.getColumn()), t));
-                    case DropColumnToModel t ->
-                            addColumn(Type.REMOVE, t.getEntity(), t.getColumn(), typeOf(t.getColumn()), t);
+                            addColumn(Type.ADD, t.getEntity(), t.getColumn(), "", t));
+                    case DropColumnToModel t -> addColumn(Type.REMOVE, t.getEntity(), t.getColumn(), "", t);
                     case SetColumnTypeToModel t -> addColumn(Type.CHANGE, t.getEntity(), t.getColumnOriginal(),
-                            typeChange(t.getColumnOriginal(), t.getColumnNew()), t);
+                            SqlType.of(t.getColumnOriginal()).changeTo(SqlType.of(t.getColumnNew())), t);
                     case SetAllowNullToModel t -> {
                         // the import also makes a mandatory column nullable before removing it
                         if (!removedColumns.contains(t.getColumn())) {
@@ -337,9 +342,9 @@ class DbImportChanges {
                             addColumn(Type.CHANGE, t.getEntity(), t.getColumn(), "NULL → NOT NULL", t);
                     case SetGeneratedFlagToModel t -> addColumn(Type.CHANGE, t.getEntity(), t.getColumn(),
                             t.isGenerated() ? "not generated → generated" : "generated → not generated", t);
-                    case SetPrimaryKeyToModel t -> addChild(new DbImportChange(Type.CHANGE, Kind.PRIMARY_KEY,
-                            t.getEntity().getName(), "Primary key",
-                            names(t.getPrimaryKeyOriginal()) + " → " + names(t.getPrimaryKeyNew()), t), t.getEntity());
+                    case SetPrimaryKeyToModel t -> {
+                        // added below, as it depends on the added and removed columns
+                    }
                     case AddRelationshipToModel t -> addedRelationships.put(t.getRelationship(),
                             addRelationship(Type.ADD, t.getEntity(), t.getRelationship(), t));
                     case DropRelationshipToModel t -> {
@@ -362,6 +367,46 @@ class DbImportChanges {
             }
         }
 
+        // a primary key is shown as the changes of its columns, that can only be applied together
+        private void addPrimaryKey(SetPrimaryKeyToModel token) {
+            DbEntity entity = token.getEntity();
+            Set<String> from = keys(token.getPrimaryKeyOriginal());
+            Set<String> to = keys(token.getPrimaryKeyNew());
+
+            List<DbImportChange> changed = new ArrayList<>();
+            for (DbAttribute column : entity.getAttributes()) {
+                String key = key(column.getName());
+                if (from.contains(key) != to.contains(key)
+                        && removedColumn(entity.getName(), column.getName()) == null) {
+                    String detail = to.contains(key) ? "not PK → PK" : "PK → not PK";
+                    changed.add(addColumn(Type.CHANGE, entity, column, detail, token));
+                }
+            }
+
+            List<DbImportChange> added = token.getPrimaryKeyNew().stream()
+                    .map(c -> addedColumns.get(key(entity.getName(), c.getName())))
+                    .filter(Objects::nonNull)
+                    .toList();
+
+            for (DbImportChange change : changed) {
+                changed.forEach(c -> need(change, c));
+                added.forEach(c -> need(change, c));
+            }
+
+            // no column of its own to show, so it goes with the columns that are added or removed
+            if (changed.isEmpty()) {
+                List<DbImportChange> owners = !added.isEmpty() ? added : token.getPrimaryKeyOriginal().stream()
+                        .map(c -> removedColumn(entity.getName(), c.getName()))
+                        .filter(Objects::nonNull)
+                        .toList();
+                owners.forEach(c -> c.tokens().add(token));
+            }
+        }
+
+        private static Set<String> keys(Collection<DbAttribute> columns) {
+            return columns.stream().map(c -> key(c.getName())).collect(Collectors.toSet());
+        }
+
         private void addChild(DbImportChange change, DbEntity entity) {
             children.computeIfAbsent(entity.getName(), n -> new ArrayList<>()).add(change);
         }
@@ -381,12 +426,8 @@ class DbImportChanges {
 
         private DbImportChange addRelationship(Type type, DbEntity entity, DbRelationship r, MergerToken token) {
             String name = r.getName() != null ? r.getName() : r.getTargetEntityName();
-            String joins = r.getJoins().stream()
-                    .map(j -> j.getSourceName() + " = " + r.getTargetEntityName() + "." + j.getTargetName())
-                    .collect(Collectors.joining(", "));
-
-            DbImportChange change = new DbImportChange(type, Kind.RELATIONSHIP, entity.getName(), name,
-                    (r.isToMany() ? "to many, " : "to one, ") + joins, token);
+            DbImportChange change = new DbImportChange(
+                    type, Kind.RELATIONSHIP, entity.getName(), name, "", token);
             addChild(change, entity);
             return change;
         }
@@ -394,12 +435,74 @@ class DbImportChanges {
         // a changed procedure is imported as removed and added
         private void addProcedure(Type type, String name, MergerToken token) {
             DbImportChange other = procedures.get(name);
-            DbImportChange change = new DbImportChange(
-                    other != null ? Type.CHANGE : type, Kind.PROCEDURE, null, name, "", token);
-            if (other != null) {
-                change.tokens().addAll(other.tokens());
+            if (other == null) {
+                procedures.put(name, new DbImportChange(type, Kind.PROCEDURE, null, name, "", token));
+                return;
             }
+
+            MergerToken otherToken = other.tokens().getFirst();
+            String detail = type == Type.ADD
+                    ? parametersChange(procedureOf(otherToken), procedureOf(token))
+                    : parametersChange(procedureOf(token), procedureOf(otherToken));
+            DbImportChange change = new DbImportChange(Type.CHANGE, Kind.PROCEDURE, null, name, detail, token);
+            change.tokens().addAll(other.tokens());
             procedures.put(name, change);
+        }
+
+        private static Procedure procedureOf(MergerToken token) {
+            return switch (token) {
+                case CreateProcedureToModel t -> t.getProcedure();
+                case DropProcedureToModel t -> t.getProcedure();
+                default -> throw new IllegalArgumentException("Not a procedure token: " + token.getTokenName());
+            };
+        }
+
+        // e.g. "ID → ID, PRICE; NAME VARCHAR(100) → VARCHAR(255)"
+        private static String parametersChange(Procedure from, Procedure to) {
+            List<String> changes = new ArrayList<>();
+
+            Map<String, ProcedureParameter> fromByName = new HashMap<>();
+            from.getCallParameters().forEach(p -> fromByName.put(p.getName(), p));
+            Set<String> toNames = to.getCallParameters().stream()
+                    .map(ProcedureParameter::getName)
+                    .collect(Collectors.toSet());
+            if (!fromByName.keySet().equals(toNames)) {
+                changes.add(parameterNames(from) + " → " + parameterNames(to));
+            }
+
+            for (ProcedureParameter toParameter : to.getCallParameters()) {
+                ProcedureParameter fromParameter = fromByName.get(toParameter.getName());
+                if (fromParameter == null) {
+                    continue;
+                }
+
+                SqlType fromType = SqlType.of(fromParameter);
+                SqlType toType = SqlType.of(toParameter);
+                if (!fromType.withSize().equals(toType.withSize())) {
+                    changes.add(toParameter.getName() + " " + fromType.changeTo(toType));
+                }
+                if (fromParameter.getDirection() != toParameter.getDirection()) {
+                    changes.add(toParameter.getName() + " "
+                            + direction(fromParameter) + " → " + direction(toParameter));
+                }
+            }
+            return String.join("; ", changes);
+        }
+
+        private static String parameterNames(Procedure procedure) {
+            List<ProcedureParameter> parameters = procedure.getCallParameters();
+            return parameters.isEmpty()
+                    ? "none"
+                    : parameters.stream().map(ProcedureParameter::getName).collect(Collectors.joining(", "));
+        }
+
+        private static String direction(ProcedureParameter parameter) {
+            return switch (parameter.getDirection()) {
+                case ProcedureParameter.IN_PARAMETER -> "IN";
+                case ProcedureParameter.OUT_PARAMETER -> "OUT";
+                case ProcedureParameter.IN_OUT_PARAMETER -> "INOUT";
+                default -> "no direction";
+            };
         }
 
         private void addNeeds() {
@@ -408,16 +511,6 @@ class DbImportChanges {
 
             removedRelationships.forEach(this::addNeedsOfRemoved);
             addNeedsOfReverse(removedRelationships);
-
-            for (List<DbImportChange> tableChildren : children.values()) {
-                for (DbImportChange change : tableChildren) {
-                    if (change.tokens().getFirst() instanceof SetPrimaryKeyToModel t) {
-                        for (DbAttribute column : t.getPrimaryKeyNew()) {
-                            need(change, addedColumns.get(key(t.getEntity().getName(), column.getName())));
-                        }
-                    }
-                }
-            }
         }
 
         private void addNeedsOfAdded(DbRelationship r, DbImportChange change) {
@@ -493,39 +586,48 @@ class DbImportChanges {
                 change.needs().add(needed);
             }
         }
+    }
 
-        private static String names(Collection<DbAttribute> columns) {
-            return columns.isEmpty()
-                    ? "none"
-                    : columns.stream().map(DbAttribute::getName).collect(Collectors.joining(", "));
+    /**
+     * The type of a column or a procedure parameter.
+     */
+    private record SqlType(int type, int size, int scale) {
+
+        static SqlType of(DbAttribute column) {
+            int precision = column.getAttributePrecision();
+            return new SqlType(
+                    column.getType(), precision > 0 ? precision : column.getMaxLength(), column.getScale());
         }
 
-        private static String typeChange(DbAttribute from, DbAttribute to) {
-            String fromType = typeOf(from);
-            String toType = typeOf(to);
+        // the "precision" of a parameter is the number of digits after the period
+        static SqlType of(ProcedureParameter parameter) {
+            return new SqlType(parameter.getType(), parameter.getMaxLength(), parameter.getPrecision());
+        }
 
+        String changeTo(SqlType to) {
             // the types may only differ in a size that is not normally a part of the type, like that of an INTEGER
-            return fromType.equals(toType)
-                    ? typeWithSize(from) + " → " + typeWithSize(to)
-                    : fromType + " → " + toType;
+            return toString().equals(to.toString())
+                    ? withSize() + " → " + to.withSize()
+                    : this + " → " + to;
+        }
+
+        String withSize() {
+            String name = TypesMapping.getSqlNameByType(type);
+            if (scale > 0) {
+                // some drivers don't report the size of the procedure parameters
+                return name + "(" + (size > 0 ? size : "?") + ", " + scale + ")";
+            }
+            return size > 0 ? name + "(" + size + ")" : name;
         }
 
         // the type as in SQL, e.g. "VARCHAR(100)", "DECIMAL(10, 2)" or "DATE"
-        private static String typeOf(DbAttribute column) {
-            return switch (column.getType()) {
+        @Override
+        public String toString() {
+            return switch (type) {
                 case Types.CHAR, Types.NCHAR, Types.VARCHAR, Types.NVARCHAR, Types.BINARY, Types.VARBINARY,
-                     Types.DECIMAL, Types.NUMERIC -> typeWithSize(column);
-                default -> TypesMapping.getSqlNameByType(column.getType());
+                     Types.DECIMAL, Types.NUMERIC -> withSize();
+                default -> TypesMapping.getSqlNameByType(type);
             };
-        }
-
-        private static String typeWithSize(DbAttribute column) {
-            String type = TypesMapping.getSqlNameByType(column.getType());
-            int size = column.getAttributePrecision() > 0 ? column.getAttributePrecision() : column.getMaxLength();
-            if (size <= 0) {
-                return type;
-            }
-            return column.getScale() > 0 ? type + "(" + size + ", " + column.getScale() + ")" : type + "(" + size + ")";
         }
     }
 }

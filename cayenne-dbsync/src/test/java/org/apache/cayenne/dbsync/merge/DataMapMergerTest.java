@@ -516,6 +516,38 @@ public class DataMapMergerTest {
         assertEquals(1, merger.createMergeTokens(dataMap1, dataMap2).size());
     }
 
+    @Test
+    public void procedures_ParameterSizeNotSet() {
+        // as read from the DataMap XML vs. as loaded from the DB
+        DataMap existing = procedureMap(0, 0);
+        DataMap db = procedureMap(-1, -1);
+
+        assertEquals(0, procedureMerger().createMergeTokens(existing, db).size());
+    }
+
+    @Test
+    public void procedures_ParameterSizeChanged() {
+        DataMap existing = procedureMap(10, 0);
+
+        assertEquals(2, procedureMerger().createMergeTokens(existing, procedureMap(10, 2)).size());
+        assertEquals(2, procedureMerger().createMergeTokens(existing, procedureMap(12, -1)).size());
+    }
+
+    private DataMap procedureMap(int maxLength, int precision) {
+        ProcedureParameter parameter = new ProcedureParameter(
+                "test", Types.DECIMAL, ProcedureParameter.IN_PARAMETER);
+        parameter.setMaxLength(maxLength);
+        parameter.setPrecision(precision);
+        return dataMap().with(procedure("proc1").callParameters(parameter)).build();
+    }
+
+    private DataMapMerger procedureMerger() {
+        return DataMapMerger
+                .builder(factory())
+                .filters(FiltersConfig.create(null, null, null, new PatternFilter().include("proc1")))
+                .build();
+    }
+
     private DataMapMerger dbMerger() {
         return DataMapMerger.build(factory());
     }

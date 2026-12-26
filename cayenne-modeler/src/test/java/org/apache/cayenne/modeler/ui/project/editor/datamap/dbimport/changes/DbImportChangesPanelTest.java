@@ -42,6 +42,7 @@ import org.apache.cayenne.modeler.event.model.DbRelationshipListener;
 import org.apache.cayenne.modeler.event.model.ProcedureListener;
 import org.apache.cayenne.modeler.event.model.ProcedureParameterListener;
 import org.apache.cayenne.modeler.platform.UIInitializer;
+import org.apache.cayenne.modeler.pref.dbconnector.DBConnector;
 import org.apache.cayenne.modeler.project.ProjectSession;
 import org.apache.cayenne.modeler.toolkit.rows.RowListMouse;
 import org.apache.cayenne.modeler.ui.project.editor.datamap.dbimport.runner.ModelerDbImportAction;
@@ -53,6 +54,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import javax.swing.LookAndFeel;
+import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
 import java.sql.Types;
@@ -269,6 +271,44 @@ public class DbImportChangesPanelTest {
         panel.showResult(new DbImportRun.Result(List.of(loaded(addMap("other"))), List.of(failure)));
         assertEquals(5, panel.rowList().getRows().size());
         assertEquals("Can’t load the database schema for “datamap”: Connection refused.", panel.warning());
+    }
+
+    @Test
+    public void refresh() throws Exception {
+        DataMap a = addMap("a");
+        DataMap b = addMap("b");
+        assertFalse(panel.refreshButton().isVisible());
+
+        // the import fails, as the DataMaps have no import settings
+        SwingUtilities.invokeAndWait(() -> panel.run(Map.of(a, new DBConnector(), b, new DBConnector())));
+        waitForImport();
+        assertTrue(panel.warning().contains("“a”"), panel.warning());
+        assertTrue(panel.warning().contains("“b”"), panel.warning());
+        assertFalse(panel.refreshButton().isVisible());
+
+        // only the DataMaps that are still in the project are imported again
+        project.getDataMaps().remove(b);
+        SwingUtilities.invokeAndWait(() -> {
+            show(loaded(a));
+            assertTrue(panel.refreshButton().isVisible());
+
+            panel.refreshButton().doClick();
+            assertEquals("Reading the database schema…", panel.message());
+            assertFalse(panel.refreshButton().isVisible());
+        });
+        waitForImport();
+        assertEquals("", panel.warning());
+        assertEquals("No DB Import configuration in “a”. See Logs for details.", panel.messageDetail());
+    }
+
+    private void waitForImport() throws Exception {
+        String[] message = new String[1];
+        long end = System.currentTimeMillis() + 10_000;
+        do {
+            Thread.sleep(20);
+            SwingUtilities.invokeAndWait(() -> message[0] = panel.message());
+        } while (message[0].startsWith("Reading") && System.currentTimeMillis() < end);
+        assertEquals("Can’t load the database schema", message[0]);
     }
 
     @Test

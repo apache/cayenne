@@ -64,6 +64,7 @@ import java.awt.GridBagLayout;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -90,6 +91,7 @@ public class DbImportChangesPanel extends AppPanel implements DockTool {
 
     private final JPanel toolbar;
     private final JLabel statusLabel;
+    private final JButton refreshButton;
     private final JButton discardButton;
     private final JButton applyButton;
     private final JButton cancelButton;
@@ -109,6 +111,9 @@ public class DbImportChangesPanel extends AppPanel implements DockTool {
     // the DataMaps changed by the user since the start of the import
     private final Set<DataMap> edited;
 
+    // what the last import was started with
+    private Map<DataMap, DBConnector> connectors;
+
     private DbImportRun run;
     private List<DbImportRun.Loaded> pending;
     private List<DbImportRun.Failure> failures;
@@ -121,6 +126,7 @@ public class DbImportChangesPanel extends AppPanel implements DockTool {
 
         this.toolbar = new JPanel();
         this.statusLabel = new JLabel();
+        this.refreshButton = new JButton("Refresh");
         this.discardButton = new JButton("Discard");
         this.applyButton = new JButton("Apply");
         this.cancelButton = new JButton("Cancel");
@@ -136,6 +142,7 @@ public class DbImportChangesPanel extends AppPanel implements DockTool {
 
         this.collapsed = new HashSet<>();
         this.edited = new HashSet<>();
+        this.connectors = Map.of();
         this.pending = List.of();
         this.failures = List.of();
         this.applying = List.of();
@@ -153,6 +160,8 @@ public class DbImportChangesPanel extends AppPanel implements DockTool {
         toolbar.setLayout(new BoxLayout(toolbar, BoxLayout.X_AXIS));
 
         statusLabel.setForeground(UIManager.getColor("Label.disabledForeground"));
+        refreshButton.setToolTipText("Drop these changes and run the import again");
+        refreshButton.setFocusable(false);
         discardButton.setToolTipText("Drop these changes and leave the DataMaps as they are");
         discardButton.setFocusable(false);
         applyButton.setFocusable(false);
@@ -167,6 +176,8 @@ public class DbImportChangesPanel extends AppPanel implements DockTool {
 
         toolbar.add(statusLabel);
         toolbar.add(Box.createHorizontalStrut(12));
+        toolbar.add(refreshButton);
+        toolbar.add(Box.createHorizontalStrut(8));
         toolbar.add(discardButton);
         toolbar.add(Box.createHorizontalStrut(8));
         toolbar.add(applyButton);
@@ -211,6 +222,7 @@ public class DbImportChangesPanel extends AppPanel implements DockTool {
     }
 
     private void initBindings() {
+        refreshButton.addActionListener(e -> refresh());
         discardButton.addActionListener(e -> clear());
         cancelButton.addActionListener(e -> clear());
         applyButton.addActionListener(e -> apply());
@@ -268,18 +280,27 @@ public class DbImportChangesPanel extends AppPanel implements DockTool {
         ((DbImportChangesPanel) app.getFrame().getDock().show(ID)).run(connectors);
     }
 
-    private void run(Map<DataMap, DBConnector> connectors) {
+    void run(Map<DataMap, DBConnector> connectors) {
         if (run != null) {
             return;
         }
 
         clear();
+        this.connectors = connectors;
         run = new DbImportRun(
                 connectors,
                 dataMap -> new ModelerDbLoaderContext(session, app, dataMap),
                 this::showResult);
         showRunning();
         run.execute();
+    }
+
+    // runs the last import again, for those of its DataMaps that are still in the project
+    private void refresh() {
+        Collection<DataMap> dataMaps = session.project().getDataMaps();
+        Map<DataMap, DBConnector> remaining = new LinkedHashMap<>(connectors);
+        remaining.keySet().removeIf(m -> !dataMaps.contains(m));
+        run(remaining);
     }
 
     void showResult(DbImportRun.Result result) {
@@ -402,6 +423,7 @@ public class DbImportChangesPanel extends AppPanel implements DockTool {
                 : detail);
         progress.setVisible(false);
         cancelButton.setVisible(false);
+        refreshButton.setVisible(false);
         discardButton.setVisible(false);
         applyButton.setVisible(false);
         statusLabel.setText("");
@@ -414,6 +436,7 @@ public class DbImportChangesPanel extends AppPanel implements DockTool {
 
     private void showPending() {
         cancelButton.setVisible(false);
+        refreshButton.setVisible(true);
         discardButton.setVisible(true);
         applyButton.setVisible(true);
         applyButton.setToolTipText("Apply the changes to " + pending.stream()
@@ -522,6 +545,10 @@ public class DbImportChangesPanel extends AppPanel implements DockTool {
 
     String status() {
         return statusLabel.getText();
+    }
+
+    JButton refreshButton() {
+        return refreshButton;
     }
 
     JButton applyButton() {

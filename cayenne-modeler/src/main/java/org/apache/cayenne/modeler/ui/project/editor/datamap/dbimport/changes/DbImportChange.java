@@ -37,8 +37,7 @@ class DbImportChange {
 
     // in the order the changes of a table are listed
     enum Kind {
-        TABLE("table"), COLUMN("column"), PRIMARY_KEY("primary key"), RELATIONSHIP("relationship"),
-        PROCEDURE("procedure"), OTHER("");
+        TABLE("table"), COLUMN("column"), RELATIONSHIP("relationship"), PROCEDURE("procedure"), OTHER("");
 
         private final String label;
 
@@ -81,13 +80,16 @@ class DbImportChange {
         return name;
     }
 
+    /**
+     * Returns what is different in a changed object, e.g. "NULL → NOT NULL". Empty for the added and removed objects.
+     */
     String detail() {
         return detail;
     }
 
     /**
      * Returns the tokens that make the change. There may be more than one, e.g. a table is removed together with its
-     * relationships.
+     * relationships. A token may also belong to more than one change, like that of a multi-column primary key.
      */
     List<MergerToken> tokens() {
         return tokens;
@@ -111,9 +113,7 @@ class DbImportChange {
      * Returns the kind and the full name of the changed object, e.g. "column PAINTING.PRICE".
      */
     String label() {
-        String fullName = kind == Kind.PRIMARY_KEY
-                ? "of " + table
-                : table != null ? table + "." + name : name;
+        String fullName = table != null ? table + "." + name : name;
         return kind == Kind.OTHER ? fullName : kind.label + " " + fullName;
     }
 

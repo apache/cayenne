@@ -49,6 +49,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -62,9 +63,11 @@ public class DbImportChangesTest {
     private DataMap map;
     private ModelerDbImportAction importer;
     private DbImportChanges changes;
+    private PatternFilter procedures;
 
     @BeforeEach
     public void before() throws Exception {
+        procedures = PatternFilter.INCLUDE_NOTHING;
         dataSource = new JDBCDataSource();
         dataSource.setUrl("jdbc:hsqldb:mem:DbImportChangesTest");
         dataSource.setUser("sa");
@@ -109,7 +112,7 @@ public class DbImportChangesTest {
         config.setUsername("sa");
         config.setTableTypes(new String[]{"TABLE"});
         config.getDbLoaderConfig().setFiltersConfig(
-                FiltersConfig.create(null, "PUBLIC", TableFilter.everything(), PatternFilter.INCLUDE_NOTHING));
+                FiltersConfig.create(null, "PUBLIC", TableFilter.everything(), procedures));
 
         importer = (ModelerDbImportAction) DIBootstrap.createInjector(
                 new ProjectToolsModule(),
@@ -164,26 +167,133 @@ public class DbImportChangesTest {
         List<String> rows = new ArrayList<>();
         for (DbImportChanges.Group group : changes.groups()) {
             rows.add(group.self() != null ? group.self().toString() : group.name());
-            group.children().forEach(c -> rows.add("  " + c.type() + " " + c.name() + " " + c.detail()));
+            for (DbImportChange c : group.children()) {
+                rows.add(("  " + c.type() + " " + c.name() + " " + c.detail()).stripTrailing());
+            }
         }
 
         assertEquals("""
                 ARTIST
-                  ADD BIRTH_DATE DATE
+                  ADD BIRTH_DATE
                   CHANGE NAME VARCHAR(100) → VARCHAR(255)
-                  ADD awards to many, ID = AWARD.ARTIST_ID
-                  REMOVE paintings to many, ID = PAINTING.OLD_ID
+                  ADD awards
+                  REMOVE paintings
                 ADD table AWARD
                 REMOVE table EXHIBIT
                 GALLERY
-                  REMOVE exhibits to many, ID = EXHIBIT.GALLERY_ID
-                  ADD paintings to many, ID = PAINTING.GALLERY_ID
+                  REMOVE exhibits
+                  ADD paintings
                 PAINTING
-                  ADD GALLERY_ID INTEGER
-                  REMOVE OLD_ID INTEGER
+                  ADD GALLERY_ID
+                  REMOVE OLD_ID
                   CHANGE PRICE NULL → NOT NULL
-                  ADD gallery to one, GALLERY_ID = GALLERY.ID
-                  REMOVE old to one, OLD_ID = ARTIST.ID""", String.join("\n", rows));
+                  ADD gallery
+                  REMOVE old""", String.join("\n", rows));
+    }
+
+    private String details() {
+        return changes.all().stream()
+                .map(c -> (c + ": " + c.detail()).stripTrailing())
+                .collect(Collectors.joining("\n"));
+    }
+
+    private void createKeyTables() throws Exception {
+        sql("CREATE TABLE K1 (ID INT NOT NULL, B INT NOT NULL, CONSTRAINT PK_K1 PRIMARY KEY (ID))",
+                "CREATE TABLE K2 (ID INT NOT NULL, B INT NOT NULL)");
+        load();
+        assertEquals(Map.of(), importer.apply(changes.takeSelectedTokens()));
+    }
+
+    @Test
+    public void primaryKey() throws Exception {
+        createKeyTables();
+        sql("ALTER TABLE K1 DROP CONSTRAINT PK_K1", "ALTER TABLE K2 ADD CONSTRAINT PK_K2 PRIMARY KEY (ID, B)");
+        load();
+
+        assertEquals("""
+                CHANGE column K1.ID: PK → not PK
+                CHANGE column K2.B: not PK → PK
+                CHANGE column K2.ID: not PK → PK""", details());
+
+        // the columns of a key are turned on and off together
+        DbImportChange id = change("CHANGE column K2.ID");
+        changes.toggle(List.of(id));
+        assertEquals(List.of("CHANGE column K1.ID"), selected());
+        assertEquals(id, changes.blocker(change("CHANGE column K2.B")));
+        changes.toggle(List.of(id));
+        assertEquals(3, changes.selectedCount());
+
+        assertEquals(Map.of(), importer.apply(changes.takeSelectedTokens()));
+        assertEquals(0, map.getDbEntity("K1").getPrimaryKeys().size());
+        assertEquals(2, map.getDbEntity("K2").getPrimaryKeys().size());
+        load();
+        assertEquals(List.of(), changes.all());
+    }
+
+    @Test
+    public void primaryKey_AddedAndRemovedColumns() throws Exception {
+        createKeyTables();
+        sql("ALTER TABLE K1 DROP CONSTRAINT PK_K1",
+                "ALTER TABLE K1 DROP COLUMN ID",
+                "ALTER TABLE K1 ADD COLUMN NEW_ID INT NOT NULL",
+                "ALTER TABLE K1 ADD CONSTRAINT PK_K1 PRIMARY KEY (NEW_ID)",
+                "ALTER TABLE K2 ADD COLUMN C INT NOT NULL",
+                "ALTER TABLE K2 ADD CONSTRAINT PK_K2 PRIMARY KEY (ID, C)");
+        load();
+
+        assertEquals("""
+                ADD column K1.NEW_ID:
+                REMOVE column K1.ID:
+                ADD column K2.C:
+                CHANGE column K2.ID: not PK → PK""".lines().sorted().toList(), details().lines().sorted().toList());
+
+        changes.toggle(List.of(change("ADD column K2.C")));
+        assertEquals(change("ADD column K2.C"), changes.blocker(change("CHANGE column K2.ID")));
+        changes.toggle(List.of(change("ADD column K2.C")));
+
+        assertEquals(Map.of(), importer.apply(changes.takeSelectedTokens()));
+        load();
+        assertEquals(List.of(), changes.all());
+    }
+
+    @Test
+    public void changedProcedures() throws Exception {
+        procedures = new PatternFilter().include(".*");
+        sql(procedure("P_SAME", "IN A INT"),
+                procedure("P_ADDED", "IN A INT"),
+                procedure("P_REMOVED", "IN A INT"),
+                procedure("P_TYPE", "IN A INT, IN B INT"),
+                procedure("P_DIRECTION", "IN A INT"),
+                procedure("P_MIXED", "IN A INT, IN B DECIMAL(10, 2)"));
+        load();
+        assertEquals(Map.of(), importer.apply(changes.takeSelectedTokens()));
+        load();
+        assertEquals(List.of(), changes.all());
+
+        for (String name : List.of("P_ADDED", "P_REMOVED", "P_TYPE", "P_DIRECTION", "P_MIXED")) {
+            sql("DROP PROCEDURE " + name);
+        }
+        sql(procedure("P_NEW", "IN A INT"),
+                procedure("P_ADDED", "IN A INT, IN B INT"),
+                procedure("P_REMOVED", ""),
+                procedure("P_TYPE", "IN A INT, IN B VARCHAR(255)"),
+                procedure("P_DIRECTION", "INOUT A INT"),
+                procedure("P_MIXED", "INOUT B DECIMAL(12, 4), IN C INT"));
+        load();
+
+        // HSQLDB doesn't report the size of the parameters
+        assertEquals("""
+                CHANGE procedure P_ADDED: A → A, B
+                CHANGE procedure P_DIRECTION: A IN → INOUT
+                CHANGE procedure P_MIXED: A, B → B, C; B DECIMAL(?, 2) → DECIMAL(?, 4); B IN → INOUT
+                ADD procedure P_NEW:
+                CHANGE procedure P_REMOVED: A → none
+                CHANGE procedure P_TYPE: B INTEGER → VARCHAR""", details());
+    }
+
+    private static String procedure(String name, String parameters) {
+        return "CREATE PROCEDURE " + name + "(" + parameters + ")"
+                + " MODIFIES SQL DATA BEGIN ATOMIC DELETE FROM EXHIBIT; END";
     }
 
     @Test

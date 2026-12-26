@@ -22,7 +22,6 @@ import org.apache.cayenne.modeler.toolkit.rows.RowList;
 
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
-import java.util.List;
 
 /**
  * The list of the DB Import Changes panel. The checkboxes are turned on and off with a click or with Space.
@@ -79,16 +78,11 @@ class DbImportChangesList extends RowList<DbImportChangesRow> {
         }
     }
 
-    @Override
-    public void setRows(List<DbImportChangesRow> rows) {
-        renderer.alignNames(rows);
-        super.setRows(rows);
-    }
-
-    // the name, if it is cut
+    // the details may be cut
     @Override
     public String getToolTipText(MouseEvent e) {
         int index = rowAt(e.getPoint());
-        return index >= 0 && renderer.isNameCut(getRows().get(index)) ? getRows().get(index).name() : null;
+        String detail = index >= 0 ? getRows().get(index).detail() : "";
+        return detail.isEmpty() ? null : detail;
     }
 }

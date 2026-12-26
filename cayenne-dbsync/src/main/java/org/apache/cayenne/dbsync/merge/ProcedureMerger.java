@@ -95,8 +95,8 @@ public class ProcedureMerger extends AbstractMerger<DataMap, Procedure> {
             for(ProcedureParameter iP : importedParams) {
                 if(oP.getName().equals(iP.getName()) &&
                         oP.getType() == iP.getType() &&
-                        oP.getPrecision() == iP.getPrecision() &&
-                        oP.getMaxLength() == iP.getMaxLength() &&
+                        isSameSize(oP.getPrecision(), iP.getPrecision()) &&
+                        isSameSize(oP.getMaxLength(), iP.getMaxLength()) &&
                         oP.getDirection() == iP.getDirection()) {
                     found = true;
                     break;
@@ -109,4 +109,8 @@ public class ProcedureMerger extends AbstractMerger<DataMap, Procedure> {
         return false;
     }
 
+    // a size that is not set is -1 when loaded from the DB, but 0 when read from the DataMap XML
+    private static boolean isSameSize(int original, int imported) {
+        return Math.max(original, 0) == Math.max(imported, 0);
+    }
 }
