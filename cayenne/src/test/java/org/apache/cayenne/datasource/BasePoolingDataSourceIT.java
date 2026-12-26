@@ -48,8 +48,7 @@ public class BasePoolingDataSourceIT {
 				.password(dataSourceInfo.getPassword())
 				.build();
 
-		PoolingDataSourceParameters poolParameters = createParameters();
-		this.dataSource = new UnmanagedPoolingDataSource(nonPooling, poolParameters);
+		this.dataSource = new UnmanagedPoolingDataSource(nonPooling, 2, 3, QUEUE_WAIT_TIME, true, null);
 	}
 
 	@AfterEach
@@ -57,14 +56,6 @@ public class BasePoolingDataSourceIT {
 		if (dataSource != null) {
 			dataSource.close();
 		}
-	}
-
-	protected PoolingDataSourceParameters createParameters() {
-		PoolingDataSourceParameters poolParameters = new PoolingDataSourceParameters();
-		poolParameters.setMinConnections(2);
-		poolParameters.setMaxConnections(3);
-		poolParameters.setMaxQueueWaitTime(QUEUE_WAIT_TIME);
-		return poolParameters;
 	}
 
 }

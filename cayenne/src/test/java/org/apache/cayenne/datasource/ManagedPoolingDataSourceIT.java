@@ -53,13 +53,8 @@ public class ManagedPoolingDataSourceIT {
 		this.poolSize = 4;
 		this.dataSourceManager = new OnOffDataSourceManager();
 
-		PoolingDataSourceParameters parameters = new PoolingDataSourceParameters();
-		parameters.setMaxConnections(poolSize);
-		parameters.setMinConnections(poolSize / 2);
-		parameters.setMaxQueueWaitTime(1000);
-		parameters.setValidationQuery("SELECT 1");
-        UnmanagedPoolingDataSource unmanagedPool =
-                new UnmanagedPoolingDataSource(dataSourceManager.dataSource, parameters);
+		UnmanagedPoolingDataSource unmanagedPool = new UnmanagedPoolingDataSource(
+				dataSourceManager.dataSource, poolSize / 2, poolSize, 1000, true, "SELECT 1");
 		this.managedPool = new ManagedPoolingDataSource(unmanagedPool, 10000);
 	}
 

@@ -95,8 +95,8 @@ public class UnmanagedPoolingDataSource implements DataSource, AutoCloseable {
     private final int maxIdleConnections;
     private final int minConnections;
     private final int maxConnections;
-    private final String validationQuery;
     private final boolean validateConnections;
+    private final String validationQuery;
 
     private final Map<PoolAwareConnection, Object> pool;
 
@@ -104,10 +104,18 @@ public class UnmanagedPoolingDataSource implements DataSource, AutoCloseable {
         return min == max ? min : min + (int) Math.ceil((max - min) / 2d);
     }
 
-    public UnmanagedPoolingDataSource(DataSource nonPoolingDataSource, PoolingDataSourceParameters parameters) {
-
-        int minConnections = parameters.getMinConnections();
-        int maxConnections = parameters.getMaxConnections();
+    /**
+     * @param validateConnections whether to check connection health before handing a connection to the caller
+     * @param validationQuery     a SQL query to check connection health. If null, the connections are checked with
+     *                            {@link Connection#isValid(int)}.
+     */
+    UnmanagedPoolingDataSource(
+            DataSource nonPoolingDataSource,
+            int minConnections,
+            int maxConnections,
+            long maxQueueWaitTime,
+            boolean validateConnections,
+            String validationQuery) {
 
         // sanity check
         if (minConnections < 0) {
@@ -124,9 +132,9 @@ public class UnmanagedPoolingDataSource implements DataSource, AutoCloseable {
         }
 
         this.nonPoolingDataSource = nonPoolingDataSource;
-        this.maxQueueWaitTime = parameters.getMaxQueueWaitTime();
-        this.validationQuery = parameters.getValidationQuery();
-        this.validateConnections = parameters.isValidateConnections();
+        this.maxQueueWaitTime = maxQueueWaitTime;
+        this.validateConnections = validateConnections;
+        this.validationQuery = validationQuery;
         this.minConnections = minConnections;
         this.maxConnections = maxConnections;
         this.pool = new ConcurrentHashMap<>((int) (maxConnections / 0.75));

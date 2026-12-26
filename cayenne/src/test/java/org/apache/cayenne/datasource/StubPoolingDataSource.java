@@ -39,14 +39,8 @@ class StubPoolingDataSource extends UnmanagedPoolingDataSource {
     final AtomicInteger closeCalls = new AtomicInteger();
 
     StubPoolingDataSource(Connection... connections) {
-        super(new TestDataSource(), parameters());
+        super(new TestDataSource(), 0, 1, 0, true, null);
         this.connections.addAll(List.of(connections));
-    }
-
-    private static PoolingDataSourceParameters parameters() {
-        PoolingDataSourceParameters parameters = new PoolingDataSourceParameters();
-        parameters.setMaxConnections(1);
-        return parameters;
     }
 
     @Override

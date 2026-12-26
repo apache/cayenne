@@ -34,15 +34,6 @@ public class PoolingDataSource_FailingValidationQueryIT {
 	@RegisterExtension
 	static final CayenneTestsEnv env = CayenneTestsEnv.forProject(CayenneProjects.TESTMAP_PROJECT);
 
-	protected PoolingDataSourceParameters createParameters() {
-		PoolingDataSourceParameters poolParameters = new PoolingDataSourceParameters();
-		poolParameters.setMinConnections(2);
-		poolParameters.setMaxConnections(3);
-		poolParameters.setMaxQueueWaitTime(1000);
-		poolParameters.setValidationQuery("SELECT count(1) FROM NO_SUCH_TABLE");
-		return poolParameters;
-	}
-
 	@Test
 	public void constructor() {
 		assertThrows(CayenneRuntimeException.class, () -> {
@@ -53,8 +44,8 @@ public class PoolingDataSource_FailingValidationQueryIT {
 					.password(dataSourceInfo.getPassword())
 					.build();
 
-			PoolingDataSourceParameters poolParameters = createParameters();
-			UnmanagedPoolingDataSource ds = new UnmanagedPoolingDataSource(nonPooling, poolParameters);
+			UnmanagedPoolingDataSource ds = new UnmanagedPoolingDataSource(
+					nonPooling, 2, 3, 1000, true, "SELECT count(1) FROM NO_SUCH_TABLE");
 
 			// the exception should happen in the line above... this line is to
 			// prevent compiler warnings

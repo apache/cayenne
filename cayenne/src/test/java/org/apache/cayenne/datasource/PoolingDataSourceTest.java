@@ -44,7 +44,6 @@ import org.junit.jupiter.api.Test;
 public class PoolingDataSourceTest {
 
 	private DataSource nonPooling;
-	private PoolingDataSourceParameters params;
 
 	@BeforeEach
 	public void before() throws SQLException {
@@ -55,7 +54,6 @@ public class PoolingDataSourceTest {
 				return new TestConnection();
 			}
 		};
-		params = new PoolingDataSourceParameters();
 	}
 
 	@Test
@@ -63,9 +61,7 @@ public class PoolingDataSourceTest {
 
 		int max = 5;
 
-		params.setMinConnections(1);
-		params.setMaxConnections(max);
-		UnmanagedPoolingDataSource ds = new UnmanagedPoolingDataSource(nonPooling, params);
+		UnmanagedPoolingDataSource ds = new UnmanagedPoolingDataSource(nonPooling, 1, max, 0, true, null);
 
 		// opening and closing 'max' connections should fill the pool to the
 		// top...
@@ -99,9 +95,7 @@ public class PoolingDataSourceTest {
 
 		int min = 2;
 
-		params.setMinConnections(min);
-		params.setMaxConnections(min + 5);
-		UnmanagedPoolingDataSource ds = new UnmanagedPoolingDataSource(nonPooling, params);
+		UnmanagedPoolingDataSource ds = new UnmanagedPoolingDataSource(nonPooling, min, min + 5, 0, true, null);
 
 		// we start with a min number of connections
 		assertEquals(min, ds.poolSize());
@@ -133,9 +127,7 @@ public class PoolingDataSourceTest {
 
 		int max = 5;
 
-		params.setMinConnections(1);
-		params.setMaxConnections(max);
-		UnmanagedPoolingDataSource ds = new UnmanagedPoolingDataSource(nonPooling, params);
+		UnmanagedPoolingDataSource ds = new UnmanagedPoolingDataSource(nonPooling, 1, max, 0, true, null);
 
 		// opening and closing 'max' connections should fill the pool to the
 		// top...
@@ -155,10 +147,7 @@ public class PoolingDataSourceTest {
 
 		final ValidatedConnection[] connections = validConnections(4);
 
-		params.setMinConnections(4);
-		params.setMaxConnections(10);
-
-		UnmanagedPoolingDataSource ds = new UnmanagedPoolingDataSource(nonPooling, params) {
+		UnmanagedPoolingDataSource ds = new UnmanagedPoolingDataSource(nonPooling, 4, 10, 0, true, null) {
 
 			int i;
 
@@ -180,9 +169,7 @@ public class PoolingDataSourceTest {
 	@Test
 	public void getConnection_UpperCap() throws SQLException {
 		int max = 5;
-		params.setMaxConnections(max);
-		params.setMaxQueueWaitTime(1000);
-		UnmanagedPoolingDataSource ds = new UnmanagedPoolingDataSource(nonPooling, params);
+		UnmanagedPoolingDataSource ds = new UnmanagedPoolingDataSource(nonPooling, 0, max, 1000, true, null);
 
 		Connection[] unchecked = new Connection[max];
 
@@ -349,9 +336,8 @@ public class PoolingDataSourceTest {
 
 	@Test
 	public void getConnection_DiscardedWhileWaiting() throws Exception {
-		params.setMaxQueueWaitTime(500);
 		TestConnection physical = new TestConnection();
-		UnmanagedPoolingDataSource ds = poolOf(physical);
+		UnmanagedPoolingDataSource ds = poolOf(physical, 500, true);
 
 		Connection c1 = ds.getConnection();
 
@@ -391,9 +377,8 @@ public class PoolingDataSourceTest {
 
 	@Test
 	public void getConnection_NoValidation() throws SQLException {
-		params.setValidateConnections(false);
 		LostConnection physical = new LostConnection();
-		UnmanagedPoolingDataSource ds = poolOf(physical);
+		UnmanagedPoolingDataSource ds = poolOf(physical, 0, false);
 
 		PoolAwareConnection c = (PoolAwareConnection) ds.getConnection();
 		assertSame(physical, c.getConnection());
@@ -401,8 +386,13 @@ public class PoolingDataSourceTest {
 
 	// a pool of a single connection, that is the given one at first, and a new one after it is discarded
 	private UnmanagedPoolingDataSource poolOf(TestConnection physical) {
-		params.setMinConnections(1);
-		params.setMaxConnections(1);
+		return poolOf(physical, 0, true);
+	}
+
+	private UnmanagedPoolingDataSource poolOf(
+			TestConnection physical,
+			long maxQueueWaitTime,
+			boolean validateConnections) {
 
 		Queue<Connection> connections = new ArrayDeque<>();
 		connections.add(physical);
@@ -413,7 +403,7 @@ public class PoolingDataSourceTest {
 			public Connection getConnection() {
 				return connections.remove();
 			}
-		}, params);
+		}, 1, 1, maxQueueWaitTime, validateConnections, null);
 	}
 
 	ValidatedConnection[] validConnections(int size) {

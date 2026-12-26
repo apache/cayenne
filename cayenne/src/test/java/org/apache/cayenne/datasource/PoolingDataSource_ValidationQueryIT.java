@@ -26,15 +26,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class PoolingDataSource_ValidationQueryIT extends BasePoolingDataSourceIT {
 
-	@Override
-	protected PoolingDataSourceParameters createParameters() {
-		PoolingDataSourceParameters params = super.createParameters();
-		params.setValidationQuery("SELECT count(1) FROM ARTIST");
-		return params;
-	}
-
 	@Test
 	public void getConnection_ValidationQuery() throws Exception {
+
+		dataSource.close();
+		dataSource = new UnmanagedPoolingDataSource(
+				nonPooling, 2, 3, QUEUE_WAIT_TIME, true, "SELECT count(1) FROM ARTIST");
 
 		assertEquals(2, dataSource.poolSize());
 		assertEquals(2, dataSource.availableSize());

@@ -71,11 +71,8 @@ public class PoolingDataSource_LostConnectionIT extends BasePoolingDataSourceIT 
 
     @Test
     public void lostInPool_NoValidation_NothingCommitted() throws SQLException {
-        PoolingDataSourceParameters parameters = createParameters();
-        parameters.setValidateConnections(false);
-
         dataSource.close();
-        dataSource = new UnmanagedPoolingDataSource(nonPooling, parameters);
+        dataSource = new UnmanagedPoolingDataSource(nonPooling, 2, 3, QUEUE_WAIT_TIME, false, null);
         killPooledSessions();
 
         try (Connection c = dataSource.getConnection()) {
@@ -104,11 +101,8 @@ public class PoolingDataSource_LostConnectionIT extends BasePoolingDataSourceIT 
 
     @Test
     public void lostInPool_ValidationQuery() throws SQLException {
-        PoolingDataSourceParameters parameters = createParameters();
-        parameters.setValidationQuery("SELECT 1");
-
         dataSource.close();
-        dataSource = new UnmanagedPoolingDataSource(nonPooling, parameters);
+        dataSource = new UnmanagedPoolingDataSource(nonPooling, 2, 3, QUEUE_WAIT_TIME, true, "SELECT 1");
         killPooledSessions();
 
         // the caller must not notice anything

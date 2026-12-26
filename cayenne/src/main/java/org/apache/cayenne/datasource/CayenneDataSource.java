@@ -279,16 +279,13 @@ public class CayenneDataSource {
         }
 
         private DataSource pool(DataSource nonPooling) {
-
-            PoolingDataSourceParameters parameters = new PoolingDataSourceParameters();
-            parameters.setMinConnections(minConnections);
-            parameters.setMaxConnections(maxConnections);
-            parameters.setMaxQueueWaitTime(
-                    maxQueueWaitTime != null ? maxQueueWaitTime : UnmanagedPoolingDataSource.MAX_QUEUE_WAIT_DEFAULT);
-            parameters.setValidationQuery(validationQuery);
-            parameters.setValidateConnections(validateConnections);
-
-            return new ManagedPoolingDataSource(new UnmanagedPoolingDataSource(nonPooling, parameters));
+            return new ManagedPoolingDataSource(new UnmanagedPoolingDataSource(
+                    nonPooling,
+                    minConnections,
+                    maxConnections,
+                    maxQueueWaitTime != null ? maxQueueWaitTime : UnmanagedPoolingDataSource.MAX_QUEUE_WAIT_DEFAULT,
+                    validateConnections,
+                    validationQuery));
         }
 
         private Driver loadDriver() {
