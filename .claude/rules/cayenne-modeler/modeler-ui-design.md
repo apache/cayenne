@@ -101,8 +101,9 @@ not in a modeless dialog. The dock is `ui.dock.Dock`, from `MainFrame.getDock()`
 - Register the tool in `Application` on startup. Open it with `show(id)`. Its menu or shortcut action
   calls `toggle(id)`.
 - A tool that lists project objects (Problems, Search) shows them with `toolkit.rows.ObjectRowList`: the icon and the
-  name of an object, then, right after the name and muted, the count of a group and the message or details. Members
-  have the icons of `IconFactory.iconForObject(..)`. The icons with a "+" are only for the actions that create objects.
+  name of an object, then, right after the name and muted, the message or details. Counts are shown only in the
+  toolbar, not on the rows. Members have the icons of `IconFactory.iconForObject(..)`. The icons with a "+" are only for
+  the actions that create objects.
 
 One tool is visible at a time. The dock is mounted in the frame only while a tool is open. A `−` glyph at the right end
 of the tab strip closes all tools at once. Esc in a tool returns the focus to the editor. `DockPrefs` saves the open tools and the

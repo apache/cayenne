@@ -519,7 +519,7 @@ public class DbImportChangesPanel extends AppPanel implements DockTool {
         return pending.stream().mapToInt(l -> l.changes().selectedCount()).sum();
     }
 
-    static String countOf(int changes) {
+    private static String countOf(int changes) {
         return changes == 1 ? "1 change" : changes + " changes";
     }
 

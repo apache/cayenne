@@ -21,9 +21,9 @@ package org.apache.cayenne.modeler.toolkit.rows;
 import javax.swing.Icon;
 
 /**
- * A row of an {@link ObjectRowList}: the icon and the name of a project object, optionally followed by the count of the
- * rows under it, a text about the object, and an action. A click on a row selects and activates it. A row that has
- * others under it can have an arrow that collapses it.
+ * A row of an {@link ObjectRowList}: the icon and the name of a project object, optionally followed by a text about
+ * the object, and an action. A click on a row selects and activates it. A row that has others under it can have an
+ * arrow that collapses it.
  */
 public class ObjectRow {
 
@@ -34,7 +34,6 @@ public class ObjectRow {
     private final Runnable onActivate;
 
     private boolean note;
-    private String count;
     private String text;
 
     private boolean collapsed;
@@ -70,11 +69,6 @@ public class ObjectRow {
     public ObjectRow collapsible(boolean collapsed, Runnable onToggle) {
         this.collapsed = collapsed;
         this.onToggle = onToggle;
-        return this;
-    }
-
-    public ObjectRow count(int count) {
-        this.count = String.valueOf(count);
         return this;
     }
 
@@ -121,10 +115,6 @@ public class ObjectRow {
 
     boolean isNote() {
         return note;
-    }
-
-    String count() {
-        return count;
     }
 
     boolean isCollapsible() {

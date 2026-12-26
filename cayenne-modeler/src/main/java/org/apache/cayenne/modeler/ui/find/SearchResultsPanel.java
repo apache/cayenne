@@ -159,7 +159,7 @@ public class SearchResultsPanel extends AppPanel implements DockTool {
 
         List<ObjectRow> rows = new ArrayList<>();
         groups.forEach((map, owners) -> {
-            rows.add(groupRow(0, map, owners.values().stream().mapToInt(List::size).sum()));
+            rows.add(groupRow(0, map));
             if (!collapsed.contains(map)) {
                 owners.forEach((owner, objects) -> addOwnerRows(rows, owner, objects));
             }
@@ -173,7 +173,7 @@ public class SearchResultsPanel extends AppPanel implements DockTool {
         boolean ownerFound = objects.getFirst() == owner;
         List<Object> members = ownerFound ? objects.subList(1, objects.size()) : objects;
 
-        ObjectRow ownerRow = members.isEmpty() ? row(1, owner) : groupRow(1, owner, objects.size());
+        ObjectRow ownerRow = members.isEmpty() ? row(1, owner) : groupRow(1, owner);
         rows.add(ownerFound ? ownerRow.text(SearchResultDetails.of(owner)) : ownerRow);
 
         if (!collapsed.contains(owner)) {
@@ -186,8 +186,8 @@ public class SearchResultsPanel extends AppPanel implements DockTool {
                 () -> navigateTo(object));
     }
 
-    private ObjectRow groupRow(int level, Object object, int count) {
-        return row(level, object).count(count).collapsible(collapsed.contains(object), () -> toggle(object));
+    private ObjectRow groupRow(int level, Object object) {
+        return row(level, object).collapsible(collapsed.contains(object), () -> toggle(object));
     }
 
     private void toggle(Object object) {

@@ -61,7 +61,6 @@ class DbImportChangesRenderer extends JPanel implements ListCellRenderer<DbImpor
 
     private final Font font;
     private final Font removedFont;
-    private final Font mono;
 
     DbImportChangesRenderer() {
         this.toggle = new JLabel();
@@ -73,11 +72,12 @@ class DbImportChangesRenderer extends JPanel implements ListCellRenderer<DbImpor
 
         this.font = name.getFont();
         this.removedFont = font.deriveFont(Map.of(TextAttribute.STRIKETHROUGH, TextAttribute.STRIKETHROUGH_ON));
-        this.mono = Fonts.monospacedBeside(detail, Font.PLAIN);
 
         setLayout(new BoxLayout(this, BoxLayout.X_AXIS));
         fixWidth(toggle, TOGGLE_WIDTH);
         checkBox.setOpaque(false);
+
+        detail.setFont(Fonts.monospacedBeside(detail, Font.PLAIN));
 
         // takes the remaining width, and is cut at the end when it doesn't fit
         detail.setMinimumSize(new Dimension(0, HEIGHT));
@@ -155,7 +155,6 @@ class DbImportChangesRenderer extends JPanel implements ListCellRenderer<DbImpor
         name.setForeground(foreground);
 
         detail.setText(row.detail());
-        detail.setFont(row.level() == 0 ? font : mono);
         detail.setForeground(selected ? foreground : UIManager.getColor("Label.disabledForeground"));
 
         reason.setText(row.reason());

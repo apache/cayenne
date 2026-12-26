@@ -165,13 +165,7 @@ class DbImportChangesRow {
     }
 
     String detail() {
-        if (level > 0) {
-            return change != null ? change.detail() : "";
-        }
-
-        int selected = (int) covered.stream().filter(changes::isSelected).count();
-        String count = DbImportChangesPanel.countOf(covered.size());
-        return selected == covered.size() ? count : selected + " of " + count;
+        return change != null ? change.detail() : "";
     }
 
     /**

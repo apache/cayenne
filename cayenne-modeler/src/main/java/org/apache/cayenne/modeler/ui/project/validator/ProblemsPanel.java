@@ -332,7 +332,7 @@ public class ProblemsPanel extends AppPanel implements DockTool {
         cards.show(content, rows.isEmpty() ? EMPTY_CARD : LIST_CARD);
     }
 
-    // a header with the number of the problems under it. A single problem of the object itself is shown on the header
+    // a header of the problems under it. A single problem of the object itself is shown on the header
     private ObjectRow groupRow(
             int level,
             String key,
@@ -343,7 +343,7 @@ public class ProblemsPanel extends AppPanel implements DockTool {
             ValidationFailure failure) {
 
         ObjectRow row = new ObjectRow(level, key, IconFactory.iconForObject(object), name,
-                failure != null ? () -> navigateTo(failure) : () -> navigateToObject(object)).count(count);
+                failure != null ? () -> navigateTo(failure) : () -> navigateToObject(object));
 
         // nothing to collapse if the only problem is on the header
         if (count > (failure != null ? 1 : 0)) {

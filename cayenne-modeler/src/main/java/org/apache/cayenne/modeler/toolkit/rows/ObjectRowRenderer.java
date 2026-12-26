@@ -49,14 +49,12 @@ class ObjectRowRenderer extends JPanel implements ListCellRenderer<ObjectRow> {
 
     private final JLabel toggle;
     private final JLabel name;
-    private final JLabel count;
     private final JLabel text;
     private final JLabel action;
 
     ObjectRowRenderer() {
         this.toggle = new JLabel();
         this.name = label();
-        this.count = label();
         this.text = label();
         this.action = new JLabel("", JLabel.CENTER);
 
@@ -73,7 +71,6 @@ class ObjectRowRenderer extends JPanel implements ListCellRenderer<ObjectRow> {
         add(toggle);
         add(name);
         add(Box.createHorizontalStrut(8));
-        add(count);
         add(text);
         add(action);
     }
@@ -131,10 +128,6 @@ class ObjectRowRenderer extends JPanel implements ListCellRenderer<ObjectRow> {
         name.setForeground(selection != null
                 ? selection
                 : row.isNote() ? muted : UIManager.getColor("Label.foreground"));
-
-        count.setText(row.count());
-        count.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, row.count() != null ? 8 : 0));
-        count.setForeground(selection != null ? selection : muted);
 
         text.setText(row.text());
         text.setForeground(selection != null ? selection : muted);
