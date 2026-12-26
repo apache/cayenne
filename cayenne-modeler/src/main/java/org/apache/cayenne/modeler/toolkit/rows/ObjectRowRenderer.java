@@ -21,7 +21,6 @@ package org.apache.cayenne.modeler.toolkit.rows;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
-import java.awt.Font;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -31,7 +30,6 @@ import javax.swing.JPanel;
 import javax.swing.ListCellRenderer;
 import javax.swing.UIManager;
 
-import org.apache.cayenne.modeler.toolkit.Fonts;
 import org.apache.cayenne.modeler.toolkit.RowBackgrounds;
 import org.apache.cayenne.modeler.toolkit.icon.IconFactory;
 
@@ -55,17 +53,12 @@ class ObjectRowRenderer extends JPanel implements ListCellRenderer<ObjectRow> {
     private final JLabel text;
     private final JLabel action;
 
-    private final Font nameFont;
-    private final Font noteFont;
-
     ObjectRowRenderer() {
         this.toggle = new JLabel();
         this.name = label();
         this.count = label();
         this.text = label();
         this.action = new JLabel("", JLabel.CENTER);
-        this.nameFont = Fonts.monospacedBeside(name, Font.PLAIN);
-        this.noteFont = name.getFont();
 
         setLayout(new BoxLayout(this, BoxLayout.X_AXIS));
 
@@ -135,7 +128,6 @@ class ObjectRowRenderer extends JPanel implements ListCellRenderer<ObjectRow> {
 
         name.setIcon(row.icon());
         name.setText(row.name());
-        name.setFont(row.isNote() ? noteFont : nameFont);
         name.setForeground(selection != null
                 ? selection
                 : row.isNote() ? muted : UIManager.getColor("Label.foreground"));

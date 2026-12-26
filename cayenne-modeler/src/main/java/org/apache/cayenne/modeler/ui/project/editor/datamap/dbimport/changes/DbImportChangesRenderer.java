@@ -68,8 +68,8 @@ class DbImportChangesRenderer extends JPanel implements ListCellRenderer<DbImpor
     private final JLabel reason;
 
     private final Font font;
+    private final Font removedFont;
     private final Font mono;
-    private final Font removedMono;
 
     // where the names end, from the left edge of the list
     private int nameEnd;
@@ -84,8 +84,8 @@ class DbImportChangesRenderer extends JPanel implements ListCellRenderer<DbImpor
         this.reason = label();
 
         this.font = name.getFont();
-        this.mono = Fonts.monospacedBeside(name, Font.PLAIN);
-        this.removedMono = mono.deriveFont(Map.of(TextAttribute.STRIKETHROUGH, TextAttribute.STRIKETHROUGH_ON));
+        this.removedFont = font.deriveFont(Map.of(TextAttribute.STRIKETHROUGH, TextAttribute.STRIKETHROUGH_ON));
+        this.mono = Fonts.monospacedBeside(detail, Font.PLAIN);
         this.nameEnd = NAME_MIN_END;
 
         setLayout(new BoxLayout(this, BoxLayout.X_AXIS));
@@ -132,7 +132,7 @@ class DbImportChangesRenderer extends JPanel implements ListCellRenderer<DbImpor
     }
 
     private int nameEnd(DbImportChangesRow row) {
-        return row.level() * INDENT + name.getFontMetrics(mono).stringWidth(row.name());
+        return row.level() * INDENT + name.getFontMetrics(font).stringWidth(row.name());
     }
 
     boolean isNameCut(DbImportChangesRow row) {
@@ -182,7 +182,7 @@ class DbImportChangesRenderer extends JPanel implements ListCellRenderer<DbImpor
         icon.setIcon(row.icon());
 
         name.setText(row.name());
-        name.setFont(row.type() == DbImportChange.Type.REMOVE ? removedMono : mono);
+        name.setFont(row.type() == DbImportChange.Type.REMOVE ? removedFont : font);
         name.setForeground(foreground);
         fixWidth(name, nameEnd - row.level() * INDENT);
 

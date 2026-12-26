@@ -14,10 +14,11 @@ into new code just because it's nearby. The reference implementation is the `dbi
 
 ## 1. Code reads as code
 
-Anything the user would type in code or XML is set in a monospaced font: entity, attribute and relationship
-names, Java classes, DB paths, regexes, qualifiers, SQL. This includes the project tree. Prose (labels,
-messages, hints) stays in the UI font. The two are a bundled pair designed to be used together, Inter and JetBrains
-Mono, so they match in letter height and weight. Code set among UI-font text uses `Fonts.monospacedBeside(c, style)`,
+Code that the user reads or edits as code is set in a monospaced font: SQL, qualifiers and other expressions,
+regexes, DB types and joins, logs. Names of project objects (DataMaps, entities, attributes, relationships, etc.) in
+trees, lists and tables are labels, and stay in the UI font, same as prose (messages, hints). This includes the project
+tree and the docked tools. The two fonts are a bundled pair designed to be used together, Inter and JetBrains Mono, so
+they match in letter height and weight. Code set among UI-font text uses `Fonts.monospacedBeside(c, style)`,
 half a point smaller than the component's font, as monospaced letters are wider and look larger. All-code blocks
 (editors, logs) use `Fonts.monospaced(style, size)`.
 
