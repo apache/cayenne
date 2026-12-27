@@ -19,6 +19,8 @@
 
 package org.apache.cayenne.project.xml;
 
+import java.util.Locale;
+
 import org.apache.cayenne.map.DataMap;
 import org.apache.cayenne.map.DeleteRule;
 import org.apache.cayenne.map.ObjEntity;
@@ -85,7 +87,7 @@ public class ObjRelationshipHandler extends NamespaceAwareNestedTagHandler {
         objRelationship.setTargetEntityName(attributes.getValue("target"));
         String deleteRule = attributes.getValue("deleteRule");
         if (deleteRule != null) {
-            objRelationship.setDeleteRule(DeleteRule.valueOf(deleteRule.toUpperCase()));
+            objRelationship.setDeleteRule(DeleteRule.valueOf(deleteRule.toUpperCase(Locale.ROOT)));
         }
         objRelationship.setUsedForLocking("true".equals(attributes.getValue("lock")));
         objRelationship.setDeferredDbRelationshipPath((attributes.getValue("dbRelationshipPath")));
