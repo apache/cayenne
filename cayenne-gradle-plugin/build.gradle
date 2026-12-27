@@ -47,6 +47,11 @@ dependencies {
     implementation localGroovy()
 }
 
+javadoc {
+    // same as "doclint" of the Maven javadoc plugin in the root pom.xml
+    options.addBooleanOption('Xdoclint:none', true)
+}
+
 test {
     useJUnitPlatform()
     systemProperty 'cayenne.testProjectsDir', layout.buildDirectory.dir('test-projects').get().asFile.absolutePath
