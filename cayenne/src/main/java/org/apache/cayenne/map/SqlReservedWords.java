@@ -19,6 +19,7 @@
 
 package org.apache.cayenne.map;
 
+import java.util.Locale;
 import java.util.Set;
 
 /**
@@ -71,7 +72,7 @@ final class SqlReservedWords {
             "ZONE");
 
     static boolean isReserved(String word) {
-        return WORDS.contains(word.toUpperCase());
+        return WORDS.contains(word.toUpperCase(Locale.ROOT));
     }
 
     private SqlReservedWords() {
