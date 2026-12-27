@@ -31,6 +31,7 @@ import org.apache.cayenne.map.DbJoin;
 import org.apache.cayenne.map.DbRelationship;
 import org.apache.cayenne.modeler.Application;
 import org.apache.cayenne.modeler.CliArgs;
+import org.apache.cayenne.modeler.EventDispatchThreadExtension;
 import org.apache.cayenne.modeler.event.display.EditorHighlights;
 import org.apache.cayenne.modeler.event.display.EditorPart;
 import org.apache.cayenne.modeler.event.model.DataMapEvent;
@@ -52,11 +53,14 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import javax.swing.LookAndFeel;
-import javax.swing.SwingUtilities;
+import javax.swing.Timer;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
+import java.awt.SecondaryLoop;
+import java.awt.Toolkit;
 import java.sql.Types;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -67,6 +71,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+@ExtendWith(EventDispatchThreadExtension.class)
 public class DbImportChangesPanelTest {
 
     // the rows of the test changes
@@ -274,13 +279,13 @@ public class DbImportChangesPanelTest {
     }
 
     @Test
-    public void refresh() throws Exception {
+    public void refresh() {
         DataMap a = addMap("a");
         DataMap b = addMap("b");
         assertFalse(panel.refreshButton().isVisible());
 
         // the import fails, as the DataMaps have no import settings
-        SwingUtilities.invokeAndWait(() -> panel.run(Map.of(a, new DBConnector(), b, new DBConnector())));
+        panel.run(Map.of(a, new DBConnector(), b, new DBConnector()));
         waitForImport();
         assertTrue(panel.warning().contains("“a”"), panel.warning());
         assertTrue(panel.warning().contains("“b”"), panel.warning());
@@ -288,27 +293,30 @@ public class DbImportChangesPanelTest {
 
         // only the DataMaps that are still in the project are imported again
         project.getDataMaps().remove(b);
-        SwingUtilities.invokeAndWait(() -> {
-            show(loaded(a));
-            assertTrue(panel.refreshButton().isVisible());
+        show(loaded(a));
+        assertTrue(panel.refreshButton().isVisible());
 
-            panel.refreshButton().doClick();
-            assertEquals("Reading the database schema…", panel.message());
-            assertFalse(panel.refreshButton().isVisible());
-        });
+        panel.refreshButton().doClick();
+        assertEquals("Reading the database schema…", panel.message());
+        assertFalse(panel.refreshButton().isVisible());
         waitForImport();
         assertEquals("", panel.warning());
         assertEquals("No DB Import configuration in “a”. See Logs for details.", panel.messageDetail());
     }
 
-    private void waitForImport() throws Exception {
-        String[] message = new String[1];
+    // the import reports its result on the event dispatch thread, so keep processing the events while waiting
+    private void waitForImport() {
+        SecondaryLoop loop = Toolkit.getDefaultToolkit().getSystemEventQueue().createSecondaryLoop();
         long end = System.currentTimeMillis() + 10_000;
-        do {
-            Thread.sleep(20);
-            SwingUtilities.invokeAndWait(() -> message[0] = panel.message());
-        } while (message[0].startsWith("Reading") && System.currentTimeMillis() < end);
-        assertEquals("Can’t load the database schema", message[0]);
+        Timer timer = new Timer(20, e -> {
+            if (!panel.message().startsWith("Reading") || System.currentTimeMillis() >= end) {
+                loop.exit();
+            }
+        });
+        timer.start();
+        loop.enter();
+        timer.stop();
+        assertEquals("Can’t load the database schema", panel.message());
     }
 
     @Test

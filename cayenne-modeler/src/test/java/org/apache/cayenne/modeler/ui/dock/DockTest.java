@@ -19,12 +19,14 @@
 package org.apache.cayenne.modeler.ui.dock;
 
 import com.formdev.flatlaf.FlatLightLaf;
+import org.apache.cayenne.modeler.EventDispatchThreadExtension;
 import org.apache.cayenne.modeler.pref.InMemoryPreferences;
 import org.apache.cayenne.modeler.pref.adapters.DockPrefs;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import javax.swing.JComponent;
 import javax.swing.JLabel;
@@ -49,6 +51,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+@ExtendWith(EventDispatchThreadExtension.class)
 public class DockTest {
 
     private static LookAndFeel originalLookAndFeel;
