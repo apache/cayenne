@@ -101,7 +101,15 @@ public class DB2DatabaseFactory extends BaseDatabaseFactory {
                 updateBatchTranslator,
                 deleteBatchTranslator,
                 createExtendedTypes(),
-                rowReaderFactory);
+                rowReaderFactory,
+                isLinuxUnixWindows(md));
+    }
+
+    // DB2 for Linux, UNIX and Windows adds the platform to the name, e.g. "DB2/LINUXX8664" or "DB2/NT64". The name is
+    // "DB2 UDB for AS/400" on IBM i, and "DB2" on z/OS.
+    static boolean isLinuxUnixWindows(DatabaseMetaData md) throws SQLException {
+        String dbName = md.getDatabaseProductName();
+        return dbName != null && dbName.toUpperCase().startsWith("DB2/");
     }
 
     @Override

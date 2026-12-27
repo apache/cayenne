@@ -62,6 +62,7 @@ CAY-3099 CayenneModeler: "Configure Connection" for a DataMap fails unless the d
 CAY-3100 CayenneModeler: connection dialog preselects the last-used DataSource, not the DataMap's own
 CAY-3106 DB columns that start with digits produce invalid ObjAttributes
 CAY-3119 DB2: schema generation fails on nullable unique columns, java.time types don't work
+CAY-3122 DB2: dbsync leaves tables in "reorg pending" state after altering columns
 
 ----------------------------------
 Release: 5.0-RC2

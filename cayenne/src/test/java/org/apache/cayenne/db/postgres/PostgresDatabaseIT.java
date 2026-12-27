@@ -88,9 +88,10 @@ public class PostgresDatabaseIT {
         CompiledTable table = compile(e);
 
         // the auto-increment variant is selected for generated columns only
-        assertEquals(List.of("ALTER TABLE Test ALTER plain TYPE integer"), ddl.modifyColumnType(table.column("plain")));
+        assertEquals(List.of("ALTER TABLE Test ALTER plain TYPE integer"),
+                ddl.modifyColumnType(table.column("plain"), table.column("plain")));
         assertEquals(List.of("ALTER TABLE Test ALTER generated TYPE serial"),
-                ddl.modifyColumnType(table.column("generated")));
+                ddl.modifyColumnType(table.column("generated"), table.column("generated")));
     }
 
     @Test

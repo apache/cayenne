@@ -160,7 +160,7 @@ public class SQLServerDDLGenerator extends GenericDDLGenerator {
     }
 
     @Override
-    public List<String> modifyColumnType(CompiledColumn column) {
+    public List<String> modifyColumnType(CompiledColumn original, CompiledColumn column) {
         CompiledTable table = column.table();
         IdentifierQuotes quotes = quotes(table);
         return List.of("ALTER TABLE " + quotes.quotedFQN(table) + " ALTER COLUMN " + quotes.quoted(column.name())

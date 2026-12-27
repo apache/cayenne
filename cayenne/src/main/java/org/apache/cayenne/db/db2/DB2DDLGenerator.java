@@ -26,6 +26,7 @@ import org.apache.cayenne.map.compiled.CompiledColumn;
 import org.apache.cayenne.map.compiled.CompiledTable;
 
 import java.sql.Types;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -37,11 +38,19 @@ import java.util.stream.Collectors;
  */
 public class DB2DDLGenerator extends GenericDDLGenerator {
 
-    public DB2DDLGenerator(IdentifierQuotes identifierQuotes) {
-        super(identifierQuotes);
-    }
-
     private static final String FOR_BIT_DATA_SUFFIX = " FOR BIT DATA";
+
+    private final boolean reorgAfterAlter;
+
+    /**
+     * @param reorgAfterAlter whether to reorganize a table after the changes that make DB2 block access to its data.
+     *                        Should only be true for DB2 for Linux, UNIX and Windows, as the SQL to do that is specific
+     *                        to it.
+     */
+    public DB2DDLGenerator(IdentifierQuotes identifierQuotes, boolean reorgAfterAlter) {
+        super(identifierQuotes);
+        this.reorgAfterAlter = reorgAfterAlter;
+    }
 
     @Override
     protected NativeColumnType[] createNativeTypes() {
@@ -162,11 +171,46 @@ public class DB2DDLGenerator extends GenericDDLGenerator {
     }
 
     @Override
-    public List<String> modifyColumnType(CompiledColumn column) {
+    public List<String> modifyColumnType(CompiledColumn original, CompiledColumn column) {
         CompiledTable table = column.table();
         IdentifierQuotes quotes = quotes(table);
-        return List.of("ALTER TABLE " + quotes.quotedFQN(table) + " ALTER COLUMN " + quotes.quoted(column.name())
-                + " SET DATA TYPE " + columnType(column));
+        List<String> sql = List.of("ALTER TABLE " + quotes.quotedFQN(table) + " ALTER COLUMN "
+                + quotes.quoted(column.name()) + " SET DATA TYPE " + columnType(column));
+
+        return isLongerVarchar(original, column) ? sql : withReorg(table, sql);
+    }
+
+    // DB2 doesn't block the table after making a VARCHAR longer (but does after making it shorter), so an expensive
+    // table rewrite can be avoided
+    private static boolean isLongerVarchar(CompiledColumn original, CompiledColumn column) {
+        return original.jdbcType() == Types.VARCHAR
+                && column.jdbcType() == Types.VARCHAR
+                && original.maxLength() > 0
+                && column.maxLength() >= original.maxLength();
+    }
+
+    @Override
+    public List<String> modifyTableDropColumn(CompiledTable table, String columnName) {
+        return withReorg(table, super.modifyTableDropColumn(table, columnName));
+    }
+
+    @Override
+    public List<String> modifyColumnNullable(CompiledColumn column) {
+        return withReorg(column.table(), super.modifyColumnNullable(column));
+    }
+
+    // Some of the ALTERs leave the table in the "reorg pending" state, and DB2 rejects most of the operations on it
+    // (SQLCODE -668, reason code 7) until it is reorganized. REORG is a DB2 command, so it has to go through ADMIN_CMD.
+    private List<String> withReorg(CompiledTable table, List<String> alterSql) {
+        if (!reorgAfterAlter) {
+            return alterSql;
+        }
+
+        String tableName = quotes(table).quotedFQN(table).replace("'", "''");
+
+        List<String> sql = new ArrayList<>(alterSql);
+        sql.add("CALL SYSPROC.ADMIN_CMD('REORG TABLE " + tableName + "')");
+        return sql;
     }
 
     @Override

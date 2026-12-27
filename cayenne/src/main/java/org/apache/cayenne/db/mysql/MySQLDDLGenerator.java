@@ -209,7 +209,7 @@ public class MySQLDDLGenerator extends GenericDDLGenerator {
     }
 
     @Override
-    public List<String> modifyColumnType(CompiledColumn column) {
+    public List<String> modifyColumnType(CompiledColumn original, CompiledColumn column) {
         CompiledTable table = column.table();
         IdentifierQuotes quotes = quotes(table);
         // http://dev.mysql.com/tech-resources/articles/mysql-cluster-50.html

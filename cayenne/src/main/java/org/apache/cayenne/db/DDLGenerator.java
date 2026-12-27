@@ -87,8 +87,11 @@ public interface DDLGenerator {
      * "modifyColumn" methods, takes the column in its target state, and changes one aspect of the database column to
      * match it. A database that can only redefine the whole column may change the other aspects too, also to match
      * the column.
+     *
+     * @param original the column as it is in the database before the change
+     * @param column   the column in its target state
      */
-    List<String> modifyColumnType(CompiledColumn column);
+    List<String> modifyColumnType(CompiledColumn original, CompiledColumn column);
 
     /**
      * Returns the DDL to make an existing column NOT NULL or nullable, as defined by

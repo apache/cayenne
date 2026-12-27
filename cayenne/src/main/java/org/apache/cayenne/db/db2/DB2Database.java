@@ -49,6 +49,11 @@ import java.sql.Types;
  */
 public class DB2Database extends GenericDatabase {
 
+    private final boolean reorgAfterAlter;
+
+    /**
+     * @param reorgAfterAlter see {@link DB2DDLGenerator#DB2DDLGenerator(IdentifierQuotes, boolean)}
+     */
     public DB2Database(
             String name,
             DataSource dataSource,
@@ -61,7 +66,8 @@ public class DB2Database extends GenericDatabase {
             BatchTranslator<UpdateBatch> updateBatchTranslator,
             BatchTranslator<DeleteBatch> deleteBatchTranslator,
             ExtendedTypes extendedTypes,
-            RowReaderFactory rowReaderFactory) {
+            RowReaderFactory rowReaderFactory,
+            boolean reorgAfterAlter) {
         super(
                 name,
                 dataSource,
@@ -77,6 +83,7 @@ public class DB2Database extends GenericDatabase {
                 rowReaderFactory,
                 new IdentifierQuotes("\"", "\""));
         setSupportsGeneratedKeys(true);
+        this.reorgAfterAlter = reorgAfterAlter;
     }
 
     @Override
@@ -91,7 +98,7 @@ public class DB2Database extends GenericDatabase {
 
     @Override
     public DB2DDLGenerator getDDLGenerator() {
-        return new DB2DDLGenerator(getIdentifierQuotes());
+        return new DB2DDLGenerator(getIdentifierQuotes(), reorgAfterAlter);
     }
 
     /**

@@ -45,7 +45,9 @@ public class SetColumnTypeToDb extends AbstractToDbToken.Entity {
 
     @Override
     public List<String> createSql(Database database) {
-        return database.getDDLGenerator().modifyColumnType(CompiledModel.column(columnNew));
+        return database.getDDLGenerator().modifyColumnType(
+                CompiledModel.column(columnOriginal),
+                CompiledModel.column(columnNew));
     }
 
     @Override

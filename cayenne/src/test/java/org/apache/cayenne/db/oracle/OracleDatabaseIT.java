@@ -22,6 +22,7 @@ package org.apache.cayenne.db.oracle;
 import org.apache.cayenne.db.IdentifierQuotes;
 import org.apache.cayenne.map.DbAttribute;
 import org.apache.cayenne.map.DbEntity;
+import org.apache.cayenne.map.compiled.CompiledColumn;
 import org.apache.cayenne.unit.CayenneProjects;
 import org.apache.cayenne.unit.CayenneTestsEnv;
 import org.junit.jupiter.api.Test;
@@ -46,7 +47,8 @@ public class OracleDatabaseIT {
         c.setType(Types.TIMESTAMP);
         e.addAttribute(c);
 
-        assertEquals(List.of("ALTER TABLE Test MODIFY c TIMESTAMP"), ddl.modifyColumnType(compile(e).column("c")));
+        CompiledColumn column = compile(e).column("c");
+        assertEquals(List.of("ALTER TABLE Test MODIFY c TIMESTAMP"), ddl.modifyColumnType(column, column));
     }
 
     @Test
