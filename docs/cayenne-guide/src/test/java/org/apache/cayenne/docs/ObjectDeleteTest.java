@@ -68,31 +68,20 @@ public class ObjectDeleteTest extends BaseTest {
     }
 
     @Test
-    public void refreshList() {
-        // tag::refreshList[]
+    public void refreshContext() {
+        // tag::refreshContext[]
         List<Painting> paintings = ObjectSelect.of(Painting.class).select(context);
 
         ObjectDelete.of(Painting.class)
                 .where(Painting.GALLERY.dot(Gallery.NAME).eq("Prado"))
+                .refreshContext()
                 .update(context);
 
         paintings.removeIf(p -> p.getPersistenceState() == PersistenceState.TRANSIENT);
-        // end::refreshList[]
+        // end::refreshContext[]
 
         List<Painting> remaining = ObjectSelect.of(Painting.class).select(context);
         assertEquals(Set.copyOf(remaining), Set.copyOf(paintings));
         assertTrue(remaining.size() < 4);
-    }
-
-    @Test
-    public void databaseOnly() {
-        // tag::databaseOnly[]
-        ObjectDelete.of(Painting.class)
-                .where(Painting.GALLERY.isNull())
-                .databaseOnly()
-                .update(context);
-        // end::databaseOnly[]
-
-        assertEquals(3, ObjectSelect.of(Painting.class).selectCount(context));
     }
 }

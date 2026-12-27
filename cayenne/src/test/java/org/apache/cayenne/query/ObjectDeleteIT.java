@@ -26,6 +26,7 @@ import org.apache.cayenne.ObjectId;
 import org.apache.cayenne.PersistenceState;
 import org.apache.cayenne.access.DataContext;
 import org.apache.cayenne.access.DataRowStore;
+import org.apache.cayenne.access.ToManyHolder;
 import org.apache.cayenne.map.ObjEntity;
 import org.apache.cayenne.test.jdbc.TableHelper;
 import org.apache.cayenne.testdo.testmap.ArtGroup;
@@ -44,6 +45,7 @@ import java.sql.Types;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -391,7 +393,7 @@ public class ObjectDeleteIT {
         Artist unsaved = context.newObject(Artist.class);
         unsaved.setArtistName("new");
 
-        assertEquals(1, ObjectDelete.of(Artist.class).byId(1).update(context));
+        assertEquals(1, ObjectDelete.of(Artist.class).byId(1).refreshContext().update(context));
 
         assertEquals(PersistenceState.TRANSIENT, a1.getPersistenceState());
         assertNull(a1.getObjectContext());
@@ -413,22 +415,103 @@ public class ObjectDeleteIT {
         ArtGroup g2 = ObjectSelect.of(ArtGroup.class).byId(2).selectOne(context);
         assertEquals("G1", g2.getParentGroup().getName());
 
-        ObjectDelete.of(ArtGroup.class).byId(1).update(context);
+        ObjectDelete.of(ArtGroup.class).byId(1).refreshContext().update(context);
         assertEquals(PersistenceState.HOLLOW, g2.getPersistenceState());
         assertNull(g2.getParentGroup());
     }
 
     @Test
-    public void objectsInContext_DatabaseOnly() throws Exception {
+    public void objectsInContext_NoRefresh() throws Exception {
         createPaintings();
         DataContext context = env.context();
         Painting p1 = ObjectSelect.of(Painting.class).byId(1).selectOne(context);
 
-        assertEquals(1, ObjectDelete.of(Painting.class).byId(1).databaseOnly().update(context));
+        assertEquals(1, ObjectDelete.of(Painting.class).byId(1).update(context));
         assertEquals(PersistenceState.COMMITTED, p1.getPersistenceState());
         assertSame(context, p1.getObjectContext());
+        assertNotNull(context.getObjectStore().getDataRowCache().getCachedSnapshot(p1.getObjectId()));
         assertEquals(List.of(2, 3, 4, 5), paintings());
         assertEquals(List.of(3, 5), ids(tPaintingInfo));
+    }
+
+    @Test
+    public void relationshipsInContext() throws Exception {
+        createPaintings();
+        DataContext context = env.context();
+
+        Artist a1 = ObjectSelect.of(Artist.class).byId(1).selectOne(context);
+        Artist a2 = ObjectSelect.of(Artist.class).byId(2).selectOne(context);
+        Gallery g1 = ObjectSelect.of(Gallery.class).byId(1).selectOne(context);
+        Painting p2 = ObjectSelect.of(Painting.class).byId(2).selectOne(context);
+        assertEquals(2, a1.getPaintings().size());
+        assertEquals(2, g1.getPaintings().size());
+
+        ObjectDelete.of(Painting.class).byIds(1, 3).refreshContext().update(context);
+
+        assertEquals(List.of(p2), a1.getPaintings());
+        assertEquals(List.of(), g1.getPaintings());
+
+        // the unresolved ones stay this way
+        assertTrue(((ToManyHolder<?>) a2.getPaintings()).isFault());
+
+        // not a change to commit
+        assertEquals(PersistenceState.COMMITTED, a1.getPersistenceState());
+        assertEquals(PersistenceState.COMMITTED, g1.getPersistenceState());
+        assertFalse(context.hasChanges());
+    }
+
+    @Test
+    public void relationshipsInContext_ViaCascade() throws Exception {
+        createPaintings();
+        DataContext context = env.context();
+        Gallery g1 = ObjectSelect.of(Gallery.class).byId(1).selectOne(context);
+        Painting p3 = ObjectSelect.of(Painting.class).byId(3).selectOne(context);
+        assertEquals(2, g1.getPaintings().size());
+
+        ObjectDelete.of(Artist.class).byId(1).refreshContext().update(context);
+        assertEquals(List.of(p3), g1.getPaintings());
+    }
+
+    @Test
+    public void relationshipsInContext_ToOne() throws Exception {
+        createPaintings();
+        DataContext context = env.context();
+        Painting p1 = ObjectSelect.of(Painting.class).byId(1).selectOne(context);
+        assertEquals("I1", p1.getPaintingInfo().getTextReview());
+
+        ObjectDelete.of(PaintingInfo.class).byId(1).refreshContext().update(context);
+        assertNull(p1.getPaintingInfo());
+        assertFalse(context.hasChanges());
+    }
+
+    @Test
+    public void relationshipsInContext_JoinTable() throws Exception {
+        tArtist.insert(1, "A1");
+        tGroup.insert(1, "G1", null).insert(2, "G2", null);
+        tArtistGroup.insert(1, 1).insert(1, 2);
+        DataContext context = env.context();
+        Artist a1 = ObjectSelect.of(Artist.class).byId(1).selectOne(context);
+        ArtGroup g2 = ObjectSelect.of(ArtGroup.class).byId(2).selectOne(context);
+        assertEquals(2, a1.getGroups().size());
+
+        ObjectDelete.of(ArtGroup.class).byId(1).refreshContext().update(context);
+        assertEquals(List.of(g2), a1.getGroups());
+    }
+
+    @Test
+    public void relationshipsInNestedContexts() throws Exception {
+        createPaintings();
+        DataContext parent = env.context();
+        ObjectContext child = env.runtime().newContext(parent);
+
+        Artist childArtist = ObjectSelect.of(Artist.class).byId(1).selectOne(child);
+        Artist parentArtist = ObjectSelect.of(Artist.class).byId(1).selectOne(parent);
+        assertEquals(2, childArtist.getPaintings().size());
+        assertEquals(2, parentArtist.getPaintings().size());
+
+        ObjectDelete.of(Painting.class).byId(1).refreshContext().update(child);
+        assertEquals(1, childArtist.getPaintings().size());
+        assertEquals(1, parentArtist.getPaintings().size());
     }
 
     @Test
@@ -441,7 +524,7 @@ public class ObjectDeleteIT {
         Painting parentPainting = ObjectSelect.of(Painting.class).byId(1).selectOne(parent);
         Painting childPainting2 = ObjectSelect.of(Painting.class).byId(2).selectOne(child);
 
-        assertEquals(1, ObjectDelete.of(Painting.class).byId(1).update(child));
+        assertEquals(1, ObjectDelete.of(Painting.class).byId(1).refreshContext().update(child));
         assertEquals(PersistenceState.TRANSIENT, childPainting.getPersistenceState());
         assertEquals(PersistenceState.TRANSIENT, parentPainting.getPersistenceState());
         assertEquals(PersistenceState.COMMITTED, childPainting2.getPersistenceState());
@@ -457,7 +540,7 @@ public class ObjectDeleteIT {
         assertNotNull(cache.getCachedSnapshot(id1));
 
         // a context that has none of the objects
-        ObjectDelete.of(Painting.class).byId(1).update(env.runtime().newContext());
+        ObjectDelete.of(Painting.class).byId(1).refreshContext().update(env.runtime().newContext());
         assertNull(cache.getCachedSnapshot(id1));
         assertNotNull(cache.getCachedSnapshot(id2));
     }

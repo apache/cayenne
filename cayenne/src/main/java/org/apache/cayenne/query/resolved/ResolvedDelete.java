@@ -32,10 +32,10 @@ import org.apache.cayenne.query.Query;
  * the delete rules, which takes more statements of the related tables. Run as a single statement, it deletes the rows of
  * its own table.
  *
- * @param entity       the root entity, or null for a delete rooted in a table
- * @param where        a qualifier, rooted in the entity, or in the table if there is no entity. The qualifiers of the
- *                     entity and the table are not included, and are applied on translation. Null if there's none.
- * @param databaseOnly whether to skip the processing of the objects in memory
+ * @param entity         the root entity, or null for a delete rooted in a table
+ * @param where          a qualifier, rooted in the entity, or in the table if there is no entity. The qualifiers of the
+ *                       entity and the table are not included, and are applied on translation. Null if there's none.
+ * @param refreshContext whether to update the objects in memory
  * @since 6.0
  */
 public record ResolvedDelete(
@@ -44,7 +44,7 @@ public record ResolvedDelete(
         CompiledTable table,
         CompiledDataMap dataMap,
         Expression where,
-        boolean databaseOnly,
+        boolean refreshContext,
         int queryTimeout) implements ResolvedQuery {
 
     /**
@@ -58,11 +58,11 @@ public record ResolvedDelete(
             String entityName,
             String dbEntityName,
             Expression where,
-            boolean databaseOnly,
+            boolean refreshContext,
             int queryTimeout) {
 
         ResolvedRoot root = ResolvedRoot.of(mapping, entityType, entityName, dbEntityName);
-        return new ResolvedDelete(source, root.entity(), root.table(), root.dataMap(), where, databaseOnly,
+        return new ResolvedDelete(source, root.entity(), root.table(), root.dataMap(), where, refreshContext,
                 queryTimeout);
     }
 }

@@ -49,7 +49,7 @@ public class ObjectDelete_CompoundPkIT {
                 .where(CompoundPkTestEntity.NAME.eq("n1"))
                 .selectOne(context);
 
-        assertEquals(1, ObjectDelete.of(CompoundPkTestEntity.class).byId(id).update(context));
+        assertEquals(1, ObjectDelete.of(CompoundPkTestEntity.class).byId(id).refreshContext().update(context));
         assertEquals(2, table.getRowCount());
         assertEquals(PersistenceState.TRANSIENT, deleted.getPersistenceState());
         assertEquals(PersistenceState.COMMITTED, other.getPersistenceState());

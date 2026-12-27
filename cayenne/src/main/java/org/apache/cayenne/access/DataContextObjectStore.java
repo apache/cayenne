@@ -39,6 +39,7 @@ import org.apache.cayenne.graph.NodeCreateOperation;
 import org.apache.cayenne.graph.NodeDeleteOperation;
 import org.apache.cayenne.graph.NodeDiff;
 import org.apache.cayenne.graph.NodePropertyChangeOperation;
+import org.apache.cayenne.map.DeleteRule;
 import org.apache.cayenne.map.compiled.CompiledEntity;
 import org.apache.cayenne.map.compiled.CompiledRelationship;
 import org.apache.cayenne.map.compiled.CompiledToManyRelationship;
@@ -51,10 +52,13 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Function;
@@ -294,11 +298,12 @@ public class DataContextObjectStore implements ObjectStore {
     }
 
     /**
-     * Handles the objects whose rows were deleted by a query of this context: they become TRANSIENT, and their
-     * uncommitted changes are dropped.
+     * Handles the objects whose rows were deleted by a query of this context: they become TRANSIENT, their uncommitted
+     * changes are dropped, and the objects related to them no longer refer to them.
      */
     void objectsDeletedInDatabase(Collection<ObjectId> ids) {
         withChangesLock(() -> {
+            Set<Persistent> deleted = Collections.newSetFromMap(new IdentityHashMap<>());
             for (ObjectId id : ids) {
                 Persistent object = objectMap.get(id);
 
@@ -315,9 +320,80 @@ public class DataContextObjectStore implements ObjectStore {
                     object.setPersistenceState(PersistenceState.TRANSIENT);
                     return null;
                 });
+                deleted.add(object);
             }
+
+            nullifyNonFkRelationships(deleted);
             return null;
         });
+    }
+
+    // the same as what the "Nullify" rules do in memory for "deleteObjects(..)", only not recorded as a change. The
+    // relationships are not resolved
+    private void nullifyNonFkRelationships(Set<Persistent> deleted) {
+        Map<String, Set<CompiledRelationship>> relationshipsByEntity = nonFkRelationshipsToNullify(deleted);
+        if (relationshipsByEntity.isEmpty()) {
+            return;
+        }
+
+        for (Persistent object : objectMap.values()) {
+            ObjectId id = object.getObjectId();
+            Set<CompiledRelationship> relationships = relationshipsByEntity.get(id.getEntityName());
+            if (relationships != null) {
+                withObjectLock(id, () -> {
+                    relationships.forEach(r -> removeFromRelationship(object, r, deleted));
+                    return null;
+                });
+            }
+        }
+    }
+
+    // returns the relationships that may refer to the deleted objects, by the name of the entity that has them. Those
+    // based on a foreign key are not included: the key is set to null via SQL, and their objects are invalidated
+    private Map<String, Set<CompiledRelationship>> nonFkRelationshipsToNullify(Set<Persistent> deleted) {
+        Set<String> deletedEntities = new HashSet<>();
+        deleted.forEach(o -> deletedEntities.add(o.getObjectId().getEntityName()));
+
+        Map<String, Set<CompiledRelationship>> relationships = new HashMap<>();
+        for (String deletedEntity : deletedEntities) {
+            for (CompiledRelationship relationship : context.getMapping().entity(deletedEntity).relationships()) {
+                if (relationship.deleteRule() != DeleteRule.NULLIFY) {
+                    continue;
+                }
+
+                for (CompiledEntity entity : relationship.target().allSubEntities()) {
+                    // the reverse may be only declared in a sub-entity
+                    CompiledRelationship reverse = relationship.reverse() != null
+                            ? relationship.reverse()
+                            : relationship.reverse(entity);
+                    if (reverse != null && !reverse.isForeignKey()) {
+                        relationships.computeIfAbsent(entity.name(), n -> new HashSet<>()).add(reverse);
+                    }
+                }
+            }
+        }
+        return relationships;
+    }
+
+    private static void removeFromRelationship(
+            Persistent object,
+            CompiledRelationship relationship,
+            Set<Persistent> deleted) {
+
+        Object value = relationship.readPropertyDirectly(object);
+        if (value == null || relationship.isFaultValue(value)) {
+            return;
+        }
+
+        switch (value) {
+            case Map<?, ?> map -> map.values().removeAll(deleted);
+            case Collection<?> collection -> collection.removeAll(deleted);
+            default -> {
+                if (deleted.contains(value)) {
+                    relationship.writePropertyDirectly(object, value, null);
+                }
+            }
+        }
     }
 
     /**

@@ -51,24 +51,23 @@ A query rooted in a table (`delete from db:PAINTING`) ignores the delete rules.
 
 ==== Objects in Memory
 
-The deleted objects that are present in the context become transient, and their uncommitted changes are lost. The parent
-contexts and the shared cache are updated as well. The lists fetched before the delete still contain the deleted
-objects. They can be removed by checking the object state, with no need to run the select again:
+By default, `ObjectDelete` only changes the database. If the deleted objects are present in the context or in the shared
+cache, they stay there, and no longer match the database. If you are going to use the context after the delete, call
+`refreshContext()`:
 
 [source,java,indent=0]
 ----
-include::{java-examples}/ObjectDeleteTest.java[tags=refreshList]
+include::{java-examples}/ObjectDeleteTest.java[tags=refreshContext]
 ----
 
-This also removes the objects deleted per "Cascade" rules.
+With this option the deleted objects, including those deleted per "Cascade" rules, become transient, and their
+uncommitted changes are lost. They are also removed from the relationships of other objects in the context, if the
+relationship to those objects has a "Nullify" rule, the same as with `ObjectContext.deleteObjects(..)`. The parent
+contexts and the shared cache are updated as well. The lists fetched before the delete are not changed, so the example
+removes the deleted objects by checking their state, with no need to run the select again.
 
-To find the deleted objects in memory, Cayenne reads the ids of the matching rows before deleting them. If there are too
-many rows, and none of them are expected to be in memory, this can be turned off:
-
-[source,java,indent=0]
-----
-include::{java-examples}/ObjectDeleteTest.java[tags=databaseOnly]
-----
+To find the deleted objects in memory, Cayenne reads the ids of the matching rows before deleting them, so avoid this
+option for the deletes of a large number of rows.
 
 The query doesn't invoke the lifecycle callbacks of the deleted objects, is not recorded in the commit log, and doesn't
 refresh the query cache.

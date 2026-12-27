@@ -97,7 +97,7 @@ public class ObjectDelete_VerticalInheritanceIT {
         IvRoot s2 = ObjectSelect.of(IvRoot.class).byId(2).selectOne(context);
         IvRoot s3 = ObjectSelect.of(IvRoot.class).byId(3).selectOne(context);
 
-        ObjectDelete.of(IvRoot.class).byId(2).update(context);
+        ObjectDelete.of(IvRoot.class).byId(2).refreshContext().update(context);
         assertEquals(PersistenceState.TRANSIENT, s2.getPersistenceState());
         assertEquals(PersistenceState.COMMITTED, s3.getPersistenceState());
     }

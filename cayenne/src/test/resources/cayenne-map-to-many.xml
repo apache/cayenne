@@ -40,6 +40,6 @@
 		<objRelationship name="targets" source="IdMapToMany" target="IdMapToManyTarget" collectionType="java.util.Map" dbRelationshipPath="targets"/>
 		<objRelationship name="mapToMany" source="IdMapToManyTarget" target="IdMapToMany" dbRelationshipPath="mapToMany"/>
 		<objRelationship name="targets" source="MapToMany" target="MapToManyTarget" collectionType="java.util.Map" mapKey="name" dbRelationshipPath="targets"/>
-		<objRelationship name="mapToMany" source="MapToManyTarget" target="MapToMany" dbRelationshipPath="mapToMany"/>
+		<objRelationship name="mapToMany" source="MapToManyTarget" target="MapToMany" deleteRule="nullify" dbRelationshipPath="mapToMany"/>
 	</dataMap>
 </project>

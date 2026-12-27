@@ -20,6 +20,6 @@
 			<dbAttributePair source="SET_TO_MANY_ID" target="ID"/>
 		</dbRelationship>
 		<objRelationship name="targets" source="SetToMany" target="SetToManyTarget" collectionType="java.util.Set" dbRelationshipPath="targets"/>
-		<objRelationship name="setToMany" source="SetToManyTarget" target="SetToMany" dbRelationshipPath="setToMany"/>
+		<objRelationship name="setToMany" source="SetToManyTarget" target="SetToMany" deleteRule="nullify" dbRelationshipPath="setToMany"/>
 	</dataMap>
 </project>

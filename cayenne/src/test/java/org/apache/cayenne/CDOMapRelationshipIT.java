@@ -19,7 +19,9 @@
 package org.apache.cayenne;
 
 import java.util.Map;
+import java.util.Set;
 
+import org.apache.cayenne.query.ObjectDelete;
 import org.apache.cayenne.query.ObjectSelect;
 import org.apache.cayenne.test.jdbc.TableHelper;
 import org.apache.cayenne.testdo.map_to_many.IdMapToMany;
@@ -76,6 +78,18 @@ public class CDOMapRelationshipIT {
         tIdMapToManyTarget.insert(2, 1);
         tIdMapToManyTarget.insert(3, 1);
         tIdMapToManyTarget.insert(4, 2);
+    }
+
+    @Test
+    public void objectDelete_RefreshContext() throws Exception {
+        createTestDataSet();
+
+        MapToMany o1 = env.context().objectForPK(MapToMany.class, 1);
+        Map<String, MapToManyTarget> targets = o1.getTargets();
+        assertEquals(3, targets.size());
+
+        ObjectDelete.of(MapToManyTarget.class).byIds(1, 3).refreshContext().update(env.context());
+        assertEquals(Set.of("B"), targets.keySet());
     }
 
     @Test

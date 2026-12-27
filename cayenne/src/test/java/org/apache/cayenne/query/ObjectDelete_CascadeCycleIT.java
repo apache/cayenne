@@ -114,7 +114,7 @@ public class ObjectDelete_CascadeCycleIT {
         DataContext context = env.context();
         List<Reflexive> objects = ObjectSelect.of(Reflexive.class).orderBy(Reflexive.NAME.asc()).select(context);
 
-        ObjectDelete.of(Reflexive.class).where(Reflexive.NAME.eq("n2")).update(context);
+        ObjectDelete.of(Reflexive.class).where(Reflexive.NAME.eq("n2")).refreshContext().update(context);
         assertEquals(PersistenceState.COMMITTED, objects.get(0).getPersistenceState());
         assertEquals(PersistenceState.TRANSIENT, objects.get(1).getPersistenceState());
         assertEquals(PersistenceState.TRANSIENT, objects.get(3).getPersistenceState());

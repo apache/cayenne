@@ -103,7 +103,7 @@ class ObjectDeleteAction {
         }
         this.deleteOpFactory = runtime.getInjector().getInstance(DeleteDbRowOpFactory.class);
         this.translator = new QualifiedUpdateTranslator(database, mapping);
-        this.memory = !delete.databaseOnly() && delete.entity() != null && context instanceof DataContext dataContext
+        this.memory = delete.refreshContext() && delete.entity() != null && context instanceof DataContext dataContext
                 ? new ObjectDeleteMemory(dataContext)
                 : null;
         this.denyConditions = new ArrayList<>();
@@ -364,7 +364,7 @@ class ObjectDeleteAction {
         return softDeleteColumn != null
                 ? update(condition, Map.of(softDeleteColumn, true))
                 : new ResolvedDelete(delete.source(), condition.entity, condition.table, condition.table.map(),
-                        condition.where, true, delete.queryTimeout());
+                        condition.where, false, delete.queryTimeout());
     }
 
     private boolean isSoftDelete(ResolvedUpdate update) {
@@ -584,7 +584,7 @@ class ObjectDeleteAction {
             for (CompiledTable savedBefore : sameTableKeys) {
                 if (count > 0) {
                     count -= run(new ResolvedDelete(delete.source(), null, keys, keys.map(),
-                            ExpressionFactory.exists(temporaryTables.sameKeys(savedBefore)), true,
+                            ExpressionFactory.exists(temporaryTables.sameKeys(savedBefore)), false,
                             delete.queryTimeout()));
                 }
             }

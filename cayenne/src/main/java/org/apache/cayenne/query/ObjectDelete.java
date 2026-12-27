@@ -53,10 +53,8 @@ import java.util.function.Function;
  * If there are objects protected by a "Deny" rule, the query throws a {@link org.apache.cayenne.DeleteDenyException}
  * and changes nothing.
  * <p>
- * The deleted objects present in the context or in the shared cache are treated as if they were deleted and committed:
- * they become TRANSIENT, and their uncommitted changes and snapshots are dropped. To find them, the ids of the deleted
- * objects are selected before the delete. When the number of the objects is large, this can be turned off with
- * {@link #databaseOnly()}. To-many lists that are already resolved in memory are not updated.
+ * By default, only the database is changed. The deleted objects that are present in the context or in the shared cache
+ * stay there. To update them as well, use {@link #refreshContext()}.
  * <p>
  * As the objects are not fetched, their "PreRemove" and "PostRemove" callbacks are not called.
  *
@@ -68,7 +66,7 @@ public class ObjectDelete implements Query<Object> {
     protected String entityName;
     protected String dbEntityName;
     protected Expression where;
-    private boolean databaseOnly;
+    private boolean refreshContext;
     private int queryTimeout = ResolvedQuery.QUERY_TIMEOUT_DEFAULT;
 
     /**
@@ -264,14 +262,18 @@ public class ObjectDelete implements Query<Object> {
     }
 
     /**
-     * Skips all the processing of the objects in memory, including the selection of the ids of the deleted objects. The
-     * delete rules still apply. Use it for large deletes, when it is known that the deleted objects are not in memory,
-     * or that they won't be used.
+     * Makes the query update the objects in memory: those of the context that runs it, its parent contexts, and the
+     * shared cache. The deleted objects are treated as if they were deleted and committed: they become TRANSIENT, their
+     * uncommitted changes and snapshots are dropped, and they are removed from the resolved relationships of other
+     * objects per "Nullify" rules. The objects whose foreign keys were set to null are invalidated.
+     * <p>
+     * To find such objects, the ids of all the matching rows are selected before the delete, which may be slow if there
+     * are many of them. This has no effect on the queries rooted in a table.
      *
      * @return this object
      */
-    public ObjectDelete databaseOnly() {
-        this.databaseOnly = true;
+    public ObjectDelete refreshContext() {
+        this.refreshContext = true;
         return this;
     }
 
@@ -287,7 +289,7 @@ public class ObjectDelete implements Query<Object> {
 
     @Override
     public ResolvedDelete resolve(CompiledMapping mapping) {
-        return ResolvedDelete.of(this, mapping, entityType, entityName, dbEntityName, where, databaseOnly,
+        return ResolvedDelete.of(this, mapping, entityType, entityName, dbEntityName, where, refreshContext,
                 queryTimeout);
     }
 

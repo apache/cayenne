@@ -18,6 +18,7 @@
  ****************************************************************/
 package org.apache.cayenne;
 
+import org.apache.cayenne.query.ObjectDelete;
 import org.apache.cayenne.query.ObjectSelect;
 import org.apache.cayenne.test.jdbc.TableHelper;
 import org.apache.cayenne.testdo.relationships_set_to_many.SetToMany;
@@ -60,6 +61,18 @@ public class CDOSetRelationshipIT {
         tSetToManyTarget.insert(2, 1);
         tSetToManyTarget.insert(3, 1);
         tSetToManyTarget.insert(4, 2);
+    }
+
+    @Test
+    public void objectDelete_RefreshContext() throws Exception {
+        createTestDataSet();
+
+        SetToMany o1 = env.context().objectForPK(SetToMany.class, 1);
+        Set<SetToManyTarget> targets = o1.getTargets();
+        assertEquals(3, targets.size());
+
+        ObjectDelete.of(SetToManyTarget.class).byIds(1, 3).refreshContext().update(env.context());
+        assertEquals(Set.of(env.context().objectForPK(SetToManyTarget.class, 2)), targets);
     }
 
     @Test
